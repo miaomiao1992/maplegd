@@ -109,8 +109,13 @@ func tick(elapsed_ms: int) -> void:
 func describe_channels(load_of: Callable) -> Array:
 	var list: Array = []
 	for channel: GameServer in channels:
-		list.append({"id": channel.channel_id, "name": "%s-%d" % [world_name, channel.channel_id + 1],
-			"load": int(load_of.call(channel.channel_id))})
+		list.append(
+			{
+				"id": channel.channel_id,
+				"name": "%s-%d" % [world_name, channel.channel_id + 1],
+				"load": int(load_of.call(channel.channel_id)),
+			}
+		)
 	return list
 
 
@@ -118,14 +123,16 @@ func describe_channels(load_of: Callable) -> Array:
 ## [constant LoginServer.CHANNEL_CAPACITY] players, assumed).
 func get_load(channel: int) -> int:
 	@warning_ignore("integer_division")
-	return mini(get_user_count(channel) * LoginServer.LOAD_GAUGE_PX / LoginServer.CHANNEL_CAPACITY,
-			LoginServer.LOAD_GAUGE_PX)
+	return mini(
+		get_user_count(channel) * LoginServer.LOAD_GAUGE_PX / LoginServer.CHANNEL_CAPACITY,
+		LoginServer.LOAD_GAUGE_PX,
+	)
 
 
 ## The world list (the login's form): this world with its channels and their loads (the flag and event message are
 ## never shown in CW).
 func get_world_list() -> Array:
-	return [{"id": id, "name": world_name, "flag": 0, "event_message": "", "channels": describe_channels(get_load)}]
+	return [{ "id": id, "name": world_name, "flag": 0, "event_message": "", "channels": describe_channels(get_load) }]
 
 
 ## How many characters play on [param channel].
@@ -137,10 +144,13 @@ func get_user_count(channel: int) -> int:
 ## keeps everything the server holds (stats, inventory, buffs, cooldowns); it re-enters its map where it stood (the
 ## field entry's chase position; the nearest spawn portal is the fallback).
 func change_channel(session: ClientSession, target: int) -> void:
-	var from: GameServer = channels[session.channel] if session.channel >= 0 and session.channel < channels.size() \
-			else null
-	if from == null or target < 0 or target >= channels.size() or target == session.channel \
-			or session.character == null or session.character.stats.hp <= 0:
+	var from: GameServer = (
+		channels[session.channel] if session.channel >= 0 and session.channel < channels.size() else null
+	)
+	if (
+		from == null or target < 0 or target >= channels.size() or target == session.channel
+		or session.character == null or session.character.stats.hp <= 0
+	):
 		session.send_to_client(Packet.channel_change_refused(REFUSED))
 		return
 	var data: MapData = session.field.data if session.field != null else null
@@ -159,5 +169,6 @@ func change_channel(session: ClientSession, target: int) -> void:
 	character.map_id = map_id
 	channels[target].enter_game(session, character)
 	session.migrating = false
-	session.send_to_client(Packet.channel_changed(target, map_id, spawn.portal_name if spawn != null else "sp",
-			landing))
+	session.send_to_client(
+		Packet.channel_changed(target, map_id, spawn.portal_name if spawn != null else "sp", landing)
+	)

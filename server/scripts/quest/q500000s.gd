@@ -8,11 +8,22 @@ const GRENDEL: int = 313
 
 
 func talk() -> void:
-	if await say(todo("Oh, a visitor! Could you help me? I found this #b#i%d# #t%d##k deep in the forest, and I have " % [SPORE, SPORE]
-			+ "never seen anything like it."), false, true) != NEXT:
+	if await say(
+		todo(
+			"Oh, a visitor! Could you help me? I found this #b#i%d# #t%d##k deep in the forest, and I have "
+			% [SPORE, SPORE]
+			+ "never seen anything like it."
+		),
+		false,
+		true,
+	) != NEXT:
 		return
-	if await ask_accept(todo("Would you take it to #b#p%d##k so he can analyze it? Then come back and tell me what " % GRENDEL
-			+ "he says.")) != YES:
+	if await ask_accept(
+		todo(
+			"Would you take it to #b#p%d##k so he can analyze it? Then come back and tell me what " % GRENDEL
+			+ "he says."
+		)
+	) != YES:
 		return
 	if start_quest() and not give_quest_item(SPORE):
 		await say(todo("Please make room in your Etc. inventory first."))

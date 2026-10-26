@@ -29,7 +29,7 @@ var _number: LineEdit
 var _price: LineEdit
 var _per_bundle: LineEdit
 var _check: UiCheckBox
-var _layers: Dictionary[String, TextureRect] = {}
+var _layers: Dictionary[String, TextureRect] = { }
 
 
 static func ask(owned_count: int, sells_whole: bool) -> PlayerShopSellDialog:
@@ -90,9 +90,11 @@ func _ready() -> void:
 		_layers[layer] = get_node(layer.trim_prefix("layer:"))
 	_check = get_node(^"Check")
 	_check.disabled = whole
-	_check.clicked.connect(func() -> void:
-		_check.checked = not _check.checked
-		_refresh())
+	_check.clicked.connect(
+		func() -> void:
+			_check.checked = not _check.checked
+			_refresh(),
+	)
 	_number.text = str(owned if whole else 1)
 	_number.editable = not whole
 	_per_bundle.text = str(owned if whole else 1)
@@ -108,14 +110,16 @@ func _ready() -> void:
 func _wire_edit(edit_name: String) -> LineEdit:
 	var edit: LineEdit = get_node(edit_name)
 	LoginArt.ascii_only(edit)
-	edit.text_changed.connect(func(text: String) -> void:
-		var digits: String = ""
-		for character: String in text:
-			if character >= "0" and character <= "9":
-				digits += character
-		if digits != text:
-			edit.text = digits
-			edit.caret_column = digits.length())
+	edit.text_changed.connect(
+		func(text: String) -> void:
+			var digits: String = ""
+			for character: String in text:
+				if character >= "0" and character <= "9":
+					digits += character
+			if digits != text:
+				edit.text = digits
+				edit.caret_column = digits.length(),
+	)
 	return edit
 
 

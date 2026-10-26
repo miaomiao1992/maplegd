@@ -28,19 +28,27 @@ const TYPED_AT := Vector2(8, 1)
 ## Combo index → reason code (social.md "Report" 2).
 const CODES: Array[int] = [0, 1, 13, 8, 14, 5, 15, 7, 9]
 ## Each row's description line (SP 2341-2348; the default row has none).
-const DESCRIPTIONS: Array[String] = ["", "Offensive or vulgar language", "Targeted abusive or disruptive behavior",
-	"Sharing identifiable information about any player", "Repeated or excessive chat messages",
-	"Exchange of goods or services for real money", "Use of name that violates naming guidelines",
-	"Impersonating Nexon staff", "Suspected use of third-party program"]
+const DESCRIPTIONS: Array[String] = [
+	"",
+	"Offensive or vulgar language",
+	"Targeted abusive or disruptive behavior",
+	"Sharing identifiable information about any player",
+	"Repeated or excessive chat messages",
+	"Exchange of goods or services for real money",
+	"Use of name that violates naming guidelines",
+	"Impersonating Nexon staff",
+	"Suspected use of third-party program",
+]
 ## Reasons that send no chat records and list the map's users instead.
 const MAP_REASONS: Array[int] = [9, 13]
 ## The reason that also lists recently left users.
 const RECENT_REASON: int = 9
 const STRINGS: Dictionary[String, String] = {
 	"SID_CLAIM_MSG_FALSEREPORT_TITLE": "False reports will result in penalties",
-	"SID_CLAIM_MSG_FALSEREPORT_BODY":
-			"The reporter may also be penalized if his or her conversations reveal misconduct.",
-	"SID_CLAIM_REASON": "Reason", "SID_CLAIM_CHARACTER_NAME": "Character Name", "SID_CLAIM_DETAILS": "Details",
+	"SID_CLAIM_MSG_FALSEREPORT_BODY": "The reporter may also be penalized if his or her conversations reveal misconduct.",
+	"SID_CLAIM_REASON": "Reason",
+	"SID_CLAIM_CHARACTER_NAME": "Character Name",
+	"SID_CLAIM_DETAILS": "Details",
 }
 ## SP 2371 (used / limit).
 const DAILY_COUNT: String = "Daily Report Count: %d/%d"
@@ -58,8 +66,15 @@ const DETAILS_SIZE: int = 11
 ## The details box's 11 px rows (mledit height).
 const DETAILS_ROW: int = 11
 const DETAILS_ROWS: int = 4
-const TEXT_NODES: Array[String] = ["DailyReportCount", "FalseReportNoticeTitle", "FalseReportNoticeBody", "Reason",
-	"CharacterName", "Details", "ReasonDetails"]
+const TEXT_NODES: Array[String] = [
+	"DailyReportCount",
+	"FalseReportNoticeTitle",
+	"FalseReportNoticeBody",
+	"Reason",
+	"CharacterName",
+	"Details",
+	"ReasonDetails",
+]
 
 ## The senders of the attached chat records (oldest first, without yourself), the map's users, and the recently left
 ## users ([name, left at ms], newest first).
@@ -69,7 +84,8 @@ var recent_users: Array = []
 ## A name given by the entry point (the user menu's Claim), "" for none.
 var prefilled: String = ""
 ## The clock the recently-left minutes count on (ms).
-var get_now: Callable = func() -> int: return Time.get_ticks_msec()
+var get_now: Callable = func() -> int:
+	return Time.get_ticks_msec()
 ## The plain names behind the character rows.
 var _row_names: Array[String] = []
 var _all_rows: Array[String] = []
@@ -109,8 +125,10 @@ func build_extras() -> void:
 		var lt := Vector2(layout.get_vector(path + "/lt"))
 		combo.position = lt
 		combo.size = Vector2(float(layout.get_vector(path + "/rb").x) - lt.x, COMBO_HEIGHT)
-		combo.text_at = Vector2(float(layout.get_value(path + "/textLeft", 8)),
-				float(layout.get_value(path + "/textTop", 2)))
+		combo.text_at = Vector2(
+			float(layout.get_value(path + "/textLeft", 8)),
+			float(layout.get_value(path + "/textTop", 2)),
+		)
 		combo.font_size = 11
 		var items := PackedStringArray()
 		var row: int = 0
@@ -168,8 +186,14 @@ func _make_text(layout: UiLayoutData, path: String, text_name: String) -> UiStat
 	var font_size: int = int(layout.get_value(path + "/fontHeight", TEXT_SIZE))
 	text.font = Assets.ui_font(font_size, bold)
 	text.font_size = font_size
-	var argb: String = str(layout.get_value(path + "/fontColor", "FFFFFFFF" if int(layout.get_value(path + "/fType",
-			0)) == LABEL_TYPE else "FF000000"))
+	var argb: String = str(
+		layout.get_value(
+			path + "/fontColor",
+			("FFFFFFFF"
+				if int(layout.get_value(path + "/fType", 0)) == LABEL_TYPE
+				else "FF000000"),
+		)
+	)
 	text.color = Color.from_string(argb.substr(2) + argb.substr(0, 2), Color.BLACK)
 	text.align_horizontal = int(layout.get_value(path + "/alignHorizontal", 0))
 	text.align_vertical = int(layout.get_value(path + "/alignVertical", 0))
@@ -296,8 +320,10 @@ func _on_reason(index: int) -> void:
 	if code != 0:
 		var candidates: Array[String] = map_users.duplicate() if code in MAP_REASONS else chat_senders.duplicate()
 		if code in MAP_REASONS:
-			candidates.sort_custom(func(a: String, b: String) -> bool: return a.to_utf8_buffer().hex_encode() \
-					< b.to_utf8_buffer().hex_encode())
+			candidates.sort_custom(
+				func(a: String, b: String) -> bool:
+					return a.to_utf8_buffer().hex_encode() < b.to_utf8_buffer().hex_encode(),
+			)
 		for candidate: String in candidates:
 			if prefilled.is_empty() or candidate == prefilled:
 				rows.append(candidate)

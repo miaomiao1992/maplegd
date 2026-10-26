@@ -53,7 +53,7 @@ var dimmed: bool = false:
 		dimmed = value
 		_queue_repaint()
 ## The item's own data (an equip's stats, the crate flag, a dye), for the icon badges.
-var data: Dictionary = {}:
+var data: Dictionary = { }:
 	set(value):
 		data = value
 		_queue_repaint()
@@ -76,7 +76,7 @@ var show_expiry: bool = false
 var shadow_alpha_twice: bool = false
 
 ## [member shadow] with every pixel's alpha squared, made once per texture.
-static var _faded_shadows: Dictionary[Texture2D, Texture2D] = {}
+static var _faded_shadows: Dictionary[Texture2D, Texture2D] = { }
 
 
 ## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
@@ -184,8 +184,10 @@ static func has_aurora_badge(id: int, item_data: Dictionary) -> bool:
 	if id < 1000000 or id >= 2000000:
 		return false
 	var item: ItemData = Assets.item(id)
-	return item != null and int(item.info.get("colorvar", 0)) != 0 \
-			and not bool(item_data.get(ServerCrates.EXCHANGEABLE_KEY, false))
+	return (
+		item != null and int(item.info.get("colorvar", 0)) != 0
+		and not bool(item_data.get(ServerCrates.EXCHANGEABLE_KEY, false))
+	)
 
 
 ## Whether [param id]'s count is drawn.

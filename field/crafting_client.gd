@@ -25,8 +25,14 @@ const CODE_TEXTS: Dictionary[int, String] = {
 	10: "This function is currently unavailable.",
 }
 ## Crafting<Profession> sounds (Sound/Game.img; Arcforge's is spelled "Archforge").
-const SOUNDS: Array[String] = ["Game/CraftingSmithing", "Game/CraftingWeaponcrafting", "Game/CraftingTailoring",
-	"Game/CraftingWoodcrafting", "Game/CraftingLeatherworking", "Game/CraftingArchforge"]
+const SOUNDS: Array[String] = [
+	"Game/CraftingSmithing",
+	"Game/CraftingWeaponcrafting",
+	"Game/CraftingTailoring",
+	"Game/CraftingWoodcrafting",
+	"Game/CraftingLeatherworking",
+	"Game/CraftingArchforge",
+]
 const COMPLETED_SOUND: String = "Game/CraftingCompleted"
 const SMILE: int = 2
 const CRY: int = 4
@@ -41,7 +47,7 @@ var _last_tab: int = 0
 var _last_request_ms: int = -REQUEST_GAP_MS
 var _last_finish_ms: int = -FINISH_GAP_MS
 ## The craft in progress: its recipe, the items left and when the current one finishes (field time).
-var _recipe: Dictionary = {}
+var _recipe: Dictionary = { }
 var _left: int = 0
 var _finish_at_ms: int = -1
 var _waiting: bool = false
@@ -87,12 +93,14 @@ func open(profession: int) -> void:
 	_window.craft_requested.connect(_on_craft_requested)
 	_window.cancel_requested.connect(cancel)
 	var window: CraftingWindow = _window
-	_window.close_requested.connect(func() -> void:
-		cancel()
-		_last_tab = window.profession
-		window.queue_free()
-		if _window == window:
-			_window = null)
+	_window.close_requested.connect(
+		func() -> void:
+			cancel()
+			_last_tab = window.profession
+			window.queue_free()
+			if _window == window:
+				_window = null,
+	)
 	_hud.show_crafting(_window)
 
 
@@ -139,7 +147,11 @@ func tick(now_ms: int) -> void:
 	if player != null and not player.avatar.is_playing_once():
 		player.avatar.play_once(&"craft", MoveAction.is_facing_left(player.controller.move_action))
 	if _gauge != null and is_instance_valid(_gauge):
-		_gauge.progress = 1.0 - clampf(float(_finish_at_ms - now_ms) / maxf(float(_recipe["process_ms"]), 1.0), 0.0, 1.0)
+		_gauge.progress = 1.0 - clampf(
+			float(_finish_at_ms - now_ms) / maxf(float(_recipe["process_ms"]), 1.0),
+			0.0,
+			1.0,
+		)
 	if not _waiting and now_ms >= _finish_at_ms and now_ms - _last_finish_ms >= FINISH_GAP_MS:
 		_last_finish_ms = now_ms
 		_waiting = true
@@ -162,8 +174,12 @@ func _on_craft_requested(profession: int, key: int, additive: bool, count: int) 
 			_hud.show_notice(notice)
 		return
 	_last_request_ms = now
-	_send.call(Packet.craft(ServerCrafting.START, {"profession": profession, "key": key, "additive": additive,
-		"count": count}))
+	_send.call(
+		Packet.craft(
+			ServerCrafting.START,
+			{ "profession": profession, "key": key, "additive": additive, "count": count },
+		)
+	)
 
 
 ## The client's checks before sending, in the client's order; the notice of the first failing one, "" when all pass.
@@ -260,7 +276,7 @@ func stop_local() -> void:
 
 ## Ends the craft: a [param completed] one plays the gauge's end, otherwise it goes at once.
 func _stop(completed: bool = false) -> void:
-	_recipe = {}
+	_recipe = { }
 	_left = 0
 	_waiting = false
 	if _gauge != null and is_instance_valid(_gauge):
@@ -286,8 +302,8 @@ func _feed_window() -> void:
 		return
 	var self_info: Dictionary = _get_self.call()
 	var stats: CharacterStats = self_info["stats"]
-	_window.levels = {}
-	_window.exps = {}
+	_window.levels = { }
+	_window.exps = { }
 	for profession: int in Crafting.PROFESSION_NAMES.size():
 		var skill_id: int = Crafting.get_skill(profession)
 		if stats.skills.has(skill_id):
@@ -307,7 +323,7 @@ func _count_item(item_id: int) -> int:
 	var self_info: Dictionary = _get_self.call()
 	var inventory: Dictionary = self_info["inventory"]
 	var total: int = 0
-	var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), {})
+	var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), { })
 	for slot: Variant in slots:
 		if int(slot) > 0 and int((slots[slot] as Array)[0]) == item_id:
 			total += int((slots[slot] as Array)[1])
@@ -318,7 +334,7 @@ func _count_item(item_id: int) -> int:
 func _has_room(item_id: int) -> bool:
 	var self_info: Dictionary = _get_self.call()
 	var inventory: Dictionary = self_info["inventory"]
-	var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), {})
+	var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), { })
 	var item: ItemData = Assets.item(item_id)
 	var slot_max: int = item.get_slot_max() if item != null else 1
 	for slot: int in range(1, ItemWindow.get_slot_count(ItemData.get_tab(item_id)) + 1):
@@ -337,7 +353,9 @@ func _is_near_tool(profession: int) -> bool:
 		return false
 	var at := Vector2(player.controller.x, player.controller.y)
 	for npc: Npc in self_info.get("npcs", []):
-		if is_instance_valid(npc) and npc.template_id == Crafting.get_station(profession) and npc.visible \
-				and Crafting.is_near(at, npc.position):
+		if (
+			is_instance_valid(npc) and npc.template_id == Crafting.get_station(profession)
+			and npc.visible and Crafting.is_near(at, npc.position)
+		):
 			return true
 	return false

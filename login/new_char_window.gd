@@ -16,8 +16,17 @@ signal notice_requested(key: String)
 const UI_NAME: String = "LoginNewChar"
 const ART: String = "NewChar/"
 const WINDOW_SIZE := Vector2(800, 600)
-const ROWS: Array[String] = ["gender", "face", "hairstyle", "haircolor", "skincolor", "top", "bottom", "shoes",
-	"weapon"]
+const ROWS: Array[String] = [
+	"gender",
+	"face",
+	"hairstyle",
+	"haircolor",
+	"skincolor",
+	"top",
+	"bottom",
+	"shoes",
+	"weapon",
+]
 ## Each row's nodes under "Rows/<row>".
 const ROW_PARTS: Array[String] = ["Plain", "Selected", "Hit", "Value", "Previous", "Next"]
 const STATS: Array[String] = ["str", "dex", "int", "luk"]
@@ -42,10 +51,10 @@ var _art: UiLayoutData
 var _rules: CreationRules
 var _gender: int = 0
 ## The chosen index in each row's list (hair color: the color index 0-7).
-var _choice: Dictionary[String, int] = {}
+var _choice: Dictionary[String, int] = { }
 var _stats: Array[int] = [4, 4, 4, 4]
 var _selected_row: int = 0
-var _row_nodes: Dictionary[String, Dictionary] = {}
+var _row_nodes: Dictionary[String, Dictionary] = { }
 var _stat_labels: Array[UiText] = []
 var _stat_buttons: Array[TextureButton] = []
 var _ap_label: UiText
@@ -74,8 +83,12 @@ func build_extras() -> void:
 	size = WINDOW_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# The scroll rolls open behind the rows, which show once it is open.
-	var opening: UiAnimation = LoginArt.animation(_art, ART + "customize/animOpen",
-			Vector2(_art.get_vector(ART + "vector:customize")), false)
+	var opening: UiAnimation = LoginArt.animation(
+		_art,
+		ART + "customize/animOpen",
+		Vector2(_art.get_vector(ART + "vector:customize")),
+		false,
+	)
 	opening.keep_last = true
 	opening.playing = false
 	_add(self, opening, String(OPENING))
@@ -145,7 +158,7 @@ func _ready() -> void:
 	_rules = Assets.creation_rules()
 	for index: int in ROWS.size():
 		var row: String = ROWS[index]
-		var nodes: Dictionary = {}
+		var nodes: Dictionary = { }
 		for part: String in ROW_PARTS:
 			nodes[part] = get_node("%s/%s/%s" % [ROWS_NODE, row, part])
 		_row_nodes[row] = nodes
@@ -164,12 +177,22 @@ func _ready() -> void:
 	_name_edit = get_node(NAME)
 	_size_name_edit()
 	LoginArt.ascii_only(_name_edit)
-	_name_edit.text_submitted.connect(func(_text: String) -> void: _on_ok())
+	_name_edit.text_submitted.connect(
+		func(_text: String) -> void:
+			_on_ok(),
+	)
 	(get_node(CHECK) as TextureButton).pressed.connect(_on_check)
 	(get_node(OK_BUTTON) as TextureButton).pressed.connect(_on_ok)
-	(get_node(CANCEL) as TextureButton).pressed.connect(func() -> void: if not locked: cancel_pressed.emit())
+	(get_node(CANCEL) as TextureButton).pressed.connect(
+		func() -> void:
+			if not locked:
+				cancel_pressed.emit(),
+	)
 	var opening: UiAnimation = get_node(OPENING)
-	opening.finished.connect(func() -> void: (get_node(ROWS_NODE) as Control).visible = true)
+	opening.finished.connect(
+		func() -> void:
+			(get_node(ROWS_NODE) as Control).visible = true,
+	)
 	opening.play_once()
 	if _rules != null:
 		_gender = 1 if _rules.choosable_gender == 3 else 0
@@ -186,14 +209,15 @@ func _size_name_edit() -> void:
 	var font: Font = _name_edit.get_theme_font(&"font")
 	var ascent: float = font.get_ascent(NAME_SIZE) if font != null else float(NAME_BASELINE)
 	_name_edit.position = Vector2(top_left.x + NAME_INSET, top_left.y + NAME_BASELINE - ascent)
-	_name_edit.size = Vector2(bottom_right.x - top_left.x - NAME_INSET,
-			font.get_height(NAME_SIZE) if font != null else bottom_right.y - top_left.y)
+	_name_edit.size = Vector2(
+		bottom_right.x - top_left.x - NAME_INSET,
+		font.get_height(NAME_SIZE) if font != null else bottom_right.y - top_left.y,
+	)
 
 
 func _process(delta: float) -> void:
 	if _avatar != null:
 		_avatar.advance(delta * 1000.0)
-
 
 
 func _on_row_input(event: InputEvent, index: int) -> void:
@@ -282,11 +306,17 @@ func _get_hair() -> int:
 
 ## The character as chosen (a create request's keys).
 func get_choice() -> Dictionary:
-	var choice: Dictionary = {"name": _name_edit.text, "gender": _gender,
-		"skin": int(_list("skincolor")[_choice["skincolor"]]), "face": int(_list("face")[_choice["face"]]),
-		"hair": _get_hair(), "top": int(_list("top")[_choice["top"]]),
-		"bottom": int(_list("bottom")[_choice["bottom"]]), "shoes": int(_list("shoes")[_choice["shoes"]]),
-		"weapon": int(_list("weapon")[_choice["weapon"]])}
+	var choice: Dictionary = {
+		"name": _name_edit.text,
+		"gender": _gender,
+		"skin": int(_list("skincolor")[_choice["skincolor"]]),
+		"face": int(_list("face")[_choice["face"]]),
+		"hair": _get_hair(),
+		"top": int(_list("top")[_choice["top"]]),
+		"bottom": int(_list("bottom")[_choice["bottom"]]),
+		"shoes": int(_list("shoes")[_choice["shoes"]]),
+		"weapon": int(_list("weapon")[_choice["weapon"]]),
+	}
 	for index: int in STAT_KEYS.size():
 		choice[STAT_KEYS[index]] = _stats[index]
 	return choice
@@ -317,8 +347,12 @@ func _refresh() -> void:
 	var ap_at := Vector2(_art.get_vector(ART + "stat/vector:ap_text"))
 	LoginArt.center_text(_ap_label, ap_at.x, ap_at.y)
 	# The preview restarts its animation only when the look changes (an arrow), not on a row click.
-	var look: Array = LoginArt.make_look(choice["skin"], choice["face"], choice["hair"],
-			[choice["top"], choice["bottom"], choice["shoes"], choice["weapon"]])
+	var look: Array = LoginArt.make_look(
+		choice["skin"],
+		choice["face"],
+		choice["hair"],
+		[choice["top"], choice["bottom"], choice["shoes"], choice["weapon"]],
+	)
 	if look == _look:
 		return
 	_look = look
@@ -340,7 +374,7 @@ func _row_text(row: String, choice: Dictionary) -> String:
 			return _part_name("Face", choice["face"])
 		"hairstyle":
 			return _part_name("Hair", choice["hair"])
-	var key: String = {"top": "top", "bottom": "bottom", "shoes": "shoes", "weapon": "weapon"}[row]
+	var key: String = { "top": "top", "bottom": "bottom", "shoes": "shoes", "weapon": "weapon" }[row]
 	var item_id: int = int(choice[key])
 	return _part_name(EquipSlots.get_category(item_id), item_id)
 

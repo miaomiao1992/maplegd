@@ -5,7 +5,7 @@ class_name SpriteAnimationSetData
 extends Resource
 
 ## Animations by child name.
-@export var animations: Dictionary = {}
+@export var animations: Dictionary = { }
 
 
 ## Returns the animation named [param animation_name], or null.

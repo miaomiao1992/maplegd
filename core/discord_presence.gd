@@ -34,7 +34,11 @@ const CHANNEL_LINE: String = "Channel %d"
 ## The minimap's bar form: "Victoria Road : Henesys".
 const MAP_LINE: String = "%s : %s"
 
-enum Mode { NONE, LOGIN, FIELD }
+enum Mode {
+	NONE,
+	LOGIN,
+	FIELD,
+}
 
 var _client: DiscordRichPresence
 var _mode: Mode = Mode.NONE
@@ -101,9 +105,11 @@ func watch_field(field: Field) -> void:
 	field.map_loaded.connect(_mark_dirty.unbind(1))
 	field.stats_changed.connect(_mark_dirty.unbind(1))
 	field.party_client.changed.connect(_mark_dirty)
-	field.tree_exiting.connect(func() -> void:
-		if _field == field:
-			_field = null)
+	field.tree_exiting.connect(
+		func() -> void:
+			if _field == field:
+				_field = null,
+	)
 	_mark_dirty()
 
 
@@ -132,14 +138,14 @@ func _build_activity() -> Dictionary:
 		Mode.FIELD:
 			if is_instance_valid(_field):
 				return _field_activity(_field)
-	return {}
+	return { }
 
 
 func _login_activity() -> Dictionary:
-	var activity: Dictionary = {"details": LOGIN_DETAILS, "timestamps": {"start": _mode_start}}
+	var activity: Dictionary = { "details": LOGIN_DETAILS, "timestamps": { "start": _mode_start } }
 	if not _login_state.is_empty():
 		activity["state"] = _login_state
-	var assets: Dictionary = {"large_image": DiscordAssets.LOGIN, "large_text": LOGIN_TEXT}
+	var assets: Dictionary = { "large_image": DiscordAssets.LOGIN, "large_text": LOGIN_TEXT }
 	if _login_world_id >= 0:
 		assets["small_image"] = DiscordAssets.world_image(_login_world_id)
 		assets["small_text"] = _world_line(_login_world_name, _login_channel)
@@ -149,12 +155,15 @@ func _login_activity() -> Dictionary:
 
 func _field_activity(field: Field) -> Dictionary:
 	var stats: CharacterStats = field.player_stats
-	var activity: Dictionary = {"timestamps": {"start": _mode_start}}
+	var activity: Dictionary = { "timestamps": { "start": _mode_start } }
 	if stats != null and not stats.character_name.is_empty():
-		activity["details"] = (CHARACTER_LINE % [stats.character_name, stats.level,
-				str(StatusBar.JOB_NAMES.get(stats.job, ""))]).strip_edges()
-	var assets: Dictionary = {"small_image": DiscordAssets.world_image(field.world_id),
-		"small_text": _world_line(field.world_name, field.channel)}
+		activity["details"] = (
+			CHARACTER_LINE % [stats.character_name, stats.level, str(StatusBar.JOB_NAMES.get(stats.job, ""))]
+		).strip_edges()
+	var assets: Dictionary = {
+		"small_image": DiscordAssets.world_image(field.world_id),
+		"small_text": _world_line(field.world_name, field.channel),
+	}
 	if _in_cash_shop:
 		assets["large_image"] = DiscordAssets.CASH_SHOP
 		assets["large_text"] = CASH_SHOP_TEXT
@@ -167,8 +176,10 @@ func _field_activity(field: Field) -> Dictionary:
 	# Discord shows the party size after the state: "In a party (3 of 6)".
 	if field.party_client != null and field.party_client.is_in_party():
 		activity["state"] = IN_PARTY
-		activity["party"] = {"id": "party-%d" % int(field.party_client.party.get("party_id", 0)),
-			"size": [field.party_client.get_members().size(), PARTY_MAX]}
+		activity["party"] = {
+			"id": "party-%d" % int(field.party_client.party.get("party_id", 0)),
+			"size": [field.party_client.get_members().size(), PARTY_MAX],
+		}
 	return activity
 
 

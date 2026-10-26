@@ -33,17 +33,19 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 	var field: ServerField = session.field
 	var slot: int = int(message.get("slot", 0))
 	var item_id: int = int(message.get("item_id", 0))
-	var entry: Array = character.inventory.tabs.get(ItemData.Tab.CASH, {}).get(slot, [])
+	var entry: Array = character.inventory.tabs.get(ItemData.Tab.CASH, { }).get(slot, [])
 	var item: ItemData = Assets.item(item_id)
 	var text: String = TextFilter.keep_typable(str(message.get("text", ""))).strip_edges()
-	var refused: bool = field == null or entry.is_empty() or int(entry[0]) != item_id or not is_weather(item) \
-			or text.is_empty() or text.length() > MAX_LENGTH or character.stats.hp <= 0 \
-			or (field.data.info != null and field.data.info.field_limit & MapInfoData.FieldLimit.NO_WEATHER != 0) \
-			or (not field.weather.is_empty() and server.now_ms - int(field.weather["started_ms"]) < START_GAP_MS)
+	var refused: bool = (
+		field == null or entry.is_empty() or int(entry[0]) != item_id or not is_weather(item)
+		or text.is_empty() or text.length() > MAX_LENGTH or character.stats.hp <= 0
+		or (field.data.info != null and field.data.info.field_limit & MapInfoData.FieldLimit.NO_WEATHER != 0)
+		or (not field.weather.is_empty() and server.now_ms - int(field.weather["started_ms"]) < START_GAP_MS)
+	)
 	if refused:
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	character.inventory.take(ItemData.Tab.CASH, slot, 1)
 	var left: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, {slot: [item_id, int(left[1])]}, true))
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }, true))
 	field.start_weather(item_id, character.stats.character_name, text, server.now_ms)

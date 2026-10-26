@@ -16,13 +16,17 @@ const SLOT_STEP: int = 5
 const STORAGE_MAX: int = 150
 ## The tabs the Selective 5-slot Coupon may expand (not Cash).
 const EXPANDABLE_TABS: Array[int] = [ItemData.Tab.EQUIP, ItemData.Tab.USE, ItemData.Tab.SETUP, ItemData.Tab.ETC]
-const TAB_NAMES: Dictionary[int, String] = {ItemData.Tab.EQUIP: "Equip", ItemData.Tab.USE: "Use",
-	ItemData.Tab.SETUP: "Set-up", ItemData.Tab.ETC: "Etc"}
+const TAB_NAMES: Dictionary[int, String] = {
+	ItemData.Tab.EQUIP: "Equip",
+	ItemData.Tab.USE: "Use",
+	ItemData.Tab.SETUP: "Set-up",
+	ItemData.Tab.ETC: "Etc",
+}
 
 var item_id: int = 0
 var tab: int = 0
 var slot: int = 0
-var entry: Dictionary = {}
+var entry: Dictionary = { }
 
 
 func talk() -> void:
@@ -30,8 +34,11 @@ func talk() -> void:
 		"give":
 			_give(entry["items"])
 		"random":
-			var pool: Array = entry.get("pool_female", entry["pool"]) if get_character().stats.gender == 1 \
-					else entry["pool"]
+			var pool: Array = (
+				entry.get("pool_female", entry["pool"])
+				if get_character().stats.gender == 1
+				else entry["pool"]
+			)
 			_give([pool.pick_random()])
 		"choose":
 			await _choose()
@@ -63,7 +70,7 @@ func _read_journal() -> void:
 		return
 	var state: QuestRecords.State = get_quest_state(quest.id)
 	if state == QuestRecords.State.NOT_STARTED:
-		if not ServerQuests.start(session, quest, {}, false, true):
+		if not ServerQuests.start(session, quest, { }, false, true):
 			await say(todo(ScriptItemTable.JOURNAL_TEXT))
 			return
 	elif state == QuestRecords.State.COMPLETED:
@@ -120,8 +127,13 @@ func _give(gifts: Array) -> void:
 		var item: ItemData = Assets.item(int(gift[0]))
 		if item == null:
 			continue
-		var fits: bool = trial.get_free_slot(ItemData.get_tab(item.id)) != 0 if int(gift[2]) > 0 \
-				else not trial.add(item.id, int(gift[1]), item.get_slot_max(), _make_stats(item)).is_empty()
+		var fits: bool = (
+			trial.get_free_slot(ItemData.get_tab(item.id)) != 0
+			if int(gift[2]) > 0
+			else not trial \
+					.add(item.id, int(gift[1]), item.get_slot_max(), _make_stats(item)) \
+					.is_empty()
+		)
 		if not fits:
 			session.send_to_client(Packet.notice(INVENTORY_FULL))
 			return
@@ -152,7 +164,7 @@ func _give_expiring(item: ItemData, count: int, days: int) -> void:
 	var data: Dictionary = _make_stats(item)
 	data[ServerCashShop.EXPIRE_KEY] = int(Time.get_unix_time_from_system() * 1000.0) + days * ServerCashShop.DAY_MS
 	inventory.tabs[item_tab][free] = [item.id, count, data]
-	session.send_to_client(Packet.inventory_operation(item_tab, {free: inventory.tabs[item_tab][free]}))
+	session.send_to_client(Packet.inventory_operation(item_tab, { free: inventory.tabs[item_tab][free] }))
 
 
 ## Takes one script item from its slot (false when it's gone) and sends the change.
@@ -161,9 +173,9 @@ func _use_up() -> bool:
 	if not slots.has(slot) or int(slots[slot][0]) != item_id:
 		return false
 	get_character().inventory.take(tab, slot, 1)
-	session.send_to_client(Packet.inventory_operation(tab, {slot: slots.get(slot, [item_id, 0])}))
+	session.send_to_client(Packet.inventory_operation(tab, { slot: slots.get(slot, [item_id, 0]) }))
 	return true
 
 
 static func _make_stats(item: ItemData) -> Dictionary:
-	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else {}
+	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else { }

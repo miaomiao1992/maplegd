@@ -19,7 +19,11 @@ extends Control
 ## combo's group.
 signal confirmed(first: String, second: String)
 
-enum Kind { ADD, MEMO, BLACKLIST }
+enum Kind {
+	ADD,
+	MEMO,
+	BLACKLIST,
+}
 
 const ADD_PROMPT: String = "Enter the name of the character you want\r\nto add."
 const MEMO_PROMPT: String = "Enter a nickname and memo."
@@ -37,8 +41,8 @@ const COMBO_SIZE := Vector2(229, 17)
 const MEMO_MAX: int = 200
 const NAME_MAX: int = 12
 const SCENE_NAME: String = "BuddyDialog"
-const KIND_NODES: Dictionary[Kind, String] = {Kind.ADD: "Add", Kind.MEMO: "Memo", Kind.BLACKLIST: "Blacklist"}
-const HEIGHTS: Dictionary[Kind, float] = {Kind.ADD: 181.0, Kind.MEMO: 141.0, Kind.BLACKLIST: 161.0}
+const KIND_NODES: Dictionary[Kind, String] = { Kind.ADD: "Add", Kind.MEMO: "Memo", Kind.BLACKLIST: "Blacklist" }
+const HEIGHTS: Dictionary[Kind, float] = { Kind.ADD: 181.0, Kind.MEMO: 141.0, Kind.BLACKLIST: 161.0 }
 
 var kind: Kind = Kind.ADD
 ## The groups the ADD combo offers ("Default Group" first) and the name MEMO shows.
@@ -142,7 +146,10 @@ func _ready() -> void:
 			var combo: UiComboBox = holder.get_node(^"Combo")
 			combo.options = names
 			combo.selected = maxi(names.find(_group), 0)
-			combo.chosen.connect(func(index: int) -> void: _group = names[index])
+			combo.chosen.connect(
+				func(index: int) -> void:
+					_group = names[index],
+			)
 		Kind.MEMO:
 			(holder.get_node(^"Nickname") as LineEdit).text = shown_name
 	if kind != Kind.MEMO and not shown_name.is_empty():
@@ -153,10 +160,16 @@ func _ready() -> void:
 		var button: TextureButton = holder.get_node(str(entry[0]))
 		Hud.add_button_sounds(button)
 		if entry[1]:
-			button.pressed.connect(func() -> void: _confirm(first, second))
+			button.pressed.connect(
+				func() -> void:
+					_confirm(first, second),
+			)
 		else:
 			button.pressed.connect(queue_free)
-	first.text_submitted.connect(func(_text: String) -> void: _confirm(first, second))
+	first.text_submitted.connect(
+		func(_text: String) -> void:
+			_confirm(first, second),
+	)
 
 
 func _confirm(first: LineEdit, second: LineEdit) -> void:

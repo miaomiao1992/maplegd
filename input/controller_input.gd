@@ -38,11 +38,17 @@ const DOUBLE_CLICK_BOX: float = 4.0
 const SYNTHETIC_DEVICE: int = -16
 ## Godot's standard buttons → the controller map's buttons.
 const BUTTONS: Dictionary[JoyButton, int] = {
-	JOY_BUTTON_A: KeyMapData.Pad.A, JOY_BUTTON_B: KeyMapData.Pad.B, JOY_BUTTON_X: KeyMapData.Pad.X,
-	JOY_BUTTON_Y: KeyMapData.Pad.Y, JOY_BUTTON_LEFT_SHOULDER: KeyMapData.Pad.LB,
-	JOY_BUTTON_RIGHT_SHOULDER: KeyMapData.Pad.RB, JOY_BUTTON_DPAD_UP: KeyMapData.Pad.UP,
-	JOY_BUTTON_DPAD_DOWN: KeyMapData.Pad.DOWN, JOY_BUTTON_DPAD_LEFT: KeyMapData.Pad.LEFT,
-	JOY_BUTTON_DPAD_RIGHT: KeyMapData.Pad.RIGHT, JOY_BUTTON_START: KeyMapData.Pad.MENU,
+	JOY_BUTTON_A: KeyMapData.Pad.A,
+	JOY_BUTTON_B: KeyMapData.Pad.B,
+	JOY_BUTTON_X: KeyMapData.Pad.X,
+	JOY_BUTTON_Y: KeyMapData.Pad.Y,
+	JOY_BUTTON_LEFT_SHOULDER: KeyMapData.Pad.LB,
+	JOY_BUTTON_RIGHT_SHOULDER: KeyMapData.Pad.RB,
+	JOY_BUTTON_DPAD_UP: KeyMapData.Pad.UP,
+	JOY_BUTTON_DPAD_DOWN: KeyMapData.Pad.DOWN,
+	JOY_BUTTON_DPAD_LEFT: KeyMapData.Pad.LEFT,
+	JOY_BUTTON_DPAD_RIGHT: KeyMapData.Pad.RIGHT,
+	JOY_BUTTON_START: KeyMapData.Pad.MENU,
 	JOY_BUTTON_BACK: KeyMapData.Pad.VIEW,
 }
 ## The left stick's directions → the movement actions.
@@ -56,27 +62,33 @@ var key_router: KeyRouter
 var controller_mode: bool = false
 var layer: int = 0
 ## LB / RB with a window open: cycles its tabs by the step; false when no window took it.
-var cycle_tab: Callable = func(_step: int) -> bool: return false
+var cycle_tab: Callable = func(_step: int) -> bool:
+	return false
 ## Whether the cursor is over a window (Confirm clicks there).
-var is_over_window: Callable = func() -> bool: return false
+var is_over_window: Callable = func() -> bool:
+	return false
 ## Whether an item is held on the cursor (Confirm clicks then too).
-var is_holding_item: Callable = func() -> bool: return false
+var is_holding_item: Callable = func() -> bool:
+	return false
 ## Whether the cursor is over a filled item slot (Cancel right-clicks there).
-var is_over_filled_slot: Callable = func() -> bool: return false
+var is_over_filled_slot: Callable = func() -> bool:
+	return false
 ## The game cursor's state now ([GameCursor]: the wheel mode's band and slider).
-var get_cursor_state: Callable = func() -> int: return GameCursor.NORMAL
+var get_cursor_state: Callable = func() -> int:
+	return GameCursor.NORMAL
 ## Whether a dialog is open that Enter confirms.
-var has_dialog: Callable = func() -> bool: return false
+var has_dialog: Callable = func() -> bool:
+	return false
 
 ## Pad button → the code its press used (so the release and repeats keep that binding).
-var _held_codes: Dictionary[int, int] = {}
-var _repeat_at_ms: Dictionary[int, int] = {}
+var _held_codes: Dictionary[int, int] = { }
+var _repeat_at_ms: Dictionary[int, int] = { }
 var _triggers: Array[bool] = [false, false]
 var _toggled: int = 0
 var _last_trigger: int = 0
-var _moving: Dictionary[StringName, bool] = {}
+var _moving: Dictionary[StringName, bool] = { }
 ## Actions held by pad buttons, with how many hold each.
-var _actions: Dictionary[StringName, int] = {}
+var _actions: Dictionary[StringName, int] = { }
 var _cursor_ms: float = 0.0
 var _cursor_rest := Vector2.ZERO
 ## The wheel mode's accumulators (x, y).
@@ -84,7 +96,7 @@ var _wheel := Vector2.ZERO
 var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click_at := Vector2.ZERO
 ## A test's stand-in pad ({"buttons": {JoyButton: bool}, "axes": {JoyAxis: float}}); empty reads the real one.
-var test_pad: Dictionary = {}
+var test_pad: Dictionary = { }
 
 
 ## Whether a pad is connected (a test's stand-in counts).
@@ -94,13 +106,13 @@ func is_pad_connected() -> bool:
 
 func _button(device: int, button: JoyButton) -> bool:
 	if not test_pad.is_empty():
-		return bool((test_pad.get("buttons", {}) as Dictionary).get(button, false))
+		return bool((test_pad.get("buttons", { }) as Dictionary).get(button, false))
 	return Input.is_joy_button_pressed(device, button)
 
 
 func _axis(device: int, axis: JoyAxis) -> float:
 	if not test_pad.is_empty():
-		return float((test_pad.get("axes", {}) as Dictionary).get(axis, 0.0))
+		return float((test_pad.get("axes", { }) as Dictionary).get(axis, 0.0))
 	return Input.get_joy_axis(device, axis)
 
 
@@ -117,8 +129,7 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	var pads: Array[int] = Input.get_connected_joypads()
-	if not GameOptions.get_options().is_on("controller") or (pads.is_empty() and test_pad.is_empty()) \
-			or _get_map() == null:
+	if not GameOptions.get_options().is_on("controller") or (pads.is_empty() and test_pad.is_empty()) or _get_map() == null:
 		_release_all()
 		return
 	var device: int = pads[0] if not pads.is_empty() else -1
@@ -239,8 +250,7 @@ func _run(binding: Array) -> void:
 func _read_move(device: int) -> void:
 	var x: float = _axis(device, JOY_AXIS_LEFT_X)
 	var y: float = _axis(device, JOY_AXIS_LEFT_Y)
-	var wanted: Array[bool] = [x <= -STICK_DEAD_ZONE, x >= STICK_DEAD_ZONE, y <= -STICK_DEAD_ZONE,
-		y >= STICK_DEAD_ZONE]
+	var wanted: Array[bool] = [x <= -STICK_DEAD_ZONE, x >= STICK_DEAD_ZONE, y <= -STICK_DEAD_ZONE, y >= STICK_DEAD_ZONE]
 	for index: int in MOVES.size():
 		var action: StringName = MOVES[index]
 		if wanted[index] == bool(_moving.get(action, false)):
@@ -282,8 +292,9 @@ func _move_cursor(device: int, delta: float) -> void:
 	var ui_scale: float = ScreenResolution.get_ui_scale(viewport.get_visible_rect().size)
 	var step: Vector2 = stick * CURSOR_SPEED * sensitivity * ramp * delta * POLL_FPS * ui_scale + _cursor_rest
 	_cursor_rest = step - step.floor()
-	var at: Vector2 = (viewport.get_mouse_position() + step.floor()).clamp(Vector2.ZERO,
-			viewport.get_visible_rect().size - Vector2.ONE)
+	var at: Vector2 = (
+		viewport.get_mouse_position() + step.floor()
+	).clamp(Vector2.ZERO, viewport.get_visible_rect().size - Vector2.ONE)
 	viewport.warp_mouse(at)
 
 
@@ -310,8 +321,10 @@ func _scroll(amount: float, shift: bool) -> float:
 func _click(button_index: MouseButton) -> void:
 	var at: Vector2 = get_viewport().get_mouse_position()
 	var now: int = Time.get_ticks_msec()
-	var double: bool = button_index == MOUSE_BUTTON_LEFT and now - _last_click_ms <= DOUBLE_CLICK_MS \
-			and at.distance_to(_last_click_at) <= DOUBLE_CLICK_BOX
+	var double: bool = (
+		button_index == MOUSE_BUTTON_LEFT and now - _last_click_ms <= DOUBLE_CLICK_MS
+		and at.distance_to(_last_click_at) <= DOUBLE_CLICK_BOX
+	)
 	_last_click_ms = -DOUBLE_CLICK_MS if double else now
 	_last_click_at = at
 	for pressed: bool in [true, false]:
@@ -322,8 +335,9 @@ func _click(button_index: MouseButton) -> void:
 		click.double_click = double and pressed
 		click.position = at
 		click.global_position = at
-		click.button_mask = MouseButtonMask.MOUSE_BUTTON_MASK_LEFT if button_index == MOUSE_BUTTON_LEFT and pressed \
-				else 0
+		click.button_mask = (
+			MouseButtonMask.MOUSE_BUTTON_MASK_LEFT if button_index == MOUSE_BUTTON_LEFT and pressed else 0
+		)
 		Input.parse_input_event(click)
 
 

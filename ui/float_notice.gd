@@ -60,9 +60,11 @@ func show_text(text: String, float_type: int, seconds: float, screen_width: floa
 	visible = true
 	_serial += 1
 	var serial: int = _serial
-	get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if serial == _serial:
-			visible = false)
+	get_tree().create_timer(seconds).timeout.connect(
+		func() -> void:
+			if serial == _serial:
+				visible = false,
+	)
 
 
 func hide_notice() -> void:

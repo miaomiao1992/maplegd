@@ -71,7 +71,7 @@ static func build(data: MapData, for_saving: bool = false) -> MapScene:
 		node.has_upper_foothold = ladder_rope.has_upper_foothold
 		node.layer = ladder_rope.layer
 		_add(ladder_ropes, node, map)
-	var foothold_layers: Dictionary = {}
+	var foothold_layers: Dictionary = { }
 	for foothold: FootholdData in data.footholds:
 		foothold_layers[foothold.id] = foothold.layer
 	# Mobs first: they draw behind the NPCs in a layer.
@@ -102,9 +102,15 @@ static func _add_life(map: MapScene, spawn: LifeData, layer: int, for_saving: bo
 	placed.position = Vector2(spawn.x, spawn.cy)
 	if spawn.flipped:
 		placed.scale.x = -1.0
-	for property: Array in [[&"spawn_id", spawn.id], [&"spawn_y", spawn.y], [&"foothold_id", spawn.foothold_id],
-			[&"range_left", spawn.range_left], [&"range_right", spawn.range_right],
-			[&"respawn_time", spawn.respawn_time], [&"spawn_hidden", spawn.hidden]]:
+	for property: Array in [
+		[&"spawn_id", spawn.id],
+		[&"spawn_y", spawn.y],
+		[&"foothold_id", spawn.foothold_id],
+		[&"range_left", spawn.range_left],
+		[&"range_right", spawn.range_right],
+		[&"respawn_time", spawn.respawn_time],
+		[&"spawn_hidden", spawn.hidden],
+	]:
 		placed.set(property[0], property[1])
 	_add(map.get_layer(layer).life, placed, map)
 
@@ -171,12 +177,14 @@ static func _add_tile_map_layers(tiles: Node2D, data: MapLayerData, map: MapScen
 		entries.append([sprite.z, tile.z_m, index, offset, cell, sources.get([tile.variant, tile.number], -1), rect])
 	# Draw order: canvas z − 10 · zM (map-rendering.md 13: 30000·p − 10·zM + z + 19990), then file order (Phase 3
 	# audit RND-03; a higher zM draws lower).
-	entries.sort_custom(func(a: Array, b: Array) -> bool:
+	entries.sort_custom(
+		func(a: Array, b: Array) -> bool:
 			var a_key: int = int(a[0]) - 10 * int(a[1])
 			var b_key: int = int(b[0]) - 10 * int(b[1])
 			if a_key != b_key:
 				return a_key < b_key
-			return a[2] < b[2])
+			return a[2] < b[2],
+	)
 	# Per layer: its offset and its occupied cells; per tile: its layer.
 	var layer_offsets: Array[Vector2i] = []
 	var occupied: Array[Dictionary] = []
@@ -186,13 +194,15 @@ static func _add_tile_map_layers(tiles: Node2D, data: MapLayerData, map: MapScen
 		var cell: Vector2i = entries[index][4]
 		var chosen: int = occupied.size()
 		for candidate: int in occupied.size():
-			if layer_offsets[candidate] == offset and not occupied[candidate].has(cell) \
-					and _fits_layer(entries, layer_of, index, candidate):
+			if (
+				layer_offsets[candidate] == offset and not occupied[candidate].has(cell)
+				and _fits_layer(entries, layer_of, index, candidate)
+			):
 				chosen = candidate
 				break
 		if chosen == occupied.size():
 			layer_offsets.append(offset)
-			occupied.append({})
+			occupied.append({ })
 		occupied[chosen][cell] = true
 		layer_of.append(chosen)
 	var layers: Array[TileMapLayer] = []

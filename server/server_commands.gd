@@ -31,19 +31,31 @@ const COMMANDS: Array[Array] = [
 ]
 ## /goto's places: name → [map id, shown name].
 const PLACES: Dictionary = {
-	"amherst": [1010, "Amherst"], "southperry": [60, "Southperry"], "hene": [10001000, "Henesys"],
-	"ellinia": [10002000, "Ellinia"], "kerning": [10003000, "Kerning City"], "perion": [10004000, "Perion"],
-	"lith": [10000000, "Lith Harbor"], "sleepywood": [10005000, "Sleepywood"],
-	"florina": [10007000, "Florina Beach"], "excavation": [10004133, "Excavation Site"],
-	"fm": [80002000, "Free Market"], "mano": [10000013, "Thicket Around the Beach III (Mano)"],
-	"mushmom": [10001005, "Someone Else's House (Mushmom)"], "stumpy": [10004057, "Parched Land (Stumpy)"],
+	"amherst": [1010, "Amherst"],
+	"southperry": [60, "Southperry"],
+	"hene": [10001000, "Henesys"],
+	"ellinia": [10002000, "Ellinia"],
+	"kerning": [10003000, "Kerning City"],
+	"perion": [10004000, "Perion"],
+	"lith": [10000000, "Lith Harbor"],
+	"sleepywood": [10005000, "Sleepywood"],
+	"florina": [10007000, "Florina Beach"],
+	"excavation": [10004133, "Excavation Site"],
+	"fm": [80002000, "Free Market"],
+	"mano": [10000013, "Thicket Around the Beach III (Mano)"],
+	"mushmom": [10001005, "Someone Else's House (Mushmom)"],
+	"stumpy": [10004057, "Parched Land (Stumpy)"],
 	"shade": [10003112, "Cabin of the Forsaken (Shade)"],
 	"zmushmom": [10005078, "The Grave of Mushmom (Zombie Mushmom)"],
 	"jrbalrog": [10005105, "The Cursed Sanctuary (Jr. Balrog)"],
 }
 ## The place names the user's list spelled differently.
-const PLACE_ALIASES: Dictionary = {"henesys": "hene", "flornia": "florina", "kerningcity": "kerning",
-	"lithharbor": "lith"}
+const PLACE_ALIASES: Dictionary = {
+	"henesys": "hene",
+	"flornia": "florina",
+	"kerningcity": "kerning",
+	"lithharbor": "lith",
+}
 ## /buffme: [skill id, level 0 = its highest] for the party buffs, then the GM's Blessing items (Wind: speed and
 ## jump; the Keen Eye, which 5121001 calls the Blessing of Precision: critical rate; field.md Weather 1a).
 const BUFF_SKILLS: Array[Array] = [[4101001, 0], [2301003, 0], [1101004, 0], [1301004, 0], [2101000, 0]]
@@ -193,8 +205,14 @@ static func _buff(server: GameServer, session: ClientSession) -> void:
 	for entry: Array in BUFF_SKILLS:
 		var skill: SkillData = Assets.skill(int(entry[0]))
 		if skill != null:
-			ServerBuffs._set_skill_stats(server, session, skill, skill.get_max_level() if int(entry[1]) == 0
-					else int(entry[1]))
+			ServerBuffs._set_skill_stats(
+				server,
+				session,
+				skill,
+				(skill.get_max_level()
+					if int(entry[1]) == 0
+					else int(entry[1])),
+			)
 	for item_id: int in BUFF_ITEMS:
 		var item: ItemData = Assets.item(item_id)
 		if item != null:
@@ -273,10 +291,16 @@ static func _get_account(server: GameServer, session: ClientSession, target_name
 	var world: WorldServer = _world(server)
 	var online: ClientSession = world.find_session_by_name(target_name) if world != null else null
 	if online != null:
-		_reply(session, "%s: account %s." % [online.character.stats.character_name,
-				online.account_name if not online.account_name.is_empty() else "(none: a direct join)"])
+		_reply(
+			session,
+			"%s: account %s."
+			% [
+				online.character.stats.character_name,
+				online.account_name if not online.account_name.is_empty() else "(none: a direct join)",
+			],
+		)
 		return
-	var record: Dictionary = server.store.find_character(target_name) if server.store != null else {}
+	var record: Dictionary = server.store.find_character(target_name) if server.store != null else { }
 	if record.is_empty():
 		_reply(session, "No character named %s." % target_name)
 		return
@@ -312,8 +336,7 @@ static func _shutdown(server: GameServer, save: bool) -> void:
 
 static func _set_gm(server: GameServer, session: ClientSession, account_name: String) -> void:
 	var store: CharacterStore = server.store
-	var account: Dictionary = store.find_account(account_name) if store != null and not account_name.is_empty() \
-			else {}
+	var account: Dictionary = store.find_account(account_name) if store != null and not account_name.is_empty() else { }
 	if account.is_empty():
 		_reply(session, "No account named %s." % account_name)
 		return

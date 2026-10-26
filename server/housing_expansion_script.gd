@@ -30,8 +30,13 @@ func talk() -> void:
 	var steps_done: int = int((current - ServerHousing.START_LIMITS[category]) / float(rule["step"]))
 	var grade: int = int(rule["grade"]) + int(rule["grade_step"]) * steps_done
 	var town: int = int(house["town"])
-	if grade > 0 and (ServerCitizenship.get_active_town(get_character()) != town
-			or int(ServerCitizenship.get_town(get_character(), town)["grade"]) < grade):
+	if (
+		grade > 0
+		and (
+			ServerCitizenship.get_active_town(get_character()) != town
+			or int(ServerCitizenship.get_town(get_character(), town)["grade"]) < grade
+		)
+	):
 		# A Say with NEXT (live; audit P56-14), not OK.
 		await say(GRADE_TEXT % [Citizenship.get_grade_name(grade), name, target], false, true)
 		return

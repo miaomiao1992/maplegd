@@ -42,8 +42,9 @@ static func create(mob_name: String, level: int) -> MobNameTag:
 			tag.add_child(rect)
 			level_width += piece.texture.get_width()
 		level_width += 1.0
-	var text_width: float = roundf(font.get_string_size(mob_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) \
-			if font != null else 0.0
+	var text_width: float = (
+		roundf(font.get_string_size(mob_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) if font != null else 0.0
+	)
 	# H = the text's height (12: the font size, not the baked font's 15 px line) + 4 (live: 16 px).
 	var box := Vector2(level_width + text_width + 5.0, FONT_SIZE + 4.0)
 	# The box without its corner pixels: the top and bottom rows a pixel shorter at both ends.
@@ -69,7 +70,9 @@ static func create(mob_name: String, level: int) -> MobNameTag:
 
 ## The badge's level for mob [param mob_id] with template [param data] (0: none).
 static func get_badge_level(data: MobData, mob_id: int) -> int:
-	if data == null or int(data.get_info("hideLevel", 0)) != 0 or int(data.get_info("boss", 0)) != 0 \
-			or mob_id >= NO_BADGE_FROM_ID:
+	if (
+		data == null or int(data.get_info("hideLevel", 0)) != 0
+		or int(data.get_info("boss", 0)) != 0 or mob_id >= NO_BADGE_FROM_ID
+	):
 		return 0
 	return int(data.get_info("level", 0))

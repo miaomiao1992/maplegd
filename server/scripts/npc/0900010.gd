@@ -5,5 +5,9 @@ extends NpcScript
 
 
 func talk() -> void:
-	await say(todo("Either the event hasn't started yet, or you've already joined this event in the last 24 hours. "
-			+ "Please try again later!"))
+	await say(
+		todo(
+			"Either the event hasn't started yet, or you've already joined this event in the last 24 hours. "
+			+ "Please try again later!"
+		)
+	)

@@ -31,9 +31,20 @@ signal helper_toggled(quest_id: int)
 ## The player wants to forfeit [param quest_id].
 signal forfeit_requested(quest_id: int)
 
-enum Tab { AVAILABLE = 0, IN_PROGRESS = 1, COMPLETED = 2 }
+enum Tab {
+	AVAILABLE = 0,
+	IN_PROGRESS = 1,
+	COMPLETED = 2,
+}
 ## Row states (the icon).
-enum RowState { STARTABLE = 0, IN_PROGRESS = 1, COMPLETABLE = 2, COMPLETED = 3, TIMED = 4, CHAIN = 5 }
+enum RowState {
+	STARTABLE = 0,
+	IN_PROGRESS = 1,
+	COMPLETABLE = 2,
+	COMPLETED = 3,
+	TIMED = 4,
+	CHAIN = 5,
+}
 
 
 ## One row: an area header or a quest (or chain) row.
@@ -46,6 +57,7 @@ class Row:
 	## The chain's name ("parent"), empty for a single quest.
 	var chain: String = ""
 	var state: RowState = RowState.STARTABLE
+
 
 	## The row's identity across refreshes.
 	func get_key() -> String:
@@ -77,11 +89,22 @@ const CHECK_SIZE := Vector2(12, 12)
 const STATIC_ICON_Y: int = 55
 const ANIMATED_ICON_Y: int = 53
 ## Per state: the icon and, for animated ones, how far below y 53 it sits.
-const STATE_ICONS: Dictionary[RowState, String] = {RowState.STARTABLE: "icon5", RowState.IN_PROGRESS: "icon2",
-		RowState.COMPLETABLE: "icon3", RowState.COMPLETED: "icon4", RowState.TIMED: "icon7", RowState.CHAIN: "icon8"}
+const STATE_ICONS: Dictionary[RowState, String] = {
+	RowState.STARTABLE: "icon5",
+	RowState.IN_PROGRESS: "icon2",
+	RowState.COMPLETABLE: "icon3",
+	RowState.COMPLETED: "icon4",
+	RowState.TIMED: "icon7",
+	RowState.CHAIN: "icon8",
+}
 const VIEWED_ICON: String = "icon0"
-const ANIMATED_DROP: Dictionary[RowState, int] = {RowState.STARTABLE: 2, RowState.COMPLETABLE: 2,
-		RowState.IN_PROGRESS: 4, RowState.TIMED: 4, RowState.CHAIN: 4}
+const ANIMATED_DROP: Dictionary[RowState, int] = {
+	RowState.STARTABLE: 2,
+	RowState.COMPLETABLE: 2,
+	RowState.IN_PROGRESS: 4,
+	RowState.TIMED: 4,
+	RowState.CHAIN: 4,
+}
 const SELECT_COLOR := Color8(0x33, 0x66, 0x99)
 const SELECT_AT := Vector2(27, 53)
 const SELECT_WIDTH: float = 194.0
@@ -112,20 +135,23 @@ const DETAIL: NodePath = ^"BtDetail"
 const CLOSE: NodePath = ^"BtClose"
 
 ## Quests whose detail was opened this session (their "new" icon turns static).
-static var _viewed: Dictionary[int, bool] = {}
+static var _viewed: Dictionary[int, bool] = { }
 
 var quests: ClientQuests
 var layout: UiLayoutData
 ## Whether a quest is on the quest helper, and whether it could be added (the checkboxes).
-var in_helper: Callable = func(_quest_id: int) -> bool: return false
-var can_add_to_helper: Callable = func(_quest_id: int) -> bool: return false
+var in_helper: Callable = func(_quest_id: int) -> bool:
+	return false
+var can_add_to_helper: Callable = func(_quest_id: int) -> bool:
+	return false
 ## The text substitutions for the detail panel ([method DialogText.layout]'s context).
-var text_context: Callable = func() -> Dictionary: return {}
+var text_context: Callable = func() -> Dictionary:
+	return { }
 var info_window: QuestInfoWindow
 
 var _tab: int = Tab.AVAILABLE
 var _rows: Array[Row] = []
-var _collapsed: Dictionary[int, bool] = {}
+var _collapsed: Dictionary[int, bool] = { }
 var _selected: int = -1
 var _placed: bool = false
 ## The checkbox row a press began on (−1: none), toggled when the release lands on it too.
@@ -136,7 +162,6 @@ var _scroll: UiScrollBar
 var _detail: TextureButton
 var _has_animated_icons: bool = false
 var _rows_layer: Control
-
 
 var _repaint_queued: bool = false
 
@@ -218,7 +243,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_rows_layer = get_node(ROWS_LAYER)
 	_scroll = get_node(SCROLL)
-	_scroll.scrolled.connect(func(_first: int) -> void: redraw())
+	_scroll.scrolled.connect(
+		func(_first: int) -> void:
+			redraw(),
+	)
 	_detail = get_node(DETAIL)
 	_detail.pressed.connect(_close_details)
 	(get_node(CLOSE) as TextureButton).pressed.connect(close_requested.emit)
@@ -252,7 +280,7 @@ func refresh() -> void:
 		return
 	var selected_key: String = _rows[_selected].get_key() if _selected >= 0 and _selected < _rows.size() else ""
 	_rows.clear()
-	var by_area: Dictionary[int, Array] = {}
+	var by_area: Dictionary[int, Array] = { }
 	for row: Row in _build_quest_rows():
 		var area: int = int(Assets.quest(row.quest_id).info.get("area", 0))
 		if not by_area.has(area):
@@ -288,7 +316,7 @@ func _build_quest_rows() -> Array[Row]:
 	var index: QuestIndexData = Assets.quest_index()
 	if index == null:
 		return rows
-	var chains: Dictionary[String, Array] = {}
+	var chains: Dictionary[String, Array] = { }
 	for quest_id: int in index.quest_ids:
 		var quest: QuestData = Assets.quest(quest_id)
 		if quest == null or QuestChecks.is_excluded(quest_id):
@@ -414,8 +442,10 @@ func _is_shown_in_tab(quest: QuestData) -> bool:
 	if _tab < DISABLE_KEYS.size() and int(quest.info.get(DISABLE_KEYS[_tab], 0)) != 0:
 		return false
 	var off_island: bool = quests.context.map_id >= VICTORIA_FIRST_MAP
-	return not (off_island and int(quest.info.get("area", 0)) == MAPLE_ISLAND_AREA
-			and (_tab == Tab.AVAILABLE or _tab == Tab.IN_PROGRESS))
+	return not (
+		off_island and int(quest.info.get("area", 0)) == MAPLE_ISLAND_AREA
+		and (_tab == Tab.AVAILABLE or _tab == Tab.IN_PROGRESS)
+	)
 
 
 ## Within an area: completion time first (Completed tab), then the start lvmin descending, then id.
@@ -434,21 +464,32 @@ func _compare_rows(a: Row, b: Row) -> bool:
 ## areas by title.
 static func _ordered_areas(areas: Array) -> Array:
 	var categories: Dictionary = Assets.quest_index().categories
-	var groups: Dictionary = categories.get("group", {})
+	var groups: Dictionary = categories.get("group", { })
 	var group_keys: Array = groups.keys()
-	group_keys.sort_custom(func(a: Variant, b: Variant) -> bool:
-		var sort_a: int = int(groups[a].get("sort", 0))
-		var sort_b: int = int(groups[b].get("sort", 0))
-		return sort_a < sort_b if sort_a != sort_b else int(str(a)) < int(str(b)))
+	group_keys.sort_custom(
+		func(a: Variant, b: Variant) -> bool:
+			var sort_a: int = int(groups[a].get("sort", 0))
+			var sort_b: int = int(groups[b].get("sort", 0))
+			return sort_a < sort_b if sort_a != sort_b else int(str(a)) < int(str(b)),
+	)
 	var ordered: Array = []
 	for key: Variant in group_keys:
-		var subs: Dictionary = groups[key].get("sub", {})
+		var subs: Dictionary = groups[key].get("sub", { })
 		var listed: Array = subs.keys()
-		listed.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
+		listed.sort_custom(
+			func(a: Variant, b: Variant) -> bool:
+				return int(str(a)) < int(str(b)),
+		)
 		if listed.is_empty():
 			# The catch-all group ("Normal"): every area not in another group, by title.
-			var rest: Array = areas.filter(func(area: int) -> bool: return area not in ordered and not _is_grouped(area))
-			rest.sort_custom(func(a: int, b: int) -> bool: return get_area_title(a) < get_area_title(b))
+			var rest: Array = areas.filter(
+				func(area: int) -> bool:
+					return area not in ordered and not _is_grouped(area),
+			)
+			rest.sort_custom(
+				func(a: int, b: int) -> bool:
+					return get_area_title(a) < get_area_title(b),
+			)
 			ordered.append_array(rest)
 			continue
 		for sub: Variant in listed:
@@ -462,8 +503,8 @@ static func _ordered_areas(areas: Array) -> Array:
 
 
 static func _is_grouped(area: int) -> bool:
-	for group: Variant in Assets.quest_index().categories.get("group", {}).values():
-		if area in (group as Dictionary).get("sub", {}).values():
+	for group: Variant in Assets.quest_index().categories.get("group", { }).values():
+		if area in (group as Dictionary).get("sub", { }).values():
 			return true
 	return false
 
@@ -481,12 +522,12 @@ static func get_area_title(area: int) -> String:
 ## The header fill of [param area]: its group's "color/sub" (ARGB as a signed 32-bit number); areas no group lists
 ## take Normal's.
 static func get_area_color(area: int) -> Color:
-	var groups: Dictionary = Assets.quest_index().categories.get("group", {})
-	var chosen: Dictionary = groups.get(NORMAL_GROUP, {})
+	var groups: Dictionary = Assets.quest_index().categories.get("group", { })
+	var chosen: Dictionary = groups.get(NORMAL_GROUP, { })
 	for group: Variant in groups.values():
-		if area in (group as Dictionary).get("sub", {}).values():
+		if area in (group as Dictionary).get("sub", { }).values():
 			chosen = group
-	var argb: int = int(chosen.get("color", {}).get("sub", -1)) & 0xFFFFFFFF
+	var argb: int = int(chosen.get("color", { }).get("sub", -1)) & 0xFFFFFFFF
 	return Color8((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF)
 
 
@@ -528,20 +569,32 @@ func _add_rows() -> void:
 		var row: Row = _rows[index]
 		var dy: float = ROW_PITCH * line
 		if row.header:
-			UiNodeCanvas.rect(_rows_layer, Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE), get_area_color(row.area))
+			UiNodeCanvas.rect(
+				_rows_layer,
+				Rect2(HEADER_FILL_AT + Vector2(0, dy), HEADER_FILL_SIZE),
+				get_area_color(row.area),
+			)
 			var button: String = "BtMax" if _collapsed.get(row.area, false) else "BtMin"
 			var basic: UiLayoutData = Assets.ui_layout("Basic")
 			var animation: SpriteAnimationData = basic.get_animation(button + "/normal") if basic != null else null
 			if animation != null and not animation.frames.is_empty():
 				UiNodeCanvas.texture(_rows_layer, animation.frames[0].texture, HEADER_BUTTON_AT + Vector2(0, dy))
-			_add_text(header_font, 12, HEADER_FORMAT % [get_area_title(row.area), row.count],
-					HEADER_TEXT_AT + Vector2(0, dy), Color.WHITE)
+			_add_text(
+				header_font,
+				12,
+				HEADER_FORMAT % [get_area_title(row.area), row.count],
+				HEADER_TEXT_AT + Vector2(0, dy),
+				Color.WHITE,
+			)
 			continue
 		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
-			UiNodeCanvas.rect(_rows_layer, Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)),
-					SELECT_COLOR)
+			UiNodeCanvas.rect(
+				_rows_layer,
+				Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)),
+				SELECT_COLOR,
+			)
 		if _tab == Tab.IN_PROGRESS:
 			_add_helper_check(row.quest_id, dy)
 		_add_state_icon(row, dy, shift)
@@ -555,8 +608,13 @@ func _add_rows() -> void:
 		var prefix_room: float = x - NAME_AT.x - shift
 		var room: float = (NAME_WIDTH_IN_PROGRESS - shift if _tab == Tab.IN_PROGRESS else NAME_WIDTH) - prefix_room
 		var row_name: String = row.chain if not row.chain.is_empty() else quest.quest_name
-		_add_text(font, ROW_FONT_SIZE, cut_text(font, ROW_FONT_SIZE, row_name, room), Vector2(x, NAME_AT.y + dy),
-				Color.WHITE if selected else NAME_COLOR)
+		_add_text(
+			font,
+			ROW_FONT_SIZE,
+			cut_text(font, ROW_FONT_SIZE, row_name, room),
+			Vector2(x, NAME_AT.y + dy),
+			Color.WHITE if selected else NAME_COLOR,
+		)
 
 
 ## [param row]'s state icon: static ones at (11, 55), animated ones at (11, 53 + 2 or 4).
@@ -585,8 +643,11 @@ func _add_state_icon(row: Row, dy: float, shift: float) -> void:
 		return
 	_has_animated_icons = true
 	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
-	UiNodeCanvas.texture(_rows_layer, frame.texture,
-			Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
+	UiNodeCanvas.texture(
+		_rows_layer,
+		frame.texture,
+		Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy),
+	)
 
 
 ## [param animation]'s frame at [param time_ms], looping.
@@ -629,10 +690,13 @@ func _gui_input(event: InputEvent) -> void:
 		_dragging = false
 		# The In Progress checkbox toggles on the button's release over the checkbox it was pressed on.
 		if _pressed_check >= 0 and _check_line_at(click.position) == _pressed_check:
-			var checked: Row = _rows[_scroll.first + _pressed_check] \
-					if _scroll.first + _pressed_check < _rows.size() else null
-			if checked != null and not checked.header \
-					and (can_add_to_helper.call(checked.quest_id) or in_helper.call(checked.quest_id)):
+			var checked: Row = (
+				_rows[_scroll.first + _pressed_check] if _scroll.first + _pressed_check < _rows.size() else null
+			)
+			if (
+				checked != null and not checked.header
+				and (can_add_to_helper.call(checked.quest_id) or in_helper.call(checked.quest_id))
+			):
 				helper_toggled.emit(checked.quest_id)
 			redraw()
 		_pressed_check = -1

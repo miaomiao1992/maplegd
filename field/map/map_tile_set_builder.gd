@@ -95,7 +95,7 @@ static func get_grid_offset(x: int, y: int) -> Vector2i:
 
 ## Maps each (variant, number) of [param tile_set] to its source id.
 static func get_sources(tile_set: TileSet) -> Dictionary:
-	var sources: Dictionary = {}
+	var sources: Dictionary = { }
 	for index: int in tile_set.get_source_count():
 		var id: int = tile_set.get_source_id(index)
 		var source := tile_set.get_source(id) as TileSetAtlasSource

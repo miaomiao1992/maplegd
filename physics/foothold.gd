@@ -89,7 +89,9 @@ func side_of(px: int, py: int) -> int:
 ## Returns true when a path ending at ([param end_x], [param end_y]) really passes the shared corner of
 ## [param first] (ending there) and [param second] (starting there) instead of grazing it.
 static func passes_corner(first: Foothold, second: Foothold, end_x: int, end_y: int) -> bool:
-	var convex: bool = (first.x2 - first.x1) * (second.y2 - first.y1) - (second.x2 - first.x1) * (first.y2 - first.y1) <= 0
+	var convex: bool = (
+		(first.x2 - first.x1) * (second.y2 - first.y1) - (second.x2 - first.x1) * (first.y2 - first.y1) <= 0
+	)
 	var past_first: bool = first.side_of(end_x, end_y) > 0
 	if convex:
 		if past_first:

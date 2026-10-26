@@ -104,8 +104,11 @@ func _repaint() -> void:
 	var art: UiLayoutData = Assets.ui_layout("Tooltip")
 	var divider: SpriteData = art.get_canvas("WorldMap/Line") if art != null else null
 	if divider != null:
-		UiNodeCanvas.stretched(_canvas, divider.texture, Rect2(LINE_AT_X, pad + font_height + 2, size.x - 2 * LINE_AT_X,
-				divider.texture.get_height()))
+		UiNodeCanvas.stretched(
+			_canvas,
+			divider.texture,
+			Rect2(LINE_AT_X, pad + font_height + 2, size.x - 2 * LINE_AT_X, divider.texture.get_height()),
+		)
 	_add_centered(font, lines[1], pad + font_height + 5)
 
 

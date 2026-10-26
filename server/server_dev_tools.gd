@@ -22,7 +22,7 @@ static func is_admin(session: ClientSession) -> bool:
 ## Tells [param session] whether it is an admin and its current switches (on field entry and after a change).
 static func send_state(session: ClientSession) -> void:
 	var admin: bool = is_admin(session)
-	session.send_to_client(Packet.dev_state(admin, session.character.dev.to_dictionary() if admin else {}))
+	session.send_to_client(Packet.dev_state(admin, session.character.dev.to_dictionary() if admin else { }))
 
 
 ## A dev request ([constant Packet.DEV]) from [param session]; dropped unless it is an admin.
@@ -31,12 +31,12 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		return
 	match str(message.get("action", "")):
 		Packet.DEV_SETTINGS:
-			session.character.dev.apply(message.get("settings", {}))
+			session.character.dev.apply(message.get("settings", { }))
 			session.character.stats.overrides = session.character.dev.stat_overrides
 			session.character.refresh_stats()
 			send_state(session)
 		Packet.DEV_STATS:
-			_set_stats(session, message.get("values", {}))
+			_set_stats(session, message.get("values", { }))
 		Packet.DEV_LOOK:
 			_set_look(session, message)
 		Packet.DEV_BUFF:
@@ -47,8 +47,12 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			else:
 				ServerBuffs._set_skill_stats(server, session, skill, level)
 		Packet.DEV_QUEST:
-			_set_quest(session, int(message.get("quest_id", 0)), int(message.get("state", 0)),
-					str(message.get("value", "")))
+			_set_quest(
+				session,
+				int(message.get("quest_id", 0)),
+				int(message.get("state", 0)),
+				str(message.get("value", "")),
+			)
 		Packet.DEV_SLOTS:
 			_set_slots(session, message)
 		Packet.DEV_PET:
@@ -66,9 +70,14 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		Packet.DEV_SPAWN:
 			_spawn(session, int(message.get("mob_id", 0)), clampi(int(message.get("count", 1)), 1, MAX_SPAWN))
 		Packet.DEV_ITEM:
-			_make_item(server, session, int(message.get("item_id", 0)),
-					clampi(int(message.get("count", 1)), 1, MAX_ITEMS), bool(message.get("best", false)),
-					bool(message.get("drop", false)))
+			_make_item(
+				server,
+				session,
+				int(message.get("item_id", 0)),
+				clampi(int(message.get("count", 1)), 1, MAX_ITEMS),
+				bool(message.get("best", false)),
+				bool(message.get("drop", false)),
+			)
 		Packet.DEV_DRAG:
 			_drag(session, message)
 		Packet.DEV_VACUUM:
@@ -86,8 +95,15 @@ static func _drag(session: ClientSession, message: Dictionary) -> void:
 	var target_id: int = int(message.get("character_id", 0))
 	for target: ClientSession in session.field.sessions:
 		if target.character != null and target.character.id == target_id:
-			target.send_to_client(Packet.dev_hold(float(message.get("x", 0)), float(message.get("y", 0)),
-					float(message.get("vx", 0)), float(message.get("vy", 0)), bool(message.get("held", false))))
+			target.send_to_client(
+				Packet.dev_hold(
+					float(message.get("x", 0)),
+					float(message.get("y", 0)),
+					float(message.get("vx", 0)),
+					float(message.get("vy", 0)),
+					bool(message.get("held", false)),
+				)
+			)
 			return
 
 
@@ -108,8 +124,14 @@ static func _spawn(session: ClientSession, mob_id: int, count: int) -> void:
 
 ## Makes [param count] of item [param item_id] (equips with their highest stat rolls when [param best]): into the
 ## inventory, or dropped at the character's feet when [param drop] (or when they don't fit).
-static func _make_item(server: GameServer, session: ClientSession, item_id: int, count: int, best: bool,
-		drop: bool) -> void:
+static func _make_item(
+	server: GameServer,
+	session: ClientSession,
+	item_id: int,
+	count: int,
+	best: bool,
+	drop: bool,
+) -> void:
 	var item: ItemData = Assets.item(item_id)
 	if item == null:
 		_notice(session, "Item %d doesn't exist." % item_id)
@@ -120,8 +142,9 @@ static func _make_item(server: GameServer, session: ClientSession, item_id: int,
 	var pieces: int = count if equip or ServerPets.is_pet(item_id) else 1
 	var per_piece: int = 1 if pieces > 1 else count
 	for index: int in pieces:
-		var stats: Dictionary = EquipSlots.make_stats(item.info, server.random if not best else null, best) \
-				if equip else {}
+		var stats: Dictionary = (
+			EquipSlots.make_stats(item.info, server.random if not best else null, best) if equip else { }
+		)
 		if not drop:
 			var changed: Dictionary = character.inventory.add(item_id, per_piece, item.get_slot_max(), stats)
 			if not changed.is_empty():
@@ -132,9 +155,21 @@ static func _make_item(server: GameServer, session: ClientSession, item_id: int,
 
 
 ## The base stats that may be set, with their limits.
-const STAT_LIMITS: Dictionary = {"job": [0, 999], "strength": [0, 32767], "dexterity": [0, 32767],
-	"intelligence": [0, 32767], "luck": [0, 32767], "ap": [0, 32767], "sp": [0, 32767], "level": [1, 200], "hp": [0, 500000],
-	"mp": [0, 500000], "max_hp": [1, 500000], "max_mp": [0, 500000], "fame": [-30000, 30000]}
+const STAT_LIMITS: Dictionary = {
+	"job": [0, 999],
+	"strength": [0, 32767],
+	"dexterity": [0, 32767],
+	"intelligence": [0, 32767],
+	"luck": [0, 32767],
+	"ap": [0, 32767],
+	"sp": [0, 32767],
+	"level": [1, 200],
+	"hp": [0, 500000],
+	"mp": [0, 500000],
+	"max_hp": [1, 500000],
+	"max_mp": [0, 500000],
+	"fame": [-30000, 30000],
+}
 
 
 ## Sets the base stats in [param values] (within [constant STAT_LIMITS]; "sp" is the current job's book) and sends
@@ -190,7 +225,7 @@ static func _set_quest(session: ClientSession, quest_id: int, state: int, value:
 ## Sets the inventory tabs' slot counts ("slots": tab → count) and the storage's ("storage").
 static func _set_slots(session: ClientSession, message: Dictionary) -> void:
 	var inventory: Inventory = session.character.inventory
-	var slots: Dictionary = message.get("slots", {})
+	var slots: Dictionary = message.get("slots", { })
 	for tab: Variant in slots:
 		if int(tab) in ItemData.Tab.values():
 			inventory.slot_counts[int(tab)] = clampi(int(slots[tab]), 1, Inventory.MAX_SLOTS)

@@ -55,7 +55,10 @@ func get_placed_life() -> Array[Node2D]:
 		for node: Node in life.get_children() if life != null else []:
 			if node is Mob or node is Npc:
 				placed.append(node)
-	placed.sort_custom(func(a: Node2D, b: Node2D) -> bool: return a.get(&"spawn_id") < b.get(&"spawn_id"))
+	placed.sort_custom(
+		func(a: Node2D, b: Node2D) -> bool:
+			return a.get(&"spawn_id") < b.get(&"spawn_id"),
+	)
 	return placed
 
 
@@ -91,7 +94,10 @@ func to_data() -> MapData:
 	for node: MapBackground in _children_of(&"Backgrounds") + _children_of(&"Foregrounds"):
 		if node.data != null:
 			data.backgrounds.append(node.data)
-	data.backgrounds.sort_custom(func(a: BackgroundData, b: BackgroundData) -> bool: return a.id < b.id)
+	data.backgrounds.sort_custom(
+		func(a: BackgroundData, b: BackgroundData) -> bool:
+			return a.id < b.id,
+	)
 	for index: int in LAYER_COUNT:
 		data.layers.append(get_layer(index).to_data())
 	return data

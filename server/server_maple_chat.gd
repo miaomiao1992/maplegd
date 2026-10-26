@@ -12,11 +12,11 @@ const TEXT_LIMIT: int = 70
 
 var _world: WorldServer
 ## room id → member character ids by slot (0 = empty).
-var _rooms: Dictionary[int, Array] = {}
+var _rooms: Dictionary[int, Array] = { }
 ## character id → its room.
-var _room_of: Dictionary[int, int] = {}
+var _room_of: Dictionary[int, int] = { }
 ## invitee id → the rooms it was invited to.
-var _invites: Dictionary[int, Array] = {}
+var _invites: Dictionary[int, Array] = { }
 var _next_room_id: int = 1
 
 
@@ -65,7 +65,10 @@ func leave(session: ClientSession) -> void:
 	var slots: Array = _rooms[room_id]
 	slots[slots.find(character_id)] = 0
 	session.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_CLOSED))
-	if slots.all(func(member: Variant) -> bool: return int(member) == 0):
+	if slots.all(
+		func(member: Variant) -> bool:
+			return int(member) == 0,
+	):
 		_rooms.erase(room_id)
 		return
 	_send_members(room_id)
@@ -118,8 +121,13 @@ func _chat(session: ClientSession, raw_text: String) -> void:
 	if room_id == 0 or text.is_empty():
 		return
 	for member: ClientSession in _get_members(room_id):
-		member.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_LINE,
-				{"name": session.character.stats.character_name, "text": text}))
+		member.send_to_client(
+			Packet.maple_chat_event(
+				room_id,
+				Packet.MAPLE_CHAT_EVENT_LINE,
+				{ "name": session.character.stats.character_name, "text": text },
+			)
+		)
 
 
 ## Invites [param name_text] to the inviter's room: an unknown name is "no such user", a full room is refused. An
@@ -141,8 +149,13 @@ func _invite(session: ClientSession, name_text: String) -> void:
 	var invited: Array = _invites.get_or_add(target.character.id, [])
 	if not room_id in invited:
 		invited.append(room_id)
-	target.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_INVITE,
-			{"name": session.character.stats.character_name}))
+	target.send_to_client(
+		Packet.maple_chat_event(
+			room_id,
+			Packet.MAPLE_CHAT_EVENT_INVITE,
+			{ "name": session.character.stats.character_name },
+		)
+	)
 
 
 ## The invitee turned down room [param room_id]'s invite from [param inviter_name], who hears it if still there.
@@ -153,12 +166,17 @@ func _decline(session: ClientSession, room_id: int, inviter_name: String) -> voi
 	invited.erase(room_id)
 	var inviter: ClientSession = _world.find_session_by_name(inviter_name)
 	if inviter != null and _room_of.get(inviter.character.id, 0) == room_id:
-		inviter.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_DECLINED,
-				{"name": session.character.stats.character_name}))
+		inviter.send_to_client(
+			Packet.maple_chat_event(
+				room_id,
+				Packet.MAPLE_CHAT_EVENT_DECLINED,
+				{ "name": session.character.stats.character_name },
+			)
+		)
 
 
 func _send_result(session: ClientSession, action: int, room_id: int, result: int) -> void:
-	session.send_to_client(Packet.maple_chat_event(room_id, action, {"result": result}))
+	session.send_to_client(Packet.maple_chat_event(room_id, action, { "result": result }))
 
 
 ## The online members of room [param room_id].
@@ -178,9 +196,15 @@ func _send_members(room_id: int) -> void:
 	for slot: int in slots.size():
 		var member: ClientSession = _world.find_session_by_id(int(slots[slot]))
 		if member != null and member.character != null:
-			records.append({"slot": slot, "character_id": member.character.id,
-				"name": member.character.stats.character_name, "look": member.character.get_look()})
+			records.append(
+				{
+					"slot": slot,
+					"character_id": member.character.id,
+					"name": member.character.stats.character_name,
+					"look": member.character.get_look(),
+				}
+			)
 		else:
-			records.append({"slot": slot, "character_id": 0})
+			records.append({ "slot": slot, "character_id": 0 })
 	for member: ClientSession in _get_members(room_id):
-		member.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_MEMBERS, {"members": records}))
+		member.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_MEMBERS, { "members": records }))

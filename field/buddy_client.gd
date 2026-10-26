@@ -85,7 +85,7 @@ func find_entry(name_text: String) -> Dictionary:
 	for entry: Dictionary in entries:
 		if str(entry["name"]).nocasecmp_to(name_text) == 0:
 			return entry
-	return {}
+	return { }
 
 
 ## Handles a buddy message; false for any other.
@@ -130,7 +130,7 @@ func add(name_text: String, group: String) -> void:
 	elif is_blacklisted(name_text):
 		_hud.show_notice(BLACKLISTED % name_text)
 	else:
-		_send.call(Packet.buddy_request(Packet.BUDDY_ADD, {"name": name_text, "group": group, "memo": ""}))
+		_send.call(Packet.buddy_request(Packet.BUDDY_ADD, { "name": name_text, "group": group, "memo": "" }))
 
 
 ## Sends a buddy chat line to the buddies online on any channel, logging it at once (no balloon); with none, the
@@ -144,11 +144,15 @@ func send_chat(text: String) -> void:
 		_hud.chat_log.add_line(NO_BUDDIES, ChatLog.BUDDY)
 		return
 	_send.call(Packet.group_chat(Packet.GROUP_BUDDY, recipients, text))
-	_hud.chat_log.add_chat_line(CHAT_LINE % [_get_character_name.call(), text], ChatLog.BUDDY, _get_character_name.call(),
-			text)
+	_hud.chat_log.add_chat_line(
+		CHAT_LINE % [_get_character_name.call(), text],
+		ChatLog.BUDDY,
+		_get_character_name.call(),
+		text,
+	)
 
 
-func request(action: int, extra: Dictionary = {}) -> void:
+func request(action: int, extra: Dictionary = { }) -> void:
 	_send.call(Packet.buddy_request(action, extra))
 
 
@@ -184,15 +188,17 @@ func _show_result(result: int, name_text: String) -> void:
 ## accepts and Cancel declines (expiry answers nothing).
 func _show_invite(requester_id: int, requester: String) -> void:
 	if is_blacklisted(requester):
-		request(Packet.BUDDY_REPLY, {"character_id": requester_id, "accept": false})
+		request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": false })
 		return
 	# Friend Requests off: declined on its own, which the requester reads as not accepting (SP 4675).
 	if not GameOptions.get_options().is_on("friend_request"):
-		request(Packet.BUDDY_REPLY, {"character_id": requester_id, "accept": false, "auto": true})
+		request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": false, "auto": true })
 		return
 	var notice: RequestNotice = _hud.show_request_notice(REQUEST_FROM, NAME_LINE % requester, RequestNotice.PARTY_ICON)
-	notice.answered.connect(func(accepted: bool) -> void:
-		request(Packet.BUDDY_REPLY, {"character_id": requester_id, "accept": accepted}))
+	notice.answered.connect(
+		func(accepted: bool) -> void:
+			request(Packet.BUDDY_REPLY, { "character_id": requester_id, "accept": accepted }),
+	)
 
 
 ## "<where>" for a buddy's location answer: the map, Event Map, the channel's name or Cash Shop.

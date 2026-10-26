@@ -5,7 +5,14 @@
 class_name OmokGame
 extends RefCounted
 
-enum Move { OK, OCCUPIED, DOUBLE_THREE, NOT_YOUR_TURN, WIN, DRAW }
+enum Move {
+	OK,
+	OCCUPIED,
+	DOUBLE_THREE,
+	NOT_YOUR_TURN,
+	WIN,
+	DRAW,
+}
 
 const SIZE: int = 15
 const EMPTY: int = 0

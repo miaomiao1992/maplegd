@@ -33,8 +33,7 @@ const TOUCH_TYPES: Array[int] = [Type.TOUCH, Type.SCRIPT_TOUCH, Type.SPRING_1, T
 ## Types that never teleport within their own map (0x94DF9B).
 const NO_LOCAL_TELEPORT_TYPES: Array[int] = [Type.CHANGEABLE, Type.CHANGEABLE_HIDDEN]
 ## Types that run a server script when they lead nowhere (field.md "Portals and map transfer" 3).
-const SCRIPT_TYPES: Array[int] = [Type.SCRIPT, Type.SCRIPT_HIDDEN, Type.SCRIPT_HIDDEN_ANIMATED,
-		Type.SCRIPT_NEXT_STAGE]
+const SCRIPT_TYPES: Array[int] = [Type.SCRIPT, Type.SCRIPT_HIDDEN, Type.SCRIPT_HIDDEN_ANIMATED, Type.SCRIPT_NEXT_STAGE]
 ## Pressing up enters a portal within this many pixels of it horizontally (0x94DF9B passes 20) and
 ## vertically (0x712AB1).
 const KEY_HALF_WIDTH: int = 20
@@ -57,8 +56,17 @@ func _init(map_portals: Array[PortalData]) -> void:
 func find_key_portal(x: int, y: int) -> PortalData:
 	for index: int in range(portals.size() - 1, -1, -1):
 		var portal: PortalData = portals[index]
-		if portal.type != Type.SPAWN and box_has(portal.x - KEY_HALF_WIDTH, portal.y - KEY_HALF_HEIGHT,
-				portal.x + KEY_HALF_WIDTH, portal.y + KEY_HALF_HEIGHT, x, y):
+		if (
+			portal.type != Type.SPAWN
+			and box_has(
+				portal.x - KEY_HALF_WIDTH,
+				portal.y - KEY_HALF_HEIGHT,
+				portal.x + KEY_HALF_WIDTH,
+				portal.y + KEY_HALF_HEIGHT,
+				x,
+				y,
+			)
+		):
 			return portal
 	return null
 
@@ -74,8 +82,7 @@ func find_touch_portal(x: int, y: int) -> PortalData:
 		var half_width: int = int(portal.properties.get("hRange", DEFAULT_RANGE)) / 2
 		@warning_ignore("integer_division")
 		var half_height: int = int(portal.properties.get("vRange", DEFAULT_RANGE)) / 2
-		if box_has(portal.x - half_width, portal.y - half_height, portal.x + half_width, portal.y + half_height,
-				x, y):
+		if box_has(portal.x - half_width, portal.y - half_height, portal.x + half_width, portal.y + half_height, x, y):
 			return portal
 	return null
 

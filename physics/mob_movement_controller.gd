@@ -138,8 +138,10 @@ func can_jump_toward(toward: int) -> bool:
 			return false
 		near_depth = maxi(home.y + 75, near_depth)
 		far_depth = maxi(home.y + 100, far_depth)
-	var below: bool = space.find_foothold_below(near_x, at_y, near_depth)[0] != null \
-			and space.find_foothold_below(far_x, at_y, far_depth)[0] != null
+	var below: bool = (
+		space.find_foothold_below(near_x, at_y, near_depth)[0] != null
+		and space.find_foothold_below(far_x, at_y, far_depth)[0] != null
+	)
 	var near_ledge: Foothold = space.find_floor_at_or_above(near_x, at_y, at_y - 75)[0]
 	var far_ledge: Foothold = space.find_floor_at_or_above(far_x, at_y, at_y - 100)[0]
 	var above: bool = near_ledge != null and far_ledge != null
@@ -176,8 +178,7 @@ func set_target(chased: MovementController) -> void:
 ## Starts the next chunk from the drawn copy's state (v83 CMob 0x66B6FC: CVecCtrlMob::SetState 0x9BBD3D): the
 ## state is taken as whole numbers, the chase and the direction / flying decisions start over, and a new path
 ## is recorded.
-func begin_chunk(chunk_x: int, chunk_y: int, chunk_vx: int, chunk_vy: int, action: int,
-		on_foothold: Foothold) -> void:
+func begin_chunk(chunk_x: int, chunk_y: int, chunk_vx: int, chunk_vy: int, action: int, on_foothold: Foothold) -> void:
 	place(chunk_x, chunk_y, chunk_vx, chunk_vy, action, on_foothold)
 	target = null
 	direction = 0
@@ -337,8 +338,10 @@ func _think_flyer() -> void:
 		if fly_counter == 0:
 			fly_counter = random.next() % 60 + 60
 		var chased: Vector2i = _target_position()
-		fly_destination = Vector2i(chased.x + chase_x_random.next() % 240 - 120,
-				chased.y + chase_y_random.next() % 80 - 40)
+		fly_destination = Vector2i(
+			chased.x + chase_x_random.next() % 240 - 120,
+			chased.y + chase_y_random.next() % 80 - 40,
+		)
 		fly_group = -1
 		fly_counter -= 1
 		fly_heading = true
@@ -421,8 +424,11 @@ func _should_jump_at_wall() -> bool:
 	var adjacent: Foothold = foothold.next if input_x >= 0 else foothold.prev
 	if adjacent == null or adjacent.is_floor() or adjacent.direction_y * heading >= 0.0:
 		return true
-	var pressed_against: bool = (foothold_distance < 1.0) if input_x < 0 \
-			else (foothold.length - 1.0 < foothold_distance)
+	var pressed_against: bool = (
+		(foothold_distance < 1.0)
+		if input_x < 0
+		else (foothold.length - 1.0 < foothold_distance)
+	)
 	if pressed_against:
 		_steer(-input_x)
 		return false
@@ -444,8 +450,13 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 	return super._collision_detect_walk(start_distance, start_speed)
 
 
-func _collision_detect_float(start_x: float, start_y: float, start_vx: float, start_vy: float,
-		first_pass: bool) -> bool:
+func _collision_detect_float(
+	start_x: float,
+	start_y: float,
+	start_vx: float,
+	start_vy: float,
+	first_pass: bool,
+) -> bool:
 	if move_ability == MoveAbility.FLY:
 		_keep_flyer_inside()
 		return false
@@ -533,8 +544,10 @@ func _keep_jumper_in_range(moved: float, start_distance: float, start_speed: flo
 		_shorten_chase()
 		return null
 	if beyond != null and beyond.direction_y * moved > 0.0:
-		if (target == null or target.group == group) \
-				and ((moved < 0.0 and reach.x < on.x1) or (moved > 0.0 and reach.y > on.x2)):
+		if (
+			(target == null or target.group == group)
+			and ((moved < 0.0 and reach.x < on.x1) or (moved > 0.0 and reach.y > on.x2))
+		):
 			return null
 	if target != null and _target_position().y > y and _chase_rand() % 2 != 0:
 		return null

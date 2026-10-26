@@ -42,16 +42,20 @@ static func sort(container: Node) -> void:
 		if owner_node != null and (not is_instance_valid(owner_node) or owner_node.get_parent() != container):
 			owner_node = null
 		if owner_node != null and node.has_meta(RELATIVE_Z_META):
-			entries.append([get_key(owner_node) + int(node.get_meta(RELATIVE_Z_META)), node.get_index(), 0, index, node])
+			entries.append(
+				[get_key(owner_node) + int(node.get_meta(RELATIVE_Z_META)), node.get_index(), 0, index, node]
+			)
 			continue
 		var anchor: Node = owner_node if owner_node != null else node
 		var side: int = int(node.get_meta(SIDE_META, 0)) if owner_node != null else 0
 		entries.append([get_key(anchor), anchor.get_index(), side, index, node])
-	entries.sort_custom(func(a: Array, b: Array) -> bool:
+	entries.sort_custom(
+		func(a: Array, b: Array) -> bool:
 			for field: int in 4:
 				if a[field] != b[field]:
 					return a[field] < b[field]
-			return false)
+			return false,
+	)
 	for index: int in entries.size():
 		var node: Node = entries[index][4]
 		if node.get_index() != index:
@@ -70,8 +74,9 @@ static func get_key(node: Node) -> int:
 		return -10 * _get_z_mass((node as RemoteCharacter).playback, node) + KIND_CHARACTER
 	if node is PetView and not node.has_meta(SIDE_META):
 		var pet := node as PetView
-		var chasing: bool = pet.movement is PetMovementController \
-				and not is_nan((pet.movement as PetMovementController).drop_x)
+		var chasing: bool = (
+			pet.movement is PetMovementController and not is_nan((pet.movement as PetMovementController).drop_x)
+		)
 		return -10 * _get_z_mass(pet.movement, node) + (KIND_PET_CHASING if chasing else KIND_PET)
 	if node is DropView:
 		return -10 * int(node.get_meta(Z_MASS_META, 0)) + KIND_DROP

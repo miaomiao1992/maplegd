@@ -7,14 +7,14 @@ extends Resource
 
 ## Single canvases, numbered-canvas animations, named-canvas sets (fonts such as "gauge/number"), buttons (state
 ## name → animation, plus their ids) and "vector:" points.
-@export var canvases: Dictionary = {}
-@export var animations: Dictionary = {}
-@export var sets: Dictionary = {}
-@export var buttons: Dictionary = {}
-@export var button_ids: Dictionary = {}
-@export var vectors: Dictionary = {}
+@export var canvases: Dictionary = { }
+@export var animations: Dictionary = { }
+@export var sets: Dictionary = { }
+@export var buttons: Dictionary = { }
+@export var button_ids: Dictionary = { }
+@export var vectors: Dictionary = { }
 ## Plain values (numbers and strings) by path, e.g. KeyBindings.img's palette "pid/0".
-@export var values: Dictionary = {}
+@export var values: Dictionary = { }
 ## Every path in the image's order, which is also the draw order (back to front).
 @export var order: PackedStringArray = PackedStringArray()
 
@@ -31,7 +31,7 @@ func get_animation(path: String) -> SpriteAnimationData:
 
 ## The named canvases at [param path] (e.g. a digit font: "0".."9", "slash"), empty when none.
 func get_set(path: String) -> Dictionary:
-	return sets.get(path, {})
+	return sets.get(path, { })
 
 
 ## The "vector:" point at [param path], or [param default].
@@ -64,4 +64,4 @@ func get_value(path: String, default: Variant = null) -> Variant:
 
 ## Button [param path]'s state animations ("normal", "pressed", "disabled", "mouseOver" …), empty when none.
 func get_button(path: String) -> Dictionary:
-	return buttons.get(path, {})
+	return buttons.get(path, { })

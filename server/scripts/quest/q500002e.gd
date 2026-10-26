@@ -9,7 +9,10 @@ const ELIXIR: int = 2010005
 
 
 func talk() -> void:
-	if await say(todo("...The World Tree. Long ago, I fought something beneath it. That is all you need to know."),
-			false, true) != NEXT:
+	if await say(
+		todo("...The World Tree. Long ago, I fought something beneath it. That is all you need to know."),
+		false,
+		true,
+	) != NEXT:
 		return
 	complete_with([[COUPON, 3], [ELIXIR, 50]])

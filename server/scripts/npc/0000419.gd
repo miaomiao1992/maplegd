@@ -6,6 +6,10 @@ const TICKETING_BOOTH: int = 10003060
 
 
 func talk() -> void:
-	if await ask_yes_no(todo("This device is connected to the outside. Will you give up and leave this place? You'll "
-			+ "have to start from the beginning the next time you come here...")) == YES:
+	if await ask_yes_no(
+		todo(
+			"This device is connected to the outside. Will you give up and leave this place? You'll "
+			+ "have to start from the beginning the next time you come here..."
+		)
+	) == YES:
 		warp(TICKETING_BOOTH)

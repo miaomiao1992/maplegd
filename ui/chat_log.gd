@@ -32,27 +32,63 @@ const WEATHER: int = 31
 ## white. 1 (whisper) and 3 (buddy) come from the user palette, here its defaults; 4 and 5 too (their palette
 ## entries aren't known, white is assumed). Types from [constant SYSTEM_VARIANT] up are system lines.
 const TEXT_COLORS: Dictionary[int, Color] = {
-	1: Color(0x00FF00FF), 2: Color(0xFF99CCFF), 3: Color(0xFF9900FF), 6: Color(0xBBBBBBFF), 20: Color(0xBBBBBBFF),
-	7: Color(0xFFFF00FF), 21: Color(0xFFFF00FF), 24: Color(0xFFFF00FF), 28: Color(0xFFFF00FF),
-	8: Color(0xFFF080FF), 9: Color(0x60CEFFFF), 10: Color(0x000000FF), 33: Color(0x000000FF),
-	11: Color(0xFFAFAFFF), 12: Color(0x003F7FFF), 13: Color(0x770042FF), 15: Color(0x462706FF),
-	23: Color(0x462706FF), 16: Color(0xCDFF00FF), 17: Color(0x6C4CE3FF), 18: Color(0xFFFE99FF),
-	19: Color(0x462705FF), 22: Color(0x7DFFEEFF), 25: Color(0xFC8BE5FF), 26: Color(0xFC8BE5FF),
-	27: Color(0xFC8BE5FF), 29: Color(0xFFE566FF), 34: Color(0xFF0000FF), 35: Color(0xFF0000FF),
-	36: Color(0xFF0000FF), 37: Color(0x09454CFF), 38: Color(0x0F5962FF), 39: Color(0x000000FF),
-	40: Color(0xFFFFFFFF), 41: Color(0x0000FFFF),
+	1: Color(0x00FF00FF),
+	2: Color(0xFF99CCFF),
+	3: Color(0xFF9900FF),
+	6: Color(0xBBBBBBFF),
+	20: Color(0xBBBBBBFF),
+	7: Color(0xFFFF00FF),
+	21: Color(0xFFFF00FF),
+	24: Color(0xFFFF00FF),
+	28: Color(0xFFFF00FF),
+	8: Color(0xFFF080FF),
+	9: Color(0x60CEFFFF),
+	10: Color(0x000000FF),
+	33: Color(0x000000FF),
+	11: Color(0xFFAFAFFF),
+	12: Color(0x003F7FFF),
+	13: Color(0x770042FF),
+	15: Color(0x462706FF),
+	23: Color(0x462706FF),
+	16: Color(0xCDFF00FF),
+	17: Color(0x6C4CE3FF),
+	18: Color(0xFFFE99FF),
+	19: Color(0x462705FF),
+	22: Color(0x7DFFEEFF),
+	25: Color(0xFC8BE5FF),
+	26: Color(0xFC8BE5FF),
+	27: Color(0xFC8BE5FF),
+	29: Color(0xFFE566FF),
+	34: Color(0xFF0000FF),
+	35: Color(0xFF0000FF),
+	36: Color(0xFF0000FF),
+	37: Color(0x09454CFF),
+	38: Color(0x0F5962FF),
+	39: Color(0x000000FF),
+	40: Color(0xFFFFFFFF),
+	41: Color(0x0000FFFF),
 }
 const SYSTEM_VARIANT: int = 10000
 ## Background color by type; types missing here have none.
 const BACKGROUNDS: Dictionary[int, Color] = {
-	10: Color(0xFFFFFFB0), 12: Color(0xCAE7FFB0), 13: Color(0xFFBFDDCC), 15: Color(0xFFC600DD), 19: Color(0x99CC33FF),
-	23: Color(0xFFC600DD), 27: Color(0x4D1AAD2C), 33: Color(0xFFFF00B0), 34: Color(0xFFFFFFFF), 36: Color(0xFFFFFFFF),
-	37: Color(0x5DEFDCDD), 39: Color(0x50F9D7DD), 40: Color(0xFF5C5980),
+	10: Color(0xFFFFFFB0),
+	12: Color(0xCAE7FFB0),
+	13: Color(0xFFBFDDCC),
+	15: Color(0xFFC600DD),
+	19: Color(0x99CC33FF),
+	23: Color(0xFFC600DD),
+	27: Color(0x4D1AAD2C),
+	33: Color(0xFFFF00B0),
+	34: Color(0xFFFFFFFF),
+	36: Color(0xFFFFFFFF),
+	37: Color(0x5DEFDCDD),
+	39: Color(0x50F9D7DD),
+	40: Color(0xFF5C5980),
 }
 
 ## [type, text, "[HH:MM]", extras], oldest first; extras: {"channel", "whisper"} for a megaphone's channel badge.
 var lines: Array[Array] = []
-var _counts: Dictionary[int, int] = {}
+var _counts: Dictionary[int, int] = { }
 ## The users' chat lines a report attaches (social.md "Report" 5-6): {"sender", "text", "kind" (the line's type)},
 ## oldest first, at most [constant MAX_RECORDS].
 var records: Array[Dictionary] = []
@@ -60,7 +96,7 @@ var records: Array[Dictionary] = []
 
 ## Adds [param text] as the newest line of [param type], stamped with the local time.
 ## [param extras]: a megaphone line's badge ({"channel", "whisper"}), drawn after its "Name :" prefix.
-func add_line(text: String, type: int = NORMAL, extras: Dictionary = {}) -> void:
+func add_line(text: String, type: int = NORMAL, extras: Dictionary = { }) -> void:
 	var now: Dictionary = Time.get_time_dict_from_system()
 	lines.append([type, text, "[%02d:%02d]" % [now["hour"], now["minute"]], extras])
 	_counts[type] = _counts.get(type, 0) + 1
@@ -70,8 +106,8 @@ func add_line(text: String, type: int = NORMAL, extras: Dictionary = {}) -> void
 
 
 ## Adds a user's chat line [param text] (as [method add_line]) and its record: [param sender] said [param said].
-func add_chat_line(text: String, type: int, sender: String, said: String, extras: Dictionary = {}) -> void:
-	records.append({"sender": sender, "text": said, "kind": type})
+func add_chat_line(text: String, type: int, sender: String, said: String, extras: Dictionary = { }) -> void:
+	records.append({ "sender": sender, "text": said, "kind": type })
 	if records.size() > MAX_RECORDS:
 		records.pop_front()
 	add_line(text, type, extras)

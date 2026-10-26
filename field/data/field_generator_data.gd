@@ -22,4 +22,4 @@ func get_entry(map_id: int) -> Dictionary:
 		var term: int = maxi(int(entry["term"]), 1)
 		if map_id >= base and map_id < base + term * int(entry["count"]) and (map_id - base) % term == 0:
 			return entry
-	return {}
+	return { }

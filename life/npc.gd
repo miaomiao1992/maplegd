@@ -45,9 +45,10 @@ const SEEK_LEAD_MS: float = 0.5
 ## Lines the NPC says without a gesture ("info/speak").
 @export var speeches: PackedStringArray = []
 ## The template's other "info" properties, keyed by WZ name.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## The citizen line said instead of a plain line, or "" (set by the field; npcs.md 5).
-var get_citizen_line: Callable = func(_npc: Npc) -> String: return ""
+var get_citizen_line: Callable = func(_npc: Npc) -> String:
+	return ""
 @export_group("Placement")
 ## Index of the placement within its map (the map's "life/<id>").
 @export var spawn_id: int
@@ -149,10 +150,17 @@ func covers(point: Vector2) -> bool:
 		var on_icon: Vector2 = icon.global_transform.affine_inverse() * (parent_transform * point)
 		if icon.get_rect().has_point(on_icon):
 			return true
-	var area := Rect2i(Vector2i(int(info.get("dcLeft", DEFAULT_CLICK_AREA.position.x)),
-			int(info.get("dcTop", DEFAULT_CLICK_AREA.position.y))), Vector2i.ZERO)
-	area.end = Vector2i(int(info.get("dcRight", DEFAULT_CLICK_AREA.end.x)),
-			int(info.get("dcBottom", DEFAULT_CLICK_AREA.end.y)))
+	var area := Rect2i(
+		Vector2i(
+			int(info.get("dcLeft", DEFAULT_CLICK_AREA.position.x)),
+			int(info.get("dcTop", DEFAULT_CLICK_AREA.position.y)),
+		),
+		Vector2i.ZERO,
+	)
+	area.end = Vector2i(
+		int(info.get("dcRight", DEFAULT_CLICK_AREA.end.x)),
+		int(info.get("dcBottom", DEFAULT_CLICK_AREA.end.y)),
+	)
 	return area.has_point(Vector2i(point.floor() - position))
 
 

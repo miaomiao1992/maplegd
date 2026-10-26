@@ -42,13 +42,17 @@ const HUD_LAYER: int = 10
 const LINK_TIP_CLOSE_DISTANCE: float = 20.0
 ## The chat-target keys' targets: All, Party, Buddy ([ChatInput] targets).
 const CHAT_TARGETS: Dictionary[int, int] = {
-	KeyMapData.MENU_CHAT_ALL: 0, KeyMapData.MENU_CHAT_PARTY: 3, KeyMapData.MENU_CHAT_BUDDY: 1,
+	KeyMapData.MENU_CHAT_ALL: 0,
+	KeyMapData.MENU_CHAT_PARTY: 3,
+	KeyMapData.MENU_CHAT_BUDDY: 1,
 }
 ## SP 4917 and 4918, shown one after another as screen messages when Picture Mode starts.
-const PICTURE_MODE_RULES: String = \
-		"No using quickslot items. Using certain hotkeys or skills may exit the picture mode."
-const PICTURE_MODE_END: String = \
-		"You can either press the picture mode hotkey again or the Esc button to end picture mode."
+const PICTURE_MODE_RULES: String = (
+	"No using quickslot items. Using certain hotkeys or skills may exit the picture mode."
+)
+const PICTURE_MODE_END: String = (
+	"You can either press the picture mode hotkey again or the Esc button to end picture mode."
+)
 ## The screen message (live 2026-10-25_16-35-04 / 07; ui-windows.md "Picture Mode"): bold #00FF00 Arial 20 (17 on
 ## screens narrower than 1024) with a 1 px black outline, centered on the screen, the glyph tops at y 92; it holds
 ## 2000 ms at full alpha, then fades out over 500 ms (no fade-in); the next line starts 3000 ms after the last.
@@ -99,9 +103,11 @@ var screenshots := Screenshots.new()
 ## The game controller (Options → controller).
 var controller := ControllerInput.new()
 ## Whether the current map forces its resolution (the Options window then refuses a new one, SP 4691).
-var is_resolution_locked: Callable = func() -> bool: return false
+var is_resolution_locked: Callable = func() -> bool:
+	return false
 ## The current map (for the world map), set by the field.
-var get_map_id: Callable = func() -> int: return 0
+var get_map_id: Callable = func() -> int:
+	return 0
 var quest_helper: QuestHelper
 ## The Party HP window, shown while the character is in a party and Display HP is on (the default).
 var party_hp_window: PartyHpWindow
@@ -118,20 +124,26 @@ var party_client: PartyClient
 ## The buddy list and blacklist, for the user list (set by the field).
 var buddy_client: BuddyClient
 ## The local character's id (set by the field).
-var get_character_id: Callable = func() -> int: return 0
+var get_character_id: Callable = func() -> int:
+	return 0
 ## The current map's name, whispering a name and inviting a name to the party (set by the field; the buddy list
 ## uses them).
-var get_map_name: Callable = func() -> String: return ""
-var whisper_to: Callable = func(_name_text: String) -> void: pass
-var invite_to_party: Callable = func(_name_text: String) -> void: pass
+var get_map_name: Callable = func() -> String:
+	return ""
+var whisper_to: Callable = func(_name_text: String) -> void:
+	pass
+var invite_to_party: Callable = func(_name_text: String) -> void:
+	pass
 ## Asks for a character's Character Info by id (the buddy menu's INFO; the server answers for the same map).
-var request_info: Callable = func(_character_id: int) -> void: pass
+var request_info: Callable = func(_character_id: int) -> void:
+	pass
 ## The open megaphone dialog, closed when its line goes out.
 var _megaphone_dialog: MegaphoneDialog
 var field_timer: FieldTimer
 var equipment_window: EquipmentWindow
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
-var look_source: Callable = func() -> Array: return []
+var look_source: Callable = func() -> Array:
+	return []
 var revive_window: ReviveWindow
 ## The client's one exclusive request gate (the inventory and the revive window share it).
 var exclusive_gate := ExclusiveGate.new()
@@ -154,7 +166,7 @@ var _link_tips: Array[ItemToolTip] = []
 var _link_tips_key: String = ""
 var _link_pressed_at := Vector2.ZERO
 ## The character's items and stats the link tooltip compares with (set by the field).
-var inventory_view: Dictionary = {}
+var inventory_view: Dictionary = { }
 var character_stats: CharacterStats
 ## The map's item weather and its floating notice.
 var weather_view := WeatherView.new()
@@ -188,10 +200,10 @@ var _modals: Array = []
 ## Esc's stack (decomp/spec/ui.md "Esc"): open windows in the order they opened, each with how it closes (the
 ## same path as its X). Clicking a window doesn't reorder it.
 var _escape_stack: Array[Control] = []
-var _escape_close: Dictionary[Control, Callable] = {}
+var _escape_close: Dictionary[Control, Callable] = { }
 ## Windows with a saved position (WindowPlacement): window → its id; the ones restored at the current resolution.
-var _placement_ids: Dictionary[Control, int] = {}
-var _restored: Dictionary[Control, bool] = {}
+var _placement_ids: Dictionary[Control, int] = { }
+var _restored: Dictionary[Control, bool] = { }
 
 
 func _init() -> void:
@@ -249,34 +261,38 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	_track_escape(item_window, toggle_item_window)
 	item_window.number_wanted.connect(ask_number)
 	if status_bar != null:
-		status_bar.button_clicked.connect(func(button_name: String) -> void:
-			if button_name == "Inven":
-				toggle_item_window()
-			elif button_name == "Mailbox":
-				mailbox_wanted.emit())
-		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
-			if menu == "shortcut" and entry == "Item":
-				toggle_item_window()
-			elif menu == "menu" and entry == "Channel":
-				channel_window_wanted.emit()
-			elif menu == "menu" and entry == "GameOpt":
-				open_options_window()
-			elif menu == "menu" and entry == "Logout":
-				logout_wanted.emit()
-			elif menu == "menu" and entry == "Quit":
-				quit_wanted.emit()
-			elif menu == "menu" and entry == "Claim":
-				report_wanted.emit()
-			elif menu == "shortcut" and entry == "Comm":
-				toggle_user_list(UserListWindow.Tab.BUDDY)
-			elif menu == "shortcut" and entry == "Party":
-				toggle_user_list(UserListWindow.Tab.PARTY)
-			elif menu == "shortcut" and entry == "Messenger":
-				maple_chat_wanted.emit()
-			elif menu == "shortcut" and entry == "Mailbox":
-				mailbox_wanted.emit()
-			elif menu == "shortcut" and entry == "Crafting":
-				crafting_wanted.emit())
+		status_bar.button_clicked.connect(
+			func(button_name: String) -> void:
+				if button_name == "Inven":
+					toggle_item_window()
+				elif button_name == "Mailbox":
+					mailbox_wanted.emit(),
+		)
+		status_bar.submenu.entry_chosen.connect(
+			func(menu: String, entry: String) -> void:
+				if menu == "shortcut" and entry == "Item":
+					toggle_item_window()
+				elif menu == "menu" and entry == "Channel":
+					channel_window_wanted.emit()
+				elif menu == "menu" and entry == "GameOpt":
+					open_options_window()
+				elif menu == "menu" and entry == "Logout":
+					logout_wanted.emit()
+				elif menu == "menu" and entry == "Quit":
+					quit_wanted.emit()
+				elif menu == "menu" and entry == "Claim":
+					report_wanted.emit()
+				elif menu == "shortcut" and entry == "Comm":
+					toggle_user_list(UserListWindow.Tab.BUDDY)
+				elif menu == "shortcut" and entry == "Party":
+					toggle_user_list(UserListWindow.Tab.PARTY)
+				elif menu == "shortcut" and entry == "Messenger":
+					maple_chat_wanted.emit()
+				elif menu == "shortcut" and entry == "Mailbox":
+					mailbox_wanted.emit()
+				elif menu == "shortcut" and entry == "Crafting":
+					crafting_wanted.emit(),
+		)
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
@@ -285,7 +301,8 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	equipment_window = EquipmentWindow.create()
 	equipment_window.inventory = inventory
 	equipment_window.tool_tip_layer = _popups
-	equipment_window.get_look = func() -> Array: return look_source.call()
+	equipment_window.get_look = func() -> Array:
+		return look_source.call()
 	if item_window != null:
 		equipment_window.stats = item_window.stats
 	equipment_window.visible = false
@@ -293,28 +310,42 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	equipment_window.close_requested.connect(toggle_equipment_window)
 	_track_placement(equipment_window, WindowPlacement.Id.EQUIPMENT)
 	_track_escape(equipment_window, toggle_equipment_window)
-	equipment_window.move_requested.connect(func(tab: int, source: int, destination: int) -> void:
-		if exclusive_gate.begin(true):
-			item_window.move_requested.emit(tab, source, destination, 1))
+	equipment_window.move_requested.connect(
+		func(tab: int, source: int, destination: int) -> void:
+			if exclusive_gate.begin(true):
+				item_window.move_requested.emit(tab, source, destination, 1),
+	)
 	if item_window != null:
 		equipment_window.inventory_held = item_window.get_held
 		equipment_window.release_inventory_held = item_window.release_held
-		equipment_window.equip_requested.connect(func(_tab: int, slot: int, destination: int) -> void:
-			if _tab == ItemData.Tab.EQUIP:
-				item_window.try_equip(slot, destination)
-			elif _tab == ItemData.Tab.USE or _tab == ItemData.Tab.CASH:
-				# A Use or Cash item on a worn item: the Equip tab's, or the Deco tab's (items.md "Scrolling" 1).
-				item_window.try_scroll(slot, ItemData.Tab.DECO if equipment_window.current_tab == 1
-						else ItemData.Tab.EQUIP, destination, _tab))
+		equipment_window.equip_requested.connect(
+			func(_tab: int, slot: int, destination: int) -> void:
+				if _tab == ItemData.Tab.EQUIP:
+					item_window.try_equip(slot, destination)
+				elif _tab == ItemData.Tab.USE or _tab == ItemData.Tab.CASH:
+					# A Use or Cash item on a worn item: the Equip tab's, or the Deco tab's (items.md "Scrolling" 1).
+					item_window.try_scroll(
+						slot,
+						(ItemData.Tab.DECO
+							if equipment_window.current_tab == 1
+							else ItemData.Tab.EQUIP),
+						destination,
+						_tab,
+					),
+		)
 		item_window.equipment_held = equipment_window.get_held
 		item_window.release_equipment_held = equipment_window.release_held
 	if status_bar != null:
-		status_bar.button_clicked.connect(func(button_name: String) -> void:
-			if button_name == "Equip":
-				toggle_equipment_window())
-		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
-			if menu == "shortcut" and entry == "Equip":
-				toggle_equipment_window())
+		status_bar.button_clicked.connect(
+			func(button_name: String) -> void:
+				if button_name == "Equip":
+					toggle_equipment_window(),
+		)
+		status_bar.submenu.entry_chosen.connect(
+			func(menu: String, entry: String) -> void:
+				if menu == "shortcut" and entry == "Equip":
+					toggle_equipment_window(),
+		)
 	_raise_popups()
 
 
@@ -343,12 +374,16 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	_track_escape(stat_window, toggle_stat_window)
 	stat_window.number_wanted.connect(ask_number)
 	if status_bar != null:
-		status_bar.button_clicked.connect(func(button_name: String) -> void:
-			if button_name == "Stat":
-				toggle_stat_window())
-		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
-			if menu == "shortcut" and entry == "Stat":
-				toggle_stat_window())
+		status_bar.button_clicked.connect(
+			func(button_name: String) -> void:
+				if button_name == "Stat":
+					toggle_stat_window(),
+		)
+		status_bar.submenu.entry_chosen.connect(
+			func(menu: String, entry: String) -> void:
+				if menu == "shortcut" and entry == "Stat":
+					toggle_stat_window(),
+		)
 	_raise_popups()
 
 
@@ -366,12 +401,16 @@ func add_skill_window(stats: CharacterStats) -> void:
 	_track_escape(skill_window, toggle_skill_window)
 	skill_window.number_wanted.connect(ask_number)
 	if status_bar != null:
-		status_bar.button_clicked.connect(func(button_name: String) -> void:
-			if button_name == "Skill":
-				toggle_skill_window())
-		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
-			if menu == "shortcut" and entry == "Skill":
-				toggle_skill_window())
+		status_bar.button_clicked.connect(
+			func(button_name: String) -> void:
+				if button_name == "Skill":
+					toggle_skill_window(),
+		)
+		status_bar.submenu.entry_chosen.connect(
+			func(menu: String, entry: String) -> void:
+				if menu == "shortcut" and entry == "Skill":
+					toggle_skill_window(),
+		)
 	_raise_popups()
 
 
@@ -382,32 +421,44 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 	key_binding_window.stats = stats
 	key_binding_window.visible = false
 	_root.add_child(key_binding_window)
-	key_binding_window.close_requested.connect(func() -> void: key_binding_window.visible = false)
+	key_binding_window.close_requested.connect(
+		func() -> void:
+			key_binding_window.visible = false,
+	)
 	_track_placement(key_binding_window, WindowPlacement.Id.KEY_BINDINGS)
 	_track_escape(key_binding_window, key_binding_window.ask_close)
 	key_binding_window.question_wanted.connect(ask_yes_no)
 	key_binding_window.bindings_changed.connect(key_router.apply_actions)
 	key_binding_window.bindings_changed.connect(refresh_quick_slot)
-	key_binding_window.default_wanted.connect(func() -> void:
-		var dialog := DefaultKeyDialog.create()
-		dialog.chosen.connect(key_binding_window.apply_default)
-		_show_modal(dialog))
+	key_binding_window.default_wanted.connect(
+		func() -> void:
+			var dialog := DefaultKeyDialog.create()
+			dialog.chosen.connect(key_binding_window.apply_default)
+			_show_modal(dialog),
+	)
 	key_binding_window.quick_slot_keys_wanted.connect(open_quick_slot_keys)
 	# The bar's Key button and Menu → Key Bindings open it like the Key Config function (ui.md 36).
 	if status_bar != null:
-		status_bar.button_clicked.connect(func(button_name: String) -> void:
-			if button_name == "Key":
-				toggle_key_binding_window())
-		status_bar.submenu.entry_chosen.connect(func(menu: String, entry: String) -> void:
-			if menu == "menu" and entry == "KeyBindings":
-				toggle_key_binding_window())
+		status_bar.button_clicked.connect(
+			func(button_name: String) -> void:
+				if button_name == "Key":
+					toggle_key_binding_window(),
+		)
+		status_bar.submenu.entry_chosen.connect(
+			func(menu: String, entry: String) -> void:
+				if menu == "menu" and entry == "KeyBindings":
+					toggle_key_binding_window(),
+		)
 	_raise_popups()
 
 
 ## Adds the quick slot behind the status bar, showing [member key_router]'s settings; the Quick Slot function and
 ## the bar's QuickSlot / QuickSlotD buttons slide it in and out, and the bar shows the button that would change it.
-func add_quick_slot(inventory: Dictionary[int, Dictionary], stats: CharacterStats,
-		cooldowns: Dictionary[int, Array] = {}) -> void:
+func add_quick_slot(
+	inventory: Dictionary[int, Dictionary],
+	stats: CharacterStats,
+	cooldowns: Dictionary[int, Array] = { },
+) -> void:
 	quick_slot = QuickSlotWindow.create()
 	quick_slot.inventory = inventory
 	quick_slot.stats = stats
@@ -415,15 +466,22 @@ func add_quick_slot(inventory: Dictionary[int, Dictionary], stats: CharacterStat
 	_root.add_child(quick_slot)
 	if status_bar != null:
 		_root.move_child(quick_slot, status_bar.get_index())
-		status_bar.button_clicked.connect(func(button_name: String) -> void:
-			if button_name == "QuickSlot":
-				quick_slot.set_shown(true)
-			elif button_name == "QuickSlotD":
-				quick_slot.set_shown(false))
+		status_bar.button_clicked.connect(
+			func(button_name: String) -> void:
+				if button_name == "QuickSlot":
+					quick_slot.set_shown(true)
+				elif button_name == "QuickSlotD":
+					quick_slot.set_shown(false),
+		)
 	quick_slot.shown_changed.connect(_show_quick_slot_buttons)
-	quick_slot.shown_changed.connect(func(is_shown: bool) -> void:
-		_save_character_option("quick_slot_hidden", not is_shown))
-	quick_slot.bindings_dropped.connect(func(_changes: Dictionary) -> void: key_router.apply_actions())
+	quick_slot.shown_changed.connect(
+		func(is_shown: bool) -> void:
+			_save_character_option("quick_slot_hidden", not is_shown),
+	)
+	quick_slot.bindings_dropped.connect(
+		func(_changes: Dictionary) -> void:
+			key_router.apply_actions(),
+	)
 	_show_quick_slot_buttons(quick_slot.shown)
 	key_router.settings_changed.connect(refresh_quick_slot)
 	if is_inside_tree():
@@ -474,19 +532,26 @@ func open_quick_slot_keys() -> void:
 		quick_slot_keys_dialog.visible = false
 		_root.add_child(quick_slot_keys_dialog)
 		quick_slot_keys_dialog.question_wanted.connect(ask_yes_no)
-		quick_slot_keys_dialog.close_requested.connect(func() -> void: quick_slot_keys_dialog.visible = false)
+		quick_slot_keys_dialog.close_requested.connect(
+			func() -> void:
+				quick_slot_keys_dialog.visible = false,
+		)
 		_track_escape(quick_slot_keys_dialog, quick_slot_keys_dialog.ask_cancel)
-		quick_slot_keys_dialog.confirmed.connect(func(keys: Array[int], keys_changed: bool, rows: bool) -> void:
-			if keys_changed and key_router.settings != null:
-				key_router.settings.quick_slot_keys = keys
-				quick_slot_keys_changed.emit(keys)
-			if quick_slot != null:
-				quick_slot.three_rows = rows
-			_save_character_option("quick_slot_3_rows", rows)
-			refresh_quick_slot())
+		quick_slot_keys_dialog.confirmed.connect(
+			func(keys: Array[int], keys_changed: bool, rows: bool) -> void:
+				if keys_changed and key_router.settings != null:
+					key_router.settings.quick_slot_keys = keys
+					quick_slot_keys_changed.emit(keys)
+				if quick_slot != null:
+					quick_slot.three_rows = rows
+				_save_character_option("quick_slot_3_rows", rows)
+				refresh_quick_slot(),
+		)
 	if not quick_slot_keys_dialog.visible and key_router.settings != null:
-		quick_slot_keys_dialog.open(key_router.settings.quick_slot_keys,
-				quick_slot.three_rows if quick_slot != null else false)
+		quick_slot_keys_dialog.open(
+			key_router.settings.quick_slot_keys,
+			quick_slot.three_rows if quick_slot != null else false,
+		)
 	_root.move_child(quick_slot_keys_dialog, -1)
 	_raise_popups()
 
@@ -541,8 +606,14 @@ func toggle_stat_window() -> void:
 
 ## Asks for a number in a modal [NumberDialog] centered on the screen; [param on_value] gets the answer (nothing
 ## when canceled).
-func ask_number(prompt: String, default: int, low: int, high: int, on_value: Callable,
-		digits: int = NumberDialog.MAX_DIGITS) -> void:
+func ask_number(
+	prompt: String,
+	default: int,
+	low: int,
+	high: int,
+	on_value: Callable,
+	digits: int = NumberDialog.MAX_DIGITS,
+) -> void:
 	var dialog := NumberDialog.ask(prompt, default, low, high, digits)
 	dialog.confirmed.connect(on_value)
 	dialog.notice_wanted.connect(show_notice)
@@ -583,46 +654,68 @@ func show_room_window(window: Control, on_escape: Callable) -> void:
 
 ## Shows the new Mailbox [param window] centered; Esc closes it.
 func show_mailbox(window: MailboxWindow) -> void:
-	_show_room(window, func() -> void: window.close_requested.emit())
+	_show_room(
+		window,
+		func() -> void:
+			window.close_requested.emit(),
+	)
 
 
 ## Shows the Beauty Album beside the Equipment window (its subWndMargin (2, 0) to the right; items.md 10, M).
 func show_beauty_album(window: BeautyAlbumWindow) -> void:
-	_show_room(window, func() -> void: window.close_requested.emit())
+	_show_room(
+		window,
+		func() -> void:
+			window.close_requested.emit(),
+	)
 	if equipment_window != null:
-		window.position = equipment_window.position + Vector2(equipment_window.size.x + BEAUTY_ALBUM_MARGIN.x,
-				BEAUTY_ALBUM_MARGIN.y)
+		window.position = equipment_window.position + Vector2(
+			equipment_window.size.x + BEAUTY_ALBUM_MARGIN.x,
+			BEAUTY_ALBUM_MARGIN.y,
+		)
 
 
 ## Shows a housing window (Visit Neighbors, Home Decoration) centered; Esc closes it.
 func show_housing_window(window: Control) -> void:
-	_show_room(window, func() -> void:
-		if window.has_signal(&"close_requested"):
-			window.emit_signal(&"close_requested")
-		elif window.has_signal(&"cancel_requested"):
-			window.emit_signal(&"cancel_requested"))
+	_show_room(
+		window,
+		func() -> void:
+			if window.has_signal(&"close_requested"):
+				window.emit_signal(&"close_requested")
+			elif window.has_signal(&"cancel_requested"):
+				window.emit_signal(&"cancel_requested"),
+	)
 
 
 ## Shows the Crafting Journal, centered (ui-windows.md 84; Esc closes it).
 func show_crafting(window: CraftingWindow) -> void:
-	_show_room(window, func() -> void: window.close_requested.emit())
+	_show_room(
+		window,
+		func() -> void:
+			window.close_requested.emit(),
+	)
 
 
 ## Opens the buddy add dialog, with [param name_text] filled in (the user menu's Friend).
 func open_buddy_add(name_text: String = "") -> void:
 	var dialog := BuddyDialog.open(BuddyDialog.Kind.ADD, buddy_client.get_group_names(), name_text)
-	dialog.confirmed.connect(func(entered: String, group: String) -> void: buddy_client.add(entered, group))
+	dialog.confirmed.connect(
+		func(entered: String, group: String) -> void:
+			buddy_client.add(entered, group),
+	)
 	show_dialog(dialog)
 
 
 ## Opens the blacklist add dialog, with [param name_text] filled in (the user menu's Blacklist).
 func open_blacklist_add(name_text: String = "") -> void:
 	var dialog := BuddyDialog.open(BuddyDialog.Kind.BLACKLIST, [], name_text)
-	dialog.confirmed.connect(func(entered: String, memo: String) -> void:
-		if buddy_client.find_entry(entered).is_empty():
-			buddy_client.request(Packet.BLACKLIST_ADD, {"name": entered, "memo": memo})
-		else:
-			show_notice(BuddyClient.ON_BUDDY_LIST % entered))
+	dialog.confirmed.connect(
+		func(entered: String, memo: String) -> void:
+			if buddy_client.find_entry(entered).is_empty():
+				buddy_client.request(Packet.BLACKLIST_ADD, { "name": entered, "memo": memo })
+			else:
+				show_notice(BuddyClient.ON_BUDDY_LIST % entered),
+	)
 	show_dialog(dialog)
 
 
@@ -630,16 +723,24 @@ func open_blacklist_add(name_text: String = "") -> void:
 ## comparison when another item is worn there) at the cursor + (0, 20); it closes once the mouse moves 20 px from
 ## the press, on a right press, or when the chat log hides.
 func show_item_link(link: Dictionary) -> void:
-	_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], {}, null, false)
-	var entry: Array = [int(link.get("item_id", 0)), 1, link.get("data", {})]
-	_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, str(link), entry, inventory_view,
-			character_stats, true)
+	_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], { }, null, false)
+	var entry: Array = [int(link.get("item_id", 0)), 1, link.get("data", { })]
+	_link_tips_key = ItemToolTip.update_hover(
+		_popups,
+		_link_tips,
+		_link_tips_key,
+		str(link),
+		entry,
+		inventory_view,
+		character_stats,
+		true,
+	)
 	_link_pressed_at = _root.get_local_mouse_position()
 
 
 func _hide_item_link() -> void:
 	if not _link_tips.is_empty():
-		_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], {}, null, false)
+		_link_tips_key = ItemToolTip.update_hover(_popups, _link_tips, _link_tips_key, "", [], { }, null, false)
 
 
 ## Opens modeless [param window] centered; Esc closes it (the Item Megaphone dialog).
@@ -655,10 +756,12 @@ func _show_room(window: Control, on_escape: Callable) -> void:
 	_escape_close[window] = on_escape
 	_escape_stack.append(window)
 	Sfx.play(_root, "UI/MenuUp")
-	window.tree_exiting.connect(func() -> void:
-		_escape_stack.erase(window)
-		_escape_close.erase(window)
-		Sfx.play(_root, "UI/MenuDown"))
+	window.tree_exiting.connect(
+		func() -> void:
+			_escape_stack.erase(window)
+			_escape_close.erase(window)
+			Sfx.play(_root, "UI/MenuDown"),
+	)
 	_raise_popups()
 
 
@@ -713,14 +816,25 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		character_info_window = CharacterInfoWindow.create()
 		character_info_window.visible = false
 		_root.add_child(character_info_window)
-		character_info_window.fame_requested.connect(func(character_id: int, up: bool) -> void:
-			fame_wanted.emit(character_id, up))
-		character_info_window.party_requested.connect(func(name_text: String) -> void: invite_to_party.call(name_text))
-		character_info_window.trade_requested.connect(func(character_id: int) -> void:
-			trade_wanted.emit(character_id))
+		character_info_window.fame_requested.connect(
+			func(character_id: int, up: bool) -> void:
+				fame_wanted.emit(character_id, up),
+		)
+		character_info_window.party_requested.connect(
+			func(name_text: String) -> void:
+				invite_to_party.call(name_text),
+		)
+		character_info_window.trade_requested.connect(
+			func(character_id: int) -> void:
+				trade_wanted.emit(character_id),
+		)
 		character_info_window.citizenship_requested.connect(show_citizenship_info)
 		WindowPlacement.register(character_info_window)
-		_track_escape(character_info_window, func() -> void: character_info_window.visible = false)
+		_track_escape(
+			character_info_window,
+			func() -> void:
+				character_info_window.visible = false,
+		)
 	character_info_window.fame_blocked = fame_blocked
 	character_info_window.can_invite = can_invite
 	character_info_window.show_info(info, own)
@@ -738,9 +852,16 @@ func show_citizenship_info() -> void:
 		citizenship_info_window = CitizenshipInfoWindow.create()
 		citizenship_info_window.visible = false
 		_root.add_child(citizenship_info_window)
-		citizenship_info_window.close_requested.connect(func() -> void: citizenship_info_window.visible = false)
+		citizenship_info_window.close_requested.connect(
+			func() -> void:
+				citizenship_info_window.visible = false,
+		)
 		WindowPlacement.register(citizenship_info_window)
-		_track_escape(citizenship_info_window, func() -> void: citizenship_info_window.visible = false)
+		_track_escape(
+			citizenship_info_window,
+			func() -> void:
+				citizenship_info_window.visible = false,
+		)
 	citizenship_info_window.set_records(character_info_window.get_citizenship_records(), character_info_window.level)
 	if not citizenship_info_window.visible:
 		citizenship_info_window.position = character_info_window.position + CITIZENSHIP_INFO_OFFSET
@@ -772,7 +893,11 @@ func show_context_menu(items: Array[Array], at: Vector2) -> void:
 ## Opens the user menu (a right-click on another character; ui.md 30) of [param items] at [param at] (the HUD
 ## window's pixels).
 func show_user_menu(items: Array[Array], at: Vector2) -> void:
-	var menu := UiContextMenu.open_user(items, _root.get_global_transform_with_canvas().affine_inverse() * at, _root.size)
+	var menu := UiContextMenu.open_user(
+		items,
+		_root.get_global_transform_with_canvas().affine_inverse() * at,
+		_root.size,
+	)
 	_root.add_child(menu)
 	_raise_popups()
 
@@ -783,8 +908,10 @@ func open_options_window() -> void:
 		return
 	options_window = OptionsWindow.create()
 	options_window.is_resolution_locked = is_resolution_locked
-	options_window.question_wanted.connect(func(text: String, on_yes: Callable, on_no: Callable) -> void:
-		ask_yes_no(text, on_yes, on_no))
+	options_window.question_wanted.connect(
+		func(text: String, on_yes: Callable, on_no: Callable) -> void:
+			ask_yes_no(text, on_yes, on_no),
+	)
 	options_window.notice_wanted.connect(show_notice)
 	_show_modal(options_window)
 
@@ -822,10 +949,12 @@ func show_revive(on_the_spot: bool, on_town: Callable) -> void:
 	var center: Callable = func() -> void:
 		revive_window.position = ((_root.size - revive_window.size) / 2.0).floor()
 	center.call()
-	revive_window.town_pressed.connect(func() -> void:
-		if exclusive_gate.begin(true):
-			on_town.call()
-			close_revive())
+	revive_window.town_pressed.connect(
+		func() -> void:
+			if exclusive_gate.begin(true):
+				on_town.call()
+				close_revive(),
+	)
 
 
 func close_revive() -> void:
@@ -873,9 +1002,11 @@ func show_cash_shop_dialog(dialog: Control) -> void:
 	dialog.position = ((_root.size - dialog.size) / 2.0).floor()
 	_escape_close[dialog] = dialog.queue_free
 	_escape_stack.append(dialog)
-	dialog.tree_exiting.connect(func() -> void:
-		_escape_stack.erase(dialog)
-		_escape_close.erase(dialog))
+	dialog.tree_exiting.connect(
+		func() -> void:
+			_escape_stack.erase(dialog)
+			_escape_close.erase(dialog),
+	)
 
 
 func _place_cash_shop() -> void:
@@ -886,11 +1017,13 @@ func _place_cash_shop() -> void:
 ## Asks [param text] in a modal yes / no [NoticeDialog]; [param on_yes] runs on Yes, [param on_no] on No.
 func ask_yes_no(text: String, on_yes: Callable, on_no: Callable = Callable()) -> void:
 	var dialog := NoticeDialog.ask_yes_no(text)
-	dialog.answered.connect(func(yes: bool) -> void:
-		if yes:
-			on_yes.call()
-		elif on_no.is_valid():
-			on_no.call())
+	dialog.answered.connect(
+		func(yes: bool) -> void:
+			if yes:
+				on_yes.call()
+			elif on_no.is_valid():
+				on_no.call(),
+	)
 	_show_modal(dialog)
 
 
@@ -920,8 +1053,10 @@ func show_npc_dialog(dialog: NpcDialog, on_answer: Callable) -> void:
 	var centered: Vector2 = (screen / 2.0).floor() - (dialog.size / 2.0).floor()
 	if NpcDialog.is_placed_by_save(dialog.type) and NpcDialog.saved_position != null:
 		var saved: Vector2 = NpcDialog.saved_position
-		dialog.position = Vector2(clampf(saved.x, 0.0, maxf(screen.x - dialog.size.x, 0.0)),
-				clampf(saved.y, 0.0, maxf(screen.y - dialog.size.y, 0.0)))
+		dialog.position = Vector2(
+			clampf(saved.x, 0.0, maxf(screen.x - dialog.size.x, 0.0)),
+			clampf(saved.y, 0.0, maxf(screen.y - dialog.size.y, 0.0)),
+		)
 	else:
 		dialog.position = centered
 	dialog.tree_exited.connect(blocker.queue_free)
@@ -937,7 +1072,11 @@ func show_trade_window(window: Control) -> void:
 	window.set(&"tool_tip_layer", _popups)
 	window.connect(&"notice_wanted", show_notice)
 	window.connect(&"number_wanted", ask_number)
-	window.connect(&"confirm_wanted", func(text: String, on_yes: Callable) -> void: ask_yes_no(text, on_yes))
+	window.connect(
+		&"confirm_wanted",
+		func(text: String, on_yes: Callable) -> void:
+			ask_yes_no(text, on_yes),
+	)
 	if item_window != null:
 		item_window.release_held()
 	if equipment_window != null:
@@ -959,10 +1098,23 @@ func show_quest_complete(quest_name: String) -> void:
 ## Shows a request notice ([RequestNotice]) with [param first] and [param second] lines and [param icon], above the
 ## fade notices already showing, with the Invite sound unless [param silent] (the MapleChat invite; audio.md 11);
 ## connect to its [signal RequestNotice.answered].
-func show_request_notice(first: String, second: String, icon: String,
-		background: String = RequestNotice.BACKGROUND, buttons: bool = true, silent: bool = false) -> RequestNotice:
-	var notice: RequestNotice = RequestNotice.create(first, second, icon, _root.size, _count_fade_notices(),
-			background, buttons)
+func show_request_notice(
+	first: String,
+	second: String,
+	icon: String,
+	background: String = RequestNotice.BACKGROUND,
+	buttons: bool = true,
+	silent: bool = false,
+) -> RequestNotice:
+	var notice: RequestNotice = RequestNotice.create(
+		first,
+		second,
+		icon,
+		_root.size,
+		_count_fade_notices(),
+		background,
+		buttons,
+	)
 	_root.add_child(notice)
 	if not silent:
 		Sfx.play(_root, "UI/Invite")
@@ -972,8 +1124,13 @@ func show_request_notice(first: String, second: String, icon: String,
 
 ## How many fade notices (quest complete, requests) show now: each new one sits 5 px higher (ui.md 31d).
 func _count_fade_notices() -> int:
-	return _root.get_children().filter(func(node: Node) -> bool:
-		return (node is QuestCompleteNotice or node is RequestNotice) and not node.is_queued_for_deletion()).size()
+	return _root \
+			.get_children() \
+			.filter(
+		func(node: Node) -> bool:
+			return (node is QuestCompleteNotice or node is RequestNotice) and not node.is_queued_for_deletion(),
+	) \
+			.size()
 
 
 func is_trade_window_open() -> bool:
@@ -1065,7 +1222,8 @@ func _show_modal(dialog: Control) -> void:
 	_root.add_child(blocker)
 	_modals.append(blocker)
 	blocker.add_child(dialog)
-	var center: Callable = func() -> void: dialog.position = ((blocker.size - dialog.size) / 2.0).floor()
+	var center: Callable = func() -> void:
+		dialog.position = ((blocker.size - dialog.size) / 2.0).floor()
 	blocker.resized.connect(center)
 	center.call()
 	dialog.tree_exited.connect(blocker.queue_free)
@@ -1097,25 +1255,35 @@ func add_quest_helper(quests: ClientQuests) -> void:
 	quest_helper = QuestHelper.create(quests)
 	_root.add_child(quest_helper)
 	_track_placement(quest_helper, WindowPlacement.Id.QUEST_HELPER)
-	quest_helper.message_posted.connect(func(text: String, type: int) -> void: chat_log.add_line(text, type))
+	quest_helper.message_posted.connect(
+		func(text: String, type: int) -> void:
+			chat_log.add_line(text, type),
+	)
 	quest_helper.detail_requested.connect(open_quest_detail)
 	if quest_window != null:
-		quest_window.in_helper = func(quest_id: int) -> bool: return quest_id in quest_helper.listed
+		quest_window.in_helper = func(quest_id: int) -> bool:
+			return quest_id in quest_helper.listed
 		quest_window.can_add_to_helper = quest_helper.is_checkable
 		quest_window.info_window.tool_tip_layer = _popups
-		quest_helper.changed.connect(func() -> void:
-			quest_window.redraw()
-			quest_window.info_window.refresh_buttons())
-		quest_window.helper_toggled.connect(func(quest_id: int) -> void:
-			if quest_id in quest_helper.listed:
-				quest_helper.remove_quest(quest_id)
-			else:
-				quest_helper.add_quest(quest_id, false))
+		quest_helper.changed.connect(
+			func() -> void:
+				quest_window.redraw()
+				quest_window.info_window.refresh_buttons(),
+		)
+		quest_window.helper_toggled.connect(
+			func(quest_id: int) -> void:
+				if quest_id in quest_helper.listed:
+					quest_helper.remove_quest(quest_id)
+				else:
+					quest_helper.add_quest(quest_id, false),
+		)
 		quest_window.info_window.can_add_to_helper = quest_helper.can_add
 		quest_window.info_window.helper_full = func() -> bool:
 			return quest_helper.listed.size() >= QuestHelper.MAX_QUESTS
-		quest_window.info_window.helper_requested.connect(func(quest_id: int) -> void:
-			quest_helper.add_quest(quest_id, false))
+		quest_window.info_window.helper_requested.connect(
+			func(quest_id: int) -> void:
+				quest_helper.add_quest(quest_id, false),
+		)
 
 
 ## Opens quest [param quest_id]'s detail in the quest window; when it already shows, closes the quest window.
@@ -1204,12 +1372,21 @@ func toggle_user_list(tab: UserListWindow.Tab) -> void:
 		user_list_window.show_hp = show_party_hp_window
 		user_list_window.position = USER_LIST_POSITION
 		_root.add_child(user_list_window)
-		user_list_window.close_requested.connect(func() -> void: user_list_window.visible = false)
-		user_list_window.show_hp_toggled.connect(func(shown: bool) -> void:
-			show_party_hp_window = shown
-			party_view_changed.emit())
+		user_list_window.close_requested.connect(
+			func() -> void:
+				user_list_window.visible = false,
+		)
+		user_list_window.show_hp_toggled.connect(
+			func(shown: bool) -> void:
+				show_party_hp_window = shown
+				party_view_changed.emit(),
+		)
 		_track_placement(user_list_window, WindowPlacement.Id.USER_LIST)
-		_track_escape(user_list_window, func() -> void: user_list_window.visible = false)
+		_track_escape(
+			user_list_window,
+			func() -> void:
+				user_list_window.visible = false,
+		)
 	if user_list_window.visible and user_list_window.tab == tab:
 		user_list_window.visible = false
 		return
@@ -1306,13 +1483,18 @@ func _add_controller() -> void:
 		var hovered: Control = get_viewport().gui_get_hovered_control()
 		return hovered != null and not hovered in _modals
 	controller.is_holding_item = func() -> bool:
-		return KeyDrag.is_carrying() or (item_window != null and not item_window.get_held().is_empty()) \
-				or (equipment_window != null and not equipment_window.get_held().is_empty())
+		return (
+			KeyDrag.is_carrying() or (item_window != null and not item_window.get_held().is_empty())
+			or (equipment_window != null and not equipment_window.get_held().is_empty())
+		)
 	controller.is_over_filled_slot = func() -> bool:
 		var hovered: Control = get_viewport().gui_get_hovered_control()
-		return hovered != null and hovered.has_method(&"get_cursor_state") \
-				and int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position())) == GameCursor.ITEM_SLOT
-	controller.has_dialog = func() -> bool: return is_modal_open() or is_npc_dialog_open()
+		return (
+			hovered != null and hovered.has_method(&"get_cursor_state")
+			and int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position())) == GameCursor.ITEM_SLOT
+		)
+	controller.has_dialog = func() -> bool:
+		return is_modal_open() or is_npc_dialog_open()
 	controller.get_cursor_state = func() -> int:
 		var cursor: GameCursor = get_node_or_null(^"/root/ScreenScaler/Cursor") as GameCursor
 		return cursor.state if cursor != null else GameCursor.NORMAL
@@ -1328,10 +1510,19 @@ func _add_controller() -> void:
 		top.call(&"cycle_tab", step)
 		return true
 	add_child(controller)
-	controller.mode_changed.connect(func(_on: bool) -> void: _show_pad_style())
-	controller.layer_changed.connect(func(_layer: int) -> void: _show_pad_style())
+	controller.mode_changed.connect(
+		func(_on: bool) -> void:
+			_show_pad_style(),
+	)
+	controller.layer_changed.connect(
+		func(_layer: int) -> void:
+			_show_pad_style(),
+	)
 	# CW re-checks every update; a pad plugged in or out changes "Always Cross-Style" at once (audit OPT-10).
-	Input.joy_connection_changed.connect(func(_device: int, _connected: bool) -> void: _show_pad_style())
+	Input.joy_connection_changed.connect(
+		func(_device: int, _connected: bool) -> void:
+			_show_pad_style(),
+	)
 	GameOptions.get_options().applied.connect(_show_pad_style)
 
 
@@ -1350,12 +1541,14 @@ func _show_pad_style() -> void:
 ## Puts [param window] on Esc's stack each time it shows (closed by [param close]) and takes it off when it hides.
 func _track_escape(window: Control, close: Callable) -> void:
 	_escape_close[window] = close
-	window.visibility_changed.connect(func() -> void:
-		_escape_stack.erase(window)
-		# Opening a window plays MenuUp, closing it MenuDown (audio.md 11).
-		Sfx.play(_root, "UI/MenuUp" if window.visible else "UI/MenuDown")
-		if window.visible:
-			_escape_stack.append(window))
+	window.visibility_changed.connect(
+		func() -> void:
+			_escape_stack.erase(window)
+			# Opening a window plays MenuUp, closing it MenuDown (audio.md 11).
+			Sfx.play(_root, "UI/MenuUp" if window.visible else "UI/MenuDown")
+			if window.visible:
+				_escape_stack.append(window),
+	)
 
 
 ## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
@@ -1363,8 +1556,13 @@ func run_menu_function(id: int) -> void:
 	if picture_mode:
 		# During Picture Mode only its own key, the Menu / Shortcut popups (they end it), Mute and screenshots act
 		# (M: CW's handler is virtualized).
-		if id not in [KeyMapData.MENU_PICTURE_MODE, KeyMapData.MENU_MENU, KeyMapData.MENU_SHORTCUT,
-				KeyMapData.MENU_MUTE, KeyMapData.MENU_SCREENSHOT]:
+		if id not in [
+			KeyMapData.MENU_PICTURE_MODE,
+			KeyMapData.MENU_MENU,
+			KeyMapData.MENU_SHORTCUT,
+			KeyMapData.MENU_MUTE,
+			KeyMapData.MENU_SCREENSHOT,
+		]:
 			return
 		if id != KeyMapData.MENU_MUTE and id != KeyMapData.MENU_SCREENSHOT:
 			set_picture_mode(false)
@@ -1443,8 +1641,10 @@ func set_picture_mode(on: bool) -> void:
 		for child: Node in _root.get_children():
 			var item := child as CanvasItem
 			# The screen messages stay, quest progress notices included (they share CW's screen-message slots).
-			if item != null and item.visible and item != world_overlay and item != _screen_message \
-					and item != weather_view and item != quest_notices:
+			if (
+				item != null and item.visible and item != world_overlay
+				and item != _screen_message and item != weather_view and item != quest_notices
+			):
 				item.visible = false
 				_picture_hidden.append(item)
 		show_screen_messages([PICTURE_MODE_RULES, PICTURE_MODE_END])
@@ -1472,8 +1672,12 @@ func show_weather(item_id: int, character_name: String, text: String, seconds: i
 	if item == null:
 		return
 	if seconds > 0:
-		float_notice.show_text(ServerWeather.get_message(item, character_name, text),
-				int(item.info.get("floatType", 0)), seconds, _root.size.x)
+		float_notice.show_text(
+			ServerWeather.get_message(item, character_name, text),
+			int(item.info.get("floatType", 0)),
+			seconds,
+			_root.size.x,
+		)
 	chat_log.add_line("%s : %s" % [character_name, text], ChatLog.WEATHER)
 
 
@@ -1498,13 +1702,15 @@ func _show_next_screen_message() -> void:
 	if not _screen_message.visible:
 		return
 	# Loaded here: the HUD is made before the field picks its asset root.
-	var font_size: int = SCREEN_MESSAGE_SMALL_SIZE if _root.size.x < SCREEN_MESSAGE_SMALL_WIDTH \
-			else SCREEN_MESSAGE_SIZE
+	var font_size: int = SCREEN_MESSAGE_SMALL_SIZE if _root.size.x < SCREEN_MESSAGE_SMALL_WIDTH else SCREEN_MESSAGE_SIZE
 	_screen_message.font = Assets.ui_font(font_size, true)
 	_screen_message.font_size = font_size
 	var font: Font = _screen_message.font
-	var width: float = font.get_string_size(_screen_message.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			font_size).x if font != null else 0.0
+	var width: float = (
+		font.get_string_size(_screen_message.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		if font != null
+		else 0.0
+	)
 	_screen_message.size = Vector2(width, font_size)
 	_place_screen_message()
 	_root.move_child(_screen_message, -1)
@@ -1513,15 +1719,19 @@ func _show_next_screen_message() -> void:
 	fade.tween_interval(SCREEN_MESSAGE_HOLD_MS / 1000.0)
 	fade.tween_property(_screen_message, ^"modulate:a", 0.0, SCREEN_MESSAGE_FADE_MS / 1000.0)
 	var serial: int = _screen_serial
-	get_tree().create_timer(SCREEN_MESSAGE_MS / 1000.0).timeout.connect(func() -> void:
-		if serial == _screen_serial:
-			_show_next_screen_message())
+	get_tree().create_timer(SCREEN_MESSAGE_MS / 1000.0).timeout.connect(
+		func() -> void:
+			if serial == _screen_serial:
+				_show_next_screen_message(),
+	)
 
 
 ## Centers the screen message across the screen, its glyph tops at [constant SCREEN_MESSAGE_TOP].
 func _place_screen_message() -> void:
-	_screen_message.position = Vector2(floorf((_root.size.x - _screen_message.size.x) / 2.0),
-			SCREEN_MESSAGE_TOP - SCREEN_MESSAGE_GLYPH_TOP)
+	_screen_message.position = Vector2(
+		floorf((_root.size.x - _screen_message.size.x) / 2.0),
+		SCREEN_MESSAGE_TOP - SCREEN_MESSAGE_GLYPH_TOP,
+	)
 
 
 ## The Mute key: the master mute, saved; un-muting it while every channel stays muted says so (SP 5325).
@@ -1531,7 +1741,11 @@ func _toggle_mute() -> void:
 	options.set_value("mute_master", 1 if muting else 0)
 	options.apply()
 	options.save()
-	if not muting and MUTE_CHANNELS.all(func(option: String) -> bool: return options.is_on(option)):
+	var all_muted: bool = MUTE_CHANNELS.all(
+		func(option: String) -> bool:
+			return options.is_on(option),
+	)
+	if not muting and all_muted:
 		chat_log.add_line(ALL_MUTED, ChatLog.SYSTEM)
 
 
@@ -1560,8 +1774,9 @@ func _process(_delta: float) -> void:
 		var chat_shown: bool = status_bar != null and status_bar.is_visible_in_tree()
 		if not chat_shown or _root.get_local_mouse_position().distance_to(_link_pressed_at) >= LINK_TIP_CLOSE_DISTANCE:
 			_hide_item_link()
-	var carrying_skill: bool = KeyDrag.is_carrying() \
-			and (int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL or KeyDrag.from_key)
+	var carrying_skill: bool = (
+		KeyDrag.is_carrying() and (int(KeyDrag.binding[0]) == KeyMapData.Type.SKILL or KeyDrag.from_key)
+	)
 	_carried_icon.visible = carrying_skill
 	if carrying_skill:
 		_carried_icon.binding = KeyDrag.binding
@@ -1599,10 +1814,14 @@ func _ready() -> void:
 			set_picture_mode(false)
 			return true
 		return close_top_window()
-	key_router.quiet = func() -> bool: return picture_mode
+	key_router.quiet = func() -> bool:
+		return picture_mode
 	add_child(key_router)
 	screenshots.name = "Screenshots"
-	screenshots.refused.connect(func(text: String) -> void: chat_log.add_line(text, ChatLog.SYSTEM))
+	screenshots.refused.connect(
+		func(text: String) -> void:
+			chat_log.add_line(text, ChatLog.SYSTEM),
+	)
 	add_child(screenshots)
 	_add_controller()
 	get_viewport().size_changed.connect(_fit)
@@ -1626,10 +1845,15 @@ static func add_button_sounds(node: Node) -> void:
 	if button == null or button.has_meta(&"ui_sounds"):
 		return
 	button.set_meta(&"ui_sounds", true)
-	button.mouse_entered.connect(func() -> void:
-		if not button.disabled:
-			Sfx.play(button, "UI/BtMouseOver"))
-	button.pressed.connect(func() -> void: Sfx.play(button, "UI/BtMouseClick"))
+	button.mouse_entered.connect(
+		func() -> void:
+			if not button.disabled:
+				Sfx.play(button, "UI/BtMouseOver"),
+	)
+	button.pressed.connect(
+		func() -> void:
+			Sfx.play(button, "UI/BtMouseClick"),
+	)
 
 
 ## Saves [param window]'s position as window [param id]'s for each resolution when it closes (and on exit and
@@ -1638,11 +1862,13 @@ static func add_button_sounds(node: Node) -> void:
 func _track_placement(window: Control, id: int) -> void:
 	_placement_ids[window] = id
 	WindowPlacement.register(window)
-	window.visibility_changed.connect(func() -> void:
-		if not window.visible:
-			_save_placement(window, _root.size)
-		elif not _restored.has(window):
-			_restore_placement.call_deferred(window))
+	window.visibility_changed.connect(
+		func() -> void:
+			if not window.visible:
+				_save_placement(window, _root.size)
+			elif not _restored.has(window):
+				_restore_placement.call_deferred(window),
+	)
 	if window.visible:
 		_restore_placement.call_deferred(window)
 
@@ -1667,7 +1893,9 @@ func _restore_placement(window: Control) -> void:
 	# The minimap's state is its saved option (uiOpt4).
 	if window is MinimapWindow:
 		var minimap_window := window as MinimapWindow
-		var saved_state: int = int(WindowPlacement.load_option(_placement_ids[window], _root.size, minimap_window.state))
+		var saved_state: int = int(
+			WindowPlacement.load_option(_placement_ids[window], _root.size, minimap_window.state)
+		)
 		if saved_state != minimap_window.state:
 			minimap_window.set_state(saved_state as MinimapWindow.State)
 	_restored[window] = true
@@ -1701,8 +1929,10 @@ func _fit() -> void:
 	scale = Vector2(ui_scale, ui_scale)
 	# "Default Ratio (Filter Applied)" stretches the frame smoothly, point-sampled at a whole multiple (ui-windows.md
 	# 73d); "Default Ratio" draws it crisp.
-	var filtered: bool = ScreenResolution.ui_size == ScreenResolution.UiSize.DEFAULT_FILTERED \
-			and not is_equal_approx(ui_scale, roundf(ui_scale))
+	var filtered: bool = (
+		ScreenResolution.ui_size == ScreenResolution.UiSize.DEFAULT_FILTERED
+		and not is_equal_approx(ui_scale, roundf(ui_scale))
+	)
 	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if filtered else CanvasItem.TEXTURE_FILTER_NEAREST
 	var old_screen: Vector2 = _root.size
 	# Open windows are saved for the old resolution before it changes (ui.md 10).

@@ -10,7 +10,7 @@ const EDITOR_COLOR := Color(1.0, 0.5, 0.0)
 ## Hidden portals (pt 10 "ph", pt 11 "psh") appear while the character is within this of them (field.md Portals 7):
 ## portalStart once, portalContinue looping, and portalExit once on leaving (Phase 3 audit FLD-03).
 const REVEAL_RANGE := Vector2i(100, 50)
-const HIDDEN_SETS: Dictionary = {PortalList.Type.HIDDEN_ANIMATED: "ph", PortalList.Type.SCRIPT_HIDDEN_ANIMATED: "psh"}
+const HIDDEN_SETS: Dictionary = { PortalList.Type.HIDDEN_ANIMATED: "ph", PortalList.Type.SCRIPT_HIDDEN_ANIMATED: "psh" }
 
 ## Index of the portal within its map.
 @export var id: int
@@ -28,7 +28,7 @@ const HIDDEN_SETS: Dictionary = {PortalList.Type.HIDDEN_ANIMATED: "ph", PortalLi
 ## Server script name, if any (WZ "script").
 @export var script_name: String
 ## Every other portal property (e.g. "image", "hRange"), keyed by its WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }
 
 ## Whether a hidden portal is shown (the character in range).
 var _revealed: bool = false
@@ -45,8 +45,14 @@ func is_near(character: Vector2i) -> bool:
 	if not HIDDEN_SETS.has(type):
 		return false
 	var at := Vector2i(roundi(position.x), roundi(position.y))
-	return PortalList.box_has(at.x - REVEAL_RANGE.x, at.y - REVEAL_RANGE.y, at.x + REVEAL_RANGE.x,
-			at.y + REVEAL_RANGE.y, character.x, character.y)
+	return PortalList.box_has(
+		at.x - REVEAL_RANGE.x,
+		at.y - REVEAL_RANGE.y,
+		at.x + REVEAL_RANGE.x,
+		at.y + REVEAL_RANGE.y,
+		character.x,
+		character.y,
+	)
 
 
 ## Shows ([param shown]) or hides a hidden portal, playing its start or exit phase on a change.
@@ -92,8 +98,15 @@ func _draw() -> void:
 	# Drawn over the sprite: a marker for every portal, visible or not.
 	if Engine.is_editor_hint():
 		draw_rect(Rect2(-4.0, -4.0, 8.0, 8.0), EDITOR_COLOR, false)
-		draw_string(ThemeDB.fallback_font, Vector2(6.0, -6.0), portal_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
-				ThemeDB.fallback_font_size, EDITOR_COLOR)
+		draw_string(
+			ThemeDB.fallback_font,
+			Vector2(6.0, -6.0),
+			portal_name,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1.0,
+			ThemeDB.fallback_font_size,
+			EDITOR_COLOR,
+		)
 
 
 ## The portal as [PortalData].

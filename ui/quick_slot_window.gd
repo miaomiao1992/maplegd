@@ -40,7 +40,7 @@ const COLUMNS: int = 4
 const TWO_ROW_SLOTS: int = 8
 const THREE_ROW_SLOTS: int = 12
 const LABEL_AT := Vector2(2, 2)
-const LABEL_ALIASES: Dictionary[int, int] = {54: 42, 89: 29, 90: 56}
+const LABEL_ALIASES: Dictionary[int, int] = { 54: 42, 89: 29, 90: 56 }
 const KEY_LABELS: String = "key"
 const KEY_BINDINGS_UI: String = "KeyBindings"
 const WINDOW_SIZE := Vector2(209, 114)
@@ -49,14 +49,19 @@ const PAD_SLOTS: NodePath = ^"PadSlots"
 const TRIGGER_TEXT: NodePath = ^"TriggerText"
 ## The cross style's slots: pad button → its point from the background's top-left.
 const PAD_SLOT_AT: Dictionary[int, Vector2] = {
-	KeyMapData.Pad.UP: Vector2(37, 12), KeyMapData.Pad.DOWN: Vector2(37, 44), KeyMapData.Pad.LEFT: Vector2(3, 28),
-	KeyMapData.Pad.RIGHT: Vector2(71, 28), KeyMapData.Pad.Y: Vector2(140, 12), KeyMapData.Pad.A: Vector2(140, 44),
-	KeyMapData.Pad.X: Vector2(106, 28), KeyMapData.Pad.B: Vector2(174, 28),
+	KeyMapData.Pad.UP: Vector2(37, 12),
+	KeyMapData.Pad.DOWN: Vector2(37, 44),
+	KeyMapData.Pad.LEFT: Vector2(3, 28),
+	KeyMapData.Pad.RIGHT: Vector2(71, 28),
+	KeyMapData.Pad.Y: Vector2(140, 12),
+	KeyMapData.Pad.A: Vector2(140, 44),
+	KeyMapData.Pad.X: Vector2(106, 28),
+	KeyMapData.Pad.B: Vector2(174, 28),
 }
 ## The slots sit this far from their points over the background (fitted to a live 2x capture, M).
 const PAD_SLOT_SHIFT := Vector2(0, -10)
 const TRIGGER_POINT: String = "vector:trigger"
-const TRIGGER_NAMES: Dictionary[int, String] = {KeyMapData.PAD_LT_LAYER: "LT", KeyMapData.PAD_RT_LAYER: "RT"}
+const TRIGGER_NAMES: Dictionary[int, String] = { KeyMapData.PAD_LT_LAYER: "LT", KeyMapData.PAD_RT_LAYER: "RT" }
 ## The trigger label (fType 11): #FF9900 Arial 12, centered on the trigger point; "-" with no layer.
 const TRIGGER_COLOR := Color8(0xFF, 0x99, 0x00)
 const NO_TRIGGER: String = "-"
@@ -64,10 +69,10 @@ const TRIGGER_FONT_SIZE: int = 12
 
 @export var layout: UiLayoutData
 var settings: KeySettingsData
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 var stats: CharacterStats
 ## Skills on their server cooldown (the field's; see [member KeySlot.cooldowns]).
-var cooldowns: Dictionary[int, Array] = {}
+var cooldowns: Dictionary[int, Array] = { }
 var three_rows: bool = false
 ## The cross style is shown (controller mode with D-Pad Slots Auto-Switch, or Always Cross-Style).
 var cross_style: bool = false
@@ -144,8 +149,10 @@ func build_extras() -> void:
 func get_cursor_state(at: Vector2) -> int:
 	for node: Node in get_node(SLOTS).get_children() + get_node(PAD_SLOTS).get_children():
 		var slot := node as KeySlot
-		if slot != null and slot.is_visible_in_tree() and Rect2(slot.position, KeySlot.SIZE).has_point(at) \
-				and int(slot.binding[0]) != KeyMapData.Type.NONE:
+		if (
+			slot != null and slot.is_visible_in_tree() and Rect2(slot.position, KeySlot.SIZE).has_point(at)
+			and int(slot.binding[0]) != KeyMapData.Type.NONE
+		):
 			return GameCursor.ITEM_SLOT
 	return GameCursor.NORMAL
 
@@ -271,11 +278,15 @@ func _get_map() -> KeyMapData:
 ## unbinds from there.
 func _pick_up(binding: Array, code: int, pad: bool) -> void:
 	Sfx.play(self, ItemWindow.DRAG_START_SOUND)
-	KeyDrag.start(binding, func() -> void:
-		if not KeyDrag.taken:
-			var map: KeyMapData = settings.controller if pad else settings.get_active()
-			if map.get_binding(code) == binding:
-				_unbind(code, pad), true)
+	KeyDrag.start(
+		binding,
+		func() -> void:
+			if not KeyDrag.taken:
+				var map: KeyMapData = settings.controller if pad else settings.get_active()
+				if map.get_binding(code) == binding:
+					_unbind(code, pad),
+		true,
+	)
 
 
 ## Unbinds key [param code] (of the controller map with [param pad]) and sends it at once.
@@ -283,9 +294,9 @@ func _unbind(code: int, pad: bool) -> void:
 	var map: KeyMapData = settings.controller if pad else settings.get_active()
 	map.bindings.erase(code)
 	if pad:
-		pad_bindings_dropped.emit({code: [KeyMapData.Type.NONE, 0]})
+		pad_bindings_dropped.emit({ code: [KeyMapData.Type.NONE, 0] })
 	else:
-		bindings_dropped.emit({code: [KeyMapData.Type.NONE, 0]})
+		bindings_dropped.emit({ code: [KeyMapData.Type.NONE, 0] })
 	refresh()
 
 
@@ -294,7 +305,7 @@ func _unbind(code: int, pad: bool) -> void:
 func _drop_on(index: int) -> void:
 	var key_map: KeyMapData = settings.get_active()
 	var carried: Array = KeyDrag.take()
-	var changes: Dictionary = {}
+	var changes: Dictionary = { }
 	for other: int in key_map.find(int(carried[0]), int(carried[1])):
 		if not KeyMapData.SHARED_KEYS.has(other):
 			key_map.bindings.erase(other)
@@ -314,7 +325,7 @@ func _drop_on(index: int) -> void:
 func _drop_on_pad(button: int) -> void:
 	var pad_map: KeyMapData = settings.controller
 	var carried: Array = KeyDrag.take()
-	var changes: Dictionary = {}
+	var changes: Dictionary = { }
 	for other: int in pad_map.find(int(carried[0]), int(carried[1])):
 		pad_map.bindings.erase(other)
 		changes[other] = [KeyMapData.Type.NONE, 0]
@@ -380,7 +391,9 @@ func _refresh_pad() -> void:
 	text.text = TRIGGER_NAMES.get(pad_layer, NO_TRIGGER)
 	# Centered on the trigger point's x (live), its top at the point.
 	var center: Vector2 = _get_trigger_point()
-	var width: float = text.font.get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TRIGGER_FONT_SIZE).x 			if text.font != null else 0.0
+	var width: float = (
+		text.font.get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TRIGGER_FONT_SIZE).x if text.font != null else 0.0
+	)
 	text.position = Vector2(center.x - floorf(width / 2.0), center.y)
 
 

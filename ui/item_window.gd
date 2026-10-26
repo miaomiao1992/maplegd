@@ -54,7 +54,7 @@ signal use_requested(slot: int, item_id: int)
 ## A megaphone in Cash tab slot [param slot] was double-clicked (its level checked).
 signal megaphone_requested(slot: int, item_id: int)
 ## The local character's tabs with more than 30 slots (tab → slots; set from the server's inventory slot counts).
-static var slot_counts: Dictionary[int, int] = {}
+static var slot_counts: Dictionary[int, int] = { }
 
 ## A weather item (512xxxx) was double-clicked.
 signal weather_requested(slot: int, item_id: int)
@@ -145,8 +145,9 @@ const REQUEST_GAP_MS: int = 500
 const RECHARGEABLE_PREFIX: int = 207
 ## StringPool 1315 and 1102.
 const DROP_COUNT_PROMPT: String = "How many will you drop?"
-const MESO_DROP_PROMPT: String = \
-		"How many will you drop? (A portion of the amount may be lost if picked up by another user.)"
+const MESO_DROP_PROMPT: String = (
+	"How many will you drop? (A portion of the amount may be lost if picked up by another user.)"
+)
 ## Item use (decomp/spec/items.md "Using items"): the request gap, the refusal texts (StringPool 2207, 6041) and how
 ## often the cooldown one repeats.
 const USE_GAP_MS: int = 200
@@ -160,10 +161,13 @@ const NOT_ON_THIS_MAP: String = "You can't use that on this map."
 const BUSY: String = "You can't do that right now.\nPlease try again later."
 ## Morph item checks (items.md "Using items" 2.3): usable; an attack or skill playing (SP 166); silently refused
 ## (already transformed, or on a rope or ladder: every live morph has climbing frames).
-enum { MORPH_OK, MORPH_BUSY, MORPH_SILENT }
+enum {
+	MORPH_OK,
+	MORPH_BUSY,
+	MORPH_SILENT,
+}
 const SUMMON_QUESTION: String = "Opening this item may hinder \r\nyour process of gaining EXP. \r\n\r\nWill you summon the monster?"
-const EXP_COUPON_QUESTION: String = \
-		"Want to use the new EXP Buff Coupon?\r\nIt will not stack with the EXP buff \r\nyou are currently using."
+const EXP_COUPON_QUESTION: String = "Want to use the new EXP Buff Coupon?\r\nIt will not stack with the EXP buff \r\nyou are currently using."
 const LEVEL_TOO_HIGH: String = "Your level is too high to use the selected item."
 ## Return scroll refusals, in a notice box (SP 2119; SP 182 is [constant NOT_ON_THIS_MAP]).
 const CANNOT_GO_THERE: String = "You cannot go to that place."
@@ -176,8 +180,9 @@ const NOT_YET_REPEAT_MS: int = 1000
 ## StringPool 93.
 const DEAD: String = "You can't do it once you're dead."
 ## Equipping refused (StringPool 1254 and 1288 as notices, 1283 as an error chat line).
-const EQUIP_STATS_FAILED: String = "Your stats are too low to equip this item \r\nor you do not meet the job " \
-		+ "requirement."
+const EQUIP_STATS_FAILED: String = (
+	"Your stats are too low to equip this item \r\nor you do not meet the job " + "requirement."
+)
 const EQUIP_JOB_FAILED: String = "Your current job\r\n cannot equip the selected item."
 const EQUIP_TAB_FULL: String = "The equipped item cannot be removed, as your Equip tab is full."
 ## Refusals of an item dropped on a worn slot (items.md "Scrolling" 2): not a scroll for it (SP 3960), the
@@ -188,10 +193,8 @@ const SCROLL_LEVEL_REFUSED: String = "Equipment level does not meet scroll requi
 const CANNOT_DROP_HERE: String = "You cannot drop the item here."
 const CANNOT_DROP_ITEM: String = "You can't drop this item."
 const NOT_ENOUGH_MESOS: String = "You don't have enough Mesos."
-const QUEST_ITEM_QUESTION: String = \
-		"This item can't be taken back once thrown away, \r\nand the quest cannot be completed. \r\nWill you still drop it?"
-const SETUP_ITEM_QUESTION: String = \
-		"You might not get this item again\r\nafter you throw it away.\r\nAre you sure you want to throw it away?"
+const QUEST_ITEM_QUESTION: String = "This item can't be taken back once thrown away, \r\nand the quest cannot be completed. \r\nWill you still drop it?"
+const SETUP_ITEM_QUESTION: String = "You might not get this item again\r\nafter you throw it away.\r\nAre you sure you want to throw it away?"
 const TRADE_BLOCK_QUESTION: String = "This item can't be taken back once thrown away. \r\nWill you still drop it?"
 ## Items the client never lets drop, whatever their data says.
 const UNDROPPABLE_ITEMS: Array[int] = [4032832, 4032833, 4032834, 2430559]
@@ -204,8 +207,10 @@ const DRAG_END_SOUND: String = "UI/DragEnd"
 ## summoning sacks (210), morph potions (221), the EXP book (237) and EXP coupons (245) (Phase 3 audit SHP-01; the
 ## RE is checking the full dispatch list).
 ## SP 6261: equipping an item that can still be traded for Aurora Stamps.
-const EQUIP_EXCHANGEABLE: String = ("If you equip this item, you will not be able to trade this item with other "
-		+ "players or exchange it for an Aurora Stamp.\r\nDo you really want to equip this item?")
+const EQUIP_EXCHANGEABLE: String = (
+	"If you equip this item, you will not be able to trade this item with other "
+	+ "players or exchange it for an Aurora Stamp.\r\nDo you really want to equip this item?"
+)
 ## The palettes' use-mode cursors (UI/Cursor.img; items.md 10).
 const MYSTERY_PALETTE_CURSOR: int = 28
 const CLEANSER_CURSOR: int = 22
@@ -223,36 +228,48 @@ const MESO_DROP_MAX: int = 10000
 
 @export var layout: UiLayoutData
 ## Tab → slot (1-based) → [item id, count], shared with the field; and the stats holding the mesos.
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 var stats: CharacterStats
 var current_tab: int = ItemData.Tab.EQUIP
 ## Whether a trade window is open (set by the field): a double-click or a drop offers the item to it.
-var is_trading: Callable = func() -> bool: return false
+var is_trading: Callable = func() -> bool:
+	return false
 ## Whether the character is in the dead action (set by the field; the double-click checks it first).
-var is_dead: Callable = func() -> bool: return false
+var is_dead: Callable = func() -> bool:
+	return false
 ## Whether a foothold lies under the character (a meso drop needs it; set by the field).
-var has_floor_below: Callable = func() -> bool: return true
+var has_floor_below: Callable = func() -> bool:
+	return true
 ## The map's field limit ([member MapInfoData.field_limit]; set by the field).
-var get_field_limit: Callable = func() -> int: return 0
+var get_field_limit: Callable = func() -> int:
+	return 0
 ## The current map's id and info, for return scrolls.
-var get_map_id: Callable = func() -> int: return 0
-var get_map_info: Callable = func() -> MapInfoData: return null
+var get_map_id: Callable = func() -> int:
+	return 0
+var get_map_info: Callable = func() -> MapInfoData:
+	return null
 ## Whether a direct cosmetic coupon fits the character: the hair's gender and not the worn style (set by the field).
-var can_use_cosmetic: Callable = func(_item: ItemData) -> bool: return true
+var can_use_cosmetic: Callable = func(_item: ItemData) -> bool:
+	return true
 ## The character's active citizenship town ([constant Citizenship.HENESYS] …), 0 for none (set by the field).
-var get_citizenship_town: Callable = func() -> int: return 0
+var get_citizenship_town: Callable = func() -> int:
+	return 0
 ## Whether the character stands in a house (set by the field).
-var is_in_house: Callable = func() -> bool: return false
+var is_in_house: Callable = func() -> bool:
+	return false
 ## The character's refusal of a morph item (set by the field): [constant MORPH_OK], [constant MORPH_BUSY] or
 ## [constant MORPH_SILENT].
-var get_morph_refusal: Callable = func() -> int: return MORPH_OK
+var get_morph_refusal: Callable = func() -> int:
+	return MORPH_OK
 ## Where the item tooltips go (set by the HUD), the ones shown and what they show.
 var tool_tip_layer: Control
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
 ## The equipment window's held worn item as [tab, position] (empty for none) and how to let it go (set by the HUD).
-var equipment_held: Callable = func() -> Array: return []
-var release_equipment_held: Callable = func() -> void: pass
+var equipment_held: Callable = func() -> Array:
+	return []
+var release_equipment_held: Callable = func() -> void:
+	pass
 ## The client's exclusive request gate, shared with the rest of the HUD (moves, drops, uses, gather / sort need
 ## 500 ms from the server's last answer, uses 200).
 var gate := ExclusiveGate.new()
@@ -266,7 +283,7 @@ var _palette_slot: int = 0
 var _palette_id: int = 0
 var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
 ## Running cooldowns: item or group id → [end (Time ms), duration ms].
-var _cooldowns: Dictionary[int, Array] = {}
+var _cooldowns: Dictionary[int, Array] = { }
 ## The last press that could start a double-click (its time and place), cleared after one.
 var _last_press_ms: int = -DOUBLE_CLICK_MS
 var _last_press_at := Vector2.ZERO
@@ -361,11 +378,16 @@ func _ready() -> void:
 		return
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	# Closing the inventory ends a palette's use mode.
-	visibility_changed.connect(func() -> void:
-		if not visible:
-			end_palette_mode())
+	visibility_changed.connect(
+		func() -> void:
+			if not visible:
+				end_palette_mode(),
+	)
 	position = DEFAULT_POSITION
-	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _show_slots())
+	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(
+		func(_first: int) -> void:
+			_show_slots(),
+	)
 	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
 	if close != null:
 		close.pressed.connect(close_requested.emit)
@@ -383,7 +405,7 @@ func _ready() -> void:
 func refresh() -> void:
 	if not is_node_ready():
 		return
-	if _held_slot != 0 and not inventory.get(current_tab, {}).has(_held_slot):
+	if _held_slot != 0 and not inventory.get(current_tab, { }).has(_held_slot):
 		_held_slot = 0
 		GameCursor.dragging = false
 	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
@@ -427,19 +449,21 @@ static func get_slot_count(tab: int) -> int:
 
 ## Fills the grid's slots from the scrolled position.
 func _show_slots() -> void:
-	var items: Dictionary = inventory.get(current_tab, {})
+	var items: Dictionary = inventory.get(current_tab, { })
 	var first_slot: int = (get_node(SCROLL_BAR) as UiScrollBar).first * COLUMNS + 1
 	for slot_node: ItemSlot in get_node(SLOTS).get_children():
 		var slot: int = first_slot + slot_node.get_index()
 		var entry: Array = items.get(slot, [0, 0])
 		slot_node.item_id = int(entry[0])
 		slot_node.count = int(entry[1])
-		slot_node.data = entry[2] if entry.size() > 2 else {}
+		slot_node.data = entry[2] if entry.size() > 2 else { }
 		# The inventory shows the expiry clock (ui-drawing.md "Icon badges").
 		slot_node.show_expiry = true
 		# A palette's use mode dims the Deco items it can't be used on.
-		slot_node.dimmed = _palette_id != 0 and current_tab == ItemData.Tab.DECO and int(entry[0]) != 0 \
-				and not ServerPalettes.get_refusal(_palette_id, entry).is_empty()
+		slot_node.dimmed = (
+			_palette_id != 0 and current_tab == ItemData.Tab.DECO and int(entry[0]) != 0
+			and not ServerPalettes.get_refusal(_palette_id, entry).is_empty()
+		)
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
 	_show_held()
 
@@ -467,10 +491,17 @@ func _get_cooldown_frame(item_id: int) -> SpriteData:
 ## The dragged copy at 50 % alpha under the cursor; the slot keeps showing the item (ui.md "Dragging").
 func _show_held() -> void:
 	var held: Control = get_node(HELD)
-	var icon: SpriteData = ItemSlot.get_icon(int(inventory[current_tab][_held_slot][0])) \
-			if _held_slot != 0 and inventory.get(current_tab, {}).has(_held_slot) else null
-	EquipmentWindow.show_held_icon(held, icon, held.get_global_mouse_position() + HELD_OFFSET,
-			EquipmentWindow.HELD_ALPHA)
+	var icon: SpriteData = (
+		ItemSlot.get_icon(int(inventory[current_tab][_held_slot][0]))
+		if (_held_slot != 0 and inventory.get(current_tab, { }).has(_held_slot))
+		else null
+	)
+	EquipmentWindow.show_held_icon(
+		held,
+		icon,
+		held.get_global_mouse_position() + HELD_OFFSET,
+		EquipmentWindow.HELD_ALPHA,
+	)
 
 
 func _process(_delta: float) -> void:
@@ -503,25 +534,33 @@ func _gui_input(event: InputEvent) -> void:
 						pet_food_used.emit(held, int(inventory[ItemData.Tab.USE][held][0]))
 					elif current_tab == ItemData.Tab.USE and _is_stat_change(held):
 						_try_use(held)
-					elif current_tab == ItemData.Tab.USE and ServerScriptItems.is_script_item(
-							Assets.item(_get_use_id(held))) and _can_request(USE_GAP_MS):
+					elif (
+						current_tab == ItemData.Tab.USE
+						and ServerScriptItems.is_script_item(Assets.item(_get_use_id(held)))
+						and _can_request(USE_GAP_MS)
+					):
 						script_item_used.emit(ItemData.Tab.USE, held, _get_use_id(held))
-					elif current_tab == ItemData.Tab.USE and _get_use_id(held) in [ServerAurora.STAMP,
-							ServerAurora.PALETTE_COUPON, ServerAurora.CLEANSER_COUPON]:
+					elif (
+						current_tab == ItemData.Tab.USE
+						and _get_use_id(held)
+						in [ServerAurora.STAMP, ServerAurora.PALETTE_COUPON, ServerAurora.CLEANSER_COUPON]
+					):
 						stamp_item_used.emit(held, _get_use_id(held))
 					elif current_tab == ItemData.Tab.EQUIP or current_tab == ItemData.Tab.DECO:
 						try_equip(held)
 					elif current_tab == ItemData.Tab.CASH:
 						_try_cash_item(held)
 					elif current_tab == ItemData.Tab.SETUP:
-						var entry: Array = inventory.get(ItemData.Tab.SETUP, {}).get(held, [])
+						var entry: Array = inventory.get(ItemData.Tab.SETUP, { }).get(held, [])
 						if not entry.is_empty() and ItemData.is_chair(int(entry[0])):
 							chair_requested.emit(int(entry[0]))
 					elif current_tab == ItemData.Tab.ETC:
-						var entry: Array = inventory.get(ItemData.Tab.ETC, {}).get(held, [])
+						var entry: Array = inventory.get(ItemData.Tab.ETC, { }).get(held, [])
 						var item_id: int = int(entry[0]) if not entry.is_empty() else 0
-						if item_id == ServerMiniRooms.CARDS_ITEM \
-								or (item_id >= ServerMiniRooms.OMOK_FIRST and item_id <= ServerMiniRooms.OMOK_LAST):
+						if (
+							item_id == ServerMiniRooms.CARDS_ITEM
+							or (item_id >= ServerMiniRooms.OMOK_FIRST and item_id <= ServerMiniRooms.OMOK_LAST)
+						):
 							game_item_used.emit(item_id)
 				elif tab != 0:
 					select_tab(tab)
@@ -538,11 +577,13 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = false
-	elif button != null and button.button_index == MOUSE_BUTTON_RIGHT and _held_slot == 0 \
-			and current_tab == ItemData.Tab.DECO:
+	elif (
+		button != null and button.button_index == MOUSE_BUTTON_RIGHT
+		and _held_slot == 0 and current_tab == ItemData.Tab.DECO
+	):
 		# Right-button up on a Deco item: the Aurora Stamp exchange (items.md 10).
 		var right_slot: int = _get_slot_at(button.position)
-		if right_slot != 0 and inventory.get(ItemData.Tab.DECO, {}).has(right_slot):
+		if right_slot != 0 and inventory.get(ItemData.Tab.DECO, { }).has(right_slot):
 			stamp_exchange_wanted.emit(right_slot)
 		accept_event()
 	var motion := event as InputEventMouseMotion
@@ -586,7 +627,7 @@ func _drop_held() -> void:
 	var entry: Array = inventory[tab][slot]
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
-	var info: Dictionary = item.info if item != null else {}
+	var info: Dictionary = item.info if item != null else { }
 	@warning_ignore("integer_division")
 	var prefix: int = item_id / 10000
 	_let_go()
@@ -598,8 +639,10 @@ func _drop_held() -> void:
 	if get_field_limit.call() & MapInfoData.FieldLimit.NO_DROP:
 		message_wanted.emit(CANNOT_DROP_HERE)
 		return
-	if tab >= ItemData.Tab.CASH or int(info.get("cash", 0)) != 0 or int(info.get("noDrop", 0)) != 0 \
-			or item_id in UNDROPPABLE_ITEMS:
+	if (
+		tab >= ItemData.Tab.CASH or int(info.get("cash", 0)) != 0
+		or int(info.get("noDrop", 0)) != 0 or item_id in UNDROPPABLE_ITEMS
+	):
 		notice_wanted.emit(CANNOT_DROP_ITEM)
 		return
 	var questions := PackedStringArray()
@@ -610,12 +653,21 @@ func _drop_held() -> void:
 	if int(info.get("tradeBlock", 0)) != 0:
 		questions.append(TRADE_BLOCK_QUESTION)
 	var single: bool = tab == ItemData.Tab.EQUIP or prefix == RECHARGEABLE_PREFIX
-	_ask_then(questions, func() -> void:
-		if single or int(entry[1]) <= 1:
-			_request(slot, 0, 1)
-		else:
-			number_wanted.emit(DROP_COUNT_PROMPT, int(entry[1]), 1, int(entry[1]),
-					func(count: int) -> void: _request(slot, 0, count)))
+	_ask_then(
+		questions,
+		func() -> void:
+			if single or int(entry[1]) <= 1:
+				_request(slot, 0, 1)
+			else:
+				number_wanted.emit(
+					DROP_COUNT_PROMPT,
+					int(entry[1]),
+					1,
+					int(entry[1]),
+					func(count: int) -> void:
+						_request(slot, 0, count),
+				),
+	)
 
 
 ## Asks [param questions] one after another; [param then] runs once every one got a Yes.
@@ -633,24 +685,29 @@ func _ask_meso_drop() -> void:
 	if is_dead.call():
 		notice_wanted.emit(DEAD)
 		return
-	number_wanted.emit(MESO_DROP_PROMPT, MESO_DROP_MIN, MESO_DROP_MIN, mini(stats.meso, MESO_DROP_MAX),
-			func(amount: int) -> void:
-				if not _can_request(MESO_GAP_MS):
-					return
-				if get_field_limit.call() & MapInfoData.FieldLimit.NO_DROP:
-					message_wanted.emit(CANNOT_DROP_HERE)
-				elif amount > stats.meso:
-					notice_wanted.emit(NOT_ENOUGH_MESOS)
-				elif not has_floor_below.call():
-					message_wanted.emit(CANNOT_DROP_HERE)
-				else:
-					gate.pending = true
-					meso_drop_requested.emit(amount))
+	number_wanted.emit(
+		MESO_DROP_PROMPT,
+		MESO_DROP_MIN,
+		MESO_DROP_MIN,
+		mini(stats.meso, MESO_DROP_MAX),
+		func(amount: int) -> void:
+			if not _can_request(MESO_GAP_MS):
+				return
+			if get_field_limit.call() & MapInfoData.FieldLimit.NO_DROP:
+				message_wanted.emit(CANNOT_DROP_HERE)
+			elif amount > stats.meso:
+				notice_wanted.emit(NOT_ENOUGH_MESOS)
+			elif not has_floor_below.call():
+				message_wanted.emit(CANNOT_DROP_HERE)
+			else:
+				gate.pending = true
+				meso_drop_requested.emit(amount),
+	)
 
 
 ## Whether Use-tab [param slot] holds a stat-change item (a double-click uses only those).
 func _is_pet_food(slot: int) -> bool:
-	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	var entry: Array = inventory.get(ItemData.Tab.USE, { }).get(slot, [])
 	return not entry.is_empty() and ServerPets.is_food(int(entry[0]))
 
 
@@ -660,8 +717,9 @@ func _is_pet_food(slot: int) -> bool:
 func start_palette_mode(slot: int, palette_id: int) -> void:
 	_palette_slot = slot
 	_palette_id = palette_id
-	GameCursor.forced_state = MYSTERY_PALETTE_CURSOR if palette_id == ServerPalettes.MYSTERY_PALETTE \
-			else CLEANSER_CURSOR
+	GameCursor.forced_state = (
+		MYSTERY_PALETTE_CURSOR if palette_id == ServerPalettes.MYSTERY_PALETTE else CLEANSER_CURSOR
+	)
 	_show_slots()
 
 
@@ -690,18 +748,18 @@ func _palette_click(button: InputEventMouseButton) -> bool:
 	var palette_slot: int = _palette_slot
 	var palette_id: int = _palette_id
 	end_palette_mode()
-	if slot != 0 and current_tab == ItemData.Tab.DECO and inventory.get(ItemData.Tab.DECO, {}).has(slot):
+	if slot != 0 and current_tab == ItemData.Tab.DECO and inventory.get(ItemData.Tab.DECO, { }).has(slot):
 		palette_target_chosen.emit(palette_slot, palette_id, slot)
 	return true
 
 
 func _get_use_id(slot: int) -> int:
-	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	var entry: Array = inventory.get(ItemData.Tab.USE, { }).get(slot, [])
 	return int(entry[0]) if not entry.is_empty() else 0
 
 
 func _is_stat_change(slot: int) -> bool:
-	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	var entry: Array = inventory.get(ItemData.Tab.USE, { }).get(slot, [])
 	@warning_ignore("integer_division")
 	return not entry.is_empty() and int(entry[0]) / 10000 in STAT_CHANGE_PREFIXES
 
@@ -719,8 +777,10 @@ func _arrange(sorted: bool) -> void:
 ## double-click's second press can't start another.
 func _is_double_click(at: Vector2) -> bool:
 	var now: int = Time.get_ticks_msec()
-	var near: bool = at.x >= _last_press_at.x - DOUBLE_CLICK_BOX and at.x < _last_press_at.x + DOUBLE_CLICK_BOX \
-			and at.y >= _last_press_at.y - DOUBLE_CLICK_BOX and at.y < _last_press_at.y + DOUBLE_CLICK_BOX
+	var near: bool = (
+		at.x >= _last_press_at.x - DOUBLE_CLICK_BOX and at.x < _last_press_at.x + DOUBLE_CLICK_BOX
+		and at.y >= _last_press_at.y - DOUBLE_CLICK_BOX and at.y < _last_press_at.y + DOUBLE_CLICK_BOX
+	)
 	if now - _last_press_ms <= DOUBLE_CLICK_MS and near:
 		_last_press_ms = -DOUBLE_CLICK_MS
 		return true
@@ -755,7 +815,7 @@ func release_held() -> void:
 ## [param destination] is the position aimed at (an equipment-window slot), its own one when 0.
 func try_equip(slot: int, destination: int = 0) -> void:
 	var tab: int = ItemData.Tab.DECO if current_tab == ItemData.Tab.DECO else ItemData.Tab.EQUIP
-	var slots: Dictionary = inventory.get(tab, {})
+	var slots: Dictionary = inventory.get(tab, { })
 	var entry: Array = slots.get(slot, [])
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	if item == null or stats == null or EquipSlots.get_slot(item.id) == 0:
@@ -794,7 +854,7 @@ func try_equip(slot: int, destination: int = 0) -> void:
 
 ## Uses the item in Use-tab [param slot] if the client's checks pass (decomp/spec/items.md "Using items" 2).
 func _try_use(slot: int) -> void:
-	var entry: Array = inventory.get(ItemData.Tab.USE, {}).get(slot, [])
+	var entry: Array = inventory.get(ItemData.Tab.USE, { }).get(slot, [])
 	if entry.is_empty():
 		return
 	var item: ItemData = Assets.item(int(entry[0]))
@@ -833,7 +893,11 @@ func _try_use(slot: int) -> void:
 		if not bool(can_use_cosmetic.call(item)):
 			return
 		if _can_request(USE_GAP_MS):
-			cosmetic_preview_wanted.emit(item.id, func() -> void: _send_use(slot, item.id))
+			cosmetic_preview_wanted.emit(
+				item.id,
+				func() -> void:
+					_send_use(slot, item.id),
+			)
 		return
 	if ItemData.is_morph_item(item):
 		match int(get_morph_refusal.call()):
@@ -853,7 +917,11 @@ func _try_use(slot: int) -> void:
 		if get_field_limit.call() & MapInfoData.FieldLimit.NO_SUMMON_SACK:
 			notice_wanted.emit(NOT_ON_THIS_MAP)
 			return
-		question_wanted.emit(SUMMON_QUESTION, func() -> void: _send_use(slot, item.id))
+		question_wanted.emit(
+			SUMMON_QUESTION,
+			func() -> void:
+				_send_use(slot, item.id),
+		)
 		return
 	# The EXP book: up to its maxLevel (a chat line).
 	if item.spec.has("exp") and stats.level > int(item.info.get("maxLevel", stats.level)):
@@ -861,7 +929,11 @@ func _try_use(slot: int) -> void:
 		return
 	# An EXP coupon over a running one asks first (they don't stack).
 	if item.spec.has("expBuff") and stats.temporary.has_stat(TemporaryStats.EXP_BUFF_RATE):
-		question_wanted.emit(EXP_COUPON_QUESTION, func() -> void: _send_use(slot, item.id))
+		question_wanted.emit(
+			EXP_COUPON_QUESTION,
+			func() -> void:
+				_send_use(slot, item.id),
+		)
 		return
 	_send_use(slot, item.id)
 
@@ -876,8 +948,10 @@ func _try_home_scroll(slot: int) -> void:
 		message_wanted.emit(NO_HOUSE)
 		return
 	var limit: int = int(get_field_limit.call())
-	if limit & (MapInfoData.FieldLimit.NO_MYSTIC_DOOR | MapInfoData.FieldLimit.NO_RETURN_SCROLL) \
-			or bool(is_in_house.call()):
+	if (
+		limit & (MapInfoData.FieldLimit.NO_MYSTIC_DOOR | MapInfoData.FieldLimit.NO_RETURN_SCROLL)
+		or bool(is_in_house.call())
+	):
 		notice_wanted.emit(NOT_ON_THIS_MAP)
 		return
 	var continent: int = ItemData.get_continent(int(get_map_id.call()))
@@ -889,9 +963,10 @@ func _try_home_scroll(slot: int) -> void:
 
 ## Sends the use of the item in [param slot] when the request gate still allows it.
 func _send_use(slot: int, item_id: int) -> void:
-	var gap: int = REQUEST_GAP_MS if Assets.item(item_id) != null and Assets.item(item_id).spec.has("moveTo") \
-			else USE_GAP_MS
-	if not _can_request(gap) or int(inventory.get(ItemData.Tab.USE, {}).get(slot, [0])[0]) != item_id:
+	var gap: int = (
+		REQUEST_GAP_MS if Assets.item(item_id) != null and Assets.item(item_id).spec.has("moveTo") else USE_GAP_MS
+	)
+	if not _can_request(gap) or int(inventory.get(ItemData.Tab.USE, { }).get(slot, [0])[0]) != item_id:
 		return
 	gate.pending = true
 	use_requested.emit(slot, item_id)
@@ -933,7 +1008,7 @@ func use_item_id(item_id: int) -> void:
 
 ## The lowest slot of [param tab] holding [param item_id], −1 for none.
 func _find_first(tab: int, item_id: int) -> int:
-	var slots: Dictionary = inventory.get(tab, {})
+	var slots: Dictionary = inventory.get(tab, { })
 	var ordered: Array = slots.keys()
 	ordered.sort()
 	for slot: int in ordered:
@@ -945,7 +1020,7 @@ func _find_first(tab: int, item_id: int) -> int:
 ## A Cash-tab item's use: a megaphone (Item/Cash/0507: megaphone and super megaphone) opens its dialog when the
 ## level allows (else SP 2207 in the chat log).
 func _try_cash_item(slot: int) -> void:
-	var entry: Array = inventory.get(ItemData.Tab.CASH, {}).get(slot, [])
+	var entry: Array = inventory.get(ItemData.Tab.CASH, { }).get(slot, [])
 	if entry.is_empty():
 		return
 	var item_id: int = int(entry[0])
@@ -962,8 +1037,10 @@ func _try_cash_item(slot: int) -> void:
 	if ServerCrates.is_crate(item_id):
 		crate_used.emit(slot, item_id)
 		return
-	if ServerPets.is_pet(item_id) or item_id in [ServerPets.NAME_TAG, ServerPets.WATER_OF_LIFE] \
-			or ServerPets.get_skill_flag(item) != 0:
+	if (
+		ServerPets.is_pet(item_id) or item_id in [ServerPets.NAME_TAG, ServerPets.WATER_OF_LIFE]
+		or ServerPets.get_skill_flag(item) != 0
+	):
 		pet_item_used.emit(slot, item_id)
 		return
 	if ServerWeather.is_weather(item):
@@ -1021,7 +1098,7 @@ func _click_slot(slot: int) -> void:
 			move_requested.emit(current_tab, int(worn[1]), slot, 1)
 		return
 	if _held_slot == 0:
-		if inventory.get(current_tab, {}).has(slot) and _can_request():
+		if inventory.get(current_tab, { }).has(slot) and _can_request():
 			_held_slot = slot
 			GameCursor.dragging = true
 			Sfx.play(self, DRAG_START_SOUND)
@@ -1055,8 +1132,8 @@ func _request(source: int, destination: int, count: int) -> void:
 ## 10000) % 100) gets SP 3960, and an equip level outside the scroll's range SP 4142. The upgrade slots left are the
 ## server's to check.
 func try_scroll(scroll_slot: int, tab: int, equip_position: int, source_tab: int = ItemData.Tab.USE) -> void:
-	var scroll_entry: Array = inventory.get(source_tab, {}).get(scroll_slot, [])
-	var equip_entry: Array = inventory.get(tab, {}).get(equip_position, [])
+	var scroll_entry: Array = inventory.get(source_tab, { }).get(scroll_slot, [])
+	var equip_entry: Array = inventory.get(tab, { }).get(equip_position, [])
 	Sfx.play(self, DRAG_END_SOUND)
 	if scroll_entry.is_empty() or equip_entry.is_empty():
 		return
@@ -1070,8 +1147,10 @@ func try_scroll(scroll_slot: int, tab: int, equip_position: int, source_tab: int
 	var scroll: ItemData = Assets.item(scroll_id)
 	var equip: ItemData = Assets.item(equip_id)
 	@warning_ignore("integer_division")
-	var fits: bool = source_tab == ItemData.Tab.USE and scroll_id / 10000 == ServerScrolls.SCROLL_PREFIX \
-			and (scroll_id % 10000) / 100 == (equip_id / 10000) % 100
+	var fits: bool = (
+		source_tab == ItemData.Tab.USE and scroll_id / 10000 == ServerScrolls.SCROLL_PREFIX
+		and (scroll_id % 10000) / 100 == (equip_id / 10000) % 100
+	)
 	if not fits:
 		notice_wanted.emit(SCROLL_REFUSED % (scroll.item_name if scroll != null else ""))
 		return
@@ -1101,7 +1180,7 @@ func _let_go() -> void:
 ## The cursor over this window (decomp/spec/ui.md 29): the item-slot hand over a filled slot.
 func get_cursor_state(at: Vector2) -> int:
 	var slot: int = _get_slot_at(at)
-	return GameCursor.ITEM_SLOT if slot != 0 and inventory.get(current_tab, {}).has(slot) else GameCursor.NORMAL
+	return GameCursor.ITEM_SLOT if slot != 0 and inventory.get(current_tab, { }).has(slot) else GameCursor.NORMAL
 
 
 ## The slot (1-based, scrolled) under [param at], 0 for none.
@@ -1118,10 +1197,18 @@ func _update_tool_tip() -> void:
 	var slot: int = 0
 	if visible and _held_slot == 0 and get_viewport().gui_get_hovered_control() == self:
 		slot = _get_slot_at(get_local_mouse_position())
-	var entry: Array = inventory.get(current_tab, {}).get(slot, []) if slot != 0 else []
+	var entry: Array = inventory.get(current_tab, { }).get(slot, []) if slot != 0 else []
 	var key: String = "%d:%d:%s" % [current_tab, slot, str(entry)]
-	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry, inventory, stats,
-			current_tab == ItemData.Tab.EQUIP)
+	_tool_tip_key = ItemToolTip.update_hover(
+		tool_tip_layer,
+		_tool_tips,
+		_tool_tip_key,
+		key,
+		entry,
+		inventory,
+		stats,
+		current_tab == ItemData.Tab.EQUIP,
+	)
 
 
 ## The tab under [param at], 0 for none.
@@ -1131,4 +1218,3 @@ func _get_tab_at(at: Vector2) -> int:
 		if rect.has_point(at):
 			return tab.get_index() + ItemData.Tab.EQUIP
 	return 0
-

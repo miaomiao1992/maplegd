@@ -39,8 +39,13 @@ static func _heal(caster: ClientSession, session: ClientSession, skill: SkillDat
 	var character: ServerCharacter = session.character
 	var stats: CharacterStats = character.stats
 	var caster_stats: CharacterStats = caster.character.stats
-	var amount: float = DamageFormulas.get_heal_pool(caster_stats, skill, level, healed,
-			randf_range(DamageFormulas.HEAL_ROLL_LOW, DamageFormulas.HEAL_ROLL_HIGH)) / float(healed)
+	var amount: float = DamageFormulas.get_heal_pool(
+		caster_stats,
+		skill,
+		level,
+		healed,
+		randf_range(DamageFormulas.HEAL_ROLL_LOW, DamageFormulas.HEAL_ROLL_HIGH),
+	) / float(healed)
 	# Bless's heal bonus: x / 100 of the stat's level, when the caster's reason is Bless (buffs.md 6).
 	if caster_stats.temporary.get_reason(TemporaryStats.BLESS) == SkillData.BLESS:
 		var bless: SkillData = Assets.skill(SkillData.BLESS)
@@ -65,24 +70,32 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 	var skill: SkillData = Assets.skill(skill_id) if level > 0 else null
 	# Teleport goes through the skill-use request too: its MP is spent, nothing is set (skills.md 49).
 	var movement: bool = skill_id in SkillData.TELEPORT_SKILLS or skill_id == SkillData.HEAL
-	var refused: bool = skill == null or stats.hp <= 0 or not (TemporaryStats.is_buff_skill(skill_id) or movement) \
-			or int(message["skill_level"]) != level or character.skill_cooldowns.has(skill_id)
+	var refused: bool = (
+		skill == null or stats.hp <= 0 or not (TemporaryStats.is_buff_skill(skill_id) or movement)
+		or int(message["skill_level"]) != level or character.skill_cooldowns.has(skill_id)
+	)
 	var hp_cost: int = skill.get_value(level, "hpCon") if skill != null else 0
 	var mp_cost: int = skill.get_value(level, "mpCon") if skill != null else 0
 	refused = refused or (hp_cost > 0 and hp_cost >= stats.hp) or mp_cost > stats.mp
 	if refused:
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
 		cancel(session, skill_id)
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	character.spend(hp_cost, mp_cost)
 	character.last_active_ms = server.now_ms
 	# The others see the use (user effect 1, remote-players.md 19); the caster draws its own.
 	if session.field != null:
-		session.field.broadcast_others(session, Packet.user_effect_remote(character.id,
-				Packet.REMOTE_EFFECT_SKILL_USE, {"skill_id": skill_id, "skill_level": level}))
+		session.field.broadcast_others(
+			session,
+			Packet.user_effect_remote(
+				character.id,
+				Packet.REMOTE_EFFECT_SKILL_USE,
+				{ "skill_id": skill_id, "skill_level": level },
+			),
+		)
 	# A party skill reaches the members its mask names too (skills.md 19), each seeing its "affected" art.
 	var targets: Array[ClientSession] = [session]
 	if skill.is_party_skill():
@@ -96,8 +109,13 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 			target.send_to_client(Packet.user_effect_affected(skill_id))
 			for other: ClientSession in target.field.sessions:
 				if other != target and other != session:
-					other.send_to_client(Packet.user_effect_remote(target.character.id, Packet.REMOTE_EFFECT_AFFECTED,
-							{"skill_id": skill_id}))
+					other.send_to_client(
+						Packet.user_effect_remote(
+							target.character.id,
+							Packet.REMOTE_EFFECT_AFFECTED,
+							{ "skill_id": skill_id },
+						)
+					)
 	var cooltime: int = skill.get_value(level, "cooltimeMS")
 	if cooltime > 0:
 		character.skill_cooldowns[skill_id] = server.now_ms + cooltime
@@ -108,18 +126,19 @@ static func use_skill(server: GameServer, session: ClientSession, message: Dicti
 ## Sets what [param skill] at [param level] gives for its "time" (none for toggles) and sends it.
 static func _set_skill_stats(server: GameServer, session: ClientSession, skill: SkillData, level: int) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
-	var duration: int = TemporaryStats.NO_END if skill.id in TemporaryStats.TOGGLES \
-			else skill.get_value(level, "time") * 1000
+	var duration: int = (
+		TemporaryStats.NO_END if skill.id in TemporaryStats.TOGGLES else skill.get_value(level, "time") * 1000
+	)
 	var end: int = TemporaryStats.NO_END if duration == TemporaryStats.NO_END else server.now_ms + duration
-	var regular: Dictionary = {}
-	var indie: Dictionary = {}
-	var extras: Dictionary = {}
+	var regular: Dictionary = { }
+	var indie: Dictionary = { }
+	var extras: Dictionary = { }
 	var values: Dictionary[int, int] = TemporaryStats.get_skill_values(skill, level)
 	for stat: int in values:
 		var extra: int = skill.get_value(level, "speed") if stat == TemporaryStats.DARK_SIGHT else 0
 		temporary.set_stat(stat, values[stat], skill.id, end, extra)
 		if temporary.is_indie(stat):
-			indie[stat] = {skill.id: [values[stat], 0, duration]}
+			indie[stat] = { skill.id: [values[stat], 0, duration] }
 		else:
 			regular[stat] = [values[stat], skill.id, duration]
 			if extra != 0:
@@ -134,23 +153,23 @@ static func _set_skill_stats(server: GameServer, session: ClientSession, skill: 
 static func use_item(server: GameServer, session: ClientSession, item: ItemData) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
 	var duration: int = TemporaryStats.get_item_duration(item)
-	var regular: Dictionary = {}
-	var indie: Dictionary = {}
+	var regular: Dictionary = { }
+	var indie: Dictionary = { }
 	var values: Dictionary[int, int] = TemporaryStats.get_item_values(item)
 	for stat: int in values:
 		temporary.set_stat(stat, values[stat], -item.id, server.now_ms + duration)
 		if temporary.is_indie(stat):
-			indie[stat] = {-item.id: [values[stat], 0, duration]}
+			indie[stat] = { -item.id: [values[stat], 0, duration] }
 		else:
 			regular[stat] = [values[stat], -item.id, duration]
-	session.send_to_client(Packet.temporary_stat_set(regular, indie, {}))
+	session.send_to_client(Packet.temporary_stat_set(regular, indie, { }))
 
 
 ## Removes every stat [param skill_id] holds (a cancel request or a toggle's second use) and sends the reset;
 ## nothing for a stat the character doesn't have (buffs.md "The server must").
 static func cancel(session: ClientSession, skill_id: int) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
-	var removed: Dictionary = {}
+	var removed: Dictionary = { }
 	for stat: int in temporary.get_stats_of(skill_id):
 		if temporary.reset_stat(stat, skill_id):
 			removed[stat] = [skill_id]
@@ -162,7 +181,7 @@ static func cancel(session: ClientSession, skill_id: int) -> void:
 ## reset. Skill cooldowns stay.
 static func reset_all(session: ClientSession) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
-	var removed: Dictionary = {}
+	var removed: Dictionary = { }
 	for stat: int in temporary.regular:
 		removed[stat] = [int(temporary.regular[stat][1])]
 	for stat: int in temporary.indie:
@@ -176,7 +195,7 @@ static func reset_all(session: ClientSession) -> void:
 static func tick(server: GameServer, session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	var temporary: TemporaryStats = character.stats.temporary
-	var removed: Dictionary = {}
+	var removed: Dictionary = { }
 	for entry: Array in temporary.get_expired(server.now_ms):
 		if temporary.reset_stat(int(entry[0]), int(entry[1])):
 			removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
@@ -229,13 +248,13 @@ static func send_all(server: GameServer, session: ClientSession) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
 	if temporary.regular.is_empty() and temporary.indie.is_empty():
 		return
-	var regular: Dictionary = {}
+	var regular: Dictionary = { }
 	for stat: int in temporary.regular:
 		var entry: Array = temporary.regular[stat]
 		regular[stat] = [entry[0], entry[1], _get_left(server, int(entry[2]))]
-	var indie: Dictionary = {}
+	var indie: Dictionary = { }
 	for stat: int in temporary.indie:
-		var entries: Dictionary = {}
+		var entries: Dictionary = { }
 		for reason: int in temporary.indie[stat]:
 			var entry: Array = temporary.indie[stat][reason]
 			entries[reason] = [entry[0], 0, _get_left(server, int(entry[1]))]

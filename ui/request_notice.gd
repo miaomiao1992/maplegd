@@ -49,8 +49,15 @@ var _answered: bool = false
 
 ## A notice with [param first] and [param second] lines and the icon at [param icon], placed for a [param screen] of
 ## that size with [param open] notices already showing.
-static func create(first: String, second: String, icon: String, screen: Vector2, open: int,
-		background: String = BACKGROUND, buttons: bool = true) -> RequestNotice:
+static func create(
+	first: String,
+	second: String,
+	icon: String,
+	screen: Vector2,
+	open: int,
+	background: String = BACKGROUND,
+	buttons: bool = true,
+) -> RequestNotice:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
 	var notice: RequestNotice
 	if ResourceLoader.exists(path):
@@ -92,7 +99,10 @@ func build_extras() -> void:
 		add_child(label)
 	if layout == null:
 		return
-	for entry: Array in [[String(OK_NODE), "FadeYesNo/BtOK", OK_AT], [String(CANCEL_NODE), "FadeYesNo/BtCancel", CANCEL_AT]]:
+	for entry: Array in [
+		[String(OK_NODE), "FadeYesNo/BtOK", OK_AT],
+		[String(CANCEL_NODE), "FadeYesNo/BtCancel", CANCEL_AT],
+	]:
 		var button: TextureButton = UiSceneBuilder.make_state_button(layout, entry[1])
 		button.name = entry[0]
 		button.position = entry[2]

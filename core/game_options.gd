@@ -82,8 +82,8 @@ const MINE_ALPHA_BASE: int = 20
 
 static var instance: GameOptions
 
-var values: Dictionary = {}
-var social: Dictionary = {}
+var values: Dictionary = { }
+var social: Dictionary = { }
 ## Whose social options are loaded ("" for none).
 var character_name: String = ""
 var _config := ConfigFile.new()
@@ -129,8 +129,13 @@ func apply_display() -> void:
 	if mode_changed:
 		tree.root.mode = mode
 	var scaler: Node = tree.root.get_node_or_null(^"ScreenScaler")
-	if scaler != null and (mode_changed or ui_size_changed or resolution != ScreenResolution.resolution
-			or ScreenResolution.get_world_size(resolution) != ScreenResolution.world_size):
+	if (
+		scaler != null
+		and (
+			mode_changed or ui_size_changed or resolution != ScreenResolution.resolution
+			or ScreenResolution.get_world_size(resolution) != ScreenResolution.world_size
+		)
+	):
 		scaler.call(&"set_resolution", resolution)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if is_on("vsync") else DisplayServer.VSYNC_DISABLED)
 
@@ -139,8 +144,11 @@ func apply_display() -> void:
 func load_social(name_text: String) -> void:
 	character_name = name_text
 	for key: String in SOCIAL_DEFAULTS:
-		social[key] = _clamp(SOCIAL_DEFAULTS, key, _config.get_value(SOCIAL_SECTION % name_text, key,
-				SOCIAL_DEFAULTS[key][0]))
+		social[key] = _clamp(
+			SOCIAL_DEFAULTS,
+			key,
+			_config.get_value(SOCIAL_SECTION % name_text, key, SOCIAL_DEFAULTS[key][0]),
+		)
 
 
 func get_value(key: String) -> int:
@@ -173,12 +181,12 @@ func save() -> void:
 
 ## A copy of every value (the window's Cancel puts it back).
 func snapshot() -> Dictionary:
-	return {"values": values.duplicate(), "social": social.duplicate()}
+	return { "values": values.duplicate(), "social": social.duplicate() }
 
 
 func restore(saved: Dictionary) -> void:
-	values = (saved.get("values", {}) as Dictionary).duplicate()
-	social = (saved.get("social", {}) as Dictionary).duplicate()
+	values = (saved.get("values", { }) as Dictionary).duplicate()
+	social = (saved.get("social", { }) as Dictionary).duplicate()
 	apply()
 
 
@@ -189,8 +197,13 @@ func apply() -> void:
 	Sfx.general_setting = get_value("volume_se")
 	Sfx.mob_setting = get_value("volume_mob")
 	Sfx.skill_setting = get_value("volume_skill")
-	Sfx.muted = {"master": is_on("mute_master"), "bgm": is_on("mute_bgm"), "general": is_on("mute_se"),
-		"mob": is_on("mute_mob"), "skill": is_on("mute_skill")}
+	Sfx.muted = {
+		"master": is_on("mute_master"),
+		"bgm": is_on("mute_bgm"),
+		"general": is_on("mute_se"),
+		"mob": is_on("mute_mob"),
+		"skill": is_on("mute_skill"),
+	}
 	Sfx.apply_buses()
 	applied.emit()
 
@@ -199,8 +212,11 @@ func apply() -> void:
 ## others' Other Skill Opacity; ⌊255 × percent / 100⌋, at least 1, as a 0–1 alpha.
 static func get_skill_alpha(mine: bool) -> float:
 	var options: GameOptions = get_options()
-	var percent: int = options.get_value("skill_alpha_mine") + MINE_ALPHA_BASE if mine \
-			else options.get_value("skill_alpha_other")
+	var percent: int = (
+		options.get_value("skill_alpha_mine") + MINE_ALPHA_BASE
+		if mine
+		else options.get_value("skill_alpha_other")
+	)
 	return maxi(floori(255.0 * percent / 100.0), 1) / 255.0
 
 

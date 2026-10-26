@@ -10,23 +10,33 @@ const RECORD: int = 510000
 const HENESYS: int = 1
 const KERNING: int = 2
 const TOWNS: Array[int] = [HENESYS, KERNING]
-const TOWN_NAMES: Dictionary[int, String] = {HENESYS: "Henesys", KERNING: "Kerning City"}
+const TOWN_NAMES: Dictionary[int, String] = { HENESYS: "Henesys", KERNING: "Kerning City" }
 ## Each town's own map (Return Scroll to My Home's continent check; housing.md 3).
-const TOWN_MAPS: Dictionary[int, int] = {HENESYS: 10001000, KERNING: 10003000}
+const TOWN_MAPS: Dictionary[int, int] = { HENESYS: 10001000, KERNING: 10003000 }
 const NEVER: int = 0
 const ACTIVE: int = 1
 const INACTIVE: int = 2
 const MAX_GRADE: int = 10
 const NO_GRADE: String = "-"
-const GRADE_NAMES: Array[String] = ["Traveler", "Visitor", "Helpful Stranger", "Recognized Guest", "Town Resident",
-	"Trusted Neighbor", "Distinguished Citizen", "Town Patron", "Guardian of the Village", "Citizen of Honor"]
+const GRADE_NAMES: Array[String] = [
+	"Traveler",
+	"Visitor",
+	"Helpful Stranger",
+	"Recognized Guest",
+	"Town Resident",
+	"Trusted Neighbor",
+	"Distinguished Citizen",
+	"Town Patron",
+	"Guardian of the Village",
+	"Citizen of Honor",
+]
 ## The quest window's reward icon (quests.md, the reward lines).
 const REWARD_ICON: String = "#fUI/QuestIcon.img/39/0#"
 
 
 ## The record's keys and values: "a=1;b=2" → {"a": "1", "b": "2"}.
 static func parse(text: String) -> Dictionary:
-	var values: Dictionary = {}
+	var values: Dictionary = { }
 	for pair: String in text.split(";", false):
 		var parts: PackedStringArray = pair.split("=", true, 1)
 		if parts.size() == 2:
@@ -38,14 +48,22 @@ static func parse(text: String) -> Dictionary:
 static func format(values: Dictionary) -> String:
 	var keys: Array = values.keys()
 	keys.sort()
-	return ";".join(keys.map(func(key: Variant) -> String: return "%s=%s" % [key, values[key]]))
+	return ";".join(
+		keys.map(
+			func(key: Variant) -> String:
+				return "%s=%s" % [key, values[key]],
+		)
+	)
 
 
 ## [param town]'s {"state", "grade", "contribution"} in record text [param text].
 static func get_town(text: String, town: int) -> Dictionary:
 	var values: Dictionary = parse(text)
-	return {"state": int(values.get("st%d" % town, NEVER)), "grade": int(values.get("gr%d" % town, 0)),
-		"contribution": int(values.get("ct%d" % town, 0))}
+	return {
+		"state": int(values.get("st%d" % town, NEVER)),
+		"grade": int(values.get("gr%d" % town, 0)),
+		"contribution": int(values.get("ct%d" % town, 0)),
+	}
 
 
 ## The active town (the first with state 1), 0 for none.
@@ -78,8 +96,10 @@ static func get_required_contribution(grade: int) -> int:
 
 ## Whether a grade-[param grade] citizen at [param level] with [param contribution] may be promoted.
 static func can_promote(grade: int, level: int, contribution: int) -> bool:
-	return grade >= 1 and grade < MAX_GRADE and level >= get_required_level(grade + 1) \
-			and contribution >= get_required_contribution(grade + 1)
+	return (
+		grade >= 1 and grade < MAX_GRADE and level >= get_required_level(grade + 1)
+		and contribution >= get_required_contribution(grade + 1)
+	)
 
 
 ## The progress toward the next grade's contribution, 0-100 (100 at the top grade).

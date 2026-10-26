@@ -6,7 +6,7 @@ var id: int = 0
 ## The item, or 0 for mesos.
 var item_id: int = 0
 ## An equip's own stats ([method EquipSlots.make_stats]); empty for other items.
-var stats: Dictionary = {}
+var stats: Dictionary = { }
 var count: int = 1
 var meso: int = 0
 ## The character it belongs to, and who may pick it up ([constant Packet.OWN_OWNER] and so on).

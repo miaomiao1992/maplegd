@@ -24,7 +24,7 @@ var entries: Array[Dictionary] = []
 @export var rows: int = 2
 var first_row: int = 0
 ## The selected entries' keys ([method get_key]) → true.
-var selected_keys: Dictionary = {}
+var selected_keys: Dictionary = { }
 ## The locker's rule: a count only above 1 at (0, 19); the inventory's: every slot's, even 1 (equipment and pets
 ## too), at (1, 19) (live 2026-10-24_18-55-25; login-and-channels.md 7).
 var hide_single_count: bool = false
@@ -77,12 +77,16 @@ func _ready() -> void:
 	_scroll = get_node_or_null(^"Scroll")
 	if _scroll == null:
 		return
-	_scroll.scrolled.connect(func(first: int) -> void:
-		first_row = first * rows
-		refresh())
-	mouse_exited.connect(func() -> void:
-		_hovered = -1
-		_update_tip())
+	_scroll.scrolled.connect(
+		func(first: int) -> void:
+			first_row = first * rows
+			refresh(),
+	)
+	mouse_exited.connect(
+		func() -> void:
+			_hovered = -1
+			_update_tip(),
+	)
 	set_entries(entries)
 
 
@@ -101,8 +105,11 @@ func set_entries(new_entries: Array[Dictionary]) -> void:
 
 ## An entry's selection key: its locker serial, else its tab and slot.
 static func get_key(entry: Dictionary) -> String:
-	return "s%d" % int(entry["serial"]) if entry.has("serial") else "%d:%d" % [int(entry.get("tab", 0)),
-			int(entry.get("slot", 0))]
+	return (
+		"s%d" % int(entry["serial"])
+		if entry.has("serial")
+		else "%d:%d" % [int(entry.get("tab", 0)), int(entry.get("slot", 0))]
+	)
 
 
 ## The selected entries still shown, in their shown order.
@@ -132,7 +139,7 @@ func refresh() -> void:
 		item.show_count = item.count > 1 if hide_single_count else true
 		item.always_count = not hide_single_count
 		item.count_offset = LOCKER_COUNT_AT if hide_single_count else INVENTORY_COUNT_AT
-		item.data = (entries[index] as Dictionary).get("data", {}) if filled else {}
+		item.data = (entries[index] as Dictionary).get("data", { }) if filled else { }
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -192,6 +199,15 @@ func _update_tip() -> void:
 	if _hovered >= 0 and _hovered < entries.size():
 		var shown: Dictionary = entries[_hovered]
 		entry = [int(shown.get("item_id", 0)), int(shown.get("count", 1))]
-		if not (shown.get("data", {}) as Dictionary).is_empty():
+		if not (shown.get("data", { }) as Dictionary).is_empty():
 			entry.append(shown["data"])
-	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, "%d:%s" % [_hovered, str(entry)], entry, {}, stats, false)
+	_tip_key = ItemToolTip.update_hover(
+		host,
+		_tips,
+		_tip_key,
+		"%d:%s" % [_hovered, str(entry)],
+		entry,
+		{ },
+		stats,
+		false,
+	)

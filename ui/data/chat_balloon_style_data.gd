@@ -13,7 +13,7 @@ const QUESTION_MARK: int = 0x3F
 const TAB_SPACES: int = 4
 
 ## Balloon pieces by name: "nw", "n", "ne", "w", "c", "e", "sw", "s", "se", "arrow" and "head".
-@export var parts: Dictionary = {}
+@export var parts: Dictionary = { }
 @export var text_color: Color = Color.BLACK
 ## Frame time of animated styles.
 @export var frame_delay: int = 120
@@ -21,9 +21,9 @@ const TAB_SPACES: int = 4
 ## The glyphs: each character's coverage (0-15, stored as alpha x 17) in an atlas, by character code, with
 ## its x offset from the pen position and the pen's advance.
 @export var glyph_atlas: Texture2D
-@export var glyph_rects: Dictionary = {}
-@export var glyph_offsets: Dictionary = {}
-@export var glyph_advances: Dictionary = {}
+@export var glyph_rects: Dictionary = { }
+@export var glyph_offsets: Dictionary = { }
+@export var glyph_advances: Dictionary = { }
 
 
 ## Returns piece [param part_name], or null.

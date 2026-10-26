@@ -133,7 +133,10 @@ func _ready() -> void:
 	edit.max_length = text_limit
 	edit.text = last_name if remembers else ""
 	edit.caret_column = edit.text.length()
-	edit.text_submitted.connect(func(_text: String) -> void: _confirm())
+	edit.text_submitted.connect(
+		func(_text: String) -> void:
+			_confirm(),
+	)
 	LoginArt.ascii_only(edit)
 	edit.grab_focus.call_deferred()
 	(get_node(OK) as Control).position = Vector2(WIDTH, height) - OK_FROM_CORNER
@@ -173,7 +176,10 @@ static func _wrap(text: String, font: Font) -> PackedStringArray:
 	var line: String = ""
 	for word: String in text.split(" "):
 		var candidate: String = word if line.is_empty() else line + " " + word
-		if not line.is_empty() and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > WRAP_WIDTH:
+		if (
+			not line.is_empty()
+			and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > WRAP_WIDTH
+		):
 			lines.append(line)
 			line = word
 		else:

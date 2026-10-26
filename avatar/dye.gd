@@ -9,25 +9,37 @@ extends RefCounted
 
 const DATA_KEY: String = "dye"
 ## SP 3316–3322.
-const RANGE_NAMES: Array[String] = ["All Color Series", "Red Color Series", "Yellow Color Series",
-	"Green Color Series", "Cyan Color Series", "Blue Color Series", "Magenta Color Series"]
+const RANGE_NAMES: Array[String] = [
+	"All Color Series",
+	"Red Color Series",
+	"Yellow Color Series",
+	"Green Color Series",
+	"Cyan Color Series",
+	"Blue Color Series",
+	"Magenta Color Series",
+]
 ## SP 6177 (its leading line break is the tooltip's paragraph gap).
 const LINE_FORMAT: String = "%s, Tone: %s, Chroma: %s, Brightness: %s"
 const NEUTRAL: int = 100
 
 ## [texture instance id, dye key] → the recolored copy.
-static var _cache: Dictionary = {}
+static var _cache: Dictionary = { }
 
 
 ## The dye in [param data] (an inventory entry's data), or {} when undyed.
 static func of(data: Dictionary) -> Dictionary:
-	var dye: Variant = data.get(DATA_KEY, {})
-	return dye if dye is Dictionary and is_dyed(dye) else {}
+	var dye: Variant = data.get(DATA_KEY, { })
+	return dye if dye is Dictionary and is_dyed(dye) else { }
 
 
 static func is_dyed(dye: Dictionary) -> bool:
-	return not dye.is_empty() and (int(dye.get("tone", 0)) != 0 or int(dye.get("chroma", NEUTRAL)) != NEUTRAL
-			or int(dye.get("brightness", NEUTRAL)) != NEUTRAL)
+	return (
+		not dye.is_empty()
+		and (
+			int(dye.get("tone", 0)) != 0 or int(dye.get("chroma", NEUTRAL)) != NEUTRAL
+			or int(dye.get("brightness", NEUTRAL)) != NEUTRAL
+		)
+	)
 
 
 ## A random dye, as CW's server picks for the Mystery Palette: tone 0..359, chroma and brightness 1..199, the All
@@ -36,15 +48,23 @@ static func random(random_source: RandomNumberGenerator = null) -> Dictionary:
 	var source: RandomNumberGenerator = random_source if random_source != null else RandomNumberGenerator.new()
 	if random_source == null:
 		source.randomize()
-	return {"range": 0, "tone": source.randi_range(0, 359), "chroma": source.randi_range(1, 199),
-		"brightness": source.randi_range(1, 199)}
+	return {
+		"range": 0,
+		"tone": source.randi_range(0, 359),
+		"chroma": source.randi_range(1, 199),
+		"brightness": source.randi_range(1, 199),
+	}
 
 
 ## The tooltip's dye line (SP 6177): "All Color Series, Tone: +177, Chroma: -33, Brightness: -30".
 static func describe(dye: Dictionary) -> String:
 	var color_range: int = clampi(int(dye.get("range", 0)), 0, RANGE_NAMES.size() - 1)
-	return LINE_FORMAT % [RANGE_NAMES[color_range], _signed(int(dye.get("tone", 0))),
-			_signed(int(dye.get("chroma", NEUTRAL)) - NEUTRAL), _signed(int(dye.get("brightness", NEUTRAL)) - NEUTRAL)]
+	return LINE_FORMAT % [
+		RANGE_NAMES[color_range],
+		_signed(int(dye.get("tone", 0))),
+		_signed(int(dye.get("chroma", NEUTRAL)) - NEUTRAL),
+		_signed(int(dye.get("brightness", NEUTRAL)) - NEUTRAL),
+	]
 
 
 static func _signed(value: int) -> String:
@@ -55,8 +75,13 @@ static func _signed(value: int) -> String:
 static func recolor(texture: Texture2D, dye: Dictionary) -> Texture2D:
 	if texture == null or not is_dyed(dye):
 		return texture
-	var key: String = "%d:%d:%d:%d:%d" % [texture.get_instance_id(), int(dye.get("range", 0)), int(dye.get("tone", 0)),
-			int(dye.get("chroma", NEUTRAL)), int(dye.get("brightness", NEUTRAL))]
+	var key: String = "%d:%d:%d:%d:%d" % [
+		texture.get_instance_id(),
+		int(dye.get("range", 0)),
+		int(dye.get("tone", 0)),
+		int(dye.get("chroma", NEUTRAL)),
+		int(dye.get("brightness", NEUTRAL)),
+	]
 	if _cache.has(key):
 		return _cache[key]
 	var image: Image = texture.get_image()

@@ -5,7 +5,7 @@ extends Resource
 
 @export var id: int = 0
 ## The item's "info" properties (e.g. "incWAT", the attack throwing stars add), keyed by their WZ name.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## How the projectile looks in flight (WZ "bullet"); it faces left.
 @export var animation: SpriteAnimationData
 

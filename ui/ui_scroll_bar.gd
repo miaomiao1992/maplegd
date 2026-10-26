@@ -30,8 +30,8 @@ var total: int = 0
 var page: int = 1
 var first: int = 0
 
-var _enabled: Dictionary = {}
-var _disabled: Dictionary = {}
+var _enabled: Dictionary = { }
+var _disabled: Dictionary = { }
 ## The piece under the mouse ("prev", "next", "thumb") and the one held down.
 var _hovered: String = ""
 var _held: String = ""

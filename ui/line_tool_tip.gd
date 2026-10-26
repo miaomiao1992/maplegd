@@ -48,8 +48,9 @@ static func show_text(shown: String) -> LineToolTip:
 	tool_tip.text = shown
 	tool_tip._font = Assets.ui_font(FONT_SIZE)
 	tool_tip._frame = Assets.ui_layout(FRAME_UI)
-	var width: float = tool_tip._font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x \
-			if tool_tip._font != null else 0.0
+	var width: float = (
+		tool_tip._font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if tool_tip._font != null else 0.0
+	)
 	tool_tip.size = Vector2(maxf(width + PADDING_X, MIN_SIZE), maxf(FONT_HEIGHT + PADDING_Y, MIN_SIZE))
 	return tool_tip
 

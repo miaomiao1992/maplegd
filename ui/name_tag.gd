@@ -145,8 +145,12 @@ func _add_styled(font: Font, font_size: int, text: String, text_width: int, top:
 	while x < text_width:
 		var part: int = mini(middle_width, text_width - x)
 		var at := Vector2(text_at.x + x, text_at.y - middle.origin.y)
-		UiNodeCanvas.region(_canvas, middle.texture, Rect2(at, Vector2(part, middle.texture.get_height())),
-				Rect2(0, 0, part, middle.texture.get_height()))
+		UiNodeCanvas.region(
+			_canvas,
+			middle.texture,
+			Rect2(at, Vector2(part, middle.texture.get_height())),
+			Rect2(0, 0, part, middle.texture.get_height()),
+		)
 		x += part
 	UiNodeCanvas.texture(_canvas, right_piece.texture, Vector2(text_at + Vector2i(text_width, 0) - right_piece.origin))
 	var argb: int = int(art.values.get("%s%d/clr" % [style_prefix, style], -1)) & 0xFFFFFFFF

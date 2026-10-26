@@ -64,8 +64,12 @@ func update() -> void:
 
 ## Returns the character's touch area for [param move_action], swept from [param shown_previous] to
 ## [param shown]; a transformation's frame box ([param morph_box], unflipped) replaces the standard body.
-static func get_character_area(move_action: int, shown: Vector2i, shown_previous: Vector2i,
-		morph_box: Rect2i = Rect2i()) -> Rect2i:
+static func get_character_area(
+	move_action: int,
+	shown: Vector2i,
+	shown_previous: Vector2i,
+	morph_box: Rect2i = Rect2i(),
+) -> Rect2i:
 	var body: Rect2i = PRONE_BODY if MoveAction.get_action(move_action) == MoveAction.PRONE else STAND_BODY
 	if morph_box.size != Vector2i.ZERO:
 		body = morph_box
@@ -106,7 +110,7 @@ static func get_mob_part_area(part: Rect2i, facing_left: bool, shown: Vector2i, 
 ## part without bounds is an empty rect (0x40C831).
 static func get_frame_parts(frame: SpriteData) -> Array[Rect2i]:
 	var parts: Array[Rect2i] = []
-	var listed: Dictionary = frame.get_property("rect", {})
+	var listed: Dictionary = frame.get_property("rect", { })
 	while listed.has(str(parts.size())):
 		var part: Dictionary = listed[str(parts.size())]
 		var top_left: Vector2i = part.get("lt", Vector2i.ZERO)
@@ -123,8 +127,13 @@ static func touches(character_area: Rect2i, mob_area: Rect2i) -> bool:
 ## Returns the knockback impulse for a touch: away from the mob's motion relative to the character since the
 ## frame before (to the right when neither moved). v83 gives none while climbing upwards; Classic World's touch
 ## has no such case (0x142939E60).
-static func get_knockback(character_shown: Vector2i, character_previous: Vector2i, mob_shown: Vector2i,
-		mob_previous: Vector2i, climbing: bool) -> Vector2:
+static func get_knockback(
+	character_shown: Vector2i,
+	character_previous: Vector2i,
+	mob_shown: Vector2i,
+	mob_previous: Vector2i,
+	climbing: bool,
+) -> Vector2:
 	if climbing and not ClientRules.classic_world and character_shown.y - character_previous.y < 0:
 		return Vector2.ZERO
 	var relative: int = (mob_shown.x - mob_previous.x) - (character_shown.x - character_previous.x)

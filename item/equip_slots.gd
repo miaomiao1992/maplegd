@@ -23,19 +23,59 @@ const PET_EQUIP: int = 14
 const CASH_OFFSET: int = 100
 ## Slot by family (id / 10000); weapons (130-170) are [constant WEAPON].
 const SLOT_BY_FAMILY: Dictionary[int, int] = {
-	100: CAP, 101: FACE_ACCESSORY, 102: EYE_ACCESSORY, 103: EARRING, 104: TOP, 105: TOP, 106: BOTTOM, 107: SHOES,
-	108: GLOVES, 109: SHIELD, 110: CAPE, 111: RING, 112: PENDANT, 180: PET_EQUIP,
+	100: CAP,
+	101: FACE_ACCESSORY,
+	102: EYE_ACCESSORY,
+	103: EARRING,
+	104: TOP,
+	105: TOP,
+	106: BOTTOM,
+	107: SHOES,
+	108: GLOVES,
+	109: SHIELD,
+	110: CAPE,
+	111: RING,
+	112: PENDANT,
+	180: PET_EQUIP,
 }
 ## The avatar category (Character.wz folder) by family.
 const CATEGORY_BY_FAMILY: Dictionary[int, String] = {
-	100: "Cap", 101: "Accessory", 102: "Accessory", 103: "Accessory", 104: "Coat", 105: "Longcoat", 106: "Pants",
-	107: "Shoes", 108: "Glove", 109: "Shield", 110: "Cape", 111: "Ring", 112: "Accessory",
+	100: "Cap",
+	101: "Accessory",
+	102: "Accessory",
+	103: "Accessory",
+	104: "Coat",
+	105: "Longcoat",
+	106: "Pants",
+	107: "Shoes",
+	108: "Glove",
+	109: "Shield",
+	110: "Cape",
+	111: "Ring",
+	112: "Accessory",
 }
 const OVERALL_FAMILY: int = 105
 const BOTTOM_FAMILY: int = 106
 ## An equip instance's stats: its "inc" values, the upgrade slots left ("tuc") and the upgrades done.
-const STAT_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incMHP", "incMMP", "incPAD", "incMAD",
-		"incPDD", "incMDD", "incACC", "incEVA", "incSpeed", "incJump", "incCRT", "incCRD", "incWAT"]
+const STAT_KEYS: Array[String] = [
+	"incSTR",
+	"incDEX",
+	"incINT",
+	"incLUK",
+	"incMHP",
+	"incMMP",
+	"incPAD",
+	"incMAD",
+	"incPDD",
+	"incMDD",
+	"incACC",
+	"incEVA",
+	"incSpeed",
+	"incJump",
+	"incCRT",
+	"incCRD",
+	"incWAT",
+]
 const UPGRADE_SLOTS: String = "tuc"
 const UPGRADES: String = "upgrades"
 ## Drop variance (see [method make_stats]).
@@ -69,7 +109,7 @@ static func get_category(item_id: int) -> String:
 ## palette dye ([Dye]) as a third element when dyed.
 static func look_entry(entry: Array) -> Array:
 	var item_id: int = int(entry[0])
-	var dye: Dictionary = Dye.of(entry[2]) if entry.size() > 2 and entry[2] is Dictionary else {}
+	var dye: Dictionary = Dye.of(entry[2]) if entry.size() > 2 and entry[2] is Dictionary else { }
 	return [get_category(item_id), item_id, dye.duplicate()] if not dye.is_empty() else [get_category(item_id), item_id]
 
 
@@ -110,9 +150,9 @@ static func get_displaced(slots: Dictionary, item_id: int) -> Array[int]:
 ## The worn equipment's own stats in [param tabs] (tab → slot → entry) summed by key, leaving out the items at
 ## [param excluded] positions.
 static func get_bonus(tabs: Dictionary, excluded: Array) -> Dictionary:
-	var bonus: Dictionary = {}
+	var bonus: Dictionary = { }
 	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
-		var slots: Dictionary = tabs.get(tab, {})
+		var slots: Dictionary = tabs.get(tab, { })
 		for position: int in slots:
 			if position >= 0 or position in excluded or slots[position].size() < 3:
 				continue
@@ -127,7 +167,7 @@ static func get_bonus(tabs: Dictionary, excluded: Array) -> Dictionary:
 ## [constant WIDE_VARIANCE_CAP]; never below 0; the classic rule, L: CW's server isn't known); its upgrade slots.
 ## [param best]: every stat at the top of its variance (the dev tools' item maker).
 static func make_stats(info: Dictionary, random: RandomNumberGenerator = null, best: bool = false) -> Dictionary:
-	var stats: Dictionary = {}
+	var stats: Dictionary = { }
 	for key: String in STAT_KEYS:
 		var value: int = int(info.get(key, 0))
 		if value != 0 and (random != null or best):

@@ -18,11 +18,18 @@ signal leave_requested
 ## claim (the siren): the Report window on the room's log.
 signal report_requested
 
-enum Mode { NORMAL, MIN, MAX }
+enum Mode {
+	NORMAL,
+	MIN,
+	MAX,
+}
 
 const UI_NAME: String = "MapleChat"
-const ROOTS: Dictionary[Mode, String] = {Mode.NORMAL: "MapleChat/", Mode.MIN: "MapleChat_Min/",
-	Mode.MAX: "MapleChat_Max/"}
+const ROOTS: Dictionary[Mode, String] = {
+	Mode.NORMAL: "MapleChat/",
+	Mode.MIN: "MapleChat_Min/",
+	Mode.MAX: "MapleChat_Max/",
+}
 const TAG: String = "NameTag/"
 const TAGS_PER_PAGE: int = 3
 const PAGES: int = 2
@@ -31,11 +38,17 @@ const FONT_SIZE: int = 12
 const INPUT_LIMIT: int = 70
 const DRAG_HEIGHT: float = 20.0
 ## Line colors by the sender's display position (fTypes 247 / 249 / 251 / 253), system lines black.
-const POSITION_COLORS: Array[Color] = [Color8(0x21, 0x37, 0x54), Color8(0x00, 0x66, 0x99), Color8(0xCC, 0x00, 0x66),
-	Color8(0x33, 0x66, 0x00), Color8(0x00, 0x66, 0x99), Color8(0xCC, 0x00, 0x66)]
+const POSITION_COLORS: Array[Color] = [
+	Color8(0x21, 0x37, 0x54),
+	Color8(0x00, 0x66, 0x99),
+	Color8(0xCC, 0x00, 0x66),
+	Color8(0x33, 0x66, 0x00),
+	Color8(0x00, 0x66, 0x99),
+	Color8(0xCC, 0x00, 0x66),
+]
 const SYSTEM_COLOR := Color.BLACK
 const SCENE_NAME: String = "MapleChatWindow"
-const MODE_NODES: Dictionary[Mode, String] = {Mode.NORMAL: "Normal", Mode.MIN: "Min", Mode.MAX: "Max"}
+const MODE_NODES: Dictionary[Mode, String] = { Mode.NORMAL: "Normal", Mode.MIN: "Min", Mode.MAX: "Max" }
 const MIN_BUTTONS: Array[String] = ["min", "max", "close"]
 const ROOM_BUTTONS: Array[String] = ["prev", "next", "invite", "claim", "enter"]
 const INPUT: NodePath = ^"Input"
@@ -104,8 +117,9 @@ static func _build_mode(layout: UiLayoutData, each_mode: Mode) -> Control:
 		tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holder.add_child(tags)
 		var top_left := Vector2(layout.get_vector(root + "vector:userinfo_lt"))
-		var step: float = float(layout.get_value(root + "userInfo_entityWidth", 89)) \
-				+ float(layout.get_value(root + "userInfo_margin", 2))
+		var step: float = float(layout.get_value(root + "userInfo_entityWidth", 89)) + float(
+			layout.get_value(root + "userInfo_margin", 2)
+		)
 		var tag_y: float = float(layout.get_value(root + "userInfo_nameTagY", 0))
 		var avatar_offset := Vector2(layout.get_vector(root + "vector:avatar_offset"))
 		for column: int in TAGS_PER_PAGE:
@@ -306,7 +320,7 @@ func _build_tags() -> void:
 	var shown: Array = get_display_members()
 	for column: int in TAGS_PER_PAGE:
 		var position_index: int = _page * TAGS_PER_PAGE + column
-		var record: Dictionary = shown[position_index] if position_index < shown.size() else {}
+		var record: Dictionary = shown[position_index] if position_index < shown.size() else { }
 		var art: String = "empty"
 		if not record.is_empty():
 			art = "0" if position_index == 0 else str((position_index - 1) % 3 + 1)

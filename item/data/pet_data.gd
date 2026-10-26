@@ -10,12 +10,12 @@ extends Resource
 ## The description of a dead pet ("descD").
 @export var description_dead: String = ""
 ## The "info" properties ("hungry", "life", "pickupItem", "sweepForDrop", "chatBalloon", "nameTag", …).
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## The icons of a dead pet (a doll; "iconD" / "iconRawD").
 @export var icon_dead: SpriteAnimationData
 @export var icon_raw_dead: SpriteAnimationData
 ## Action name (stand0, stand1, move, jump, hang, rest0, …) → animation; frames without a delay last 180 ms.
-@export var animations: Dictionary = {}
+@export var animations: Dictionary = { }
 ## The "interact" commands in order: {"words" (PackedStringArray, exact and case-sensitive), "inc", "prob", "l0",
 ## "l1" (the pet level range), "success" / "fail" (each an Array of {"action", "lines"})}.
 @export var interactions: Array[Dictionary] = []
@@ -30,7 +30,7 @@ static func get_for_level(entries: Array[Dictionary], level: int) -> Dictionary:
 	for entry: Dictionary in entries:
 		if level >= int(entry.get("l0", 0)) and level <= int(entry.get("l1", 0)):
 			return entry
-	return {}
+	return { }
 
 
 ## Whether the pet carries its own item pickup (info "pickupItem"; every live pet).

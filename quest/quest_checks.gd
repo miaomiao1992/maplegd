@@ -57,9 +57,11 @@ class Context:
 	var gender: int = 0
 	var records: QuestRecords
 	## item id → count held.
-	var count_item: Callable = func(_item_id: int) -> int: return 0
+	var count_item: Callable = func(_item_id: int) -> int:
+		return 0
 	## skill id → level learned.
-	var get_skill_level: Callable = func(_skill_id: int) -> int: return 0
+	var get_skill_level: Callable = func(_skill_id: int) -> int:
+		return 0
 	## Unix seconds.
 	var now: int = 0
 	## The active citizenship town and its grade (0 for none).
@@ -127,8 +129,13 @@ static func check_start(quest: QuestData, context: Context, npc_id: int, ignore_
 	for entry: Dictionary in QuestData.get_entries(check, "quest"):
 		if context.records.get_state(int(entry.get("id", 0))) != int(entry.get("state", 2)):
 			return START_QUEST
-	if check.has("citizenshipTown") and (context.citizenship_town != int(check["citizenshipTown"])
-			or context.citizenship_grade < int(check.get("citizenshipGrade", 0))):
+	if (
+		check.has("citizenshipTown")
+		and (
+			context.citizenship_town != int(check["citizenshipTown"])
+			or context.citizenship_grade < int(check.get("citizenshipGrade", 0))
+		)
+	):
 		return START_CITIZENSHIP
 	return OK
 

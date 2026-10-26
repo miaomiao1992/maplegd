@@ -43,12 +43,14 @@ const GUIDE_SHADOW := Color8(0x00, 0x00, 0x33, 30)
 ## The Double Item Megaphone's layout (two slots, two lines).
 var double: bool = false
 ## The character's items (tab → slot → entry), for the names and icons.
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 ## The character (for the tooltips).
 var stats: CharacterStats
 ## The inventory item held on the cursor ([tab, slot], empty for none) and how to let go of it.
-var get_held: Callable = func() -> Array: return []
-var release_held: Callable = func() -> void: pass
+var get_held: Callable = func() -> Array:
+	return []
+var release_held: Callable = func() -> void:
+	pass
 
 ## The linked items: [tab, slot] per slot, empty for none.
 var _links: Array = [[], []]
@@ -148,7 +150,10 @@ func _ready() -> void:
 		edit.position = lt
 		edit.custom_minimum_size = Vector2.ZERO
 		edit.size = Vector2(layout.get_vector("%s/edit:Message%d/rb" % [root, index + 1])) - lt
-		edit.text_submitted.connect(func(_text: String) -> void: _confirm())
+		edit.text_submitted.connect(
+			func(_text: String) -> void:
+				_confirm(),
+		)
 		LoginArt.ascii_only(edit)
 		var slot: ItemSlot = group.get_node(NodePath("Slot%d" % index))
 		slot.gui_input.connect(_on_slot_input.bind(index))
@@ -158,7 +163,10 @@ func _ready() -> void:
 	(group.get_node(NodePath("Message0")) as LineEdit).grab_focus.call_deferred()
 	var check: UiCheckBox = group.get_node(^"Whisper")
 	check.checked = true
-	check.clicked.connect(func() -> void: check.checked = not check.checked)
+	check.clicked.connect(
+		func() -> void:
+			check.checked = not check.checked,
+	)
 	for button_name: String in ["OK", "Cancel"]:
 		Hud.add_button_sounds(group.get_node(NodePath(button_name)))
 	(group.get_node(^"OK") as TextureButton).pressed.connect(_confirm)
@@ -221,7 +229,7 @@ func _process(_delta: float) -> void:
 		if (_links[index] as Array).is_empty() or not over:
 			continue
 		var link: Array = _links[index]
-		hovered = inventory.get(int(link[0]), {}).get(int(link[1]), [])
+		hovered = inventory.get(int(link[0]), { }).get(int(link[1]), [])
 		key = "%d:%s" % [index, str(link)]
 	var layer := get_parent() as Control
 	_tip_key = ItemToolTip.update_hover(layer, _tips, _tip_key, key, hovered, inventory, stats, false)
@@ -238,11 +246,11 @@ func _refresh() -> void:
 	var group: Control = _get_group()
 	for index: int in _get_slot_count():
 		var link: Array = _links[index]
-		var entry: Array = inventory.get(int(link[0]), {}).get(int(link[1]), []) if not link.is_empty() else []
+		var entry: Array = inventory.get(int(link[0]), { }).get(int(link[1]), []) if not link.is_empty() else []
 		var slot: ItemSlot = group.get_node(NodePath("Slot%d" % index))
 		slot.item_id = int(entry[0]) if not entry.is_empty() else 0
 		slot.count = int(entry[1]) if not entry.is_empty() else 0
-		slot.data = entry[2] if entry.size() > 2 else {}
+		slot.data = entry[2] if entry.size() > 2 else { }
 		var item: ItemData = Assets.item(slot.item_id) if slot.item_id != 0 else null
 		(group.get_node(NodePath("Name%d" % index)) as UiText).text = item.item_name if item != null else ""
 
@@ -253,13 +261,20 @@ func _confirm() -> void:
 	for index: int in _get_slot_count():
 		lines.append((group.get_node(NodePath("Message%d" % index)) as LineEdit).text)
 	# Every row's message is needed (the Double too).
-	if Array(lines).any(func(line: String) -> bool: return line.strip_edges().is_empty()):
+	if Array(lines).any(
+		func(line: String) -> bool:
+			return line.strip_edges().is_empty(),
+	):
 		notice_wanted.emit(NO_MESSAGE)
 		return
 	var links: Array = _links.slice(0, _get_slot_count())
 	var whisper: bool = (group.get_node(^"Whisper") as UiCheckBox).checked
-	var send: Callable = func() -> void: confirmed.emit(lines, links, whisper)
-	if links.any(func(link: Array) -> bool: return link.is_empty()):
+	var send: Callable = func() -> void:
+		confirmed.emit(lines, links, whisper)
+	if links.any(
+		func(link: Array) -> bool:
+			return link.is_empty(),
+	):
 		question_wanted.emit(NO_ITEM, send)
 		return
 	send.call()

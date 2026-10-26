@@ -7,8 +7,12 @@ func _init() -> void:
 	quest_id = 10312
 	quest_item = 4031039
 	ores = [4010000, 4010001, 4010002, 4010003, 4010004, 4010005]
-	found_line = "Looking closely into the #p420#, there seems to be a shiny object. You reached out and managed to " \
-			+ "grab a small coin."
-	full_line = "Looking closely into the #p420#, there seems to be a shiny object, but since your Etc. inventory " \
-			+ "is full, you can't reach it."
+	found_line = (
+		"Looking closely into the #p420#, there seems to be a shiny object. You reached out and managed to "
+		+ "grab a small coin."
+	)
+	full_line = (
+		"Looking closely into the #p420#, there seems to be a shiny object, but since your Etc. inventory "
+		+ "is full, you can't reach it."
+	)
 	already_line = "You already have the coin. You looked further and found nothing."

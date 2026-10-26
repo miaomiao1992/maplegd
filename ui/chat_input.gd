@@ -39,8 +39,20 @@ const SLASH: int = 47
 ## The chat-target slash commands and the target each picks (social.md "Slash commands").
 const TARGET_COUNT: int = 5
 const WHISPER_TARGET: int = 4
-const TARGET_COMMANDS: Dictionary[String, int] = {"/all": 0, "/say": 0, "/s": 0, "/local": 0, "/buddy": 1, "/b": 1,
-	"/friend": 1, "/f": 1, "/group": 2, "/gr": 2, "/party": 3, "/p": 3}
+const TARGET_COMMANDS: Dictionary[String, int] = {
+	"/all": 0,
+	"/say": 0,
+	"/s": 0,
+	"/local": 0,
+	"/buddy": 1,
+	"/b": 1,
+	"/friend": 1,
+	"/f": 1,
+	"/group": 2,
+	"/gr": 2,
+	"/party": 3,
+	"/p": 3,
+}
 
 var typing: bool = false
 ## The chat target: 0 All, 1 Buddy, 2 Group, 3 Party, 4 Whisper (kept across opening and closing).
@@ -48,7 +60,8 @@ var target: int = 0
 ## The whisper partner shown on the button while the target is Whisper.
 var whisper_name: String = ""
 ## Whether a target can be picked by Tab (set by the field; ui.md 46).
-var is_target_enabled: Callable = func(candidate: int) -> bool: return candidate == 0
+var is_target_enabled: Callable = func(candidate: int) -> bool:
+	return candidate == 0
 ## Whether the box shows while unfocused (the expanded log keeps its edit bar; set by the status bar). A click on it
 ## then focuses it.
 var shown_unfocused: bool = false:

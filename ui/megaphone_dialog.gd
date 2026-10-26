@@ -104,13 +104,19 @@ func _ready() -> void:
 	var check: UiCheckBox = get_node(CHECK)
 	check.visible = super_megaphone
 	check.checked = true
-	check.clicked.connect(func() -> void: check.checked = not check.checked)
+	check.clicked.connect(
+		func() -> void:
+			check.checked = not check.checked,
+	)
 	var edit: LineEdit = get_node(EDIT)
 	# Sized here: before entering the tree it would keep the theme's minimum height.
 	edit.position = EDIT_AT
 	edit.custom_minimum_size = Vector2.ZERO
 	edit.size = EDIT_SIZE
-	edit.text_submitted.connect(func(_text: String) -> void: _confirm())
+	edit.text_submitted.connect(
+		func(_text: String) -> void:
+			_confirm(),
+	)
 	LoginArt.ascii_only(edit)
 	edit.grab_focus.call_deferred()
 	(get_node(OK) as Control).position = size - OK_FROM_CORNER

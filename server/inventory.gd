@@ -11,14 +11,14 @@ const MAX_SLOTS: int = 150
 
 ## Tab → slot index (1-based; negative for worn equipment) → [item id, count] or [item id, 1, stats]. Empty slots
 ## are absent.
-var tabs: Dictionary[int, Dictionary] = {}
+var tabs: Dictionary[int, Dictionary] = { }
 ## Tabs with more than [constant SLOTS_PER_TAB] slots: tab → slots.
-var slot_counts: Dictionary[int, int] = {}
+var slot_counts: Dictionary[int, int] = { }
 
 
 func _init() -> void:
 	for tab: int in ItemData.Tab.values():
-		tabs[tab] = {}
+		tabs[tab] = { }
 
 
 ## How many slots [param tab] has.
@@ -49,22 +49,24 @@ func count_item(item_id: int) -> int:
 ## onto another item they swap. Returns the changed slots (slot → [item id, count], count 0 for emptied ones), or
 ## an empty dictionary when nothing moves.
 func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
-	var slots: Dictionary = tabs.get(tab, {})
+	var slots: Dictionary = tabs.get(tab, { })
 	if source == destination or not slots.has(source) or destination < 1 or destination > get_slot_count(tab):
-		return {}
+		return { }
 	var moving: Array = slots[source]
-	var changed: Dictionary = {}
+	var changed: Dictionary = { }
 	if not slots.has(destination):
 		slots[destination] = moving
 		slots.erase(source)
 		changed[source] = [int(moving[0]), 0]
 	# Stacks merge only when neither carries data of its own (a bought item's expiry, an equip's stats).
-	elif int(slots[destination][0]) == int(moving[0]) and slot_max > 1 and moving.size() == 2 \
-			and (slots[destination] as Array).size() == 2:
+	elif (
+		int(slots[destination][0]) == int(moving[0]) and slot_max > 1
+		and moving.size() == 2 and (slots[destination] as Array).size() == 2
+	):
 		var room: int = maxi(slot_max - int(slots[destination][1]), 0)
 		var added: int = mini(room, int(moving[1]))
 		if added == 0:
-			return {}
+			return { }
 		slots[destination] = [int(moving[0]), int(slots[destination][1]) + added]
 		var left: int = int(moving[1]) - added
 		if left > 0:
@@ -85,8 +87,11 @@ func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
 ## the lowest slots, in slot order ([param sorted] false: Gather) or by item id ([param sorted] true: Sort). Worn
 ## equipment stays; equipment keeps its stats. Returns every slot that changed (count 0 for emptied ones).
 func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
-	var slots: Dictionary = tabs.get(tab, {})
-	var order: Array = slots.keys().filter(func(slot: int) -> bool: return slot > 0)
+	var slots: Dictionary = tabs.get(tab, { })
+	var order: Array = slots.keys().filter(
+		func(slot: int) -> bool:
+			return slot > 0,
+	)
 	order.sort()
 	# Merge into the first stack of each item, in slot order.
 	var stacks: Array[Array] = []
@@ -107,8 +112,11 @@ func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
 		if count > 0:
 			stacks.append([item_id, count])
 	if sorted:
-		stacks.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	var changed: Dictionary = {}
+		stacks.sort_custom(
+			func(a: Array, b: Array) -> bool:
+				return a[0] < b[0],
+		)
+	var changed: Dictionary = { }
 	for slot: int in order:
 		changed[slot] = [int(slots[slot][0]), 0]
 		slots.erase(slot)
@@ -121,7 +129,7 @@ func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
 ## Takes [param count] of the stack in [param tab] slot [param slot] (all of it when larger). Returns the taken
 ## [item id, count], empty when the slot is empty.
 func take(tab: int, slot: int, count: int) -> Array:
-	var slots: Dictionary = tabs.get(tab, {})
+	var slots: Dictionary = tabs.get(tab, { })
 	if not slots.has(slot):
 		return []
 	var item_id: int = int(slots[slot][0])
@@ -145,7 +153,7 @@ func get_free_slot(tab: int, taken: Array = []) -> int:
 
 ## The worn equipment: position (negative) → [item id, 1, stats].
 func get_equipped() -> Dictionary:
-	var equipped: Dictionary = {}
+	var equipped: Dictionary = { }
 	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
 		for slot: int in tabs[tab]:
 			if slot < 0:
@@ -156,7 +164,7 @@ func get_equipped() -> Dictionary:
 ## Takes [param count] of item [param item_id] from its tab, lowest slots first. Returns the slots it changed
 ## (slot → [item id, count left], 0 for emptied), or an empty dictionary (and takes nothing) when there are fewer.
 func take_item(item_id: int, count: int) -> Dictionary:
-	var slots: Dictionary = tabs.get(ItemData.get_tab(item_id), {})
+	var slots: Dictionary = tabs.get(ItemData.get_tab(item_id), { })
 	var held: int = 0
 	var found: Array = []
 	for slot: int in slots:
@@ -164,9 +172,9 @@ func take_item(item_id: int, count: int) -> Dictionary:
 			held += int(slots[slot][1])
 			found.append(slot)
 	if held < count or count <= 0:
-		return {}
+		return { }
 	found.sort()
-	var changed: Dictionary = {}
+	var changed: Dictionary = { }
 	for slot: int in found:
 		if count <= 0:
 			break
@@ -185,7 +193,7 @@ func take_item(item_id: int, count: int) -> Dictionary:
 ## filled stacks first, then free slots, lowest first. Returns the slots it changed (slot → [item id, count]),
 ## or an empty dictionary (and adds nothing) when it doesn't fit.
 ## Equipment ([param stats] not empty) takes one slot each with its own stats.
-func add(item_id: int, count: int, slot_max: int, stats: Dictionary = {}) -> Dictionary:
+func add(item_id: int, count: int, slot_max: int, stats: Dictionary = { }) -> Dictionary:
 	var slots: Dictionary = tabs[ItemData.get_tab(item_id)]
 	var slot_count: int = get_slot_count(ItemData.get_tab(item_id))
 	# A new pet gets its own record (pets.md "The pet item").
@@ -200,8 +208,8 @@ func add(item_id: int, count: int, slot_max: int, stats: Dictionary = {}) -> Dic
 		elif int(slots[slot][0]) == item_id:
 			room += maxi(slot_max - int(slots[slot][1]), 0)
 	if room < count:
-		return {}
-	var changed: Dictionary = {}
+		return { }
+	var changed: Dictionary = { }
 	var left: int = count
 	for slot: int in range(1, slot_count + 1):
 		if left <= 0:

@@ -13,12 +13,14 @@ extends RefCounted
 ## SP 3081: buying something with a Period.
 const LEAVE_WAIT_MS: int = 30000
 const BALANCE_GAP_MS: int = 60000
-const PERIOD_QUESTION: String = ("One of the items will disappear\r\nafter its effective date.\r\n"
-		+ "Would you like to purchase it?")
+const PERIOD_QUESTION: String = (
+	"One of the items will disappear\r\nafter its effective date.\r\n" + "Would you like to purchase it?"
+)
 ## SP 2043 (in the field, chat type 11) / 1982 (in the shop, a notice): an item expired.
 const EXPIRED_FIELD: String = "The item [%s] has expired, and therefore, was deleted from your inventory."
-const EXPIRED_SHOP: String = ("[%s]\r\nhas passed its expiration date\r\nand will be removed\r\n"
-		+ "from your inventory.")
+const EXPIRED_SHOP: String = (
+	"[%s]\r\nhas passed its expiration date\r\nand will be removed\r\n" + "from your inventory."
+)
 ## The coupon dialog's speaker and texts: SP 748 (eye), 745 (hair color), 746 (the random hair color 5151000),
 ## 750 (skin).
 const COUPON_NPC: int = 9010000
@@ -26,8 +28,10 @@ const COUPON_TEXTS: Dictionary = {
 	"eyecolor": "You can change the eye color to any of the following:",
 	"haircolor": "Use %s to change to a color of your choice from the following.",
 	5151000: "Use %s to change your hair color to a random color from among the following.",
-	"skin": ("You can change your skin to one of the following. Upon using the item, the current character's skin "
-			+ "will be excluded from the selection list."),
+	"skin": (
+		"You can change your skin to one of the following. Upon using the item, the current character's skin "
+		+ "will be excluded from the selection list."
+	),
 }
 ## SP 590 / 581 / 580 / 601.
 const ALL_BOUGHT: String = "You have successfully made the purchase."
@@ -48,10 +52,14 @@ const EXCHANGE_QUESTION: String = "Would you like to exchange %s for Aurora Stam
 const STAMP_GATE_MS: int = 500
 ## The palettes (items.md 10): SP 6184 (already dyed), SP 6180 (after "[part] name" and a blank line), SP 6185 in
 ## chat, SP 1155 after the Cleanser, SP 3429 on a failure.
-const PALETTE_REDYE: String = ("The color of this item was previously changed with a Palette item. Do you want to "
-		+ "change to a different color?")
-const PALETTE_QUESTION: String = ("Would you like to use the Mystery Palette on this item?\r\nOnce used, the item's "
-		+ "color will be changed randomly upon use and cannnot be reverted.")
+const PALETTE_REDYE: String = (
+	"The color of this item was previously changed with a Palette item. Do you want to "
+	+ "change to a different color?"
+)
+const PALETTE_QUESTION: String = (
+	"Would you like to use the Mystery Palette on this item?\r\nOnce used, the item's "
+	+ "color will be changed randomly upon use and cannnot be reverted."
+)
 const PALETTE_CHANGED: String = "[%s] %s color was changed."
 const CLEANSED: String = "The color was changed. Equip the item to view it."
 const PALETTE_FAILED: String = "Failed to use. Please try again later."
@@ -79,8 +87,8 @@ var _crate_pending: bool = false
 ## The locker moves and deletes still to send ({"kind": Action, "serial" / "tab" + "slot"}), one at a time.
 var _locker_queue: Array[Dictionary] = []
 ## Limited commodities' account counts (SN → bought), and the SNs asked but not answered.
-var _bought_counts: Dictionary[int, int] = {}
-var _asked_counts: Dictionary[int, bool] = {}
+var _bought_counts: Dictionary[int, int] = { }
+var _asked_counts: Dictionary[int, bool] = { }
 var _locker_pending: bool = false
 ## A leave waits for the pending request (or [constant LEAVE_WAIT_MS]).
 var _leave_queued: bool = false
@@ -111,8 +119,10 @@ func enter() -> void:
 	if _field.is_battle_locked():
 		return
 	# Another window open, or crafting, refuses it silently (login-and-channels.md "Cash Shop" 2).
-	if _hud.is_modal_open() or _hud.is_npc_dialog_open() or _hud.is_item_dialog_open() \
-			or (_field.crafting_client != null and _field.crafting_client.is_crafting()):
+	if (
+		_hud.is_modal_open() or _hud.is_npc_dialog_open() or _hud.is_item_dialog_open()
+		or (_field.crafting_client != null and _field.crafting_client.is_crafting())
+	):
 		return
 	if _field.player_stats.ap > 0:
 		_hud.show_notice(AP_LEFT)
@@ -139,8 +149,8 @@ func handle(message: Dictionary) -> bool:
 		ServerCashShop.Event.STAGE:
 			_open()
 			if stage != null:
-				stage.set_crates(message.get("crates", {}))
-				stage.style_pools = message.get("style_pools", {})
+				stage.set_crates(message.get("crates", { }))
+				stage.style_pools = message.get("style_pools", { })
 		ServerCashShop.Event.REFUSED:
 			_hud.exclusive_gate.clear()
 			_hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
@@ -155,10 +165,14 @@ func handle(message: Dictionary) -> bool:
 				stage.set_locker(locker)
 		ServerCashShop.Event.BOUGHT:
 			_bought += 1
-			var bought_item: int = int((ServerCashShop.get_catalog().commodities.get(int(message.get("sn", 0)), {})
-					as Dictionary).get("ItemId", 0))
-			_bought_crate = bought_item if ServerCrates.is_crate(bought_item) and _bought_crate in [0, bought_item] \
-					else -1
+			var bought_item: int = int(
+				(
+					ServerCashShop.get_catalog().commodities.get(int(message.get("sn", 0)), { }) as Dictionary
+				).get("ItemId", 0)
+			)
+			_bought_crate = (
+				bought_item if ServerCrates.is_crate(bought_item) and _bought_crate in [0, bought_item] else -1
+			)
 			# A limited commodity's count is asked again after a purchase.
 			_bought_counts.erase(int(message.get("sn", 0)))
 			locker.append_array(message.get("records", []))
@@ -178,13 +192,16 @@ func handle(message: Dictionary) -> bool:
 			_locker_pending = false
 			_next_locker.call_deferred()
 			var serial: int = int(message.get("serial", 0))
-			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != serial)
+			locker = locker.filter(
+				func(record: Dictionary) -> bool:
+					return int(record.get("serial", 0)) != serial,
+			)
 			if stage != null:
 				stage.set_locker(locker)
 		ServerCashShop.Event.TO_LOCKER:
 			_locker_pending = false
 			_next_locker.call_deferred()
-			locker.append(message.get("record", {}))
+			locker.append(message.get("record", { }))
 			if stage != null:
 				stage.set_locker(locker)
 		ServerCashShop.Event.EXPIRED:
@@ -192,8 +209,10 @@ func handle(message: Dictionary) -> bool:
 			var expired_name: String = expired.item_name if expired != null else ""
 			if message.has("serial"):
 				var gone_serial: int = int(message["serial"])
-				locker = locker.filter(func(record: Dictionary) -> bool:
-					return int(record.get("serial", 0)) != gone_serial)
+				locker = locker.filter(
+					func(record: Dictionary) -> bool:
+						return int(record.get("serial", 0)) != gone_serial,
+				)
 				if stage != null:
 					stage.set_locker(locker)
 			if bool(message.get("in_shop", false)):
@@ -214,7 +233,10 @@ func handle(message: Dictionary) -> bool:
 			_locker_pending = false
 			_next_locker.call_deferred()
 			var gone: int = int(message.get("serial", 0))
-			locker = locker.filter(func(record: Dictionary) -> bool: return int(record.get("serial", 0)) != gone)
+			locker = locker.filter(
+				func(record: Dictionary) -> bool:
+					return int(record.get("serial", 0)) != gone,
+			)
 			if stage != null:
 				stage.set_locker(locker)
 	# A leave asked while a request was pending goes out once it is answered.
@@ -226,50 +248,62 @@ func handle(message: Dictionary) -> bool:
 ## A Deco item right-clicked (items.md 10): a cash item (else nothing), a free Use slot (SP 660), exchangeable (SP
 ## 6257), then Yes / No (SP 6258); the 500 ms gate.
 func exchange_for_stamp(slot: int) -> void:
-	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, {}) as Dictionary).get(slot, [])
+	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(slot, [])
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	if item == null or int(item.info.get("cash", 0)) == 0 or not _hud.exclusive_gate.can_send(true, STAMP_GATE_MS):
 		return
-	var use_tab: Dictionary = _field.inventory.get(ItemData.Tab.USE, {})
-	var free: bool = range(1, ItemWindow.get_slot_count(ItemData.Tab.USE) + 1).any(func(index: int) -> bool:
-		return not use_tab.has(index))
+	var use_tab: Dictionary = _field.inventory.get(ItemData.Tab.USE, { })
+	var free: bool = range(1, ItemWindow.get_slot_count(ItemData.Tab.USE) + 1).any(
+		func(index: int) -> bool:
+			return not use_tab.has(index),
+	)
 	if not free:
 		_hud.show_notice(USE_TAB_FULL % "Use")
 		return
 	if not ServerAurora.is_exchangeable(entry):
 		_hud.show_notice(NOT_EXCHANGEABLE)
 		return
-	_hud.ask_yes_no(EXCHANGE_QUESTION % item.item_name, func() -> void:
-		_hud.exclusive_gate.begin(true, STAMP_GATE_MS)
-		_send.call(Packet.cash_shop(ServerCashShop.Action.EXCHANGE_STAMP, {"slot": slot})))
+	_hud.ask_yes_no(
+		EXCHANGE_QUESTION % item.item_name,
+		func() -> void:
+			_hud.exclusive_gate.begin(true, STAMP_GATE_MS)
+			_send.call(Packet.cash_shop(ServerCashShop.Action.EXCHANGE_STAMP, { "slot": slot })),
+	)
 
 
 ## The palette in Cash slot [param palette_slot] picked for Deco slot [param deco_slot] (items.md 10): refused
 ## with SP 6187 / 6181; the Mystery Palette asks (SP 6184 first for a dyed item, then "[part] name" + SP 6180); the
 ## Cleanser shows its window, whose OK sends.
 func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
-	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, {}) as Dictionary).get(deco_slot, [])
+	var entry: Array = (_field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(deco_slot, [])
 	var refusal: String = ServerPalettes.get_refusal(palette_id, entry)
 	if not refusal.is_empty():
 		_hud.show_notice(refusal)
 		return
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
-	var old_dye: Dictionary = Dye.of(entry[2] if entry.size() > 2 else {})
+	var old_dye: Dictionary = Dye.of(entry[2] if entry.size() > 2 else { })
 	var send: Callable = func() -> void:
 		if not _hud.exclusive_gate.begin(_field.player_stats.hp > 0, STAMP_GATE_MS):
 			return
-		_send.call(Packet.cash_shop(ServerCashShop.Action.USE_PALETTE, {"palette_slot": palette_slot,
-				"deco_slot": deco_slot}))
+		_send.call(
+			Packet.cash_shop(
+				ServerCashShop.Action.USE_PALETTE,
+				{ "palette_slot": palette_slot, "deco_slot": deco_slot },
+			)
+		)
 	if palette_id == ServerPalettes.PALETTE_CLEANSER:
 		var window: PaletteWindow = PaletteWindow.create(true)
-		window.show_change(item_id, _field.player.look if _field.player != null else [], old_dye, {})
+		window.show_change(item_id, _field.player.look if _field.player != null else [], old_dye, { })
 		window.confirmed.connect(send)
 		_hud.show_modal(window)
 		return
-	var question: String = PaletteWindow.ITEM_NAME % [PaletteWindow.get_part_name(item_id),
-			item.item_name if item != null else ""] + "\r\n\r\n" + PALETTE_QUESTION
-	var ask: Callable = func() -> void: _hud.ask_yes_no(question, send)
+	var question: String = PaletteWindow.ITEM_NAME % [
+		PaletteWindow.get_part_name(item_id),
+		item.item_name if item != null else "",
+	] + "\r\n\r\n" + PALETTE_QUESTION
+	var ask: Callable = func() -> void:
+		_hud.ask_yes_no(question, send)
 	if old_dye.is_empty():
 		ask.call()
 	else:
@@ -288,8 +322,12 @@ func _show_palette_result(message: Dictionary) -> void:
 		_hud.show_notice(PaletteWindow.ITEM_NAME % [part, item_name] + "\r\n" + CLEANSED)
 		return
 	var window: PaletteWindow = PaletteWindow.create(false)
-	window.show_change(item_id, _field.player.look if _field.player != null else [], message.get("old", {}),
-			message.get("new", {}))
+	window.show_change(
+		item_id,
+		_field.player.look if _field.player != null else [],
+		message.get("old", { }),
+		message.get("new", { }),
+	)
 	_hud.show_modal(window)
 
 
@@ -299,13 +337,16 @@ func use_crate(slot: int, item_id: int) -> void:
 		return
 	var dialog: CrateUseDialog = CrateUseDialog.create()
 	dialog.show_crate(item_id, _count_owned(item_id))
-	dialog.draw_requested.connect(func(count: int) -> void: _open_crates(slot, item_id, count))
+	dialog.draw_requested.connect(
+		func(count: int) -> void:
+			_open_crates(slot, item_id, count),
+	)
 	_hud.show_modal(dialog)
 
 
 func _count_owned(item_id: int) -> int:
 	var owned: int = 0
-	for entry: Variant in (_field.inventory.get(ItemData.Tab.CASH, {}) as Dictionary).values():
+	for entry: Variant in (_field.inventory.get(ItemData.Tab.CASH, { }) as Dictionary).values():
 		if int((entry as Array)[0]) == item_id:
 			owned += int(entry[1])
 	return owned
@@ -316,16 +357,18 @@ func _count_owned(item_id: int) -> int:
 func _open_crates(slot: int, item_id: int, count: int) -> void:
 	if _crate_pending:
 		return
-	var cash: Dictionary = _field.inventory.get(ItemData.Tab.CASH, {})
+	var cash: Dictionary = _field.inventory.get(ItemData.Tab.CASH, { })
 	if int((cash.get(slot, [0]) as Array)[0]) != item_id:
 		slot = 0
-		var slots: Array = cash.keys().filter(func(other: Variant) -> bool:
-			return int(other) > 0 and int((cash[other] as Array)[0]) == item_id)
+		var slots: Array = cash.keys().filter(
+			func(other: Variant) -> bool:
+				return int(other) > 0 and int((cash[other] as Array)[0]) == item_id,
+		)
 		slots.sort()
 		if slots.is_empty():
 			return
 		slot = int(slots[0])
-	var deco: Dictionary = _field.inventory.get(ItemData.Tab.DECO, {})
+	var deco: Dictionary = _field.inventory.get(ItemData.Tab.DECO, { })
 	var free: int = 0
 	for deco_slot: int in range(1, ItemWindow.get_slot_count(ItemData.Tab.DECO) + 1):
 		if not deco.has(deco_slot):
@@ -334,7 +377,7 @@ func _open_crates(slot: int, item_id: int, count: int) -> void:
 		_hud.show_notice(DECO_FULL % count)
 		return
 	_crate_pending = true
-	_send.call(Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, {"slot": slot, "count": count}))
+	_send.call(Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, { "slot": slot, "count": count }))
 	_open_slot = slot
 
 
@@ -342,7 +385,10 @@ func _open_crates(slot: int, item_id: int, count: int) -> void:
 func _ask_use_bought(crate_id: int) -> void:
 	var dialog: CrateUseDialog = CrateUseDialog.create()
 	dialog.show_crate(crate_id, _count_in_locker(crate_id), true)
-	dialog.draw_requested.connect(func(count: int) -> void: _open_in_locker(crate_id, count))
+	dialog.draw_requested.connect(
+		func(count: int) -> void:
+			_open_in_locker(crate_id, count),
+	)
 	_hud.show_modal(dialog)
 
 
@@ -361,8 +407,9 @@ func _open_in_locker(crate_id: int, count: int) -> void:
 	for record: Variant in locker:
 		if int((record as Dictionary).get("item_id", 0)) == crate_id:
 			_crate_pending = true
-			_send.call(Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, {"serial": int(record["serial"]),
-					"count": count}))
+			_send.call(
+				Packet.cash_shop(ServerCashShop.Action.OPEN_CRATE, { "serial": int(record["serial"]), "count": count })
+			)
 			return
 
 
@@ -371,12 +418,17 @@ func _show_crate_result(crate_id: int, items: Array, left: int) -> void:
 	_crate_pending = false
 	if not is_instance_valid(_crate_window):
 		_crate_window = CrateResultWindow.create()
-		_crate_window.draw_requested.connect(func(count: int) -> void:
-			if is_open():
-				_open_in_locker(crate_id, count)
-			else:
-				_open_crates(_open_slot, crate_id, count))
-		_crate_window.tree_exiting.connect(func() -> void: _field.bgm.set_muted(false, BGM_BACK_MS))
+		_crate_window.draw_requested.connect(
+			func(count: int) -> void:
+				if is_open():
+					_open_in_locker(crate_id, count)
+				else:
+					_open_crates(_open_slot, crate_id, count),
+		)
+		_crate_window.tree_exiting.connect(
+			func() -> void:
+				_field.bgm.set_muted(false, BGM_BACK_MS),
+		)
 		_field.bgm.set_muted(true)
 		_hud.show_modal(_crate_window)
 	_crate_window.show_result(crate_id, items, left)
@@ -419,30 +471,60 @@ func _open() -> void:
 	if stage == null:
 		return
 	stage.leave_requested.connect(leave)
-	stage.balance_requested.connect(func() -> void:
-		# "Check Cash" asks at most once per 60 s (login-and-channels.md 7, Cash Shop 2; audit CASH-13).
-		var now: int = Time.get_ticks_msec()
-		if now - _last_balance_ms >= BALANCE_GAP_MS:
-			_last_balance_ms = now
-			_send.call(Packet.cash_shop(ServerCashShop.Action.BALANCE)))
-	stage.buy_requested.connect(func(sn: int) -> void: _check_out([sn]))
-	stage.guide_requested.connect(func() -> void: _hud.show_cash_shop_dialog(CashShopGuide.create()))
+	stage.balance_requested.connect(
+		func() -> void:
+			# "Check Cash" asks at most once per 60 s (login-and-channels.md 7, Cash Shop 2; audit CASH-13).
+			var now: int = Time.get_ticks_msec()
+			if now - _last_balance_ms >= BALANCE_GAP_MS:
+				_last_balance_ms = now
+				_send.call(Packet.cash_shop(ServerCashShop.Action.BALANCE)),
+	)
+	stage.buy_requested.connect(
+		func(sn: int) -> void:
+			_check_out([sn]),
+	)
+	stage.guide_requested.connect(
+		func() -> void:
+			_hud.show_cash_shop_dialog(CashShopGuide.create()),
+	)
 	stage.detail_requested.connect(_show_detail)
 	stage.cart_buy_requested.connect(_check_out)
-	stage.to_inventory_requested.connect(func(serials: Array[int]) -> void:
-		_queue_locker(serials.map(func(serial: int) -> Dictionary:
-			return {"kind": ServerCashShop.Action.TO_INVENTORY, "serial": serial})))
-	stage.to_locker_requested.connect(func(slots: Array[Vector2i]) -> void:
-		_queue_locker(slots.map(func(at: Vector2i) -> Dictionary:
-			return {"kind": ServerCashShop.Action.TO_LOCKER, "tab": at.x, "slot": at.y})))
-	stage.delete_requested.connect(func(serials: Array[int]) -> void:
-		_queue_locker(serials.map(func(serial: int) -> Dictionary:
-			return {"kind": ServerCashShop.Action.DELETE, "serial": serial})))
-	stage.get_inventory = func() -> Dictionary: return _field.inventory
+	stage.to_inventory_requested.connect(
+		func(serials: Array[int]) -> void:
+			_queue_locker(
+				serials.map(
+					func(serial: int) -> Dictionary:
+						return { "kind": ServerCashShop.Action.TO_INVENTORY, "serial": serial },
+				)
+			),
+	)
+	stage.to_locker_requested.connect(
+		func(slots: Array[Vector2i]) -> void:
+			_queue_locker(
+				slots.map(
+					func(at: Vector2i) -> Dictionary:
+						return { "kind": ServerCashShop.Action.TO_LOCKER, "tab": at.x, "slot": at.y },
+				)
+			),
+	)
+	stage.delete_requested.connect(
+		func(serials: Array[int]) -> void:
+			_queue_locker(
+				serials.map(
+					func(serial: int) -> Dictionary:
+						return { "kind": ServerCashShop.Action.DELETE, "serial": serial },
+				)
+			),
+	)
+	stage.get_inventory = func() -> Dictionary:
+		return _field.inventory
 	stage.get_buy_left = _get_buy_left
-	stage.get_look = func() -> Array: return _field.player.look if _field.player != null else []
-	stage.get_stats = func() -> CharacterStats: return _field.player_stats
-	stage.get_tag_style = func() -> int: return _field.player.get_ring_value("nameTag") if _field.player != null else 0
+	stage.get_look = func() -> Array:
+		return _field.player.look if _field.player != null else []
+	stage.get_stats = func() -> CharacterStats:
+		return _field.player_stats
+	stage.get_tag_style = func() -> int:
+		return _field.player.get_ring_value("nameTag") if _field.player != null else 0
 	stage.get_balloon_style = func() -> int:
 		return _field.player.get_ring_value("chatBalloon") if _field.player != null else 0
 	stage.get_pet = func() -> int:
@@ -469,11 +551,14 @@ func _close() -> void:
 ## without the weapon, the pool for your gender minus your current one, a preview only).
 func _show_detail(sn: int) -> void:
 	var catalog: CashShopData = ServerCashShop.get_catalog()
-	var item_id: int = int((catalog.commodities.get(sn, {}) as Dictionary).get("ItemId", 0))
+	var item_id: int = int((catalog.commodities.get(sn, { }) as Dictionary).get("ItemId", 0))
 	var kind: String = Beauty.get_kind(item_id)
 	if kind in [Beauty.HAIR_COLOR, Beauty.EYE_COLOR, Beauty.SKIN] and _field.player != null:
-		var look: Array = _field.player.look.filter(func(entry: Array) -> bool: return entry[0] != "Weapon")
-		var appearance: Dictionary = {}
+		var look: Array = _field.player.look.filter(
+			func(entry: Array) -> bool:
+				return entry[0] != "Weapon",
+		)
+		var appearance: Dictionary = { }
 		for entry: Array in _field.player.look:
 			if entry[0] == "Hair":
 				appearance["hair"] = int(entry[1])
@@ -502,34 +587,41 @@ func _check_out(sns: Array[int]) -> void:
 		return
 	var dialog: CashShopCheckout = CashShopCheckout.create()
 	dialog.show_items(sns)
-	dialog.bought.connect(func(counts: Dictionary) -> void:
-		var catalog: CashShopData = ServerCashShop.get_catalog()
-		var total: int = 0
-		for sn: Variant in counts:
-			total += int((catalog.commodities.get(sn, {}) as Dictionary).get("Price", 0)) * int(counts[sn])
-		if total > points:
-			_hud.show_notice(NOT_ENOUGH)
-			return
-		for sn: Variant in counts:
-			if ServerCashShop.is_cooling_down(_field.quests.records.ex, catalog.commodities.get(sn, {}),
-					int(Time.get_unix_time_from_system())):
-				_hud.show_notice(ONCE_A_MONTH)
-				return
-		var send: Callable = func() -> void:
-			_queue.clear()
+	dialog.bought.connect(
+		func(counts: Dictionary) -> void:
+			var catalog: CashShopData = ServerCashShop.get_catalog()
+			var total: int = 0
 			for sn: Variant in counts:
-				for unit: int in int(counts[sn]):
-					_queue.append(int(sn))
-			_bought = 0
-			_failed = 0
-			_waiting = false
-			_send_next()
-		var expiring: bool = counts.keys().any(func(sn: Variant) -> bool:
-			return int((catalog.commodities.get(sn, {}) as Dictionary).get("Period", 0)) > 0)
-		if expiring:
-			_hud.ask_yes_no(PERIOD_QUESTION, send)
-		else:
-			send.call())
+				total += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0)) * int(counts[sn])
+			if total > points:
+				_hud.show_notice(NOT_ENOUGH)
+				return
+			for sn: Variant in counts:
+				if ServerCashShop.is_cooling_down(
+					_field.quests.records.ex,
+					catalog.commodities.get(sn, { }),
+					int(Time.get_unix_time_from_system()),
+				):
+					_hud.show_notice(ONCE_A_MONTH)
+					return
+			var send: Callable = func() -> void:
+				_queue.clear()
+				for sn: Variant in counts:
+					for unit: int in int(counts[sn]):
+						_queue.append(int(sn))
+				_bought = 0
+				_failed = 0
+				_waiting = false
+				_send_next()
+			var expiring: bool = counts.keys().any(
+				func(sn: Variant) -> bool:
+					return int((catalog.commodities.get(sn, { }) as Dictionary).get("Period", 0)) > 0,
+			)
+			if expiring:
+				_hud.ask_yes_no(PERIOD_QUESTION, send)
+			else:
+				send.call(),
+	)
 	_hud.show_cash_shop_dialog(dialog)
 
 
@@ -549,20 +641,20 @@ func _send_next() -> void:
 		_bought_crate = 0
 		return
 	_waiting = true
-	_send.call(Packet.cash_shop(ServerCashShop.Action.BUY, {"sn": _queue.pop_front()}))
+	_send.call(Packet.cash_shop(ServerCashShop.Action.BUY, { "sn": _queue.pop_front() }))
 
 
 ## How many more of commodity [param sn] the account may buy (−1: no limit); a limited one counts 0 until the
 ## server answers, and is asked the first time (login-and-channels.md 7 "Purchase limits").
 func _get_buy_left(sn: int) -> int:
 	var catalog: CashShopData = ServerCashShop.get_catalog()
-	var commodity: Dictionary = catalog.commodities.get(sn, {}) if catalog != null else {}
+	var commodity: Dictionary = catalog.commodities.get(sn, { }) if catalog != null else { }
 	if int(commodity.get("Limit", 0)) != ServerCashShop.LIMIT_PER_ACCOUNT:
 		return -1
 	if not _bought_counts.has(sn):
 		if not _asked_counts.has(sn):
 			_asked_counts[sn] = true
-			_send.call(Packet.cash_shop(ServerCashShop.Action.BOUGHT_COUNT, {"sn": sn}))
+			_send.call(Packet.cash_shop(ServerCashShop.Action.BOUGHT_COUNT, { "sn": sn }))
 		return 0
 	return maxi(int(commodity.get("LimitMax", 1)) - _bought_counts[sn], 0)
 
@@ -584,28 +676,30 @@ func _next_locker() -> void:
 		return
 	var request: Dictionary = _locker_queue.pop_front()
 	var refusal: String = ""
-	var fields: Dictionary = {}
+	var fields: Dictionary = { }
 	match int(request["kind"]):
 		ServerCashShop.Action.TO_INVENTORY:
 			var slot: int = _free_slot_for(int(request["serial"]))
 			if slot == 0:
 				refusal = INVENTORY_FULL
-			fields = {"serial": int(request["serial"]), "slot": slot}
+			fields = { "serial": int(request["serial"]), "slot": slot }
 		ServerCashShop.Action.TO_LOCKER:
 			var tab: int = int(request["tab"])
-			var entry: Array = (_field.inventory.get(tab, {}) as Dictionary).get(int(request["slot"]), [])
+			var entry: Array = (_field.inventory.get(tab, { }) as Dictionary).get(int(request["slot"]), [])
 			var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 			if item == null:
 				_next_locker()
 				return
 			if int(item.info.get("noMoveToLocker", 0)) != 0:
 				refusal = CANNOT_MOVE
-			elif ServerPets.is_pet(item.id) and _field.pet_client != null and _field.pet_client.has_pet() \
-					and _field.pet_client.slot == int(request["slot"]):
+			elif (
+				ServerPets.is_pet(item.id) and _field.pet_client != null
+				and _field.pet_client.has_pet() and _field.pet_client.slot == int(request["slot"])
+			):
 				refusal = PET_EQUIPPED
-			fields = {"tab": tab, "slot": int(request["slot"])}
+			fields = { "tab": tab, "slot": int(request["slot"]) }
 		_:
-			fields = {"serial": int(request["serial"])}
+			fields = { "serial": int(request["serial"]) }
 	if not refusal.is_empty():
 		_locker_queue.clear()
 		_hud.show_notice(refusal)
@@ -620,7 +714,7 @@ func _free_slot_for(serial: int) -> int:
 		if int(record.get("serial", 0)) != serial:
 			continue
 		var tab: int = ItemData.get_tab(int(record["item_id"]))
-		var slots: Dictionary = _field.inventory.get(tab, {})
+		var slots: Dictionary = _field.inventory.get(tab, { })
 		for slot: int in range(1, ItemWindow.get_slot_count(tab) + 1):
 			if not slots.has(slot):
 				return slot

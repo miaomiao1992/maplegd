@@ -13,7 +13,8 @@ const BROW: String = "brow"
 
 var avatar: Avatar
 ## Whether the character faces left.
-var is_facing_left: Callable = func() -> bool: return false
+var is_facing_left: Callable = func() -> bool:
+	return false
 ## The brow point of the last standing frame (unflipped), the base the head's moves are taken from.
 var _stand_brow: Variant = null
 

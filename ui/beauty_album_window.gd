@@ -60,7 +60,7 @@ const CLOSE: NodePath = ^"BtClose"
 
 ## The album (tab → {"open", "slots"}) and the character's look and gender.
 var _tool_tip: TextToolTip
-var album: Dictionary = {}
+var album: Dictionary = { }
 var look: Array = []
 var gender: int = 0
 var tab: int = 0
@@ -103,15 +103,17 @@ func build_extras() -> void:
 		slot.position = _get_offset(index)
 		for node_name: String in ["Art", "Gender", "Swatch"]:
 			_add_rect(slot, node_name)
-		slot.add_child(_make_text("Name", NAME_SIZE, Color.BLACK,
-				Vector2(layout.get_vector(ROOT + "slot/pos/vector:nameLT"))))
+		slot.add_child(
+			_make_text("Name", NAME_SIZE, Color.BLACK, Vector2(layout.get_vector(ROOT + "slot/pos/vector:nameLT")))
+		)
 	var pager: Control = _add_group(content, String(PAGER).get_file())
 	var page_top: float = float(layout.get_vector(ROOT + "vector:page_lt").y)
 	for index: int in MAX_PAGES:
 		pager.add_child(_make_text("Page%d" % index, PAGE_SIZE, Color.BLACK, Vector2(0, page_top), str(index + 1)))
 		if index < MAX_PAGES - 1:
-			pager.add_child(_make_text("Separator%d" % index, PAGE_SIZE, Color.BLACK, Vector2(0, page_top),
-					PAGE_SEPARATOR))
+			pager.add_child(
+				_make_text("Separator%d" % index, PAGE_SIZE, Color.BLACK, Vector2(0, page_top), PAGE_SEPARATOR)
+			)
 	var clip_lt := Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatarLT"))
 	var clip_rb := Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatarRB"))
 	for index: int in SLOTS_PER_PAGE:
@@ -122,7 +124,9 @@ func build_extras() -> void:
 		clip.size = clip_rb - clip_lt
 		var avatar := Avatar.new()
 		avatar.name = "Avatar"
-		avatar.position = Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatar")) + AVATAR_SHIFT + offset - clip.position
+		avatar.position = (
+			Vector2(layout.get_vector(ROOT + "slot/pos/vector:avatar")) + AVATAR_SHIFT + offset - clip.position
+		)
 		clip.add_child(avatar)
 		var buttons: Control = _add_group(self, "Buttons%d" % index)
 		for button_name: String in SAVE_BUTTONS + APPLY_BUTTONS + [DELETE_BUTTON]:
@@ -147,7 +151,10 @@ func _ready() -> void:
 			(button as TextureButton).pressed.connect(_on_slot_button.bind(index, String(button.name)))
 	var close: TextureButton = get_node(CLOSE)
 	Hud.add_button_sounds(close)
-	close.pressed.connect(func() -> void: close_requested.emit())
+	close.pressed.connect(
+		func() -> void:
+			close_requested.emit(),
+	)
 	refresh()
 
 
@@ -162,16 +169,21 @@ func refresh() -> void:
 	if _layout == null:
 		return
 	page = clampi(page, 0, _get_pages() - 1)
-	var entry: Dictionary = album.get(str(tab), {})
-	var slots: Dictionary = entry.get("slots", {})
+	var entry: Dictionary = album.get(str(tab), { })
+	var slots: Dictionary = entry.get("slots", { })
 	for index: int in SLOTS_PER_PAGE:
 		var slot: int = page * SLOTS_PER_PAGE + index
 		var open: bool = slot < int(entry.get("open", ServerBeautyAlbum.FREE_SLOTS))
 		var saved: bool = slots.has(str(slot))
 		for button: Node in _get_buttons(index).get_children():
 			var button_name: String = String(button.name)
-			(button as CanvasItem).visible = open and ((button_name == SAVE_BUTTONS[tab] and not saved)
-					or ((button_name == APPLY_BUTTONS[tab] or button_name == DELETE_BUTTON) and saved))
+			(button as CanvasItem).visible = (
+				open
+				and (
+					(button_name == SAVE_BUTTONS[tab] and not saved)
+					or ((button_name == APPLY_BUTTONS[tab] or button_name == DELETE_BUTTON) and saved)
+				)
+			)
 		var clip: Control = get_node("Clip%d" % index)
 		clip.visible = saved
 		if saved:
@@ -215,8 +227,14 @@ static func _add_rect(parent: Control, rect_name: String) -> TextureRect:
 	return rect
 
 
-static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2, text: String = "",
-		bold: bool = false) -> UiText:
+static func _make_text(
+	text_name: String,
+	font_size: int,
+	color: Color,
+	at: Vector2,
+	text: String = "",
+	bold: bool = false,
+) -> UiText:
 	var line := UiText.new()
 	line.name = text_name
 	line.font = Assets.ui_font(font_size, bold)
@@ -261,9 +279,9 @@ func _update_tabs() -> void:
 		var art: TextureRect = tab_node.get_node(^"Art")
 		_place(art, _layout.get_canvas(ROOT + "tab/%s/%d" % [state, index]))
 		art.position.x = 0.0
-		var entry: Dictionary = album.get(str(index), {})
+		var entry: Dictionary = album.get(str(index), { })
 		var saved_text: UiText = tab_node.get_node(^"Saved")
-		saved_text.text = "%02d" % (entry.get("slots", {}) as Dictionary).size()
+		saved_text.text = "%02d" % (entry.get("slots", { }) as Dictionary).size()
 		saved_text.position = art.position + count_at
 		var open_text: UiText = tab_node.get_node(^"Open")
 		open_text.text = "%02d" % int(entry.get("open", ServerBeautyAlbum.FREE_SLOTS))
@@ -327,11 +345,17 @@ func _update_slot(index: int, open: bool, value: Variant) -> void:
 func _update_marks(slot: Control, value: int) -> void:
 	var kind: String = ServerBeautyAlbum.TABS[tab]
 	var style_gender: int = ServerBeauty.get_style_gender(value)
-	var mark_name: String = "layer:genderNone" if style_gender == -1 else (
-			"layer:genderMale" if style_gender == 0 else "layer:genderFemale")
+	var mark_name: String = (
+		"layer:genderNone"
+		if style_gender == -1
+		else ("layer:genderMale" if style_gender == 0 else "layer:genderFemale")
+	)
 	_place(slot.get_node(^"Gender"), _layout.get_canvas(ROOT + "slot/" + mark_name))
-	var swatch_path: String = "slot/HairColor/%d" % Beauty.get_hair_color(value) if kind == Beauty.HAIR \
-			else "slot/FaceColor/%d" % Beauty.get_eye_color(value)
+	var swatch_path: String = (
+		"slot/HairColor/%d" % Beauty.get_hair_color(value)
+		if kind == Beauty.HAIR
+		else "slot/FaceColor/%d" % Beauty.get_eye_color(value)
+	)
 	var swatch: TextureRect = slot.get_node(^"Swatch")
 	_place(swatch, _layout.get_canvas(ROOT + swatch_path))
 	swatch.position = Vector2(_layout.get_vector(ROOT + "slot/pos/vector:baseColor"))
@@ -348,17 +372,23 @@ func _get_look_name(value: int) -> String:
 
 func _on_slot_button(index: int, button_name: String) -> void:
 	var slot: int = page * SLOTS_PER_PAGE + index
-	var slots: Dictionary = (album.get(str(tab), {}) as Dictionary).get("slots", {})
+	var slots: Dictionary = (album.get(str(tab), { }) as Dictionary).get("slots", { })
 	var saved_name: String = _get_look_name(int(slots.get(str(slot), 0)))
 	var shown_tab: int = tab
 	if button_name in SAVE_BUTTONS:
 		action_requested.emit(ServerBeautyAlbum.SAVE, shown_tab, slot)
 	elif button_name in APPLY_BUTTONS:
-		question_wanted.emit(APPLY_QUESTION % saved_name, func() -> void:
-			action_requested.emit(ServerBeautyAlbum.APPLY, shown_tab, slot))
+		question_wanted.emit(
+			APPLY_QUESTION % saved_name,
+			func() -> void:
+				action_requested.emit(ServerBeautyAlbum.APPLY, shown_tab, slot),
+		)
 	elif button_name == DELETE_BUTTON:
-		question_wanted.emit(DELETE_QUESTION % saved_name, func() -> void:
-			action_requested.emit(ServerBeautyAlbum.DELETE, shown_tab, slot))
+		question_wanted.emit(
+			DELETE_QUESTION % saved_name,
+			func() -> void:
+				action_requested.emit(ServerBeautyAlbum.DELETE, shown_tab, slot),
+		)
 
 
 ## A click on a page number turns to it; true when one was hit.
@@ -376,8 +406,9 @@ func _pick_page(at: Vector2) -> bool:
 
 
 static func _width(line: UiText, font_size: int) -> float:
-	return line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
-			if line.font != null else 0.0
+	return (
+		line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if line.font != null else 0.0
+	)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -396,8 +427,11 @@ func _gui_input(event: InputEvent) -> void:
 			var tab_lt := Vector2(_layout.get_vector(ROOT + "tab/lt"))
 			var tab_rb := Vector2(_layout.get_vector(ROOT + "tab/rb"))
 			if Rect2(tab_lt, tab_rb - tab_lt).has_point(click.position):
-				var picked: int = clampi(int((click.position.x - TAB_LEFT) / TAB_WIDTH), 0,
-						ServerBeautyAlbum.TABS.size() - 1)
+				var picked: int = clampi(
+					int((click.position.x - TAB_LEFT) / TAB_WIDTH),
+					0,
+					ServerBeautyAlbum.TABS.size() - 1,
+				)
 				if picked != tab:
 					tab = picked
 					page = 0
@@ -421,7 +455,7 @@ func _update_locked_tip(at: Vector2, global: Vector2) -> void:
 		_tool_tip = TextToolTip.new()
 		_tool_tip.name = "ToolTip"
 		add_child(_tool_tip)
-	var opened: int = int((album.get(str(tab), {}) as Dictionary).get("open", ServerBeautyAlbum.FREE_SLOTS))
+	var opened: int = int((album.get(str(tab), { }) as Dictionary).get("open", ServerBeautyAlbum.FREE_SLOTS))
 	for index: int in SLOTS_PER_PAGE:
 		var slot: int = page * SLOTS_PER_PAGE + index
 		var clip: Control = get_node("Clip%d" % index)

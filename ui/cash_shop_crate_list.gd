@@ -63,8 +63,9 @@ static func create(layout: UiLayoutData) -> CashShopCrateList:
 		if shadow_art != null:
 			shadow.texture = shadow_art.texture
 			shadow.size = shadow_art.texture.get_size() * ItemToolTip.ICON_SCALE
-			shadow.position = Vector2(layout.get_vector(ROOT + "slot/posIcon")) \
-					+ ItemToolTip.SHADOW_OFFSET * ItemToolTip.ICON_SCALE
+			shadow.position = (
+				Vector2(layout.get_vector(ROOT + "slot/posIcon")) + ItemToolTip.SHADOW_OFFSET * ItemToolTip.ICON_SCALE
+			)
 		slot.add_child(shadow)
 		var icon := TextureRect.new()
 		icon.name = "Icon"
@@ -91,12 +92,16 @@ func _ready() -> void:
 	_scroll = get_node_or_null(^"Scroll")
 	if _scroll == null:
 		return
-	_scroll.scrolled.connect(func(first: int) -> void:
-		first_row = first
-		refresh())
-	mouse_exited.connect(func() -> void:
-		_hovered = -1
-		_update_tip())
+	_scroll.scrolled.connect(
+		func(first: int) -> void:
+			first_row = first
+			refresh(),
+	)
+	mouse_exited.connect(
+		func() -> void:
+			_hovered = -1
+			_update_tip(),
+	)
 	set_items(items)
 
 
@@ -177,4 +182,13 @@ func _update_tip() -> void:
 	var entry: Array = []
 	if _hovered >= 0 and _hovered < items.size():
 		entry = [items[_hovered], 1]
-	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, "%d:%s" % [_hovered, str(entry)], entry, {}, stats, false)
+	_tip_key = ItemToolTip.update_hover(
+		host,
+		_tips,
+		_tip_key,
+		"%d:%s" % [_hovered, str(entry)],
+		entry,
+		{ },
+		stats,
+		false,
+	)

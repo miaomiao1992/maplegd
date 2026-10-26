@@ -89,8 +89,14 @@ const FAME_GAINED: String = "You have gained fame. (+%d)"
 const FAME_LOST: String = "You have lost fame (%d)"
 const ITEM_EARNED: String = "%s x%d earned. (%s)"
 const ITEM_LOST: String = "%s x%d has been lost. (%s)"
-const TAB_NAMES: Dictionary = {ItemData.Tab.EQUIP: "Equip", ItemData.Tab.USE: "Use", ItemData.Tab.SETUP: "Setup",
-		ItemData.Tab.ETC: "Etc", ItemData.Tab.DECO: "Dec.", ItemData.Tab.CASH: "Cash"}
+const TAB_NAMES: Dictionary = {
+	ItemData.Tab.EQUIP: "Equip",
+	ItemData.Tab.USE: "Use",
+	ItemData.Tab.SETUP: "Setup",
+	ItemData.Tab.ETC: "Etc",
+	ItemData.Tab.DECO: "Dec.",
+	ItemData.Tab.CASH: "Cash",
+}
 ## Effect/Quest.img: the quest effect art (user effect 8's effect form).
 const QUEST_EFFECT: String = "quest"
 ## The field effect screens (Map/Effect.img).
@@ -103,10 +109,8 @@ const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are inc
 const AP_RESET_LEVEL_LOW: String = "Your level is too low to use the selected item."
 const AP_RESET_NOTHING: String = "The scroll cannot be used because\nyou don't have any AP that can be reset."
 const SP_RESET_NOTHING: String = "Unable to use scroll.\nYou have no SP to reset."
-const AP_RESET_ASK: String = \
-		"Do you wish to use the AP Reset Scroll to\nreset all of your AP?\n(Your default 4 AP will not be reset.)"
-const SP_RESET_ASK: String = \
-		"Would you like to use the SP Reset Scroll\nto reset all your SP?\n(Beginner skills will not be reset.)"
+const AP_RESET_ASK: String = "Do you wish to use the AP Reset Scroll to\nreset all of your AP?\n(Your default 4 AP will not be reset.)"
+const SP_RESET_ASK: String = "Would you like to use the SP Reset Scroll\nto reset all your SP?\n(Beginner skills will not be reset.)"
 const AP_RESET_DONE: String = "You've used the AP Reset Scroll to\nreset all of your AP."
 const AP_RESET_FAILED: String = "Failed to use AP Reset Scroll."
 const SP_RESET_DONE: String = "The SP Reset Scroll has reset your SP!"
@@ -121,10 +125,14 @@ const LOGOUT_QUESTION: String = "Are you sure you want to logout?"
 ## SP 6052: the system menu's Quit.
 const QUIT_QUESTION: String = "Are you sure you want to quit?"
 ## SP 6262 / 6263 (live 2026-10-25_17-50-00 / 17-50-23).
-const PORTABLE_STORAGE_ASK: String = "Once used, Portable Storage cannot be\nused again for 1 hour.\n" \
-		+ "Are you sure you want to use the\nPortable Storage?"
-const PORTABLE_STORAGE_CLOSE: String = "Once closed, Portable Storage cannot be\nused again until the cooldown has\n" \
-		+ "passed.\nAre you sure you want to close it?"
+const PORTABLE_STORAGE_ASK: String = (
+	"Once used, Portable Storage cannot be\nused again for 1 hour.\n"
+	+ "Are you sure you want to use the\nPortable Storage?"
+)
+const PORTABLE_STORAGE_CLOSE: String = (
+	"Once closed, Portable Storage cannot be\nused again until the cooldown has\n"
+	+ "passed.\nAre you sure you want to close it?"
+)
 ## An effect item turns on or off at most 2000 ms after the last turn-on.
 const EFFECT_ITEM_GAP_MS: int = 2000
 ## SP 180 and SP 1114 (field.md "Weather" 1).
@@ -136,18 +144,25 @@ const SP_RESET_GAP_MS: int = 200
 ## SP 4874: a weather template without the sender's text.
 const WEATHER_CONFIRM: String = "Are you sure you want to use it?"
 const EXP_LOST: String = "You have lost %d EXP for dying"
-const EXP_LOST_HINT: String = \
-		"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
+const EXP_LOST_HINT: String = (
+	"You have died and lost EXP. You can purchase a Safety Charm from the Cash Shop to prevent EXP loss upon death."
+)
 const CHARM_SAVED: String = "The EXP did not drop after using %s item."
 ## Scroll result lines by result code: [named (both ids known), id-less] (SP 438 / 437, 440 / 439, 442 / 441,
 ## 3540 / 3539; items.md "Scrolling" 5).
 const SCROLL_LINES: Dictionary = {
-	ServerScrolls.Result.SUCCEEDED: ["The %s lights up, and its mysterious energies transfer to %s.",
-		"The scroll lights up, and then its mysterious power has been transferred to the item."],
-	ServerScrolls.Result.FAILED: ["The %s lights up, but nothing happens to %s.",
-		"The scroll lights up, but the item winds up as if nothing happened."],
-	ServerScrolls.Result.DESTROYED: ["The power of %s has destroyed %s.",
-		"The item is destroyed due to the overwhelming power of the scroll."],
+	ServerScrolls.Result.SUCCEEDED: [
+		"The %s lights up, and its mysterious energies transfer to %s.",
+		"The scroll lights up, and then its mysterious power has been transferred to the item.",
+	],
+	ServerScrolls.Result.FAILED: [
+		"The %s lights up, but nothing happens to %s.",
+		"The scroll lights up, but the item winds up as if nothing happened.",
+	],
+	ServerScrolls.Result.DESTROYED: [
+		"The power of %s has destroyed %s.",
+		"The item is destroyed due to the overwhelming power of the scroll.",
+	],
 	ServerScrolls.Result.CANNOT_USE: ["In %s, you cannot use %s.", "Cannot be used on this item."],
 }
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
@@ -197,10 +212,12 @@ const ITEM_MESSAGE: String = "%s x%d earned."
 const INVENTORY_FULL_MESSAGE: String = "You can't get anymore items."
 ## Quest result notices (13, 15, 16, 18, 19, 26).
 const QUEST_RESULT_TEXTS: Dictionary[int, String] = {
-	13: "The quest has ended\r\ndue to an unknown error.", 15: "You don't have enough Mesos.",
+	13: "The quest has ended\r\ndue to an unknown error.",
+	15: "You don't have enough Mesos.",
 	16: "You've reached your meso cap. Try again.",
 	18: "Unable to retrieve it due to the equipment\r\n currently being worn by the character.",
-	19: "You may not possess more than \r\none of this item.", 26: "Item cannot be obtained when incapacitated.",
+	19: "You may not possess more than \r\none of this item.",
+	26: "Item cannot be obtained when incapacitated.",
 }
 const UNAVAILABLE_MESSAGE: String = "This item is unavailable for pick-up."
 ## Quest results 14 and 20 (SP 2231, 2232, 3076, 2812).
@@ -226,11 +243,11 @@ const QUEST_EXPIRED: String = "The [%s] quest expired because the time limit end
 ## their ammunition from the Use tab like any other.
 @export var player_bullet: int = 0
 ## Debug: skills bound to keys (key → skill id) on top of the character's key map, the first time it arrives.
-@export var player_skill_keys: Dictionary[Key, int] = {}
+@export var player_skill_keys: Dictionary[Key, int] = { }
 ## The player's level, job and ability points (a new beginner when not set), kept across map changes.
 @export var player_stats: CharacterStats
 ## The character's items as the server last reported them (tab → slot → [item id, count]), kept from map to map.
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 ## The character's quests: records, the NPCs' quest lists and icons.
 var quests := ClientQuests.new()
 ## The map's background music, kept playing across maps that use the same track.
@@ -245,7 +262,7 @@ var _ship: ShipView
 ## Runs the client-local quest dialogs.
 var quest_dialogs := QuestDialogs.new()
 ## Skills on their server cooldown (skill id → [end (Time.get_ticks_msec), length ms]), kept from map to map.
-var skill_cooldowns: Dictionary[int, Array] = {}
+var skill_cooldowns: Dictionary[int, Array] = { }
 ## When the last "a buff has expired" request went out (field ms).
 var _buff_expired_asked_ms: int = -BUFF_EXPIRED_GAP_MS
 ## Whether [member player_skill_keys] were bound already.
@@ -272,9 +289,9 @@ var space: PhysicalSpace
 var player: Player
 var mobs: Array[Mob] = []
 ## The drops on the map, by id, in the order they appeared.
-var drops: Dictionary[int, DropView] = {}
+var drops: Dictionary[int, DropView] = { }
 ## The map's reactors by object id.
-var reactors: Dictionary[int, ReactorView] = {}
+var reactors: Dictionary[int, ReactorView] = { }
 ## The connection to the server (in this process unless [member server_address] names one).
 var connection: ServerConnection
 ## A server to join over the network ("host:port"; empty: the in-process server). Set before the first map loads.
@@ -320,15 +337,15 @@ var player_shop_client: PlayerShopClient
 ## The open citizenship contract, if any.
 var _contract: CitizenshipContractWindow
 ## The room balloons over owners, by character id.
-var _room_balloons: Dictionary[int, RoomBalloon] = {}
+var _room_balloons: Dictionary[int, RoomBalloon] = { }
 ## The fame buttons' block (after a fame or "today"; lifted by a stage change) and the last character click.
 var _fame_blocked: bool = false
 var _character_click_id: int = 0
 var _character_click_ms: int = 0
 ## Party members' HP from the server, by character id: [hp, max hp] (the overhead bars).
-var _party_hp: Dictionary[int, Array] = {}
+var _party_hp: Dictionary[int, Array] = { }
 ## The other players in the map, by character id.
-var remote_characters: Dictionary[int, RemoteCharacter] = {}
+var remote_characters: Dictionary[int, RemoteCharacter] = { }
 ## When a click / the NPC Chat key last talked to an NPC (field ms).
 var _npc_click_ms: int = -NPC_CLICK_GAP_MS
 var _npc_key_ms: int = -NPC_KEY_GAP_MS
@@ -376,14 +393,14 @@ var _reserved_portal: PortalData
 ## The character's look, kept across map changes.
 var _player_look: Array = []
 ## The mobs on the map by their object id, and the killed ones still playing their death.
-var _mobs_by_id: Dictionary[int, Mob] = {}
-var _dying_mobs: Dictionary[int, Mob] = {}
+var _mobs_by_id: Dictionary[int, Mob] = { }
+var _dying_mobs: Dictionary[int, Mob] = { }
 ## Revived mobs waiting for their parent's death to end, by the parent's object id.
-var _revive_waiting: Dictionary[int, Array] = {}
+var _revive_waiting: Dictionary[int, Array] = { }
 ## Summoned mobs waiting: [mob, the effect (null once started), field time the effect starts, time the mob appears].
 var _summon_waiting: Array[Array] = []
 ## When each drop may be asked for again.
-var _pickup_retry_ms: Dictionary[int, int] = {}
+var _pickup_retry_ms: Dictionary[int, int] = { }
 
 
 func _ready() -> void:
@@ -434,7 +451,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:
 		return
-	GameCursor.world_hover = func(_at: Vector2) -> bool: return false
+	GameCursor.world_hover = func(_at: Vector2) -> bool:
+		return false
 	if is_instance_valid(hud) and hud.get_parent() != self:
 		hud.queue_free()
 	if is_instance_valid(_screen_fade) and _screen_fade.get_parent() != self:
@@ -460,8 +478,9 @@ func _process(delta: float) -> void:
 			_change_map()
 	elif _fade_in_ms >= 0.0:
 		_fade_in_ms += delta * 1000.0
-		_screen_fade.set_brightness(int(ScreenFade.MAX_BRIGHTNESS * minf(_fade_in_ms, _fade_in_length_ms)
-				/ _fade_in_length_ms))
+		_screen_fade.set_brightness(
+			int(ScreenFade.MAX_BRIGHTNESS * minf(_fade_in_ms, _fade_in_length_ms) / _fade_in_length_ms)
+		)
 		if _fade_in_ms >= _fade_in_length_ms:
 			_fade_in_ms = -1.0
 			_fade_in_length_ms = FADE_IN_MS
@@ -481,8 +500,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	# The house edit mode takes the map's mouse and keys (housing.md 15-17).
-	if housing_client != null and housing_client.editor != null and housing_client.editor.active \
-			and (event is InputEventMouse or event is InputEventKey):
+	if (
+		housing_client != null and housing_client.editor != null and housing_client.editor.active
+		and (event is InputEventMouse or event is InputEventKey)
+	):
 		var local: InputEvent = make_input_local(event)
 		var map_at: Vector2 = (local as InputEventMouse).position if local is InputEventMouse else Vector2.ZERO
 		if housing_client.editor.handle_input(event, map_at):
@@ -494,8 +515,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# An open shop or storage locks the field's clicks (ui-drawing.md "Shop behavior").
 	if click != null and hud.is_trade_window_open():
 		return
-	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null \
-			and _click_room_balloon((make_input_local(click) as InputEventMouseButton).position):
+	if (
+		click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null
+		and _click_room_balloon((make_input_local(click) as InputEventMouseButton).position)
+	):
 		get_viewport().set_input_as_handled()
 		return
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and connection != null:
@@ -593,7 +616,8 @@ func load_map(id: int) -> void:
 	if data.clock.has_area():
 		_map_clock = MapClock.new()
 		_map_clock.area = data.clock
-		_map_clock.get_now = func() -> int: return time_ms
+		_map_clock.get_now = func() -> int:
+			return time_ms
 		_content.add_child(_map_clock)
 	_spawn_life()
 	_spawn_player()
@@ -624,8 +648,9 @@ func load_map(id: int) -> void:
 ## Asks the server to transfer the character through [param portal] (field.md "Portals and map transfer" 3-4,
 ## 9): the client is locked until the server sends it on (SET_FIELD) or refuses (TRANSFER_IGNORED).
 func request_transfer(portal: PortalData) -> void:
-	if not _send_exclusive(Packet.transfer_field(portal.portal_name, int(player.controller.x),
-			int(player.controller.y))):
+	if not _send_exclusive(
+		Packet.transfer_field(portal.portal_name, int(player.controller.x), int(player.controller.y))
+	):
 		return
 	# The "Portal" sound follows a sent request, except for changeable portals (field.md Portals 8; Phase 3 audit
 	# FLD-01).
@@ -677,10 +702,26 @@ func _on_resolution_changed() -> void:
 		camera.refresh_view()
 
 
-func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool = false,
-		delay_ms: int = 0, styled: bool = true) -> void:
-	DamageNumber.show_at(damage_number_layer, Assets.damage_numbers(), value, style, at, critical, guard, delay_ms,
-			styled)
+func _show_damage(
+	value: int,
+	style: DamageNumber.Style,
+	at: Vector2i,
+	critical: bool,
+	guard: bool = false,
+	delay_ms: int = 0,
+	styled: bool = true,
+) -> void:
+	DamageNumber.show_at(
+		damage_number_layer,
+		Assets.damage_numbers(),
+		value,
+		style,
+		at,
+		critical,
+		guard,
+		delay_ms,
+		styled,
+	)
 
 
 ## Uses [param portal] (field.md "Portals and map transfer" 2-6): script portals leading nowhere ask the server
@@ -690,8 +731,13 @@ func _show_damage(value: int, style: DamageNumber.Style, at: Vector2i, critical:
 ## within [constant ENTER_GRACE_MS] of entering the map or [constant EXCLUSIVE_GAP_MS] of the last exclusive
 ## request.
 func _on_portal_entered(portal: PortalData, touched: bool) -> void:
-	if not touched and (time_ms - _entered_ms < ENTER_GRACE_MS
-			or not hud.exclusive_gate.can_send(player.stats.hp > 0, EXCLUSIVE_GAP_MS)):
+	if (
+		not touched
+		and (
+			time_ms - _entered_ms < ENTER_GRACE_MS
+			or not hud.exclusive_gate.can_send(player.stats.hp > 0, EXCLUSIVE_GAP_MS)
+		)
+	):
 		return
 	# Using a portal ends Picture Mode.
 	hud.set_picture_mode(false)
@@ -801,8 +847,13 @@ func _on_npc_spoke(text: String, npc: Npc) -> void:
 	# An NPC with a quest icon over it doesn't speak its idle lines (live).
 	if is_instance_valid(npc.chat_balloon) or npc.has_node(^"QuestIcon"):
 		return
-	npc.chat_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(NPC_BALLOON_STYLE), text,
-			npc, Vector2i(0, -npc.get_frame_top()))
+	npc.chat_balloon = ChatBalloon.show_over(
+		chat_balloon_layer,
+		Assets.chat_balloon(NPC_BALLOON_STYLE),
+		text,
+		npc,
+		Vector2i(0, -npc.get_frame_top()),
+	)
 
 
 ## A random line of [param npc]'s citizen set for the local character's town and grade, when they are within
@@ -820,8 +871,10 @@ func _get_citizen_line(npc: Npc) -> String:
 	for speech_set: Dictionary in npc_data.citizen_speeches:
 		var lines: PackedStringArray = speech_set.get("lines", PackedStringArray())
 		if int(speech_set.get("town", 0)) == town and int(speech_set.get("grade", 0)) == grade and not lines.is_empty():
-			return lines[randi() % lines.size()].replace("/name", player.stats.character_name) \
-					.replace("/town", Citizenship.TOWN_NAMES[town]).replace("/grade", Citizenship.get_grade_name(grade))
+			return lines[randi() % lines.size()] \
+					.replace("/name", player.stats.character_name) \
+					.replace("/town", Citizenship.TOWN_NAMES[town]) \
+					.replace("/grade", Citizenship.get_grade_name(grade))
 	return ""
 
 
@@ -861,10 +914,12 @@ func _on_tick() -> void:
 		for message: Dictionary in connection.receive():
 			_handle_message(message)
 	if player != null:
-		player.keys_blocked = hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0 \
-				or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open() \
-				or hud.is_text_input_focused() or crafting_client != null and crafting_client.is_crafting() \
-				or housing_client != null and housing_client.editor != null and housing_client.editor.active
+		player.keys_blocked = (
+			hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0
+			or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
+			or hud.is_text_input_focused() or crafting_client != null and crafting_client.is_crafting()
+			or housing_client != null and housing_client.editor != null and housing_client.editor.active
+		)
 		player.tick(elapsed_ms, time_ms, mobs)
 		if housing_client != null:
 			housing_client.tick()
@@ -890,8 +945,8 @@ func _on_tick() -> void:
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:
 		npc.tick(elapsed_ms)
-	for remote: RemoteCharacter in remote_characters.values():
-		remote.tick(elapsed_ms)
+	for remote_character: RemoteCharacter in remote_characters.values():
+		remote_character.tick(elapsed_ms)
 	for drop: DropView in drops.values():
 		if is_instance_valid(drop):
 			drop.tick(elapsed_ms)
@@ -913,101 +968,177 @@ func _get_world_transform() -> Transform2D:
 
 func _add_hud() -> void:
 	GameCursor.world_hover = _is_npc_under
-	dev_tools = DevToolsClient.new(self, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message))
+	dev_tools = DevToolsClient.new(
+		self,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+	)
 	if not Hud.ticker_text.is_empty():
 		hud.show_ticker(Hud.ticker_text)
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
-	party_client = PartyClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
-		func() -> int: return connection.character_id if connection != null else 0,
-		func() -> String: return player_stats.character_name)
-	whisper_client = WhisperClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
-		func() -> String: return player_stats.character_name,
-		player_stats.is_gm)
+	party_client = PartyClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+		func() -> int:
+			return connection.character_id if connection != null else 0,
+		func() -> String:
+			return player_stats.character_name,
+	)
+	whisper_client = WhisperClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+		func() -> String:
+			return player_stats.character_name,
+		player_stats.is_gm,
+	)
 	# The Whisper key asks for the name, like /w alone.
-	hud.whisper_wanted.connect(func() -> void: whisper_client.run_command("/w"))
-	buddy_client = BuddyClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
-		func() -> String: return player_stats.character_name,
-		func() -> int: return channel)
+	hud.whisper_wanted.connect(
+		func() -> void:
+			whisper_client.run_command("/w"),
+	)
+	buddy_client = BuddyClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+		func() -> String:
+			return player_stats.character_name,
+		func() -> int:
+			return channel,
+	)
 	hud.buddy_client = buddy_client
-	maple_chat_client = MapleChatClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
-		func() -> int: return connection.character_id if connection != null else 0)
+	maple_chat_client = MapleChatClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+		func() -> int:
+			return connection.character_id if connection != null else 0,
+	)
 	maple_chat_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.maple_chat_wanted.connect(maple_chat_client.open)
-	trade_client = TradeClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
+	trade_client = TradeClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
 		func() -> Dictionary:
-			return {"name": player_stats.character_name, "look": player.look if player != null else [],
-				"inventory": inventory, "mesos": player_stats.meso})
+			return {
+				"name": player_stats.character_name,
+				"look": player.look if player != null else [],
+				"inventory": inventory,
+				"mesos": player_stats.meso,
+			},
+	)
 	trade_client.is_blacklisted = buddy_client.is_blacklisted
 	hud.trade_wanted.connect(trade_client.request)
-	mail_client = MailClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
-		func() -> Dictionary: return {"alive": player_stats.hp > 0, "inventory": inventory})
+	mail_client = MailClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+		func() -> Dictionary:
+			return { "alive": player_stats.hp > 0, "inventory": inventory },
+	)
 	hud.mailbox_wanted.connect(mail_client.toggle)
-	crafting_client = CraftingClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
+	crafting_client = CraftingClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
 		func() -> Dictionary:
-			return {"player": player, "stats": player_stats, "inventory": inventory, "npcs": npcs, "now_ms": time_ms})
+			return { "player": player, "stats": player_stats, "inventory": inventory, "npcs": npcs, "now_ms": time_ms },
+	)
 	hud.crafting_wanted.connect(crafting_client.toggle)
-	beauty_album_client = BeautyAlbumClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
+	beauty_album_client = BeautyAlbumClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
 		func() -> Dictionary:
-			return {"look": player.look if player != null else [], "gender": player_stats.gender})
-	housing_client = HousingClient.new(self, hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message))
-	pet_client = PetClient.new(self, hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message))
-	cash_shop_client = CashShopClient.new(self, hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message))
+			return { "look": player.look if player != null else [], "gender": player_stats.gender },
+	)
+	housing_client = HousingClient.new(
+		self,
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+	)
+	pet_client = PetClient.new(
+		self,
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+	)
+	cash_shop_client = CashShopClient.new(
+		self,
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+	)
 	hud.cash_shop_escape = cash_shop_client.ask_leave
-	hud.status_bar.button_clicked.connect(func(button_name: String) -> void:
-		if button_name == "CashShop":
-			cash_shop_client.enter())
-	hud.cash_shop_wanted.connect(func() -> void: cash_shop_client.enter())
-	mini_room_client = MiniRoomClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message))
+	hud.status_bar.button_clicked.connect(
+		func(button_name: String) -> void:
+			if button_name == "CashShop":
+				cash_shop_client.enter(),
+	)
+	hud.cash_shop_wanted.connect(
+		func() -> void:
+			cash_shop_client.enter(),
+	)
+	mini_room_client = MiniRoomClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+	)
 	mini_room_client.is_blacklisted = buddy_client.is_blacklisted
-	player_shop_client = PlayerShopClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
+	player_shop_client = PlayerShopClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
 		func() -> Dictionary:
-			return {"inventory": inventory, "mesos": player_stats.meso, "alive": player_stats.hp > 0,
-				"map_allows_shop": data != null and int(data.info.properties.get("personalShop", 0)) != 0})
+			return {
+				"inventory": inventory,
+				"mesos": player_stats.meso,
+				"alive": player_stats.hp > 0,
+				"map_allows_shop": data != null and int(data.info.properties.get("personalShop", 0)) != 0,
+			},
+	)
 	player_shop_client.is_blacklisted = buddy_client.is_blacklisted
-	report_client = ReportClient.new(hud, func(message: Dictionary) -> void:
-		if connection != null:
-			connection.send(message),
-		func() -> String: return player_stats.character_name,
+	report_client = ReportClient.new(
+		hud,
+		func(message: Dictionary) -> void:
+			if connection != null:
+				connection.send(message),
+		func() -> String:
+			return player_stats.character_name,
 		func() -> Array[String]:
 			var names: Array[String] = []
-			for remote: RemoteCharacter in remote_characters.values():
-				names.append(remote.character_name)
-			return names)
-	hud.report_wanted.connect(func() -> void: report_client.open(hud.chat_log.records))
+			for remote_character: RemoteCharacter in remote_characters.values():
+				names.append(remote_character.character_name)
+			return names,
+	)
+	hud.report_wanted.connect(
+		func() -> void:
+			report_client.open(hud.chat_log.records),
+	)
 	for room: Variant in [trade_client, maple_chat_client, mini_room_client, player_shop_client]:
 		room.report_wanted.connect(report_client.open)
-	hud.get_map_name = func() -> String: return data.map_name if data != null else ""
+	hud.get_map_name = func() -> String:
+		return data.map_name if data != null else ""
 	hud.whisper_to = whisper_client.choose
 	hud.invite_to_party = party_client.invite
 	hud.request_info = func(character_id: int) -> void:
@@ -1016,9 +1147,11 @@ func _add_hud() -> void:
 	buddy_client.changed.connect(hud.refresh_user_list)
 	party_client.is_blacklisted = buddy_client.is_blacklisted
 	var chat_input: ChatInput = hud.status_bar.chat_input
-	whisper_client.partner_chosen.connect(func(partner: String) -> void:
-		chat_input.whisper_name = partner
-		chat_input.select_target(ChatInput.WHISPER_TARGET))
+	whisper_client.partner_chosen.connect(
+		func(partner: String) -> void:
+			chat_input.whisper_name = partner
+			chat_input.select_target(ChatInput.WHISPER_TARGET),
+	)
 	chat_input.is_target_enabled = func(candidate: int) -> bool:
 		match candidate:
 			PARTY_TARGET:
@@ -1028,105 +1161,152 @@ func _add_hud() -> void:
 			GROUP_TARGET:
 				return false
 		return true
-	chat_input.command_entered.connect(func(line: String) -> void:
-		if not party_client.run_command(line) and not maple_chat_client.run_command(line) \
-				and not pet_client.run_command(line) and not whisper_client.run_command(line) \
-				and not _run_command(line) and connection != null:
-			# The rest are the server's (ServerCommands).
-			connection.send(Packet.command(line)))
+	chat_input.command_entered.connect(
+		func(line: String) -> void:
+			if (
+				not party_client.run_command(line) and not maple_chat_client.run_command(line)
+				and not pet_client.run_command(line) and not whisper_client.run_command(line)
+				and not _run_command(line) and connection != null
+			):
+				# The rest are the server's (ServerCommands).
+				connection.send(Packet.command(line)),
+	)
 	party_client.changed.connect(_refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
 	hud.party_client = party_client
-	hud.get_character_id = func() -> int: return connection.character_id if connection != null else 0
+	hud.get_character_id = func() -> int:
+		return connection.character_id if connection != null else 0
 	hud.party_view_changed.connect(_refresh_party_hp_window)
-	hud.fame_wanted.connect(func(character_id: int, up: bool) -> void:
-		if connection != null:
-			connection.send(Packet.fame(character_id, up)))
+	hud.fame_wanted.connect(
+		func(character_id: int, up: bool) -> void:
+			if connection != null:
+				connection.send(Packet.fame(character_id, up)),
+	)
 	player.get_party_mask = _get_party_mask
-	party_client.hp_changed.connect(func(character_id: int, hp: int, max_hp: int) -> void:
-		_party_hp[character_id] = [hp, max_hp]
-		_refresh_party_bars())
+	party_client.hp_changed.connect(
+		func(character_id: int, hp: int, max_hp: int) -> void:
+			_party_hp[character_id] = [hp, max_hp]
+			_refresh_party_bars(),
+	)
 	hud.status_bar.chat_input.group_submitted.connect(_on_group_chat_submitted)
 	hud.status_bar.chat_input.notice_wanted.connect(hud.show_notice)
 	hud.add_item_window(inventory, player_stats)
 	# A double-click or a drop on another window offers the item to an open trade, or to your shop being set up.
-	hud.item_window.is_trading = func() -> bool: return trade_client.is_open() or player_shop_client.is_setting_up()
+	hud.item_window.is_trading = func() -> bool:
+		return trade_client.is_open() or player_shop_client.is_setting_up()
 	hud.item_window.store_permit_used.connect(player_shop_client.open_from_permit)
 	hud.item_window.game_item_used.connect(mini_room_client.create_from_item)
-	hud.item_window.trade_put_requested.connect(func(tab: int, slot: int, at: Vector2) -> void:
-		if trade_client.is_open():
-			trade_client.put_item(tab, slot, at)
-		else:
-			player_shop_client.offer_item(tab, slot, at))
+	hud.item_window.trade_put_requested.connect(
+		func(tab: int, slot: int, at: Vector2) -> void:
+			if trade_client.is_open():
+				trade_client.put_item(tab, slot, at)
+			else:
+				player_shop_client.offer_item(tab, slot, at),
+	)
 	hud.item_window.weather_requested.connect(_ask_weather)
 	hud.item_window.stat_reset_requested.connect(_ask_stat_reset)
 	hud.item_window.effect_item_toggled.connect(_toggle_effect_item)
 	# Quit: closing the connection makes the server save the character (Quit Game sends nothing), then the game
 	# closes.
-	hud.quit_wanted.connect(func() -> void:
-		hud.ask_yes_no(QUIT_QUESTION, func() -> void:
-			if connection != null:
-				connection.close()
-				connection = null
-			get_tree().quit()))
-	hud.logout_wanted.connect(func() -> void:
-		hud.ask_yes_no(LOGOUT_QUESTION, func() -> void:
-			if connection != null:
-				connection.send(Packet.logout())))
-	hud.item_window.portable_storage_requested.connect(func(slot: int) -> void:
-		hud.ask_yes_no(PORTABLE_STORAGE_ASK, func() -> void: _use_portable_storage(slot)))
-	hud.item_window.script_item_used.connect(func(tab: int, slot: int, item_id: int) -> void:
-		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
-			connection.send(Packet.script_item(tab, slot, item_id)))
-	hud.item_window.item_megaphone_requested.connect(_open_item_megaphone)
-	hud.item_window.megaphone_requested.connect(func(slot: int, item_id: int) -> void:
-		hud.ask_megaphone(item_id % 10 == ServerMegaphones.KIND_SUPER, func(text: String, whisper: bool) -> void:
+	hud.quit_wanted.connect(
+		func() -> void:
+			hud.ask_yes_no(
+				QUIT_QUESTION,
+				func() -> void:
+					if connection != null:
+						connection.close()
+						connection = null
+					get_tree().quit(),
+			),
+	)
+	hud.logout_wanted.connect(
+		func() -> void:
+			hud.ask_yes_no(
+				LOGOUT_QUESTION,
+				func() -> void:
+					if connection != null:
+						connection.send(Packet.logout()),
+			),
+	)
+	hud.item_window.portable_storage_requested.connect(
+		func(slot: int) -> void:
+			hud.ask_yes_no(
+				PORTABLE_STORAGE_ASK,
+				func() -> void:
+					_use_portable_storage(slot),
+			),
+	)
+	hud.item_window.script_item_used.connect(
+		func(tab: int, slot: int, item_id: int) -> void:
 			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
-				# Sending plays UseShopItem (social.md "Megaphones and notices" 1).
-				Sfx.play(self, "Game/UseShopItem")
-				connection.send(Packet.megaphone(slot, item_id, text, whisper))))
+				connection.send(Packet.script_item(tab, slot, item_id)),
+	)
+	hud.item_window.item_megaphone_requested.connect(_open_item_megaphone)
+	hud.item_window.megaphone_requested.connect(
+		func(slot: int, item_id: int) -> void:
+			hud.ask_megaphone(
+				item_id % 10 == ServerMegaphones.KIND_SUPER,
+				func(text: String, whisper: bool) -> void:
+					if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
+						# Sending plays UseShopItem (social.md "Megaphones and notices" 1).
+						Sfx.play(self, "Game/UseShopItem")
+						connection.send(Packet.megaphone(slot, item_id, text, whisper)),
+			),
+	)
 	hud.add_equipment_window(inventory)
 	# An item megaphone row's item (its tooltip compares with what the character wears).
 	hud.inventory_view = inventory
 	hud.status_bar.item_link_clicked.connect(hud.show_item_link)
 	# A chat line's sender: the user menu by right-click; a megaphone's whisper badge starts a whisper.
 	# The chat sender's menu is the user menu's mode 1: no Trade, nothing greyed, for senders anywhere.
-	hud.status_bar.sender_menu_wanted.connect(func(sender: String, at: Vector2) -> void:
-		if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
-			var items: Array[Array] = _get_user_menu_items(0, sender).filter(func(entry: Array) -> bool:
-				return entry[0] != "BtTrade")
-			hud.show_user_menu(items, at))
-	hud.status_bar.badge_whisper_wanted.connect(func(sender: String) -> void:
-		if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
-			whisper_client.ask_for(sender))
+	hud.status_bar.sender_menu_wanted.connect(
+		func(sender: String, at: Vector2) -> void:
+			if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
+				var items: Array[Array] = _get_user_menu_items(0, sender).filter(
+					func(entry: Array) -> bool:
+						return entry[0] != "BtTrade",
+				)
+				hud.show_user_menu(items, at),
+	)
+	hud.status_bar.badge_whisper_wanted.connect(
+		func(sender: String) -> void:
+			if player_stats != null and sender.nocasecmp_to(player_stats.character_name) != 0:
+				whisper_client.ask_for(sender),
+	)
 	hud.equipment_window.beauty_album_wanted.connect(beauty_album_client.toggle)
 	hud.equipment_window.beauty_tab_left.connect(beauty_album_client.close)
 	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
 	hud.equipment_window.get_pet_skill = pet_client.get_skill
 	pet_client.pet_changed.connect(hud.equipment_window.refresh)
-	hud.equipment_window.pet_potion_set.connect(func(kind: int, item_id: int) -> void:
-		hud.key_router.settings.pet_potions[kind] = item_id
-		# A new potion explains itself (SP 2416 / 2417, type 11).
-		if item_id != 0:
-			hud.chat_log.add_line(PetClient.POTION_SET[kind], ChatLog.SYSTEM)
-		if connection != null:
-			connection.send(Packet.set_pet_potion(kind, item_id)))
+	hud.equipment_window.pet_potion_set.connect(
+		func(kind: int, item_id: int) -> void:
+			hud.key_router.settings.pet_potions[kind] = item_id
+			# A new potion explains itself (SP 2416 / 2417, type 11).
+			if item_id != 0:
+				hud.chat_log.add_line(PetClient.POTION_SET[kind], ChatLog.SYSTEM)
+			if connection != null:
+				connection.send(Packet.set_pet_potion(kind, item_id)),
+	)
 	hud.equipment_window.notice_wanted.connect(hud.show_notice)
-	hud.look_source = func() -> Array: return player.look if player != null else []
+	hud.look_source = func() -> Array:
+		return player.look if player != null else []
 	hud.add_stat_window(player_stats, hud.status_bar.exp_table)
 	hud.add_skill_window(player_stats)
 	hud.add_quest_window(quests)
 	hud.add_minimap()
-	hud.get_map_id = func() -> int: return map_id
+	hud.get_map_id = func() -> int:
+		return map_id
 	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
 	hud.get_world_transform = _get_world_transform
 	hud.add_quest_helper(quests)
 	# The first map connects before the HUD exists: the helper's saved list loads here then.
 	if connection != null:
 		hud.quest_helper.restore(0, connection.character_id)
-	quests.linked_alarm.connect(func(quest_id: int) -> void:
-		if hud.quest_helper != null:
-			hud.quest_helper.add_quest(quest_id, true))
+	quests.linked_alarm.connect(
+		func(quest_id: int) -> void:
+			if hud.quest_helper != null:
+				hud.quest_helper.add_quest(quest_id, true),
+	)
 	hud.minimap.quests = quests
 	hud.minimap.get_user_position = func() -> Vector2i:
 		return Vector2i(int(player.controller.x), int(player.controller.y)) if player != null else Vector2i.ZERO
@@ -1135,47 +1315,70 @@ func _add_hud() -> void:
 	if data != null:
 		hud.minimap.set_map(data)
 	hud.quest_window.text_context = _get_dialog_context
-	hud.quest_window.forfeit_requested.connect(func(quest_id: int) -> void:
-		hud.ask_yes_no(QuestInfoWindow.FORFEIT_QUESTION, func() -> void:
-			if connection != null:
-				connection.send(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id))))
+	hud.quest_window.forfeit_requested.connect(
+		func(quest_id: int) -> void:
+			hud.ask_yes_no(
+				QuestInfoWindow.FORFEIT_QUESTION,
+				func() -> void:
+					if connection != null:
+						connection.send(Packet.quest_action(Packet.QUEST_FORFEIT, quest_id)),
+			),
+	)
 	hud.add_key_binding_window(inventory, player_stats)
 	hud.add_quick_slot(inventory, player_stats, skill_cooldowns)
-	hud.skill_window.use_requested.connect(func(skill_id: int) -> void:
-		if player != null and not player.keys_blocked:
-			player.try_skill(skill_id, time_ms, mobs))
-	hud.buff_tray.cancel_requested.connect(func(skill_id: int) -> void:
-		if connection != null:
-			connection.send(Packet.skill_cancel(skill_id)))
-	hud.quick_slot.bindings_dropped.connect(func(changes: Dictionary) -> void:
-		if connection != null:
-			connection.send(Packet.change_key_map(hud.key_router.settings.active, changes)))
-	hud.quick_slot.pad_bindings_dropped.connect(func(changes: Dictionary) -> void:
-		if connection != null:
-			connection.send(Packet.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)))
-	hud.key_binding_window.changes_confirmed.connect(func(preset: int, changes: Dictionary) -> void:
-		if connection != null:
-			connection.send(Packet.change_key_map(preset, changes)))
-	hud.key_binding_window.preset_wanted.connect(func(preset: int) -> void:
-		if connection != null:
-			connection.send(Packet.select_key_preset(preset)))
-	hud.key_router.blocked = func() -> bool: return player == null or player.keys_blocked
+	hud.skill_window.use_requested.connect(
+		func(skill_id: int) -> void:
+			if player != null and not player.keys_blocked:
+				player.try_skill(skill_id, time_ms, mobs),
+	)
+	hud.buff_tray.cancel_requested.connect(
+		func(skill_id: int) -> void:
+			if connection != null:
+				connection.send(Packet.skill_cancel(skill_id)),
+	)
+	hud.quick_slot.bindings_dropped.connect(
+		func(changes: Dictionary) -> void:
+			if connection != null:
+				connection.send(Packet.change_key_map(hud.key_router.settings.active, changes)),
+	)
+	hud.quick_slot.pad_bindings_dropped.connect(
+		func(changes: Dictionary) -> void:
+			if connection != null:
+				connection.send(Packet.change_key_map(KeySettingsData.CONTROLLER_PRESET, changes)),
+	)
+	hud.key_binding_window.changes_confirmed.connect(
+		func(preset: int, changes: Dictionary) -> void:
+			if connection != null:
+				connection.send(Packet.change_key_map(preset, changes)),
+	)
+	hud.key_binding_window.preset_wanted.connect(
+		func(preset: int) -> void:
+			if connection != null:
+				connection.send(Packet.select_key_preset(preset)),
+	)
+	hud.key_router.blocked = func() -> bool:
+		return player == null or player.keys_blocked
 	hud.key_router.menus_blocked = func() -> bool:
-		return hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open() or hud.is_trade_window_open() \
-				or hud.is_modal_open()
+		return (
+			hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open()
+			or hud.is_trade_window_open() or hud.is_modal_open()
+		)
 	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.key_router.action_handler = _on_action_key
 	hud.key_router.typing = hud.status_bar.is_capturing_keys
-	hud.status_bar.chat_input.arrow_closed.connect(func(keycode: Key) -> void:
-		if player != null:
-			player.hold_off(&"move_left" if keycode == KEY_LEFT else &"move_right"))
+	hud.status_bar.chat_input.arrow_closed.connect(
+		func(keycode: Key) -> void:
+			if player != null:
+				player.hold_off(&"move_left" if keycode == KEY_LEFT else &"move_right"),
+	)
 	hud.key_router.face_handler = func(expression: int) -> void:
 		if player != null and not player.refuse_while_morphed():
 			player.avatar.set_expression(expression, -1)
 			# The others see it too (remote-players.md 15).
 			if connection != null:
 				connection.send(Packet.emotion(expression, -1))
-	hud.key_router.message_handler = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	hud.key_router.message_handler = func(text: String) -> void:
+		hud.chat_log.add_line(text, ChatLog.SYSTEM)
 	hud.key_router.npc_chat_handler = _talk_to_nearest_npc
 	var send_quick_slot_keys: Callable = func(keys: Array[int]) -> void:
 		hud.refresh_quick_slot()
@@ -1184,59 +1387,80 @@ func _add_hud() -> void:
 	hud.quick_slot_keys_changed.connect(send_quick_slot_keys)
 	hud.key_binding_window.quick_slot_keys_confirmed.connect(send_quick_slot_keys)
 	hud.channel_window_wanted.connect(_open_channel_window)
-	hud.preset_wanted.connect(func(preset: int) -> void:
-		if connection != null:
-			connection.send(Packet.select_key_preset(preset)))
-	hud.skill_window.sp_requested.connect(func(skill_id: int, count: int) -> void:
-		if connection != null:
-			connection.send(Packet.skill_up(skill_id, count)))
+	hud.preset_wanted.connect(
+		func(preset: int) -> void:
+			if connection != null:
+				connection.send(Packet.select_key_preset(preset)),
+	)
+	hud.skill_window.sp_requested.connect(
+		func(skill_id: int, count: int) -> void:
+			if connection != null:
+				connection.send(Packet.skill_up(skill_id, count)),
+	)
 	hud.stat_window.get_weapon_id = func() -> int:
 		return player.weapon.id if player != null and player.weapon != null else 0
 	hud.stat_window.get_projectile_attack = func() -> int:
 		var found: Array = player.find_bullet(1) if player != null else []
 		var ammo: BulletData = player.get_bullet(found) if player != null else null
 		return ammo.get_attack() if ammo != null else 0
-	hud.stat_window.ap_requested.connect(func(stat: String, amount: int) -> void:
-		if connection != null:
-			connection.send(Packet.ability_up(stat, amount)))
+	hud.stat_window.ap_requested.connect(
+		func(stat: String, amount: int) -> void:
+			if connection != null:
+				connection.send(Packet.ability_up(stat, amount)),
+	)
 	hud.item_window.move_requested.connect(_on_item_move_requested)
 	hud.item_window.meso_drop_requested.connect(_on_meso_drop_requested)
-	hud.item_window.chair_requested.connect(func(item_id: int) -> void:
-		if player != null:
-			player.use_chair(item_id))
+	hud.item_window.chair_requested.connect(
+		func(item_id: int) -> void:
+			if player != null:
+				player.use_chair(item_id),
+	)
 	hud.key_router.sit_handler = func() -> void:
 		if player != null and not player.keys_blocked:
 			player.press_sit()
-	hud.item_window.scroll_requested.connect(func(scroll_slot: int, tab: int, equip_position: int) -> void:
-		if connection != null:
-			connection.send(Packet.scroll(scroll_slot, tab, equip_position)))
-	hud.item_window.use_requested.connect(func(slot: int, item_id: int) -> void:
-		if connection != null:
-			Sfx.play_item_use(self, item_id)
-			connection.send(Packet.use_item(slot, item_id)))
-	hud.item_window.message_wanted.connect(func(text: String) -> void:
-		hud.chat_log.add_line(text, ChatLog.SYSTEM))
+	hud.item_window.scroll_requested.connect(
+		func(scroll_slot: int, tab: int, equip_position: int) -> void:
+			if connection != null:
+				connection.send(Packet.scroll(scroll_slot, tab, equip_position)),
+	)
+	hud.item_window.use_requested.connect(
+		func(slot: int, item_id: int) -> void:
+			if connection != null:
+				Sfx.play_item_use(self, item_id)
+				connection.send(Packet.use_item(slot, item_id)),
+	)
+	hud.item_window.message_wanted.connect(
+		func(text: String) -> void:
+			hud.chat_log.add_line(text, ChatLog.SYSTEM),
+	)
 	hud.item_window.notice_wanted.connect(hud.show_notice)
-	hud.item_window.arrange_requested.connect(func(tab: int, sorted: bool) -> void:
-		if connection != null:
-			connection.send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)))
+	hud.item_window.arrange_requested.connect(
+		func(tab: int, sorted: bool) -> void:
+			if connection != null:
+				connection.send(Packet.arrange_items(Packet.SORT_ITEMS if sorted else Packet.GATHER_ITEMS, tab)),
+	)
 	hud.item_window.question_wanted.connect(hud.ask_yes_no)
 	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
 	hud.item_window.film_used.connect(beauty_album_client.use_film)
 	hud.item_window.crate_used.connect(cash_shop_client.use_crate)
 	hud.item_window.stamp_exchange_wanted.connect(cash_shop_client.exchange_for_stamp)
 	hud.item_window.palette_target_chosen.connect(cash_shop_client.use_palette)
-	hud.item_window.stamp_item_used.connect(func(slot: int, _item_id: int) -> void:
-		connection.send(Packet.cash_shop(ServerCashShop.Action.USE_STAMP_ITEM, {"slot": slot})))
+	hud.item_window.stamp_item_used.connect(
+		func(slot: int, _item_id: int) -> void:
+			connection.send(Packet.cash_shop(ServerCashShop.Action.USE_STAMP_ITEM, { "slot": slot })),
+	)
 	hud.item_window.pet_item_used.connect(pet_client.use_pet_item)
 	hud.item_window.pet_food_used.connect(pet_client.feed)
 	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
 	hud.item_window.has_floor_below = func() -> bool:
-		return player != null and player.controller.space.find_foothold_below(int(player.controller.x),
-				int(player.controller.y) - MESO_DROP_FLOOR_RISE)[0] != null
+		return player != null and player.controller.space.find_foothold_below(
+				int(player.controller.x),
+				int(player.controller.y) - MESO_DROP_FLOOR_RISE,
+			)[0] != null
 	hud.item_window.get_field_limit = func() -> int:
 		return player.controller.space.field_limit if player != null else 0
-	hud.item_window.get_map_id = func() -> int: return map_id
+	hud.item_window.get_map_id = func() -> int:
+		return map_id
 	# In the client's order: an attack or skill playing (SP 166), then already transformed or climbing (silent).
 	hud.item_window.get_morph_refusal = func() -> int:
 		if player == null:
@@ -1246,7 +1470,8 @@ func _add_hud() -> void:
 		if player.is_morphed() or player.controller.ladder_rope != null:
 			return ItemWindow.MORPH_SILENT
 		return ItemWindow.MORPH_OK
-	hud.item_window.get_map_info = func() -> MapInfoData: return player.map_info if player != null else null
+	hud.item_window.get_map_info = func() -> MapInfoData:
+		return player.map_info if player != null else null
 	hud.item_window.can_use_cosmetic = func(item: ItemData) -> bool:
 		var style: int = int(item.spec.get("cosmetic", 0))
 		@warning_ignore("integer_division")
@@ -1260,7 +1485,8 @@ func _add_hud() -> void:
 		return true
 	hud.item_window.get_citizenship_town = func() -> int:
 		return Citizenship.get_active_town(quests.records.ex.get(Citizenship.RECORD, ""))
-	hud.item_window.is_in_house = func() -> bool: return housing_client != null and housing_client.is_in_house()
+	hud.item_window.is_in_house = func() -> bool:
+		return housing_client != null and housing_client.is_in_house()
 	hud.item_window.is_dead = func() -> bool:
 		return player != null and MoveAction.get_action(player.controller.move_action) == MoveAction.DEAD
 	var scaler: Node = get_node_or_null(^"/root/ScreenScaler")
@@ -1287,7 +1513,7 @@ func _enter_server() -> void:
 		for entry: Array in player.look:
 			if EquipSlots.get_slot(int(entry[1])) != 0:
 				worn.append(int(entry[1]))
-		var items: Dictionary[int, int] = {}
+		var items: Dictionary[int, int] = { }
 		var ammo: ItemData = Assets.item(player_bullet) if player_bullet > 0 else null
 		if ammo != null:
 			items[player_bullet] = ammo.get_slot_max()
@@ -1304,8 +1530,17 @@ func _enter_server() -> void:
 	# Buffs carry over the map change (buffs.md 16): the new character takes the kept set.
 	player.apply_temporary_change()
 	# Where the character appears, for the others in the map.
-	connection.send(Packet.enter_field(map_id, {"x": int(player.controller.x), "y": int(player.controller.y),
-		"action": player.controller.move_action, "foothold": player.controller.get_path_foothold()}))
+	connection.send(
+		Packet.enter_field(
+			map_id,
+			{
+				"x": int(player.controller.x),
+				"y": int(player.controller.y),
+				"action": player.controller.move_action,
+				"foothold": player.controller.get_path_foothold(),
+			},
+		)
+	)
 
 
 ## Handles a [param message] from the server.
@@ -1340,7 +1575,7 @@ func _handle_message(message: Dictionary) -> void:
 	if player_shop_client != null and player_shop_client.handle(message):
 		return
 	if int(message["op"]) == Packet.MINI_ROOM_BALLOON:
-		_set_room_balloon(int(message["character_id"]), message.get("balloon", {}))
+		_set_room_balloon(int(message["character_id"]), message.get("balloon", { }))
 		return
 	if buddy_client != null and buddy_client.handle(message):
 		return
@@ -1382,8 +1617,12 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.MOB_CTRL_ACK:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
-				mob.receive_answer(bool(message["attack_allowed"]), int(message["mp"]), int(message["skill_id"]),
-						int(message["skill_level"]))
+				mob.receive_answer(
+					bool(message["attack_allowed"]),
+					int(message["mp"]),
+					int(message["skill_id"]),
+					int(message["skill_level"]),
+				)
 		Packet.MOB_STAT_SET:
 			var mob: Mob = _mobs_by_id.get(int(message["id"]))
 			if mob != null:
@@ -1409,8 +1648,14 @@ func _handle_message(message: Dictionary) -> void:
 			var changed: ReactorView = reactors.get(int(message["object_id"]))
 			if changed != null:
 				var own: bool = connection != null and int(message["owner_id"]) == connection.character_id
-				changed.change_state(int(message["state"]), int(message["hit_delay"]), int(message["event"]),
-						int(message["next_hit_ms"]), own, time_ms)
+				changed.change_state(
+					int(message["state"]),
+					int(message["hit_delay"]),
+					int(message["event"]),
+					int(message["next_hit_ms"]),
+					own,
+					time_ms,
+				)
 		Packet.REACTOR_LEAVE:
 			var leaving: ReactorView = reactors.get(int(message["object_id"]))
 			if leaving != null:
@@ -1440,7 +1685,7 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.NOTICE_LINE:
 			hud.chat_log.add_line(str(message["text"]), ChatLog.NOTICE)
 		Packet.QUEST_RECORDS:
-			for quest_id: Variant in message.get("ex", {}):
+			for quest_id: Variant in message.get("ex", { }):
 				quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
 			for quest_id: int in message["started"]:
 				quests.records.apply(quest_id, QuestRecords.State.STARTED, message["started"][quest_id])
@@ -1541,9 +1786,11 @@ func _handle_message(message: Dictionary) -> void:
 		Packet.KEY_MAP:
 			_apply_key_map(message)
 		Packet.EFFECT_ITEM:
-			var shown_on: CharacterView = player if player != null \
-					and int(message["character_id"]) == connection.character_id \
-					else remote_characters.get(int(message["character_id"]))
+			var shown_on: CharacterView = (
+				player
+				if (player != null and int(message["character_id"]) == connection.character_id)
+				else remote_characters.get(int(message["character_id"]))
+			)
 			if shown_on != null and shown_on.effect_item_id != int(message["item_id"]):
 				shown_on.set_effect_item(int(message["item_id"]))
 		Packet.GO_TO_SELECT:
@@ -1572,8 +1819,12 @@ func _handle_message(message: Dictionary) -> void:
 			else:
 				hud.show_notice(AP_RESET_FAILED if ap_result else SP_RESET_FAILED)
 		Packet.WEATHER:
-			hud.show_weather(int(message["item_id"]), str(message.get("name", "")), str(message.get("text", "")),
-					int(message.get("seconds", 0)))
+			hud.show_weather(
+				int(message["item_id"]),
+				str(message.get("name", "")),
+				str(message.get("text", "")),
+				int(message.get("seconds", 0)),
+			)
 		Packet.AUTO_SCREENSHOT:
 			hud.screenshots.take_auto(int(message.get("delay_ms", 0)))
 		Packet.KEY_PRESET:
@@ -1587,7 +1838,7 @@ func _handle_message(message: Dictionary) -> void:
 			if crafting_client != null:
 				crafting_client.on_skills_changed(message["skills"], previous)
 			if player != null:
-				player.apply_stat_change({})
+				player.apply_stat_change({ })
 			_refresh_skill_window()
 			# CW redraws the stat window from the live stats every frame (passives change its totals).
 			_refresh_stat_window()
@@ -1604,11 +1855,20 @@ func _handle_message(message: Dictionary) -> void:
 			elif pet_client != null and int(message["tab"]) == ItemData.Tab.DECO:
 				pet_client.on_deco_slots()
 			# A chair leaving the inventory stands the character up.
-			if player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP \
-					and not (inventory.get(ItemData.Tab.SETUP, {}) as Dictionary).values().any(
-						func(entry: Array) -> bool: return int(entry[0]) == player.chair_id):
+			if (
+				player != null and player.chair_id != 0 and int(message["tab"]) == ItemData.Tab.SETUP
+				and not (inventory.get(ItemData.Tab.SETUP, { }) as Dictionary)
+				.values()
+				.any(
+					func(entry: Array) -> bool:
+						return int(entry[0]) == player.chair_id,
+				)
+			):
 				player.stand_up()
-			if player != null and (message["slots"] as Dictionary).keys().any(func(slot: int) -> bool: return slot < 0):
+			if player != null and (message["slots"] as Dictionary).keys().any(
+					func(slot: int) -> bool:
+						return slot < 0,
+				):
 				player.refresh_equipment()
 				_player_tag.style = player.get_ring_value("nameTag")
 			hud.item_window.refresh()
@@ -1679,8 +1939,10 @@ func _handle_message(message: Dictionary) -> void:
 			# the sender's channel badge. A blacklisted sender's are dropped.
 			# Item megaphones check each line's sender themselves. None reaches a non-GM on an event map
 			# (090000000-099999999; social.md "Megaphones and notices" 3).
-			if map_id >= ServerMegaphones.EVENT_MAP_FIRST and map_id <= ServerMegaphones.EVENT_MAP_LAST \
-					and (player_stats == null or not player_stats.is_gm()):
+			if (
+				map_id >= ServerMegaphones.EVENT_MAP_FIRST and map_id <= ServerMegaphones.EVENT_MAP_LAST
+				and (player_stats == null or not player_stats.is_gm())
+			):
 				return
 			if int(message["kind"]) == ServerMegaphones.KIND_ITEM:
 				_show_item_megaphone(message)
@@ -1688,15 +1950,28 @@ func _handle_message(message: Dictionary) -> void:
 			if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
 				return
 			if int(message["kind"]) == ServerMegaphones.KIND_SUPER:
-				hud.chat_log.add_chat_line(str(message["text"]), ChatLog.SUPER_MEGAPHONE, _megaphone_sender(message),
-						_megaphone_said(message), {"channel": int(message["channel"]), "whisper": bool(message["whisper"])})
+				hud.chat_log.add_chat_line(
+					str(message["text"]),
+					ChatLog.SUPER_MEGAPHONE,
+					_megaphone_sender(message),
+					_megaphone_said(message),
+					{ "channel": int(message["channel"]), "whisper": bool(message["whisper"]) },
+				)
 			else:
-				hud.chat_log.add_chat_line(str(message["text"]), ChatLog.MEGAPHONE, _megaphone_sender(message),
-						_megaphone_said(message))
+				hud.chat_log.add_chat_line(
+					str(message["text"]),
+					ChatLog.MEGAPHONE,
+					_megaphone_sender(message),
+					_megaphone_said(message),
+				)
 		Packet.CHARACTER_INFO:
 			var own_info: bool = connection != null and int(message["character_id"]) == connection.character_id
-			hud.show_character_info(message, own_info, _fame_blocked,
-					not party_client.is_in_party() or party_client.is_leader())
+			hud.show_character_info(
+				message,
+				own_info,
+				_fame_blocked,
+				not party_client.is_in_party() or party_client.is_leader(),
+			)
 		Packet.FAME_RESULT:
 			_show_fame_result(message)
 		Packet.GROUP_CHAT_LINE:
@@ -1706,8 +1981,12 @@ func _handle_message(message: Dictionary) -> void:
 				return
 			# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
 			if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on("friend_chat"):
-				hud.chat_log.add_chat_line(BuddyClient.CHAT_LINE % [message["name"], message["text"]], ChatLog.BUDDY,
-						str(message["name"]), str(message["text"]))
+				hud.chat_log.add_chat_line(
+					BuddyClient.CHAT_LINE % [message["name"], message["text"]],
+					ChatLog.BUDDY,
+					str(message["name"]),
+					str(message["text"]),
+				)
 			if int(message["kind"]) == Packet.GROUP_PARTY:
 				var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
 				hud.chat_log.add_chat_line(line, ChatLog.PARTY, str(message["name"]), str(message["text"]))
@@ -1764,10 +2043,10 @@ func _handle_message(message: Dictionary) -> void:
 			channel = int(message.get("channel", channel))
 			# The whole character on the first stage: a loaded one replaces the scene's starting stats.
 			player_stats.apply_data(message["stats"])
-			if player != null and not (message.get("appearance", {}) as Dictionary).is_empty():
+			if player != null and not (message.get("appearance", { }) as Dictionary).is_empty():
 				player.set_appearance(message["appearance"])
 			if player != null:
-				player.apply_stat_change({})
+				player.apply_stat_change({ })
 			if _player_tag != null:
 				_player_tag.lines = NameTag.character_lines(player_stats.character_name)
 			stats_changed.emit((message["stats"] as Dictionary).keys())
@@ -1782,8 +2061,10 @@ func _handle_message(message: Dictionary) -> void:
 				hud.chat_log.add_line(EXP_LOST_HINT, ChatLog.SYSTEM)
 		Packet.SAFETY_CHARM_USED:
 			var charm: ItemData = Assets.item(int(message["item_id"]))
-			hud.chat_log.add_line(CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME),
-					ChatLog.SYSTEM)
+			hud.chat_log.add_line(
+				CHARM_SAVED % (charm.item_name if charm != null else SAFETY_CHARM_NAME),
+				ChatLog.SYSTEM,
+			)
 		Packet.TEMPORARY_STAT_SET:
 			_set_temporary_stats(message)
 		Packet.TEMPORARY_STAT_RESET:
@@ -1807,8 +2088,15 @@ func _handle_message(message: Dictionary) -> void:
 				_show_citizenship_effect(message)
 			if int(message["type"]) == Packet.USER_EFFECT_HEAL and player != null:
 				# A character's heal never takes the damage style.
-				_show_damage(int(message["amount"]), DamageNumber.Style.HEALED, player.get_damage_number_point(), false,
-						false, 0, false)
+				_show_damage(
+					int(message["amount"]),
+					DamageNumber.Style.HEALED,
+					player.get_damage_number_point(),
+					false,
+					false,
+					0,
+					false,
+				)
 		Packet.SKILL_COOLDOWN:
 			var length: int = int(message["duration_ms"])
 			if length > 0:
@@ -1819,8 +2107,7 @@ func _handle_message(message: Dictionary) -> void:
 					player.end_skill_cooldown(int(message["skill_id"]))
 			hud.refresh_quick_slot()
 		Packet.ITEM_COOLDOWN:
-			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]),
-					int(message["duration_ms"]))
+			hud.item_window.set_cooldown(int(message["item_id"]), bool(message["removed"]), int(message["duration_ms"]))
 		Packet.FIELD_EFFECT:
 			_show_field_effect(message)
 
@@ -1848,8 +2135,11 @@ func _show_field_effect(message: Dictionary) -> void:
 		Packet.FIELD_EFFECT_SUMMON:
 			var effects: SpriteAnimationSetData = Assets.effect(SUMMON_EFFECT)
 			if effects != null:
-				OneShotEffect.play(map.get_layer(MapScene.LAYER_COUNT - 1).life,
-						effects.get_animation(str(message.get("n", 0))), Vector2(int(message["x"]), int(message["y"])))
+				OneShotEffect.play(
+					map.get_layer(MapScene.LAYER_COUNT - 1).life,
+					effects.get_animation(str(message.get("n", 0))),
+					Vector2(int(message["x"]), int(message["y"])),
+				)
 		Packet.FIELD_EFFECT_TREMBLE:
 			if camera != null:
 				camera.tremble(bool(message.get("heavy", false)), int(message.get("delay_ms", 0)))
@@ -1859,7 +2149,10 @@ func _show_field_effect(message: Dictionary) -> void:
 			var prefix: bool = bool(message.get("prefix", false))
 			for object: MapObject in map.find_children("*", "MapObject", true, false):
 				var own_name: String = str(object.properties.get("name", ""))
-				if not own_name.is_empty() and (own_name == object_name or (prefix and own_name.begins_with(object_name))):
+				if (
+					not own_name.is_empty()
+					and (own_name == object_name or (prefix and own_name.begins_with(object_name)))
+				):
 					object.set_named_shown(shown)
 		Packet.FIELD_EFFECT_SCREEN:
 			var screens: SpriteAnimationSetData = Assets.effect(MAP_EFFECT)
@@ -1869,14 +2162,20 @@ func _show_field_effect(message: Dictionary) -> void:
 			# Sound/Field.img/<name>, or a full path when the name contains ".img" (audio.md 5); its volume capped at
 			# 128 (100 = full), and a delay > 0 plays it that much later (field.md "Field effects" 1).
 			var sound_name: String = str(message.get("name", ""))
-			var shown: String = sound_name.trim_prefix("Sound/").replace(".img", "") if sound_name.contains(".img") \
-					else "Field/" + sound_name
-			var loudness: float = mini(int(message.get("volume", FIELD_SOUND_FULL)), FIELD_SOUND_MAX) \
-					/ float(FIELD_SOUND_FULL)
+			var shown: String = (
+				sound_name.trim_prefix("Sound/").replace(".img", "")
+				if sound_name.contains(".img")
+				else "Field/" + sound_name
+			)
+			var loudness: float = mini(int(message.get("volume", FIELD_SOUND_FULL)), FIELD_SOUND_MAX) / float(
+				FIELD_SOUND_FULL
+			)
 			var delay_ms: int = int(message.get("delay", 0))
 			if delay_ms > 0:
 				get_tree().create_timer(delay_ms / 1000.0).timeout.connect(
-						func() -> void: Sfx.play(self, shown, 0, null, loudness))
+					func() -> void:
+						Sfx.play(self, shown, 0, null, loudness),
+				)
 			else:
 				Sfx.play(self, shown, 0, null, loudness)
 
@@ -1919,7 +2218,7 @@ func _set_temporary_stats(message: Dictionary) -> void:
 				player.set_disease_art(reason, true)
 			if DISEASE_LINES.has(stat):
 				hud.chat_log.add_line(DISEASE_LINES[stat], ChatLog.GRAY)
-	var lengths: Dictionary[int, int] = {}
+	var lengths: Dictionary[int, int] = { }
 	for stat: int in message["regular"]:
 		# Diseases have no tray icon (buffs.md 9; Phase 3 audit LIF-05).
 		if stat in TemporaryStats.DISEASES.values() or stat == TemporaryStats.SLOW:
@@ -1928,7 +2227,10 @@ func _set_temporary_stats(message: Dictionary) -> void:
 		lengths[int(entry[1])] = maxi(int(lengths.get(int(entry[1]), TemporaryStats.NO_END)), int(entry[2]))
 	for stat: int in message["indie"]:
 		for reason: int in message["indie"][stat]:
-			lengths[reason] = maxi(int(lengths.get(reason, TemporaryStats.NO_END)), int(message["indie"][stat][reason][2]))
+			lengths[reason] = maxi(
+				int(lengths.get(reason, TemporaryStats.NO_END)),
+				int(message["indie"][stat][reason][2]),
+			)
 	hud.buff_tray.note_set(lengths)
 	_on_temporary_changed()
 
@@ -1938,15 +2240,23 @@ func _set_stats(temporary: TemporaryStats, message: Dictionary) -> void:
 	for stat: int in message["regular"]:
 		var entry: Array = message["regular"][stat]
 		var length: int = int(entry[2])
-		temporary.set_stat(stat, int(entry[0]), int(entry[1]),
-				TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length,
-				int(message["extras"].get(stat, 0)))
+		temporary.set_stat(
+			stat,
+			int(entry[0]),
+			int(entry[1]),
+			TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length,
+			int(message["extras"].get(stat, 0)),
+		)
 	for stat: int in message["indie"]:
 		for reason: int in message["indie"][stat]:
 			var entry: Array = message["indie"][stat][reason]
 			var length: int = int(entry[2])
-			temporary.set_stat(stat, int(entry[0]), reason,
-					TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length - int(entry[1]))
+			temporary.set_stat(
+				stat,
+				int(entry[0]),
+				reason,
+				TemporaryStats.NO_END if length == TemporaryStats.NO_END else time_ms + length - int(entry[1]),
+			)
 
 
 func _on_temporary_changed() -> void:
@@ -1978,9 +2288,16 @@ func _on_mob_entered(message: Dictionary) -> void:
 	mob.send_message = connection.send
 	# The server says separately whether this client controls it.
 	mob.controlled = false
-	mob.spawn(mob.get_template(), space, int(message["x"]), foothold, bool(message["facing_right"]),
-			int(message["y"]), Vector2i(int(message["home_x"]), int(message["home_y"])),
-			space.get_foothold(int(message["home_foothold_id"])))
+	mob.spawn(
+		mob.get_template(),
+		space,
+		int(message["x"]),
+		foothold,
+		bool(message["facing_right"]),
+		int(message["y"]),
+		Vector2i(int(message["home_x"]), int(message["home_y"])),
+		space.get_foothold(int(message["home_foothold_id"])),
+	)
 	add_mob(mob)
 	_mobs_by_id[mob.object_id] = mob
 	var parent_id: int = int(message.get("option", 0))
@@ -2122,15 +2439,18 @@ func _show_item_megaphone(message: Dictionary) -> void:
 		var text: String = str(line["text"])
 		if buddy_client.is_blacklisted(text.get_slice(" : ", 0)):
 			return
-		var link: Dictionary = line.get("item", {})
+		var link: Dictionary = line.get("item", { })
 		var item: ItemData = Assets.item(int(link.get("item_id", 0))) if not link.is_empty() else null
 		var cut: int = text.find(" : ")
 		var span: String = ""
 		if item != null and cut >= 0:
 			span = ITEM_SPAN % item.item_name
 			text = text.left(cut + 3) + span + " " + text.substr(cut + 3)
-		hud.chat_log.add_line(text, type, {"channel": int(message["channel"]), "whisper": bool(message["whisper"]),
-			"item": link, "span": span})
+		hud.chat_log.add_line(
+			text,
+			type,
+			{ "channel": int(message["channel"]), "whisper": bool(message["whisper"]), "item": link, "span": span },
+		)
 
 
 ## The Item Megaphone dialog for the megaphone in Cash [param slot] (modeless; social.md "Megaphones and notices"
@@ -2149,18 +2469,23 @@ func _open_item_megaphone(slot: int, item_id: int) -> void:
 		hud.item_window.release_held()
 		hud.equipment_window.release_held()
 	dialog.notice_wanted.connect(hud.show_notice)
-	dialog.question_wanted.connect(func(text: String, on_yes: Callable) -> void: hud.ask_yes_no(text, on_yes))
-	dialog.confirmed.connect(func(lines: PackedStringArray, links: Array, whisper: bool) -> void:
-		if connection == null:
-			return
-		# A request within 500 ms: SP 246.
-		if not hud.exclusive_gate.can_send(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS):
-			hud.show_notice(PetClient.BUSY)
-			return
-		hud.exclusive_gate.begin(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS)
-		Sfx.play(self, "Game/UseShopItem")
-		# The dialog closes when the line goes out (MEGAPHONE_SENT).
-		connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper)))
+	dialog.question_wanted.connect(
+		func(text: String, on_yes: Callable) -> void:
+			hud.ask_yes_no(text, on_yes),
+	)
+	dialog.confirmed.connect(
+		func(lines: PackedStringArray, links: Array, whisper: bool) -> void:
+			if connection == null:
+				return
+			# A request within 500 ms: SP 246.
+			if not hud.exclusive_gate.can_send(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS):
+				hud.show_notice(PetClient.BUSY)
+				return
+			hud.exclusive_gate.begin(player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS)
+			Sfx.play(self, "Game/UseShopItem")
+			# The dialog closes when the line goes out (MEGAPHONE_SENT).
+			connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper)),
+	)
 	hud.show_window(dialog)
 	_item_megaphone = dialog
 
@@ -2178,10 +2503,13 @@ func _ask_stat_reset(slot: int, item_id: int) -> void:
 	if not ServerStatReset.can_use(player_stats, item_id):
 		hud.show_notice(AP_RESET_NOTHING if ap else SP_RESET_NOTHING)
 		return
-	hud.ask_yes_no(AP_RESET_ASK if ap else SP_RESET_ASK, func() -> void:
-		var gap_ms: int = AP_RESET_GAP_MS if ap else SP_RESET_GAP_MS
-		if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0, gap_ms):
-			connection.send(Packet.stat_reset(slot, item_id)))
+	hud.ask_yes_no(
+		AP_RESET_ASK if ap else SP_RESET_ASK,
+		func() -> void:
+			var gap_ms: int = AP_RESET_GAP_MS if ap else SP_RESET_GAP_MS
+			if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0, gap_ms):
+				connection.send(Packet.stat_reset(slot, item_id)),
+	)
 
 
 ## A weather item: refused within 2000 ms of the last weather (SP 180) and on field-limit bit 14 maps (SP 182);
@@ -2205,11 +2533,19 @@ func _ask_weather(slot: int, item_id: int) -> void:
 		Sfx.play(self, "Game/UseShopItem")
 	var item: ItemData = Assets.item(item_id)
 	if item != null and not item.message.contains("%s"):
-		hud.ask_yes_no(WEATHER_CONFIRM, func() -> void: send.call(""))
+		hud.ask_yes_no(
+			WEATHER_CONFIRM,
+			func() -> void:
+				send.call(""),
+		)
 		return
-	hud.ask_text(WEATHER_PROMPT, ServerWeather.MAX_LENGTH, func(text: String) -> void:
-		if not text.is_empty():
-			send.call(text))
+	hud.ask_text(
+		WEATHER_PROMPT,
+		ServerWeather.MAX_LENGTH,
+		func(text: String) -> void:
+			if not text.is_empty():
+				send.call(text),
+	)
 
 
 ## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
@@ -2267,8 +2603,9 @@ func _may_pick_up(drop: DropView) -> bool:
 	if party.is_empty() or int(party["party_id"]) != drop.owner_id:
 		return false
 	var leader_id: int = int(party["leader_id"])
-	return not bool(party["leader_loot"]) or leader_id == connection.character_id \
-			or not remote_characters.has(leader_id)
+	return (
+		not bool(party["leader_loot"]) or leader_id == connection.character_id or not remote_characters.has(leader_id)
+	)
 
 
 ## Sends an inventory window's move or drop; a drop happens where the character stands.
@@ -2324,21 +2661,23 @@ func _show_transfer_refusal(reason: int, text: String) -> void:
 ## character or one already shown; it stands in its foothold's layer, drawn as other players are.
 func _add_remote_character(info: Dictionary) -> void:
 	var character_id: int = int(info.get("character_id", 0))
-	if space == null or (connection != null and character_id == connection.character_id) \
-			or remote_characters.has(character_id):
+	if (
+		space == null or (connection != null and character_id == connection.character_id)
+		or remote_characters.has(character_id)
+	):
 		return
-	var remote: RemoteCharacter = RemoteCharacter.create(info, space)
-	remote_characters[character_id] = remote
+	var remote_character: RemoteCharacter = RemoteCharacter.create(info, space)
+	remote_characters[character_id] = remote_character
 	if report_client != null:
-		report_client.on_user_entered(remote.character_name)
-	remote.damage_shown.connect(_show_damage)
+		report_client.on_user_entered(remote_character.character_name)
+	remote_character.damage_shown.connect(_show_damage)
 	_refresh_party_bars()
-	var container: Node2D = get_life_container(remote.get_layer())
-	container.add_child(remote)
-	_follow_layer(remote, remote.playback)
+	var container: Node2D = get_life_container(remote_character.get_layer())
+	container.add_child(remote_character)
+	_follow_layer(remote_character, remote_character.playback)
 	LifeDrawOrder.sort(container)
 	if pet_client != null:
-		pet_client.show_remote(character_id, info.get("pet", {}))
+		pet_client.show_remote(character_id, info.get("pet", { }))
 
 
 ## The channel window's key or the Menu's Channel entry: refused while a dialog is open, and on a map that forbids
@@ -2448,8 +2787,11 @@ func _set_room_balloon(character_id: int, balloon: Dictionary) -> void:
 	_room_balloons.erase(character_id)
 	if balloon.is_empty():
 		return
-	var holder: Node2D = player if connection != null and character_id == connection.character_id \
-			else remote_characters.get(character_id)
+	var holder: Node2D = (
+		player
+		if connection != null and character_id == connection.character_id
+		else remote_characters.get(character_id)
+	)
 	if holder == null:
 		return
 	var node := RoomBalloon.new(balloon)
@@ -2486,8 +2828,10 @@ func _get_character_at(point: Vector2, with_self: bool) -> Node2D:
 	for character: Node2D in candidates:
 		var avatar: Avatar = character.get(&"avatar")
 		var height: float = float(avatar.get_height()) if avatar != null else 60.0
-		if Rect2(character.position + Vector2(-CHARACTER_CLICK_HALF_WIDTH, -height),
-				Vector2(CHARACTER_CLICK_HALF_WIDTH * 2.0, height)).has_point(point):
+		if Rect2(
+			character.position + Vector2(-CHARACTER_CLICK_HALF_WIDTH, -height),
+			Vector2(CHARACTER_CLICK_HALF_WIDTH * 2.0, height),
+		).has_point(point):
 			return character
 	return null
 
@@ -2498,8 +2842,10 @@ func _open_user_menu(point: Vector2) -> void:
 	var character: Node2D = _get_character_at(point, false)
 	if character == null:
 		return
-	hud.show_user_menu(_get_user_menu_items(int(character.get(&"character_id")),
-			str(character.get(&"character_name"))), _get_world_transform() * point)
+	hud.show_user_menu(
+		_get_user_menu_items(int(character.get(&"character_id")), str(character.get(&"character_name"))),
+		_get_world_transform() * point,
+	)
 
 
 ## The user menu's entries (ui.md 30) for [param target_name] ([param target_id] its character, 0 when it isn't in
@@ -2508,30 +2854,69 @@ func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
 	var find_id: Callable = func() -> int:
 		if target_id != 0:
 			return target_id
-		for remote: RemoteCharacter in remote_characters.values():
-			if remote.character_name.nocasecmp_to(target_name) == 0:
-				return remote.character_id
+		for remote_character: RemoteCharacter in remote_characters.values():
+			if remote_character.character_name.nocasecmp_to(target_name) == 0:
+				return remote_character.character_id
 		return 0
 	var items: Array[Array] = [
-		["BtInfo", func() -> void:
-			if find_id.call() != 0:
-				connection.send(Packet.character_info_request(find_id.call()))],
-		["BtSave", func() -> void: DisplayServer.clipboard_set(target_name)],
-		["BtTrade", func() -> void:
-			if find_id.call() != 0:
-				trade_client.request(find_id.call())],
-		["BtWhisper", func() -> void: whisper_client.choose(target_name)],
-		["BtMapleChat", func() -> void: maple_chat_client.invite_name(target_name)],
-		["BtFriend", func() -> void:
-			if not buddy_client.find_entry(target_name).is_empty():
-				hud.show_notice(ALREADY_BUDDY)
-			else:
-				hud.open_buddy_add(target_name)],
+		[
+			"BtInfo",
+			func() -> void:
+				if find_id.call() != 0:
+					connection.send(Packet.character_info_request(find_id.call())),
+		],
+		[
+			"BtSave",
+			func() -> void:
+				DisplayServer.clipboard_set(target_name),
+		],
+		[
+			"BtTrade",
+			func() -> void:
+				if find_id.call() != 0:
+					trade_client.request(find_id.call()),
+		],
+		[
+			"BtWhisper",
+			func() -> void:
+				whisper_client.choose(target_name),
+		],
+		[
+			"BtMapleChat",
+			func() -> void:
+				maple_chat_client.invite_name(target_name),
+		],
+		[
+			"BtFriend",
+			func() -> void:
+				if not buddy_client.find_entry(target_name).is_empty():
+					hud.show_notice(ALREADY_BUDDY)
+				else:
+					hud.open_buddy_add(target_name),
+		],
 	]
 	if not party_client.is_in_party() or party_client.is_leader():
-		items.append(["BtParty", func() -> void: party_client.invite(target_name)])
-	items.append(["BtBlackList", func() -> void: hud.open_blacklist_add(target_name)])
-	items.append(["BtClaim", func() -> void: report_client.open(hud.chat_log.records, target_name)])
+		items.append(
+			[
+				"BtParty",
+				func() -> void:
+					party_client.invite(target_name),
+			]
+		)
+	items.append(
+		[
+			"BtBlackList",
+			func() -> void:
+				hud.open_blacklist_add(target_name),
+		]
+	)
+	items.append(
+		[
+			"BtClaim",
+			func() -> void:
+				report_client.open(hud.chat_log.records, target_name),
+		]
+	)
 	return items
 
 
@@ -2540,12 +2925,16 @@ func _get_user_menu_items(target_id: int, target_name: String) -> Array[Array]:
 func _show_citizenship_effect(message: Dictionary) -> void:
 	var grade_up: bool = int(message["type"]) == Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP
 	if player != null:
-		player.play_basic_effect("CitizenshipGradeUp" if grade_up else "CitizenshipGet",
-				"Game/CitizenshipGradeUp" if grade_up else "Game/CitizenshipGet")
+		player.play_basic_effect(
+			"CitizenshipGradeUp" if grade_up else "CitizenshipGet",
+			"Game/CitizenshipGradeUp" if grade_up else "Game/CitizenshipGet",
+		)
 	var amount: int = int(message.get("amount", 0))
 	if not grade_up and amount > 0:
-		hud.chat_log.add_line(CONTRIBUTION_LINE % [Citizenship.TOWN_NAMES.get(int(message.get("town", 0)), ""), amount],
-				ChatLog.GRAY)
+		hud.chat_log.add_line(
+			CONTRIBUTION_LINE % [Citizenship.TOWN_NAMES.get(int(message.get("town", 0)), ""), amount],
+			ChatLog.GRAY,
+		)
 
 
 ## A fame result (characters.md "Fame" 5): chat lines (type 11); a success or "today" blocks the buttons until the
@@ -2598,8 +2987,10 @@ func _click_npc(npc: Npc) -> void:
 ## skill animation plays (climbing is fine), at most every [constant NPC_KEY_GAP_MS], and not while an exclusive
 ## request is pending.
 func _talk_to_nearest_npc() -> void:
-	if player == null or player.avatar.is_playing_once() or time_ms - _npc_key_ms < NPC_KEY_GAP_MS \
-			or hud.exclusive_gate.pending:
+	if (
+		player == null or player.avatar.is_playing_once()
+		or time_ms - _npc_key_ms < NPC_KEY_GAP_MS or hud.exclusive_gate.pending
+	):
 		return
 	if hud.status_bar != null and hud.status_bar.is_capturing_keys():
 		return
@@ -2610,8 +3001,11 @@ func _talk_to_nearest_npc() -> void:
 			continue
 		if nearest == null or at.distance_to(npc.position) < at.distance_to(nearest.position):
 			nearest = npc
-	if nearest != null and Vector2(player.controller.x, player.controller.y).distance_to(nearest.position) \
-			<= NPC_KEY_RANGE and _talk_to(nearest):
+	if (
+		nearest != null
+		and Vector2(player.controller.x, player.controller.y).distance_to(nearest.position) <= NPC_KEY_RANGE
+		and _talk_to(nearest)
+	):
 		_npc_key_ms = time_ms
 
 
@@ -2648,20 +3042,20 @@ func is_battle_locked() -> bool:
 ## The other characters for the minimap: the party leader, party members and online buddies classed (that priority),
 ## the rest "another".
 func _get_minimap_others() -> Array:
-	var party_ids: Dictionary[int, bool] = {}
+	var party_ids: Dictionary[int, bool] = { }
 	var leader_id: int = 0
 	if party_client != null and party_client.is_in_party():
 		leader_id = int(party_client.party.get("leader_id", 0))
 		for member: Variant in party_client.get_members():
 			party_ids[int((member as Dictionary)["character_id"])] = true
-	var buddy_ids: Dictionary[int, bool] = {}
+	var buddy_ids: Dictionary[int, bool] = { }
 	if buddy_client != null:
 		for entry: Dictionary in buddy_client.entries:
 			if buddy_client.is_online(entry):
 				buddy_ids[int(entry["id"])] = true
 	var others: Array = []
 	for character_id: int in remote_characters:
-		var remote: RemoteCharacter = remote_characters[character_id]
+		var remote_character: RemoteCharacter = remote_characters[character_id]
 		var marker: String = MinimapWindow.OTHER_MARKER
 		if character_id == leader_id:
 			marker = "partymaster"
@@ -2669,7 +3063,7 @@ func _get_minimap_others() -> Array:
 			marker = "party"
 		elif buddy_ids.has(character_id):
 			marker = "friend"
-		others.append([marker, Vector2i(int(remote.playback.x), int(remote.playback.y))])
+		others.append([marker, Vector2i(int(remote_character.playback.x), int(remote_character.playback.y))])
 	return others
 
 
@@ -2728,11 +3122,19 @@ func _show_npc_dialog(message: Dictionary) -> void:
 		if is_instance_valid(_contract):
 			_contract.show_result(bool(message.get("success", false)))
 		return
-	var dialog := NpcDialog.create(int(message["npc_id"]), int(message["type"]), String(message["text"]), message,
-			_get_dialog_context())
-	hud.show_npc_dialog(dialog, func(answered_type: int, answer: Variant) -> void:
-		if connection != null:
-			connection.send(Packet.npc_dialog_reply(answered_type, answer)))
+	var dialog := NpcDialog.create(
+		int(message["npc_id"]),
+		int(message["type"]),
+		String(message["text"]),
+		message,
+		_get_dialog_context(),
+	)
+	hud.show_npc_dialog(
+		dialog,
+		func(answered_type: int, answer: Variant) -> void:
+			if connection != null:
+				connection.send(Packet.npc_dialog_reply(answered_type, answer)),
+	)
 
 
 ## The salon's style choice or its result (items.md "Beauty" 3): the answer goes back to the script.
@@ -2742,14 +3144,26 @@ func _show_beauty_dialog(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(Packet.npc_dialog_reply(type, value))
 	if type == NpcScript.STYLE_CHOICE:
-		var dialog := BeautyChoiceDialog.create(int(message["npc_id"]), str(message["text"]), str(message.get("kind", "")),
-				message.get("styles", []), player.look if player != null else [])
+		var dialog := BeautyChoiceDialog.create(
+			int(message["npc_id"]),
+			str(message["text"]),
+			str(message.get("kind", "")),
+			message.get("styles", []),
+			player.look if player != null else [],
+		)
 		dialog.answered.connect(reply)
 		hud.show_dialog(dialog)
 	else:
-		var result := BeautyResultDialog.create(int(message["npc_id"]), str(message["text"]), message.get("before", []),
-				message.get("after", []))
-		result.answered.connect(func(_confirmed: bool) -> void: reply.call(1))
+		var result := BeautyResultDialog.create(
+			int(message["npc_id"]),
+			str(message["text"]),
+			message.get("before", []),
+			message.get("after", []),
+		)
+		result.answered.connect(
+			func(_confirmed: bool) -> void:
+				reply.call(1),
+		)
 		hud.show_dialog(result)
 
 
@@ -2761,11 +3175,18 @@ func _show_cosmetic_preview(item_id: int, use: Callable) -> void:
 	var style: int = int(item.spec.get("cosmetic", 0))
 	@warning_ignore("integer_division")
 	var kind: String = Beauty.HAIR if style / 10000 == 3 else Beauty.FACE
-	var preview := BeautyResultDialog.create(0, COSMETIC_QUESTION % item.item_name, player.look,
-			Beauty.swap_look(player.look, kind, style), true)
-	preview.answered.connect(func(confirmed: bool) -> void:
-		if confirmed:
-			use.call())
+	var preview := BeautyResultDialog.create(
+		0,
+		COSMETIC_QUESTION % item.item_name,
+		player.look,
+		Beauty.swap_look(player.look, kind, style),
+		true,
+	)
+	preview.answered.connect(
+		func(confirmed: bool) -> void:
+			if confirmed:
+				use.call(),
+	)
 	hud.show_dialog(preview)
 
 
@@ -2778,16 +3199,18 @@ func _show_contract(message: Dictionary) -> void:
 	_contract.fee = int(message.get("fee", 0))
 	var clerk: NpcData = Assets.npc(int(message["npc_id"]))
 	_contract.clerk_name = clerk.npc_name if clerk != null else ""
-	_contract.answered.connect(func(accepted: bool) -> void:
-		if connection != null:
-			connection.send(Packet.npc_dialog_reply(type, 1 if accepted else 0)))
+	_contract.answered.connect(
+		func(accepted: bool) -> void:
+			if connection != null:
+				connection.send(Packet.npc_dialog_reply(type, 1 if accepted else 0)),
+	)
 	hud.show_dialog(_contract)
 
 
 ## The held counts of every item in [param tab]'s changed [param slots], before and after the change.
 func _count_touched(tab: int, slots: Dictionary) -> Dictionary[int, int]:
-	var held: Dictionary[int, int] = {}
-	var tab_slots: Dictionary = inventory.get(tab, {})
+	var held: Dictionary[int, int] = { }
+	var tab_slots: Dictionary = inventory.get(tab, { })
 	for slot: Variant in slots:
 		for entry: Variant in [tab_slots.get(slot), slots[slot]]:
 			if entry is Array and not (entry as Array).is_empty() and int(entry[0]) != 0:
@@ -2832,7 +3255,7 @@ func _show_mob_progress(quest_id: int, old_progress: Variant, progress: String) 
 ## How many of [param item_id] the character holds ("#c").
 func _count_item(item_id: int) -> int:
 	var held: int = 0
-	for entry: Variant in inventory.get(ItemData.get_tab(item_id), {}).values():
+	for entry: Variant in inventory.get(ItemData.get_tab(item_id), { }).values():
 		if entry is Array and int(entry[0]) == item_id:
 			held += int(entry[1])
 	return held
@@ -2844,7 +3267,7 @@ func _apply_key_map(message: Dictionary) -> void:
 	var settings: KeySettingsData = KeySettingsData.from_data(message["settings"])
 	if not _debug_keys_sent and not player_skill_keys.is_empty():
 		_debug_keys_sent = true
-		var changes: Dictionary = {}
+		var changes: Dictionary = { }
 		for key: Key in player_skill_keys:
 			for scan: int in ScanCodes.KEYS:
 				if ScanCodes.KEYS[scan][0] == key and ScanCodes.KEYS[scan][1] == KEY_LOCATION_UNSPECIFIED:
@@ -2863,7 +3286,11 @@ func _apply_key_map(message: Dictionary) -> void:
 func _on_clock(message: Dictionary) -> void:
 	match int(message["type"]):
 		Packet.CLOCK_TIMER:
-			hud.show_field_timer(int(message["seconds"]), func() -> int: return time_ms)
+			hud.show_field_timer(
+				int(message["seconds"]),
+				func() -> int:
+					return time_ms,
+			)
 		Packet.CLOCK_TIME_OF_DAY:
 			if _map_clock != null:
 				_map_clock.set_time(int(message["hour"]), int(message["minute"]), int(message["second"]))
@@ -2881,7 +3308,9 @@ func _on_reactor_entered(message: Dictionary) -> void:
 	for foothold: Foothold in space.footholds.values():
 		if foothold.length < MIN_REACTOR_FOOTHOLD:
 			continue
-		var distance: float = Vector2(at).distance_squared_to(Vector2(foothold.x1 + foothold.x2, foothold.y1 + foothold.y2) / 2.0)
+		var distance: float = Vector2(at).distance_squared_to(
+			Vector2(foothold.x1 + foothold.x2, foothold.y1 + foothold.y2) / 2.0
+		)
 		if distance < best:
 			best = distance
 			nearest = foothold
@@ -2891,9 +3320,11 @@ func _on_reactor_entered(message: Dictionary) -> void:
 	get_life_container(nearest.layer if nearest != null else 0).add_child(view)
 	view.enter(template, at, int(message["state"]), bool(message["flipped"]), time_ms)
 	reactors[view.object_id] = view
-	view.tree_exiting.connect(func() -> void:
-		if reactors.get(view.object_id) == view:
-			reactors.erase(view.object_id))
+	view.tree_exiting.connect(
+		func() -> void:
+			if reactors.get(view.object_id) == view:
+				reactors.erase(view.object_id),
+	)
 
 
 ## An attack the character played may hit reactors (field.md "Reactors" 2, 3): a basic melee swing that hit no mob
@@ -2932,8 +3363,10 @@ func _pick_reactor(area: Rect2i, facing_left: bool, user_x: int) -> ReactorView:
 		if not view.can_be_hit(time_ms):
 			continue
 		var box: Rect2i = view.get_box()
-		var overlap: bool = maxi(box.position.x, area.position.x) < mini(box.end.x, area.end.x) \
-				and maxi(box.position.y, area.position.y) < mini(box.end.y, area.end.y)
+		var overlap: bool = (
+			maxi(box.position.x, area.position.x) < mini(box.end.x, area.end.x)
+			and maxi(box.position.y, area.position.y) < mini(box.end.y, area.end.y)
+		)
 		if not overlap:
 			continue
 		@warning_ignore("integer_division")
@@ -2990,10 +3423,11 @@ func _refresh_quest_context() -> void:
 	context.fame = player_stats.fame
 	context.gender = player_stats.gender
 	context.job = player_stats.job
-	context.get_skill_level = func(skill_id: int) -> int: return int(player_stats.skills.get(skill_id, 0))
+	context.get_skill_level = func(skill_id: int) -> int:
+		return int(player_stats.skills.get(skill_id, 0))
 	context.count_item = func(item_id: int) -> int:
 		var total: int = 0
-		var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), {})
+		var slots: Dictionary = inventory.get(ItemData.get_tab(item_id), { })
 		for slot: int in slots:
 			if slot > 0 and int(slots[slot][0]) == item_id:
 				total += int(slots[slot][1])
@@ -3040,10 +3474,12 @@ func _run_auto_start() -> void:
 	for quest_id: int in found["accept"]:
 		if connection != null and player != null:
 			var quest: QuestData = Assets.quest(quest_id)
-			var action: int = Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") \
-					else Packet.QUEST_START
-			connection.send(Packet.quest_action(action, quest_id, 0, int(player.controller.x),
-					int(player.controller.y)))
+			var action: int = (
+				Packet.QUEST_START_SCRIPT if quest != null and quest.start_check.has("startscript") else Packet.QUEST_START
+			)
+			connection.send(
+				Packet.quest_action(action, quest_id, 0, int(player.controller.x), int(player.controller.y))
+			)
 	if not (found["announce"] as Array).is_empty():
 		hud.chat_log.add_line(QUEST_ARRIVED, ChatLog.GRAY)
 		Sfx.play(self, "Game/QuestAlert")
@@ -3063,8 +3499,9 @@ func _update_quest_icons() -> void:
 	# The head bulb: while a selfStart quest can start, except on "No Quest Alert" maps.
 	if player != null:
 		var limit: int = data.info.field_limit if data != null and data.info != null else 0
-		player.set_quest_bulb(not quests.get_self_start_quests().is_empty()
-				and not limit & MapInfoData.FieldLimit.NO_QUEST_ALERT)
+		player.set_quest_bulb(
+			not quests.get_self_start_quests().is_empty() and not limit & MapInfoData.FieldLimit.NO_QUEST_ALERT
+		)
 	if hud.minimap != null:
 		hud.minimap.refresh_npc_markers()
 
@@ -3089,15 +3526,27 @@ func _open_shop(message: Dictionary) -> void:
 	shop.inventory = inventory
 	shop.stats = player_stats
 	shop.avatar_parts = player.avatar.parts if player != null else []
-	shop.buy_requested.connect(func(index: int, item_id: int, quantity: int) -> void:
-		connection.send(Packet.shop_buy(index, item_id, quantity)))
-	shop.sell_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:
-		connection.send(Packet.shop_sell(tab, slot, item_id, quantity)))
-	shop.recharge_requested.connect(func(slot: int) -> void: connection.send(Packet.shop_recharge(slot)))
-	shop.buy_back_requested.connect(func(index: int) -> void: connection.send(Packet.shop_buy_back(index)))
-	shop.close_requested.connect(func() -> void:
-		connection.send(Packet.shop_close())
-		hud.close_trade_window())
+	shop.buy_requested.connect(
+		func(index: int, item_id: int, quantity: int) -> void:
+			connection.send(Packet.shop_buy(index, item_id, quantity)),
+	)
+	shop.sell_requested.connect(
+		func(tab: int, slot: int, item_id: int, quantity: int) -> void:
+			connection.send(Packet.shop_sell(tab, slot, item_id, quantity)),
+	)
+	shop.recharge_requested.connect(
+		func(slot: int) -> void:
+			connection.send(Packet.shop_recharge(slot)),
+	)
+	shop.buy_back_requested.connect(
+		func(index: int) -> void:
+			connection.send(Packet.shop_buy_back(index)),
+	)
+	shop.close_requested.connect(
+		func() -> void:
+			connection.send(Packet.shop_close())
+			hud.close_trade_window(),
+	)
 	hud.show_trade_window(shop)
 
 
@@ -3109,21 +3558,33 @@ func _open_storage(message: Dictionary) -> void:
 	storage.stats = player_stats
 	storage.avatar_parts = player.avatar.parts if player != null else []
 	storage.set_contents(message)
-	storage.get_requested.connect(func(tab: int, index: int, quantity: int) -> void:
-		connection.send(Packet.storage_get(tab, index, quantity)))
-	storage.put_requested.connect(func(tab: int, slot: int, item_id: int, quantity: int) -> void:
-		connection.send(Packet.storage_put(tab, slot, item_id, quantity)))
-	storage.sort_requested.connect(func() -> void: connection.send(Packet.storage_sort()))
-	storage.mesos_requested.connect(func(amount: int) -> void: connection.send(Packet.storage_mesos(amount)))
+	storage.get_requested.connect(
+		func(tab: int, index: int, quantity: int) -> void:
+			connection.send(Packet.storage_get(tab, index, quantity)),
+	)
+	storage.put_requested.connect(
+		func(tab: int, slot: int, item_id: int, quantity: int) -> void:
+			connection.send(Packet.storage_put(tab, slot, item_id, quantity)),
+	)
+	storage.sort_requested.connect(
+		func() -> void:
+			connection.send(Packet.storage_sort()),
+	)
+	storage.mesos_requested.connect(
+		func(amount: int) -> void:
+			connection.send(Packet.storage_mesos(amount)),
+	)
 	var close: Callable = func() -> void:
 		connection.send(Packet.storage_close())
 		hud.close_trade_window()
 	# Portable Storage asks first (SP 6263; Cancel keeps it open).
-	storage.close_requested.connect(func() -> void:
-		if storage.npc_id == ServerStorage.PORTABLE_STORAGE_NPC:
-			hud.ask_yes_no(PORTABLE_STORAGE_CLOSE, close)
-		else:
-			close.call())
+	storage.close_requested.connect(
+		func() -> void:
+			if storage.npc_id == ServerStorage.PORTABLE_STORAGE_NPC:
+				hud.ask_yes_no(PORTABLE_STORAGE_CLOSE, close)
+			else:
+				close.call(),
+	)
 	hud.show_trade_window(storage)
 
 
@@ -3174,16 +3635,20 @@ func _run_command(line: String) -> bool:
 			hud.chat_log.add_line("Commands:", ChatLog.SYSTEM)
 			for entry: Array in ServerCommands.COMMANDS:
 				if gm or not bool(entry[3]):
-					hud.chat_log.add_line("%s%s - %s" % ["[GM] " if bool(entry[3]) else "", entry[1], entry[2]],
-							ChatLog.SYSTEM)
+					hud.chat_log.add_line(
+						"%s%s - %s" % ["[GM] " if bool(entry[3]) else "", entry[1], entry[2]],
+						ChatLog.SYSTEM,
+					)
 			return true
 		"/trade":
-			for remote: RemoteCharacter in remote_characters.values():
-				if remote.character_name.nocasecmp_to(rest) == 0:
-					trade_client.request(remote.character_id)
+			for remote_character: RemoteCharacter in remote_characters.values():
+				if remote_character.character_name.nocasecmp_to(rest) == 0:
+					trade_client.request(remote_character.character_id)
 					return true
-			hud.chat_log.add_line("%s isn't on this map." % rest if not rest.is_empty() else "Usage: /trade <name>",
-					ChatLog.SYSTEM)
+			hud.chat_log.add_line(
+				"%s isn't on this map." % rest if not rest.is_empty() else "Usage: /trade <name>",
+				ChatLog.SYSTEM,
+			)
 			return true
 	return false
 
@@ -3197,8 +3662,12 @@ func _show_user_chat(message: Dictionary) -> void:
 	var flags: int = int(message["flags"])
 	var line: String = CHAT_LINE % [message["name"], message["text"]]
 	if flags & Packet.CHAT_LOG:
-		hud.chat_log.add_chat_line(line, ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL, str(message["name"]),
-				str(message["text"]))
+		hud.chat_log.add_chat_line(
+			line,
+			ChatLog.ADMIN if message["admin"] else ChatLog.NORMAL,
+			str(message["name"]),
+			str(message["text"]),
+		)
 	if flags & Packet.CHAT_BALLOON:
 		_show_balloon(int(message["character_id"]), line)
 
@@ -3210,8 +3679,9 @@ func _get_party_mask(skill: SkillData, skill_level: int) -> int:
 	var members: Array = party_client.get_members()
 	if members.is_empty() or player == null:
 		return Packet.NO_PARTY_MASK
-	var level: Dictionary = skill.levels[clampi(skill_level, 1, skill.levels.size()) - 1] \
-			if not skill.levels.is_empty() else {}
+	var level: Dictionary = (
+		skill.levels[clampi(skill_level, 1, skill.levels.size()) - 1] if not skill.levels.is_empty() else { }
+	)
 	var box := Rect2i()
 	if level.get("lt") is Vector2i and level.get("rb") is Vector2i:
 		box = Rect2i(level["lt"], (level["rb"] as Vector2i) - (level["lt"] as Vector2i))
@@ -3225,10 +3695,12 @@ func _get_party_mask(skill: SkillData, skill_level: int) -> int:
 		if connection != null and member_id == connection.character_id:
 			mask |= bit
 			continue
-		var remote: RemoteCharacter = remote_characters.get(member_id)
-		if remote == null or MoveAction.get_action(remote.playback.move_action) == MoveAction.DEAD:
+		var remote_character: RemoteCharacter = remote_characters.get(member_id)
+		if remote_character == null or MoveAction.get_action(remote_character.playback.move_action) == MoveAction.DEAD:
 			continue
-		if Rect2i(box.position + at, box.size).has_point(Vector2i(int(remote.playback.x), int(remote.playback.y))):
+		if Rect2i(box.position + at, box.size).has_point(
+			Vector2i(int(remote_character.playback.x), int(remote_character.playback.y))
+		):
 			mask |= bit
 	return mask
 
@@ -3236,13 +3708,15 @@ func _get_party_mask(skill: SkillData, skill_level: int) -> int:
 ## Puts the party HP bar over every other player in the map who is in the character's party (none over the character
 ## itself), filled from the last HP the server sent (empty before any).
 func _refresh_party_bars() -> void:
-	var member_ids: Array = party_client.get_members().map(func(member: Dictionary) -> int:
-		return int(member["character_id"]))
-	for remote: RemoteCharacter in remote_characters.values():
-		remote.set_party_member(remote.character_id in member_ids)
-		if remote.party_bar != null and _party_hp.has(remote.character_id):
-			var hp: Array = _party_hp[remote.character_id]
-			remote.party_bar.set_hp(int(hp[0]), int(hp[1]))
+	var member_ids: Array = party_client.get_members().map(
+		func(member: Dictionary) -> int:
+			return int(member["character_id"]),
+	)
+	for remote_character: RemoteCharacter in remote_characters.values():
+		remote_character.set_party_member(remote_character.character_id in member_ids)
+		if remote_character.party_bar != null and _party_hp.has(remote_character.character_id):
+			var hp: Array = _party_hp[remote_character.character_id]
+			remote_character.party_bar.set_hp(int(hp[0]), int(hp[1]))
 	_refresh_party_hp_window()
 
 
@@ -3260,9 +3734,16 @@ func _refresh_party_hp_window() -> void:
 			fill = PartyHpWindow.get_fill(player_stats.hp, player_stats.total_max_hp, true)
 		elif in_map and _party_hp.has(member_id):
 			fill = PartyHpWindow.get_fill(int(_party_hp[member_id][0]), int(_party_hp[member_id][1]), false)
-		rows.append({"character_id": member_id, "name": str(member["name"]),
-			"leader": member_id == int(party_client.party["leader_id"]),
-			"online": int(member["channel"]) != ServerParty.OFFLINE, "in_map": in_map, "fill": fill})
+		rows.append(
+			{
+				"character_id": member_id,
+				"name": str(member["name"]),
+				"leader": member_id == int(party_client.party["leader_id"]),
+				"online": int(member["channel"]) != ServerParty.OFFLINE,
+				"in_map": in_map,
+				"fill": fill,
+			}
+		)
 	hud.show_party_hp(rows)
 
 
@@ -3276,12 +3757,22 @@ func _show_balloon(character_id: int, line: String) -> void:
 		if speaker.has_meta(&"balloon") and is_instance_valid(speaker.get_meta(&"balloon")):
 			(speaker.get_meta(&"balloon") as Node).queue_free()
 		# Their Chat Ring's style, or the dead balloon (audit P56-09), as for the character's own.
-		var remote_style: String = DEAD_BALLOON_STYLE if speaker.is_dead() \
-				else str(int(speaker.rings.get("chatBalloon", 0)))
+		var remote_style: String = (
+			DEAD_BALLOON_STYLE
+			if speaker.is_dead()
+			else str(int(speaker.rings.get("chatBalloon", 0)))
+		)
 		if Assets.has_chat_balloon(remote_style):
-			speaker.set_meta(&"balloon", ChatBalloon.show_over(chat_balloon_layer,
-					Assets.chat_balloon(remote_style), line, speaker,
-					Vector2i(0, -speaker.avatar.get_height())))
+			speaker.set_meta(
+				&"balloon",
+				ChatBalloon.show_over(
+					chat_balloon_layer,
+					Assets.chat_balloon(remote_style),
+					line,
+					speaker,
+					Vector2i(0, -speaker.avatar.get_height()),
+				),
+			)
 		return
 	if own and player != null:
 		if is_instance_valid(player_balloon):
@@ -3290,8 +3781,13 @@ func _show_balloon(character_id: int, line: String) -> void:
 		var style: String = DEAD_BALLOON_STYLE if player.controller.dead else str(player.get_ring_value("chatBalloon"))
 		if not Assets.has_chat_balloon(style):
 			return
-		player_balloon = ChatBalloon.show_over(chat_balloon_layer, Assets.chat_balloon(style), line,
-				player, Vector2i(0, -player.avatar.get_height()))
+		player_balloon = ChatBalloon.show_over(
+			chat_balloon_layer,
+			Assets.chat_balloon(style),
+			line,
+			player,
+			Vector2i(0, -player.avatar.get_height()),
+		)
 
 
 ## A chat line for a target other than All: party lines go to the party (logged at once, with a balloon over the
@@ -3359,16 +3855,17 @@ func _show_system_message(message: Dictionary) -> void:
 					text = MESO_MESSAGE % int(message["count"])
 				Packet.PICKUP_ITEM:
 					var item: ItemData = Assets.item(int(message["item_id"]))
-					text = ITEM_MESSAGE % [item.item_name if item != null else str(message["item_id"]),
-							int(message["count"])]
+					text = ITEM_MESSAGE % [
+						item.item_name if item != null else str(message["item_id"]),
+						int(message["count"]),
+					]
 				Packet.PICKUP_INVENTORY_FULL:
 					text = INVENTORY_FULL_MESSAGE
 				Packet.PICKUP_UNAVAILABLE:
 					text = UNAVAILABLE_MESSAGE
 		Packet.MESSAGE_INC_SP:
 			# The chat log, gray; the level is the job's grade (exp.md 16).
-			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])],
-					ChatLog.GRAY)
+			hud.chat_log.add_line(SP_MESSAGE % [_get_job_grade(int(message["job"])), int(message["sp"])], ChatLog.GRAY)
 	if not text.is_empty():
 		hud.side_messages.add_line(text, color)
 
@@ -3382,8 +3879,11 @@ func _show_quest_effect(text: String, effect: int) -> void:
 	var art: SpriteAnimationSetData = Assets.effect(QUEST_EFFECT) if effect >= 0 else null
 	if art == null or player == null:
 		return
-	var shown: OneShotEffect = OneShotEffect.play(free_effect_layer, art.get_animation(str(effect)),
-			Vector2(player.shown_position))
+	var shown: OneShotEffect = OneShotEffect.play(
+		free_effect_layer,
+		art.get_animation(str(effect)),
+		Vector2(player.shown_position),
+	)
 	if shown == null:
 		return
 	var follow := RemoteTransform2D.new()
@@ -3403,8 +3903,11 @@ func _show_quest_items(entries: Array) -> void:
 		var item: ItemData = Assets.item(item_id)
 		var item_name: String = item.item_name if item != null else str(item_id)
 		var tab: String = TAB_NAMES.get(ItemData.get_tab(item_id), "")
-		var line: String = (ITEM_EARNED % [item_name, count, tab]) if count > 0 \
-				else (ITEM_LOST % [item_name, -count, tab])
+		var line: String = (
+			(ITEM_EARNED % [item_name, count, tab])
+			if count > 0
+			else (ITEM_LOST % [item_name, -count, tab])
+		)
 		hud.chat_log.add_line(line, ChatLog.GRAY)
 
 
@@ -3490,11 +3993,13 @@ func _spawn_player() -> void:
 		if player != null:
 			player.request_skill(skill)
 	player.skill_cooldowns = skill_cooldowns
-	player.show_message = func(text: String) -> void: hud.chat_log.add_line(text, ChatLog.SYSTEM)
+	player.show_message = func(text: String) -> void:
+		hud.chat_log.add_line(text, ChatLog.SYSTEM)
 	player.show_notice = hud.show_notice
 	hud.buff_tray.temporary = player_stats.temporary
 	hud.buff_tray.stats = player_stats
-	hud.buff_tray.get_now = func() -> int: return time_ms
+	hud.buff_tray.get_now = func() -> int:
+		return time_ms
 	if not _player_look.is_empty():
 		player.look = _player_look
 	elif player_weapon != 0:
@@ -3516,12 +4021,16 @@ func _spawn_player() -> void:
 	if not hud.controller.mode_changed.is_connected(_on_controller_mode):
 		hud.controller.mode_changed.connect(_on_controller_mode)
 	# The pouches react to a hit before the HP falls, and watch after a skill's cost (pets.md "HP / MP pouch" 6).
-	player.damage_taken.connect(func(hp_damage: int, mp_damage: int, line: int, line_count: int) -> void:
-		if pet_client != null:
-			pet_client.on_hit(time_ms, hp_damage, mp_damage, line, line_count))
-	player.cost_paid.connect(func(hp_cost: int, mp_cost: int) -> void:
-		if pet_client != null:
-			pet_client.on_cost_paid(hp_cost, mp_cost))
+	player.damage_taken.connect(
+		func(hp_damage: int, mp_damage: int, line: int, line_count: int) -> void:
+			if pet_client != null:
+				pet_client.on_hit(time_ms, hp_damage, mp_damage, line, line_count),
+	)
+	player.cost_paid.connect(
+		func(hp_cost: int, mp_cost: int) -> void:
+			if pet_client != null:
+				pet_client.on_cost_paid(hp_cost, mp_cost),
+	)
 	player.top_layer = hud.world_overlay
 	player.is_dialog_open = func() -> bool:
 		return hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
@@ -3529,14 +4038,19 @@ func _spawn_player() -> void:
 	player.portal_entered.connect(_on_portal_entered)
 	player.swung.connect(_on_swung)
 	player.seats = data.seats
-	player.sit_requested.connect(func(seat: int, chair: int) -> void:
-		if connection != null:
-			connection.send(Packet.sit(seat, chair)))
+	player.sit_requested.connect(
+		func(seat: int, chair: int) -> void:
+			if connection != null:
+				connection.send(Packet.sit(seat, chair)),
+	)
 	# House furniture seats (housing.md 14).
-	player.furniture_sit = func() -> bool: return housing_client != null and housing_client.try_sit()
-	player.furniture_stood.connect(func() -> void:
-		if housing_client != null:
-			housing_client.on_stood())
+	player.furniture_sit = func() -> bool:
+		return housing_client != null and housing_client.try_sit()
+	player.furniture_stood.connect(
+		func() -> void:
+			if housing_client != null:
+				housing_client.on_stood(),
+	)
 	# The character records its movement; each flush sends the path for the others to play back.
 	player.controller.path = MovePath.new()
 	player.controller.path.short_flush = true
@@ -3581,8 +4095,10 @@ func may_pick_up(drop: DropView) -> bool:
 ## Moves [param node] to the life container of its controller's layer whenever that layer changes. The handler
 ## must not capture [param controller]: its own signal holding it would keep it (and the map's space) alive.
 func _follow_layer(node: Node2D, controller: MovementController) -> void:
-	controller.layer_changed.connect(func(layer: int) -> void:
-			_move_to_layer.call_deferred(node, get_life_container(layer)))
+	controller.layer_changed.connect(
+		func(layer: int) -> void:
+			_move_to_layer.call_deferred(node, get_life_container(layer)),
+	)
 
 
 func _move_to_layer(node: Node2D, container: Node2D) -> void:

@@ -5,16 +5,16 @@ class_name CashShopData
 extends Resource
 
 ## Entry tags by "Class" (live: 2 HOT, 0 NEW; 1 sale and 3 event are M).
-const TAGS: Dictionary[int, String] = {0: "new", 1: "sale", 2: "hot", 3: "event"}
+const TAGS: Dictionary[int, String] = { 0: "new", 1: "sale", 2: "hot", 3: "event" }
 
 ## The category bar's tabs in order: {"name", "subs": [{"name", "sns" (listed commodity SNs, in order), "scope"
 ## (category codes: SN / 100000 % 1000)}]}.
 @export var categories: Array[Dictionary] = []
 ## Commodity SN → its fields ("ItemId", "Count", "Price", "originalPrice", "discount", "Period", "Priority",
 ## "Gender", "OnSale", "Class", "ReqLEV", "Limit", "termStart", "termEnd", …).
-@export var commodities: Dictionary = {}
+@export var commodities: Dictionary = { }
 ## Package item id (9100000-9109999) → the commodity SNs it holds.
-@export var packages: Dictionary = {}
+@export var packages: Dictionary = { }
 
 
 ## Commodity [param sn]'s category code (SN / 100000 % 1000).
@@ -42,18 +42,20 @@ func get_sub_entries(sub: Dictionary, now: int = -1) -> Array[int]:
 		scoped.sort()
 		entries.append_array(scoped)
 	# A stable sort by priority: the position breaks ties.
-	var order: Dictionary[int, int] = {}
+	var order: Dictionary[int, int] = { }
 	for index: int in entries.size():
 		order[entries[index]] = index
-	entries.sort_custom(func(a: int, b: int) -> bool:
-		var priority_a: int = get_priority(a)
-		var priority_b: int = get_priority(b)
-		return priority_a > priority_b if priority_a != priority_b else order[a] < order[b])
+	entries.sort_custom(
+		func(a: int, b: int) -> bool:
+			var priority_a: int = get_priority(a)
+			var priority_b: int = get_priority(b)
+			return priority_a > priority_b if priority_a != priority_b else order[a] < order[b],
+	)
 	return entries
 
 
 func get_priority(sn: int) -> int:
-	return int((commodities.get(sn, {}) as Dictionary).get("Priority", 0))
+	return int((commodities.get(sn, { }) as Dictionary).get("Priority", 0))
 
 
 ## Whether commodity [param sn] is sold at [param now] (YYYYMMDDHH, UTC): "OnSale" ≠ 0 and within its "termStart" /

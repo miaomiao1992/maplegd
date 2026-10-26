@@ -129,8 +129,14 @@ func move_to(new_x: int, new_y: int) -> void:
 
 ## Places the object (CVecCtrl::Init). When [param on_foothold] is given the object snaps onto it and the
 ## velocity is projected along it. A [param action] of 0 or 1 asks the owner logic for a fitting action.
-func place(new_x: int, new_y: int, new_vx: float = 0.0, new_vy: float = 0.0, action: int = 0,
-		on_foothold: Foothold = null) -> void:
+func place(
+	new_x: int,
+	new_y: int,
+	new_vx: float = 0.0,
+	new_vy: float = 0.0,
+	action: int = 0,
+	on_foothold: Foothold = null,
+) -> void:
 	x = clampi(new_x, left, right)
 	y = clampi(new_y, top, bottom)
 	vx = new_vx
@@ -233,9 +239,7 @@ func post_update() -> void:
 ## previous state) down to 0.0 just before the next one (draws the current state); see
 ## [method GameClock.get_render_blend].
 func get_snapshot(blend: float) -> Vector2i:
-	return Vector2i(
-			round_half_up((previous_x - x) * blend + x),
-			round_half_up((previous_y - y) * blend + y))
+	return Vector2i(round_half_up((previous_x - x) * blend + x), round_half_up((previous_y - y) * blend + y))
 
 
 ## Returns the integer position the client uses for this object (e.g. in movement paths).
@@ -722,8 +726,13 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 		fraction = start_distance / (start_distance - end_distance)
 	var consumed: int = int(used * fraction)
 	_remaining_ms -= consumed
-	if neighbor == null or (not neighbor.is_floor()
-			and ((backwards and neighbor.direction_y < 0.0) or (not backwards and neighbor.direction_y > 0.0))):
+	if (
+		neighbor == null
+		or (
+			not neighbor.is_floor()
+			and ((backwards and neighbor.direction_y < 0.0) or (not backwards and neighbor.direction_y > 0.0))
+		)
+	):
 		# End of the walkway (or a wall going down from it): step off into the air.
 		foothold_distance = 0.0 if backwards else on.length
 		foothold_speed = (end_speed - start_speed) * fraction + start_speed
@@ -755,8 +764,13 @@ func _collision_detect_walk(start_distance: float, start_speed: float) -> bool:
 ##
 ## Classic World also lets footholds of any group stop an object with no floor below it, and can rescue
 ## such an object onto a floor above ([member rescue_from_below]).
-func _collision_detect_float(start_x: float, start_y: float, start_vx: float, start_vy: float,
-		first_pass: bool) -> bool:
+func _collision_detect_float(
+	start_x: float,
+	start_y: float,
+	start_vx: float,
+	start_vy: float,
+	first_pass: bool,
+) -> bool:
 	var used: int = _clamp_float_to_bounds(start_x, start_y)
 	var x0: int = round_half_up(start_x)
 	var y0: int = round_half_up(start_y)
@@ -776,8 +790,9 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 	var hit_y: float = 0.0
 	var nothing_below: bool = ClientRules.classic_world and space.find_foothold_below(x1, y1)[0] == null
 	for candidate: Foothold in space.find_footholds(x0, y0, x1, y1):
-		if not (candidate.is_floor() or candidate.group == space.base_group or candidate.group == group
-				or nothing_below):
+		if not (
+			candidate.is_floor() or candidate.group == space.base_group or candidate.group == group or nothing_below
+		):
 			continue
 		if ClientRules.classic_world and _is_fall_start_excluded(candidate):
 			continue
@@ -802,8 +817,9 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		var segment_x: int = candidate.x2 - candidate.x1
 		var segment_y: int = candidate.y2 - candidate.y1
 		var denominator: int = absi(dx * segment_y - dy * segment_x)
-		var numerator: int = absi(candidate.x1 * candidate.y2 + y0 * segment_x - x0 * segment_y
-				- candidate.y1 * candidate.x2)
+		var numerator: int = absi(
+			candidate.x1 * candidate.y2 + y0 * segment_x - x0 * segment_y - candidate.y1 * candidate.x2
+		)
 		var difference: int = best_numerator * denominator - best_denominator * numerator
 		if difference > 0:
 			best_denominator = denominator
@@ -811,19 +827,22 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 			hit_after = after
 			hit_before = before
 			@warning_ignore("integer_division")
-			var crossing_x: int = (dx * (candidate.y1 * candidate.x2 - candidate.x1 * candidate.y2)
-					+ segment_x * (x0 * y1 - y0 * x1)) / (dy * segment_x - dx * segment_y)
+			var crossing_x: int = (
+				dx * (candidate.y1 * candidate.x2 - candidate.x1 * candidate.y2) + segment_x * (x0 * y1 - y0 * x1)
+			) / (dy * segment_x - dx * segment_y)
 			hit_x = crossing_x
 			if dx != 0:
 				hit_y = (hit_x - x0) * dy / dx + y0
 			else:
 				hit_y = (hit_x - candidate.x1) * segment_y / segment_x + candidate.y1
 		elif difference == 0:
-			if (after.y1 - hit_after.y1) * (hit_after.x2 - hit_after.x1) \
-					- (after.x1 - hit_after.x1) * (hit_after.y2 - hit_after.y1) < 0:
+			if (after.y1 - hit_after.y1) * (hit_after.x2 - hit_after.x1) - (after.x1 - hit_after.x1) * (
+				hit_after.y2 - hit_after.y1
+			) < 0:
 				hit_after = after
-			if (before.y2 - hit_before.y1) * (hit_before.x2 - hit_before.x1) \
-					- (hit_before.y2 - hit_before.y1) * (before.x2 - hit_before.x1) < 0:
+			if (before.y2 - hit_before.y1) * (hit_before.x2 - hit_before.x1) - (hit_before.y2 - hit_before.y1) * (
+				before.x2 - hit_before.x1
+			) < 0:
 				hit_before = before
 	if hit_after == null or hit_before == null:
 		if nothing_below and rescue_from_below:
@@ -874,8 +893,14 @@ func _collision_detect_float(start_x: float, start_y: float, start_vx: float, st
 		var seconds: float = to_seconds(_remaining_ms)
 		vx = target.direction_x * along
 		vy = target.direction_y * along
-		x = (target.direction_x * foothold_speed + vx) * seconds * 0.5 + target.direction_x * foothold_distance + target.x1
-		y = (target.direction_y * foothold_speed + vy) * seconds * 0.5 + target.direction_y * foothold_distance + target.y1
+		x = (
+			(target.direction_x * foothold_speed + vx) * seconds * 0.5
+			+ target.direction_x * foothold_distance + target.x1
+		)
+		y = (
+			(target.direction_y * foothold_speed + vy) * seconds * 0.5
+			+ target.direction_y * foothold_distance + target.y1
+		)
 		_record_path(consumed)
 	else:
 		_snap_to_foothold(target)
@@ -976,8 +1001,14 @@ func knock_back(duration_ms: int, speed: float, deceleration: float, stop_x: flo
 ## Returns false when the path had nothing left to play.
 func play_path() -> bool:
 	_store_previous()
-	var state: Dictionary = {"x": x, "y": y, "vx": vx, "vy": vy, "foothold": get_path_foothold(),
-			"action": move_action}
+	var state: Dictionary = {
+		"x": x,
+		"y": y,
+		"vx": vx,
+		"vy": vy,
+		"foothold": get_path_foothold(),
+		"action": move_action,
+	}
 	if not path.advance(state):
 		return false
 	x = state["x"]
@@ -1018,8 +1049,17 @@ func play_path() -> bool:
 ## 0x9B108A): positions and speeds truncated to whole numbers.
 func _record_path(elapsed_ms: int) -> void:
 	if path != null:
-		path.record(_path_kind(), get_path_foothold(), _path_fall_start(), int(x), int(y), int(vx), int(vy),
-				move_action, elapsed_ms)
+		path.record(
+			_path_kind(),
+			get_path_foothold(),
+			_path_fall_start(),
+			int(x),
+			int(y),
+			int(vx),
+			int(vy),
+			move_action,
+			elapsed_ms,
+		)
 
 
 ## Records an event of [param kind] (a jump, a knockback, ...) taking no time (0x52EF17).

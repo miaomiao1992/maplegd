@@ -18,4 +18,4 @@ extends Resource
 ## Server script name, if any (WZ "script").
 @export var script_name: String
 ## Every other portal property, keyed by its WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }

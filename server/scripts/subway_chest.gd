@@ -7,8 +7,10 @@ class_name SubwayChest
 extends NpcScript
 
 const TICKETING_BOOTH: int = 10003060
-const ETC_FULL: String = "You can't keep the item you found because your Etc. inventory is full. Make room for " \
-		+ "the item and then come back."
+const ETC_FULL: String = (
+	"You can't keep the item you found because your Etc. inventory is full. Make room for "
+	+ "the item and then come back."
+)
 
 ## Shumi's quest for this floor and the item it wants.
 var quest_id: int = 0

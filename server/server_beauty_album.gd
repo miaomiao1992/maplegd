@@ -16,7 +16,7 @@ const TABS: Array[String] = [Beauty.HAIR, Beauty.FACE, Beauty.SKIN]
 const MAX_SLOTS: Array[int] = [24, 24, 12]
 const FREE_SLOTS: int = 3
 ## The films and the tab each opens a slot in (5554000 skin isn't sold).
-const FILMS: Dictionary[int, int] = {5553000: 0, 5552000: 1, 5554000: 2}
+const FILMS: Dictionary[int, int] = { 5553000: 0, 5552000: 1, 5554000: 2 }
 const GAP_MS: int = 3000
 ## Results: 0 done; the others name their notice (items.md 10).
 const OK: int = 0
@@ -31,11 +31,11 @@ const FILM_USED: int = 6248
 
 
 static func get_album(character: ServerCharacter) -> Dictionary:
-	var album: Dictionary = character.social.get_or_add(KEY, {})
+	var album: Dictionary = character.social.get_or_add(KEY, { })
 	for tab: int in TABS.size():
-		var entry: Dictionary = album.get_or_add(str(tab), {})
+		var entry: Dictionary = album.get_or_add(str(tab), { })
 		entry.get_or_add("open", FREE_SLOTS)
-		entry.get_or_add("slots", {})
+		entry.get_or_add("slots", { })
 	return album
 
 
@@ -102,8 +102,12 @@ static func _use_film(session: ClientSession, slot: int) -> int:
 	if int(entry["open"]) >= MAX_SLOTS[tab]:
 		return FILMS_FULL
 	var taken: Array = character.inventory.take(ItemData.Tab.CASH, slot, 1)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
-			{slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [int(entry_item[0]), 0])}))
+	session.send_to_client(
+		Packet.inventory_operation(
+			ItemData.Tab.CASH,
+			{ slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [int(entry_item[0]), 0]) },
+		)
+	)
 	if taken.is_empty():
 		return NO_ITEM
 	entry["open"] = int(entry["open"]) + 1

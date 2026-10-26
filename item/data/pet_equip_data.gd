@@ -6,7 +6,7 @@ extends Resource
 
 @export var id: int = 0
 ## Pet item id → {action name → animation}; a pet missing here can't wear it.
-@export var pets: Dictionary = {}
+@export var pets: Dictionary = { }
 
 
 ## Whether the equip fits pet [param pet_id].

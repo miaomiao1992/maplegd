@@ -19,8 +19,14 @@ func talk() -> void:
 		return
 	var run: KerningPartyQuest = server.party_quests.get_run_of_map(map_id)
 	var bonus: bool = run != null and run.get_stage(map_id) == KerningPartyQuest.BONUS_STAGE
-	var question: String = todo("Are you ready to leave this map?") if bonus else todo("Once you leave the map, "
+	var question: String = (
+		todo("Are you ready to leave this map?")
+		if bonus
+		else todo(
+			"Once you leave the map, "
 			+ "you'll have to restart the whole quest if you want to try it again.  Do you still want to leave this "
-			+ "map?")
+			+ "map?"
+		)
+	)
 	if await ask_yes_no(question) == YES:
 		warp(KerningPartyQuest.EXIT_MAP)

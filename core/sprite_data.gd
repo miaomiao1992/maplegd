@@ -15,7 +15,7 @@ const DEFAULT_DELAY_MS: int = 100
 ## Display time in milliseconds when the sprite is an animation frame (WZ "delay").
 @export var delay: int = DEFAULT_DELAY_MS
 ## Every other canvas property (e.g. "a0"/"a1" alpha fades, "lt"/"rb" bounds), keyed by its WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }
 
 
 ## Returns the canvas property [param key], or [param default] when the canvas does not define it.

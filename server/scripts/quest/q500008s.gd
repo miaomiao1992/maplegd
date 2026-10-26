@@ -8,10 +8,13 @@ const ELLINIA_STATION: int = 10002090
 
 
 func talk() -> void:
-	if await say(todo("I've just finished my latest research, and it needs to go across the sea."), false, true) \
-			!= NEXT:
+	if await say(todo("I've just finished my latest research, and it needs to go across the sea."), false, true) != NEXT:
 		return
-	if await ask_accept(todo("Could you deliver my report to #b#p%d##k, the sailor who voyages to and from Ossyria? " % CHERRY
-			+ "You can find her at #m%d#." % ELLINIA_STATION)) != YES:
+	if await ask_accept(
+		todo(
+			"Could you deliver my report to #b#p%d##k, the sailor who voyages to and from Ossyria? " % CHERRY
+			+ "You can find her at #m%d#." % ELLINIA_STATION
+		)
+	) != YES:
 		return
 	start_quest()

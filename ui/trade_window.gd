@@ -44,11 +44,13 @@ const LOCK_COLOR := Color(1, 1, 1, 0x80 / 255.0)
 const OWN_COLOR := Color8(0x21, 0x37, 0x54)
 const PARTNER_COLOR := Color8(0x00, 0x66, 0x99)
 const SYSTEM_COLOR := Color.BLACK
-const WARNING: String = "#fUI/Trade.img/TradeWarning/icon# When trading mesos, beware of #rfraud#k.\r\n\r\n" \
-		+ "#fUI/Trade.img/TradeWarning/icon# Exchanging in-game assets or services for #rcash, gift cards or physical" \
-		+ " goods#k violates the EULA and may result in a permanent ban. Resulting losses #rcannot be restored#k." \
-		+ "\r\n\r\n#fUI/Trade.img/TradeWarning/icon# Please be aware that a #r5% fee will be deducted#k from meso" \
-		+ " transactions."
+const WARNING: String = (
+	"#fUI/Trade.img/TradeWarning/icon# When trading mesos, beware of #rfraud#k.\r\n\r\n"
+	+ "#fUI/Trade.img/TradeWarning/icon# Exchanging in-game assets or services for #rcash, gift cards or physical"
+	+ " goods#k violates the EULA and may result in a permanent ban. Resulting losses #rcannot be restored#k."
+	+ "\r\n\r\n#fUI/Trade.img/TradeWarning/icon# Please be aware that a #r5% fee will be deducted#k from meso"
+	+ " transactions."
+)
 ## The warning's lines: the first cap line 4 px below warning_lt, 12 px apart, 20 between paragraphs; icons sit on
 ## the cap line (measured from live screenshots; DialogText's wrapping matches live, its line heights don't).
 const WARNING_TOP: int = 4
@@ -129,10 +131,22 @@ func build_extras() -> void:
 	for side: int in 2:
 		var prefix: String = SIDE_NODES[side]
 		var key: String = "other" if side == SIDE_OTHER else "my"
-		add_child(_make_text(prefix + "Name", NAME_FONT_SIZE, Color.WHITE,
-				Vector2(layout.get_vector(ROOT + "vector:%sName" % key))))
-		add_child(_make_text(prefix + "Meso", FONT_SIZE, Color.BLACK,
-				Vector2(layout.get_vector(ROOT + "vector:%sMeso" % key))))
+		add_child(
+			_make_text(
+				prefix + "Name",
+				NAME_FONT_SIZE,
+				Color.WHITE,
+				Vector2(layout.get_vector(ROOT + "vector:%sName" % key)),
+			)
+		)
+		add_child(
+			_make_text(
+				prefix + "Meso",
+				FONT_SIZE,
+				Color.BLACK,
+				Vector2(layout.get_vector(ROOT + "vector:%sMeso" % key)),
+			)
+		)
 	_add_warning()
 	var chat_log := RoomChatLog.new()
 	chat_log.name = String(LOG)
@@ -188,10 +202,12 @@ func _ready() -> void:
 	_log.attach_scroll(get_node(^"Scroll"))
 	_input = get_node(INPUT)
 	_input.text_submitted.connect(_on_submitted)
-	_input.gui_input.connect(func(event: InputEvent) -> void:
-		if event.is_action_pressed(&"ui_cancel") and _input.has_focus():
-			_input.release_focus()
-			_input.accept_event())
+	_input.gui_input.connect(
+		func(event: InputEvent) -> void:
+			if event.is_action_pressed(&"ui_cancel") and _input.has_focus():
+				_input.release_focus()
+				_input.accept_event(),
+	)
 	for button_name: String in ["trade", "reset", "coin", "enter", "claim"]:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -304,8 +320,13 @@ func _add_warning() -> void:
 	colors[1] = highlight
 	var top_left := Vector2(_layout.get_vector(ROOT + "vector:warning_lt"))
 	var width: int = int(Vector2(_layout.get_vector(ROOT + "vector:warning_rb")).x - top_left.x)
-	var laid: Dictionary = DialogText.layout(WARNING, width, 0, DialogText.DEFAULT_COLOR,
-			{"colors": colors, "empty_line_height": EMPTY_MARK})
+	var laid: Dictionary = DialogText.layout(
+		WARNING,
+		width,
+		0,
+		DialogText.DEFAULT_COLOR,
+		{ "colors": colors, "empty_line_height": EMPTY_MARK },
+	)
 	var pieces: Array = laid["pieces"]
 	# A new line starts where x goes back to the left.
 	var top: int = WARNING_TOP
@@ -329,8 +350,12 @@ func _add_warning() -> void:
 		var piece: DialogText.Piece = pieces[index]
 		if piece.kind == DialogText.Kind.TEXT and font != null:
 			# Drawn on the cap line: the text's top is its baseline less the ascent.
-			var text: UiText = _make_text("Text%d" % index, FONT_SIZE, piece.color,
-					Vector2(piece.rect.position) + Vector2(0, CAP_HEIGHT - font.get_ascent(FONT_SIZE)))
+			var text: UiText = _make_text(
+				"Text%d" % index,
+				FONT_SIZE,
+				piece.color,
+				Vector2(piece.rect.position) + Vector2(0, CAP_HEIGHT - font.get_ascent(FONT_SIZE)),
+			)
 			text.text = piece.text
 			holder.add_child(text)
 		elif piece.kind == DialogText.Kind.IMAGE:
@@ -360,13 +385,16 @@ func _show_side(side: int) -> void:
 	var name_font: Font = name_text.font
 	if name_font != null:
 		var shown: String = _names[side]
-		while shown.length() > 1 \
-				and name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x > NAME_WIDTH:
+		while (
+			shown.length() > 1
+			and name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x > NAME_WIDTH
+		):
 			shown = shown.left(-1)
 		name_text.text = shown
 		var center := Vector2(_layout.get_vector(ROOT + "vector:%sName" % key))
-		name_text.position.x = floorf(center.x
-				- name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x / 2.0)
+		name_text.position.x = floorf(
+			center.x - name_font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x / 2.0
+		)
 	var meso: UiText = get_node(prefix + "Meso")
 	if meso.font != null:
 		meso.text = UiFormat.group_digits(_mesos[side])

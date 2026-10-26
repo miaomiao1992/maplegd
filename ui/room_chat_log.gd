@@ -65,9 +65,11 @@ func resize_to(new_size: Vector2) -> void:
 ## Uses [param scroll] for paging.
 func attach_scroll(scroll: UiScrollBar) -> void:
 	_scroll = scroll
-	_scroll.scrolled.connect(func(first: int) -> void:
-		_first_row = first
-		_show_rows())
+	_scroll.scrolled.connect(
+		func(first: int) -> void:
+			_first_row = first
+			_show_rows(),
+	)
 	_refresh()
 
 

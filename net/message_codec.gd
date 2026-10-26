@@ -14,7 +14,7 @@ static func encode(message: Dictionary) -> PackedByteArray:
 ## The message [param bytes] holds, or an empty dictionary when they aren't one.
 static func decode(bytes: PackedByteArray) -> Dictionary:
 	var value: Variant = bytes_to_var(bytes)
-	return value if value is Dictionary else {}
+	return value if value is Dictionary else { }
 
 
 ## [param message] after the trip a network would give it (encoded and decoded); in debug builds anything that

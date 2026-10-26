@@ -42,6 +42,7 @@ class Bullet:
 	## Update time it appeared at, or -1 before then.
 	var shown_ms: int = -1
 
+
 	## Where the projectile is drawn at [param time_ms]; kept in doubles like the client.
 	func position_at(time_ms: int) -> Array[float]:
 		var flight: float = maxf(float(end_ms - start_ms), 1.0)
@@ -74,9 +75,19 @@ var last_area_ms: int = -AREA_COOLDOWN_MS
 ## [param random] picks the columns of area attacks and rolls between several candidates. [param area_started_ms]
 ## is when the mob last started an area attack, and [param space] holds the footholds that ground area
 ## attacks need. [param cooltimes] maps attack actions to when they may start again (Classic World).
-static func choose(attacks: Array[MobAttackData], mob_position: Vector2i, facing_left: bool, can_turn: bool,
-		mp: int, target_body: Rect2i, random: CRand32, now_ms: int = 0, area_started_ms: int = -AREA_COOLDOWN_MS,
-		space: PhysicalSpace = null, cooltimes: Dictionary = {}) -> Dictionary:
+static func choose(
+	attacks: Array[MobAttackData],
+	mob_position: Vector2i,
+	facing_left: bool,
+	can_turn: bool,
+	mp: int,
+	target_body: Rect2i,
+	random: CRand32,
+	now_ms: int = 0,
+	area_started_ms: int = -AREA_COOLDOWN_MS,
+	space: PhysicalSpace = null,
+	cooltimes: Dictionary = { },
+) -> Dictionary:
 	var candidates: Array[Dictionary] = []
 	for attack: MobAttackData in attacks:
 		if attack.inactive or attack.mp_cost > mp or attack.special_attack:
@@ -90,7 +101,7 @@ static func choose(attacks: Array[MobAttackData], mob_position: Vector2i, facing
 				continue
 			var columns: int = _area_columns(attack, mob_position, facing_left, target_body, random, space)
 			if columns != 0:
-				candidates.append({"attack": attack, "facing_left": facing_left, "option": columns})
+				candidates.append({ "attack": attack, "facing_left": facing_left, "option": columns })
 			continue
 		var reached: Variant = null
 		match attack.type:
@@ -105,9 +116,9 @@ static func choose(attacks: Array[MobAttackData], mob_position: Vector2i, facing
 			option = _aim(attack, mob_position, facing_left, target_body)
 		elif attack.type == MobAttackData.Type.TARGETED:
 			option = target_body
-		candidates.append({"attack": attack, "facing_left": reached or not can_turn, "option": option})
+		candidates.append({ "attack": attack, "facing_left": reached or not can_turn, "option": option })
 	if candidates.is_empty():
-		return {}
+		return { }
 	return candidates[random.next() % candidates.size()]
 
 
@@ -118,8 +129,14 @@ static func is_area(attack: MobAttackData) -> bool:
 
 ## Queues [param attack] to land, started at [param now_ms] by a mob at [param mob_position] (0x66D9C0), with
 ## the [param option] [method choose] gave. [param space] holds the footholds ground area attacks land on.
-func begin(attack: MobAttackData, now_ms: int, mob_position: Vector2i, facing_left: bool, option: Variant,
-		space: PhysicalSpace = null) -> Started:
+func begin(
+	attack: MobAttackData,
+	now_ms: int,
+	mob_position: Vector2i,
+	facing_left: bool,
+	option: Variant,
+	space: PhysicalSpace = null,
+) -> Started:
 	var started := Started.new()
 	match attack.type:
 		MobAttackData.Type.RANGE:
@@ -211,16 +228,24 @@ static func _place(area: Rect2i, at: Vector2i, facing_left: bool) -> Rect2i:
 ## onwards, rightwards while the mob faces left. Facing right the span is mirrored with its sides swapped,
 ## which IntersectRect never accepts, so area attacks only start while facing left. The struck columns are
 ## drawn at random without repeats (0x66AEBF), and ground attacks drop the ones with no foothold nearby.
-static func _area_columns(attack: MobAttackData, at: Vector2i, facing_left: bool, target: Rect2i,
-		random: CRand32, space: PhysicalSpace) -> int:
+static func _area_columns(
+	attack: MobAttackData,
+	at: Vector2i,
+	facing_left: bool,
+	target: Rect2i,
+	random: CRand32,
+	space: PhysicalSpace,
+) -> int:
 	var width: int = attack.area.size.x
 	var side: int = 1 if facing_left else -1
 	var left: int = at.x + attack.area_start * width * side
 	var right: int = at.x + width * (attack.area_count + attack.area_start) * side
 	var top: int = at.y + attack.area.position.y
 	var bottom: int = at.y + attack.area.end.y
-	if maxi(left, target.position.x) >= mini(right, target.end.x) \
-			or maxi(top, target.position.y) >= mini(bottom, target.end.y):
+	if (
+		maxi(left, target.position.x) >= mini(right, target.end.x)
+		or maxi(top, target.position.y) >= mini(bottom, target.end.y)
+	):
 		return 0
 	var columns: int = 0
 	for column: int in _pick_columns(attack.area_start, attack.area_count, attack.area_attack_count, random):
@@ -277,8 +302,10 @@ static func _column_ground(attack: MobAttackData, x: int, mob_y: int, space: Phy
 ## at the start point's height kept inside the target, lies within the attack's reach plus a margin
 ## (0x66D9C0).
 static func _reaches_target(attack: MobAttackData, at: Vector2i, facing_left: bool, target: Rect2i) -> bool:
-	var start := Vector2i(at.x + (attack.start_point.x if facing_left else -attack.start_point.x),
-			attack.start_point.y + at.y)
+	var start := Vector2i(
+		at.x + (attack.start_point.x if facing_left else -attack.start_point.x),
+		attack.start_point.y + at.y,
+	)
 	@warning_ignore("integer_division")
 	var center_x: int = (target.end.x + target.position.x) / 2
 	var x: int
@@ -293,8 +320,7 @@ static func _reaches_target(attack: MobAttackData, at: Vector2i, facing_left: bo
 
 ## Which way a range attack reaches [param target]: the current facing first, then the other one when the
 ## mob can turn. Returns true (left) / false (right), or null.
-static func _range_facing(area: Rect2i, at: Vector2i, facing_left: bool, can_turn: bool,
-		target: Rect2i) -> Variant:
+static func _range_facing(area: Rect2i, at: Vector2i, facing_left: bool, can_turn: bool, target: Rect2i) -> Variant:
 	if facing_left:
 		if _place(area, at, true).intersects(target):
 			return true
@@ -310,8 +336,13 @@ static func _range_facing(area: Rect2i, at: Vector2i, facing_left: bool, can_tur
 	return null
 
 
-static func _projectile_facing(attack: MobAttackData, at: Vector2i, facing_left: bool, can_turn: bool,
-		target: Rect2i) -> Variant:
+static func _projectile_facing(
+	attack: MobAttackData,
+	at: Vector2i,
+	facing_left: bool,
+	can_turn: bool,
+	target: Rect2i,
+) -> Variant:
 	var left_x: int = attack.start_point.x + at.x
 	var right_x: int = at.x - attack.start_point.x
 	var y: int = attack.start_point.y + at.y
@@ -379,8 +410,10 @@ static func _aim(attack: MobAttackData, at: Vector2i, facing_left: bool, target:
 
 ## A projectile from the mob's start point toward [param aim], cut to the attack's reach (0x66D9C0).
 static func _launch(attack: MobAttackData, now_ms: int, at: Vector2i, facing_left: bool, aim: Vector2i) -> Bullet:
-	var start := Vector2i(at.x + (attack.start_point.x if facing_left else -attack.start_point.x),
-			attack.start_point.y + at.y)
+	var start := Vector2i(
+		at.x + (attack.start_point.x if facing_left else -attack.start_point.x),
+		attack.start_point.y + at.y,
+	)
 	var target_x: int = aim.x
 	var target_y: int = aim.y
 	var run: int = start.x - target_x if facing_left else target_x - start.x

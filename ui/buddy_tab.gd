@@ -74,15 +74,18 @@ const STATUS_LABEL: NodePath = ^"Status"
 const LOCATION_LABEL: NodePath = ^"Location"
 
 ## Collapsed groups by name, saved in [constant COLLAPSE_PATH] (ui-windows.md 52: saved per group name).
-static var _collapsed: Dictionary[String, bool] = {}
+static var _collapsed: Dictionary[String, bool] = { }
 static var _collapsed_loaded: bool = false
 
 var buddy_client: BuddyClient
 var hud: Hud
 ## The local character's id, its map's name, and the whisper and party invite actions (set by the window's host).
-var get_map_name: Callable = func() -> String: return ""
-var whisper: Callable = func(_name_text: String) -> void: pass
-var invite: Callable = func(_name_text: String) -> void: pass
+var get_map_name: Callable = func() -> String:
+	return ""
+var whisper: Callable = func(_name_text: String) -> void:
+	pass
+var invite: Callable = func(_name_text: String) -> void:
+	pass
 var selected_id: int = 0
 ## [kind ("header" / "row" / "none"), top y in the list, group, entry].
 var _layout_items: Array[Array] = []
@@ -129,19 +132,26 @@ func _ready() -> void:
 	_load_collapsed()
 	var rows: Control = get_node(ROWS)
 	rows.gui_input.connect(_on_rows_input)
-	rows.mouse_exited.connect(func() -> void:
-		if _tool_tip != null:
-			_tool_tip.visible = false)
-	(get_node(SCROLL) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _show_rows())
+	rows.mouse_exited.connect(
+		func() -> void:
+			if _tool_tip != null:
+				_tool_tip.visible = false,
+	)
+	(get_node(SCROLL) as UiScrollBar).scrolled.connect(
+		func(_first: int) -> void:
+			_show_rows(),
+	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.capitalize())
 		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
 	if buddy_client != null:
-		buddy_client.location_found.connect(func(character_id: int, where: String) -> void:
-			if character_id == selected_id:
-				_location = where
-				refresh())
+		buddy_client.location_found.connect(
+			func(character_id: int, where: String) -> void:
+				if character_id == selected_id:
+					_location = where
+					refresh(),
+		)
 
 
 ## Refreshes the list, the footer and the buttons' states.
@@ -151,9 +161,14 @@ func refresh() -> void:
 	_lay_out()
 	var selected: Dictionary = _get_selected()
 	var entries: Array = buddy_client.entries
-	var enabled: Dictionary = {"add": true, "delete": not selected.is_empty(), "mystatus": true,
-		"creategroup": not entries.is_empty() and not is_instance_valid(_panel), "whisper": not selected.is_empty(),
-		"talk": false}
+	var enabled: Dictionary = {
+		"add": true,
+		"delete": not selected.is_empty(),
+		"mystatus": true,
+		"creategroup": not entries.is_empty() and not is_instance_valid(_panel),
+		"whisper": not selected.is_empty(),
+		"talk": false,
+	}
 	for button_name: String in BUTTONS:
 		(get_node(button_name.capitalize()) as TextureButton).disabled = not enabled[button_name]
 	(get_node(STATUS_LABEL) as UiText).text = MY_STATUS % (OFFLINE if buddy_client.invisible else ONLINE)
@@ -162,8 +177,11 @@ func refresh() -> void:
 		location.text = MY_LOCATION % get_map_name.call()
 	else:
 		location.text = LOCATION % [selected["name"], _location if not _location.is_empty() else CHECKING]
-	var status_width: float = location.font.get_string_size((get_node(STATUS_LABEL) as UiText).text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if location.font != null else 0.0
+	var status_width: float = (
+		location.font.get_string_size((get_node(STATUS_LABEL) as UiText).text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		if location.font != null
+		else 0.0
+	)
 	location.max_width = int(STATUS_RIGHT - status_width - LOCATION_LEFT - 6)
 	var bottom: float = 0.0
 	if not _layout_items.is_empty():
@@ -181,13 +199,18 @@ func _get_groups() -> Array[String]:
 ## A group's buddies: same channel, other channel, offline, then by name.
 func _get_members(group: String) -> Array:
 	var own_channel: int = int(buddy_client._get_channel.call())
-	var members: Array = buddy_client.entries.filter(func(entry: Dictionary) -> bool: return entry["group"] == group)
-	members.sort_custom(func(first: Dictionary, second: Dictionary) -> bool:
-		var first_rank: int = _rank(first, own_channel)
-		var second_rank: int = _rank(second, own_channel)
-		if first_rank != second_rank:
-			return first_rank < second_rank
-		return str(first["name"]).nocasecmp_to(str(second["name"])) < 0)
+	var members: Array = buddy_client.entries.filter(
+		func(entry: Dictionary) -> bool:
+			return entry["group"] == group,
+	)
+	members.sort_custom(
+		func(first: Dictionary, second: Dictionary) -> bool:
+			var first_rank: int = _rank(first, own_channel)
+			var second_rank: int = _rank(second, own_channel)
+			if first_rank != second_rank:
+				return first_rank < second_rank
+			return str(first["name"]).nocasecmp_to(str(second["name"])) < 0,
+	)
 	return members
 
 
@@ -201,14 +224,14 @@ func _lay_out() -> void:
 	_layout_items.clear()
 	var y: float = GROUPS_TOP
 	for group: String in _get_groups():
-		_layout_items.append(["header", y, group, {}])
+		_layout_items.append(["header", y, group, { }])
 		y += HEADER_HEIGHT
 		if _collapsed.get(group, false):
 			continue
 		y += HEADER_HEIGHT
 		var members: Array = _get_members(group)
 		if members.is_empty():
-			_layout_items.append(["none", y, group, {}])
+			_layout_items.append(["none", y, group, { }])
 			y += ROW_HEIGHT
 		for entry: Dictionary in members:
 			_layout_items.append(["row", y, group, entry])
@@ -227,8 +250,13 @@ func _show_rows() -> void:
 		return
 	var offset := Vector2(0, -(get_node(SCROLL) as UiScrollBar).first * ROW_HEIGHT)
 	_add_canvas(rows, layout, ROOT + "title_buddy", Vector2.ZERO)
-	var listed: int = buddy_client.entries.filter(func(entry: Dictionary) -> bool:
-		return not entry.get("requested", false)).size()
+	var listed: int = buddy_client \
+			.entries \
+			.filter(
+		func(entry: Dictionary) -> bool:
+			return not entry.get("requested", false),
+	) \
+			.size()
 	_add_count(rows, layout, listed, buddy_client.capacity)
 	var ascent: float = font.get_ascent(FONT_SIZE)
 	var own_channel: int = int(buddy_client._get_channel.call())
@@ -243,9 +271,21 @@ func _show_rows() -> void:
 				if basic != null:
 					_add_canvas(rows, basic, ("BtMax" if collapsed else "BtMin") + "/normal/0", at + TOGGLE_AT)
 				var members: Array = _get_members(group)
-				var online: int = members.filter(func(entry: Dictionary) -> bool: return buddy_client.is_online(entry)).size()
+				var online: int = members \
+						.filter(
+					func(entry: Dictionary) -> bool:
+						return buddy_client.is_online(entry),
+				) \
+						.size()
 				var text: String = HEADER_FORMAT % [group, online, members.size()]
-				UiNodeCanvas.text(rows, font, at + HEADER_TEXT_AT + Vector2(1, 1 + ascent), text, FONT_SIZE, HEADER_SHADOW)
+				UiNodeCanvas.text(
+					rows,
+					font,
+					at + HEADER_TEXT_AT + Vector2(1, 1 + ascent),
+					text,
+					FONT_SIZE,
+					HEADER_SHADOW,
+				)
 				UiNodeCanvas.text(rows, font, at + HEADER_TEXT_AT + Vector2(0, ascent), text, FONT_SIZE, Color.WHITE)
 				if not collapsed:
 					_add_canvas(rows, layout, ROOT + "list_head", at + Vector2(0, HEADER_HEIGHT))
@@ -263,7 +303,14 @@ func _show_rows() -> void:
 					_add_canvas(rows, layout, ROOT + "Member/sameChannel", at + SAME_CHANNEL_AT)
 				var color: Color = Color.WHITE if selected else (Color.BLACK if online else OFFLINE_COLOR)
 				_add_text(rows, font, str(entry["name"]), at + NAME_AT, NAME_WIDTH, color)
-				_add_text(rows, font, str(StatusBar.JOB_NAMES.get(int(entry["job"]), "")), at + JOB_AT, JOB_WIDTH, color)
+				_add_text(
+					rows,
+					font,
+					str(StatusBar.JOB_NAMES.get(int(entry["job"]), "")),
+					at + JOB_AT,
+					JOB_WIDTH,
+					color,
+				)
 				_add_text(rows, font, str(int(entry["level"])), at + LEVEL_AT, 0.0, color)
 		if item[0] != "header" and _is_last_of_group(item):
 			_add_canvas(rows, layout, ROOT + "list_tail", at + Vector2(0, ROW_HEIGHT))
@@ -283,7 +330,10 @@ func _add_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2)
 func _add_text(rows: Control, font: Font, text: String, at: Vector2, width: float, color: Color) -> void:
 	var shown: String = text
 	if width > 0.0 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
-		while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
+		while (
+			shown.length() > 1
+			and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
+		):
 			shown = shown.left(-1)
 		shown += "..."
 	UiNodeCanvas.text(rows, font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
@@ -315,7 +365,7 @@ func _get_selected() -> Dictionary:
 	for entry: Dictionary in buddy_client.entries:
 		if int(entry["id"]) == selected_id:
 			return entry
-	return {}
+	return { }
 
 
 func _item_at(local: Vector2) -> Array:
@@ -390,11 +440,10 @@ func _on_rows_input(event: InputEvent) -> void:
 			selected_id = int(entry["id"])
 			_location = ""
 			if buddy_client.is_online(entry):
-				buddy_client.request(Packet.BUDDY_FIND, {"character_id": selected_id})
+				buddy_client.request(Packet.BUDDY_FIND, { "character_id": selected_id })
 		_last_click_ms = now
 		_last_click_id = int(entry["id"])
 	refresh()
-
 
 
 ## A double-click: an online buddy is whispered, an offline one's memo opens.
@@ -409,26 +458,84 @@ func _open_buddy_menu(entry: Dictionary, at: Vector2) -> void:
 	var items: Array[Array] = []
 	if buddy_client.is_online(entry):
 		# INFO asks for the buddy's Character Info (social.md; answered only in the same map, M).
-		items.append(["BtInfo", func() -> void: hud.request_info.call(int(entry["id"]))])
-		items.append(["BtMemo", func() -> void: _open_memo(entry)])
-		items.append(["BtParty", func() -> void: invite.call(str(entry["name"]))])
-		items.append(["BtMapleChat", func() -> void: pass])
-		items.append(["BtWhisper", func() -> void: whisper.call(str(entry["name"]))])
+		items.append(
+			[
+				"BtInfo",
+				func() -> void:
+					hud.request_info.call(int(entry["id"])),
+			]
+		)
+		items.append(
+			[
+				"BtMemo",
+				func() -> void:
+					_open_memo(entry),
+			]
+		)
+		items.append(
+			[
+				"BtParty",
+				func() -> void:
+					invite.call(str(entry["name"])),
+			]
+		)
+		items.append(
+			[
+				"BtMapleChat",
+				func() -> void:
+					pass,
+			]
+		)
+		items.append(
+			[
+				"BtWhisper",
+				func() -> void:
+					whisper.call(str(entry["name"])),
+			]
+		)
 	else:
-		items.append(["BtMemo", func() -> void: _open_memo(entry)])
+		items.append(
+			[
+				"BtMemo",
+				func() -> void:
+					_open_memo(entry),
+			]
+		)
 	hud.show_context_menu(items, at)
 
 
 func _open_group_menu(group: String, at: Vector2) -> void:
 	var groups: Array[String] = _get_groups()
 	var index: int = groups.find(group)
-	var items: Array[Array] = [["BtEditGroup", func() -> void: _edit_group(group)],
-		["BtDeleteGroup", func() -> void: _delete_group(group)]]
+	var items: Array[Array] = [
+		[
+			"BtEditGroup",
+			func() -> void:
+				_edit_group(group),
+		],
+		[
+			"BtDeleteGroup",
+			func() -> void:
+				_delete_group(group),
+		],
+	]
 	# The order buttons move a saved group among the others ("Default Group" stays first).
 	if index > 1:
-		items.append(["BtGroupUp", func() -> void: _move_group(group, -1)])
+		items.append(
+			[
+				"BtGroupUp",
+				func() -> void:
+					_move_group(group, -1),
+			]
+		)
 	if index > 0 and index < groups.size() - 1:
-		items.append(["BtGroupDown", func() -> void: _move_group(group, 1)])
+		items.append(
+			[
+				"BtGroupDown",
+				func() -> void:
+					_move_group(group, 1),
+			]
+		)
 	hud.show_context_menu(items, at)
 
 
@@ -443,8 +550,11 @@ func _delete_group(group: String) -> void:
 	if group == ServerBuddies.DEFAULT_GROUP:
 		hud.show_notice(DEFAULT_LOCKED % group)
 		return
-	hud.ask_yes_no(DELETE_GROUP_QUESTION % [group, ServerBuddies.DEFAULT_GROUP], func() -> void:
-		buddy_client.request(Packet.BUDDY_DELETE_GROUP, {"group": group}))
+	hud.ask_yes_no(
+		DELETE_GROUP_QUESTION % [group, ServerBuddies.DEFAULT_GROUP],
+		func() -> void:
+			buddy_client.request(Packet.BUDDY_DELETE_GROUP, { "group": group }),
+	)
 
 
 func _move_group(group: String, step: int) -> void:
@@ -456,13 +566,15 @@ func _move_group(group: String, step: int) -> void:
 		return
 	order[index] = order[other]
 	order[other] = group
-	buddy_client.request(Packet.BUDDY_ORDER, {"groups": order})
+	buddy_client.request(Packet.BUDDY_ORDER, { "groups": order })
 
 
 func _open_memo(entry: Dictionary) -> void:
 	var dialog := BuddyDialog.open(BuddyDialog.Kind.MEMO, [], str(entry["name"]))
-	dialog.confirmed.connect(func(memo: String, _unused: String) -> void:
-		buddy_client.request(Packet.BUDDY_MEMO, {"character_id": int(entry["id"]), "memo": memo}))
+	dialog.confirmed.connect(
+		func(memo: String, _unused: String) -> void:
+			buddy_client.request(Packet.BUDDY_MEMO, { "character_id": int(entry["id"]), "memo": memo }),
+	)
 	hud.show_dialog(dialog)
 
 
@@ -470,10 +582,12 @@ func _open_panel(group: String) -> void:
 	if is_instance_valid(_panel):
 		_panel.queue_free()
 	_panel = BuddyGroupPanel.open(buddy_client.entries, group)
-	_panel.confirmed.connect(func(old_name: String, new_name: String, ids: Array) -> void:
-		if not old_name.is_empty() and old_name != new_name:
-			buddy_client.request(Packet.BUDDY_RENAME_GROUP, {"group": old_name, "new_name": new_name})
-		buddy_client.request(Packet.BUDDY_MOVE, {"character_ids": ids, "group": new_name}))
+	_panel.confirmed.connect(
+		func(old_name: String, new_name: String, ids: Array) -> void:
+			if not old_name.is_empty() and old_name != new_name:
+				buddy_client.request(Packet.BUDDY_RENAME_GROUP, { "group": old_name, "new_name": new_name })
+			buddy_client.request(Packet.BUDDY_MOVE, { "character_ids": ids, "group": new_name }),
+	)
 	_panel.notice_wanted.connect(hud.show_notice)
 	_panel.closed.connect(refresh)
 	_panel.tree_exited.connect(refresh)
@@ -490,10 +604,13 @@ func _on_button(button_name: String) -> void:
 		"delete":
 			var entry: Dictionary = _get_selected()
 			if not entry.is_empty():
-				hud.ask_yes_no(DELETE_QUESTION % entry["name"], func() -> void:
-					buddy_client.request(Packet.BUDDY_DELETE, {"character_id": int(entry["id"])}))
+				hud.ask_yes_no(
+					DELETE_QUESTION % entry["name"],
+					func() -> void:
+						buddy_client.request(Packet.BUDDY_DELETE, { "character_id": int(entry["id"]) }),
+				)
 		"mystatus":
-			buddy_client.request(Packet.BUDDY_INVISIBLE, {"on": not buddy_client.invisible})
+			buddy_client.request(Packet.BUDDY_INVISIBLE, { "on": not buddy_client.invisible })
 		"creategroup":
 			_open_panel("")
 		"whisper":

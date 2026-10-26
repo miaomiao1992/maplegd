@@ -15,7 +15,7 @@ func enter() -> void:
 	if quest == null or session.character.quests.get_state(quest_id) != QuestRecords.State.STARTED:
 		refuse("")
 		return
-	if not ServerQuests.complete(server, session, quest, {}, false, true):
+	if not ServerQuests.complete(server, session, quest, { }, false, true):
 		refuse("")
 		return
 	var item: ItemData = Assets.item(reward)

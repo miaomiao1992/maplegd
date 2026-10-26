@@ -31,17 +31,28 @@ const CELL_PITCH := Vector2(36, 34)
 const CELL_SIZE := Vector2(32, 32)
 const DELETE_AT := Vector2(24, -2)
 const COUNT_DIGITS: int = 4
-const TITLES: Array[Array] = [["STORED DECO", "vector:posSecStoredDeco"], ["PLACED DECO", "vector:posSecPlacedDeco"],
-	["PLACED FUNCTIONAL", "vector:posSecPlacedFunc"]]
-const FUNCTIONAL_ROWS: Array[Array] = [["Storage", "vector:posStorage", "vector:posStorageCount", 1],
+const TITLES: Array[Array] = [
+	["STORED DECO", "vector:posSecStoredDeco"],
+	["PLACED DECO", "vector:posSecPlacedDeco"],
+	["PLACED FUNCTIONAL", "vector:posSecPlacedFunc"],
+]
+const FUNCTIONAL_ROWS: Array[Array] = [
+	["Storage", "vector:posStorage", "vector:posStorageCount", 1],
 	["Training", "vector:posTraining", "vector:posTrainingCount", 2],
-	["Crafting Station", "vector:posCraftingStation", "vector:posCraftingCount", 3]]
-const EXPAND_BUTTONS: Array[Array] = [["expandDeco", 0], ["expandStorage", 1], ["expandTraining", 2],
-	["expandCrafting", 3]]
+	["Crafting Station", "vector:posCraftingStation", "vector:posCraftingCount", 3],
+]
+const EXPAND_BUTTONS: Array[Array] = [
+	["expandDeco", 0],
+	["expandStorage", 1],
+	["expandTraining", 2],
+	["expandCrafting", 3],
+]
 ## The grids: key, node name, the art's name for its vectors, its scroll bar and its rows.
-const GRIDS: Array[Array] = [["stored", "Stored", "Stored", "scroll:scrollStored", 3],
+const GRIDS: Array[Array] = [
+	["stored", "Stored", "Stored", "scroll:scrollStored", 3],
 	["deco", "Deco", "PlacedDeco", "scroll:scrollPlacedDeco", 2],
-	["functional", "Functional", "PlacedFunc", "scroll:scrollPlacedFunc", 2]]
+	["functional", "Functional", "PlacedFunc", "scroll:scrollPlacedFunc", 2],
+]
 const DECO_COUNT: NodePath = ^"Content/DecoCount"
 const CLOSE: NodePath = ^"BtClose"
 
@@ -51,8 +62,8 @@ var placed: Array = []
 var limits: Array = ServerHousing.START_LIMITS.duplicate()
 var selected: int = -1
 var _layout: UiLayoutData
-var _grids: Dictionary[String, Dictionary] = {}
-var _remove_buttons: Dictionary[String, TextureButton] = {}
+var _grids: Dictionary[String, Dictionary] = { }
+var _remove_buttons: Dictionary[String, TextureButton] = { }
 var _tips: Array[ItemToolTip] = []
 var _tip_key: String = ""
 
@@ -82,14 +93,22 @@ func build_extras() -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(content)
 	for index: int in TITLES.size():
-		content.add_child(_make_text("Title%d" % index, Vector2(layout.get_vector(ROOT + str(TITLES[index][1]))),
-				str(TITLES[index][0]), true))
-	content.add_child(_make_text(String(DECO_COUNT).get_file(),
-			Vector2(layout.get_vector(ROOT + "vector:posCountPlacedDeco"))))
+		content.add_child(
+			_make_text(
+				"Title%d" % index,
+				Vector2(layout.get_vector(ROOT + str(TITLES[index][1]))),
+				str(TITLES[index][0]),
+				true,
+			)
+		)
+	content.add_child(
+		_make_text(String(DECO_COUNT).get_file(), Vector2(layout.get_vector(ROOT + "vector:posCountPlacedDeco")))
+	)
 	for index: int in FUNCTIONAL_ROWS.size():
 		var row: Array = FUNCTIONAL_ROWS[index]
-		content.add_child(_make_text("Functional%d" % index, Vector2(layout.get_vector(ROOT + str(row[1]))),
-				str(row[0])))
+		content.add_child(
+			_make_text("Functional%d" % index, Vector2(layout.get_vector(ROOT + str(row[1]))), str(row[0]))
+		)
 		content.add_child(_make_text("FunctionalCount%d" % index, Vector2(layout.get_vector(ROOT + str(row[2])))))
 	for grid: Array in GRIDS:
 		var grid_node := Control.new()
@@ -135,18 +154,32 @@ func _ready() -> void:
 	for grid: Array in GRIDS:
 		var key: String = grid[0]
 		var scroll: UiScrollBar = get_node("%sScroll" % grid[1])
-		scroll.scrolled.connect(func(first: int) -> void:
-			_grids[key]["first"] = first
-			refresh())
-		_grids[key] = {"node": get_node("Content/" + str(grid[1])), "name": grid[1], "rows": int(grid[4]),
-			"first": 0, "scroll": scroll}
-	var actions: Dictionary[String, Callable] = {"save": func() -> void: save_requested.emit(),
-		"cancel": func() -> void: cancel_requested.emit(),
-		"removeAllDeco": func() -> void: remove_all_requested.emit(false),
-		"removeAllFunctional": func() -> void: remove_all_requested.emit(true)}
+		scroll.scrolled.connect(
+			func(first: int) -> void:
+				_grids[key]["first"] = first
+				refresh(),
+		)
+		_grids[key] = {
+			"node": get_node("Content/" + str(grid[1])),
+			"name": grid[1],
+			"rows": int(grid[4]),
+			"first": 0,
+			"scroll": scroll,
+		}
+	var actions: Dictionary[String, Callable] = {
+		"save": func() -> void:
+			save_requested.emit(),
+		"cancel": func() -> void:
+			cancel_requested.emit(),
+		"removeAllDeco": func() -> void:
+			remove_all_requested.emit(false),
+		"removeAllFunctional": func() -> void:
+			remove_all_requested.emit(true),
+	}
 	for entry: Array in EXPAND_BUTTONS:
 		var category: int = entry[1]
-		actions[str(entry[0])] = func() -> void: expand_requested.emit(category)
+		actions[str(entry[0])] = func() -> void:
+			expand_requested.emit(category)
 	for button_name: String in actions:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -154,7 +187,10 @@ func _ready() -> void:
 		_remove_buttons[button_name] = button
 	var close: TextureButton = get_node(CLOSE)
 	Hud.add_button_sounds(close)
-	close.pressed.connect(func() -> void: cancel_requested.emit())
+	close.pressed.connect(
+		func() -> void:
+			cancel_requested.emit(),
+	)
 	for key: String in ["deco", "functional"]:
 		for cell: int in int(_grids[key]["rows"]) * COLUMNS:
 			_get_delete_button(key, cell).pressed.connect(_on_delete.bind(key, cell))
@@ -179,15 +215,17 @@ func refresh() -> void:
 	# An expand button is enabled while its category can still grow (housing.md 18).
 	for entry: Array in EXPAND_BUTTONS:
 		var category: int = entry[1]
-		_remove_buttons[str(entry[0])].disabled = category >= limits.size() \
-				or int(limits[category]) >= int(ServerHousing.EXPANSIONS[category]["max"])
+		_remove_buttons[str(entry[0])].disabled = (
+			category >= limits.size() or int(limits[category]) >= int(ServerHousing.EXPANSIONS[category]["max"])
+		)
 	for key: String in _grids:
 		var grid: Dictionary = _grids[key]
 		var count: int = (lists[key] as Array).size()
 		@warning_ignore("integer_division")
 		var total_rows: int = (count + COLUMNS - 1) / COLUMNS
-		(grid["scroll"] as UiScrollBar).set_range(maxi(total_rows, int(grid["rows"])), int(grid["rows"]),
-				int(grid["first"]))
+		(
+			grid["scroll"] as UiScrollBar
+		).set_range(maxi(total_rows, int(grid["rows"])), int(grid["rows"]), int(grid["first"]))
 		grid["first"] = (grid["scroll"] as UiScrollBar).first
 		for cell: int in int(grid["rows"]) * COLUMNS:
 			var index: int = int(grid["first"]) * COLUMNS + cell
@@ -207,7 +245,7 @@ func _get_lists() -> Dictionary:
 			deco.append(index)
 		elif category >= 0:
 			functional.append(index)
-	return {"stored": range(stored.size()), "deco": deco, "functional": functional}
+	return { "stored": range(stored.size()), "deco": deco, "functional": functional }
 
 
 static func _cell_offset(cell: int) -> Vector2:
@@ -297,8 +335,9 @@ func _update_count(digits: Control, count: int) -> void:
 	var x: float = 0.0
 	for index: int in digits.get_child_count():
 		var rect: TextureRect = digits.get_child(index)
-		var sprite: SpriteData = basic.get_canvas("ItemNo/" + text[index]) \
-				if basic != null and index < text.length() else null
+		var sprite: SpriteData = (
+			basic.get_canvas("ItemNo/" + text[index]) if basic != null and index < text.length() else null
+		)
 		rect.visible = sprite != null
 		if sprite == null:
 			continue
@@ -313,18 +352,25 @@ func _update_counts(lists: Dictionary) -> void:
 	var category_counts: Array[int] = [(lists["deco"] as Array).size(), 0, 0, 0]
 	for index: int in lists["functional"]:
 		category_counts[ServerHousing.get_category(int((placed[index] as Dictionary)["item"]))] += 1
-	_set_right_text(get_node(DECO_COUNT), "%d/%d" % [category_counts[0], int(limits[0])],
-			Vector2(_layout.get_vector(ROOT + "vector:posCountPlacedDeco")).x)
+	_set_right_text(
+		get_node(DECO_COUNT),
+		"%d/%d" % [category_counts[0], int(limits[0])],
+		Vector2(_layout.get_vector(ROOT + "vector:posCountPlacedDeco")).x,
+	)
 	for index: int in FUNCTIONAL_ROWS.size():
 		var row: Array = FUNCTIONAL_ROWS[index]
-		_set_right_text(get_node("Content/FunctionalCount%d" % index), "%d/%d" % [category_counts[int(row[3])],
-				int(limits[int(row[3])])], Vector2(_layout.get_vector(ROOT + str(row[2]))).x)
+		_set_right_text(
+			get_node("Content/FunctionalCount%d" % index),
+			"%d/%d" % [category_counts[int(row[3])], int(limits[int(row[3])])],
+			Vector2(_layout.get_vector(ROOT + str(row[2]))).x,
+		)
 
 
 static func _set_right_text(line: UiText, text: String, right: float) -> void:
 	line.text = text
-	var width: float = line.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x \
-			if line.font != null else 0.0
+	var width: float = (
+		line.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if line.font != null else 0.0
+	)
 	line.position.x = right - width
 
 
@@ -375,10 +421,22 @@ func _update_tip(at: Vector2) -> void:
 			if index >= (lists[key] as Array).size():
 				break
 			if Rect2(_cell_at(grid, cell), CELL_SIZE).has_point(at):
-				item_id = int((stored[index] as Array)[0]) if key == "stored" 						else int((placed[int((lists[key] as Array)[index])] as Dictionary)["item"])
+				item_id = (
+					int((stored[index] as Array)[0])
+					if key == "stored"
+					else int((placed[int((lists[key] as Array)[index])] as Dictionary)["item"])
+				)
 	var host: Control = get_parent_control()
 	if host == null:
 		return
-	var entry: Array = [item_id, 1, {}] if item_id != 0 else []
-	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, str(item_id) if item_id != 0 else "", entry, {}, null,
-			false)
+	var entry: Array = [item_id, 1, { }] if item_id != 0 else []
+	_tip_key = ItemToolTip.update_hover(
+		host,
+		_tips,
+		_tip_key,
+		str(item_id) if item_id != 0 else "",
+		entry,
+		{ },
+		null,
+		false,
+	)

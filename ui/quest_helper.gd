@@ -64,11 +64,16 @@ const MAPLE_ISLAND_AREA: int = 1
 const VICTORIA_FIRST_MAP: int = 10000000
 ## StringPool 2540, 2819, 2820.
 const TITLE: String = "Quest Helper (%d/5)"
-const EXCLUDED: String = "[%s] It has been excluded from the auto alarm and it will not be automatically registered until you re-log-on."
+const EXCLUDED: String = (
+	"[%s] It has been excluded from the auto alarm and it will not be automatically registered until you re-log-on."
+)
 const EMPTY: String = "There are no quests in the quest helper."
 ## The default spots by screen size (else (W − 224, H − 718)).
-const DEFAULT_SPOTS: Dictionary[Vector2i, Vector2i] = {Vector2i(1366, 768): Vector2i(1142, 50),
-		Vector2i(1024, 768): Vector2i(800, 50), Vector2i(800, 600): Vector2i(600, 35)}
+const DEFAULT_SPOTS: Dictionary[Vector2i, Vector2i] = {
+	Vector2i(1366, 768): Vector2i(1142, 50),
+	Vector2i(1024, 768): Vector2i(800, 50),
+	Vector2i(800, 600): Vector2i(600, 35),
+}
 
 var quests: ClientQuests
 var layout: UiLayoutData
@@ -82,9 +87,9 @@ var collapsed: bool = false
 ## The listed quests in order.
 var listed: Array[int] = []
 ## Auto-added quests → their add time (engine ms); quests not in here are kept for good.
-var added_ms: Dictionary[int, int] = {}
+var added_ms: Dictionary[int, int] = { }
 ## Quests BtDelete excluded from auto adds this session.
-var excluded: Dictionary[int, bool] = {}
+var excluded: Dictionary[int, bool] = { }
 
 var _placed: bool = false
 var _dragging: bool = false
@@ -128,8 +133,12 @@ func build_extras() -> void:
 	title.position = TITLE_AT
 	_add(title, TITLE_NODE)
 	_add(_layer(), BODY)
-	for entry: Array in [[BT_AUTO, art, ROOT + "BtAuto", AUTO_AT], [BT_MAX, basic, "BtMax", SIZE_AT],
-			[BT_MIN, basic, "BtMin", SIZE_AT], [BT_CLOSE, basic, "BtClose", CLOSE_AT]]:
+	for entry: Array in [
+		[BT_AUTO, art, ROOT + "BtAuto", AUTO_AT],
+		[BT_MAX, basic, "BtMax", SIZE_AT],
+		[BT_MIN, basic, "BtMin", SIZE_AT],
+		[BT_CLOSE, basic, "BtClose", CLOSE_AT],
+	]:
 		var button: TextureButton = UiSceneBuilder.make_state_button(entry[1], entry[2])
 		button.position = entry[3]
 		_add(button, entry[0])
@@ -152,24 +161,30 @@ func _ready() -> void:
 	_bt_auto = get_node(BT_AUTO)
 	_auto_on_art = _bt_auto.texture_normal
 	_auto_off_art = _bt_auto.texture_disabled
-	_bt_auto.pressed.connect(func() -> void:
-		auto = not auto
-		_show_auto()
-		save())
+	_bt_auto.pressed.connect(
+		func() -> void:
+			auto = not auto
+			_show_auto()
+			save(),
+	)
 	_show_auto()
 	_bt_max = get_node(BT_MAX)
 	_bt_max.pressed.connect(_on_max)
 	_bt_min = get_node(BT_MIN)
-	_bt_min.pressed.connect(func() -> void:
-		collapsed = true
-		refresh()
-		_save_collapsed())
-	(get_node(BT_CLOSE) as TextureButton).pressed.connect(func() -> void:
-		listed.clear()
-		added_ms.clear()
-		opened = false
-		visible = false
-		save())
+	_bt_min.pressed.connect(
+		func() -> void:
+			collapsed = true
+			refresh()
+			_save_collapsed(),
+	)
+	(get_node(BT_CLOSE) as TextureButton).pressed.connect(
+		func() -> void:
+			listed.clear()
+			added_ms.clear()
+			opened = false
+			visible = false
+			save(),
+	)
 	refresh()
 
 
@@ -182,8 +197,9 @@ func _show_auto() -> void:
 ## already lists it.
 func is_checkable(quest_id: int) -> bool:
 	var quest: QuestData = Assets.quest(quest_id)
-	return quest != null and not _get_requirements(quest).is_empty() \
-			and (listed.size() < MAX_QUESTS or quest_id in listed)
+	return (
+		quest != null and not _get_requirements(quest).is_empty() and (listed.size() < MAX_QUESTS or quest_id in listed)
+	)
 
 
 ## Whether [param quest_id] can be added now (the manual rules; the detail panel's button uses it).
@@ -222,8 +238,10 @@ func _refusal(quest_id: int, automatic: bool) -> String:
 	if automatic and not auto:
 		return "auto off"
 	var off_island: bool = quests.context.map_id >= VICTORIA_FIRST_MAP
-	if off_island and int(quest.info.get("area", 0)) == MAPLE_ISLAND_AREA \
-			and quests.records.get_state(quest_id) != QuestRecords.State.COMPLETED:
+	if (
+		off_island and int(quest.info.get("area", 0)) == MAPLE_ISLAND_AREA
+		and quests.records.get_state(quest_id) != QuestRecords.State.COMPLETED
+	):
 		return "maple island"
 	if _get_requirements(quest).is_empty():
 		return "no requirements"
@@ -443,8 +461,12 @@ func _add_center() -> void:
 	var center: SpriteData = layout.get_canvas(ROOT + "backgrndcenter")
 	for row: int in rows:
 		if center != null:
-			UiNodeCanvas.region(strips, center.texture, Rect2(0, TOP_HEIGHT + LINE * row, WIDTH, LINE),
-					Rect2(0, 0, WIDTH, LINE))
+			UiNodeCanvas.region(
+				strips,
+				center.texture,
+				Rect2(0, TOP_HEIGHT + LINE * row, WIDTH, LINE),
+				Rect2(0, 0, WIDTH, LINE),
+			)
 
 
 ## The listed quests: each name, then its item and mob lines (made again on each refresh).
@@ -463,16 +485,25 @@ func _add_body() -> void:
 			var count: String = "%d / %d " % [requirement[0], requirement[1]]
 			var count_width: float = font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 			_add_text(font, count, Vector2(TEXT_X, line_y))
-			_add_text(font, QuestWindow.cut_text(font, FONT_SIZE, str(requirement[2]), REQUIREMENT_RIGHT - count_width),
-					Vector2(TEXT_X + count_width, line_y))
+			_add_text(
+				font,
+				QuestWindow.cut_text(font, FONT_SIZE, str(requirement[2]), REQUIREMENT_RIGHT - count_width),
+				Vector2(TEXT_X + count_width, line_y),
+			)
 			line_y += LINE
 		y = line_y + LINE
 
 
 func _add_text(font: Font, text: String, at: Vector2) -> void:
 	if font != null:
-		UiNodeCanvas.text(get_node(BODY), font, at + Vector2(0, font.get_ascent(FONT_SIZE)), text, FONT_SIZE,
-				Color.BLACK)
+		UiNodeCanvas.text(
+			get_node(BODY),
+			font,
+			at + Vector2(0, font.get_ascent(FONT_SIZE)),
+			text,
+			FONT_SIZE,
+			Color.BLACK,
+		)
 
 
 ## The quest whose lines are under local y [param y], or 0.

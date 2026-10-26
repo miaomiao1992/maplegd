@@ -22,8 +22,10 @@ static func get_active_town(character: ServerCharacter) -> int:
 
 ## Whether quest-ex text [param text] holds a town ever joined.
 static func has_joined(text: String) -> bool:
-	return Citizenship.TOWNS.any(func(town: int) -> bool:
-		return int(Citizenship.get_town(text, town)["state"]) != Citizenship.NEVER)
+	return Citizenship.TOWNS.any(
+		func(town: int) -> bool:
+			return int(Citizenship.get_town(text, town)["state"]) != Citizenship.NEVER,
+	)
 
 
 ## Whether [param session]'s character or any other character of its account in its world ever joined a town: the
@@ -36,7 +38,7 @@ static func is_account_citizen(server: GameServer, session: ClientSession) -> bo
 	for record: Dictionary in server.store.list_characters(session.account_id, session.world):
 		if int(record.get("id", 0)) == session.character.id:
 			continue
-		var ex: Dictionary = ((record.get("data", {}) as Dictionary).get("quests", {}) as Dictionary).get("ex", {})
+		var ex: Dictionary = ((record.get("data", { }) as Dictionary).get("quests", { }) as Dictionary).get("ex", { })
 		if has_joined(str(ex.get(Citizenship.RECORD, ex.get(str(Citizenship.RECORD), "")))):
 			return true
 	return false
@@ -67,7 +69,7 @@ static func add_contribution(session: ClientSession, amount: int, town: int = 0)
 	var record: Dictionary = get_town(session.character, town)
 	if town == 0 or int(record["state"]) == Citizenship.NEVER:
 		return
-	set_town(session, town, {"contribution": int(record["contribution"]) + amount})
+	set_town(session, town, { "contribution": int(record["contribution"]) + amount })
 	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, town, amount))
 
 
@@ -82,9 +84,16 @@ static func join(session: ClientSession, town: int) -> bool:
 		return false
 	for other: int in Citizenship.TOWNS:
 		if other != town and int(get_town(character, other)["state"]) == Citizenship.ACTIVE:
-			set_town(session, other, {"state": Citizenship.INACTIVE})
-	set_town(session, town, {"state": Citizenship.ACTIVE, "grade": maxi(int(record["grade"]), 1),
-		"contribution": int(record["contribution"])})
+			set_town(session, other, { "state": Citizenship.INACTIVE })
+	set_town(
+		session,
+		town,
+		{
+			"state": Citizenship.ACTIVE,
+			"grade": maxi(int(record["grade"]), 1),
+			"contribution": int(record["contribution"]),
+		},
+	)
 	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GET, town, 0))
 	return true
 
@@ -110,11 +119,12 @@ static func promote(server: GameServer, session: ClientSession) -> bool:
 	var grade: int = int(record["grade"])
 	if not Citizenship.can_promote(grade, character.stats.level, int(record["contribution"])):
 		return false
-	set_town(session, town, {"grade": grade + 1})
+	set_town(session, town, { "grade": grade + 1 })
 	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP, town, 0))
 	if grade + 1 == Citizenship.MAX_GRADE and server.world != null:
-		var line: Dictionary = Packet.notice_line(HONOR_ANNOUNCEMENT % [character.stats.character_name,
-				Citizenship.TOWN_NAMES[town]])
+		var line: Dictionary = Packet.notice_line(
+			HONOR_ANNOUNCEMENT % [character.stats.character_name, Citizenship.TOWN_NAMES[town]]
+		)
 		for channel: GameServer in server.world.channels:
 			for other: ClientSession in channel.sessions:
 				other.send_to_client(line)
@@ -125,4 +135,4 @@ static func promote(server: GameServer, session: ClientSession) -> bool:
 static func renounce(session: ClientSession) -> void:
 	var town: int = get_active_town(session.character)
 	if town != 0:
-		set_town(session, town, {"state": Citizenship.INACTIVE})
+		set_town(session, town, { "state": Citizenship.INACTIVE })

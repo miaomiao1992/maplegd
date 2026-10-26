@@ -10,11 +10,15 @@ signal quest_completable(quest_id: int)
 signal linked_alarm(quest_id: int)
 
 ## NPC list kinds, also the icon order: the lowest kind present wins.
-enum Kind { STARTABLE = 0, IN_PROGRESS = 1, COMPLETABLE = 2 }
+enum Kind {
+	STARTABLE = 0,
+	IN_PROGRESS = 1,
+	COMPLETABLE = 2,
+}
 
 const ICON_UI: String = "QuestIcon"
 ## The quest icons controller mode swaps (ui.md "Controller" 6).
-const CONTROLLER_ICONS: Dictionary[int, int] = {0: 40, 12: 41, 2: 42}
+const CONTROLLER_ICONS: Dictionary[int, int] = { 0: 40, 12: 41, 2: 42 }
 ## The kinds that show an icon over the NPC, in priority order (quests.md 365; in progress shows the open book,
 ## live-confirmed by the user, 2026-10-23).
 const ICON_KINDS: Array[Kind] = [Kind.STARTABLE, Kind.IN_PROGRESS, Kind.COMPLETABLE]
@@ -34,9 +38,9 @@ var records := QuestRecords.new()
 ## The checks' view of the character, refreshed before each use.
 var context := QuestChecks.Context.new()
 ## Quests that passed their complete check at the last look.
-var _completable: Dictionary[int, bool] = {}
+var _completable: Dictionary[int, bool] = { }
 ## autoStart quests already announced this session (until they stop being startable).
-var _announced: Dictionary[int, bool] = {}
+var _announced: Dictionary[int, bool] = { }
 ## When the last announcement played (engine ms).
 var _last_announced_ms: int = -ANNOUNCE_GAP_MS
 
@@ -47,7 +51,7 @@ func _init() -> void:
 
 ## The quests [param npc_id] offers or takes back, by kind: {Kind → Array of quest ids}.
 func get_npc_lists(npc_id: int) -> Dictionary:
-	var lists: Dictionary = {Kind.STARTABLE: [], Kind.IN_PROGRESS: [], Kind.COMPLETABLE: []}
+	var lists: Dictionary = { Kind.STARTABLE: [], Kind.IN_PROGRESS: [], Kind.COMPLETABLE: [] }
 	var index: QuestIndexData = Assets.quest_index()
 	if index == null:
 		return lists
@@ -79,11 +83,15 @@ func get_self_start_quests() -> Array:
 		return found
 	for quest_id: int in index.quest_ids:
 		var quest: QuestData = Assets.quest(quest_id)
-		if quest == null or int(quest.info.get("selfStart", 0)) == 0 or int(quest.info.get("autoAccept", 0)) != 0 \
-				or int(quest.info.get("straightStart", 0)) != 0:
+		if (
+			quest == null or int(quest.info.get("selfStart", 0)) == 0
+			or int(quest.info.get("autoAccept", 0)) != 0 or int(quest.info.get("straightStart", 0)) != 0
+		):
 			continue
-		if records.get_state(quest_id) == QuestRecords.State.NOT_STARTED \
-				and QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK:
+		if (
+			records.get_state(quest_id) == QuestRecords.State.NOT_STARTED
+			and QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK
+		):
 			found.append(quest_id)
 	return found
 
@@ -102,7 +110,7 @@ func get_self_started_quests() -> Array:
 ## "announce": ids to announce with a chat line and the QuestAlert sound}. Each is announced once a session (until
 ## it stops being startable), at most one every 3000 ms ([param now_ms], engine ms); selfStart quests get nothing.
 func take_auto_start(now_ms: int) -> Dictionary:
-	var found: Dictionary = {"accept": [], "announce": []}
+	var found: Dictionary = { "accept": [], "announce": [] }
 	var index: QuestIndexData = Assets.quest_index()
 	if index == null:
 		return found
@@ -110,8 +118,10 @@ func take_auto_start(now_ms: int) -> Dictionary:
 		var quest: QuestData = Assets.quest(quest_id)
 		if quest == null or int(quest.info.get("autoStart", 0)) == 0:
 			continue
-		var startable: bool = records.get_state(quest_id) == QuestRecords.State.NOT_STARTED \
-				and QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK
+		var startable: bool = (
+			records.get_state(quest_id) == QuestRecords.State.NOT_STARTED
+			and QuestChecks.check_start(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK
+		)
 		if not startable:
 			_announced.erase(quest_id)
 			continue
@@ -142,12 +152,15 @@ func get_npc_icon(npc_id: int) -> int:
 ## Whether every quest of [param quest_ids] is 10+ levels below the character and in a lowPrestartIcon area.
 func _all_low_level(quest_ids: Array) -> bool:
 	var index: QuestIndexData = Assets.quest_index()
-	var areas: Array = (index.categories.get(LOW_LEVEL_AREAS_KEY, {}) as Dictionary).values() if index != null else []
-	return quest_ids.all(func(quest_id: int) -> bool:
-		var quest: QuestData = Assets.quest(quest_id)
-		return quest != null and context.level >= int(quest.start_check.get("lvmin", 0)) + LOW_LEVEL_GAP \
-				and int(quest.info.get("area", 0)) in areas)
-
+	var areas: Array = (index.categories.get(LOW_LEVEL_AREAS_KEY, { }) as Dictionary).values() if index != null else []
+	return quest_ids.all(
+		func(quest_id: int) -> bool:
+			var quest: QuestData = Assets.quest(quest_id)
+			return (
+				quest != null and context.level >= int(quest.start_check.get("lvmin", 0)) + LOW_LEVEL_GAP
+				and int(quest.info.get("area", 0)) in areas
+			),
+	)
 
 
 ## Puts the right icon over each of [param npcs] (or none).
@@ -198,16 +211,26 @@ func apply_record(quest_id: int, state: QuestRecords.State, value: Variant) -> v
 
 ## The started quests whose Check "infoNumber" is [param quest_id] (live only 500011 → 510006).
 func get_info_linked(quest_id: int) -> Array:
-	return _started_where(quest_id, func(quest: QuestData) -> bool:
-			return int(quest.complete_check.get("infoNumber", 0)) == quest_id \
-					or int(quest.start_check.get("infoNumber", 0)) == quest_id)
+	return _started_where(
+		quest_id,
+		func(quest: QuestData) -> bool:
+			return (
+				int(quest.complete_check.get("infoNumber", 0)) == quest_id
+				or int(quest.start_check.get("infoNumber", 0)) == quest_id
+			),
+	)
 
 
 ## The started quests whose complete check names [param quest_id] in its "quest" entries.
 func get_quest_linked(quest_id: int) -> Array:
-	return _started_where(quest_id, func(quest: QuestData) -> bool:
-			return QuestData.get_entries(quest.complete_check, "quest").any(func(entry: Dictionary) -> bool:
-					return int(entry.get("id", 0)) == quest_id))
+	return _started_where(
+		quest_id,
+		func(quest: QuestData) -> bool:
+			return QuestData.get_entries(quest.complete_check, "quest").any(
+				func(entry: Dictionary) -> bool:
+					return int(entry.get("id", 0)) == quest_id,
+			),
+	)
 
 
 ## The started quests other than [param quest_id] for which [param linked] is true.
@@ -226,7 +249,9 @@ func _started_where(quest_id: int, linked: Callable) -> Array:
 func refresh_completable(quest_ids: Array = [], silent: bool = false) -> void:
 	for quest_id: int in quest_ids if not quest_ids.is_empty() else records.started.keys():
 		var quest: QuestData = Assets.quest(quest_id)
-		var done: bool = quest != null and QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK
+		var done: bool = (
+			quest != null and QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC) == QuestChecks.OK
+		)
 		if done and not _completable.get(quest_id, false) and not silent:
 			quest_completable.emit(quest_id)
 		_completable[quest_id] = done

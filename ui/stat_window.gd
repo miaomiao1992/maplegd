@@ -39,23 +39,42 @@ const NAME_WIDTH: int = 112
 const NAME_CUT: String = "..."
 const TEXT_WIDTH: int = 150
 ## Main's text fields: node name → vector.
-const MAIN_FIELDS: Dictionary[String, String] = {"Name": "Main/vector:name", "Level": "Main/vector:level",
-		"Hp": "Main/vector:hp", "Mp": "Main/vector:mp", "Exp": "Main/vector:exp", "Fame": "Main/vector:fame",
-		"Str": "Main/vector:strValue_lt", "Dex": "Main/vector:dexValue_lt", "Int": "Main/vector:intValue_lt",
-		"Luk": "Main/vector:lukValue_lt", "Ap": "Main/vector:ap"}
-const DETAIL_FIELDS: Dictionary[String, String] = {"Attack": "Detail/vector:attack", "Pdd": "Detail/vector:pdd",
-		"Mad": "Detail/vector:mad", "Mdd": "Detail/vector:mdd", "Acc": "Detail/vector:acc",
-		"Eva": "Detail/vector:eva", "Crt": "Detail/vector:crt", "Crd": "Detail/vector:crd",
-		"Spd": "Detail/vector:spd", "Jmp": "Detail/vector:jmp"}
+const MAIN_FIELDS: Dictionary[String, String] = {
+	"Name": "Main/vector:name",
+	"Level": "Main/vector:level",
+	"Hp": "Main/vector:hp",
+	"Mp": "Main/vector:mp",
+	"Exp": "Main/vector:exp",
+	"Fame": "Main/vector:fame",
+	"Str": "Main/vector:strValue_lt",
+	"Dex": "Main/vector:dexValue_lt",
+	"Int": "Main/vector:intValue_lt",
+	"Luk": "Main/vector:lukValue_lt",
+	"Ap": "Main/vector:ap",
+}
+const DETAIL_FIELDS: Dictionary[String, String] = {
+	"Attack": "Detail/vector:attack",
+	"Pdd": "Detail/vector:pdd",
+	"Mad": "Detail/vector:mad",
+	"Mdd": "Detail/vector:mdd",
+	"Acc": "Detail/vector:acc",
+	"Eva": "Detail/vector:eva",
+	"Crt": "Detail/vector:crt",
+	"Crd": "Detail/vector:crd",
+	"Spd": "Detail/vector:spd",
+	"Jmp": "Detail/vector:jmp",
+}
 const JOB_MAIN_PATH: String = "Main/Job/main"
 const JOB_SUB_PATH: String = "Main/Job/sub"
 ## The AP buttons: [+ button, all button, stat, its name in the prompt].
-const AP_BUTTONS: Array[Array] = [["Main/button:hpup", "Main/button:hpupall", "max_hp", "HP"],
-		["Main/button:mpup", "Main/button:mpupall", "max_mp", "MP"],
-		["Main/button:strup", "Main/button:strupall", "strength", "STR"],
-		["Main/button:dexup", "Main/button:dexupall", "dexterity", "DEX"],
-		["Main/button:intup", "Main/button:intupall", "intelligence", "INT"],
-		["Main/button:lukup", "Main/button:lukupall", "luck", "LUK"]]
+const AP_BUTTONS: Array[Array] = [
+	["Main/button:hpup", "Main/button:hpupall", "max_hp", "HP"],
+	["Main/button:mpup", "Main/button:mpupall", "max_mp", "MP"],
+	["Main/button:strup", "Main/button:strupall", "strength", "STR"],
+	["Main/button:dexup", "Main/button:dexupall", "dexterity", "DEX"],
+	["Main/button:intup", "Main/button:intupall", "intelligence", "INT"],
+	["Main/button:lukup", "Main/button:lukupall", "luck", "LUK"],
+]
 const CLOSE_BUTTON: String = "Main/button:close"
 const DETAIL_BUTTON: String = "Main/button:detail"
 const HIDE_BUTTON: String = "Detail/button:hide"
@@ -73,29 +92,56 @@ const AP_PROMPT: String = "How many AP would you like to use for %s?"
 ## The tooltips: [top-left vector, hit size or bottom-right vector, text] (StringTable SID_STAT_TOOL_TIP_*). STR..LUK
 ## are hit on their label only, from {stat}Label_lt up to (not including) {stat}Label_rb (2026-10-21 client).
 const TOOL_TIPS: Array[Array] = [
-	["Main/vector:strLabel_lt", "Main/vector:strLabel_rb",
-			"The main stat for Warriors. Increases damage dealt by Warriors, and "
-			+ "slightly increases damage dealt by Archers and Thieves. Also increases Weapon Def."],
-	["Main/vector:dexLabel_lt", "Main/vector:dexLabel_rb",
-			"The main stat for Archers. Increases damage dealt by Archers, and "
-			+ "slightly increases damage dealt by Warriors and Thieves. Also increases Accuracy for non-Magician classes."],
-	["Main/vector:intLabel_lt", "Main/vector:intLabel_rb",
-			"The main stat for Magicians. Slightly increases damage dealt and "
-			+ "Accuracy for Magicians. Also increases Magic, and slightly increases Magic Def."],
-	["Main/vector:lukLabel_lt", "Main/vector:lukLabel_rb",
-			"The main stat for Thieves. Increases damage dealt by Thieves. Also "
-			+ "increases Evasion, slightly increases Accuracy, and reduces EXP lost on death."],
-	["Detail/vector:attackTT", Vector2(61, 14), "The range of possible damage dealt by a basic attack with the "
-			+ "currently equipped weapon. The lower damage range can be increased through Mastery."],
+	[
+		"Main/vector:strLabel_lt",
+		"Main/vector:strLabel_rb",
+		"The main stat for Warriors. Increases damage dealt by Warriors, and "
+		+ "slightly increases damage dealt by Archers and Thieves. Also increases Weapon Def.",
+	],
+	[
+		"Main/vector:dexLabel_lt",
+		"Main/vector:dexLabel_rb",
+		"The main stat for Archers. Increases damage dealt by Archers, and "
+		+ "slightly increases damage dealt by Warriors and Thieves. Also increases Accuracy for non-Magician classes.",
+	],
+	[
+		"Main/vector:intLabel_lt",
+		"Main/vector:intLabel_rb",
+		"The main stat for Magicians. Slightly increases damage dealt and "
+		+ "Accuracy for Magicians. Also increases Magic, and slightly increases Magic Def.",
+	],
+	[
+		"Main/vector:lukLabel_lt",
+		"Main/vector:lukLabel_rb",
+		"The main stat for Thieves. Increases damage dealt by Thieves. Also "
+		+ "increases Evasion, slightly increases Accuracy, and reduces EXP lost on death.",
+	],
+	[
+		"Detail/vector:attackTT",
+		Vector2(61, 14),
+		"The range of possible damage dealt by a basic attack with the "
+		+ "currently equipped weapon. The lower damage range can be increased through Mastery.",
+	],
 	["Detail/vector:WepDefTT", Vector2(61, 14), "Reduces damage taken from physical attacks."],
 	["Detail/vector:magicTT", Vector2(61, 14), "Determines the damage dealt by magic attacks."],
 	["Detail/vector:magicDefTT", Vector2(61, 14), "Reduces damage taken from magic attacks."],
-	["Detail/vector:AccTT", Vector2(61, 14), "Determines how often your attacks hit monsters. More Accuracy is "
-			+ "required to successfully hit monsters with higher Evasion."],
-	["Detail/vector:EvaTT", Vector2(61, 14), "Determines how often you evade physical attacks from monsters. More "
-			+ "Evasion is required to successfully evade attacks from monsters with higher Accuracy."],
-	["Detail/vector:CritRateTT", Vector2(61, 14), "Determines how often your attacks critically hit. Critical hits "
-			+ "deal more damage based on Crit. Damage."],
+	[
+		"Detail/vector:AccTT",
+		Vector2(61, 14),
+		"Determines how often your attacks hit monsters. More Accuracy is "
+		+ "required to successfully hit monsters with higher Evasion.",
+	],
+	[
+		"Detail/vector:EvaTT",
+		Vector2(61, 14),
+		"Determines how often you evade physical attacks from monsters. More "
+		+ "Evasion is required to successfully evade attacks from monsters with higher Accuracy.",
+	],
+	[
+		"Detail/vector:CritRateTT",
+		Vector2(61, 14),
+		"Determines how often your attacks critically hit. Critical hits " + "deal more damage based on Crit. Damage.",
+	],
 	["Detail/vector:CritDamTT", Vector2(61, 14), "Determines the increased damage dealt by critical hits."],
 	["Detail/vector:speedTT", Vector2(61, 14), "Determines how quickly your character moves."],
 	["Detail/vector:jumpTT", Vector2(61, 14), "Determines how high your character jumps."],
@@ -113,10 +159,12 @@ var gate := ExclusiveGate.new()
 ## The EXP table, for the EXP percent.
 var exp_table: ExpTableData
 ## The worn weapon's item id (0 for none) and its ammo's attack, for the attack range (set by the host).
-var get_weapon_id: Callable = func() -> int: return 0
+var get_weapon_id: Callable = func() -> int:
+	return 0
 ## The weapon attack of the ammunition shots would use (the first fitting Use-tab stack; 0 for none), asked on
 ## each refresh (CUIStat__CalcDamageRange_q → HasBullet).
-var get_projectile_attack: Callable = func() -> int: return 0
+var get_projectile_attack: Callable = func() -> int:
+	return 0
 
 ## Where tooltips draw (the HUD's top layer; set by the host), the one shown and the field hovered since when.
 var tool_tip_layer: Control
@@ -300,20 +348,42 @@ func _show_detail() -> void:
 	var attack: Vector2i = get_attack_range()
 	# Red while a buff changes the weapon attack or attack power (Rage's IndiePAD …), never blue (ui-drawing.md "Stats";
 	# Phase 4 audit STAT-04).
-	var buffed: bool = stats.attack_power != int(stats.unbuffed.get("attack_power", stats.attack_power)) \
-			or stats.weapon_attack != int(stats.unbuffed.get("weapon_attack", stats.weapon_attack))
+	var buffed: bool = (
+		stats.attack_power != int(stats.unbuffed.get("attack_power", stats.attack_power))
+		or stats.weapon_attack != int(stats.unbuffed.get("weapon_attack", stats.weapon_attack))
+	)
 	_set_text(detail, "Attack", "%d - %d" % [attack.x, attack.y], ABOVE_BASE_COLOR if buffed else TEXT_COLOR)
-	for entry: Array in [["Pdd", "physical_defense"], ["Mad", "magic_attack"], ["Mdd", "magic_defense"],
-			["Acc", "accuracy"], ["Eva", "avoidability"]]:
-		_set_compared(detail, entry[0], int(stats.get(entry[1])), int(stats.unbuffed.get(entry[1], stats.get(entry[1]))))
+	for entry: Array in [
+		["Pdd", "physical_defense"],
+		["Mad", "magic_attack"],
+		["Mdd", "magic_defense"],
+		["Acc", "accuracy"],
+		["Eva", "avoidability"],
+	]:
+		_set_compared(
+			detail,
+			entry[0],
+			int(stats.get(entry[1])),
+			int(stats.unbuffed.get(entry[1], stats.get(entry[1]))),
+		)
 	_set_compared(detail, "Crt", stats.critical_rate, stats.critical_rate, "%")
 	_set_compared(detail, "Crd", stats.critical_damage + 100, stats.critical_damage + 100, "%")
 	# Speed and jump compare the clamped (speed: then less Dark Sight's penalty) value with the unclamped unbuffed one
 	# (characters.md, stat display).
-	_set_compared(detail, "Spd", stats.get_shown_speed(), int(stats.unbuffed.get("total_speed", stats.total_speed)),
-			"%")
-	_set_compared(detail, "Jmp", clampi(stats.total_jump, SHOWN_JUMP_RANGE.x, SHOWN_JUMP_RANGE.y),
-			int(stats.unbuffed.get("total_jump", stats.total_jump)), "%")
+	_set_compared(
+		detail,
+		"Spd",
+		stats.get_shown_speed(),
+		int(stats.unbuffed.get("total_speed", stats.total_speed)),
+		"%",
+	)
+	_set_compared(
+		detail,
+		"Jmp",
+		clampi(stats.total_jump, SHOWN_JUMP_RANGE.x, SHOWN_JUMP_RANGE.y),
+		int(stats.unbuffed.get("total_jump", stats.total_jump)),
+		"%",
+	)
 
 
 ## The attack range shown (decomp/spec/characters.md "Stat window attack range").
@@ -344,8 +414,10 @@ func _cut_name(text: String) -> String:
 	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= NAME_WIDTH:
 		return text
 	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown + NAME_CUT, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE).x > NAME_WIDTH:
+	while (
+		shown.length() > 1
+		and font.get_string_size(shown + NAME_CUT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH
+	):
 		shown = shown.left(-1)
 	return shown + NAME_CUT
 
@@ -381,8 +453,14 @@ func _spend(stat: String, amount: int) -> void:
 func _ask_amount(stat: String, stat_name: String) -> void:
 	if stats == null or stats.ap <= 0:
 		return
-	number_wanted.emit(AP_PROMPT % stat_name, stats.ap, 1, stats.ap,
-			func(amount: int) -> void: _spend(stat, amount))
+	number_wanted.emit(
+		AP_PROMPT % stat_name,
+		stats.ap,
+		1,
+		stats.ap,
+		func(amount: int) -> void:
+			_spend(stat, amount),
+	)
 
 
 func _on_main_input(event: InputEvent) -> void:
@@ -393,4 +471,3 @@ func _on_main_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null and _dragging:
 		position = WindowPlacement.drag(self, motion, _drag_offset)
-

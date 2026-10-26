@@ -53,8 +53,14 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	mouse_entered.connect(func() -> void: _set_state("mouseOver"))
-	mouse_exited.connect(func() -> void: _set_state("normal"))
+	mouse_entered.connect(
+		func() -> void:
+			_set_state("mouseOver"),
+	)
+	mouse_exited.connect(
+		func() -> void:
+			_set_state("normal"),
+	)
 	refresh()
 
 
@@ -114,10 +120,12 @@ func _gui_input(event: InputEvent) -> void:
 	_state = "pressed"
 	_pressed_until_ms = Time.get_ticks_msec() + PRESSED_MS
 	refresh()
-	get_tree().create_timer(PRESSED_MS / 1000.0).timeout.connect(func() -> void:
-		if is_instance_valid(self):
-			_state = "mouseOver" if get_global_rect().has_point(get_global_mouse_position()) else "normal"
-			refresh())
+	get_tree().create_timer(PRESSED_MS / 1000.0).timeout.connect(
+		func() -> void:
+			if is_instance_valid(self):
+				_state = "mouseOver" if get_global_rect().has_point(get_global_mouse_position()) else "normal"
+				refresh(),
+	)
 	Sfx.play(self, "UI/BtMouseClick")
 	if is_instance_valid(_list):
 		_close_list()
@@ -171,9 +179,11 @@ func _open_list() -> void:
 		bar.position = Vector2(LIST_WIDTH - 1 - SCROLL_WIDTH, 1)
 		bar.size = Vector2(SCROLL_WIDTH, _list.size.y - 2)
 		_list.add_child(bar)
-		bar.scrolled.connect(func(first: int) -> void:
-			_first = first
-			_show_highlight())
+		bar.scrolled.connect(
+			func(first: int) -> void:
+				_first = first
+				_show_highlight(),
+		)
 	_list.gui_input.connect(_on_list_input)
 	add_child(_list)
 	_show_highlight()
@@ -293,6 +303,8 @@ func _input(event: InputEvent) -> void:
 	if not is_instance_valid(_list):
 		return
 	var button := event as InputEventMouseButton
-	if button != null and button.pressed and not _list.get_global_rect().has_point(button.global_position) \
-			and not get_global_rect().has_point(button.global_position):
+	if (
+		button != null and button.pressed and not _list.get_global_rect().has_point(button.global_position)
+		and not get_global_rect().has_point(button.global_position)
+	):
 		_close_list()

@@ -144,8 +144,11 @@ func tick(elapsed_ms: int) -> void:
 			_elapsed_ms += elapsed_ms
 			var arc_ms: int = mini(_elapsed_ms, _arc_ms)
 			var t: float = arc_ms / 1000.0
-			var across: float = (0.5 * arc_ms / ARC_HALF_MS if arc_ms <= ARC_HALF_MS
-					else 0.5 + 0.5 * (arc_ms - ARC_HALF_MS) / maxf(_arc_ms - ARC_HALF_MS, 1.0))
+			var across: float = (
+				0.5 * arc_ms / ARC_HALF_MS
+				if arc_ms <= ARC_HALF_MS
+				else 0.5 + 0.5 * (arc_ms - ARC_HALF_MS) / maxf(_arc_ms - ARC_HALF_MS, 1.0)
+			)
 			_point = Vector2(lerpf(_from.x, landing.x, across), _from.y - ARC_SPEED * t + ARC_GRAVITY * t * t)
 			if _elapsed_ms >= _arc_ms:
 				if _point.y < landing.y:

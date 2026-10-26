@@ -6,7 +6,7 @@ extends Resource
 ## Where the lists come from, and how far to trust them.
 @export_multiline var source: String = ""
 ## NPC template id → its goods, in list order.
-@export var shops: Dictionary[int, Array] = {}
+@export var shops: Dictionary[int, Array] = { }
 
 
 ## The goods of shop NPC [param npc_id] ([ShopItemData]s), empty when it has no shop.

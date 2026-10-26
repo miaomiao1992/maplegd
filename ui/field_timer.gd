@@ -23,7 +23,8 @@ const DIGITS: int = 4
 ## When the timer runs out, in field ms.
 var end_ms: int = 0
 ## The field's clock (Callable() -> int, field ms).
-var get_now: Callable = func() -> int: return 0
+var get_now: Callable = func() -> int:
+	return 0
 
 var _shown: int = -1
 var _art: UiLayoutData

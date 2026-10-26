@@ -14,22 +14,42 @@ const EYE_COLOR: String = "eyecolor"
 const SKIN: String = "skin"
 ## The live coupons (cash, items.md 2): kind and whether the style is random (Mystery) or chosen (Signature).
 const COUPONS: Dictionary[int, Array] = {
-	5150000: [HAIR, true], 5150100: [HAIR, false], 5151000: [HAIR_COLOR, true], 5151100: [HAIR_COLOR, false],
-	5152000: [FACE, true], 5152200: [FACE, false], 5152100: [EYE_COLOR, false], 5153000: [SKIN, false],
+	5150000: [HAIR, true],
+	5150100: [HAIR, false],
+	5151000: [HAIR_COLOR, true],
+	5151100: [HAIR_COLOR, false],
+	5152000: [FACE, true],
+	5152200: [FACE, false],
+	5152100: [EYE_COLOR, false],
+	5153000: [SKIN, false],
 }
 const HAIR_COLORS: int = 8
 ## The style dialog's color names (sub_1401F2D10 / sub_1401F2F00; not the Beauty Album's).
 const HAIR_COLOR_NAMES: Array[String] = ["Black", "Red", "Orange", "Yellow", "Green", "Blue", "Violet", "Hazel"]
-const LENS_COLOR_NAMES: Array[String] = ["Black", "Blue", "Red", "Green", "Hazel", "Sapphire", "Violet", "Amethyst",
-	"White"]
+const LENS_COLOR_NAMES: Array[String] = [
+	"Black",
+	"Blue",
+	"Red",
+	"Green",
+	"Hazel",
+	"Sapphire",
+	"Violet",
+	"Amethyst",
+	"White",
+]
 const MIXED_NAME: String = "ColorBlend %s ( %s %d : %s %d )"
 const EYE_COLORS: int = 9
 const SKINS: int = 7
 ## The appearance key each kind changes.
-const KEYS: Dictionary[String, String] = {HAIR: "hair", HAIR_COLOR: "hair", FACE: "face", EYE_COLOR: "face",
-	SKIN: "skin"}
+const KEYS: Dictionary[String, String] = {
+	HAIR: "hair",
+	HAIR_COLOR: "hair",
+	FACE: "face",
+	EYE_COLOR: "face",
+	SKIN: "skin",
+}
 
-static var _lists: Dictionary = {}
+static var _lists: Dictionary = { }
 
 
 static func get_kind(coupon_id: int) -> String:
@@ -52,10 +72,11 @@ static func get_eye_color(face: int) -> int:
 ## The style the coupon's pool lists for [param kind] ("hair" / "face"), [param random] or not, by gender (0 male).
 static func get_pool(kind: String, random: bool, gender: int) -> Array[int]:
 	_load()
-	var pools: Dictionary = _lists.get(kind, {})
+	var pools: Dictionary = _lists.get(kind, { })
 	var pool: Array[int] = []
-	for id: Variant in (pools.get("mystery" if random else "signature", {}) as Dictionary).get(
-			"female" if gender == 1 else "male", []):
+	for id: Variant in (
+		pools.get("mystery" if random else "signature", { }) as Dictionary
+	).get("female" if gender == 1 else "male", []):
 		pool.append(int(id))
 	return pool
 
@@ -83,7 +104,10 @@ static func get_choices(coupon_id: int, appearance: Dictionary, gender: int) -> 
 			for skin: int in SKINS:
 				choices.append(skin)
 	var current: int = int(appearance.get(KEYS.get(get_kind(coupon_id), "hair"), 0))
-	return choices.filter(func(id: int) -> bool: return id != current and _exists(coupon_id, id))
+	return choices.filter(
+		func(id: int) -> bool:
+			return id != current and _exists(coupon_id, id),
+	)
 
 
 ## [param appearance] with [param kind]'s key set to [param value].

@@ -11,14 +11,14 @@ class_name DamageNumber
 extends Node2D
 
 ## Colors by what happened: damage dealt to a mob (red), healing (blue) or damage the character took (violet).
-enum Style { DEALT, HEALED, TAKEN }
+enum Style {
+	DEALT,
+	HEALED,
+	TAKEN,
+}
 
 ## Digit set names by style; critical hits dealt use [constant CRITICAL_SET].
-const STYLE_SETS: Dictionary = {
-	Style.DEALT: "NoRed",
-	Style.HEALED: "NoBlue",
-	Style.TAKEN: "NoViolet",
-}
+const STYLE_SETS: Dictionary = { Style.DEALT: "NoRed", Style.HEALED: "NoBlue", Style.TAKEN: "NoViolet" }
 const CRITICAL_SET: String = "NoCri"
 ## Suffixes of the larger first digit's set and of the rest.
 const FIRST_DIGIT_SUFFIX: String = "1"
@@ -40,7 +40,11 @@ const OPAQUE_MS: float = 400.0
 const FADE_MS: float = 600.0
 const RISE: float = 30.0
 ## Damage Skin Effects motions (option % 3) and the Mini rows' factor (options 3–5).
-enum Motion { BASIC, VOLCANO, BLADE }
+enum Motion {
+	BASIC,
+	VOLCANO,
+	BLADE,
+}
 const MINI_FROM: int = 3
 const MINI_SCALE: float = 0.75
 const STYLED_LIFE_MS: float = 600.0
@@ -71,8 +75,17 @@ var _miss: bool = false
 ## (for damage dealt). It starts [param delay_ms] late. Returns the number, or null when the client data has no
 ## images for it.
 ## [param styled]: whether the Damage Skin Effects option applies (not to a character's own heal).
-static func show_at(parent: Node, images: DamageNumberData, value: int, style: Style, at: Vector2i,
-		critical: bool = false, guard: bool = false, delay_ms: int = 0, styled: bool = true) -> DamageNumber:
+static func show_at(
+	parent: Node,
+	images: DamageNumberData,
+	value: int,
+	style: Style,
+	at: Vector2i,
+	critical: bool = false,
+	guard: bool = false,
+	delay_ms: int = 0,
+	styled: bool = true,
+) -> DamageNumber:
 	if images == null:
 		return null
 	var number := DamageNumber.new()
@@ -82,8 +95,11 @@ static func show_at(parent: Node, images: DamageNumberData, value: int, style: S
 	number._mini = effect >= MINI_FROM and value != 0
 	number._miss = value == 0
 	number._side = 1.0 if randi() % 2 == 0 else -1.0
-	var built: bool = number._build_miss(images, style, at, guard) if value == 0 \
-			else number._build_digits(images, value, style, at, critical and style == Style.DEALT)
+	var built: bool = (
+		number._build_miss(images, style, at, guard)
+		if value == 0
+		else number._build_digits(images, value, style, at, critical and style == Style.DEALT)
+	)
 	if not built:
 		number.free()
 		return null

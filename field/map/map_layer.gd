@@ -18,10 +18,17 @@ var life: Node2D:
 
 
 func _ready() -> void:
-	_sort(get_node_or_null(^"Objects"), func(node: MapObject) -> Array: return [node.z])
+	_sort(
+		get_node_or_null(^"Objects"),
+		func(node: MapObject) -> Array:
+			return [node.z],
+	)
 	# Tiles: canvas z − 10 · zM (map-rendering.md 13).
-	_sort(get_node_or_null(^"Tiles"), func(node: Node) -> Array:
-			return [node.get_sprite_z() - 10 * node.z_m] if node is MapTile else [0])
+	_sort(
+		get_node_or_null(^"Tiles"),
+		func(node: Node) -> Array:
+			return [node.get_sprite_z() - 10 * node.z_m] if node is MapTile else [0],
+	)
 
 
 ## The layer's tile set, or null.
@@ -74,12 +81,14 @@ static func _sort(container: Node, key: Callable) -> void:
 	var entries: Array = []
 	for node: Node in container.get_children():
 		entries.append([key.call(node), entries.size(), node])
-	entries.sort_custom(func(a: Array, b: Array) -> bool:
+	entries.sort_custom(
+		func(a: Array, b: Array) -> bool:
 			var a_key: Array = a[0]
 			var b_key: Array = b[0]
 			for index: int in a_key.size():
 				if a_key[index] != b_key[index]:
 					return a_key[index] < b_key[index]
-			return a[1] < b[1])
+			return a[1] < b[1],
+	)
 	for index: int in entries.size():
 		container.move_child(entries[index][2], index)

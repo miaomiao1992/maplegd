@@ -46,8 +46,14 @@ func _init(physical_space: PhysicalSpace, owner_movement: MovementController) ->
 
 ## Starts the pet by its owner, facing like them.
 func place_by_owner() -> void:
-	place(int(followed.x), int(followed.y), 0.0, 0.0, MoveAction.make(MoveAction.STAND,
-			MoveAction.is_facing_left(followed.move_action)), followed.foothold)
+	place(
+		int(followed.x),
+		int(followed.y),
+		0.0,
+		0.0,
+		MoveAction.make(MoveAction.STAND, MoveAction.is_facing_left(followed.move_action)),
+		followed.foothold,
+	)
 
 
 func update(elapsed_ms: int) -> void:
@@ -81,8 +87,10 @@ func _follow_ladder(elapsed_ms: int) -> bool:
 		y = clampf(followed.y, ladder_rope.y1, ladder_rope.y2)
 		vx = 0.0
 		vy = 0.0
-		move_action = MoveAction.make(MoveAction.LADDER if ladder_rope.is_ladder else MoveAction.ROPE,
-				MoveAction.is_facing_left(move_action))
+		move_action = MoveAction.make(
+			MoveAction.LADDER if ladder_rope.is_ladder else MoveAction.ROPE,
+			MoveAction.is_facing_left(move_action),
+		)
 		return true
 	if ladder_rope == null:
 		return false
@@ -103,8 +111,14 @@ func _follow_ladder(elapsed_ms: int) -> bool:
 
 
 func _warp() -> void:
-	place(int(followed.x), int(followed.y), 0.0, 0.0, MoveAction.make(MoveAction.STAND,
-			MoveAction.is_facing_left(followed.move_action)), followed.foothold)
+	place(
+		int(followed.x),
+		int(followed.y),
+		0.0,
+		0.0,
+		MoveAction.make(MoveAction.STAND, MoveAction.is_facing_left(followed.move_action)),
+		followed.foothold,
+	)
 	_air_ms = 0
 	_direction = 0
 	_record_path_event(MovePath.KIND_SNAP)

@@ -13,11 +13,20 @@ func talk() -> void:
 		if get_quest_state(int(path[0])) == QuestRecords.State.NOT_STARTED:
 			continue
 		if count_item(int(path[1])) > 0:
-			await say(todo("I put my hand on the statue, but nothing happened. It must be because of the #t%d# I "
-					% int(path[1]) + "have, since it seems to interfere with the statue's power."))
+			await say(
+				todo(
+					"I put my hand on the statue, but nothing happened. It must be because of the #t%d# I "
+					% int(path[1])
+					+ "have, since it seems to interfere with the statue's power."
+				)
+			)
 			return
-		var answer: int = await ask_yes_no(todo("When I put my hand on the statue, a strange light surrounds me, and "
-				+ "it feels like I'm being sucked in somewhere. Is it okay to be moved to an unknown place like this?"))
+		var answer: int = await ask_yes_no(
+			todo(
+				"When I put my hand on the statue, a strange light surrounds me, and "
+				+ "it feels like I'm being sucked in somewhere. Is it okay to be moved to an unknown place like this?"
+			)
+		)
 		if answer == NO:
 			await say(todo("When I take my hand off the statue, it goes still, as if nothing happened."))
 		elif answer == YES:

@@ -28,7 +28,7 @@ enum ActionType {
 ## Element codes in a mob's "elemAttr" (a letter, then 1 immune, 2 resist, 3 weak) and their rates; a letter
 ## with no digit counts as neutral (assumed: 9 live mobs have one). Two elements average their 0-3 codes:
 ## 0.25 × (code1 + code2) with immune 0, resist 1, neutral 2, weak 3 (combat.md "Element rate").
-const ELEMENT_CODES: Dictionary = {1: 0, 2: 1, 3: 3}
+const ELEMENT_CODES: Dictionary = { 1: 0, 2: 1, 3: 3 }
 const NEUTRAL_ELEMENT_CODE: int = 2
 const ELEMENT_RATES: Array[float] = [0.0, 0.75, 1.0, 1.25]
 ## ElementalCrash (mob stat 85) makes immune and resist neutral for these elements only.
@@ -101,9 +101,19 @@ class WeaponFormula:
 ## (CalcDamage::PDamage 0x1402A6800). [param random] supplies the mob's 11 draws. A shot's projectile adds
 ## [param projectile_attack] to the weapon attack (throwing stars' "incWAT"). [param skill] at
 ## [param skill_level] (null for a basic attack) multiplies it by its "damage" / 100.
-static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob: MobData, lines: int,
-		random: CRand32, projectile_attack: int = 0, skill: SkillData = null, skill_level: int = 0,
-		mob_stats: TemporaryStats = null, target_index: int = 0) -> Array[Line]:
+static func roll_attack(
+	stats: CharacterStats,
+	weapon_id: int,
+	action: int,
+	mob: MobData,
+	lines: int,
+	random: CRand32,
+	projectile_attack: int = 0,
+	skill: SkillData = null,
+	skill_level: int = 0,
+	mob_stats: TemporaryStats = null,
+	target_index: int = 0,
+) -> Array[Line]:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_MOB:
 		draws.append(random.next() * DRAW_SCALE)
@@ -142,7 +152,7 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 	var auto_hit_margin: float = gap * (stats.level * 0.5 + 15.0) + 25.0
 	var spread: float = 0.15 + 0.2 / (exp(margin / 12.0) + 1.0)
 	var result: Array[Line] = []
-	var used: Dictionary = {}
+	var used: Dictionary = { }
 	var at: int = first_draw
 	for line_index: int in lines:
 		var line := Line.new()
@@ -166,17 +176,21 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 		if not hits:
 			continue
 		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], formula.primary * mastery, formula.primary)
-		var base_roll: float = _between(draws[(darkness_draw + 2) % DRAWS_PER_MOB], formula.base_min,
-				formula.base_max)
+		var base_roll: float = _between(draws[(darkness_draw + 2) % DRAWS_PER_MOB], formula.base_min, formula.base_max)
 		at = darkness_draw + 3
-		var stat_term: float = (stat_roll / formula.primary_divisor if formula.primary_divisor != 0.0 else 0.0) \
-				* formula.multiplier
-		var secondary_term: float = formula.secondary / formula.secondary_divisor \
-				if formula.secondary_divisor != 0.0 else 0.0
-		var power_term: float = stats.attack_power / formula.attack_power_divisor \
-				if formula.attack_power_divisor != 0.0 else 0.0
-		var damage: float = (skill_rate * (base_roll + stat_term + secondary_term + power_term)
-				* (stats.weapon_attack + projectile_attack))
+		var stat_term: float = (
+			(stat_roll / formula.primary_divisor if formula.primary_divisor != 0.0 else 0.0) * formula.multiplier
+		)
+		var secondary_term: float = (
+			formula.secondary / formula.secondary_divisor if formula.secondary_divisor != 0.0 else 0.0
+		)
+		var power_term: float = (
+			stats.attack_power / formula.attack_power_divisor if formula.attack_power_divisor != 0.0 else 0.0
+		)
+		var damage: float = (
+			skill_rate * (base_roll + stat_term + secondary_term + power_term)
+			* (stats.weapon_attack + projectile_attack)
+		)
 		damage = damage * 100.0 / (defense + 100.0)
 		damage = damage / get_level_scale(mob_level, stats.level)
 		if wrapped:
@@ -197,15 +211,23 @@ static func roll_attack(stats: CharacterStats, weapon_id: int, action: int, mob:
 ## Whether physical lines on [param mob] are immune (combat.md "Physical immunity"): its template's "PImmune" or the
 ## Weapon Immunity stat (mob skill 140). Nothing classic gives the attacker RespectPImmune or IgnoreAllImmune.
 static func is_physically_immune(mob: MobData, mob_stats: TemporaryStats) -> bool:
-	return int(mob.get_info("PImmune", 0)) != 0 \
-			or (mob_stats != null and mob_stats.has_stat(TemporaryStats.MOB_PIMMUNE))
+	return (
+		int(mob.get_info("PImmune", 0)) != 0 or (mob_stats != null and mob_stats.has_stat(TemporaryStats.MOB_PIMMUNE))
+	)
 
 
 ## The damage lines of spell [param skill] at [param skill_level] cast by [param stats] on a mob of
 ## [param mob] (CalcDamage::MDamage 0x1402A7450). [param random] supplies the mob's 11 draws, used like
 ## [method roll_attack]'s without the base roll. A spell with "fixdamage" (Three Snails) always hits for it.
-static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: CRand32, skill: SkillData,
-		skill_level: int, mob_stats: TemporaryStats = null) -> Array[Line]:
+static func roll_magic(
+	stats: CharacterStats,
+	mob: MobData,
+	lines: int,
+	random: CRand32,
+	skill: SkillData,
+	skill_level: int,
+	mob_stats: TemporaryStats = null,
+) -> Array[Line]:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_MOB:
 		draws.append(random.next() * DRAW_SCALE)
@@ -224,7 +246,7 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 	var margin: float = accuracy - mob_avoid
 	var auto_hit_margin: float = gap * (stats.level * 0.5 + 15.0) + 25.0
 	var spread: float = 0.15 + 0.2 / (exp(margin / 12.0) + 1.0)
-	var used: Dictionary = {}
+	var used: Dictionary = { }
 	var at: int = 0
 	for line_index: int in lines:
 		var line := Line.new()
@@ -242,8 +264,11 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 		hits = hits or always_hits
 		if not hits:
 			continue
-		var stat_roll: float = _between(draws[at % DRAWS_PER_MOB], stats.total_intelligence * mastery,
-				stats.total_intelligence)
+		var stat_roll: float = _between(
+			draws[at % DRAWS_PER_MOB],
+			stats.total_intelligence * mastery,
+			stats.total_intelligence,
+		)
 		at += 1
 		var damage: float = spell_rate * stats.magic_attack * (stat_roll / MAGIC_STAT_DIVISOR + 1.0)
 		damage = damage * 100.0 / (defense + 100.0)
@@ -264,8 +289,13 @@ static func roll_magic(stats: CharacterStats, mob: MobData, lines: int, random: 
 ## physical ones; magic attacks always hit), and the damage it deals when it hits (MobPDamage 0x1402AD6B0 /
 ## MobMDamage 0x1402AD8D0). [param attack] is null for a touch. Returns [code][Result, damage][/code].
 ## [param random] supplies the 8 draws.
-static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttackData,
-		random: CRand32, mob_stats: TemporaryStats = null) -> Array:
+static func roll_hit_taken(
+	stats: CharacterStats,
+	mob: MobData,
+	attack: MobAttackData,
+	random: CRand32,
+	mob_stats: TemporaryStats = null,
+) -> Array:
 	var draws: Array[float] = []
 	for index: int in DRAWS_PER_HIT_TAKEN:
 		draws.append(random.next() * DRAW_SCALE)
@@ -281,8 +311,9 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 		attack_value = attack.magic_damage if magic else attack.physical_damage
 	# The mob's attack-up / -down lists (buffs.md 17): × (1 + IndiePADR / 100) + IndiePAD (physical only).
 	if mob_stats != null and not magic:
-		attack_value = int(attack_value * (1.0 + mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PADR) / 100.0)) \
-				+ mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PAD)
+		attack_value = int(attack_value * (1.0 + mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PADR) / 100.0)) + mob_stats.get_indie_sum(
+			TemporaryStats.MOB_INDIE_PAD
+		)
 	var defense: int = stats.magic_defense if magic else stats.physical_defense
 	# Raw = attack × (1.2 + 0.2u) in CW since the 2026-10-21 patch (decomp/spec/combat.md "Damage"); v83 and CW
 	# before it: × (1.1 + 0.4u). Same mean, narrower range.
@@ -297,8 +328,7 @@ static func roll_hit_taken(stats: CharacterStats, mob: MobData, attack: MobAttac
 ## The share of a touch Invincible takes off (combat.md 47; buffs.md "Formulas"): its level's x / 100 for Clerics
 ## (jobs 230-232) only; 0 without it, or when x / 100 falls outside 0..0.5 (skipped, not clamped).
 static func get_invincible_rate(stats: CharacterStats) -> float:
-	if not stats.temporary.has_stat(TemporaryStats.INVINCIBLE) or stats.job < INVINCIBLE_JOBS.x \
-			or stats.job > INVINCIBLE_JOBS.y:
+	if not stats.temporary.has_stat(TemporaryStats.INVINCIBLE) or stats.job < INVINCIBLE_JOBS.x or stats.job > INVINCIBLE_JOBS.y:
 		return 0.0
 	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
 	if skill == null:
@@ -311,13 +341,20 @@ static func get_invincible_rate(stats: CharacterStats) -> float:
 ## reflect, combat.md 47): dot / 100 × MAD × (INT / 125 + 1) × the element rate, ÷ (1 + 0.05 · level gap) when the
 ## mob is higher, × (100 + CRD) / 100 when [param crit_draw] (0-99) is below the critical rate; 1-99,999. Returns
 ## [damage, critical]; damage 0 when the element rate is 0. Element Amp isn't added (no 2nd-job source).
-static func roll_dot(stats: CharacterStats, skill: SkillData, level: int, mob: MobData, mob_stats: TemporaryStats,
-		crit_draw: int) -> Array:
+static func roll_dot(
+	stats: CharacterStats,
+	skill: SkillData,
+	level: int,
+	mob: MobData,
+	mob_stats: TemporaryStats,
+	crit_draw: int,
+) -> Array:
 	var rate: float = get_element_rate(skill, mob, mob_stats)
 	if rate <= 0.0:
 		return [0, false]
-	var damage: float = skill.get_value(level, "dot") / 100.0 * stats.magic_attack \
-			* (stats.total_intelligence / DOT_INT_DIVISOR + 1.0) * rate
+	var damage: float = skill.get_value(level, "dot") / 100.0 * stats.magic_attack * (
+		stats.total_intelligence / DOT_INT_DIVISOR + 1.0
+	) * rate
 	var gap: int = int(mob.get_info("level", 0)) - stats.level
 	if gap > 0:
 		damage /= 1.0 + DOT_GAP_RATE * gap
@@ -340,14 +377,25 @@ static func get_bless_absorbed(stats: CharacterStats, damage: int) -> int:
 ## Heal's pool (combat.md "Heal vs undead"): trunc(((INT · r + LUK) / 1000 + 2.5) × MAD × x / 100 × ((t − 1) · 0.5 +
 ## 1)), with [param t] = the party members healed (1-6) + the undead mobs hit (0-15) and [param r] in 0.1 .. 1.2.
 static func get_heal_pool(stats: CharacterStats, skill: SkillData, skill_level: int, t: int, r: float) -> int:
-	return int(((stats.total_intelligence * r + stats.total_luck) / 1000.0 + HEAL_BASE) * stats.magic_attack
-			* skill.get_value(skill_level, "x") / 100.0 * ((t - 1) * 0.5 + 1.0))
+	return int(
+		((stats.total_intelligence * r + stats.total_luck) / 1000.0 + HEAL_BASE)
+		* stats.magic_attack * skill.get_value(skill_level, "x")
+		/ 100.0
+		* ((t - 1) * 0.5 + 1.0)
+	)
 
 
 ## Heal's damage on an undead [param mob] (combat.md "Heal vs undead"): Raw = pool / t / 1.5, then the magic defense,
 ## the level scale and the crit as in [method roll_magic]; one line, no hit roll (assumed).
-static func roll_heal(stats: CharacterStats, mob: MobData, random: CRand32, skill: SkillData, skill_level: int,
-		t: int, mob_stats: TemporaryStats = null) -> Array[Line]:
+static func roll_heal(
+	stats: CharacterStats,
+	mob: MobData,
+	random: CRand32,
+	skill: SkillData,
+	skill_level: int,
+	t: int,
+	mob_stats: TemporaryStats = null,
+) -> Array[Line]:
 	var r: float = _between(random.next() * DRAW_SCALE, HEAL_ROLL_LOW, HEAL_ROLL_HIGH)
 	var damage: float = get_heal_pool(stats, skill, skill_level, t, r) / float(maxi(t, 1)) / HEAL_DIVISOR
 	var defense: int = get_mob_defense(int(mob.get_info("MDDamage", 0)), mob_stats, true)
@@ -449,17 +497,20 @@ static func get_action_type(action: int, weapon_type: WeaponAttack.WeaponType) -
 
 ## The action type of a physical [param skill]'s attack, given its action's [param action_type]: process
 ## type 48 uses [param weapon_type]'s default (stab, swing or shoot), 123 counts as mixed (0x1402A52C0).
-static func get_skill_action_type(skill: SkillData, action_type: ActionType,
-		weapon_type: WeaponAttack.WeaponType) -> ActionType:
+static func get_skill_action_type(
+	skill: SkillData,
+	action_type: ActionType,
+	weapon_type: WeaponAttack.WeaponType,
+) -> ActionType:
 	var processes: Array[int] = skill.get_process_types()
 	if MIXED_PROCESS in processes:
 		return ActionType.MIXED
 	if WEAPON_DEFAULT_PROCESS not in processes:
 		return action_type
 	match weapon_type:
-		WeaponAttack.WeaponType.ONE_HANDED_AXE, WeaponAttack.WeaponType.ONE_HANDED_BLUNT, \
-				WeaponAttack.WeaponType.TWO_HANDED_AXE, WeaponAttack.WeaponType.TWO_HANDED_BLUNT, \
-				WeaponAttack.WeaponType.POLEARM:
+		WeaponAttack.WeaponType.ONE_HANDED_AXE, WeaponAttack.WeaponType.ONE_HANDED_BLUNT, WeaponAttack \
+				.WeaponType \
+				.TWO_HANDED_AXE, WeaponAttack.WeaponType.TWO_HANDED_BLUNT, WeaponAttack.WeaponType.POLEARM:
 			return ActionType.SWING
 		WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW, WeaponAttack.WeaponType.CLAW:
 			return ActionType.SHOOT
@@ -467,8 +518,11 @@ static func get_skill_action_type(skill: SkillData, action_type: ActionType,
 
 
 ## The physical damage terms of [param weapon_type] in [param action_type] for [param stats] (0x1402A5440).
-static func get_weapon_formula(stats: CharacterStats, weapon_type: WeaponAttack.WeaponType,
-		action_type: ActionType) -> WeaponFormula:
+static func get_weapon_formula(
+	stats: CharacterStats,
+	weapon_type: WeaponAttack.WeaponType,
+	action_type: ActionType,
+) -> WeaponFormula:
 	var formula := WeaponFormula.new()
 	if action_type == ActionType.CROUCH:
 		formula.base_min = 0.2
@@ -535,23 +589,33 @@ static func get_weapon_formula(stats: CharacterStats, weapon_type: WeaponAttack.
 ## that attack in the window (its own adds nothing; the RE's pick, M).
 static func get_shown_attack_range(stats: CharacterStats, weapon_id: int, projectile_attack: int = 0) -> Vector2i:
 	var bare_hands: bool = weapon_id == 0 or weapon_id == BARE_HANDS_WEAPON
-	var weapon_type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(BARE_HANDS_WEAPON if bare_hands \
-			else weapon_id)
-	var shooting: bool = weapon_type in [WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW,
-			WeaponAttack.WeaponType.CLAW]
+	var weapon_type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(
+		BARE_HANDS_WEAPON if bare_hands else weapon_id
+	)
+	var shooting: bool = weapon_type in [
+		WeaponAttack.WeaponType.BOW,
+		WeaponAttack.WeaponType.CROSSBOW,
+		WeaponAttack.WeaponType.CLAW,
+	]
 	var formulas: Array[WeaponFormula] = []
 	if shooting:
 		formulas.append(get_weapon_formula(stats, weapon_type, ActionType.SHOOT))
 	else:
 		formulas.append(get_weapon_formula(stats, weapon_type, ActionType.SWING))
 		formulas.append(get_weapon_formula(stats, weapon_type, ActionType.STAB))
-	formulas.sort_custom(func(a: WeaponFormula, b: WeaponFormula) -> bool: return a.multiplier < b.multiplier)
-	var attack: int = stats.weapon_attack + (projectile_attack if shooting else 0) \
-			+ (BARE_HANDS_ATTACK if not bare_hands and not stats.weapon_usable else 0)
+	formulas.sort_custom(
+		func(a: WeaponFormula, b: WeaponFormula) -> bool:
+			return a.multiplier < b.multiplier,
+	)
+	var attack: int = stats.weapon_attack + (projectile_attack if shooting else 0) + (
+		BARE_HANDS_ATTACK if not bare_hands and not stats.weapon_usable else 0
+	)
 	var low: WeaponFormula = formulas[0]
 	var high: WeaponFormula = formulas[-1]
-	return Vector2i(int(attack * _get_formula_total(stats, low, low.base_min, get_mastery_rate(stats.weapon_mastery))),
-			int(attack * _get_formula_total(stats, high, high.base_max, 1.0)))
+	return Vector2i(
+		int(attack * _get_formula_total(stats, low, low.base_min, get_mastery_rate(stats.weapon_mastery))),
+		int(attack * _get_formula_total(stats, high, high.base_max, 1.0)),
+	)
 
 
 ## A formula's sum before the weapon attack: [param base] plus the stat terms, the primary stat at [param share].

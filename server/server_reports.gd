@@ -62,13 +62,24 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 	if reason not in MAP_REASONS:
 		for record: Variant in (message.get("records", []) as Array).slice(0, MAX_RECORDS):
 			if record is Dictionary:
-				records.append({"sender": str(record.get("sender", "")).left(MAX_TEXT),
-					"text": str(record.get("text", "")).left(MAX_TEXT), "kind": int(record.get("kind", 0))})
-	var report: Dictionary = {"reporter_id": session.character.id,
-		"reporter": session.character.stats.character_name, "reported": target.character.stats.character_name,
-		"reported_id": target.character.id, "reason": reason, "details": str(message.get("details", "")).left(MAX_TEXT),
-		"records": records, "channel": _server.channel_id,
-		"map_id": session.field.map_id if session.field != null else 0}
+				records.append(
+					{
+						"sender": str(record.get("sender", "")).left(MAX_TEXT),
+						"text": str(record.get("text", "")).left(MAX_TEXT),
+						"kind": int(record.get("kind", 0)),
+					}
+				)
+	var report: Dictionary = {
+		"reporter_id": session.character.id,
+		"reporter": session.character.stats.character_name,
+		"reported": target.character.stats.character_name,
+		"reported_id": target.character.id,
+		"reason": reason,
+		"details": str(message.get("details", "")).left(MAX_TEXT),
+		"records": records,
+		"channel": _server.channel_id,
+		"map_id": session.field.map_id if session.field != null else 0,
+	}
 	if _server.store != null and not _server.store.save_report(report):
 		session.send_to_client(Packet.report_result(Packet.REPORT_TRY_LATER))
 		return

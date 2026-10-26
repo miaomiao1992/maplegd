@@ -5,9 +5,9 @@ extends Resource
 
 ## Where the tables come from, and how far to trust them.
 @export_multiline var source: String = ""
-@export var mobs: Dictionary[int, MobDropsData] = {}
+@export var mobs: Dictionary[int, MobDropsData] = { }
 ## What each reactor template drops when it breaks (its id in [member MobDropsData.mob_id]).
-@export var reactors: Dictionary[int, MobDropsData] = {}
+@export var reactors: Dictionary[int, MobDropsData] = { }
 
 
 ## The drops of mob template [param mob_id], or null when it drops nothing.

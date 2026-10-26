@@ -25,12 +25,13 @@ static func get_refusal(palette_id: int, entry: Array) -> String:
 		return refusal
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
-	var data: Dictionary = entry[2] if entry.size() > 2 and entry[2] is Dictionary else {}
-	if item == null or item_id < 1000000 or item_id >= 2000000 or int(item.info.get("cash", 0)) == 0 \
-			or EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP or EquipSlots.get_family(item_id) == RING_FAMILY \
-			or int(item.info.get("noPrism", 0)) != 0 or int(item.info.get("noTradeLimitCash", 0)) != 0 \
-			or bool(data.get(ServerCrates.EXCHANGEABLE_KEY, false)) \
-			or int(data.get(ServerCashShop.EXPIRE_KEY, 0)) > 0:
+	var data: Dictionary = entry[2] if entry.size() > 2 and entry[2] is Dictionary else { }
+	if (
+		item == null or item_id < 1000000 or item_id >= 2000000 or int(item.info.get("cash", 0)) == 0
+		or EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP or EquipSlots.get_family(item_id) == RING_FAMILY
+		or int(item.info.get("noPrism", 0)) != 0 or int(item.info.get("noTradeLimitCash", 0)) != 0
+		or bool(data.get(ServerCrates.EXCHANGEABLE_KEY, false)) or int(data.get(ServerCashShop.EXPIRE_KEY, 0)) > 0
+	):
 		return refusal
 	if palette_id == MYSTERY_PALETTE and int(item.info.get("colorvar", 0)) != 1:
 		return refusal
@@ -45,24 +46,31 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 	var cash: Dictionary = inventory.tabs[ItemData.Tab.CASH]
 	var palette_id: int = int((cash.get(palette_slot, [0]) as Array)[0])
 	var entry: Array = inventory.tabs[ItemData.Tab.DECO].get(deco_slot, [])
-	if session.in_cash_shop or palette_slot < 1 or deco_slot < 1 or not is_palette(palette_id) \
-			or not get_refusal(palette_id, entry).is_empty():
-		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.PALETTE_FAILED, {}))
-		session.send_to_client(Packet.stat_changed({}, true))
+	if (
+		session.in_cash_shop or palette_slot < 1 or deco_slot < 1
+		or not is_palette(palette_id) or not get_refusal(palette_id, entry).is_empty()
+	):
+		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.PALETTE_FAILED, { }))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	if entry.size() < 3:
-		entry.append({})
+		entry.append({ })
 	var data: Dictionary = entry[2]
 	var old_dye: Dictionary = Dye.of(data).duplicate()
-	var new_dye: Dictionary = Dye.random() if palette_id == MYSTERY_PALETTE else {}
+	var new_dye: Dictionary = Dye.random() if palette_id == MYSTERY_PALETTE else { }
 	if new_dye.is_empty():
 		data.erase(Dye.DATA_KEY)
 	else:
 		data[Dye.DATA_KEY] = new_dye
 	inventory.take(ItemData.Tab.CASH, palette_slot, 1)
 	server.save_character(session)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
-			{palette_slot: cash.get(palette_slot, [palette_id, 0])}))
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, {deco_slot: entry}, true))
-	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.PALETTE_RESULT, {"item_id": int(entry[0]),
-		"slot": deco_slot, "palette_id": palette_id, "old": old_dye, "new": new_dye}))
+	session.send_to_client(
+		Packet.inventory_operation(ItemData.Tab.CASH, { palette_slot: cash.get(palette_slot, [palette_id, 0]) })
+	)
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, { deco_slot: entry }, true))
+	session.send_to_client(
+		Packet.cash_shop_event(
+			ServerCashShop.Event.PALETTE_RESULT,
+			{ "item_id": int(entry[0]), "slot": deco_slot, "palette_id": palette_id, "old": old_dye, "new": new_dye },
+		)
+	)

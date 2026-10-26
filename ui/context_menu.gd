@@ -75,9 +75,11 @@ func _ready() -> void:
 		button.position = (USER_ITEM_AT if user_frame else ITEM_AT) + Vector2(0, ITEM_PITCH * index)
 		Hud.add_button_sounds(button)
 		var action: Callable = items[index][1]
-		button.pressed.connect(func() -> void:
-			queue_free()
-			action.call())
+		button.pressed.connect(
+			func() -> void:
+				queue_free()
+				action.call(),
+		)
 		add_child(button)
 
 

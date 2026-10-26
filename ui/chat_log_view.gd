@@ -25,6 +25,7 @@ signal sender_menu_wanted(sender: String, at: Vector2)
 ## A whisper-enabled megaphone badge was clicked: whisper to [param sender].
 signal badge_whisper_wanted(sender: String)
 
+
 ## Row [param row]'s text with [param span] (at [param span_at]) faux-bold in its line type's span color.
 func _add_with_span(row: Array, span_at: int, span: String, baseline: float, color: Color) -> void:
 	var text: String = row[1]
@@ -50,7 +51,7 @@ const BADGE_TEXT_GAP: int = 40
 const BADGE_DIGIT_X: Array[int] = [11, 16]
 const BADGE_DIGIT_TOP: int = 5
 ## The "[Item Name]" span's color by line type (social.md "Megaphones and notices", the link).
-const ITEM_SPAN_COLORS: Dictionary[int, Color] = {15: Color8(0xFF, 0xFE, 0x99), 37: Color8(0x0F, 0x59, 0x62)}
+const ITEM_SPAN_COLORS: Dictionary[int, Color] = { 15: Color8(0xFF, 0xFE, 0x99), 37: Color8(0x0F, 0x59, 0x62) }
 const FONT_SIZE: int = 14
 const ROW_HEIGHT: int = FONT_SIZE + 2
 ## A row's text cell starts 1 px above the row top and its background 1 px above that (fitted to live 2026-10-20
@@ -119,7 +120,6 @@ var _band_hovered: bool = false
 var _resizing: bool = false
 var _preview_height: int = 0
 
-
 var _canvas: Control
 var _repaint_queued: bool = false
 
@@ -154,7 +154,10 @@ func build() -> void:
 
 
 func _ready() -> void:
-	_scroll_bar.scrolled.connect(func(_first: int) -> void: _queue_repaint())
+	_scroll_bar.scrolled.connect(
+		func(_first: int) -> void:
+			_queue_repaint(),
+	)
 	# The saved scene places the log area; the window adds the header above it.
 	_bottom = position.y + size.y
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -192,7 +195,7 @@ func _rebuild() -> void:
 		# The time shows only with the Message Time option (ui-drawing.md "Chat").
 		var timed: bool = GameOptions.get_options().is_on("chat_timestamp")
 		for line: Array in chat_log.lines:
-			_add_rows(int(line[0]), line[1], line[2] if timed else "", line[3] if line.size() > 3 else {})
+			_add_rows(int(line[0]), line[1], line[2] if timed else "", line[3] if line.size() > 3 else { })
 	_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size() if at_end else _scroll_bar.first)
 	_queue_repaint()
 
@@ -203,29 +206,40 @@ func _rebuild() -> void:
 ## "Megaphones and notices" 2), the badge after it and the text from its ':', so the line reads "Name [badge] : text"
 ## (live Maple_A_261010_203306). An item megaphone's "[Item Name]" ([code]extras.span[/code])
 ## is drawn faux-bold (twice, 1 px apart) in [constant ITEM_SPAN_COLORS].
-func _add_rows(type: int, text: String, time: String, extras: Dictionary = {}) -> void:
+func _add_rows(type: int, text: String, time: String, extras: Dictionary = { }) -> void:
 	var x: int = TEXT_LEFT
 	if not time.is_empty():
 		x += int(_font.get_string_size(time, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + TIME_GAP
 	var rest: String = text
 	var cut: int = text.find(BADGE_SPLIT)
 	# The badge row also draws the prefix before the badge; its text starts after the badge.
-	var badge: Dictionary = {}
+	var badge: Dictionary = { }
 	if not extras.is_empty() and cut >= 0:
 		var prefix: String = text.left(cut + BADGE_PREFIX_KEEP)
 		var w: int = int(_font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) + BADGE_PREFIX_GAP
-		badge = {"badge_x": x + w, "prefix": text.left(cut), "prefix_x": x, "channel": int(extras.get("channel", 0)),
-			"whisper": bool(extras.get("whisper", true)), "span": str(extras.get("span", ""))}
+		badge = {
+			"badge_x": x + w,
+			"prefix": text.left(cut),
+			"prefix_x": x,
+			"channel": int(extras.get("channel", 0)),
+			"whisper": bool(extras.get("whisper", true)),
+			"span": str(extras.get("span", "")),
+		}
 		rest = text.substr(cut + 1)
 		x += w + BADGE_TEXT_GAP
 	while true:
 		var fitting: int = _count_fitting(rest, x)
-		var row: Array = [type, rest if fitting >= rest.length() else rest.left(fitting).strip_edges(false, true), x, time]
+		var row: Array = [
+			type,
+			rest if fitting >= rest.length() else rest.left(fitting).strip_edges(false, true),
+			x,
+			time,
+		]
 		if not badge.is_empty():
 			row.append(badge)
-			badge = {}
+			badge = { }
 		_rows.append(row)
-		_row_links.append(extras.get("item", {}))
+		_row_links.append(extras.get("item", { }))
 		_row_senders.append(get_sender(type, text))
 		if fitting >= rest.length():
 			return
@@ -294,8 +308,14 @@ func _repaint() -> void:
 		else:
 			_add_with_span(row, span_at, span, baseline, color)
 		if row.size() > 4:
-			UiNodeCanvas.text(_canvas, _font, Vector2(float(row[4]["prefix_x"]), baseline), str(row[4]["prefix"]),
-					FONT_SIZE, color)
+			UiNodeCanvas.text(
+				_canvas,
+				_font,
+				Vector2(float(row[4]["prefix_x"]), baseline),
+				str(row[4]["prefix"]),
+				FONT_SIZE,
+				color,
+			)
 			_add_badge(row[4], top + TEXT_TOP)
 	if _band_hovered or _resizing:
 		var layout: UiLayoutData = Assets.ui_layout(SCROLL_BAR_UI)
@@ -343,8 +363,10 @@ static func get_sender(type: int, text: String) -> String:
 ## Whether [param at] is on row [param row]'s whisper-enabled badge icon.
 func _is_on_whisper_badge(row: int, at: Vector2) -> bool:
 	var entry: Array = _rows[row]
-	if entry.size() <= 4 or int(entry[0]) not in WHISPER_BADGE_TYPES or not bool(entry[4]["whisper"]) \
-			or _row_senders[row].is_empty():
+	if (
+		entry.size() <= 4 or int(entry[0]) not in WHISPER_BADGE_TYPES
+		or not bool(entry[4]["whisper"]) or _row_senders[row].is_empty()
+	):
 		return false
 	var left: float = float(entry[4]["badge_x"]) + 1.0 + BADGE_HIT_SHIFT
 	return at.x >= left and at.x < left + BADGE_HIT_WIDTH
@@ -371,6 +393,7 @@ func get_cursor_state(at: Vector2) -> int:
 
 func _in_band(at: Vector2) -> bool:
 	return at.y >= RESIZE_BAND.x and at.y <= RESIZE_BAND.y
+
 
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion

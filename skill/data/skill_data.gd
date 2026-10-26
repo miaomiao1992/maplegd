@@ -78,11 +78,11 @@ const MAX_WEAPON_KEYS: int = 19
 
 @export var id: int = 0
 ## Top-level values (e.g. "processtype", "additional_process", "weapon", "masterLevel"), keyed by WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }
 ## The "info" values (e.g. "type", "areaAttack", "magicDamage").
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## Classic World's "common" values: a level value that is 0 takes these instead.
-@export var common: Dictionary = {}
+@export var common: Dictionary = { }
 ## Body action names the skill picks from (empty: the weapon's own actions).
 @export var actions: Array[String] = []
 ## Each level's values (level 1 first), keyed by WZ name.
@@ -103,15 +103,15 @@ const MAX_WEAPON_KEYS: int = 19
 @export var mob_effect_pre: SpriteAnimationData
 ## The projectile, and per-level ones (Three Snails), by level.
 @export var ball: SpriteAnimationData
-@export var level_balls: Dictionary = {}
-@export var level_hits: Dictionary = {}
+@export var level_balls: Dictionary = { }
+@export var level_hits: Dictionary = { }
 ## Its name and description (String/Skill.img).
 @export var skill_name: String = ""
 @export var description: String = ""
 ## Its other String/Skill.img texts, e.g. the per-level lines "h1".."hN" (a level's "hs" names its line).
-@export var texts: Dictionary = {}
+@export var texts: Dictionary = { }
 ## The skills it needs and their levels ("req": skill id → level).
-@export var requirements: Dictionary = {}
+@export var requirements: Dictionary = { }
 ## Its icon looks: normal, hovered and disabled.
 @export var icon: SpriteData
 @export var icon_mouse_over: SpriteData
@@ -150,7 +150,7 @@ func get_attack_count(level: int) -> int:
 
 ## The triggered sub-skill (skills.md 26: "extraSkillInfo" → its hidden skill id and delay), or [0, 0].
 func get_sub_skill() -> Array[int]:
-	var extra: Variant = properties.get("extraSkillInfo", {})
+	var extra: Variant = properties.get("extraSkillInfo", { })
 	if not extra is Dictionary or (extra as Dictionary).is_empty():
 		return [0, 0]
 	var entry: Dictionary = (extra as Dictionary).values()[0]
@@ -173,7 +173,7 @@ func get_process_types() -> Array[int]:
 	var result: Array[int] = []
 	if properties.has("processtype"):
 		result.append(int(properties["processtype"]))
-	var additional: Variant = properties.get("additional_process", {})
+	var additional: Variant = properties.get("additional_process", { })
 	if additional is Dictionary:
 		for value: Variant in (additional as Dictionary).values():
 			result.append(int(value))

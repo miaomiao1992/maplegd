@@ -18,7 +18,11 @@ class_name KerningPartyQuest
 extends RefCounted
 
 ## What the leader's check on a puzzle stage found.
-enum SpotResult { TOO_FEW, WRONG, RIGHT }
+enum SpotResult {
+	TOO_FEW,
+	WRONG,
+	RIGHT,
+}
 
 const STAGE_MAPS: Array[int] = [80000000, 80000100, 80000200, 80000300, 80000400, 80000500]
 const BONUS_STAGE: int = 6
@@ -57,14 +61,14 @@ var party_id: int = 0
 var index: int = 0
 ## The members still in the run, by character id.
 var members: Array[int] = []
-var cleared: Dictionary[int, bool] = {}
+var cleared: Dictionary[int, bool] = { }
 ## Stage 1: each member's question (an index into [constant QUESTIONS]) and whether it earned its pass.
-var questions: Dictionary[int, int] = {}
-var passed: Dictionary[int, bool] = {}
+var questions: Dictionary[int, int] = { }
+var passed: Dictionary[int, bool] = { }
 ## Stages 2-4: the right combination's spots per stage (the occupied area indices).
-var answers: Dictionary[int, Array] = {}
+var answers: Dictionary[int, Array] = { }
 ## Who heard Cloto's introduction, per stage.
-var introduced: Dictionary[String, bool] = {}
+var introduced: Dictionary[String, bool] = { }
 var end_ms: int = 0
 var ended: bool = false
 
@@ -94,8 +98,11 @@ func get_stage(map_id: int) -> int:
 
 ## The party's current leader.
 func get_leader_id() -> int:
-	var party: ServerParty = server.world.parties.get_party(members[0]) if server.world != null and not members.is_empty() \
-			else null
+	var party: ServerParty = (
+		server.world.parties.get_party(members[0])
+		if (server.world != null and not members.is_empty())
+		else null
+	)
 	return party.leader_id if party != null else 0
 
 
@@ -113,16 +120,16 @@ func on_field_entered(session: ClientSession, stage: int) -> void:
 	@warning_ignore("integer_division")
 	session.send_to_client(Packet.clock_timer(maxi((end_ms - server.now_ms) / 1000, 0)))
 	if cleared.get(stage, false):
-		session.send_to_client(Packet.field_effect(Packet.FIELD_EFFECT_OBJECT_SHOW, {"name": GATE}))
+		session.send_to_client(Packet.field_effect(Packet.FIELD_EFFECT_OBJECT_SHOW, { "name": GATE }))
 
 
 ## Stage [param stage] is cleared: the clear screen and sound, the gate opens, the members there get the EXP.
 func clear(stage: int) -> void:
 	cleared[stage] = true
 	var field: ServerField = server.get_field(get_map(stage))
-	field.field_effect(Packet.FIELD_EFFECT_SCREEN, {"path": CLEAR_SCREEN})
-	field.field_effect(Packet.FIELD_EFFECT_SOUND, {"name": CLEAR_SOUND, "volume": SOUND_VOLUME, "delay": 0})
-	field.field_effect(Packet.FIELD_EFFECT_OBJECT_SHOW, {"name": GATE})
+	field.field_effect(Packet.FIELD_EFFECT_SCREEN, { "path": CLEAR_SCREEN })
+	field.field_effect(Packet.FIELD_EFFECT_SOUND, { "name": CLEAR_SOUND, "volume": SOUND_VOLUME, "delay": 0 })
+	field.field_effect(Packet.FIELD_EFFECT_OBJECT_SHOW, { "name": GATE })
 	for session: ClientSession in field.sessions:
 		if session.character.id in members and session.character.stats.hp > 0:
 			var changed: Array[String] = session.character.gain_exp(CLEAR_EXP[stage - 1], server.exp_table)
@@ -133,8 +140,8 @@ func clear(stage: int) -> void:
 ## A wrong answer on stage [param stage]: the wrong screen and the Failed sound.
 func fail(stage: int) -> void:
 	var field: ServerField = server.get_field(get_map(stage))
-	field.field_effect(Packet.FIELD_EFFECT_SCREEN, {"path": WRONG_SCREEN})
-	field.field_effect(Packet.FIELD_EFFECT_SOUND, {"name": WRONG_SOUND, "volume": SOUND_VOLUME, "delay": 0})
+	field.field_effect(Packet.FIELD_EFFECT_SCREEN, { "path": WRONG_SCREEN })
+	field.field_effect(Packet.FIELD_EFFECT_SOUND, { "name": WRONG_SOUND, "volume": SOUND_VOLUME, "delay": 0 })
 
 
 ## Whether the members standing on stage [param stage]'s spots match its answer: exactly three members, each on
@@ -156,15 +163,17 @@ func check_spots(stage: int) -> int:
 	return SpotResult.RIGHT if occupied == answers[stage] else SpotResult.WRONG
 
 
-
 ## Runs the drop-outs; ends the run when its time is up or too few are left.
 func tick() -> void:
 	if ended:
 		return
 	for character_id: int in members.duplicate():
 		var session: ClientSession = find_session(character_id)
-		var map_id: int = session.pending_map_id if session != null and session.pending_map_id > 0 \
-				else (session.field.map_id if session != null and session.field != null else 0)
+		var map_id: int = (
+			session.pending_map_id
+			if session != null and session.pending_map_id > 0
+			else (session.field.map_id if session != null and session.field != null else 0)
+		)
 		if session == null or (get_stage(map_id) == 0 and map_id != 0):
 			members.erase(character_id)
 	var too_few: bool = members.size() < 2 or (members.size() == 2 and not cleared.get(LAST_PUZZLE_STAGE, false))

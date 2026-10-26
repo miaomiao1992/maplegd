@@ -64,16 +64,27 @@ func _draw() -> void:
 	if data.flipped:
 		base.x = data.x + frame.origin.x - size.x
 	var top_left := Vector2i(
-			_axis_position(base.x, center.x, data.rx, _scrolls_horizontally(), _scrolls_vertically()),
-			_axis_position(base.y, center.y, data.ry, _scrolls_vertically(), _scrolls_horizontally()))
+		_axis_position(base.x, center.x, data.rx, _scrolls_horizontally(), _scrolls_vertically()),
+		_axis_position(base.y, center.y, data.ry, _scrolls_vertically(), _scrolls_horizontally()),
+	)
 	if data.flow:
 		var speed: int = data.flow_x if data.flow_x != 0 else data.flow_y
-		top_left += Vector2i(_scroll_offset(speed) if data.flow_x != 0 else 0,
-				_scroll_offset(speed) if data.flow_y != 0 else 0)
+		top_left += Vector2i(
+			_scroll_offset(speed) if data.flow_x != 0 else 0,
+			_scroll_offset(speed) if data.flow_y != 0 else 0,
+		)
 	# The frame's a0 / a1 fade, lowered by 255 − the back's own "a" (map-rendering.md 7), under the whole back's alpha.
 	var lowered: int = 255 - data.alpha
-	var fade := Color(1, 1, 1, player.get_current_alpha(lowered) if player != null
-			else SpriteAnimationPlayer.get_frame_alpha(frame, 0.0, lowered))
+	var fade := Color(
+		1,
+		1,
+		1,
+		(
+			player.get_current_alpha(lowered)
+			if player != null
+			else SpriteAnimationPlayer.get_frame_alpha(frame, 0.0, lowered)
+		),
+	)
 	var period := Vector2i(data.cx if data.cx > 0 else size.x, data.cy if data.cy > 0 else size.y)
 	@warning_ignore("integer_division")
 	var view_start: Vector2i = center + screen_offset - view / 2
@@ -132,25 +143,37 @@ func _tile_positions(start: int, period: int, view_start: int, view_size: int, t
 
 
 func _tiles_horizontally() -> bool:
-	return data.type in [BackgroundData.Type.TILED_HORIZONTAL, BackgroundData.Type.TILED_BOTH,
-			BackgroundData.Type.SCROLLING_HORIZONTAL, BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL,
-			BackgroundData.Type.SCROLLING_HORIZONTAL_TILED_VERTICAL]
+	return data.type in [
+		BackgroundData.Type.TILED_HORIZONTAL,
+		BackgroundData.Type.TILED_BOTH,
+		BackgroundData.Type.SCROLLING_HORIZONTAL,
+		BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL,
+		BackgroundData.Type.SCROLLING_HORIZONTAL_TILED_VERTICAL,
+	]
 
 
 func _tiles_vertically() -> bool:
-	return data.type in [BackgroundData.Type.TILED_VERTICAL, BackgroundData.Type.TILED_BOTH,
-			BackgroundData.Type.SCROLLING_VERTICAL, BackgroundData.Type.SCROLLING_HORIZONTAL_TILED_VERTICAL,
-			BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL]
+	return data.type in [
+		BackgroundData.Type.TILED_VERTICAL,
+		BackgroundData.Type.TILED_BOTH,
+		BackgroundData.Type.SCROLLING_VERTICAL,
+		BackgroundData.Type.SCROLLING_HORIZONTAL_TILED_VERTICAL,
+		BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL,
+	]
 
 
 func _scrolls_horizontally() -> bool:
-	return data.type in [BackgroundData.Type.SCROLLING_HORIZONTAL,
-			BackgroundData.Type.SCROLLING_HORIZONTAL_TILED_VERTICAL]
+	return data.type in [
+		BackgroundData.Type.SCROLLING_HORIZONTAL,
+		BackgroundData.Type.SCROLLING_HORIZONTAL_TILED_VERTICAL,
+	]
 
 
 func _scrolls_vertically() -> bool:
-	return data.type in [BackgroundData.Type.SCROLLING_VERTICAL,
-			BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL]
+	return data.type in [
+		BackgroundData.Type.SCROLLING_VERTICAL,
+		BackgroundData.Type.SCROLLING_VERTICAL_TILED_HORIZONTAL,
+	]
 
 
 ## Takes the sprite (or, for animated backgrounds, the animation) from the background's set.
@@ -162,8 +185,11 @@ func _update_sprite() -> void:
 		player = null
 	sprite = null
 	MapScene.use_assets_of(self)
-	var background_set: MapBackgroundSetData = Assets.background_set(data.background_set_name) \
-			if data != null and not data.background_set_name.is_empty() else null
+	var background_set: MapBackgroundSetData = (
+		Assets.background_set(data.background_set_name)
+		if (data != null and not data.background_set_name.is_empty())
+		else null
+	)
 	if background_set == null:
 		queue_redraw()
 		return
@@ -173,10 +199,10 @@ func _update_sprite() -> void:
 		player.animation = background_set.get_animation(data.number)
 		player.visible = false
 		add_child(player)
-		material = MapBlend.material_for(player.animation.properties if player.animation != null else {})
+		material = MapBlend.material_for(player.animation.properties if player.animation != null else { })
 	else:
 		sprite = background_set.get_sprite(data.number)
-		material = MapBlend.material_for(sprite.properties if sprite != null else {})
+		material = MapBlend.material_for(sprite.properties if sprite != null else { })
 	queue_redraw()
 
 

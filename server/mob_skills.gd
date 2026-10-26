@@ -10,15 +10,21 @@ extends RefCounted
 
 ## A buff's indie % stat → the regular bit set beside it for the art.
 const ART_BITS: Dictionary[int, int] = {
-	TemporaryStats.MOB_INDIE_PADR: TemporaryStats.MOB_PAD, TemporaryStats.MOB_INDIE_PDR: TemporaryStats.MOB_PDR,
-	TemporaryStats.MOB_INDIE_MADR: TemporaryStats.MOB_MAD, TemporaryStats.MOB_INDIE_MDR: TemporaryStats.MOB_MDR,
+	TemporaryStats.MOB_INDIE_PADR: TemporaryStats.MOB_PAD,
+	TemporaryStats.MOB_INDIE_PDR: TemporaryStats.MOB_PDR,
+	TemporaryStats.MOB_INDIE_MADR: TemporaryStats.MOB_MAD,
+	TemporaryStats.MOB_INDIE_MDR: TemporaryStats.MOB_MDR,
 }
 ## Buff skill → the mob stat it sets; the area versions are listed in [constant AREA_SKILLS].
 const BUFF_STATS: Dictionary[int, int] = {
-	160: TemporaryStats.MOB_INDIE_PADR, 164: TemporaryStats.MOB_INDIE_PADR,
-	161: TemporaryStats.MOB_INDIE_PDR, 165: TemporaryStats.MOB_INDIE_PDR,
-	162: TemporaryStats.MOB_INDIE_MADR, 166: TemporaryStats.MOB_INDIE_MADR,
-	163: TemporaryStats.MOB_INDIE_MDR, 167: TemporaryStats.MOB_INDIE_MDR,
+	160: TemporaryStats.MOB_INDIE_PADR,
+	164: TemporaryStats.MOB_INDIE_PADR,
+	161: TemporaryStats.MOB_INDIE_PDR,
+	165: TemporaryStats.MOB_INDIE_PDR,
+	162: TemporaryStats.MOB_INDIE_MADR,
+	166: TemporaryStats.MOB_INDIE_MADR,
+	163: TemporaryStats.MOB_INDIE_MDR,
+	167: TemporaryStats.MOB_INDIE_MDR,
 	140: TemporaryStats.MOB_PIMMUNE,
 }
 ## The skills that reach every mob in their box rather than the caster alone.
@@ -59,10 +65,10 @@ static func apply_buff(mob: ServerMob, skill: MobSkillData, now_ms: int) -> Arra
 	var duration: int = skill.time * 1000
 	mob.temporary.set_stat(stat, skill.x, reason, now_ms + duration)
 	if not mob.temporary.is_indie(stat):
-		return [{stat: [skill.x, reason, duration]}, {}]
+		return [{ stat: [skill.x, reason, duration] }, { }]
 	var bit: int = ART_BITS[stat]
 	mob.temporary.set_stat(bit, skill.x, reason, now_ms + duration)
-	return [{bit: [skill.x, reason, duration]}, {stat: {reason: [skill.x, 0, duration]}}]
+	return [{ bit: [skill.x, reason, duration] }, { stat: { reason: [skill.x, 0, duration] } }]
 
 
 ## Heals [param mob] by heal [param skill]'s amount (x + rand(0..y), up to its max HP); returns the rolled amount,

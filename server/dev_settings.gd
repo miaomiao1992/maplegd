@@ -21,7 +21,7 @@ var sure_scrolls: bool = false
 ## The summoned pet's fullness doesn't drop.
 var freeze_pet: bool = false
 ## Final stat values that replace the computed ones ([member CharacterStats.overrides]): name → value.
-var stat_overrides: Dictionary = {}
+var stat_overrides: Dictionary = { }
 ## The attack speed every swing uses (0-12), -1 for the weapon's own.
 var attack_speed: int = -1
 ## No EXP at all (/toggleexp).
@@ -34,7 +34,7 @@ const RESPAWN_MAX_MS: int = 3600000
 
 
 func to_dictionary() -> Dictionary:
-	var values: Dictionary = {}
+	var values: Dictionary = { }
 	for key: String in RATES + FLAGS:
 		values[key] = get(key)
 	values["stat_overrides"] = stat_overrides.duplicate()

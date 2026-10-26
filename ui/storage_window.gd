@@ -33,8 +33,13 @@ const SCROLL_LENGTH: int = 203
 const SCROLL_PIECES: String = "VScr4"
 const PUT_TABS: Array[ItemData.Tab] = [ItemData.Tab.EQUIP, ItemData.Tab.USE, ItemData.Tab.SETUP, ItemData.Tab.ETC]
 ## The stored types, in the order the get grid lists them.
-const STORED_TABS: Array[int] = [ItemData.Tab.EQUIP, ItemData.Tab.USE, ItemData.Tab.SETUP, ItemData.Tab.ETC,
-		ItemData.Tab.CASH]
+const STORED_TABS: Array[int] = [
+	ItemData.Tab.EQUIP,
+	ItemData.Tab.USE,
+	ItemData.Tab.SETUP,
+	ItemData.Tab.ETC,
+	ItemData.Tab.CASH,
+]
 const TAB_SIZE := Vector2(33, 19)
 const MESO_FONT_SIZE: int = 11
 const GET_COUNT: String = "How many do you want to take out?"
@@ -44,17 +49,19 @@ const PUT_COUNT: String = "How many will you store?"
 const PUT_CONFIRM: String = "Are you sure you want to store the item(s)?"
 const PUT_FEE_CONFIRM: String = "It costs %d mesos to store the item(s). Are you sure you want to store the items(s)?"
 ## A citizen of the keeper's town (SP 1219).
-const PUT_DISCOUNT_CONFIRM: String = \
-		"It costs %d mesos (%d%% Citizen Rank Discount applied) to store the item(s). Are you sure you want to store the item(s)?"
+const PUT_DISCOUNT_CONFIRM: String = "It costs %d mesos (%d%% Citizen Rank Discount applied) to store the item(s). Are you sure you want to store the item(s)?"
 const UNSTORABLE: String = "You cannot store this item."
 const MESOS_OUT: String = "How many do you want to take out?"
 const MESOS_IN: String = "How many do you want to store?"
 ## Result messages by code (npcs.md "Storage" 10).
 const RESULT_TEXTS: Dictionary[int, String] = {
-	10: "Inventory is full, so you can't take out more items.", 11: "You don't have enough Mesos.",
+	10: "Inventory is full, so you can't take out more items.",
+	11: "You don't have enough Mesos.",
 	12: "Item could not be retrieved\r\nbecause there was an item that\r\ncould only be acquired once.",
-	16: "Not enough mesos (%d) to store the item.", 17: "Storage is full, so you can't store more items.",
-	21: "You have exceeded the Meso limit.", 22: "You cannot store any more Mesos.",
+	16: "Not enough mesos (%d) to store the item.",
+	17: "Storage is full, so you can't store more items.",
+	21: "You have exceeded the Meso limit.",
+	22: "You cannot store any more Mesos.",
 }
 const UNKNOWN_ERROR: String = "An unknown error prevented\r\nthe trade from completing."
 const CONTENT_CODES: Array[int] = [9, 13, 15, 19, 24]
@@ -70,7 +77,7 @@ var npc_id: int = 0
 var citizenship: String = ""
 var slots: int = 0
 var stored_mesos: int = 0
-var stored: Dictionary = {}
+var stored: Dictionary = { }
 ## The character's inventory (tab → slot → entry), stats (mesos) and look, read live.
 var inventory: Dictionary[int, Dictionary]
 var stats: CharacterStats
@@ -89,7 +96,6 @@ var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
 var _last_click_ms: int = -DOUBLE_CLICK_MS
 var _last_click: String = ""
-
 
 var _repaint_queued: bool = false
 
@@ -142,17 +148,32 @@ func _ready() -> void:
 	add_child(_canvas)
 	var image: Node = get_node_or_null(ROOT)
 	move_child(_canvas, image.get_index() + 1 if image != null else 0)
-	var buttons: Dictionary = {"button_get": _get_item, "button_put": _put_item, "button_sort": _sort,
-			"button_exit": close_requested.emit, "button_outCoin": _withdraw_mesos, "button_InCoin": _deposit_mesos}
+	var buttons: Dictionary = {
+		"button_get": _get_item,
+		"button_put": _put_item,
+		"button_sort": _sort,
+		"button_exit": close_requested.emit,
+		"button_outCoin": _withdraw_mesos,
+		"button_InCoin": _deposit_mesos,
+	}
 	for button: String in buttons:
 		var node := get_node_or_null("%s/%s" % [ROOT, button]) as TextureButton
 		if node != null:
 			node.pressed.connect(buttons[button])
 	for bar: StringName in [&"GetScroll", &"PutScroll"]:
-		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _queue_repaint())
+		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(
+			func(_first: int) -> void:
+				_queue_repaint(),
+		)
 	# The NPC faces right at "npc_cb", the character left at "avatar_cb" (ui-drawing.md "Storage behavior").
-	ShopWindow.add_figures(self, npc_id, &"stand", Vector2(layout.get_vector(ROOT + "/vector:npc_cb")), avatar_parts,
-			Vector2(layout.get_vector(ROOT + "/vector:avatar_cb")))
+	ShopWindow.add_figures(
+		self,
+		npc_id,
+		&"stand",
+		Vector2(layout.get_vector(ROOT + "/vector:npc_cb")),
+		avatar_parts,
+		Vector2(layout.get_vector(ROOT + "/vector:avatar_cb")),
+	)
 	refresh()
 
 
@@ -204,8 +225,10 @@ func _get_stored_list() -> Array:
 
 func _get_slot_origin(grid: String, cell: int) -> Vector2:
 	@warning_ignore("integer_division")
-	return Vector2(layout.get_vector("%s/vector:%s" % [ROOT, grid])) \
-			+ Vector2(SLOT_PITCH.x * (cell % COLUMNS), SLOT_PITCH.y * (cell / COLUMNS))
+	return Vector2(layout.get_vector("%s/vector:%s" % [ROOT, grid])) + Vector2(
+		SLOT_PITCH.x * (cell % COLUMNS),
+		SLOT_PITCH.y * (cell / COLUMNS),
+	)
 
 
 ## Draws the rows, tabs and texts on the overlay (above the image, below the buttons).
@@ -233,7 +256,7 @@ func _add_content() -> void:
 			UiNodeCanvas.rect(_canvas, Rect2(at, SLOT_SIZE), SELECTED_FILL)
 		var entry: Array = list[index][2]
 		_add_slot(int(entry[0]), int(entry[1]), at)
-	var held: Dictionary = inventory.get(PUT_TABS[_put_tab], {}) if inventory != null else {}
+	var held: Dictionary = inventory.get(PUT_TABS[_put_tab], { }) if inventory != null else { }
 	var first_put: int = (get_node(^"PutScroll") as UiScrollBar).first * COLUMNS
 	for cell: int in COLUMNS * ROWS:
 		var slot: int = first_put + cell + 1
@@ -246,14 +269,18 @@ func _add_content() -> void:
 	var font: Font = Assets.ui_font(MESO_FONT_SIZE, false, "tahoma")
 	if font != null:
 		_add_right(font, ShopWindow.format_number(stored_mesos), Vector2(layout.get_vector(ROOT + "/vector:trunkMeso")))
-		_add_right(font, ShopWindow.format_number(stats.meso if stats != null else 0),
-				Vector2(layout.get_vector(ROOT + "/vector:myMeso")))
+		_add_right(
+			font,
+			ShopWindow.format_number(stats.meso if stats != null else 0),
+			Vector2(layout.get_vector(ROOT + "/vector:myMeso")),
+		)
 
 
 ## Draws tab [param index] of tab control [param control] ("get" / "put"), selected or not.
 func _add_tab(control: String, index: int, selected: bool) -> void:
-	var piece: SpriteData = layout.get_canvas("%s/tab:%s/%s/%d" % [ROOT, control, "selected" if selected else "normal",
-			index])
+	var piece: SpriteData = layout.get_canvas(
+		"%s/tab:%s/%s/%d" % [ROOT, control, "selected" if selected else "normal", index]
+	)
 	if piece != null:
 		UiNodeCanvas.texture(_canvas, piece.texture, _get_tab_at(control, index, selected))
 
@@ -287,8 +314,14 @@ func _add_slot(item_id: int, count: int, at: Vector2) -> void:
 ## Draws [param text] in black ending at [param right_top]'s x, its top at its y.
 func _add_right(font: Font, text: String, right_top: Vector2) -> void:
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE).x
-	UiNodeCanvas.text(_canvas, font, Vector2(right_top.x - width, right_top.y + font.get_ascent(MESO_FONT_SIZE)), text,
-			MESO_FONT_SIZE, Color.BLACK)
+	UiNodeCanvas.text(
+		_canvas,
+		font,
+		Vector2(right_top.x - width, right_top.y + font.get_ascent(MESO_FONT_SIZE)),
+		text,
+		MESO_FONT_SIZE,
+		Color.BLACK,
+	)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -340,7 +373,7 @@ func _gui_input(event: InputEvent) -> void:
 	var put_cell: int = _get_cell_at("gridPut_lt", click.position)
 	if put_cell >= 0:
 		var slot: int = (get_node(^"PutScroll") as UiScrollBar).first * COLUMNS + put_cell + 1
-		_put_selected = slot if inventory.get(PUT_TABS[_put_tab], {}).has(slot) else -1
+		_put_selected = slot if inventory.get(PUT_TABS[_put_tab], { }).has(slot) else -1
 		if _put_selected >= 0 and _is_double_click("put%d" % slot, now):
 			_put_item()
 	_queue_repaint()
@@ -374,11 +407,20 @@ func _update_tool_tip(at: Vector2) -> void:
 			key = "get%d" % index
 	elif put_cell >= 0:
 		var slot: int = (get_node(^"PutScroll") as UiScrollBar).first * COLUMNS + put_cell + 1
-		entry = inventory.get(PUT_TABS[_put_tab], {}).get(slot, [])
+		entry = inventory.get(PUT_TABS[_put_tab], { }).get(slot, [])
 		key = "put%d" % slot if not entry.is_empty() else ""
 	# Storage tooltips sit at the cursor (ui-drawing.md "Storage behavior").
-	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry,
-			inventory if inventory != null else {}, stats, false, Vector2.ZERO)
+	_tool_tip_key = ItemToolTip.update_hover(
+		tool_tip_layer,
+		_tool_tips,
+		_tool_tip_key,
+		key,
+		entry,
+		inventory if inventory != null else { },
+		stats,
+		false,
+		Vector2.ZERO,
+	)
 
 
 func _notification(what: int) -> void:
@@ -400,8 +442,14 @@ func _get_item() -> void:
 	var entry: Array = list[_get_selected][2]
 	var fee: int = _get_fee("trunkGet")
 	var confirm: Callable = func(quantity: int) -> void:
-		confirm_wanted.emit(GET_FEE_CONFIRM % fee if fee > 0 else GET_CONFIRM, func() -> void:
-			_send(func() -> void: get_requested.emit(tab, index, quantity)))
+		confirm_wanted.emit(
+			GET_FEE_CONFIRM % fee if fee > 0 else GET_CONFIRM,
+			func() -> void:
+				_send(
+					func() -> void:
+						get_requested.emit(tab, index, quantity),
+				),
+		)
 	if int(entry[1]) > 1 and not ItemData.is_rechargeable(int(entry[0])):
 		number_wanted.emit(GET_COUNT, int(entry[1]), 1, int(entry[1]), confirm)
 	else:
@@ -412,7 +460,7 @@ func _get_item() -> void:
 ## 1218 without a fee).
 func _put_item() -> void:
 	var tab: int = PUT_TABS[_put_tab]
-	var entry: Array = inventory.get(tab, {}).get(_put_selected, [])
+	var entry: Array = inventory.get(tab, { }).get(_put_selected, [])
 	if _pending or entry.is_empty():
 		return
 	var item: ItemData = Assets.item(int(entry[0]))
@@ -428,8 +476,14 @@ func _put_item() -> void:
 	if fee > 0:
 		question = PUT_DISCOUNT_CONFIRM % [fee, discount] if discount > 0 else PUT_FEE_CONFIRM % fee
 	var confirm: Callable = func(quantity: int) -> void:
-		confirm_wanted.emit(question, func() -> void:
-			_send(func() -> void: put_requested.emit(tab, slot, item.id, quantity)))
+		confirm_wanted.emit(
+			question,
+			func() -> void:
+				_send(
+					func() -> void:
+						put_requested.emit(tab, slot, item.id, quantity),
+				),
+		)
 	if int(entry[1]) > 1 and not ItemData.is_rechargeable(item.id):
 		number_wanted.emit(PUT_COUNT, int(entry[1]), 1, int(entry[1]), confirm)
 	else:
@@ -446,8 +500,18 @@ func _withdraw_mesos() -> void:
 	if _pending or stored_mesos <= 0:
 		return
 	var allowed: int = maxi(mini(stored_mesos, MESO_CAP - (stats.meso if stats != null else 0)), 0)
-	number_wanted.emit(MESOS_OUT, allowed, 1, stored_mesos, func(amount: int) -> void:
-		_send(func() -> void: mesos_requested.emit(amount)), NumberDialog.LONG_DIGITS)
+	number_wanted.emit(
+		MESOS_OUT,
+		allowed,
+		1,
+		stored_mesos,
+		func(amount: int) -> void:
+			_send(
+				func() -> void:
+					mesos_requested.emit(amount),
+			),
+		NumberDialog.LONG_DIGITS,
+	)
 
 
 ## Deposits mesos: the 64-bit dialog (12 digits) up to what's carried, starting at what storage can still hold;
@@ -457,8 +521,18 @@ func _deposit_mesos() -> void:
 	if _pending or carried <= 0:
 		return
 	var allowed: int = maxi(mini(carried, MESO_CAP - stored_mesos), 0)
-	number_wanted.emit(MESOS_IN, allowed, 1, carried, func(amount: int) -> void:
-		_send(func() -> void: mesos_requested.emit(-amount)), NumberDialog.LONG_DIGITS)
+	number_wanted.emit(
+		MESOS_IN,
+		allowed,
+		1,
+		carried,
+		func(amount: int) -> void:
+			_send(
+				func() -> void:
+					mesos_requested.emit(-amount),
+			),
+		NumberDialog.LONG_DIGITS,
+	)
 
 
 func _send(request: Callable) -> void:

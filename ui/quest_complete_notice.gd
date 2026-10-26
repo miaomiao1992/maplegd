@@ -75,8 +75,10 @@ func _ready() -> void:
 	var width: float = size.x - NAME_MARGIN
 	var font: Font = label.font
 	if font != null and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
-		while shown.length() > 1 and font.get_string_size(shown + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE).x > width:
+		while (
+			shown.length() > 1
+			and font.get_string_size(shown + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
+		):
 			shown = shown.left(-1)
 		shown += ELLIPSIS
 	label.text = shown

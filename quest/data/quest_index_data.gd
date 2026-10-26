@@ -5,5 +5,5 @@ extends Resource
 
 @export var quest_ids: Array = []
 ## NPC template id → the ids of the quests it starts or completes.
-@export var npc_quests: Dictionary = {}
-@export var categories: Dictionary = {}
+@export var npc_quests: Dictionary = { }
+@export var categories: Dictionary = { }

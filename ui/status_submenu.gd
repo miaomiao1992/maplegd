@@ -15,7 +15,7 @@ signal entry_chosen(menu: String, entry: String)
 
 const MENUS: Array[String] = ["menu", "shortcut"]
 ## The bar buttons that open each submenu.
-const OPENERS: Dictionary[String, String] = {"menu": "button:Menu", "shortcut": "button:Shortcut"}
+const OPENERS: Dictionary[String, String] = { "menu": "button:Menu", "shortcut": "button:Shortcut" }
 const ROOT: String = "submenu"
 const TOP: String = "submenu/backgrnd/0"
 const MIDDLE: String = "submenu/backgrnd/1"
@@ -35,8 +35,8 @@ var _top: TextureRect
 var _middle: TextureRect
 var _bottom: TextureRect
 ## Each submenu's entry buttons in order, and its selected index.
-var _entries: Dictionary[String, Array] = {}
-var _selected: Dictionary[String, int] = {"menu": 0, "shortcut": 0}
+var _entries: Dictionary[String, Array] = { }
+var _selected: Dictionary[String, int] = { "menu": 0, "shortcut": 0 }
 var _fade_ms: float = FADE_MS
 
 

@@ -19,8 +19,10 @@ static func transfer(server: GameServer, session: ClientSession, message: Dictio
 	if portal == null or portal.type in PortalList.SCRIPT_TYPES:
 		_unlock(session)
 		return
-	if portal.target_map == PortalList.NO_MAP or (portal.target_map == session.field.map_id
-			and portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES):
+	if (
+		portal.target_map == PortalList.NO_MAP
+		or (portal.target_map == session.field.map_id and portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES)
+	):
 		# In-map teleports are the client's; nothing to do but unlock. Changeable portals (pt 4 / 5) always
 		# transfer, even to their own map.
 		_unlock(session)
@@ -66,4 +68,4 @@ static func _find_usable(session: ClientSession, message: Dictionary) -> PortalD
 
 ## Answers a request that leads nowhere, so the client may send the next one (an "exclusive" stat change).
 static func _unlock(session: ClientSession) -> void:
-	session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.stat_changed({ }, true))

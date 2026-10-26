@@ -24,12 +24,12 @@ const SHOP_ICON_AT := Vector2(5, 41)
 
 ## The server's balloon: "kind", "room_id", "title", "private", "piece", "board", "users", "max", "in_game" (games),
 ## "permit", "open" (shops).
-var balloon: Dictionary = {}
+var balloon: Dictionary = { }
 var _background: SpriteData
 var _title_rows: PackedStringArray = []
 
 
-func _init(data: Dictionary = {}) -> void:
+func _init(data: Dictionary = { }) -> void:
 	z_index = 2
 	set_balloon(data)
 
@@ -49,8 +49,11 @@ func set_balloon(data: Dictionary) -> void:
 	var height: float = float(_background.texture.get_height()) if _background != null else 63.0
 	var origin: Vector2 = Vector2(_background.origin) if _background != null else Vector2.ZERO
 	# The plain balloon's box: centered, bottom 75 px up; a permit's art keeps its origin offset from that box.
-	position = Vector2(-56.0, -BOTTOM_ABOVE_FEET - 63.0) if is_shop() and origin != Vector2.ZERO \
-			else Vector2(-floorf(width / 2.0), -BOTTOM_ABOVE_FEET - height)
+	position = (
+		Vector2(-56.0, -BOTTOM_ABOVE_FEET - 63.0)
+		if is_shop() and origin != Vector2.ZERO
+		else Vector2(-floorf(width / 2.0), -BOTTOM_ABOVE_FEET - height)
+	)
 	_wrap_title(str(data.get("title", "")))
 	_show_parts()
 
@@ -103,8 +106,11 @@ func _show_parts() -> void:
 		_add_piece(layout, "icon", SHOP_ICON_AT)
 		_add_piece(layout, "canEnter" if bool(balloon.get("open", false)) else "cannotEnter", STATUS_AT)
 	else:
-		var game_icon: String = "icon_omok" if int(balloon.get("kind", 0)) == Packet.MINI_ROOM_OMOK \
-				else "icon_card%d" % clampi(int(balloon.get("board", 0)), 0, 2)
+		var game_icon: String = (
+			"icon_omok"
+			if int(balloon.get("kind", 0)) == Packet.MINI_ROOM_OMOK
+			else "icon_card%d" % clampi(int(balloon.get("board", 0)), 0, 2)
+		)
 		_add_piece(layout, game_icon, GAME_ICON_AT)
 		_add_piece(layout, "icon_private" if bool(balloon.get("private", false)) else "icon_public", PRIVACY_AT)
 		var in_game: bool = bool(balloon.get("in_game", false))

@@ -6,7 +6,7 @@ extends Resource
 ## The frames, in playback order.
 @export var frames: Array[SpriteData] = []
 ## Non-frame properties of the animation node (e.g. "zigzag", "repeat"), keyed by their WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }
 
 
 ## Returns the animation property [param key], or [param default] when the node does not define it.

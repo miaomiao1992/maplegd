@@ -23,17 +23,29 @@ func talk() -> void:
 			await say(todo("Lots of flowers are blooming here, except for the #b#t%d##k." % flower))
 		QuestRecords.State.COMPLETED:
 			if not give_item(rewards.pick_random(), REWARD_COUNT):
-				await say(todo("Your Etc. inventory is full, so you can't receive any more items there. Please leave "
-						+ "at least one slot free."))
+				await say(
+					todo(
+						"Your Etc. inventory is full, so you can't receive any more items there. Please leave "
+						+ "at least one slot free."
+					)
+				)
 				return
 			warp(SLEEPYWOOD)
 		_:
 			if count_item(flower) > 0:
-				await say(todo("Lots of #b#t%d##k are blooming, but you already have some, so you can't take them "
-						% flower + "for now. You need to bring the flowers to #p%d# of #m%d#." % [JOHN, LITH_HARBOR]))
+				await say(
+					todo(
+						"Lots of #b#t%d##k are blooming, but you already have some, so you can't take them " % flower
+						+ "for now. You need to bring the flowers to #p%d# of #m%d#." % [JOHN, LITH_HARBOR]
+					)
+				)
 				return
 			if not give_item(flower, flower_count):
-				await say(todo("Sorry, but your Etc. inventory is full, so you can't keep the flowers. Leave at least "
-						+ "one slot free for the flowers."))
+				await say(
+					todo(
+						"Sorry, but your Etc. inventory is full, so you can't keep the flowers. Leave at least "
+						+ "one slot free for the flowers."
+					)
+				)
 				return
 			warp(SLEEPYWOOD)

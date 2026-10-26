@@ -22,14 +22,20 @@ const RESTORE_ROOT: String = "PrismColorRestorer/ChangeCheck/"
 const FONT_SIZE: int = 12
 ## fType → [color, bold].
 const FONT_TYPES: Dictionary[int, Array] = {
-	0: [Color.WHITE, false], 1: [Color.WHITE, true], 3: [Color8(0x40, 0x40, 0x40), false],
-	14: [Color8(0x00, 0x66, 0x99), false], 16: [Color8(0xCC, 0x00, 0x66), false], 21: [Color8(0xBB, 0xBB, 0xBB), false],
+	0: [Color.WHITE, false],
+	1: [Color.WHITE, true],
+	3: [Color8(0x40, 0x40, 0x40), false],
+	14: [Color8(0x00, 0x66, 0x99), false],
+	16: [Color8(0xCC, 0x00, 0x66), false],
+	21: [Color8(0xBB, 0xBB, 0xBB), false],
 	111: [Color.BLACK, true],
 }
 ## The StringTable texts (SID_UI_COLORING_PRISM_*).
 const STRINGS: Dictionary[String, String] = {
-	"SID_UI_COLORING_PRISM_BEFORE": "Before", "SID_UI_COLORING_PRISM_AFTER": "After",
-	"SID_UI_COLORING_PRISM_TONE": "Tone", "SID_UI_COLORING_PRISM_CHROMA": "Chroma",
+	"SID_UI_COLORING_PRISM_BEFORE": "Before",
+	"SID_UI_COLORING_PRISM_AFTER": "After",
+	"SID_UI_COLORING_PRISM_TONE": "Tone",
+	"SID_UI_COLORING_PRISM_CHROMA": "Chroma",
 	"SID_UI_COLORING_PRISM_BRIGHTNESS": "Brightness",
 	"SID_UI_COLORING_PRISM_RANDOM_RESULT_MSG": "Mystery Palette has been used.",
 	"SID_UI_COLORING_PRISM_RESULT_MSG": "The item color has changed as shown above.",
@@ -38,8 +44,16 @@ const STRINGS: Dictionary[String, String] = {
 	"SID_UI_COLORING_PRISM_RESTORE_ASK": "Do you wish to proceed?",
 }
 const PARTS: Array[String] = ["BeforePart", "AfterPart"]
-const TEXTS: Array[String] = ["Title", "Tone", "Chroma", "Brightness", "ToneValue", "ChromaValue", "BrightnessValue",
-	"ColorRange"]
+const TEXTS: Array[String] = [
+	"Title",
+	"Tone",
+	"Chroma",
+	"Brightness",
+	"ToneValue",
+	"ChromaValue",
+	"BrightnessValue",
+	"ColorRange",
+]
 const SHARED_TEXTS: Array[String] = ["ItemName", "Message", "Message2", "CheckItOut"]
 ## SP 1150.
 const ITEM_NAME: String = "[%s] %s"
@@ -113,10 +127,12 @@ func _ready() -> void:
 		if button == null:
 			continue
 		Hud.add_button_sounds(button)
-		button.pressed.connect(func() -> void:
-			if button_name == "Ok" and String(name) == RESTORE_SCENE:
-				confirmed.emit()
-			queue_free())
+		button.pressed.connect(
+			func() -> void:
+				if button_name == "Ok" and String(name) == RESTORE_SCENE:
+					confirmed.emit()
+				queue_free(),
+		)
 
 
 ## Shows [param item_id] on [param look] (the character's) with [param old_dye] before and [param new_dye] after.
@@ -130,7 +146,10 @@ func show_change(item_id: int, look: Array, old_dye: Dictionary, new_dye: Dictio
 		_set_text(prefix + "ToneValue", str(int(dye.get("tone", 0))))
 		_set_text(prefix + "ChromaValue", str(int(dye.get("chroma", 0)) - Dye.NEUTRAL))
 		_set_text(prefix + "BrightnessValue", str(int(dye.get("brightness", 0)) - Dye.NEUTRAL))
-		_set_text(prefix + "ColorRange", Dye.RANGE_NAMES[clampi(int(dye.get("range", 0)), 0, Dye.RANGE_NAMES.size() - 1)])
+		_set_text(
+			prefix + "ColorRange",
+			Dye.RANGE_NAMES[clampi(int(dye.get("range", 0)), 0, Dye.RANGE_NAMES.size() - 1)],
+		)
 		var avatar: Avatar = get_node_or_null(prefix + "Avatar")
 		if avatar != null:
 			avatar.wear(wearing(look, item_id, dye))
@@ -140,7 +159,10 @@ func show_change(item_id: int, look: Array, old_dye: Dictionary, new_dye: Dictio
 ## [param look] with [param item_id] in its slot, dyed [param dye].
 static func wearing(look: Array, item_id: int, dye: Dictionary) -> Array:
 	var category: String = EquipSlots.get_category(item_id)
-	var worn: Array = look.filter(func(entry: Array) -> bool: return entry[0] != category)
+	var worn: Array = look.filter(
+		func(entry: Array) -> bool:
+			return entry[0] != category,
+	)
 	worn.append([category, item_id, dye.duplicate()] if Dye.is_dyed(dye) else [category, item_id])
 	return worn
 

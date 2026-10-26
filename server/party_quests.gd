@@ -4,7 +4,14 @@ class_name PartyQuests
 extends RefCounted
 
 ## Why a run couldn't start.
-enum StartResult { STARTED, NO_PARTY, NOT_LEADER, NOT_FOUR, LEVEL, FULL }
+enum StartResult {
+	STARTED,
+	NO_PARTY,
+	NOT_LEADER,
+	NOT_FOUR,
+	LEVEL,
+	FULL,
+}
 
 var _server: GameServer
 var _runs: Array[KerningPartyQuest] = []
@@ -66,7 +73,7 @@ func tick() -> void:
 ## Takes every [param item_id] [param session]'s character holds.
 func _take_all(session: ClientSession, item_id: int) -> void:
 	var count: int = 0
-	for entry: Array in session.character.inventory.tabs.get(ItemData.get_tab(item_id), {}).values():
+	for entry: Array in session.character.inventory.tabs.get(ItemData.get_tab(item_id), { }).values():
 		if int(entry[0]) == item_id:
 			count += int(entry[1])
 	if count <= 0:
@@ -79,14 +86,17 @@ func _take_all(session: ClientSession, item_id: int) -> void:
 ## The first instance number whose six stage copies nobody uses, else −1 (their fields start fresh).
 func _find_free_instance() -> int:
 	var generator: FieldGeneratorData = Assets.field_generator()
-	var entry: Dictionary = generator.get_entry(KerningPartyQuest.STAGE_MAPS[0]) if generator != null else {}
-	var taken: Dictionary[int, bool] = {}
+	var entry: Dictionary = generator.get_entry(KerningPartyQuest.STAGE_MAPS[0]) if generator != null else { }
+	var taken: Dictionary[int, bool] = { }
 	for session: ClientSession in _server.sessions:
 		taken[session.pending_map_id] = true
 		if session.field != null:
 			taken[session.field.map_id] = true
 	for instance: int in int(entry.get("count", 0)):
-		var free: bool = not _runs.any(func(run: KerningPartyQuest) -> bool: return run.index == instance)
+		var free: bool = not _runs.any(
+			func(run: KerningPartyQuest) -> bool:
+				return run.index == instance,
+		)
 		for base: int in KerningPartyQuest.STAGE_MAPS:
 			free = free and not taken.has(base + instance)
 		if free:

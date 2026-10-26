@@ -57,7 +57,7 @@ func _show_chair() -> void:
 		return
 	var facing_left: bool = is_facing_left()
 	for index: int in item.effects.size():
-		var setting: Dictionary = item.effect_settings[index] if index < item.effect_settings.size() else {}
+		var setting: Dictionary = item.effect_settings[index] if index < item.effect_settings.size() else { }
 		var layer := SpriteAnimationPlayer.new()
 		layer.animation = item.effects[index]
 		if int(setting.get("pos", 0)) == 1:

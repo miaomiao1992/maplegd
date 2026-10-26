@@ -54,11 +54,12 @@ const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_u
 const OBSTACLE_SPEED: int = 270
 const OBSTACLE_ATTACK_INDEX: int = -3
 ## SP 2464: what a transformed character can't do.
-const MORPH_BLOCKED: String = \
-		"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
+const MORPH_BLOCKED: String = "Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 ## The weapons Soul Arrow shoots for (bows and crossbows).
-const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [WeaponAttack.WeaponType.BOW,
-		WeaponAttack.WeaponType.CROSSBOW]
+const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [
+	WeaponAttack.WeaponType.BOW,
+	WeaponAttack.WeaponType.CROSSBOW,
+]
 ## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
 const DAMAGE_LINE_SPACING: int = 20
 ## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
@@ -106,8 +107,9 @@ const MESSAGE_GAP_MS: int = 1000
 ## (SP 2948, a missing secondary weapon, has no classic skill). Out of ammo on a skill shot (skills.md 5.9): SP 2021
 ## (bow, crossbow) or SP 2022 (claw). These go through the shared notice throttle ([method _show_notice]).
 const NO_WEAPON_MESSAGE: String = "Unable to use skill. Weapon not equipped."
-const WRONG_WEAPON_MESSAGE: String = "This skill cannot be used with the current weapon or secondary weapon. " \
-		+ "Equip the proper gear."
+const WRONG_WEAPON_MESSAGE: String = (
+	"This skill cannot be used with the current weapon or secondary weapon. " + "Equip the proper gear."
+)
 const NO_ARROWS_MESSAGE: String = "You have used up all of your arrows."
 const NO_STARS_MESSAGE: String = "You have used up all of your throwing-stars."
 ## A skill that passes the air test used on a rope or ladder (SP 2688; the shared notice throttle).
@@ -127,10 +129,11 @@ const ROPE_BUFF_ACTION: StringName = &"rope2"
 ## Skills without effect art that draw an afterimage instead (a snapshot of the character growing from its feet to
 ## [constant AFTERIMAGE_SCALE] while fading out, matching a live v83 Iron Body recording), and how long it lasts (Iron
 ## Body's common "x" 300; Magic Armor's length is assumed the same).
-const AFTERIMAGE_SKILLS: Dictionary[int, int] = {1001000: 300, 2001001: 300}
+const AFTERIMAGE_SKILLS: Dictionary[int, int] = { 1001000: 300, 2001001: 300 }
 const AFTERIMAGE_SCALE: float = 3.0
 ## Dark Sight draws the character at this alpha (buffs.md "Using a buff").
 const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
+
 
 ## One of Classic World's same-spot attack counters (CUserLocal +0x48A0…, SamePosCounter::Check 0x1429B7050),
 ## an anti-macro measure: an attack more than [constant REACH_X] px across or [constant REACH_Y] px up or down
@@ -145,8 +148,10 @@ class SpotCounter:
 	var count: int = 0
 	var limit: int = 0
 
+
 	func _init(spot_limit: int) -> void:
 		limit = spot_limit
+
 
 	## Counts an attack at [param at]; false when it is refused.
 	func check(at: Vector2i) -> bool:
@@ -158,6 +163,7 @@ class SpotCounter:
 			count += 1
 			return true
 		return false
+
 
 	## Whether an attack at [param at] would be allowed with a count to spare, without counting it (the skill
 	## engine's pre-check, CUserLocal::CanAttackSamePos 0x142929EC0: count + 1 < limit).
@@ -189,8 +195,15 @@ const RING_SLOTS: Array[int] = [12, 13, 15, 16]
 const BODY_ID: int = 2000
 const HEAD_ID: int = 12000
 ## Avatar parts as [code][category, item id][/code] pairs, body and head first.
-@export var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000],
-		["Coat", 1040002], ["Pants", 1060002], ["Shoes", 1072001]]
+@export var look: Array = [
+	["", 2000],
+	["", 12000],
+	["Face", 20000],
+	["Hair", 30000],
+	["Coat", 1040002],
+	["Pants", 1060002],
+	["Shoes", 1072001],
+]
 ## Level, job and ability points; the totals with equipment are worked out on [method spawn].
 @export var stats := CharacterStats.new()
 ## The arrows or throwing stars a ranged weapon fires (an item id, 0 for none). There is no inventory yet, so
@@ -201,12 +214,14 @@ var sitting: bool = false
 ## Sit key tries first (true when it sat or asked to).
 var furniture_seated: bool = false
 var sit_action: StringName = &"sit"
-var furniture_sit: Callable = func() -> bool: return false
+var furniture_sit: Callable = func() -> bool:
+	return false
 var seat_id: int = -1
 ## The map's seats (set by the field).
 var seats: Array[Vector2i] = []
 ## The party members a party skill reaches, as its request's mask (set by the field; skills.md 19).
-var get_party_mask: Callable = func(_skill: SkillData, _level: int) -> int: return Packet.NO_PARTY_MASK
+var get_party_mask: Callable = func(_skill: SkillData, _level: int) -> int:
+	return Packet.NO_PARTY_MASK
 var _sit_pending: bool = false
 var _quest_bulb: SpriteAnimationPlayer
 var _sit_request_ms: int = -SIT_GAP_MS
@@ -214,13 +229,16 @@ var _sit_request_ms: int = -SIT_GAP_MS
 var _buff_request_until_ms: int = 0
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
 ## server's SKILL_COOLDOWN).
-var skill_cooldowns: Dictionary[int, Array] = {}
+var skill_cooldowns: Dictionary[int, Array] = { }
 ## Shows a system line (a refused skill; set by the field).
-var show_message: Callable = func(_text: String) -> void: pass
+var show_message: Callable = func(_text: String) -> void:
+	pass
 ## Shows a notice dialog (set by the field).
-var show_notice: Callable = func(_text: String) -> void: pass
+var show_notice: Callable = func(_text: String) -> void:
+	pass
 ## Whether a dialog that blocks sitting is open (an NPC dialog, a shop or storage, a notice; set by the field).
-var is_dialog_open: Callable = func() -> bool: return false
+var is_dialog_open: Callable = func() -> bool:
+	return false
 ## The map's info (field limits, "noSkill"), set by the field.
 var map_info: MapInfoData
 var _last_message_ms: int = -MESSAGE_GAP_MS
@@ -250,7 +268,7 @@ var top_layer: Node2D
 var _top_anchor: Node2D
 ## The character's items as the server last reported them: tab → slot → [code][item id, count][/code] (the
 ## field's, kept from map to map).
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 var body_attack := BodyAttack.new()
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
@@ -290,7 +308,7 @@ var _spot_attacks := SpotCounter.new(SAME_SPOT_LIMIT)
 var _spot_cooltime_skills := SpotCounter.new(SAME_SPOT_COOLTIME_LIMIT)
 var _spot_special_skills := SpotCounter.new(SAME_SPOT_SPECIAL_LIMIT)
 ## Classic World's skill reuse map (CUserLocal +19048): when each skill can be used again, by skill id.
-var _skill_reuse_until_ms: Dictionary[int, int] = {}
+var _skill_reuse_until_ms: Dictionary[int, int] = { }
 ## When the unusable-weapon message was last shown (CUserLocal +18796).
 ## True when the character holds no weapon (and attacks with [constant BAREHANDS]).
 var barehanded: bool = false
@@ -304,7 +322,7 @@ var frozen_field: bool = false
 var _attack_requested: bool = false
 var _requested_skill: int = 0
 ## Held actions ignored until a field time (a press that closed the chat box; [method hold_off]).
-var _held_off: Dictionary[StringName, int] = {}
+var _held_off: Dictionary[StringName, int] = { }
 ## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
 ## can't start (+0x2B2C).
 var _teleport_pending: bool = false
@@ -324,7 +342,10 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	avatar.once_frame_reached.connect(_on_attack_frame)
 	controller.landed_hard.connect(_on_landed_hard)
 	# CW plays the jump sound (live, confirmed by the user).
-	controller.jumped.connect(func() -> void: Sfx.play(self, "Game/Jump"))
+	controller.jumped.connect(
+		func() -> void:
+			Sfx.play(self, "Game/Jump"),
+	)
 	_track(controller)
 
 
@@ -366,8 +387,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		var prone: bool = MoveAction.get_action(controller.move_action) == MoveAction.PRONE
 		controller.set_input(0, 1 if prone and vertical > 0 else 0)
 	else:
-		controller.set_input(
-				int(_is_held(&"move_right")) - int(_is_held(&"move_left")), vertical)
+		controller.set_input(int(_is_held(&"move_right")) - int(_is_held(&"move_left")), vertical)
 	controller.work(elapsed_ms)
 	if not controller.dead and not is_stunned():
 		_enter_touched_portal()
@@ -420,8 +440,16 @@ func try_attack(now_ms: int, mobs: Array[Mob]) -> void:
 		var claw: bool = WeaponAttack.get_weapon_type(weapon.id) == WeaponAttack.WeaponType.CLAW
 		swing = _shoot_after_melee_try(mobs, facing_left, not (claw and airborne), airborne and not claw)
 	elif _check_same_spot(null, 0):
-		swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
-				ClientRandom.character, stats)
+		swing = CharacterAttack.start(
+			weapon,
+			avatar,
+			shown_position,
+			facing_left,
+			prone,
+			mobs,
+			ClientRandom.character,
+			stats,
+		)
 	_play_swing(swing, now_ms)
 
 
@@ -451,8 +479,7 @@ func is_stunned() -> bool:
 func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	# Sealed, stunned or sitting: every skill use is refused silently (buffs.md 9; skills.md 5.6); so is any use on a
 	# Truth Booth field, whatever path it comes from (key or skill window).
-	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or sitting or frozen_field \
-			or refuse_while_morphed():
+	if stats.temporary.has_stat(TemporaryStats.SEAL) or is_stunned() or sitting or frozen_field or refuse_while_morphed():
 		return
 	if TemporaryStats.is_buff_skill(skill_id):
 		_try_buff(skill_id, now_ms)
@@ -485,8 +512,10 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		_show_refusal(COOLDOWN_MESSAGE, now_ms)
 		return
 	# Teleport's 120 ms lockout blocks only process-8 skills (skills.md 5.4; none live).
-	if TELEPORT_LOCKOUT_PROCESS in skill.get_process_types() \
-			and (_now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending):
+	if (
+		TELEPORT_LOCKOUT_PROCESS in skill.get_process_types()
+		and (_now_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending)
+	):
 		return
 	if not _fits_skill_weapon(skill, now_ms):
 		return
@@ -515,14 +544,42 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	match kind:
 		SkillData.AttackKind.MAGIC:
 			if skill.id == SkillData.THREE_SNAILS and prone:
-				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, true, mobs,
-						ClientRandom.character, stats)
+				swing = CharacterAttack.start(
+					weapon,
+					avatar,
+					shown_position,
+					facing_left,
+					true,
+					mobs,
+					ClientRandom.character,
+					stats,
+				)
 			elif skill.get_process_type() == SkillData.BOX_MAGIC_PROCESS:
-				swing = CharacterAttack.cast_area(weapon, avatar, shown_position, facing_left, mobs,
-						ClientRandom.character, skill, skill_level, stats.job)
+				swing = CharacterAttack.cast_area(
+					weapon,
+					avatar,
+					shown_position,
+					facing_left,
+					mobs,
+					ClientRandom.character,
+					skill,
+					skill_level,
+					stats.job,
+				)
 			else:
-				swing = CharacterAttack.cast(weapon, avatar, shown_position, facing_left, mobs,
-						ClientRandom.character, skill, skill_level, stats.job, controller.space, controller.group)
+				swing = CharacterAttack.cast(
+					weapon,
+					avatar,
+					shown_position,
+					facing_left,
+					mobs,
+					ClientRandom.character,
+					skill,
+					skill_level,
+					stats.job,
+					controller.space,
+					controller.group,
+				)
 		SkillData.AttackKind.SHOOT:
 			var needed: int = skill.get_value(skill_level, "bulletConsume")
 			if needed <= 0:
@@ -530,28 +587,74 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 			_bullet_used = find_bullet(needed) if not prone else []
 			bullet = get_bullet(_bullet_used)
 			if bullet == null and not prone and WeaponAttack.is_shoot_weapon(weapon):
-				_show_notice(NO_STARS_MESSAGE if WeaponAttack.get_weapon_type(weapon.id) \
-						== WeaponAttack.WeaponType.CLAW else NO_ARROWS_MESSAGE, now_ms)
+				_show_notice(
+					NO_STARS_MESSAGE if WeaponAttack.get_weapon_type(weapon.id) == WeaponAttack.WeaponType.CLAW else NO_ARROWS_MESSAGE,
+					now_ms,
+				)
 			if bullet != null:
 				var shot_range: int = skill.get_value(skill_level, "range")
-				shot_range = (shot_range + _get_shoot_range_bonus(true) if shot_range > 0
-						else WeaponAttack.get_shoot_range(weapon) + _get_shoot_range_bonus(false))
-				swing = CharacterAttack.shoot_skill(weapon, avatar, shown_position, facing_left, mobs,
-						ClientRandom.character, bullet, controller.space, controller.group, stats.job, skill,
-						skill_level, shot_range)
+				shot_range = (
+					shot_range + _get_shoot_range_bonus(true)
+					if shot_range > 0
+					else WeaponAttack.get_shoot_range(weapon) + _get_shoot_range_bonus(false)
+				)
+				swing = CharacterAttack.shoot_skill(
+					weapon,
+					avatar,
+					shown_position,
+					facing_left,
+					mobs,
+					ClientRandom.character,
+					bullet,
+					controller.space,
+					controller.group,
+					stats.job,
+					skill,
+					skill_level,
+					shot_range,
+				)
 			elif _check_same_spot(null, 0):
 				# Without ammunition the legacy melee goes instead, counted like a basic attack (combat.md 24-26).
-				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, prone, mobs,
-						ClientRandom.character, stats)
+				swing = CharacterAttack.start(
+					weapon,
+					avatar,
+					shown_position,
+					facing_left,
+					prone,
+					mobs,
+					ClientRandom.character,
+					stats,
+				)
 		_:
 			if skill.is_rush():
-				swing = CharacterAttack.rush(weapon, avatar, shown_position, facing_left, mobs,
-						ClientRandom.character, skill, skill_level, stats.job)
+				swing = CharacterAttack.rush(
+					weapon,
+					avatar,
+					shown_position,
+					facing_left,
+					mobs,
+					ClientRandom.character,
+					skill,
+					skill_level,
+					stats.job,
+				)
 				if swing != null:
 					_start_rush_dash(skill.get_value(skill_level, "range"), facing_left)
 			else:
-				swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left, false, mobs,
-						ClientRandom.character, stats, -1, true, skill, skill_level)
+				swing = CharacterAttack.start(
+					weapon,
+					avatar,
+					shown_position,
+					facing_left,
+					false,
+					mobs,
+					ClientRandom.character,
+					stats,
+					-1,
+					true,
+					skill,
+					skill_level,
+				)
 	if swing == null:
 		return
 	if swing.skill != null:
@@ -565,8 +668,11 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
 		# cooltime); the engine adds the delay to a time of its context that isn't identified (step 50000005),
 		# taken as the start.
-		_skill_reuse_until_ms[skill_id] = (now_ms + avatar.get_action_duration(swing.action_name)
-				+ skill.get_reuse_delay(0) if legacy else now_ms + skill.get_reuse_delay(skill_level))
+		_skill_reuse_until_ms[skill_id] = (
+			now_ms + avatar.get_action_duration(swing.action_name) + skill.get_reuse_delay(0)
+			if legacy
+			else now_ms + skill.get_reuse_delay(skill_level)
+		)
 	_play_swing(swing, now_ms)
 
 
@@ -631,12 +737,24 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	var skill_level: int = stats.get_skill_level(SkillData.HEAL)
 	var skill: SkillData = Assets.skill(SkillData.HEAL) if skill_level > 0 else null
-	if skill == null or not _can_attack(now_ms) or not _passes_field_gate(skill, now_ms) \
-			or not _fits_skill_weapon(skill, now_ms) or not _can_pay(skill, skill_level, now_ms):
+	if (
+		skill == null or not _can_attack(now_ms) or not _passes_field_gate(skill, now_ms)
+		or not _fits_skill_weapon(skill, now_ms) or not _can_pay(skill, skill_level, now_ms)
+	):
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	var swing: CharacterAttack.Swing = CharacterAttack.cast_heal(weapon, avatar, shown_position, facing_left, mobs,
-			ClientRandom.character, skill, skill_level, stats.job, ClientRandom.attacks)
+	var swing: CharacterAttack.Swing = CharacterAttack.cast_heal(
+		weapon,
+		avatar,
+		shown_position,
+		facing_left,
+		mobs,
+		ClientRandom.character,
+		skill,
+		skill_level,
+		stats.job,
+		ClientRandom.attacks,
+	)
 	if swing == null:
 		return
 	_pay(0, skill.get_value(skill_level, "mpCon"))
@@ -653,8 +771,10 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
 	var skill_level: int = stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD or _teleport_pending \
-			or _now_ms - _teleport_cooldown_until_ms < 0 or not _passes_field_gate(skill, now_ms):
+	if (
+		skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD or _teleport_pending
+		or _now_ms - _teleport_cooldown_until_ms < 0 or not _passes_field_gate(skill, now_ms)
+	):
 		return
 	var dx: int = int(_is_held(&"move_right")) - int(_is_held(&"move_left"))
 	var dy: int = int(_is_held(&"move_down")) - int(_is_held(&"move_up"))
@@ -749,8 +869,10 @@ func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
 func _play_afterimage(duration_ms: int) -> void:
 	var snapshot := Avatar.new()
 	snapshot.set_parts(avatar.parts, Assets.avatar_layers())
-	snapshot.show_action(avatar.action if avatar.action != &"" else &"stand1",
-			MoveAction.is_facing_left(controller.move_action))
+	snapshot.show_action(
+		avatar.action if avatar.action != &"" else &"stand1",
+		MoveAction.is_facing_left(controller.move_action),
+	)
 	# Faded as one picture, over the character (a live v83 recording).
 	var group := CanvasGroup.new()
 	group.position = position
@@ -767,8 +889,11 @@ func _play_afterimage(duration_ms: int) -> void:
 ## Whether the weapon passes [param skill]'s weapon list (skills.md 5.5): an empty list passes anything, bare hands
 ## and weapons the character can't use included; bare hands count as type 39. A failing list shows its message.
 func _fits_skill_weapon(skill: SkillData, now_ms: int) -> bool:
-	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null \
-			else WeaponAttack.get_weapon_type(BAREHANDS)
+	var weapon_type: int = (
+		WeaponAttack.get_weapon_type(weapon.id)
+		if weapon != null
+		else WeaponAttack.get_weapon_type(BAREHANDS)
+	)
 	if skill.fits_weapon(weapon_type):
 		return true
 	var bare: bool = weapon == null or weapon.id == BAREHANDS
@@ -786,7 +911,7 @@ func find_bullet(count: int) -> Array:
 	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id)
 	if is_soul_arrow_on():
 		return [0, 0, 0]
-	var slots: Dictionary = inventory.get(ItemData.Tab.USE, {})
+	var slots: Dictionary = inventory.get(ItemData.Tab.USE, { })
 	var order: Array = slots.keys()
 	order.sort()
 	for slot: int in order:
@@ -803,8 +928,10 @@ func find_bullet(count: int) -> Array:
 
 ## Whether Soul Arrow is on for the worn bow or crossbow.
 func is_soul_arrow_on() -> bool:
-	return stats.temporary.has_stat(TemporaryStats.SOUL_ARROW) and weapon != null \
-			and WeaponAttack.get_weapon_type(weapon.id) in SOUL_ARROW_WEAPONS
+	return (
+		stats.temporary.has_stat(TemporaryStats.SOUL_ARROW) and weapon != null
+		and WeaponAttack.get_weapon_type(weapon.id) in SOUL_ARROW_WEAPONS
+	)
 
 
 ## The projectile [param used] ([method find_bullet]'s answer) shoots, or null. Under Soul Arrow it is a stand-in
@@ -855,7 +982,7 @@ func _passes_field_gate(skill: SkillData, now_ms: int) -> bool:
 	if moving and limit & MapInfoData.FieldLimit.LIMIT_MOVE_SKILLS:
 		_show_notice(FIELD_SKILL_MESSAGE, now_ms)
 		return false
-	if map_info != null and is_banned_by_no_skill(map_info.properties.get("noSkill", {}), skill.id):
+	if map_info != null and is_banned_by_no_skill(map_info.properties.get("noSkill", { }), skill.id):
 		_show_notice(FIELD_SKILL_MESSAGE, now_ms)
 		return false
 	if not moving and limit & MapInfoData.FieldLimit.ONLY_MOVE_SKILLS:
@@ -942,7 +1069,7 @@ func _has_item_cost(skill: SkillData, skill_level: int) -> bool:
 		return true
 	var held: int = 0
 	@warning_ignore("integer_division")
-	for entry: Array in inventory.get(item_id / 1000000, {}).values():
+	for entry: Array in inventory.get(item_id / 1000000, { }).values():
 		if int(entry[0]) == item_id:
 			held += int(entry[1])
 	return held >= skill.get_value(skill_level, "itemConNo", 1)
@@ -957,7 +1084,7 @@ func is_in_dark_sight() -> bool:
 func apply_temporary_change() -> void:
 	if not is_in_dark_sight():
 		_dark_sight_cancel_sent = false
-	apply_stat_change({})
+	apply_stat_change({ })
 	_update_flash()
 	_update_morph()
 
@@ -985,8 +1112,12 @@ func _update_morph() -> void:
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
 		var effect: String = TRANSFORM_ON_LADDER_EFFECT if controller.ladder_rope != null else TRANSFORM_EFFECT
-		OneShotEffect.play(self, effects.get_animation(effect), Vector2.ZERO,
-				not MoveAction.is_facing_left(controller.move_action))
+		OneShotEffect.play(
+			self,
+			effects.get_animation(effect),
+			Vector2.ZERO,
+			not MoveAction.is_facing_left(controller.move_action),
+		)
 
 
 ## Refuses an action while transformed, with SP 2464 in the chat; true when refused.
@@ -1020,8 +1151,9 @@ func _check_same_spot(skill: SkillData, skill_level: int) -> bool:
 ## counters must have a count to spare; nothing is counted.
 func _can_count_same_spot(skill: SkillData) -> bool:
 	var at: Vector2i = controller.get_position()
-	return _spot_attacks.can_count(at) and (skill.id not in SAME_SPOT_SPECIAL_SKILLS
-			or _spot_special_skills.can_count(at))
+	return (
+		_spot_attacks.can_count(at) and (skill.id not in SAME_SPOT_SPECIAL_SKILLS or _spot_special_skills.can_count(at))
+	)
 
 
 ## True when the character can start an attack at [param now_ms]: none is playing, the last started at least
@@ -1030,25 +1162,52 @@ func _can_count_same_spot(skill: SkillData) -> bool:
 func _can_attack(now_ms: int, rope_allowed: bool = false, during_action: bool = false) -> bool:
 	if _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
 		return false
-	return not ((avatar.is_playing_once() and not during_action) or (controller.ladder_rope != null and not rope_allowed)
-			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
+	return not (
+		(avatar.is_playing_once() and not during_action) or (controller.ladder_rope != null and not rope_allowed)
+		or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
+	)
 
 
 ## A ranged weapon's basic attack: a melee try reaching at most 65 px when [param melee_first] (kept without a
 ## mob in reach when [param keep_melee]), else, or when it found no mob, a shot.
-func _shoot_after_melee_try(mobs: Array[Mob], facing_left: bool, melee_first: bool,
-		keep_melee: bool) -> CharacterAttack.Swing:
+func _shoot_after_melee_try(
+	mobs: Array[Mob],
+	facing_left: bool,
+	melee_first: bool,
+	keep_melee: bool,
+) -> CharacterAttack.Swing:
 	if melee_first:
 		if not _check_same_spot(null, 0):
 			return null
-		var swing: CharacterAttack.Swing = CharacterAttack.start(weapon, avatar, shown_position, facing_left,
-				false, mobs, ClientRandom.character, stats, CharacterAttack.SHOT_START, keep_melee)
+		var swing: CharacterAttack.Swing = CharacterAttack.start(
+			weapon,
+			avatar,
+			shown_position,
+			facing_left,
+			false,
+			mobs,
+			ClientRandom.character,
+			stats,
+			CharacterAttack.SHOT_START,
+			keep_melee,
+		)
 		if swing == null or not swing.abandoned:
 			return swing
 	if not _check_same_spot(null, 0):
 		return null
-	return CharacterAttack.shoot(weapon, avatar, shown_position, facing_left, mobs, ClientRandom.character,
-			bullet, controller.space, controller.group, stats.job, _get_shoot_range_bonus(false))
+	return CharacterAttack.shoot(
+		weapon,
+		avatar,
+		shown_position,
+		facing_left,
+		mobs,
+		ClientRandom.character,
+		bullet,
+		controller.space,
+		controller.group,
+		stats.job,
+		_get_shoot_range_bonus(false),
+	)
 
 
 ## The range passives add to shots (CSkillInfo::GetShootRange 0x14080EAD0): The Eye of Amazon (3000001) for
@@ -1095,8 +1254,10 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	for shot: CharacterAttack.Shot in swing.shots:
 		_shots.append([shot, now_ms + shot.start_ms, null])
 	# Classic World rolls Power Knockback's "prop" once per attack (QueueDamage step 0x142A00F30).
-	var pushed: bool = (swing.skill != null and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
-			and ClientRandom.attacks.next() % 100 < swing.skill.get_value(swing.skill_level, "prop"))
+	var pushed: bool = (
+		swing.skill != null and swing.skill.id == CharacterAttack.POWER_KNOCKBACK
+		and ClientRandom.attacks.next() % 100 < swing.skill.get_value(swing.skill_level, "prop")
+	)
 	# An attack skill plays its Use as it starts, and its Hit on each mob it hits (else the mob's Damage).
 	var hit_sound: String = ""
 	if swing.skill != null:
@@ -1111,39 +1272,76 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 ## Rolls [param swing]'s damage on each target, queues the hits from [param now_ms] and sends the attack packet
 ## (melee, magic or shoot). A skill with "extraSkillInfo" schedules its sub-skill on the first mob actually hit, at
 ## that mob's first hit time + the delay (skills.md 26); marker 48 then clears the main hit's damage.
-func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bool, pushed: bool,
-		hit_sound: String) -> void:
+func _resolve_targets(
+	swing: CharacterAttack.Swing,
+	now_ms: int,
+	facing_left: bool,
+	pushed: bool,
+	hit_sound: String,
+) -> void:
 	var sub: Array[int] = [0, 0]
 	if swing.skill != null:
 		sub = swing.skill.get_sub_skill()
-	var cleared: bool = swing.skill != null \
-			and SkillData.CLEARED_DAMAGE_PROCESS in swing.skill.get_process_types()
+	var cleared: bool = swing.skill != null and SkillData.CLEARED_DAMAGE_PROCESS in swing.skill.get_process_types()
 	var sent_targets: Array = []
 	for target_index: int in swing.targets.size():
 		var target: CharacterAttack.Target = swing.targets[target_index]
 		var lines: Array[DamageFormulas.Line]
 		if swing.skill != null and swing.skill.id == SkillData.HEAL:
 			# t = the party members healed (the character alone) + the undead hit (combat.md "Heal vs undead").
-			lines = DamageFormulas.roll_heal(stats, target.mob.data, ClientRandom.damage, swing.skill, swing.skill_level,
-					1 + mini(swing.targets.size(), CharacterAttack.MAX_CANDIDATES), target.mob.temporary)
+			lines = DamageFormulas.roll_heal(
+				stats,
+				target.mob.data,
+				ClientRandom.damage,
+				swing.skill,
+				swing.skill_level,
+				1 + mini(swing.targets.size(), CharacterAttack.MAX_CANDIDATES),
+				target.mob.temporary,
+			)
 		elif swing.magic:
-			lines = DamageFormulas.roll_magic(stats, target.mob.data, target.line_ms.size(), ClientRandom.damage,
-					swing.skill, swing.skill_level, target.mob.temporary)
+			lines = DamageFormulas.roll_magic(
+				stats,
+				target.mob.data,
+				target.line_ms.size(),
+				ClientRandom.damage,
+				swing.skill,
+				swing.skill_level,
+				target.mob.temporary,
+			)
 		else:
-			lines = DamageFormulas.roll_attack(stats, weapon.id if weapon != null else 0, swing.action,
-					target.mob.data, target.line_ms.size(), ClientRandom.damage, swing.projectile_attack,
-					swing.skill, swing.skill_level, target.mob.temporary, target_index)
+			lines = DamageFormulas.roll_attack(
+				stats,
+				weapon.id if weapon != null else 0,
+				swing.action,
+				target.mob.data,
+				target.line_ms.size(),
+				ClientRandom.damage,
+				swing.projectile_attack,
+				swing.skill,
+				swing.skill_level,
+				target.mob.temporary,
+				target_index,
+			)
 		var knockback_type: int = 1
 		if swing.shots.is_empty() and not swing.magic:
 			if swing.skill != null:
-				knockback_type = CharacterAttack.get_skill_knockback(swing.skill, weapon, target.mob.data, pushed,
-						ClientRandom.attacks)
+				knockback_type = CharacterAttack.get_skill_knockback(
+					swing.skill,
+					weapon,
+					target.mob.data,
+					pushed,
+					ClientRandom.attacks,
+				)
 			else:
-				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data,
-						ClientRandom.attacks)
-		if sub[0] != 0 and lines.any(func(line: DamageFormulas.Line) -> bool: return line.damage > 0):
-			_sub_skills.append([now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob,
-					facing_left, swing.action])
+				knockback_type = CharacterAttack.roll_knockback(weapon, target.mob.data, ClientRandom.attacks)
+		var any_damage: bool = lines.any(
+			func(line: DamageFormulas.Line) -> bool:
+				return line.damage > 0,
+		)
+		if sub[0] != 0 and any_damage:
+			_sub_skills.append(
+				[now_ms + target.line_ms[0] + sub[1], sub[0], swing.skill_level, target.mob, facing_left, swing.action]
+			)
 			sub = [0, 0]
 		# Marker 48 clears the damage and draws no number, except "Miss" for a line that missed (P4-15).
 		var numberless: Array[bool] = []
@@ -1155,17 +1353,36 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 		var damages: Array[int] = []
 		var criticals: Array[bool] = []
 		for index: int in lines.size():
-			target.mob.queue_hit(now_ms + target.line_ms[index], lines[index].damage, facing_left,
-					target.hit_effect, target.hit_offset, lines[index].critical, knockback_type,
-					target.hit_animations, index, hit_sound, numberless[index], target.push_to_x)
+			target.mob.queue_hit(
+				now_ms + target.line_ms[index],
+				lines[index].damage,
+				facing_left,
+				target.hit_effect,
+				target.hit_offset,
+				lines[index].critical,
+				knockback_type,
+				target.hit_animations,
+				index,
+				hit_sound,
+				numberless[index],
+				target.push_to_x,
+			)
 			damages.append(lines[index].damage)
 			criticals.append(lines[index].critical)
 		# How the hit looks, for the others (remote-players.md 20): the weapon's hit effect or the skill hit drawn.
 		var hits: Array = swing.skill.get_hits(swing.skill_level) if swing.skill != null else []
 		var hit_index: int = hits.find(target.hit_animations[0]) if not target.hit_animations.is_empty() else -1
-		sent_targets.append({"id": target.mob.object_id, "damage": damages, "critical": criticals,
-				"delays": target.line_ms.duplicate(), "effect": target.hit_effect, "hit": hit_index,
-				"offset": [target.hit_offset.x, target.hit_offset.y]})
+		sent_targets.append(
+			{
+				"id": target.mob.object_id,
+				"damage": damages,
+				"critical": criticals,
+				"delays": target.line_ms.duplicate(),
+				"effect": target.hit_effect,
+				"hit": hit_index,
+				"offset": [target.hit_offset.x, target.hit_offset.y],
+			}
+		)
 	var op: int = Packet.MELEE_ATTACK
 	if swing.magic:
 		op = Packet.MAGIC_ATTACK
@@ -1174,16 +1391,26 @@ func _resolve_targets(swing: CharacterAttack.Swing, now_ms: int, facing_left: bo
 	# A shot names the ammunition it used; the server takes it (combat.md "Attack packets").
 	var used: Array = _bullet_used if not swing.shots.is_empty() else []
 	# A shot under Soul Arrow also names the Soul Arrow skill (items.md "Ammo" 5).
-	var soul_arrow: int = stats.temporary.get_reason(TemporaryStats.SOUL_ARROW) \
-			if op == Packet.SHOOT_ATTACK and is_soul_arrow_on() else 0
-	var message: Dictionary = Packet.attack(op, swing.skill.id if swing.skill != null else 0, swing.skill_level,
-			sent_targets, used, soul_arrow)
+	var soul_arrow: int = (
+		stats.temporary.get_reason(TemporaryStats.SOUL_ARROW)
+		if (op == Packet.SHOOT_ATTACK and is_soul_arrow_on())
+		else 0
+	)
+	var message: Dictionary = Packet.attack(
+		op,
+		swing.skill.id if swing.skill != null else 0,
+		swing.skill_level,
+		sent_targets,
+		used,
+		soul_arrow,
+	)
 	# What the others draw: the action at its speed, the facing, the hit time and the projectiles' flights.
 	var shots: Array = []
 	for shot: CharacterAttack.Shot in swing.shots:
 		shots.append([shot.start_ms, shot.start.x, shot.start.y, shot.end.x, shot.end.y, shot.flight_ms])
-	message.merge({"action": String(swing.action_name), "speed": swing.delay_scale, "left": facing_left,
-		"shots": shots})
+	message.merge(
+		{ "action": String(swing.action_name), "speed": swing.delay_scale, "left": facing_left, "shots": shots }
+	)
 	_send(message)
 
 
@@ -1198,8 +1425,14 @@ func _fire_sub_skills(now_ms: int, mobs: Array[Mob]) -> void:
 		var skill: SkillData = Assets.skill(int(entry[1]))
 		if skill == null or not is_instance_valid(mob):
 			continue
-		var swing: CharacterAttack.Swing = CharacterAttack.sub_skill(weapon, mob.shown_position, bool(entry[4]),
-				mobs, skill, int(entry[2]))
+		var swing: CharacterAttack.Swing = CharacterAttack.sub_skill(
+			weapon,
+			mob.shown_position,
+			bool(entry[4]),
+			mobs,
+			skill,
+			int(entry[2]),
+		)
 		# The sub-skill's damage takes the triggering action's row: Arrow Bomb's explosion is a shot (P4-05).
 		swing.action = int(entry[5])
 		_resolve_targets(swing, now_ms, bool(entry[4]), false, "")
@@ -1254,11 +1487,17 @@ func _on_attack_frame(once_action: StringName, index: int) -> void:
 ## Ignored while invincible or dead; no roll, defense or stance.
 func check_obstacles(obstacles: Array[MapObject]) -> void:
 	_obstacles = obstacles
-	if obstacles.is_empty() or not body_attack.is_vulnerable() or is_dashing() \
-			or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
+	if (
+		obstacles.is_empty() or not body_attack.is_vulnerable() or is_dashing()
+		or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
+	):
 		return
-	var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous,
-			avatar.get_morph_box())
+	var area: Rect2i = BodyAttack.get_character_area(
+		controller.move_action,
+		shown_position,
+		shown_previous,
+		avatar.get_morph_box(),
+	)
 	for index: int in range(obstacles.size() - 1, -1, -1):
 		var obstacle: MapObject = obstacles[index]
 		if not is_instance_valid(obstacle):
@@ -1285,8 +1524,12 @@ func check_obstacles(obstacles: Array[MapObject]) -> void:
 ## invulnerability down; call after [method tick].
 func check_mob_touch(mobs: Array[Mob]) -> void:
 	if body_attack.is_vulnerable() and MoveAction.get_action(controller.move_action) != MoveAction.DEAD:
-		var area: Rect2i = BodyAttack.get_character_area(controller.move_action, shown_position, shown_previous,
-				avatar.get_morph_box())
+		var area: Rect2i = BodyAttack.get_character_area(
+			controller.move_action,
+			shown_position,
+			shown_previous,
+			avatar.get_morph_box(),
+		)
 		for mob: Mob in mobs:
 			# In Dark Sight touch does nothing (combat.md 27; no live mob ignores it).
 			if is_in_dark_sight() and not mob.data.info.get("ignoreDarksightBodyAttack", false):
@@ -1325,17 +1568,27 @@ func _touches_any(area: Rect2i, mob_areas: Array[Rect2i]) -> bool:
 func _on_mob_touched(mob: Mob) -> void:
 	if is_dashing():
 		return
-	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken,
-			mob.temporary)
+	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, null, ClientRandom.damage_taken, mob.temporary)
 	var reflect: Array = _roll_reflect(mob) if outcome[0] == DamageFormulas.Result.HIT else [0, false]
 	if not _take_damage(outcome, 0, [mob.object_id, -1], int(reflect[0])):
 		return
 	# The reflect is queued on the mob like a hit, 100 ms later: its number and its hit reaction (combat.md 47).
 	if int(reflect[0]) > 0:
-		mob.queue_hit(_now_ms + REFLECT_DELAY_MS, int(reflect[0]), MoveAction.is_facing_left(controller.move_action),
-				"", Vector2i.ZERO, bool(reflect[1]))
-	var knockback: Vector2 = BodyAttack.get_knockback(shown_position, shown_previous, mob.shown_position,
-			mob.shown_previous, controller.ladder_rope != null)
+		mob.queue_hit(
+			_now_ms + REFLECT_DELAY_MS,
+			int(reflect[0]),
+			MoveAction.is_facing_left(controller.move_action),
+			"",
+			Vector2i.ZERO,
+			bool(reflect[1]),
+		)
+	var knockback: Vector2 = BodyAttack.get_knockback(
+		shown_position,
+		shown_previous,
+		mob.shown_position,
+		mob.shown_previous,
+		controller.ladder_rope != null,
+	)
 	if knockback != Vector2.ZERO and not _rolls_stance():
 		controller.add_impact(knockback.x, knockback.y)
 
@@ -1347,8 +1600,14 @@ func _roll_reflect(mob: Mob) -> Array:
 	if DamageFormulas.get_invincible_rate(stats) <= 0.0:
 		return [0, false]
 	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
-	return DamageFormulas.roll_dot(stats, skill, stats.temporary.get_n(TemporaryStats.INVINCIBLE), mob.data,
-			mob.temporary, ClientRandom.damage_taken.next() % 100)
+	return DamageFormulas.roll_dot(
+		stats,
+		skill,
+		stats.temporary.get_n(TemporaryStats.INVINCIBLE),
+		mob.data,
+		mob.temporary,
+		ClientRandom.damage_taken.next() % 100,
+	)
 
 
 ## Whether a hit's knockback is cancelled by stance (combat.md 48: Dagger Mastery for bandits with a dagger, Iron
@@ -1365,15 +1624,19 @@ func _rolls_stance() -> bool:
 ## the hit timer is at zero; no avoid roll or defense), knocking the character back the way it faces. Maps with
 ## [constant MapInfoData.FieldLimit.NO_FALL_DAMAGE] take none; flight maps' ×100 isn't modeled.
 func _on_landed_hard(fast_falling_updates: int) -> void:
-	if (body_attack.timer_ms != 0 or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
-			or controller.space.field_limit & MapInfoData.FieldLimit.NO_FALL_DAMAGE):
+	if (
+		body_attack.timer_ms != 0 or MoveAction.get_action(controller.move_action) == MoveAction.DEAD
+		or controller.space.field_limit & MapInfoData.FieldLimit.NO_FALL_DAMAGE
+	):
 		return
 	@warning_ignore("integer_division")
 	var damage: int = maxi(1, 36 - 336 / (fast_falling_updates - 18))
 	_take_damage([DamageFormulas.Result.HIT, damage])
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
-	controller.add_impact(-BodyAttack.KNOCKBACK_SPEED if facing_left else BodyAttack.KNOCKBACK_SPEED,
-			-BodyAttack.KNOCKBACK_SPEED)
+	controller.add_impact(
+		-BodyAttack.KNOCKBACK_SPEED if facing_left else BodyAttack.KNOCKBACK_SPEED,
+		-BodyAttack.KNOCKBACK_SPEED,
+	)
 
 
 ## Takes a mob attack that landed (CUserLocal::SetDamaged 0x9581A9 with the attack): ignored while
@@ -1403,8 +1666,13 @@ func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
 ## Lands hit [param index] of [param line_count] of a mob attack: damage, the hit effect, and the knockback (none on
 ## a miss or guard).
 func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0, line_count: int = 1) -> void:
-	var outcome: Array = DamageFormulas.roll_hit_taken(stats, mob.data, hit.attack, ClientRandom.damage_taken,
-			mob.temporary)
+	var outcome: Array = DamageFormulas.roll_hit_taken(
+		stats,
+		mob.data,
+		hit.attack,
+		ClientRandom.damage_taken,
+		mob.temporary,
+	)
 	if not _take_damage(outcome, index, [mob.object_id, hit.attack.index], 0, line_count):
 		return
 	# The mob's CharDam<attack + 1>, unless the attack has its own hit effect (audio.md 15).
@@ -1414,8 +1682,9 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0, line_count:
 	if _rolls_stance():
 		return
 	if hit.attack.knockback:
-		var speed: float = BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null \
-				else BodyAttack.STRONG_KNOCKBACK_AIR
+		var speed: float = (
+			BodyAttack.STRONG_KNOCKBACK_GROUND if controller.foothold != null else BodyAttack.STRONG_KNOCKBACK_AIR
+		)
 		controller.add_impact(-speed if mob.shown_position.x > shown_position.x else speed, 0.0)
 	else:
 		controller.add_impact(BodyAttack.KNOCKBACK_SPEED * hit.direction, -BodyAttack.KNOCKBACK_SPEED)
@@ -1426,8 +1695,13 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0, line_count:
 ## guard "guard", making it invulnerable the same while without flashing. Hit [param index] of a multi-hit attack
 ## shows its number 200 ms × index late and 20 px × index higher (animation-and-effects.md 16-17). Returns true
 ## for a hit.
-func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], reflect: int = 0,
-		line_count: int = 1) -> bool:
+func _take_damage(
+	outcome: Array,
+	index: int = 0,
+	source: Array = [0, -1],
+	reflect: int = 0,
+	line_count: int = 1,
+) -> bool:
 	var hit: bool = outcome[0] == DamageFormulas.Result.HIT
 	# Damage stands a sitting character up (field.md "Seats and chairs" 7).
 	if hit and sitting:
@@ -1442,8 +1716,14 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 		_send(Packet.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect))
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
-		_send(Packet.user_hit(0, Packet.HIT_RESULT_GUARD if outcome[0] == DamageFormulas.Result.GUARD
-				else Packet.HIT_RESULT_MISS))
+		_send(
+			Packet.user_hit(
+				0,
+				(Packet.HIT_RESULT_GUARD
+					if outcome[0] == DamageFormulas.Result.GUARD
+					else Packet.HIT_RESULT_MISS),
+			)
+		)
 		# A shield block plays Game/Guard (audio.md 12; Phase 3 audit AUD-04).
 		if outcome[0] == DamageFormulas.Result.GUARD:
 			Sfx.play(self, "Game/Guard")
@@ -1453,9 +1733,14 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 	if hit or line_count > 1:
 		var mp_damage: int = get_magic_guard_share(damage) if hit else 0
 		damage_taken.emit((damage - mp_damage) if hit else 0, mp_damage, index, line_count)
-	damage_shown.emit(damage if hit else 0, DamageNumber.Style.TAKEN,
-			get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index), false,
-			outcome[0] == DamageFormulas.Result.GUARD, DAMAGE_STAGGER_MS * index)
+	damage_shown.emit(
+		damage if hit else 0,
+		DamageNumber.Style.TAKEN,
+		get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index),
+		false,
+		outcome[0] == DamageFormulas.Result.GUARD,
+		DAMAGE_STAGGER_MS * index,
+	)
 	if hit:
 		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
 		controller.start_alert()
@@ -1466,9 +1751,16 @@ func _take_damage(outcome: Array, index: int = 0, source: Array = [0, -1], refle
 ## stays.
 func set_appearance(appearance: Dictionary) -> void:
 	var skin: int = int(appearance.get("skin", 0))
-	var parts: Array = [["", BODY_ID + skin], ["", HEAD_ID + skin], ["Face", int(appearance.get("face", 20000))],
-			["Hair", int(appearance.get("hair", 30000))]]
-	look = parts + look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) != 0)
+	var parts: Array = [
+		["", BODY_ID + skin],
+		["", HEAD_ID + skin],
+		["Face", int(appearance.get("face", 20000))],
+		["Hair", int(appearance.get("hair", 30000))],
+	]
+	look = parts + look.filter(
+		func(entry: Array) -> bool:
+			return EquipSlots.get_slot(int(entry[1])) != 0,
+	)
 	if avatar != null:
 		_dress()
 
@@ -1476,11 +1768,14 @@ func set_appearance(appearance: Dictionary) -> void:
 ## Builds the avatar from [member look] (and the parts it implies) and works out the totals with it.
 func _dress() -> void:
 	var avatar_parts: Array[AvatarPartData] = []
-	barehanded = look.all(func(entry: Array) -> bool: return entry[0] != "Weapon")
+	barehanded = look.all(
+		func(entry: Array) -> bool:
+			return entry[0] != "Weapon",
+	)
 	weapon = null
 	shield = null
 	_afterimage = null
-	var found_mixes: Dictionary = {}
+	var found_mixes: Dictionary = { }
 	for entry: Array in look + _get_implicit_parts():
 		var part: AvatarPartData = Avatar.resolve_part(entry[0], int(entry[1]), found_mixes)
 		if part != null:
@@ -1538,8 +1833,10 @@ func press_sit() -> void:
 ## soon, at 0 HP, already sitting, not standing still or in Dark Sight; with a notice on noChair maps or for the
 ## other gender's chair; silently below its reqLevel; SP 132 while a dialog is open.
 func use_chair(item_id: int) -> void:
-	if not _can_request_sit() or stats.hp <= 0 or sitting or not _is_still() \
-			or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) or is_stunned() or refuse_while_morphed():
+	if (
+		not _can_request_sit() or stats.hp <= 0 or sitting or not _is_still()
+		or stats.temporary.has_stat(TemporaryStats.DARK_SIGHT) or is_stunned() or refuse_while_morphed()
+	):
 		return
 	if map_info != null and int(map_info.properties.get("noChair", 0)) != 0:
 		show_message.call(NO_CHAIR)
@@ -1609,8 +1906,10 @@ func _can_request_sit() -> bool:
 
 
 func _is_still() -> bool:
-	return controller.foothold != null and controller.vx == 0.0 and controller.vy == 0.0 \
-			and not avatar.is_playing_once() and not controller.dead
+	return (
+		controller.foothold != null and controller.vx == 0.0 and controller.vy == 0.0
+		and not avatar.is_playing_once() and not controller.dead
+	)
 
 
 func _request_sit(new_seat: int, new_chair: int) -> void:
@@ -1621,7 +1920,7 @@ func _request_sit(new_seat: int, new_chair: int) -> void:
 
 ## The first chair held: the Set-up tab from slot 1.
 func _get_first_chair() -> int:
-	var slots: Dictionary = inventory.get(ItemData.Tab.SETUP, {})
+	var slots: Dictionary = inventory.get(ItemData.Tab.SETUP, { })
 	var ordered: Array = slots.keys()
 	ordered.sort()
 	for slot: int in ordered:
@@ -1692,7 +1991,7 @@ static func get_ring_value_in(tabs: Dictionary, key: String) -> int:
 	var found: int = 0
 	for slot: int in RING_SLOTS:
 		for place: Array in [[ItemData.Tab.DECO, -(EquipSlots.CASH_OFFSET + slot)], [ItemData.Tab.EQUIP, -slot]]:
-			var slots: Dictionary = tabs.get(place[0], {})
+			var slots: Dictionary = tabs.get(place[0], { })
 			if not slots.has(place[1]):
 				continue
 			var item: ItemData = Assets.item(int(slots[place[1]][0]))
@@ -1706,10 +2005,13 @@ static func get_ring_value_in(tabs: Dictionary, key: String) -> int:
 ## face and hair and takes the worn items, a cash item hiding the normal one of its slot; the totals count every
 ## worn normal item, hidden or not ([method _compute_stats]).
 func refresh_equipment() -> void:
-	var new_look: Array = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
-	var cash_slots: Dictionary = inventory.get(ItemData.Tab.DECO, {})
+	var new_look: Array = look.filter(
+		func(entry: Array) -> bool:
+			return EquipSlots.get_slot(int(entry[1])) == 0,
+	)
+	var cash_slots: Dictionary = inventory.get(ItemData.Tab.DECO, { })
 	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
-		var slots: Dictionary = inventory.get(tab, {})
+		var slots: Dictionary = inventory.get(tab, { })
 		for slot: int in slots:
 			if slot >= 0:
 				continue
@@ -1747,7 +2049,7 @@ func apply_stat_change(changed: Dictionary) -> void:
 ## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →
 ## [code][item id, count][/code]; a count of 0 empties the slot).
 static func apply_inventory_change(items: Dictionary[int, Dictionary], tab: int, slots: Dictionary) -> void:
-	var tab_items: Dictionary = items.get_or_add(tab, {})
+	var tab_items: Dictionary = items.get_or_add(tab, { })
 	for slot: int in slots:
 		var entry: Array = slots[slot]
 		if int(entry[1]) > 0:
@@ -1779,8 +2081,12 @@ func _get_implicit_parts() -> Array:
 ## assumed).
 func _update_shoe() -> void:
 	var field_level: int = controller.space.speed_jump_limit
-	controller.attributes = MovementAttributes.for_character(stats.total_speed, stats.total_jump, field_level,
-			stats.speed_penalty)
+	controller.attributes = MovementAttributes.for_character(
+		stats.total_speed,
+		stats.total_jump,
+		field_level,
+		stats.speed_penalty,
+	)
 	# A transformation's "fs" sets the walk acceleration and drag (near-instant starts and stops at 10); a
 	# limitSpeedAndJump map's fixed attributes win (Phase 3 audit FLD-06).
 	if avatar != null and avatar.morph != null and field_level == 0:
@@ -1788,8 +2094,11 @@ func _update_shoe() -> void:
 		if force > 0.0:
 			controller.attributes.walk_acceleration = force
 			controller.attributes.walk_drag = force
-	var pace: int = (stats.get_shown_speed() + MovementAttributes.SPEED_BONUS if field_level == 0
-			else roundi(controller.attributes.walk_speed * 100.0))
+	var pace: int = (
+		stats.get_shown_speed() + MovementAttributes.SPEED_BONUS
+		if field_level == 0
+		else roundi(controller.attributes.walk_speed * 100.0)
+	)
 	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
 
 
@@ -1839,8 +2148,7 @@ func _get_booster_bonus() -> int:
 		return 0
 	var booster: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.BOOSTER))
 	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null else 0
-	return stats.temporary.get_n(TemporaryStats.BOOSTER) if booster != null and booster.fits_weapon(weapon_type) \
-			else 0
+	return stats.temporary.get_n(TemporaryStats.BOOSTER) if booster != null and booster.fits_weapon(weapon_type) else 0
 
 
 ## Rush's dash (skills.md 25): a dash queue played one step per 30 ms tick. vx = ±trunc(range / 6) px per tick:
@@ -1928,8 +2236,9 @@ func _enter_key_portal() -> void:
 
 ## Enters the touch portal the character stands in, if any (0x94DAC6, every update).
 func _enter_touched_portal() -> void:
-	var portal: PortalData = portals.find_touch_portal(int(controller.x), int(controller.y)) \
-			if portals != null else null
+	var portal: PortalData = (
+		portals.find_touch_portal(int(controller.x), int(controller.y)) if portals != null else null
+	)
 	# One request per touch: standing on it doesn't ask again (Phase 3 audit FLD-01).
 	if portal != null and portal != _touched_portal:
 		portal_entered.emit(portal, true)

@@ -36,9 +36,9 @@ const MORPH_PREFIX: int = 221
 ## A weather item's message template (String/Cash.img "msg", e.g. "%s's Snowy Message: %s"), else empty.
 @export var message: String = ""
 ## The "info" properties (e.g. "slotMax", "price"), keyed by WZ name.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## A consumable's "spec" properties (its effect: "hp", "mp", "hpR", "mpR", "time", …).
-@export var spec: Dictionary = {}
+@export var spec: Dictionary = { }
 ## The inventory icon, and the icon drawn on the ground ("iconRaw"; animated for mesos).
 @export var icon: SpriteAnimationData
 @export var icon_raw: SpriteAnimationData
@@ -49,7 +49,7 @@ const MORPH_PREFIX: int = 221
 ## A house furniture's pieces (decomp/spec/housing.md 13): "states" (state name → SpriteAnimationData; "0" is the
 ## default), "selector" (the toggle's state names) and "sounds", "seats" (each {"pos", "moveAction", "face", …}) and
 ## "dist"; empty for other items.
-@export var furniture: Dictionary = {}
+@export var furniture: Dictionary = { }
 ## A summoning sack's monsters ("mob"): [mob id, prob (percent)] each (items.md "Special consumables" 2).
 @export var summons: Array[Vector2i] = []
 
@@ -76,8 +76,10 @@ func restores_hp_or_mp() -> bool:
 func fits_pet_potion(mp: bool) -> bool:
 	var flat: int = int(spec.get("mp" if mp else "hp", 0))
 	var rate: int = int(spec.get("mpR" if mp else "hpR", 0))
-	return ItemData.get_tab(id) == ItemData.Tab.USE and (flat > 0 or rate > 0) and flat >= 0 and rate >= 0 \
-			and not ItemData.is_morph_item(self)
+	return (
+		ItemData.get_tab(id) == ItemData.Tab.USE and (flat > 0 or rate > 0)
+		and flat >= 0 and rate >= 0 and not ItemData.is_morph_item(self)
+	)
 
 
 func get_slot_max() -> int:

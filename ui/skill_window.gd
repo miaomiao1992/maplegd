@@ -210,20 +210,31 @@ func _ready() -> void:
 		return
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visibility_changed.connect(_place_first_time)
-	visibility_changed.connect(func() -> void:
-		# It is recreated on every open, so it starts on the job's own book.
-		if visible:
-			book = -1
-		else:
-			_set_hovered_row(-1))
+	visibility_changed.connect(
+		func() -> void:
+			# It is recreated on every open, so it starts on the job's own book.
+			if visible:
+				book = -1
+			else:
+				_set_hovered_row(-1),
+	)
 	var close := get_node_or_null(^"button_close") as TextureButton
 	if close != null:
 		close.pressed.connect(close_requested.emit)
 	for entry: Node in get_node(ENTRIES).get_children():
 		var row: int = entry.get_index()
-		(entry.get_node(^"SpUp") as TextureButton).pressed.connect(func() -> void: _spend(row, 1))
-		(entry.get_node(^"SpUpAll") as TextureButton).pressed.connect(func() -> void: _ask_count(row))
-	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(_first: int) -> void: _show_entries())
+		(entry.get_node(^"SpUp") as TextureButton).pressed.connect(
+			func() -> void:
+				_spend(row, 1),
+		)
+		(entry.get_node(^"SpUpAll") as TextureButton).pressed.connect(
+			func() -> void:
+				_ask_count(row),
+		)
+	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(
+		func(_first: int) -> void:
+			_show_entries(),
+	)
 	refresh()
 
 
@@ -254,8 +265,11 @@ func refresh() -> void:
 	var book_name: UiText = get_node(BOOK_NAME)
 	book_name.text = _cut(data.book_name if data != null else "", int(BOOK_NAME_SIZE.x))
 	var font: Font = book_name.font
-	var name_width: float = font.get_string_size(book_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE).x if font != null else 0.0
+	var name_width: float = (
+		font.get_string_size(book_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		if font != null
+		else 0.0
+	)
 	book_name.position.x = layout.get_vector(BOOK_NAME_AT).x + floorf((BOOK_NAME_SIZE.x - name_width) / 2.0)
 	(get_node(SP) as UiText).text = str(CharacterGrowth.get_book_sp(stats, book))
 	_skills.clear()
@@ -281,8 +295,11 @@ func _show_entries() -> void:
 		(entry.get_node(^"Background") as CanvasItem).visible = not unmet
 		(entry.get_node(^"BackgroundUnmet") as CanvasItem).visible = unmet
 		(entry.get_node(^"Line") as CanvasItem).visible = index < _skills.size() - 1
-		var icon: SpriteData = skill.icon_disabled if unmet else \
-				(skill.icon_mouse_over if entry.get_index() == _hovered_row else skill.icon)
+		var icon: SpriteData = (
+			skill.icon_disabled
+			if unmet
+			else (skill.icon_mouse_over if entry.get_index() == _hovered_row else skill.icon)
+		)
 		(entry.get_node(^"Icon") as TextureRect).texture = icon.texture if icon != null else null
 		(entry.get_node(^"Name") as UiText).text = _cut(skill.skill_name, NAME_WIDTH)
 		(entry.get_node(^"Level") as UiText).text = str(int(stats.skills.get(skill.id, 0)))
@@ -297,8 +314,10 @@ func _cut(text: String, width: int) -> String:
 	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= width:
 		return text
 	var shown: String = text
-	while shown.length() > 1 and font.get_string_size(shown + NAME_CUT, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE).x > width:
+	while (
+		shown.length() > 1
+		and font.get_string_size(shown + NAME_CUT, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
+	):
 		shown = shown.left(-1)
 	return shown + NAME_CUT
 
@@ -321,7 +340,14 @@ func _ask_count(row: int) -> void:
 	var most: int = CharacterGrowth.get_raisable(stats, skill)
 	if skill == null or most < 1:
 		return
-	number_wanted.emit(SP_PROMPT % skill.skill_name, most, 1, most, func(count: int) -> void: _spend(row, count))
+	number_wanted.emit(
+		SP_PROMPT % skill.skill_name,
+		most,
+		1,
+		most,
+		func(count: int) -> void:
+			_spend(row, count),
+	)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -386,8 +412,7 @@ func _show_tool_tip() -> void:
 func _place_tool_tip() -> void:
 	if not is_instance_valid(_tool_tip):
 		return
-	var screen: Vector2 = tool_tip_layer.size if tool_tip_layer.size != Vector2.ZERO else \
-			(get_parent() as Control).size
+	var screen: Vector2 = tool_tip_layer.size if tool_tip_layer.size != Vector2.ZERO else (get_parent() as Control).size
 	var at: Vector2 = position + get_local_mouse_position() + TOOL_TIP_FROM_MOUSE
 	at = Vector2(maxf(at.x, 0.0), maxf(at.y, 0.0))
 	if at.x + _tool_tip.size.x > screen.x - 1.0:
@@ -452,4 +477,3 @@ func _get_tab_at(at: Vector2) -> int:
 		if control.visible and Rect2(control.position, control.size).has_point(at):
 			return control.get_index()
 	return -1
-

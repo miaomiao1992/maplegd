@@ -33,9 +33,11 @@ class Element:
 	var fall_start: int = 0
 	var duration: int = 0
 
+
 	## The element as plain values, for a move message.
 	func to_array() -> Array:
 		return [kind, x, y, vx, vy, action, foothold, fall_start, duration]
+
 
 	## An element from [method to_array]'s values.
 	static func from_array(values: Array) -> Element:
@@ -50,6 +52,7 @@ class Element:
 		element.fall_start = int(values[7])
 		element.duration = int(values[8])
 		return element
+
 
 	func duplicate() -> Element:
 		var copy := Element.new()
@@ -93,14 +96,25 @@ func begin(x: int, y: int, vx: int, vy: int) -> void:
 
 ## Records [param elapsed] ms that ended in the given state (0x68AB85): extends the last element while
 ## nothing but the position changed, otherwise starts a new one.
-func record(kind: int, foothold: int, fall_start: int, x: int, y: int, vx: int, vy: int, action: int,
-		elapsed: int) -> void:
+func record(
+	kind: int,
+	foothold: int,
+	fall_start: int,
+	x: int,
+	y: int,
+	vx: int,
+	vy: int,
+	action: int,
+	elapsed: int,
+) -> void:
 	time_ms += elapsed
 	var current: Element = elements.back() if not elements.is_empty() else null
 	if kind == KIND_NORMAL or kind == KIND_FALL_START or kind == 17:
-		var same: bool = current != null and current.kind == kind and current.foothold == foothold \
-				and current.fall_start == fall_start and current.action == action \
-				and signi(current.vx) == signi(vx) and signi(current.vy) == signi(vy)
+		var same: bool = (
+			current != null and current.kind == kind and current.foothold == foothold
+			and current.fall_start == fall_start and current.action == action
+			and signi(current.vx) == signi(vx) and signi(current.vy) == signi(vy)
+		)
 		if not same and not (current != null and current.duration == 0 and current.kind == KIND_NORMAL):
 			current = Element.new()
 			elements.append(current)

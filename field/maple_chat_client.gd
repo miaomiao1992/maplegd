@@ -32,7 +32,8 @@ var room_id: int = 0
 ## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
 ## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
 var chat_records: Array[Dictionary] = []
-var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
+var is_blacklisted: Callable = func(_name_text: String) -> bool:
+	return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
 var _throttle := ChatThrottle.new()
@@ -72,9 +73,9 @@ func invite_name(name_text: String) -> void:
 				_hud.show_notice(ALREADY_IN_ROOM)
 				return
 		if _gate():
-			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_INVITE, {"name": name_text}))
+			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_INVITE, { "name": name_text }))
 	elif _gate():
-		_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CREATE, {"name": name_text}))
+		_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CREATE, { "name": name_text }))
 
 
 ## Handles /mchat, /chat and /c (any text after them is ignored; "/?" shows the help). False for other lines.
@@ -108,7 +109,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.MAPLE_CHAT_EVENT_LINE:
 			var sender: String = str(message.get("name", ""))
 			if event_room == room_id and _window != null and not is_blacklisted.call(sender):
-				chat_records.append({"sender": sender, "text": str(message.get("text", "")), "kind": 0})
+				chat_records.append({ "sender": sender, "text": str(message.get("text", "")), "kind": 0 })
 				_window.add_member_line(sender, str(message.get("text", "")))
 		Packet.MAPLE_CHAT_EVENT_MEMBERS:
 			if event_room == room_id and _window != null:
@@ -138,7 +139,10 @@ func _open_window() -> void:
 	_has_members = false
 	_window = MapleChatWindow.create()
 	chat_records = []
-	_window.report_requested.connect(func() -> void: report_wanted.emit(chat_records))
+	_window.report_requested.connect(
+		func() -> void:
+			report_wanted.emit(chat_records),
+	)
 	_window.own_id = int(_get_character_id.call())
 	_window.send_requested.connect(_send_chat)
 	_window.invite_requested.connect(_ask_invite)
@@ -169,7 +173,7 @@ func _set_members(records: Array) -> void:
 
 ## The occupied slots of [param records]: slot → record.
 static func _by_slot(records: Array) -> Dictionary:
-	var occupied: Dictionary = {}
+	var occupied: Dictionary = { }
 	for record: Variant in records:
 		if int((record as Dictionary).get("character_id", 0)) != 0:
 			occupied[int((record as Dictionary).get("slot", 0))] = record
@@ -186,22 +190,28 @@ func _get_names(records: Array) -> Array[String]:
 
 ## The invite button: asks for a name; one already in the room gets the notice, else the invite goes out.
 func _ask_invite() -> void:
-	_hud.ask_name(INVITE_PROMPT, func(name_text: String) -> void:
-		if name_text.is_empty() or _window == null:
-			return
-		for member_name: String in _get_names(_window.members):
-			if member_name.nocasecmp_to(name_text) == 0:
-				_hud.show_notice(ALREADY_IN_ROOM)
+	_hud.ask_name(
+		INVITE_PROMPT,
+		func(name_text: String) -> void:
+			if name_text.is_empty() or _window == null:
 				return
-		if _gate():
-			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_INVITE, {"name": name_text})))
+			for member_name: String in _get_names(_window.members):
+				if member_name.nocasecmp_to(name_text) == 0:
+					_hud.show_notice(ALREADY_IN_ROOM)
+					return
+			if _gate():
+				_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_INVITE, { "name": name_text })),
+	)
 
 
 func _ask_leave() -> void:
-	_hud.ask_yes_no(CONFIRM_EXIT, func() -> void:
-		if room_id != 0:
-			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_LEAVE))
-		_close())
+	_hud.ask_yes_no(
+		CONFIRM_EXIT,
+		func() -> void:
+			if room_id != 0:
+				_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_LEAVE))
+			_close(),
+	)
 
 
 func _close() -> void:
@@ -214,19 +224,27 @@ func _close() -> void:
 ## An invite to [param invite_room] from [param inviter]: a blacklisted inviter is declined at once; OK joins (unless
 ## already in a room), Cancel declines, expiry sends nothing.
 func _show_invite(invite_room: int, inviter: String) -> void:
-	var decline: Dictionary = Packet.maple_chat(Packet.MAPLE_CHAT_DECLINE, {"room_id": invite_room, "name": inviter})
+	var decline: Dictionary = Packet.maple_chat(Packet.MAPLE_CHAT_DECLINE, { "room_id": invite_room, "name": inviter })
 	# Chat Invites off declines at once, as by hand (ui-windows.md 73b).
 	if is_blacklisted.call(inviter) or not GameOptions.get_options().is_on("chat_invite"):
 		_send.call(decline)
 		return
 	# The only silent request notice (audio.md 11).
-	var notice: RequestNotice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON,
-			RequestNotice.BACKGROUND, true, true)
-	notice.answered.connect(func(accepted: bool) -> void:
-		if not accepted:
-			_send.call(decline)
-		elif room_id == 0 and _window == null:
-			_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_ACCEPT, {"room_id": invite_room})))
+	var notice: RequestNotice = _hud.show_request_notice(
+		INVITE_FROM,
+		INVITE_NAME % inviter,
+		INVITE_ICON,
+		RequestNotice.BACKGROUND,
+		true,
+		true,
+	)
+	notice.answered.connect(
+		func(accepted: bool) -> void:
+			if not accepted:
+				_send.call(decline)
+			elif room_id == 0 and _window == null:
+				_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_ACCEPT, { "room_id": invite_room })),
+	)
 
 
 ## The 500 ms gap between create, chat and invite requests.
@@ -245,4 +263,4 @@ func _send_chat(text: String) -> void:
 			_hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
 		ChatThrottle.Verdict.SEND:
 			if _gate():
-				_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CHAT, {"text": text}))
+				_send.call(Packet.maple_chat(Packet.MAPLE_CHAT_CHAT, { "text": text }))

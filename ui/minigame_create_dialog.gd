@@ -33,7 +33,10 @@ const PROMPT: Array[String] = ["Enter the name of the room for the", "minigame."
 const PROMPT_AT := Vector2(50, 19)
 const PROMPT_PITCH: float = 15.0
 const SCENE_NAME: String = "MinigameCreateDialog"
-const KIND_NODES: Dictionary[int, String] = {Packet.MINI_ROOM_OMOK: "Omok", Packet.MINI_ROOM_MATCH_CARDS: "MatchCards"}
+const KIND_NODES: Dictionary[int, String] = {
+	Packet.MINI_ROOM_OMOK: "Omok",
+	Packet.MINI_ROOM_MATCH_CARDS: "MatchCards",
+}
 
 var kind: int = Packet.MINI_ROOM_OMOK
 var _title: LineEdit
@@ -93,8 +96,10 @@ static func _build_kind(layout: UiLayoutData, basic: UiLayoutData, each_kind: in
 	icon.position = Vector2(PRIVACY_ICON_LEFT, check_at.y - 1)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(icon)
-	for entry: Array in [["Popup/textinput", password_at - Vector2(1, 1)], ["Popup/password", Vector2(check_at.x,
-			password_at.y + 4)]]:
+	for entry: Array in [
+		["Popup/textinput", password_at - Vector2(1, 1)],
+		["Popup/password", Vector2(check_at.x, password_at.y + 4)],
+	]:
 		var art := TextureRect.new()
 		art.name = str(entry[0]).get_file()
 		art.position = entry[1]
@@ -147,13 +152,18 @@ func _ready() -> void:
 	_password = holder.get_node(^"Password")
 	LoginArt.ascii_only(_title)
 	LoginArt.ascii_only(_password)
-	_title.text_changed.connect(func(_text: String) -> void: _refresh_ok())
+	_title.text_changed.connect(
+		func(_text: String) -> void:
+			_refresh_ok(),
+	)
 	_privacy_icon = holder.get_node(^"PrivacyIcon")
 	_password_art.assign([holder.get_node(^"textinput"), holder.get_node(^"password")])
 	_check = holder.get_node(^"Check")
-	_check.clicked.connect(func() -> void:
-		_check.checked = not _check.checked
-		_refresh_privacy())
+	_check.clicked.connect(
+		func() -> void:
+			_check.checked = not _check.checked
+			_refresh_privacy(),
+	)
 	_combo = holder.get_node_or_null(^"Combo")
 	# Not saved with the scene: the board names.
 	if _combo != null:
@@ -164,7 +174,10 @@ func _ready() -> void:
 		button.pressed.connect(_confirm if entry[1] else queue_free)
 		if entry[1]:
 			_ok = button
-	_title.text_submitted.connect(func(_text: String) -> void: _confirm())
+	_title.text_submitted.connect(
+		func(_text: String) -> void:
+			_confirm(),
+	)
 	_title.grab_focus.call_deferred()
 	_refresh_privacy()
 	_refresh_ok()

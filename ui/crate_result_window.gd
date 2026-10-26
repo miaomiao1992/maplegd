@@ -22,7 +22,8 @@ const COMMON_SOUND: String = "UI/MFC_common"
 const ADVANCED_SOUND: String = "UI/MFC_advanced"
 
 ## The window's clock (ms; the tests set it).
-var now_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var now_ms: Callable = func() -> int:
+	return Time.get_ticks_msec()
 var _left: int = 0
 var _items: Array = []
 var _reward_at_ms: int = -1
@@ -58,8 +59,9 @@ func build_extras() -> void:
 	effect.looping = false
 	effect.visible = false
 	var first: SpriteAnimationData = layout.get_animation(ROOT + "EffectNormal")
-	var origin: Vector2 = Vector2(first.frames[0].origin) if first != null and not first.frames.is_empty() \
-			else Vector2.ZERO
+	var origin: Vector2 = (
+		Vector2(first.frames[0].origin) if first != null and not first.frames.is_empty() else Vector2.ZERO
+	)
 	effect.position = Vector2(layout.get_vector(ROOT + "vector:layer")) + origin
 	add_child(effect)
 	var row := Control.new()
@@ -104,10 +106,18 @@ func _ready() -> void:
 	for button_name: String in ["Draw1", "DrawAll", "Close"]:
 		Hud.add_button_sounds(get_node(button_name) as TextureButton)
 	close.pressed.connect(queue_free)
-	(get_node(^"Draw1") as TextureButton).pressed.connect(func() -> void: draw_requested.emit(1))
-	(get_node(^"DrawAll") as TextureButton).pressed.connect(func() -> void:
-		draw_requested.emit(mini(_left, CrateUseDialog.MAX_DRAW)))
-	mouse_exited.connect(func() -> void: _update_tip(-1))
+	(get_node(^"Draw1") as TextureButton).pressed.connect(
+		func() -> void:
+			draw_requested.emit(1),
+	)
+	(get_node(^"DrawAll") as TextureButton).pressed.connect(
+		func() -> void:
+			draw_requested.emit(mini(_left, CrateUseDialog.MAX_DRAW)),
+	)
+	mouse_exited.connect(
+		func() -> void:
+			_update_tip(-1),
+	)
 
 
 ## Shows crate [param crate_id]'s [param items] ([item id, tier]) with [param left] crates left: the reveal, then
@@ -116,7 +126,10 @@ func show_result(crate_id: int, items: Array, left: int) -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	_items = items
 	_left = left
-	var jackpot: bool = items.any(func(won: Variant) -> bool: return int((won as Array)[1]) == 1)
+	var jackpot: bool = items.any(
+		func(won: Variant) -> bool:
+			return int((won as Array)[1]) == 1,
+	)
 	var effect: SpriteAnimationPlayer = get_node(^"Effect")
 	effect.animation = layout.get_animation(ROOT + ("EffectJackpot" if jackpot else "EffectNormal"))
 	effect.visible = true
@@ -189,8 +202,10 @@ func _set_busy(busy: bool) -> void:
 	count.visible = all
 	count.text = str(mini(_left, CrateUseDialog.MAX_DRAW))
 	var center := Vector2(layout.get_vector(ROOT + "vector:use_n_text"))
-	count.position = Vector2(center.x - floorf(count.font.get_string_size(count.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			BADGE_SIZE).x / 2.0), center.y)
+	count.position = Vector2(
+		center.x - floorf(count.font.get_string_size(count.text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_SIZE).x / 2.0),
+		center.y,
+	)
 
 
 func _input(event: InputEvent) -> void:
@@ -216,4 +231,4 @@ func _gui_input(event: InputEvent) -> void:
 
 func _update_tip(hovered: int) -> void:
 	var entry: Array = [int((_items[hovered] as Array)[0]), 1] if hovered >= 0 and hovered < _items.size() else []
-	_tip_key = ItemToolTip.update_hover(self, _tips, _tip_key, "%d:%s" % [hovered, str(entry)], entry, {}, null, false)
+	_tip_key = ItemToolTip.update_hover(self, _tips, _tip_key, "%d:%s" % [hovered, str(entry)], entry, { }, null, false)

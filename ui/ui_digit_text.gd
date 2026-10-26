@@ -5,10 +5,10 @@ class_name UiDigitText
 extends Control
 
 ## Glyph names for characters a WZ node can't be named after.
-const GLYPH_NAMES: Dictionary = {"/": "slash"}
+const GLYPH_NAMES: Dictionary = { "/": "slash" }
 
 ## Character (or its glyph name) → [SpriteData].
-@export var glyphs: Dictionary = {}:
+@export var glyphs: Dictionary = { }:
 	set(value):
 		glyphs = value
 		_refresh()

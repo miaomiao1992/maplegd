@@ -16,8 +16,12 @@ const ZERO_DELAY_PROPERTY: String = "delay"
 ## (without repeating the ends, like [SpriteAnimationPlayer]), for playing it as a timeline;
 ## [param alpha_track] keys each frame's starting opacity on the sprite; [param properties_path], when set,
 ## keys each frame's other properties ("lt", "rb", "head", "a0", ...) as a [Dictionary] on that property.
-static func bake(source: SpriteAnimationData, unfold_zigzag: bool = false, alpha_track: bool = false,
-		properties_path: NodePath = ^"") -> Animation:
+static func bake(
+	source: SpriteAnimationData,
+	unfold_zigzag: bool = false,
+	alpha_track: bool = false,
+	properties_path: NodePath = ^"",
+) -> Animation:
 	var order: Array[int] = []
 	for index: int in source.frames.size():
 		order.append(index)
@@ -29,7 +33,9 @@ static func bake(source: SpriteAnimationData, unfold_zigzag: bool = false, alpha
 	var texture_track: int = _add_track(animation, NodePath(SPRITE_PATH + ":texture"))
 	var offset_track: int = _add_track(animation, NodePath(SPRITE_PATH + ":offset"))
 	var faded: bool = alpha_track and source.frames.any(
-			func(frame: SpriteData) -> bool: return frame.properties.has("a0"))
+			func(frame: SpriteData) -> bool:
+				return frame.properties.has("a0"),
+		)
 	var alpha: int = _add_track(animation, NodePath(SPRITE_PATH + ":modulate:a")) if faded else -1
 	var properties: int = _add_track(animation, properties_path) if not properties_path.is_empty() else -1
 	var time_ms: int = 0
@@ -56,13 +62,14 @@ static func bake(source: SpriteAnimationData, unfold_zigzag: bool = false, alpha
 ## properties from the [param properties_path] track.
 static func unbake(animation: Animation, properties_path: NodePath = ^"") -> SpriteAnimationData:
 	var result := SpriteAnimationData.new()
-	result.properties = (animation.get_meta(PROPERTIES_META, {}) as Dictionary).duplicate(true)
+	result.properties = (animation.get_meta(PROPERTIES_META, { }) as Dictionary).duplicate(true)
 	var texture_track: int = animation.find_track(NodePath(SPRITE_PATH + ":texture"), Animation.TYPE_VALUE)
 	if texture_track < 0:
 		return result
 	var offset_track: int = animation.find_track(NodePath(SPRITE_PATH + ":offset"), Animation.TYPE_VALUE)
-	var properties: int = animation.find_track(properties_path, Animation.TYPE_VALUE) \
-			if not properties_path.is_empty() else -1
+	var properties: int = (
+		animation.find_track(properties_path, Animation.TYPE_VALUE) if not properties_path.is_empty() else -1
+	)
 	var count: int = animation.track_get_key_count(texture_track)
 	for key: int in count:
 		var time: float = animation.track_get_key_time(texture_track, key)

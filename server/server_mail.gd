@@ -16,11 +16,27 @@ const DAY_SECONDS: int = 24 * 60 * 60
 
 
 ## A new mail record (the client's fields): [param contents] may hold "item_id", "count", "stats", "mesos", "exp".
-static func make(mail_type: int, sender: String, title: String, body: String, contents: Dictionary = {},
-		days: int = DEFAULT_DAYS) -> Dictionary:
+static func make(
+	mail_type: int,
+	sender: String,
+	title: String,
+	body: String,
+	contents: Dictionary = { },
+	days: int = DEFAULT_DAYS,
+) -> Dictionary:
 	var now: int = int(Time.get_unix_time_from_system())
-	var mail: Dictionary = {"type": mail_type, "sender": sender, "title": title, "body": body, "received": now,
-		"expires": now + days * DAY_SECONDS, "item_id": 0, "count": 0, "mesos": 0, "exp": 0}
+	var mail: Dictionary = {
+		"type": mail_type,
+		"sender": sender,
+		"title": title,
+		"body": body,
+		"received": now,
+		"expires": now + days * DAY_SECONDS,
+		"item_id": 0,
+		"count": 0,
+		"mesos": 0,
+		"exp": 0,
+	}
 	mail.merge(contents, true)
 	return mail
 
@@ -45,7 +61,10 @@ static func send_list(session: ClientSession) -> void:
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var mail_id: int = int(message.get("mail_id", 0))
-	var index: int = character.mail.find_custom(func(entry: Dictionary) -> bool: return int(entry["id"]) == mail_id)
+	var index: int = character.mail.find_custom(
+		func(entry: Dictionary) -> bool:
+			return int(entry["id"]) == mail_id,
+	)
 	if index < 0 or character.stats.hp <= 0:
 		session.send_to_client(Packet.mail_result(Packet.MAIL_RESULT_FAILED, mail_id))
 		return
@@ -70,11 +89,15 @@ static func _claim(server: GameServer, session: ClientSession, mail: Dictionary)
 				return Packet.MAIL_RESULT_FAILED
 			if int(item.info.get("only", 0)) != 0 and character.inventory.has(item.id):
 				return Packet.MAIL_RESULT_NO_ITEM
-			var stats: Dictionary = mail.get("stats", {})
+			var stats: Dictionary = mail.get("stats", { })
 			if stats.is_empty() and ItemData.get_tab(item.id) == ItemData.Tab.EQUIP:
 				stats = EquipSlots.make_stats(item.info)
-			var changed: Dictionary = character.inventory.add(item.id, maxi(int(mail["count"]), 1), item.get_slot_max(),
-					stats)
+			var changed: Dictionary = character.inventory.add(
+				item.id,
+				maxi(int(mail["count"]), 1),
+				item.get_slot_max(),
+				stats,
+			)
 			if changed.is_empty():
 				return Packet.MAIL_RESULT_NO_ITEM
 			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item.id), changed))

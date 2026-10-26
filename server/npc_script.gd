@@ -48,7 +48,7 @@ func talk() -> void:
 ## Shows [param text] with Prev / Next buttons as asked (OK when there is no Next). Returns [constant NEXT],
 ## [constant PREV] or [constant CLOSED].
 func say(text: String, has_prev: bool = false, has_next: bool = false) -> int:
-	var answer: Variant = await _ask(SAY, text, {"prev": has_prev, "next": has_next})
+	var answer: Variant = await _ask(SAY, text, { "prev": has_prev, "next": has_next })
 	return int(answer) if answer != null else CLOSED
 
 
@@ -72,7 +72,7 @@ func ask_menu(text: String) -> int:
 
 ## A number between [param low] and [param high] (offered [param default]); null when closed.
 func ask_number(text: String, default: int, low: int, high: int) -> Variant:
-	var answer: Variant = await _ask(ASK_NUMBER, text, {"default": default, "min": low, "max": high})
+	var answer: Variant = await _ask(ASK_NUMBER, text, { "default": default, "min": low, "max": high })
 	if answer == null:
 		return null
 	return clampi(int(answer), low, high)
@@ -80,7 +80,7 @@ func ask_number(text: String, default: int, low: int, high: int) -> Variant:
 
 ## A line of text, [param min_length]-[param max_length] long; null when closed.
 func ask_text(text: String, default: String = "", min_length: int = 0, max_length: int = 12) -> Variant:
-	var answer: Variant = await _ask(ASK_TEXT, text, {"default": default, "min": min_length, "max": max_length})
+	var answer: Variant = await _ask(ASK_TEXT, text, { "default": default, "min": min_length, "max": max_length })
 	if answer == null:
 		return null
 	var line: String = str(answer)
@@ -98,11 +98,11 @@ func contract(kind: int, fields: Dictionary) -> int:
 
 ## The contract's result (72): a success plays the stamp, a failure closes it.
 func contract_result(success: bool) -> void:
-	session.send_to_client(Packet.npc_dialog(npc_id, CONTRACT_RESULT, "", {"success": success}))
+	session.send_to_client(Packet.npc_dialog(npc_id, CONTRACT_RESULT, "", { "success": success }))
 
 
 ## Sends a dialog and waits for its answer (null once the conversation has ended).
-func _ask(type: int, text: String, extra: Dictionary = {}) -> Variant:
+func _ask(type: int, text: String, extra: Dictionary = { }) -> Variant:
 	if ended:
 		return null
 	pending_type = type
@@ -135,8 +135,8 @@ func stop() -> void:
 static func todo(line: String) -> String:
 	return "#r[%s]#k %s" % [TODO_DIALOG, line]
 
-
 # Actions (the server's own checks; npcs.md "Client and server").
+
 
 func get_character() -> ServerCharacter:
 	return session.character
@@ -171,7 +171,7 @@ func change_job(job: int) -> void:
 ## How many of [param item_id] the character holds.
 func count_item(item_id: int) -> int:
 	var held: int = 0
-	for entry: Array in session.character.inventory.tabs.get(ItemData.get_tab(item_id), {}).values():
+	for entry: Array in session.character.inventory.tabs.get(ItemData.get_tab(item_id), { }).values():
 		if int(entry[0]) == item_id:
 			held += int(entry[1])
 	return held
@@ -230,7 +230,7 @@ func give_item(item_id: int, count: int = 1) -> bool:
 	var item: ItemData = Assets.item(item_id)
 	if item == null:
 		return false
-	var stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item_id) != 0 else {}
+	var stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item_id) != 0 else { }
 	var changed: Dictionary = session.character.inventory.add(item_id, count, item.get_slot_max(), stats)
 	if changed.is_empty():
 		return false
@@ -248,7 +248,7 @@ func take_item(item_id: int, count: int = 1) -> bool:
 
 
 ## Shows field effect [param subtype] with [param fields] to everyone in the character's map.
-func field_effect(subtype: int, fields: Dictionary = {}) -> void:
+func field_effect(subtype: int, fields: Dictionary = { }) -> void:
 	if session.field != null:
 		session.field.field_effect(subtype, fields)
 

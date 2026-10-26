@@ -94,7 +94,9 @@ func build_extras() -> void:
 	for row: int in ROWS:
 		var button: TextureButton = UiSceneBuilder.make_state_button(layout, ROOT + "entity/btVisit")
 		button.name = "Visit%d" % row
-		button.position = entity_lt + Vector2(0, ROW_PITCH * row) + Vector2(layout.get_vector(ROOT + "entity/posVisitButton"))
+		button.position = entity_lt + Vector2(0, ROW_PITCH * row) + Vector2(
+			layout.get_vector(ROOT + "entity/posVisitButton")
+		)
 		add_child(button)
 	var search: LineEdit = RoomChatLog.make_plain_input(SEARCH_LIMIT)
 	search.name = String(SEARCH)
@@ -114,9 +116,11 @@ func _ready() -> void:
 	if _layout == null:
 		return
 	_scroll = get_node(SCROLL)
-	_scroll.scrolled.connect(func(first: int) -> void:
-		_first = first
-		_refresh_rows())
+	_scroll.scrolled.connect(
+		func(first: int) -> void:
+			_first = first
+			_refresh_rows(),
+	)
 	for row: int in ROWS:
 		var button: TextureButton = get_node("Visit%d" % row)
 		Hud.add_button_sounds(button)
@@ -127,7 +131,10 @@ func _ready() -> void:
 	_search.text_submitted.connect(_on_search)
 	var close: TextureButton = get_node(CLOSE)
 	Hud.add_button_sounds(close)
-	close.pressed.connect(func() -> void: close_requested.emit())
+	close.pressed.connect(
+		func() -> void:
+			close_requested.emit(),
+	)
 	_show_tab(ServerHousing.LIST_RANDOM)
 
 
@@ -235,26 +242,36 @@ func _refresh_rows() -> void:
 		row_node.visible = button.visible
 		if button.visible:
 			var entry: Dictionary = rows[index]
-			button.disabled = int(entry.get("access", 0)) == ServerHousing.ACCESS_LOCKED and not bool(entry.get("own", false))
+			button.disabled = (
+				int(entry.get("access", 0)) == ServerHousing.ACCESS_LOCKED and not bool(entry.get("own", false))
+			)
 			_update_row(row_node, entry)
 
 
 func _update_row(row_node: Control, entry: Dictionary) -> void:
 	var badges: UiLayoutData = Assets.ui_layout("Citizenship")
-	var badge: SpriteData = badges.get_canvas("badge/%d" % maxi(int(entry.get("badge", 1)) - 1, 0)) \
-			if badges != null else null
+	var badge: SpriteData = (
+		badges.get_canvas("badge/%d" % maxi(int(entry.get("badge", 1)) - 1, 0)) if badges != null else null
+	)
 	var badge_rect: TextureRect = row_node.get_node(^"Badge")
 	badge_rect.visible = badge != null
 	if badge != null:
 		badge_rect.texture = badge.texture
-		badge_rect.position = (Vector2(_layout.get_vector(ROOT + "entity/posBadge")) - badge.texture.get_size() / 2.0) \
-				.floor()
+		badge_rect.position = (
+			Vector2(_layout.get_vector(ROOT + "entity/posBadge")) - badge.texture.get_size() / 2.0
+		).floor()
 		badge_rect.size = badge.texture.get_size()
 	(row_node.get_node(^"HomeName") as UiText).text = str(entry.get("home_name", ""))
 	(row_node.get_node(^"Resident") as UiText).text = str(entry.get("resident_name", ""))
 	var access: int = int(entry.get("access", ServerHousing.ACCESS_OPEN))
-	var status: SpriteData = _layout.get_canvas(ROOT + ("icon_lock" if access == ServerHousing.ACCESS_LOCKED
-			else "icon_key")) if access != ServerHousing.ACCESS_OPEN else null
+	var status: SpriteData = (
+		_layout.get_canvas(ROOT
+			+ ("icon_lock"
+				if access == ServerHousing.ACCESS_LOCKED
+				else "icon_key"))
+		if access != ServerHousing.ACCESS_OPEN
+		else null
+	)
 	var status_rect: TextureRect = row_node.get_node(^"Status")
 	status_rect.visible = status != null
 	if status != null:
@@ -283,7 +300,11 @@ func _on_search(typed: String) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		_scroll.set_range(maxi(rows.size(), ROWS), ROWS, _first + (1 if click.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
+		_scroll.set_range(
+			maxi(rows.size(), ROWS),
+			ROWS,
+			_first + (1 if click.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1),
+		)
 		_first = _scroll.first
 		_refresh_rows()
 		accept_event()

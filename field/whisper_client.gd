@@ -138,8 +138,11 @@ func handle(message: Dictionary) -> bool:
 				_send.call(Packet.whisper_block(sender))
 				return true
 			_remember(sender)
-			var shown: String = RECEIVED_LINE % [sender, message["text"]] if bool(message.get("same_channel", true)) \
-					else RECEIVED_OTHER_CHANNEL % [sender, _channel_name(message), message["text"]]
+			var shown: String = (
+				RECEIVED_LINE % [sender, message["text"]]
+				if bool(message.get("same_channel", true))
+				else RECEIVED_OTHER_CHANNEL % [sender, _channel_name(message), message["text"]]
+			)
 			_hud.chat_log.add_line(shown, ChatLog.WHISPER)
 		Packet.FIND_RESULT:
 			_show_find(message)
@@ -152,8 +155,14 @@ func _show_find(message: Dictionary) -> void:
 	var target: String = str(message["target"])
 	match int(message["kind"]):
 		Packet.FIND_MAP:
-			var data: MapData = Assets.map_data(int(message["map_id"])) if Assets.has_map(int(message["map_id"])) else null
-			var where: String = "%s : %s" % [data.street_name, data.map_name] if data != null else str(message["map_id"])
+			var data: MapData = (
+				Assets.map_data(int(message["map_id"])) if Assets.has_map(int(message["map_id"])) else null
+			)
+			var where: String = (
+				"%s : %s" % [data.street_name, data.map_name]
+				if data != null
+				else str(message["map_id"])
+			)
 			if _is_gm.call():
 				where += " (%d)" % int(message["map_id"])
 			_hud.chat_log.add_line(FOUND_IN_MAP % [target, where], ChatLog.GRAY)

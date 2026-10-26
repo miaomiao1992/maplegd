@@ -61,9 +61,11 @@ class SpawnPoint:
 	## The HP a timed point's mob had when its field unloaded (0: full); its next spawn takes it.
 	var kept_hp: int = 0
 
+
 	## A timed point ("mobTime" > 0) ignores the capacity and refills after its own delay.
 	func is_timed() -> bool:
 		return life.respawn_time > 0
+
 
 	## A once-only point ("mobTime" −1, e.g. King Slime's) spawns one mob, outside the capacity, and never refills.
 	func is_once() -> bool:
@@ -80,26 +82,26 @@ var space: PhysicalSpace
 ## The admin whose mob vacuum holds this map's mobs, or null.
 var vacuum_session: ClientSession
 var points: Array[SpawnPoint] = []
-var mobs: Dictionary[int, ServerMob] = {}
-var drops: Dictionary[int, ServerDrop] = {}
+var mobs: Dictionary[int, ServerMob] = { }
+var drops: Dictionary[int, ServerDrop] = { }
 var sessions: Array[ClientSession] = []
 ## Each character's level and job as last relayed to the others: session → [level, job].
-var _relayed_growth: Dictionary[ClientSession, Array] = {}
+var _relayed_growth: Dictionary[ClientSession, Array] = { }
 
 ## Whether the map's ship is docked (none: always false), and its schedule.
 var ship_docked: bool = false
 ## The map's reactors by object id: {"object_id", "template", "x", "y", "flipped", "time", "state",
 ## "alive", "respawn_ms", "entered_ms", "next_hit_ms"}.
-var reactors: Dictionary[int, Dictionary] = {}
+var reactors: Dictionary[int, Dictionary] = { }
 ## In a house instance ([ServerHousing]): its owner key (0 elsewhere), the NPCs its functional furniture places
 ## ({"npc_id", "x", "y", "serial"}) and the seat / toggle state by furniture serial.
 var house_owner: int = 0
 var house_npcs: Array[Dictionary] = []
-var furniture_state: Dictionary = {}
+var furniture_state: Dictionary = { }
 ## The characters decorating this house now (their "Editing Home..." balloon shows to whoever enters).
-var house_editors: Dictionary[int, bool] = {}
+var house_editors: Dictionary[int, bool] = { }
 ## The running item weather: {"item_id", "name", "text", "started_ms", "end_ms"}; empty for none.
-var weather: Dictionary = {}
+var weather: Dictionary = { }
 var _server: GameServer
 var _next_object_id: int = 1
 var _next_wave_ms: int = 0
@@ -117,7 +119,7 @@ func _init(server: GameServer, id: int) -> void:
 			points.append(point)
 	# A timed point (a boss) keeps its respawn time, or its living mob's HP, while the field is unloaded (assumed: a
 	# server keeps its maps running).
-	var kept: Dictionary = server.spawn_timers.get(id, {})
+	var kept: Dictionary = server.spawn_timers.get(id, { })
 	for index: int in kept:
 		if index < points.size() and points[index].is_timed():
 			var saved: Dictionary = kept[index]
@@ -127,9 +129,19 @@ func _init(server: GameServer, id: int) -> void:
 		var template: ReactorTemplate = ReactorTemplate.load_template(int(placed["id"]))
 		if template == null:
 			continue
-		var reactor: Dictionary = {"object_id": _next_object_id, "template": template, "x": int(placed["x"]),
-				"y": int(placed["y"]), "flipped": bool(placed["flipped"]), "time": int(placed["time"]), "state": 0,
-				"alive": true, "respawn_ms": 0, "entered_ms": 0, "next_hit_ms": 0}
+		var reactor: Dictionary = {
+			"object_id": _next_object_id,
+			"template": template,
+			"x": int(placed["x"]),
+			"y": int(placed["y"]),
+			"flipped": bool(placed["flipped"]),
+			"time": int(placed["time"]),
+			"state": 0,
+			"alive": true,
+			"respawn_ms": 0,
+			"entered_ms": 0,
+			"next_hit_ms": 0,
+		}
 		reactors[_next_object_id] = reactor
 		_next_object_id += 1
 
@@ -137,21 +149,24 @@ func _init(server: GameServer, id: int) -> void:
 ## The timed points' state the server keeps when the field unloads (point index → {"ready_ms"} while waiting for
 ## their mob, {"hp"} while it lives), so a boss neither comes back early nor heals by being left alone.
 func get_spawn_timers() -> Dictionary:
-	var timers: Dictionary = {}
+	var timers: Dictionary = { }
 	for index: int in points.size():
 		var point: SpawnPoint = points[index]
 		if not point.is_timed():
 			continue
 		if point.mob_id == 0 and _server.now_ms - point.ready_ms < 0:
-			timers[index] = {"ready_ms": point.ready_ms}
+			timers[index] = { "ready_ms": point.ready_ms }
 		elif mobs.has(point.mob_id):
-			timers[index] = {"hp": mobs[point.mob_id].hp}
+			timers[index] = { "hp": mobs[point.mob_id].hp }
 	return timers
 
 
 ## Whether the map has a portal named [param portal_name].
 func has_portal(portal_name: String) -> bool:
-	return data.portals.any(func(portal: PortalData) -> bool: return portal.portal_name == portal_name)
+	return data.portals.any(
+		func(portal: PortalData) -> bool:
+			return portal.portal_name == portal_name,
+	)
 
 
 ## Puts [param session]'s character in the field: it is told about the mobs and drops already there, and
@@ -217,15 +232,20 @@ func remove_session(session: ClientSession) -> void:
 ## Starts weather item [param item_id] with [param character_name]'s [param text] (replacing any running one) for
 ## [constant ServerWeather.DURATION_S].
 func start_weather(item_id: int, character_name: String, text: String, now_ms: int) -> void:
-	weather = {"item_id": item_id, "name": character_name, "text": text, "started_ms": now_ms,
-		"end_ms": now_ms + ServerWeather.DURATION_S * 1000}
+	weather = {
+		"item_id": item_id,
+		"name": character_name,
+		"text": text,
+		"started_ms": now_ms,
+		"end_ms": now_ms + ServerWeather.DURATION_S * 1000,
+	}
 	_broadcast(Packet.weather(item_id, character_name, text, ServerWeather.DURATION_S))
 
 
 ## Runs the field at [param now_ms]: the spawn check, due summons, mob regeneration and expired drops.
 func tick(now_ms: int) -> void:
 	if not weather.is_empty() and now_ms - int(weather["end_ms"]) >= 0:
-		weather = {}
+		weather = { }
 		_broadcast(Packet.weather(0))
 	# An admin's respawn override: empty points and the spawn check wait at most that long, from now on.
 	var override: int = get_respawn_override()
@@ -248,7 +268,7 @@ func tick(now_ms: int) -> void:
 	_tick_dots(now_ms)
 	_relay_growth()
 	for mob: ServerMob in mobs.values():
-		var removed: Dictionary = {}
+		var removed: Dictionary = { }
 		for entry: Array in mob.temporary.get_expired(now_ms):
 			if mob.temporary.reset_stat(int(entry[0]), int(entry[1])):
 				removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
@@ -302,8 +322,16 @@ func vacuum_to(x: int, y: int) -> void:
 ## Spawns mob template [param template_id] at ([param x], [param y]) on [param foothold], from spawn point
 ## [param point] (-1 for none), appearing as [param appear_type] with [param option], and tells the field.
 ## Returns the mob, or null when the template isn't converted.
-func spawn_mob(template_id: int, x: int, y: int, foothold: Foothold, facing_right: bool, point: int,
-		appear_type: int = Packet.APPEAR_NORMAL, option: int = 0) -> ServerMob:
+func spawn_mob(
+	template_id: int,
+	x: int,
+	y: int,
+	foothold: Foothold,
+	facing_right: bool,
+	point: int,
+	appear_type: int = Packet.APPEAR_NORMAL,
+	option: int = 0,
+) -> ServerMob:
 	var template: MobData = Assets.mob(template_id)
 	if template == null:
 		push_warning("Mob %d has not been converted." % template_id)
@@ -342,14 +370,25 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	for other: ClientSession in sessions:
 		if other != session:
 			other.send_to_client(relayed)
-	var answer: Dictionary = mob.handle_move(int(message["action"]), int(message["skill_id"]),
-			bool(message["wants_attack"]), _server.now_ms)
+	var answer: Dictionary = mob.handle_move(
+		int(message["action"]),
+		int(message["skill_id"]),
+		bool(message["wants_attack"]),
+		_server.now_ms,
+	)
 	var used: MobSkillData = answer.get("used")
 	if used != null and TemporaryStats.DISEASES.has(used.skill_id):
 		_spread_disease(mob, used)
 	var skill: MobSkillData = answer["skill"]
-	session.send_to_client(Packet.mob_ctrl_ack(mob.id, answer["attack_allowed"], answer["mp"],
-			skill.skill_id if skill != null else 0, skill.level if skill != null else 0))
+	session.send_to_client(
+		Packet.mob_ctrl_ack(
+			mob.id,
+			answer["attack_allowed"],
+			answer["mp"],
+			skill.skill_id if skill != null else 0,
+			skill.level if skill != null else 0,
+		)
+	)
 
 
 ## Takes the ammunition a shot names ([Use-tab slot, item id, count]; the client never decrements it, combat.md
@@ -359,12 +398,12 @@ func _take_ammo(session: ClientSession, bullet: Array) -> void:
 	if bullet.size() < 3 or session.character.stats.temporary.has_stat(TemporaryStats.SOUL_ARROW):
 		return
 	var slot: int = int(bullet[0])
-	var slots: Dictionary = session.character.inventory.tabs.get(ItemData.Tab.USE, {})
+	var slots: Dictionary = session.character.inventory.tabs.get(ItemData.Tab.USE, { })
 	if not slots.has(slot) or int(slots[slot][0]) != int(bullet[1]):
 		return
 	session.character.inventory.take(ItemData.Tab.USE, slot, maxi(int(bullet[2]), 1))
 	var left: Array = slots.get(slot, [int(bullet[1]), 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: left}))
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: left }))
 
 
 ## An attack by [param session]'s character: its skill's cost is spent, every mob it reaches is provoked and
@@ -396,7 +435,10 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			# An item cost (Three Snails' shell; skills.md 8) comes out of the inventory.
 			var item_id: int = skill.get_value(skill_level, "itemCon")
 			if item_id > 0:
-				var changed: Dictionary = character.inventory.take_item(item_id, skill.get_value(skill_level, "itemConNo", 1))
+				var changed: Dictionary = character.inventory.take_item(
+					item_id,
+					skill.get_value(skill_level, "itemConNo", 1),
+				)
 				if not changed.is_empty():
 					@warning_ignore("integer_division")
 					session.send_to_client(Packet.inventory_operation(item_id / 1000000, changed))
@@ -424,7 +466,10 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		if killed:
 			_kill(mob, session, last_delay)
 			continue
-		var landed: bool = damages.any(func(value: Variant) -> bool: return int(value) > 0)
+		var landed: bool = damages.any(
+			func(value: Variant) -> bool:
+				return int(value) > 0,
+		)
 		# A skill without damage (marker 48: Slow, Threaten) debuffs every mob it reaches.
 		if skill_id > 0 and (landed or no_damage):
 			_debuff(mob, skill_id, int(message.get("skill_level", 0)), session)
@@ -453,7 +498,7 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 	if used == null or used.is_final_attack():
 		return
 	var character: ServerCharacter = session.character
-	var worn: Array = character.inventory.tabs.get(ItemData.Tab.EQUIP, {}).get(-EquipSlots.WEAPON, [])
+	var worn: Array = character.inventory.tabs.get(ItemData.Tab.EQUIP, { }).get(-EquipSlots.WEAPON, [])
 	var weapon_type: int = WeaponAttack.get_weapon_type(int(worn[0])) if not worn.is_empty() else 0
 	var learned: Array = character.stats.skills.keys()
 	learned.sort()
@@ -465,10 +510,15 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 		if randi() % 100 >= skill.get_value(level, "prop"):
 			return
 		var duration: int = skill.get_value(level, "time") * 1000
-		character.stats.temporary.set_stat(TemporaryStats.FINAL_ATTACK, learned_id, learned_id,
-				_server.now_ms + duration)
-		session.send_to_client(Packet.temporary_stat_set({TemporaryStats.FINAL_ATTACK: [learned_id, learned_id,
-				duration]}, {}))
+		character.stats.temporary.set_stat(
+			TemporaryStats.FINAL_ATTACK,
+			learned_id,
+			learned_id,
+			_server.now_ms + duration,
+		)
+		session.send_to_client(
+			Packet.temporary_stat_set({ TemporaryStats.FINAL_ATTACK: [learned_id, learned_id, duration] }, { })
+		)
 		return
 
 
@@ -480,7 +530,7 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var tab: int = int(message["tab"])
 	if character.stats.hp <= 0:
-		session.send_to_client(Packet.inventory_operation(tab, {}, true))
+		session.send_to_client(Packet.inventory_operation(tab, { }, true))
 		return
 	var source: int = int(message["source"])
 	var destination: int = int(message["destination"])
@@ -488,20 +538,33 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 		_drop_from_inventory(session, tab, source, int(message["count"]), int(message["x"]), int(message["y"]))
 		return
 	if (tab == ItemData.Tab.EQUIP or tab == ItemData.Tab.DECO) and (source < 0 or destination < 0):
-		var moved: Dictionary = ServerEquipment.equip(character, tab, source, destination) if destination < 0 \
-				else ServerEquipment.unequip(character, tab, source, destination)
+		var moved: Dictionary = (
+			ServerEquipment.equip(character, tab, source, destination)
+			if destination < 0
+			else ServerEquipment.unequip(character, tab, source, destination)
+		)
 		session.send_to_client(Packet.inventory_operation(tab, moved, true))
 		# The others see the new look, or the pet's.
 		if not moved.is_empty():
 			if moved.has(-ServerPets.get_equip_position()):
-				broadcast_others(session, Packet.pet_event(ServerPets.Event.EQUIP, {"character_id": character.id,
-						"equip": int(ServerPets.get_remote_info(character).get("equip", 0))}))
+				broadcast_others(
+					session,
+					Packet.pet_event(
+						ServerPets.Event.EQUIP,
+						{
+							"character_id": character.id,
+							"equip": int(ServerPets.get_remote_info(character).get("equip", 0)),
+						},
+					),
+				)
 			else:
-				broadcast_others(session, Packet.user_look(character.id, character.get_look(),
-						character.get_ring_values()))
+				broadcast_others(
+					session,
+					Packet.user_look(character.id, character.get_look(), character.get_ring_values()),
+				)
 		return
-	var slots: Dictionary = character.inventory.tabs.get(tab, {})
-	var changed: Dictionary = {}
+	var slots: Dictionary = character.inventory.tabs.get(tab, { })
+	var changed: Dictionary = { }
 	if slots.has(source):
 		var item: ItemData = Assets.item(int(slots[source][0]))
 		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
@@ -515,23 +578,25 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 
 func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: int, x: int, y: int) -> void:
 	var character: ServerCharacter = session.character
-	var item_id: int = int(character.inventory.tabs.get(tab, {}).get(slot, [0])[0])
+	var item_id: int = int(character.inventory.tabs.get(tab, { }).get(slot, [0])[0])
 	var item: ItemData = Assets.item(item_id)
 	# Worn equipment (a negative position) can't be dropped.
-	var refused: bool = item_id == 0 or slot < 0 or tab >= ItemData.Tab.CASH or _is_drop_limited() \
-			or item != null and (int(item.info.get("noDrop", 0)) != 0 or int(item.info.get("cash", 0)) != 0)
+	var refused: bool = (
+		item_id == 0 or slot < 0 or tab >= ItemData.Tab.CASH or _is_drop_limited()
+		or item != null and (int(item.info.get("noDrop", 0)) != 0 or int(item.info.get("cash", 0)) != 0)
+	)
 	if refused:
-		session.send_to_client(Packet.inventory_operation(tab, {}, true))
+		session.send_to_client(Packet.inventory_operation(tab, { }, true))
 		return
 	# A star stack drops as one unit (the client sends count 1; items.md Ammo 4).
 	@warning_ignore("integer_division")
 	if item_id / 10000 == RECHARGEABLE_PREFIX:
 		count = int(character.inventory.tabs[tab][slot][1])
 	var entry: Array = character.inventory.tabs[tab][slot]
-	var stats: Dictionary = entry[2] if entry.size() > 2 else {}
+	var stats: Dictionary = entry[2] if entry.size() > 2 else { }
 	var taken: Array = character.inventory.take(tab, slot, count)
 	var left: Array = character.inventory.tabs[tab].get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(tab, {slot: left}, true))
+	session.send_to_client(Packet.inventory_operation(tab, { slot: left }, true))
 	_drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y, stats)
 
 
@@ -539,9 +604,11 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 func handle_meso_drop(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var amount: int = int(message["amount"])
-	if character.stats.hp <= 0 or _is_drop_limited() or amount < MESO_DROP_MIN \
-			or amount > mini(character.stats.meso, MESO_DROP_MAX):
-		session.send_to_client(Packet.stat_changed({}, true))
+	if (
+		character.stats.hp <= 0 or _is_drop_limited() or amount < MESO_DROP_MIN
+		or amount > mini(character.stats.meso, MESO_DROP_MAX)
+	):
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	character.stats.meso -= amount
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"]), true))
@@ -555,8 +622,15 @@ func _is_drop_limited() -> bool:
 
 ## Lets an item or mesos fall from [param character] at ([param x], [param y]) onto the floor below, free for anyone.
 ## [param stats]: an equip's own stats.
-func _drop_from_character(character: ServerCharacter, item_id: int, count: int, meso: int, x: int, y: int,
-		stats: Dictionary = {}) -> void:
+func _drop_from_character(
+	character: ServerCharacter,
+	item_id: int,
+	count: int,
+	meso: int,
+	x: int,
+	y: int,
+	stats: Dictionary = { },
+) -> void:
 	var drop := ServerDrop.new()
 	drop.id = _next_object_id
 	_next_object_id += 1
@@ -583,8 +657,15 @@ func handle_chat(session: ClientSession, message: Dictionary) -> void:
 	if text.strip_edges().is_empty() or not TextFilter.is_all_typable(text):
 		return
 	var character: ServerCharacter = session.character
-	_broadcast(Packet.user_chat(character.id, character.stats.character_name, false, text,
-			Packet.CHAT_LOG | Packet.CHAT_BALLOON))
+	_broadcast(
+		Packet.user_chat(
+			character.id,
+			character.stats.character_name,
+			false,
+			text,
+			Packet.CHAT_LOG | Packet.CHAT_BALLOON,
+		)
+	)
 
 
 ## A pickup request: the drop goes to the character when it may have it and it fits; mesos are added at once.
@@ -596,7 +677,7 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 		_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 		return
 	if Vector2i(int(message["x"]) - drop.x, int(message["y"]) - drop.y).length() > PICKUP_REACH:
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	pick_up_for(session, drop, false)
 
@@ -616,10 +697,16 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 		var item: ItemData = Assets.item(drop.item_id)
 		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
 		# code is assumed).
-		var blocked: bool = item != null and (int(item.info.get("pickUpBlock", 0)) != 0
-				or (by_pet and int(item.info.get("notPickupByPet", 0)) != 0))
-		if blocked or (item != null and int(item.info.get("quest", 0)) != 0
-				and not ServerQuests.wants_item(character, item.id)):
+		var blocked: bool = (
+			item != null
+			and (int(item.info.get("pickUpBlock", 0)) != 0 or (by_pet and int(item.info.get("notPickupByPet", 0)) != 0))
+		)
+		if (
+			blocked
+			or (
+				item != null and int(item.info.get("quest", 0)) != 0 and not ServerQuests.wants_item(character, item.id)
+			)
+		):
 			if not by_pet:
 				_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
 			return
@@ -632,8 +719,9 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(drop.item_id), changed, not by_pet))
 		session.send_to_client(Packet.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
 	drops.erase(drop.id)
-	_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PET if by_pet else Packet.DROP_LEAVE_PICKED_UP,
-			character.id))
+	_broadcast(
+		Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_PET if by_pet else Packet.DROP_LEAVE_PICKED_UP, character.id)
+	)
 
 
 ## Whether [param character] may have [param drop] (drops.md 14, 17): a free drop, or one without a source; an owned
@@ -665,7 +753,7 @@ func _set_owner(drop: ServerDrop, owner: ServerCharacter) -> void:
 ## A refused pickup: its message, and the empty stat change that clears the client's exclusive request.
 func _refuse_pickup(session: ClientSession, result: int) -> void:
 	session.send_to_client(Packet.pickup_result(result))
-	session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.stat_changed({ }, true))
 
 
 ## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in random order, once their
@@ -685,8 +773,9 @@ func _fill_points(now_ms: int, appear_type: int = Packet.APPEAR_REGEN) -> void:
 			alive += 1
 		elif now_ms - point.ready_ms >= 0:
 			ordinary.append(point)
-	var capacity: int = int(_count_ordinary_points() * minf(1.0, CAPACITY_BASE
-			+ CAPACITY_PER_PLAYER * maxi(sessions.size() - 1, 0)))
+	var capacity: int = int(
+		_count_ordinary_points() * minf(1.0, CAPACITY_BASE + CAPACITY_PER_PLAYER * maxi(sessions.size() - 1, 0))
+	)
 	ordinary.shuffle()
 	for point: SpawnPoint in ordinary:
 		if alive >= capacity:
@@ -707,8 +796,15 @@ func _count_ordinary_points() -> int:
 ## arrival shows at once.
 func _spawn_at(point: SpawnPoint, appear_type: int = Packet.APPEAR_REGEN) -> void:
 	var foothold: Foothold = space.get_foothold(point.life.foothold_id)
-	var mob: ServerMob = spawn_mob(point.life.template_id, point.life.x, point.life.cy, foothold,
-			point.life.flipped, points.find(point), appear_type)
+	var mob: ServerMob = spawn_mob(
+		point.life.template_id,
+		point.life.x,
+		point.life.cy,
+		foothold,
+		point.life.flipped,
+		points.find(point),
+		appear_type,
+	)
 	if mob != null:
 		point.mob_id = mob.id
 		if point.kept_hp > 0:
@@ -734,13 +830,21 @@ func _assign_controller(mob: ServerMob) -> void:
 ## "revive" mobs spawn (before it leaves, so the clients hold them until its death ends; mobs.md 5), it leaves
 ## (dying), its point waits to refill, its EXP is shared and its drops fall.
 func _kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
-	var revive: Variant = mob.data.get_info("revive", {})
+	var revive: Variant = mob.data.get_info("revive", { })
 	if revive is Dictionary:
 		for index: int in revive.size():
 			var child_id: int = int(revive.get(str(index), 0))
 			if child_id != 0:
-				spawn_mob(child_id, mob.x, mob.y, space.get_foothold(mob.foothold_id), mob.facing_right, -1,
-						Packet.APPEAR_REVIVED, mob.id)
+				spawn_mob(
+					child_id,
+					mob.x,
+					mob.y,
+					space.get_foothold(mob.foothold_id),
+					mob.facing_right,
+					-1,
+					Packet.APPEAR_REVIVED,
+					mob.id,
+				)
 	mobs.erase(mob.id)
 	_broadcast(Packet.mob_leave_field(mob.id, Packet.DEAD_KILLED))
 	_free_point(mob)
@@ -764,7 +868,7 @@ func _give_exp(mob: ServerMob) -> void:
 			best_id = character_id
 	var parties: ServerParties = _server.world.parties if _server.world != null else null
 	# Each attacker's party (or the attacker alone): key → the attackers in it.
-	var groups: Dictionary = {}
+	var groups: Dictionary = { }
 	for character_id: int in mob.damage_by:
 		var party: ServerParty = parties.get_party(character_id) if parties != null else null
 		var key: Variant = character_id
@@ -780,8 +884,10 @@ func _give_exp(mob: ServerMob) -> void:
 		for session: ClientSession in sessions:
 			var character: ServerCharacter = session.character
 			var member: bool = party.has_member(character.id) if party != null else character.id == int(key)
-			if member and character.stats.hp > 0 \
-					and (_server.now_ms - character.last_active_ms <= PARTY_ACTIVE_MS or mob.damage_by.has(character.id)):
+			if (
+				member and character.stats.hp > 0
+				and (_server.now_ms - character.last_active_ms <= PARTY_ACTIVE_MS or mob.damage_by.has(character.id))
+			):
 				eligible.append(session)
 		if party_damage <= 0 or eligible.is_empty():
 			continue
@@ -789,13 +895,16 @@ func _give_exp(mob: ServerMob) -> void:
 		for session: ClientSession in eligible:
 			levels += session.character.stats.level
 		var pool: float = float(mob_exp) * party_damage / maxi(mob.max_hp, 1)
-		var bonus_rate: float = minf(PARTY_BONUS_CAP, PARTY_BONUS_PER_MEMBER * (eligible.size() - 1)) \
-				+ PARTY_BONUS_PER_ATTACKER * ((groups[key] as Array).size() - 1)
+		var bonus_rate: float = minf(PARTY_BONUS_CAP, PARTY_BONUS_PER_MEMBER * (eligible.size() - 1)) + PARTY_BONUS_PER_ATTACKER * (
+			(groups[key] as Array).size() - 1
+		)
 		for session: ClientSession in eligible:
 			var character: ServerCharacter = session.character
 			var dealt: int = mob.damage_by.get(character.id, 0)
-			var share: int = maxi(1, roundi(pool * (LEVEL_PART * character.stats.level / levels
-					+ DAMAGE_PART * dealt / party_damage)))
+			var share: int = maxi(
+				1,
+				roundi(pool * (LEVEL_PART * character.stats.level / levels + DAMAGE_PART * dealt / party_damage)),
+			)
 			var bonus: int = maxi(1, roundi(share * bonus_rate)) if bonus_rate > 0.0 else 0
 			_award_exp(session, share, bonus, character.id == best_id)
 
@@ -839,10 +948,11 @@ func _drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	# An admin's switches: drop chances times its drop rate, mesos times its meso rate, or everything at once
 	# (rows without a rate included; quest items still only while needed).
 	var dev: DevSettings = owner.dev if owner != null else DevSettings.new()
-	if table.meso_max > 0 and (dev.drop_all or table.meso_chance > 0.0
-			and _server.random.randf() < table.meso_chance * dev.drop_rate):
-		loot.append([0, maxi(roundi(_server.random.randi_range(table.meso_min, table.meso_max) * dev.meso_rate), 1),
-				0])
+	if (
+		table.meso_max > 0
+		and (dev.drop_all or table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance * dev.drop_rate)
+	):
+		loot.append([0, maxi(roundi(_server.random.randi_range(table.meso_min, table.meso_max) * dev.meso_rate), 1), 0])
 	for entry: DropEntryData in table.items:
 		if not _can_drop_for(entry.item_id, owner):
 			continue
@@ -941,12 +1051,23 @@ func _can_drop_for(item_id: int, owner: ServerCharacter) -> bool:
 func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
 	var picks: Array[int] = skill.summons.duplicate()
 	picks.shuffle()
-	var count: int = summoner.available_summons(skill, mobs.size(),
-			func(mob_id: int) -> bool: return mobs.has(mob_id))
+	var count: int = summoner.available_summons(
+		skill,
+		mobs.size(),
+		func(mob_id: int) -> bool:
+			return mobs.has(mob_id),
+	)
 	for template_id: int in picks.slice(0, count):
 		var below: Array = space.find_foothold_below(summoner.x, summoner.y - 1)
-		var mob: ServerMob = spawn_mob(template_id, summoner.x, int(below[1]) if below[0] != null else summoner.y,
-				below[0], false, -1, skill.summon_effect)
+		var mob: ServerMob = spawn_mob(
+			template_id,
+			summoner.x,
+			int(below[1]) if below[0] != null else summoner.y,
+			below[0],
+			false,
+			-1,
+			skill.summon_effect,
+		)
 		if mob != null:
 			summoner.summoned.append(mob.id)
 
@@ -974,8 +1095,16 @@ func apply_reflect(session: ClientSession, message: Dictionary) -> void:
 	if absi(mob.x - character.x) > REFLECT_REACH.x or absi(mob.y - character.y) > REFLECT_REACH.y:
 		return
 	var skill: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.INVINCIBLE))
-	var most: int = int(DamageFormulas.roll_dot(stats, skill, stats.temporary.get_n(TemporaryStats.INVINCIBLE),
-			mob.data, mob.temporary, -1)[0])
+	var most: int = int(
+		DamageFormulas.roll_dot(
+			stats,
+			skill,
+			stats.temporary.get_n(TemporaryStats.INVINCIBLE),
+			mob.data,
+			mob.temporary,
+			-1,
+		)[0]
+	)
 	if most <= 0:
 		return
 	var damage: int = clampi(int(message["reflect"]), 1, most)
@@ -991,7 +1120,7 @@ func apply_attack_disease(session: ClientSession, mob_id: int, attack: int) -> v
 	var mob: ServerMob = mobs.get(mob_id)
 	if mob == null or attack < 0:
 		return
-	var entry: Dictionary = (mob.data.info.get("attack", {}) as Dictionary).get(str(attack), {})
+	var entry: Dictionary = (mob.data.info.get("attack", { }) as Dictionary).get(str(attack), { })
 	var skill_id: int = int(entry.get("disease", 0))
 	if not TemporaryStats.DISEASES.has(skill_id):
 		return
@@ -1008,7 +1137,7 @@ func _give_disease(session: ClientSession, skill: MobSkillData) -> void:
 	var value: int = skill.x if stat in [TemporaryStats.DARKNESS, TemporaryStats.POISON, TemporaryStats.SLOW] else 1
 	var duration: int = skill.time * 1000
 	session.character.stats.temporary.set_stat(stat, value, reason, _server.now_ms + duration)
-	session.send_to_client(Packet.temporary_stat_set({stat: [value, reason, duration]}, {}))
+	session.send_to_client(Packet.temporary_stat_set({ stat: [value, reason, duration] }, { }))
 
 
 ## Tells everyone in the field [param character_id]'s scroll result (items.md "Scrolling" 4).
@@ -1055,10 +1184,12 @@ func is_ship_docked() -> bool:
 ## and comes back at state 0 after its reactorTime. Assumed: next-hit 0, respawn after reactorTime, no drops yet
 ## (its "action" script is server data).
 func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
-	var reactor: Dictionary = reactors.get(int(message.get("object_id", 0)), {})
+	var reactor: Dictionary = reactors.get(int(message.get("object_id", 0)), { })
 	var now: int = _server.now_ms
-	if reactor.is_empty() or not reactor["alive"] or now < int(reactor["entered_ms"]) + ReactorView.ENTER_FADE_MS \
-			or now < int(reactor["next_hit_ms"]):
+	if (
+		reactor.is_empty() or not reactor["alive"]
+		or now < int(reactor["entered_ms"]) + ReactorView.ENTER_FADE_MS or now < int(reactor["next_hit_ms"])
+	):
 		return
 	var option: int = int(message.get("option", 0))
 	var template: ReactorTemplate = reactor["template"]
@@ -1077,27 +1208,43 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 		_drop_reactor_loot(reactor, session.character)
 		return
 	reactor["next_hit_ms"] = now + delay
-	_broadcast(Packet.reactor_change(reactor["object_id"], next, reactor["x"], reactor["y"], delay, event, 0,
-			session.character.id))
+	_broadcast(
+		Packet.reactor_change(
+			reactor["object_id"],
+			next,
+			reactor["x"],
+			reactor["y"],
+			delay,
+			event,
+			0,
+			session.character.id,
+		)
+	)
 
 
 func _reactor_enter_packet(reactor: Dictionary) -> Dictionary:
-	return Packet.reactor_enter(reactor["object_id"], (reactor["template"] as ReactorTemplate).id, reactor["state"],
-			reactor["x"], reactor["y"], reactor["flipped"])
+	return Packet.reactor_enter(
+		reactor["object_id"],
+		(reactor["template"] as ReactorTemplate).id,
+		reactor["state"],
+		reactor["x"],
+		reactor["y"],
+		reactor["flipped"],
+	)
 
 
 ## [param mob]'s running temporary stats as a stat set with their time left, {} for none.
 func _current_mob_stats(mob: ServerMob) -> Dictionary:
 	var temporary: TemporaryStats = mob.temporary
 	if temporary.regular.is_empty() and temporary.indie.is_empty():
-		return {}
-	var regular: Dictionary = {}
+		return { }
+	var regular: Dictionary = { }
 	for stat: int in temporary.regular:
 		var entry: Array = temporary.regular[stat]
 		regular[stat] = [int(entry[0]), int(entry[1]), maxi(int(entry[2]) - _server.now_ms, 0)]
-	var indie: Dictionary = {}
+	var indie: Dictionary = { }
 	for stat: int in temporary.indie:
-		var reasons: Dictionary = {}
+		var reasons: Dictionary = { }
 		for reason: int in temporary.indie[stat]:
 			var entry: Array = temporary.indie[stat][reason]
 			reasons[reason] = [int(entry[0]), 0, maxi(int(entry[1]) - _server.now_ms, 0)]
@@ -1107,23 +1254,47 @@ func _current_mob_stats(mob: ServerMob) -> Dictionary:
 
 func _enter_packet(mob: ServerMob, appear_type: int) -> Dictionary:
 	var point: SpawnPoint = points[mob.spawn_point] if mob.spawn_point >= 0 else null
-	return Packet.mob_enter_field(mob.id, mob.data.id, mob.x, mob.y, mob.foothold_id,
-			mob.facing_right, point.life.x if point != null else 0,
-			point.life.cy if point != null else 0, point.life.foothold_id if point != null else 0, appear_type,
-			mob.hp, mob.appear_option)
+	return Packet.mob_enter_field(
+		mob.id,
+		mob.data.id,
+		mob.x,
+		mob.y,
+		mob.foothold_id,
+		mob.facing_right,
+		point.life.x if point != null else 0,
+		point.life.cy if point != null else 0,
+		point.life.foothold_id if point != null else 0,
+		appear_type,
+		mob.hp,
+		mob.appear_option,
+	)
 
 
 func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, delay_ms: int) -> Dictionary:
-	return Packet.drop_enter_field(enter_type, drop.id, drop.item_id, drop.meso, drop.owner_id, drop.own_type,
-			drop.x, drop.y, drop.source_id, from_x, from_y, delay_ms)
+	return Packet.drop_enter_field(
+		enter_type,
+		drop.id,
+		drop.item_id,
+		drop.meso,
+		drop.owner_id,
+		drop.own_type,
+		drop.x,
+		drop.y,
+		drop.source_id,
+		from_x,
+		from_y,
+		delay_ms,
+	)
 
 
 ## A skill hit [param mob]: sets the stats the skill puts on the mobs it hits for its "time" (Disorder's extra is
 ## the caster's character id) and tells the field (skills.md 24, 50).
 func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSession) -> void:
 	var landed: Array = MobDebuffs.apply(mob, skill_id, skill_level, session, _server.now_ms)
-	if not (landed[0] as Dictionary).is_empty() or not (landed[1] as Dictionary).is_empty() \
-			or not (landed[3] as Array).is_empty():
+	if (
+		not (landed[0] as Dictionary).is_empty() or not (landed[1] as Dictionary).is_empty()
+		or not (landed[3] as Array).is_empty()
+	):
 		_broadcast(Packet.mob_stat_set(mob.id, landed[0], landed[1], landed[2], landed[3]))
 	var skill: SkillData = Assets.skill(skill_id)
 	var caster_id: int = session.character.id
@@ -1131,16 +1302,19 @@ func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSes
 		return
 	var duration: int = skill.get_value(skill_level, "time") * 1000
 	var end: int = _server.now_ms + duration
-	var regular: Dictionary = {}
-	var indie: Dictionary = {}
-	var extras: Dictionary = {}
-	var values: Dictionary[int, int] = TemporaryStats.get_skill_values(skill, skill_level,
-			TemporaryStats.MOB_SKILL_STATS)
+	var regular: Dictionary = { }
+	var indie: Dictionary = { }
+	var extras: Dictionary = { }
+	var values: Dictionary[int, int] = TemporaryStats.get_skill_values(
+		skill,
+		skill_level,
+		TemporaryStats.MOB_SKILL_STATS,
+	)
 	for stat: int in values:
 		var extra: int = caster_id if stat == TemporaryStats.MOB_DISORDER else 0
 		mob.temporary.set_stat(stat, values[stat], skill_id, end, extra)
 		if mob.temporary.is_indie(stat):
-			indie[stat] = {skill_id: [values[stat], 0, duration]}
+			indie[stat] = { skill_id: [values[stat], 0, duration] }
 		else:
 			regular[stat] = [values[stat], skill_id, duration]
 			if extra != 0:
@@ -1190,8 +1364,10 @@ func _free_point(mob: ServerMob) -> void:
 func get_respawn_override() -> int:
 	var shortest: int = -1
 	for session: ClientSession in sessions:
-		if session.character != null and session.character.dev.respawn_ms >= 0 \
-				and (shortest < 0 or session.character.dev.respawn_ms < shortest):
+		if (
+			session.character != null and session.character.dev.respawn_ms >= 0
+			and (shortest < 0 or session.character.dev.respawn_ms < shortest)
+		):
 			shortest = session.character.dev.respawn_ms
 	return shortest
 
@@ -1207,7 +1383,7 @@ func _tick_dots(now_ms: int) -> void:
 			# A caster who left the map takes the DoT along (assumed); the clients stop showing it.
 			if not caster in sessions:
 				mob.dots.erase(key)
-				_broadcast(Packet.mob_stat_reset(mob.id, {}, [[key.x, key.y]]))
+				_broadcast(Packet.mob_stat_reset(mob.id, { }, [[key.x, key.y]]))
 				continue
 			dot["ticks"] = int(dot["ticks"]) - 1
 			dot["next_ms"] = int(dot["next_ms"]) + int(dot["interval_ms"])
@@ -1220,7 +1396,7 @@ func _tick_dots(now_ms: int) -> void:
 
 ## Shows field effect [param subtype] ([constant Packet.FIELD_EFFECT_SUMMON] …) with [param fields] to everyone in
 ## the map (scripts call this; field.md "Field effects and KPQ" 1).
-func field_effect(subtype: int, fields: Dictionary = {}) -> void:
+func field_effect(subtype: int, fields: Dictionary = { }) -> void:
 	_broadcast(Packet.field_effect(subtype, fields))
 
 
@@ -1245,7 +1421,7 @@ func handle_user_move(session: ClientSession, message: Dictionary) -> void:
 func relay_temporary_stats(session: ClientSession, message: Dictionary) -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
 	if int(message["op"]) == Packet.TEMPORARY_STAT_SET:
-		var shown: Dictionary = {}
+		var shown: Dictionary = { }
 		for stat: int in message["regular"]:
 			if stat in Packet.REMOTE_TEMPORARY_STATS:
 				var entry: Array = message["regular"][stat]
@@ -1275,8 +1451,10 @@ func _relay_growth() -> void:
 		if stats.level > int(relayed[0]):
 			broadcast_others(session, Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_LEVEL_UP))
 		if stats.job != int(relayed[1]):
-			broadcast_others(session, Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_JOB_CHANGED,
-					{"job": stats.job}))
+			broadcast_others(
+				session,
+				Packet.user_effect_remote(session.character.id, Packet.REMOTE_EFFECT_JOB_CHANGED, { "job": stats.job }),
+			)
 		# The party tab shows each member's level and job.
 		if (stats.level != int(relayed[0]) or stats.job != int(relayed[1])) and _server.world != null:
 			_server.world.parties.on_growth(session)

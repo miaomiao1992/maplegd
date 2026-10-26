@@ -17,7 +17,7 @@ const NOTICES: Dictionary[int, String] = {
 const TOO_SOON: String = "Try again in %d sec."
 const FILM_QUESTION: String = "Use %s?\r\nThis tab's slots will increase from %d to %d."
 
-var album: Dictionary = {}
+var album: Dictionary = { }
 var _hud: Hud
 var _send: Callable
 ## {"look", "gender", "equipment" (the Equipment window), "now_ms"} for the local character.
@@ -38,7 +38,10 @@ func toggle() -> void:
 		return
 	_window = BeautyAlbumWindow.create()
 	_window.action_requested.connect(_request)
-	_window.question_wanted.connect(func(text: String, on_yes: Callable) -> void: _hud.ask_yes_no(text, on_yes))
+	_window.question_wanted.connect(
+		func(text: String, on_yes: Callable) -> void:
+			_hud.ask_yes_no(text, on_yes),
+	)
 	_window.close_requested.connect(close)
 	_hud.show_beauty_album(_window)
 	_refresh()
@@ -58,7 +61,7 @@ func refresh() -> void:
 func handle(message: Dictionary) -> bool:
 	if int(message.get("op", -1)) != Packet.BEAUTY_ALBUM_STATE:
 		return false
-	album = (message.get("album", {}) as Dictionary).duplicate(true)
+	album = (message.get("album", { }) as Dictionary).duplicate(true)
 	_refresh()
 	var result: int = int(message.get("result", 0))
 	if result == ServerBeautyAlbum.TOO_SOON:
@@ -73,13 +76,16 @@ func use_film(slot: int, item_id: int) -> void:
 	var tab: int = ServerBeautyAlbum.FILMS.get(item_id, -1)
 	if tab < 0:
 		return
-	var open: int = int((album.get(str(tab), {}) as Dictionary).get("open", ServerBeautyAlbum.FREE_SLOTS))
+	var open: int = int((album.get(str(tab), { }) as Dictionary).get("open", ServerBeautyAlbum.FREE_SLOTS))
 	if open >= ServerBeautyAlbum.MAX_SLOTS[tab]:
 		_hud.show_notice(NOTICES[ServerBeautyAlbum.FILMS_FULL])
 		return
 	var item: ItemData = Assets.item(item_id)
-	_hud.ask_yes_no(FILM_QUESTION % [item.item_name if item != null else "", open, open + 1], func() -> void:
-		_send.call(Packet.beauty_album(ServerBeautyAlbum.FILM, tab, slot)))
+	_hud.ask_yes_no(
+		FILM_QUESTION % [item.item_name if item != null else "", open, open + 1],
+		func() -> void:
+			_send.call(Packet.beauty_album(ServerBeautyAlbum.FILM, tab, slot)),
+	)
 
 
 func _request(action: int, tab: int, slot: int) -> void:

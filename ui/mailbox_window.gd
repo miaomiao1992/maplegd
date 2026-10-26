@@ -151,12 +151,21 @@ func _build_detail() -> Control:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_SCALE
 	detail.add_child(icon)
-	var count: UiText = _make_text("Count", COUNT_SIZE, COUNT_COLOR,
-			_get_vector(DETAIL + "pos/vector:detailItemCountNum"))
+	var count: UiText = _make_text(
+		"Count",
+		COUNT_SIZE,
+		COUNT_COLOR,
+		_get_vector(DETAIL + "pos/vector:detailItemCountNum"),
+	)
 	count.font = Assets.ui_font(COUNT_SIZE, true)
 	count.outline_color = Color.BLACK
 	detail.add_child(count)
-	var item_name: UiText = _make_text("Name", NAME_SIZE, Color.WHITE, _get_vector(DETAIL + "pos/vector:detailItemName"))
+	var item_name: UiText = _make_text(
+		"Name",
+		NAME_SIZE,
+		Color.WHITE,
+		_get_vector(DETAIL + "pos/vector:detailItemName"),
+	)
 	item_name.font = Assets.ui_font(NAME_SIZE, true)
 	detail.add_child(item_name)
 	var label_font: Font = Assets.ui_font(LABEL_SIZE)
@@ -165,8 +174,9 @@ func _build_detail() -> Control:
 		var label: UiText = _make_text(str(entry[1]).trim_prefix("detail") + "Label", LABEL_SIZE, Color.WHITE, center)
 		label.text = entry[0]
 		if label_font != null:
-			label.position.x = floorf(center.x
-					- label_font.get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x / 2.0)
+			label.position.x = floorf(
+				center.x - label_font.get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x / 2.0
+			)
 		detail.add_child(label)
 	detail.add_child(_make_text("Sender", FONT_SIZE, TITLE_COLOR, _get_vector(DETAIL + "pos/vector:detailSenderName")))
 	detail.add_child(_make_text("Date", FONT_SIZE, TITLE_COLOR, _get_vector(DETAIL + "pos/vector:detailReceivedDate")))
@@ -195,11 +205,16 @@ func _ready() -> void:
 		return
 	_empty_layer = get_node(EMPTY)
 	_list_scroll = get_node(^"ListScroll")
-	_list_scroll.scrolled.connect(func(_first: int) -> void: _show_list())
+	_list_scroll.scrolled.connect(
+		func(_first: int) -> void:
+			_show_list(),
+	)
 	_body_scroll = get_node(^"BodyScroll")
-	_body_scroll.scrolled.connect(func(first: int) -> void:
-		_body_first = first
-		_show_body())
+	_body_scroll.scrolled.connect(
+		func(first: int) -> void:
+			_body_first = first
+			_show_body(),
+	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -218,7 +233,7 @@ func set_mails(new_mails: Array, keep_selection: bool) -> void:
 
 
 func get_selected() -> Dictionary:
-	return mails[selected] if selected < mails.size() else {}
+	return mails[selected] if selected < mails.size() else { }
 
 
 func refresh() -> void:
@@ -259,8 +274,13 @@ func _place_canvas(path: String) -> TextureRect:
 func _lay_out_body(body: String) -> void:
 	var colors: Array = DialogText.COLORS.duplicate()
 	colors[0] = Color.BLACK
-	var laid: Dictionary = DialogText.layout(body, int(_layout.get_value(DETAIL + "detailBodyWidth", 280)), 0,
-			DialogText.DEFAULT_COLOR, {"colors": colors})
+	var laid: Dictionary = DialogText.layout(
+		body,
+		int(_layout.get_value(DETAIL + "detailBodyWidth", 280)),
+		0,
+		DialogText.DEFAULT_COLOR,
+		{ "colors": colors },
+	)
 	_body = laid["pieces"]
 	var lines: Array[int] = []
 	for piece: DialogText.Piece in _body:
@@ -359,18 +379,31 @@ func _show_detail() -> void:
 	var shown_name: String = str(mail.get("title", ""))
 	if item != null:
 		# Stackable items always show their count ("… (1)" live), equipment its name alone.
-		shown_name = item.item_name if ItemData.get_tab(item.id) == ItemData.Tab.EQUIP \
-				else STACK_NAME % [item.item_name, count]
+		shown_name = (
+			item.item_name
+			if ItemData.get_tab(item.id) == ItemData.Tab.EQUIP
+			else STACK_NAME % [item.item_name, count]
+		)
 	elif mail_type == ServerMail.TYPE_MESOS:
 		shown_name = MESO_NAME % UiFormat.group_digits(int(mail.get("mesos", 0)))
 	var name_text: UiText = detail.get_node(^"Name")
 	if name_text.font != null:
-		name_text.text = _cut(shown_name, name_text.font, NAME_SIZE,
-				float(_layout.get_value(DETAIL + "detailItemNameWidth", 203)), true)
+		name_text.text = _cut(
+			shown_name,
+			name_text.font,
+			NAME_SIZE,
+			float(_layout.get_value(DETAIL + "detailItemNameWidth", 203)),
+			true,
+		)
 	(detail.get_node(^"Sender") as UiText).text = str(mail.get("sender", ""))
 	var date: Dictionary = Time.get_datetime_dict_from_unix_time(int(mail.get("received", 0)))
-	(detail.get_node(^"Date") as UiText).text = "%02d/%02d/%04d %02d:%02d UTC" % [date["month"], date["day"],
-			date["year"], date["hour"], date["minute"]]
+	(detail.get_node(^"Date") as UiText).text = "%02d/%02d/%04d %02d:%02d UTC" % [
+		date["month"],
+		date["day"],
+		date["year"],
+		date["hour"],
+		date["minute"],
+	]
 	_show_body()
 
 
@@ -393,8 +426,12 @@ func _show_body() -> void:
 		var line: int = lines.find(piece.rect.position.y)
 		if line < _body_first or line >= last or piece.kind != DialogText.Kind.TEXT:
 			continue
-		var text: UiText = _make_text("Piece%d" % body.get_child_count(), FONT_SIZE, piece.color,
-				Vector2(piece.rect.position.x, piece.rect.position.y - top))
+		var text: UiText = _make_text(
+			"Piece%d" % body.get_child_count(),
+			FONT_SIZE,
+			piece.color,
+			Vector2(piece.rect.position.x, piece.rect.position.y - top),
+		)
 		text.text = piece.text
 		body.add_child(text)
 
@@ -405,8 +442,7 @@ static func _cut(text: String, font: Font, font_size: int, width: float, ellipsi
 		return text
 	var tail: String = ELLIPSIS if ellipsis else ""
 	var shown: String = text
-	while shown.length() > 1 \
-			and font.get_string_size(shown + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+	while shown.length() > 1 and font.get_string_size(shown + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
 		shown = shown.left(-1)
 	return shown + tail
 
@@ -429,8 +465,10 @@ func _gui_input(event: InputEvent) -> void:
 		_grab = null
 		var row_origin: Vector2 = _get_vector(LIST + "pos/vector:itemIcon") - Vector2(1, 1)
 		var row: int = floori((click.position.y - row_origin.y) / ROW_PITCH)
-		var in_list: bool = click.position.x >= row_origin.x and click.position.x < row_origin.x + 210 \
-				and row >= 0 and row < ROWS and click.position.y - row_origin.y - row * ROW_PITCH < 35
+		var in_list: bool = (
+			click.position.x >= row_origin.x and click.position.x < row_origin.x + 210 and row >= 0
+			and row < ROWS and click.position.y - row_origin.y - row * ROW_PITCH < 35
+		)
 		if in_list and _list_scroll.first + row < mails.size():
 			selected = _list_scroll.first + row
 			refresh()

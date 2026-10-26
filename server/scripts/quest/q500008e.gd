@@ -8,7 +8,10 @@ const BLUE_POTION: int = 2000003
 
 
 func talk() -> void:
-	if await say(todo("A report for Ossyria? I'll make sure it gets there. Thanks for bringing it all this way!"), false,
-			true) != NEXT:
+	if await say(
+		todo("A report for Ossyria? I'll make sure it gets there. Thanks for bringing it all this way!"),
+		false,
+		true,
+	) != NEXT:
 		return
 	complete_with([[COUPON, 1], [BLUE_POTION, 30]])

@@ -13,8 +13,25 @@ const NEW_CHARACTER_MAX_STAT: int = 12
 const BASE_CRITICAL_RATE: int = 5
 const BASE_CRITICAL_DAMAGE: int = 20
 ## The equipment stats added up.
-const BONUS_KEYS: Array[String] = ["incSTR", "incDEX", "incINT", "incLUK", "incWAT", "incPAD", "incMAD", "incPDD",
-		"incMDD", "incACC", "incEVA", "incMHP", "incMMP", "incSpeed", "incJump", "incCRT", "incCRD"]
+const BONUS_KEYS: Array[String] = [
+	"incSTR",
+	"incDEX",
+	"incINT",
+	"incLUK",
+	"incWAT",
+	"incPAD",
+	"incMAD",
+	"incPDD",
+	"incMDD",
+	"incACC",
+	"incEVA",
+	"incMHP",
+	"incMMP",
+	"incSpeed",
+	"incJump",
+	"incCRT",
+	"incCRD",
+]
 ## Speed and jump before equipment (percent; there are no AP for them).
 const BASE_SPEED: int = 100
 ## A transformation's speed and jump limits (avatar.md "Transformed characters" 7).
@@ -23,17 +40,61 @@ const MORPH_MAX_SPEED: int = 140
 const MORPH_MAX_JUMP: int = 120
 const BASE_JUMP: int = 100
 ## The totals temporary stats change ([member unbuffed] keeps them without).
-const BUFFED_TOTALS: Array[String] = ["weapon_attack", "attack_power", "magic_attack", "physical_defense",
-		"magic_defense", "accuracy", "avoidability", "total_speed", "total_jump"]
+const BUFFED_TOTALS: Array[String] = [
+	"weapon_attack",
+	"attack_power",
+	"magic_attack",
+	"physical_defense",
+	"magic_defense",
+	"accuracy",
+	"avoidability",
+	"total_speed",
+	"total_jump",
+]
 
 ## The character's own values ([method to_data]): the exported base stats, skills and SP.
 ## The computed stats the dev tools may override.
-const OVERRIDABLE: Array[String] = ["total_strength", "total_dexterity", "total_intelligence", "total_luck",
-	"total_max_hp", "total_max_mp", "weapon_attack", "attack_power", "magic_attack", "physical_defense",
-	"magic_defense", "accuracy", "avoidability", "critical_rate", "critical_damage", "total_speed", "total_jump"]
-const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", "dexterity", "intelligence", "luck",
-		"max_hp", "max_mp", "skills", "experience", "meso", "ap", "fame", "gender", "sp", "profession_exp",
-		"hp_mp_ap", "ap_max_hp", "ap_max_mp"]
+const OVERRIDABLE: Array[String] = [
+	"total_strength",
+	"total_dexterity",
+	"total_intelligence",
+	"total_luck",
+	"total_max_hp",
+	"total_max_mp",
+	"weapon_attack",
+	"attack_power",
+	"magic_attack",
+	"physical_defense",
+	"magic_defense",
+	"accuracy",
+	"avoidability",
+	"critical_rate",
+	"critical_damage",
+	"total_speed",
+	"total_jump",
+]
+const DATA_KEYS: Array[String] = [
+	"character_name",
+	"level",
+	"job",
+	"strength",
+	"dexterity",
+	"intelligence",
+	"luck",
+	"max_hp",
+	"max_mp",
+	"skills",
+	"experience",
+	"meso",
+	"ap",
+	"fame",
+	"gender",
+	"sp",
+	"profession_exp",
+	"hp_mp_ap",
+	"ap_max_hp",
+	"ap_max_mp",
+]
 
 ## The character's name (shown on the status bar and the name tag).
 @export var character_name: String = ""
@@ -50,7 +111,7 @@ const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", 
 @export var max_hp: int = 50
 @export var max_mp: int = 5
 ## Skill levels by skill id. There is no skill window yet, so they are set here.
-@export var skills: Dictionary[int, int] = {}
+@export var skills: Dictionary[int, int] = { }
 ## EXP toward the next level, mesos, unspent ability points, and unspent skill points by job (the server
 ## owns these; the client's copy follows its stat changes).
 @export var experience: int = 0
@@ -66,10 +127,10 @@ const DATA_KEYS: Array[String] = ["character_name", "level", "job", "strength", 
 @export var gender: int = 0
 ## The worn equipment's own stats by item id (item instances: their "inc" values); a part missing here counts
 ## its template's "info".
-var equip_stats: Dictionary[int, Dictionary] = {}
-@export var sp: Dictionary[int, int] = {}
+var equip_stats: Dictionary[int, Dictionary] = { }
+@export var sp: Dictionary[int, int] = { }
 ## Each profession's crafting EXP toward its next level, by profession skill id ([Crafting]; the level is the skill's).
-@export var profession_exp: Dictionary[int, int] = {}
+@export var profession_exp: Dictionary[int, int] = { }
 
 ## Current HP and MP; -1 until [method compute] fills them up.
 var hp: int = -1
@@ -77,7 +138,7 @@ var mp: int = -1
 
 ## The totals, set by [method compute]: the stats with equipment, then what they give.
 ## The final values an admin's dev tools put in place of the computed ones ([constant OVERRIDABLE] name → value).
-var overrides: Dictionary = {}
+var overrides: Dictionary = { }
 var total_max_hp: int = 0
 var total_max_mp: int = 0
 var total_strength: int = 0
@@ -108,7 +169,7 @@ var speed_penalty: int = 0
 ## Buffs and debuffs (the server's; [method compute] adds them to the totals).
 var temporary := TemporaryStats.new()
 ## The totals without temporary stats (the stat window compares against them), by property name.
-var unbuffed: Dictionary[String, int] = {}
+var unbuffed: Dictionary[String, int] = { }
 ## False when no weapon is worn or the character doesn't meet the weapon's requirements (Classic World): basic
 ## attacks are refused and the weapon adds nothing.
 var weapon_usable: bool = false
@@ -117,7 +178,7 @@ var weapon_usable: bool = false
 ## The character's own values as plain data (the exported base stats, skills, SP, HP and MP): what a message or
 ## the database carries. The totals are worked out again from them ([method compute_worn]).
 func to_data() -> Dictionary:
-	var data: Dictionary = {"hp": hp, "mp": mp}
+	var data: Dictionary = { "hp": hp, "mp": mp }
 	for key: String in DATA_KEYS:
 		var value: Variant = get(key)
 		data[key] = value.duplicate() if value is Dictionary else value
@@ -153,7 +214,7 @@ func compute_worn(tabs: Dictionary) -> void:
 	var parts: Array[AvatarPartData] = []
 	var weapon: AvatarPartData
 	var shield: AvatarPartData
-	var slots: Dictionary = tabs.get(ItemData.Tab.EQUIP, {})
+	var slots: Dictionary = tabs.get(ItemData.Tab.EQUIP, { })
 	for slot: int in slots:
 		if slot >= 0:
 			continue
@@ -201,8 +262,13 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	total_dexterity = dexterity + int(bonus.get("incDEX", 0))
 	total_intelligence = intelligence + int(bonus.get("incINT", 0))
 	total_luck = luck + int(bonus.get("incLUK", 0))
-	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null and weapon_usable \
-			else WeaponAttack.WeaponType.NONE
+	var weapon_type: int = (
+		WeaponAttack.get_weapon_type(weapon.id)
+		if weapon != null and weapon_usable
+		else WeaponAttack \
+				.WeaponType \
+				.NONE
+	)
 	var passives: Dictionary[String, int] = Passives.get_totals(self, weapon_type)
 	# Max HP / MP: the server's base plus equipment, times the passives' percent (the server sends the base).
 	total_max_hp = Passives.get_boosted_max(self, max_hp + int(bonus.get("incMHP", 0)), "mhpR", passives)
@@ -269,10 +335,13 @@ func _apply_temporary() -> void:
 	var t: TemporaryStats = temporary
 	attack_power = t.get_total(attack_power, TemporaryStats.PAD, TemporaryStats.INDIE_PAD, TemporaryStats.INDIE_PADR)
 	magic_attack = t.get_total(magic_attack, TemporaryStats.MAD, TemporaryStats.INDIE_MAD, TemporaryStats.INDIE_MADR)
-	physical_defense = t.get_total(physical_defense, TemporaryStats.PDD, TemporaryStats.INDIE_PDD,
-			TemporaryStats.INDIE_PDDR)
-	magic_defense = t.get_total(magic_defense, TemporaryStats.MDD, TemporaryStats.INDIE_MDD,
-			TemporaryStats.INDIE_MDDR)
+	physical_defense = t.get_total(
+		physical_defense,
+		TemporaryStats.PDD,
+		TemporaryStats.INDIE_PDD,
+		TemporaryStats.INDIE_PDDR,
+	)
+	magic_defense = t.get_total(magic_defense, TemporaryStats.MDD, TemporaryStats.INDIE_MDD, TemporaryStats.INDIE_MDDR)
 	accuracy = t.get_total(accuracy, TemporaryStats.ACC, TemporaryStats.INDIE_ACC, TemporaryStats.INDIE_ACCR)
 	avoidability = t.get_total(avoidability, TemporaryStats.EVA, TemporaryStats.INDIE_EVA, TemporaryStats.INDIE_EVAR)
 	total_speed += t.get_n(TemporaryStats.SPEED) + t.get_indie_sum(TemporaryStats.INDIE_SPEED)
@@ -285,8 +354,11 @@ func _apply_temporary() -> void:
 	if t.has_stat(TemporaryStats.SLOW):
 		var slow: int = t.get_n(TemporaryStats.SLOW)
 		total_speed = slow if slow >= 0 else total_speed + slow
-	speed_penalty = int(t.extras.get(TemporaryStats.DARK_SIGHT, 0)) \
-			if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL else 0
+	speed_penalty = (
+		int(t.extras.get(TemporaryStats.DARK_SIGHT, 0))
+		if t.get_reason(TemporaryStats.DARK_SIGHT) == TemporaryStats.DARK_SIGHT_SKILL
+		else 0
+	)
 	total_jump += t.get_n(TemporaryStats.JUMP) + t.get_indie_sum(TemporaryStats.INDIE_JUMP)
 	if morph != null:
 		total_jump = mini(int(morph.get_info("jump", 100)), MORPH_MAX_JUMP)
@@ -320,7 +392,7 @@ func is_gm() -> bool:
 ## 1 / 6 female), the level and STR, DEX, INT and LUK must reach "reqLevel" and "reqSTR"… "reqLUK", fame
 ## "reqPOP" when it isn't 0, and "reqJob" must be 0 (anyone), -1 for beginners only, or have the bit of the job's
 ## branch (1 << (branch - 1)).
-func meets_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int = 0) -> bool:
+func meets_requirements(info: Dictionary, bonus: Dictionary = { }, item_id: int = 0) -> bool:
 	if is_gm():
 		return true
 	return meets_stat_requirements(info, bonus, item_id) and meets_job_requirement(info)
@@ -337,13 +409,17 @@ func fits_gender(item_id: int) -> bool:
 
 
 ## The requirements but the job's (items.md "Equipment" 4 tells a job-only failure apart).
-func meets_stat_requirements(info: Dictionary, bonus: Dictionary = {}, item_id: int = 0) -> bool:
+func meets_stat_requirements(info: Dictionary, bonus: Dictionary = { }, item_id: int = 0) -> bool:
 	if not fits_gender(item_id):
 		return false
 	if level < int(info.get("reqLevel", 0)):
 		return false
-	for entry: Array in [["reqSTR", strength, "incSTR"], ["reqDEX", dexterity, "incDEX"],
-			["reqINT", intelligence, "incINT"], ["reqLUK", luck, "incLUK"]]:
+	for entry: Array in [
+		["reqSTR", strength, "incSTR"],
+		["reqDEX", dexterity, "incDEX"],
+		["reqINT", intelligence, "incINT"],
+		["reqLUK", luck, "incLUK"],
+	]:
 		if int(entry[1]) + int(bonus.get(entry[2], 0)) < int(info.get(entry[0], 0)):
 			return false
 	return int(info.get("reqPOP", 0)) == 0 or fame >= int(info.get("reqPOP", 0))
@@ -380,7 +456,7 @@ func get_base_accuracy() -> int:
 ## The "inc" stats of [param equipment] summed by key (each item's own from [member equip_stats], else its
 ## template's), leaving out [param excluded].
 func _sum_bonus(equipment: Array[AvatarPartData], excluded: AvatarPartData = null) -> Dictionary:
-	var bonus: Dictionary = {}
+	var bonus: Dictionary = { }
 	for part: AvatarPartData in equipment:
 		if part == excluded:
 			continue

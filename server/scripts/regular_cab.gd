@@ -17,15 +17,21 @@ const BEGINNER_DIVISOR: int = 10
 var destinations: Array = []
 ## The citizenship town whose citizens ride at a discount (0 for none).
 var town: int = 0
-var greeting: String = todo("Hi, I drive the Regular Cab. If you want to go from town to town safely and fast, then "
-		+ "ride our cab. We'll gladly take you to your destination with an affordable price.")
-var beginner_menu: String = todo("We have a special 90% discount for beginners. Choose your destination, for fees "
-		+ "will change from place to place.")
+var greeting: String = todo(
+	"Hi, I drive the Regular Cab. If you want to go from town to town safely and fast, then "
+	+ "ride our cab. We'll gladly take you to your destination with an affordable price."
+)
+var beginner_menu: String = todo(
+	"We have a special 90% discount for beginners. Choose your destination, for fees "
+	+ "will change from place to place."
+)
 var menu: String = todo("Choose your destination, for fees will change from place to place.")
-var declined: String = todo("There's a lot to see in this town, too. Come back and find us when you need to go to "
-		+ "a different town.")
-var no_mesos: String = todo("You don't have enough mesos. Sorry to say this, but without them, you won't be able to "
-		+ "ride the cab.")
+var declined: String = todo(
+	"There's a lot to see in this town, too. Come back and find us when you need to go to " + "a different town."
+)
+var no_mesos: String = todo(
+	"You don't have enough mesos. Sorry to say this, but without them, you won't be able to " + "ride the cab."
+)
 
 
 func talk() -> void:
@@ -40,8 +46,12 @@ func talk() -> void:
 		return
 	var fare: int = _fare(choice, beginner)
 	var map_id: int = destinations[choice][0]
-	var answer: int = await ask_yes_no(todo("You don't have anything else to do here, huh? Do you really want to go "
-			+ "to #b#m%d##k? It'll cost you #b%s mesos#k." % [map_id, _format(fare)]))
+	var answer: int = await ask_yes_no(
+		todo(
+			"You don't have anything else to do here, huh? Do you really want to go "
+			+ "to #b#m%d##k? It'll cost you #b%s mesos#k." % [map_id, _format(fare)]
+		)
+	)
 	if answer == NO:
 		await say(declined)
 	elif answer == YES:

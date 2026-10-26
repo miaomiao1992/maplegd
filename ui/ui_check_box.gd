@@ -46,8 +46,9 @@ func _show_frame() -> void:
 	if _frame == null:
 		return
 	var basic: UiLayoutData = Assets.ui_layout(BASIC_UI)
-	var frame: SpriteData = basic.get_named_frame(FRAMES, str(int(checked) + (2 if disabled else 0))) \
-			if basic != null else null
+	var frame: SpriteData = (
+		basic.get_named_frame(FRAMES, str(int(checked) + (2 if disabled else 0))) if basic != null else null
+	)
 	_frame.texture = frame.texture if frame != null else null
 	if frame != null and frame.texture != null:
 		_frame.position = -Vector2(frame.origin)

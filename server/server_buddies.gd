@@ -33,11 +33,19 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 	var social: Dictionary = get_social(character)
 	match int(message.get("action", -1)):
 		Packet.BUDDY_ADD:
-			_add(session, str(message.get("name", "")), str(message.get("group", DEFAULT_GROUP)),
-					str(message.get("memo", "")))
+			_add(
+				session,
+				str(message.get("name", "")),
+				str(message.get("group", DEFAULT_GROUP)),
+				str(message.get("memo", "")),
+			)
 		Packet.BUDDY_REPLY:
-			_reply(session, int(message.get("character_id", 0)), bool(message.get("accept", false)),
-					bool(message.get("auto", false)))
+			_reply(
+				session,
+				int(message.get("character_id", 0)),
+				bool(message.get("accept", false)),
+				bool(message.get("auto", false)),
+			)
 		Packet.BUDDY_DELETE:
 			_remove_entry(social["buddies"], int(message.get("character_id", 0)))
 			send_list(session)
@@ -159,16 +167,24 @@ func send_list(session: ClientSession) -> void:
 	for entry: Dictionary in social["buddies"]:
 		var record: Dictionary = entry.duplicate()
 		var other: ClientSession = _world.find_session_by_id(int(entry["id"]))
-		var stored: Dictionary = {}
+		var stored: Dictionary = { }
 		if other == null and _world.store != null:
 			stored = _world.store.get_character(int(entry["id"]))
 		record["job"] = other.character.stats.job if other != null else int(stored.get("job", 0))
 		record["level"] = other.character.stats.level if other != null else int(stored.get("level", 1))
-		record["channel"] = other.channel if other != null and _is_online_to(other.character, session.character.id) \
-				else OFFLINE
+		record["channel"] = (
+			other.channel if other != null and _is_online_to(other.character, session.character.id) else OFFLINE
+		)
 		entries.append(record)
-	session.send_to_client(Packet.buddy_list(int(social["capacity"]), social["groups"], entries,
-			bool(social["invisible"]), social["blacklist"]))
+	session.send_to_client(
+		Packet.buddy_list(
+			int(social["capacity"]),
+			social["groups"],
+			entries,
+			bool(social["invisible"]),
+			social["blacklist"],
+		)
+	)
 
 
 ## A buddy chat line from [param session]: to each listed recipient online that has it listed (not back to the
@@ -180,10 +196,18 @@ func relay_chat(session: ClientSession, message: Dictionary) -> void:
 		if _find_entry(social["buddies"], int(recipient_id)).is_empty():
 			continue
 		var other: ClientSession = _world.find_session_by_id(int(recipient_id))
-		if other != null and other != session \
-				and not _find_entry(get_social(other.character)["buddies"], session.character.id).is_empty():
-			other.send_to_client(Packet.group_chat_line(Packet.GROUP_BUDDY, session.character.id,
-					session.character.stats.character_name, text))
+		if (
+			other != null and other != session
+			and not _find_entry(get_social(other.character)["buddies"], session.character.id).is_empty()
+		):
+			other.send_to_client(
+				Packet.group_chat_line(
+					Packet.GROUP_BUDDY,
+					session.character.id,
+					session.character.stats.character_name,
+					text,
+				)
+			)
 
 
 ## Whether [param name_text] is on [param character]'s blacklist.
@@ -206,7 +230,7 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_SELF))
 		return
 	var target: ClientSession = _world.find_session_by_name(name_text)
-	var stored: Dictionary = _world.store.find_character(name_text) if target == null and _world.store != null else {}
+	var stored: Dictionary = _world.store.find_character(name_text) if target == null and _world.store != null else { }
 	if target == null and stored.is_empty():
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_REGISTERED))
 		return
@@ -214,17 +238,29 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 	var target_name: String = target.character.stats.character_name if target != null else str(stored["name"])
 	var existing: Dictionary = _find_entry(social["buddies"], target_id)
 	if not existing.is_empty():
-		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_ALREADY_WAITING if existing.get("requested", false)
-				else Packet.BUDDY_RESULT_ALREADY_BUDDY, target_name))
+		session.send_to_client(
+			Packet.buddy_result(
+				(
+					Packet.BUDDY_RESULT_ALREADY_WAITING
+					if existing.get("requested", false)
+					else Packet.BUDDY_RESULT_ALREADY_BUDDY
+				),
+				target_name,
+			)
+		)
 		return
 	if is_blacklisted(character, target_name):
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_BLACKLISTED, target_name))
 		return
-	var target_social: Dictionary = get_social(target.character) if target != null \
-			else ((stored.get("data", {}) as Dictionary).get("social", {}) as Dictionary)
+	var target_social: Dictionary = (
+		get_social(target.character)
+		if target != null
+		else ((stored.get("data", { }) as Dictionary).get("social", { }) as Dictionary)
+	)
 	@warning_ignore("integer_division")
-	var target_gm: bool = target.character.stats.is_gm() if target != null \
-			else int(stored.get("job", 0)) % 1000 / 100 in GM_BRANCHES
+	var target_gm: bool = (
+		target.character.stats.is_gm() if target != null else int(stored.get("job", 0)) % 1000 / 100 in GM_BRANCHES
+	)
 	if target_gm:
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_GM))
 		return
@@ -234,10 +270,11 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 	if (target_social.get("buddies", []) as Array).size() >= int(target_social.get("capacity", DEFAULT_CAPACITY)):
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_THEIR_LIST_FULL))
 		return
-	(social["buddies"] as Array).append({"id": target_id, "name": target_name, "group": group,
-		"memo": memo.left(MEMO_MAX), "requested": true})
+	(
+		social["buddies"] as Array
+	).append({ "id": target_id, "name": target_name, "group": group, "memo": memo.left(MEMO_MAX), "requested": true })
 	_add_group(social, group)
-	var request: Dictionary = {"id": character.id, "name": character.stats.character_name}
+	var request: Dictionary = { "id": character.id, "name": character.stats.character_name }
 	if target != null:
 		var incoming: Array = get_social(target.character)["incoming"]
 		if _find_entry(incoming, character.id).is_empty():
@@ -262,8 +299,14 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 		if requester != null:
 			_remove_entry(get_social(requester.character)["buddies"], session.character.id)
 			# Declined by the target's client on its own (Friend Requests off) reads differently (SP 4675).
-			requester.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_ACCEPTING if automatic
-					else Packet.BUDDY_RESULT_DECLINED, session.character.stats.character_name))
+			requester.send_to_client(
+				Packet.buddy_result(
+					(Packet.BUDDY_RESULT_NOT_ACCEPTING
+						if automatic
+						else Packet.BUDDY_RESULT_DECLINED),
+					session.character.stats.character_name,
+				)
+			)
 			send_list(requester)
 		else:
 			_patch_offline_requester(requester_id, session.character.id, false)
@@ -272,8 +315,11 @@ func _reply(session: ClientSession, requester_id: int, accept: bool, automatic: 
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_LIST_FULL))
 		return
 	if _find_entry(social["buddies"], requester_id).is_empty():
-		(social["buddies"] as Array).append({"id": requester_id, "name": str(request["name"]), "group": DEFAULT_GROUP,
-			"memo": "", "requested": false})
+		(
+			social["buddies"] as Array
+		).append(
+			{ "id": requester_id, "name": str(request["name"]), "group": DEFAULT_GROUP, "memo": "", "requested": false }
+		)
 	if requester != null:
 		var entry: Dictionary = _find_entry(get_social(requester.character)["buddies"], session.character.id)
 		if not entry.is_empty():
@@ -292,8 +338,9 @@ func _find(session: ClientSession, character_id: int) -> void:
 		# The footer's "name - Cash Shop" (social.md Whispers 6).
 		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_CASH_SHOP))
 	elif other.channel != session.channel:
-		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_OTHER_CHANNEL, 0,
-				_world.get_channel_name(other.channel)))
+		session.send_to_client(
+			Packet.buddy_location(character_id, Packet.FIND_OTHER_CHANNEL, 0, _world.get_channel_name(other.channel))
+		)
 	else:
 		var map_id: int = other.field.map_id if other.field != null else other.character.map_id
 		session.send_to_client(Packet.buddy_location(character_id, Packet.FIND_MAP, map_id))
@@ -302,14 +349,16 @@ func _find(session: ClientSession, character_id: int) -> void:
 func _blacklist_add(session: ClientSession, name_text: String, memo: String) -> void:
 	var social: Dictionary = get_social(session.character)
 	var blacklist: Array = social["blacklist"]
-	var exists: bool = _world.find_session_by_name(name_text) != null \
-			or (_world.store != null and not _world.store.find_character(name_text).is_empty())
+	var exists: bool = (
+		_world.find_session_by_name(name_text) != null
+		or (_world.store != null and not _world.store.find_character(name_text).is_empty())
+	)
 	if not exists or name_text.nocasecmp_to(session.character.stats.character_name) == 0:
 		session.send_to_client(Packet.buddy_result(Packet.BUDDY_RESULT_NOT_REGISTERED))
 		return
 	if is_blacklisted(session.character, name_text) or blacklist.size() >= BLACKLIST_CAPACITY:
 		return
-	blacklist.append({"name": name_text, "memo": memo.left(MEMO_MAX)})
+	blacklist.append({ "name": name_text, "memo": memo.left(MEMO_MAX) })
 	send_list(session)
 
 
@@ -349,8 +398,8 @@ func _patch_offline_requester(requester_id: int, target_id: int, accept: bool) -
 	var record: Dictionary = _world.store.get_character(requester_id)
 	if record.is_empty():
 		return
-	var data: Dictionary = record.get("data", {})
-	var buddies: Array = (data.get_or_add("social", {}) as Dictionary).get_or_add("buddies", [])
+	var data: Dictionary = record.get("data", { })
+	var buddies: Array = (data.get_or_add("social", { }) as Dictionary).get_or_add("buddies", [])
 	if accept:
 		var entry: Dictionary = _find_entry(buddies, target_id)
 		if entry.is_empty():
@@ -366,8 +415,8 @@ func _append_offline_request(target_id: int, request: Dictionary) -> void:
 	if _world.store == null:
 		return
 	var record: Dictionary = _world.store.get_character(target_id)
-	var data: Dictionary = record.get("data", {})
-	var social: Dictionary = data.get_or_add("social", {})
+	var data: Dictionary = record.get("data", { })
+	var social: Dictionary = data.get_or_add("social", { })
 	var incoming: Array = social.get_or_add("incoming", [])
 	if _find_entry(incoming, int(request["id"])).is_empty():
 		incoming.append(request)
@@ -378,7 +427,7 @@ static func _find_entry(entries: Array, character_id: int) -> Dictionary:
 	for entry: Dictionary in entries:
 		if int(entry["id"]) == character_id:
 			return entry
-	return {}
+	return { }
 
 
 static func _remove_entry(entries: Array, character_id: int) -> void:

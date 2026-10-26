@@ -66,8 +66,10 @@ func _ready() -> void:
 	(get_node(WORLD_SELECT) as TextureButton).pressed.connect(world_select_pressed.emit)
 	var version: UiText = get_node(VERSION)
 	version.text = VERSION_FORMAT % str(ProjectSettings.get_setting(VERSION_SETTING, ""))
-	version.position = Vector2(SCREEN_SIZE.x - VERSION_RIGHT - ceilf(LoginArt.text_width(version, version.text)),
-			VERSION_TOP)
+	version.position = Vector2(
+		SCREEN_SIZE.x - VERSION_RIGHT - ceilf(LoginArt.text_width(version, version.text)),
+		VERSION_TOP,
+	)
 
 
 ## Shows step [param step_name]'s sign and buttons (Quit game on the title, Back after it, Choose another world on

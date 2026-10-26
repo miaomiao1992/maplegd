@@ -52,8 +52,9 @@ func build_extras() -> void:
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(holder)
 	var entry_back: SpriteData = layout.get_canvas(ENTRY + "backgrnd")
-	var pitch: float = (float(entry_back.texture.get_height()) if entry_back != null else 35.0) \
-			+ int(layout.get_value(ROOT + "entryMargin", 3))
+	var pitch: float = (float(entry_back.texture.get_height()) if entry_back != null else 35.0) + int(
+		layout.get_value(ROOT + "entryMargin", 3)
+	)
 	var top_left := Vector2(layout.get_vector(ROOT + "vector:entryList_lt"))
 	for index: int in int(layout.get_value(ROOT + "entryCount", 3)):
 		var row := Control.new()
@@ -70,8 +71,12 @@ func build_extras() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(icon)
 		row.add_child(_make_text("Name", FONT_SIZE, Color.BLACK, Vector2(layout.get_vector(ENTRY + "posName"))))
-		var label: UiText = _make_text("Label", LABEL_FONT_SIZE, LEVEL_LABEL_COLOR,
-				Vector2(layout.get_vector(ENTRY + "posLevelLabel")))
+		var label: UiText = _make_text(
+			"Label",
+			LABEL_FONT_SIZE,
+			LEVEL_LABEL_COLOR,
+			Vector2(layout.get_vector(ENTRY + "posLevelLabel")),
+		)
 		label.text = LEVEL_LABEL
 		row.add_child(label)
 		row.add_child(_make_text("Level", FONT_SIZE, Color.BLACK, Vector2(layout.get_vector(ENTRY + "posLevel"))))
@@ -103,11 +108,16 @@ func _ready() -> void:
 		return
 	var hide_button: TextureButton = get_node(^"hide")
 	Hud.add_button_sounds(hide_button)
-	hide_button.pressed.connect(func() -> void: visible = false)
+	hide_button.pressed.connect(
+		func() -> void:
+			visible = false,
+	)
 	_scroll = get_node(SCROLL)
-	_scroll.scrolled.connect(func(first: int) -> void:
-		_first = first
-		_show_rows())
+	_scroll.scrolled.connect(
+		func(first: int) -> void:
+			_first = first
+			_show_rows(),
+	)
 	set_items(items)
 
 

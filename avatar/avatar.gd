@@ -30,9 +30,19 @@ const ACTION_NAMES: Dictionary = {
 ## stand (live morphs never use their "sit"), swimming and flying fly; "stand" when the morph lacks one. Dead asks
 ## for "dead", which no live morph has, so the normal avatar shows.
 const MORPH_ACTIONS: Dictionary[StringName, StringName] = {
-	&"stand1": &"stand", &"stand2": &"stand", &"alert": &"stand", &"walk1": &"walk", &"walk2": &"walk",
-	&"jump": &"jump", &"prone": &"prone", &"proneStab": &"prone", &"ladder": &"ladder", &"rope": &"rope",
-	&"fly": &"fly", &"sit": &"stand", &"dead": &"dead",
+	&"stand1": &"stand",
+	&"stand2": &"stand",
+	&"alert": &"stand",
+	&"walk1": &"walk",
+	&"walk2": &"walk",
+	&"jump": &"jump",
+	&"prone": &"prone",
+	&"proneStab": &"prone",
+	&"ladder": &"ladder",
+	&"rope": &"rope",
+	&"fly": &"fly",
+	&"sit": &"stand",
+	&"dead": &"dead",
 }
 ## A transformation change fades the character in from alpha 0 over this long.
 const MORPH_FADE_S: float = 0.5
@@ -48,8 +58,19 @@ const BELOW_CAP_LAYER: StringName = &"backHairBelowCap"
 const CAPLESS_BLOCKED: Array[String] = ["H4", "H5"]
 ## Caps are items 100xxxx; the look slots equipment loads in, by item category (id / 10000; weapons are 130 and up).
 const CAP_CATEGORY: int = 100
-const LOAD_SLOTS: Dictionary = {100: 1, 101: 2, 102: 3, 103: 4, 104: 5, 105: 5, 106: 6, 107: 7, 108: 8, 110: 9,
-		109: 10}
+const LOAD_SLOTS: Dictionary = {
+	100: 1,
+	101: 2,
+	102: 3,
+	103: 4,
+	104: 5,
+	105: 5,
+	106: 6,
+	107: 7,
+	108: 8,
+	110: 9,
+	109: 10,
+}
 const WEAPON_LOAD_SLOT: int = 11
 ## Ear sprites of newer clients' heads, one per ear shape (human, elf, Mercedes, Flora); older heads draw the
 ## ear as part of the head. Only the avatar's [member ear] is drawn.
@@ -64,9 +85,9 @@ const DEAD_LOOK_CATEGORIES: Array[int] = [100, 101, 102, 103]
 ## Body first, then head; face, hair and equipment in any order.
 var parts: Array[AvatarPartData] = []
 ## Item id → its palette dye ([Dye]): those parts draw recolored.
-var dyes: Dictionary = {}
+var dyes: Dictionary = { }
 ## A mixed hair / face's base part id → [the mix variant's part, the mix's ratio] ([ColorMix]).
-var mixes: Dictionary = {}
+var mixes: Dictionary = { }
 var layers: AvatarLayerData
 var action: StringName = &"stand1"
 ## The body frame shown, and the face's expression (animated on its own).
@@ -80,7 +101,7 @@ var stand_action: StringName = &"stand1"
 var walk_action: StringName = &"walk1"
 
 ## The last composed frame's map points ([method get_anchor]).
-var _anchors: Dictionary = {}
+var _anchors: Dictionary = { }
 ## Position in the action's frame order (back and forth for [constant PINGPONG_ACTIONS]).
 var _step: int = 0
 var _elapsed_ms: float = 0.0
@@ -137,10 +158,13 @@ func wear(look: Array) -> void:
 		worn.append(["Coat", Player.DEFAULT_COAT])
 	if not (Player.PANTS_CATEGORY in categories or Player.OVERALL_CATEGORY in categories):
 		worn.append(["Pants", Player.DEFAULT_PANTS])
-	if not look.any(func(entry: Array) -> bool: return entry[0] == "Weapon"):
+	if not look.any(
+		func(entry: Array) -> bool:
+			return entry[0] == "Weapon",
+	):
 		worn.append(["Weapon", Player.BAREHANDS])
 	var worn_parts: Array[AvatarPartData] = []
-	mixes = {}
+	mixes = { }
 	for entry: Array in worn:
 		var part: AvatarPartData = resolve_part(entry[0], int(entry[1]), mixes)
 		if part != null:
@@ -163,7 +187,7 @@ static func resolve_part(category: String, id: int, found_mixes: Dictionary) -> 
 
 ## The dyes [param look]'s entries carry (a third element: [Dye]'s dictionary), by item id.
 static func get_look_dyes(look: Array) -> Dictionary:
-	var found: Dictionary = {}
+	var found: Dictionary = { }
 	for entry: Array in look:
 		if entry.size() > 2 and entry[2] is Dictionary and Dye.is_dyed(entry[2]):
 			found[int(entry[1])] = entry[2]
@@ -358,7 +382,7 @@ func get_anchor(point: String) -> Vector2i:
 
 func _rebuild() -> void:
 	_draw_list.clear()
-	var anchors: Dictionary = {}
+	var anchors: Dictionary = { }
 	_anchors = anchors
 	if is_morph_shown():
 		_rebuild_morph()
@@ -379,7 +403,10 @@ func _rebuild() -> void:
 	if body_frame != null:
 		show_face = int(body_frame.get_property("face", 1)) != 0
 	# A face accessory with "invisibleFace" hides the face (avatar.md 21).
-	if parts.any(func(part: AvatarPartData) -> bool: return int(part.info.get("invisibleFace", 0)) != 0):
+	if parts.any(
+		func(part: AvatarPartData) -> bool:
+			return int(part.info.get("invisibleFace", 0)) != 0,
+	):
 		show_face = false
 	var cap: AvatarPartData = _find_cap()
 	var hide_ears: bool = cap != null and int(cap.info.get("removeEar", 0)) != 0
@@ -394,10 +421,12 @@ func _rebuild() -> void:
 			continue
 		var sprites: Array[AvatarSpriteData] = frame.sprites.duplicate()
 		# The body sprite defines the character's anchor points, so it must be placed first.
-		sprites.sort_custom(func(a: AvatarSpriteData, b: AvatarSpriteData) -> bool:
-				return a.part_name == &"body" and b.part_name != &"body")
+		sprites.sort_custom(
+			func(a: AvatarSpriteData, b: AvatarSpriteData) -> bool:
+				return a.part_name == &"body" and b.part_name != &"body",
+		)
 		# A mixed color: each sprite blended with the mix variant's same sprite.
-		var mix_sprites: Dictionary = {}
+		var mix_sprites: Dictionary = { }
 		if mixes.has(part.id):
 			var mix_frame: AvatarFrameData = _frame_of(mixes[part.id][0], shown_action, shown_index)
 			for mix_sprite: AvatarSpriteData in (mix_frame.sprites if mix_frame != null else []):
@@ -408,11 +437,15 @@ func _rebuild() -> void:
 			if sprite.layer == BELOW_CAP_LAYER and cap == null:
 				continue
 			var mix_sprite: AvatarSpriteData = mix_sprites.get([sprite.part_name, sprite.layer])
-			var blended: Texture2D = ColorMix.blend(sprite.texture, mix_sprite.texture, int(mixes[part.id][1])) \
-					if mix_sprite != null else null
+			var blended: Texture2D = (
+				ColorMix.blend(sprite.texture, mix_sprite.texture, int(mixes[part.id][1])) if mix_sprite != null else null
+			)
 			_place(sprite, anchors, part, blended)
 	# Back to front; a sprite loaded later draws over one on the same layer.
-	_draw_list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[3] < b[3]))
+	_draw_list.sort_custom(
+		func(a: Array, b: Array) -> bool:
+			return a[0] < b[0] or (a[0] == b[0] and a[3] < b[3]),
+	)
 	_cover(cap != null)
 	queue_redraw()
 
@@ -440,7 +473,7 @@ func _rebuild_morph() -> void:
 func _cover(cap_worn: bool) -> void:
 	if layers == null:
 		return
-	var owners: Dictionary = {}
+	var owners: Dictionary = { }
 	if not cap_worn:
 		for code: String in CAPLESS_BLOCKED:
 			owners[code] = null
@@ -461,7 +494,10 @@ func _cover(cap_worn: bool) -> void:
 			if _get_part_priority(part_owner[4]) < priority:
 				part_owner[6] = false
 				owners[code] = entry
-	_draw_list = _draw_list.filter(func(entry: Array) -> bool: return entry[6])
+	_draw_list = _draw_list.filter(
+		func(entry: Array) -> bool:
+			return entry[6],
+	)
 
 
 ## The highest zmap priority among [param part]'s "islot" codes.
@@ -505,8 +541,10 @@ func _in_load_order() -> Array[AvatarPartData]:
 	for part: AvatarPartData in parts:
 		if part.id not in NEVER_DRAWN:
 			ordered.append(part)
-	ordered.sort_custom(func(a: AvatarPartData, b: AvatarPartData) -> bool:
-			return _get_load_slot(a) < _get_load_slot(b))
+	ordered.sort_custom(
+		func(a: AvatarPartData, b: AvatarPartData) -> bool:
+			return _get_load_slot(a) < _get_load_slot(b),
+	)
 	return ordered
 
 
@@ -526,8 +564,7 @@ static func _get_load_slot(part: AvatarPartData) -> int:
 ## The frame [param part] draws for frame [param index] of [param of_action] (the body's, redirects resolved).
 func _frame_of(part: AvatarPartData, of_action: StringName, index: int) -> AvatarFrameData:
 	if _is_face(part):
-		var face_frame: AvatarFrameData = part.get_frame(face_expression.get_action_name(),
-				face_expression.frame_index)
+		var face_frame: AvatarFrameData = part.get_frame(face_expression.get_action_name(), face_expression.frame_index)
 		return face_frame if face_frame != null else part.get_frame(FaceExpression.FALLBACK_NAME, 0)
 	var frames: Array = part.get_frames(of_action)
 	if frames.is_empty():
@@ -552,12 +589,17 @@ func _is_weapon(part: AvatarPartData) -> bool:
 
 ## [param wanted] when the body has that action, else [param fallback].
 func _body_action(wanted: String, fallback: StringName) -> StringName:
-	return StringName(wanted) if not parts.is_empty() and not parts[0].get_frames(StringName(wanted)).is_empty() \
-			else fallback
+	return (
+		StringName(wanted) if not parts.is_empty() and not parts[0].get_frames(StringName(wanted)).is_empty() else fallback
+	)
 
 
-func _place(sprite: AvatarSpriteData, anchors: Dictionary, part: AvatarPartData = null,
-		texture_override: Texture2D = null) -> void:
+func _place(
+	sprite: AvatarSpriteData,
+	anchors: Dictionary,
+	part: AvatarPartData = null,
+	texture_override: Texture2D = null,
+) -> void:
 	var origin_position := Vector2i.ZERO
 	if not anchors.is_empty():
 		for point: String in sprite.map_points:
@@ -572,5 +614,6 @@ func _place(sprite: AvatarSpriteData, anchors: Dictionary, part: AvatarPartData 
 	if part != null and dyes.has(part.id):
 		texture = Dye.recolor(texture, dyes[part.id])
 	# [priority, texture, position, load index, part, sprite, visible]
-	_draw_list.append([priority, texture, Vector2(origin_position - sprite.origin), _draw_list.size(), part,
-			sprite, true])
+	_draw_list.append(
+		[priority, texture, Vector2(origin_position - sprite.origin), _draw_list.size(), part, sprite, true]
+	)

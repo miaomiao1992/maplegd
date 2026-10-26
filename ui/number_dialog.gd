@@ -163,8 +163,11 @@ static func _wrap(prompt: String, font: Font) -> PackedStringArray:
 	var line: String = ""
 	for index: int in words.size():
 		var candidate: String = words[index] if line.is_empty() else line + " " + words[index]
-		var rest: String = " ".join(words.slice(index)) if line.is_empty() else line + " " + " ".join(
-				words.slice(index))
+		var rest: String = (
+			" ".join(words.slice(index))
+			if line.is_empty()
+			else line + " " + " ".join(words.slice(index))
+		)
 		if _width(rest, font) <= LAST_LINE_WIDTH:
 			line = rest
 			break
@@ -199,8 +202,14 @@ func _show_field() -> void:
 	var ascent: float = font.get_ascent(FONT_SIZE)
 	if _selected and not _text.is_empty():
 		UiNodeCanvas.rect(field, Rect2(0.0, 0.0, width, ascent), SELECTION_COLOR)
-	UiNodeCanvas.text(field, font, Vector2(0.0, ascent), _text, FONT_SIZE,
-			SELECTED_TEXT_COLOR if _selected else TEXT_COLOR)
+	UiNodeCanvas.text(
+		field,
+		font,
+		Vector2(0.0, ascent),
+		_text,
+		FONT_SIZE,
+		SELECTED_TEXT_COLOR if _selected else TEXT_COLOR,
+	)
 	if int(_blink_ms / CARET_BLINK_MS) % 2 == 0:
 		UiNodeCanvas.rect(field, Rect2(width, 0.0, 1.0, ascent), TEXT_COLOR)
 

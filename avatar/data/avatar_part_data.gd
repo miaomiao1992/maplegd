@@ -10,9 +10,9 @@ extends Resource
 ## Its String name ("Toben Hair", "Defiant Face", "Light Skin" on a head; "" for most parts).
 @export var item_name: String = ""
 ## The image's "info" properties (e.g. "islot", "vslot", "cash"), keyed by WZ name.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## Frames by action name, each an [Array] of [AvatarFrameData].
-@export var actions: Dictionary = {}
+@export var actions: Dictionary = { }
 
 
 ## Returns the frames of [param action], or an empty array when this part does not animate it.

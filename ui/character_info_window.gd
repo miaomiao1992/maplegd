@@ -58,7 +58,7 @@ var items: Array = []
 var citizenship: String = ""
 var account_citizen: bool = false
 ## The character's summoned pet ([method ServerPets.get_info]; empty without one), and whether its panel is unfolded.
-var pet: Dictionary = {}
+var pet: Dictionary = { }
 var pet_shown: bool = false
 ## Whether this is the local character's own window, and the client's fame block.
 var own: bool = false
@@ -92,7 +92,7 @@ func show_info(info: Dictionary, is_own: bool) -> void:
 	items = info.get("items", [])
 	citizenship = str(info.get("citizenship", ""))
 	account_citizen = bool(info.get("account_citizen", false))
-	pet = info.get("pet", {})
+	pet = info.get("pet", { })
 	if bool(info.get("show_pet", false)):
 		pet_shown = true
 	if pet.is_empty():
@@ -131,12 +131,15 @@ func build_extras() -> void:
 	add_child(badge)
 	for index: int in ROW_TOPS.size():
 		var label_size: int = 12 if index == 3 else 11
-		var label: UiText = _make_text("Label%d" % index, label_size, GUILD_COLOR if index == 3 else Color.WHITE,
-				Vector2(0, ROW_TOPS[index]))
+		var label: UiText = _make_text(
+			"Label%d" % index,
+			label_size,
+			GUILD_COLOR if index == 3 else Color.WHITE,
+			Vector2(0, ROW_TOPS[index]),
+		)
 		label.text = LABELS[index]
 		if label.font != null:
-			var label_width: float = label.font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1,
-					label_size).x
+			var label_width: float = label.font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x
 			label.position.x = floorf(LABEL_X - label_width / 2.0)
 		add_child(label)
 		add_child(_make_text("Value%d" % index, 12, Color.BLACK, Vector2(VALUE_X, ROW_TOPS[index])))
@@ -178,16 +181,20 @@ func _ready() -> void:
 	_pet_panel = PetInfoPanel.create()
 	_pet_panel.position = Vector2(layout.get_vector("PetInfo/vector:wndOffset"))
 	_pet_panel.visible = false
-	_pet_panel.hide_requested.connect(func() -> void:
-		pet_shown = false
-		refresh())
+	_pet_panel.hide_requested.connect(
+		func() -> void:
+			pet_shown = false
+			refresh(),
+	)
 	var show_pet: TextureButton = get_node(SHOW_PET)
 	add_child(_pet_panel)
 	move_child(_pet_panel, show_pet.get_index())
 	Hud.add_button_sounds(show_pet)
-	show_pet.pressed.connect(func() -> void:
-		pet_shown = true
-		refresh())
+	show_pet.pressed.connect(
+		func() -> void:
+			pet_shown = true
+			refresh(),
+	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -195,7 +202,10 @@ func _ready() -> void:
 	var close: TextureButton = get_node_or_null(^"BtClose")
 	if close != null:
 		Hud.add_button_sounds(close)
-		close.pressed.connect(func() -> void: visible = false)
+		close.pressed.connect(
+			func() -> void:
+				visible = false,
+		)
 	_item_list = CharacterItemList.create()
 	_item_list.name = "ItemList"
 	_item_list.items = items
@@ -218,8 +228,9 @@ func refresh() -> void:
 	if unfolded:
 		_pet_panel.show_pet(pet)
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
-	var back: SpriteData = layout.get_canvas(ROOT + ("backgrnd_max" if unfolded else "backgrnd")) \
-			if layout != null else null
+	var back: SpriteData = (
+		layout.get_canvas(ROOT + ("backgrnd_max" if unfolded else "backgrnd")) if layout != null else null
+	)
 	if back != null:
 		_background.texture = back.texture
 		_background.size = back.texture.get_size()
@@ -237,8 +248,9 @@ func _show_texts() -> void:
 	while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x > NAME_WIDTH:
 		shown = shown.left(-1)
 	name_text.text = shown
-	name_text.position.x = floorf(NAME_CENTER_X
-			- font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0)
+	name_text.position.x = floorf(
+		NAME_CENTER_X - font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x / 2.0
+	)
 	var grade: int = Citizenship.get_active_grade(citizenship)
 	var badges: UiLayoutData = Assets.ui_layout(CitizenshipInfoWindow.BADGES_UI) if grade >= 1 else null
 	var badge_art: SpriteData = badges.get_canvas("badge/%d" % (grade - 1)) if badges != null else null
@@ -252,7 +264,7 @@ func _show_texts() -> void:
 
 ## The citizenship records by town, for [CitizenshipInfoWindow].
 func get_citizenship_records() -> Dictionary:
-	var records: Dictionary = {}
+	var records: Dictionary = { }
 	for town: int in Citizenship.TOWNS:
 		records[town] = Citizenship.get_town(citizenship, town)
 	return records

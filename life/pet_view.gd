@@ -9,9 +9,16 @@ class_name PetView
 extends FieldObject
 
 ## The action names by move action (pets.md; "hang" on ladders and ropes).
-const MOVE_ACTIONS: Dictionary[int, StringName] = {MoveAction.WALK: &"move", MoveAction.STAND: &"stand0",
-	MoveAction.JUMP: &"jump", MoveAction.LADDER: &"hang", MoveAction.ROPE: &"hang", MoveAction.ALERT: &"stand0",
-	MoveAction.PRONE: &"stand0", MoveAction.FLY: &"fly"}
+const MOVE_ACTIONS: Dictionary[int, StringName] = {
+	MoveAction.WALK: &"move",
+	MoveAction.STAND: &"stand0",
+	MoveAction.JUMP: &"jump",
+	MoveAction.LADDER: &"hang",
+	MoveAction.ROPE: &"hang",
+	MoveAction.ALERT: &"stand0",
+	MoveAction.PRONE: &"stand0",
+	MoveAction.FLY: &"fly",
+}
 const DEFAULT_ACTION: StringName = &"stand0"
 const BALLOON_GAP: int = 5
 
@@ -121,7 +128,7 @@ func _show(action: StringName, looping: bool = true) -> void:
 
 func _show_equip() -> void:
 	var equip: PetEquipData = Assets.pet_equip(equip_id) if equip_id != 0 else null
-	var actions: Dictionary = equip.pets.get(pet_id, {}) if equip != null else {}
+	var actions: Dictionary = equip.pets.get(pet_id, { }) if equip != null else { }
 	_equip_sprite.visible = actions.has(_action)
 	_equip_sprite.looping = _sprite.looping
 	_equip_sprite.animation = actions.get(_action) if actions.has(_action) else null

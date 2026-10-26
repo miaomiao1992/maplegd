@@ -88,8 +88,10 @@ func press_jump(action_playing: bool = false) -> void:
 	if dead:
 		return
 	if ClientRules.classic_world and input_y > 0:
-		if (foothold != null and not action_playing and not space.field_limit & MapInfoData.FieldLimit.LIMIT_FALL_DOWN
-				and _can_down_jump()):
+		if (
+			foothold != null and not action_playing
+			and not space.field_limit & MapInfoData.FieldLimit.LIMIT_FALL_DOWN and _can_down_jump()
+		):
 			_armed_down_jump = foothold
 		return
 	if foothold != null and input_y > 0:
@@ -126,8 +128,12 @@ func update(elapsed_ms: int) -> void:
 	super.update(elapsed_ms)
 	if foothold == null:
 		if vy > 0.0 and ladder_rope == null and input_y < 0:
-			var ladder: LadderRopeData = space.find_ladder_rope(round_half_up(previous_x),
-					round_half_up(previous_y), round_half_up(x), round_half_up(y))
+			var ladder: LadderRopeData = space.find_ladder_rope(
+				round_half_up(previous_x),
+				round_half_up(previous_y),
+				round_half_up(x),
+				round_half_up(y),
+			)
 			if ladder != null:
 				_grab(ladder, y)
 		return
@@ -136,15 +142,23 @@ func update(elapsed_ms: int) -> void:
 	if input_y < 0:
 		var standing_x: int = round_half_up(x)
 		var standing_y: int = round_half_up(y)
-		var ladder: LadderRopeData = space.find_ladder_rope(standing_x, standing_y - GRAB_REACH_UP,
-				standing_x, standing_y)
+		var ladder: LadderRopeData = space.find_ladder_rope(
+			standing_x,
+			standing_y - GRAB_REACH_UP,
+			standing_x,
+			standing_y,
+		)
 		if ladder != null:
 			_grab(ladder, mini(ladder.y2, int(y)))
 	elif input_y > 0:
 		var standing_x: int = round_half_up(x)
 		var standing_y: int = round_half_up(y)
-		var ladder: LadderRopeData = space.find_ladder_rope(standing_x, standing_y, standing_x,
-				standing_y + GRAB_REACH_DOWN)
+		var ladder: LadderRopeData = space.find_ladder_rope(
+			standing_x,
+			standing_y,
+			standing_x,
+			standing_y + GRAB_REACH_DOWN,
+		)
 		if ladder != null and standing_y <= ladder.y1 and ladder.y1 <= standing_y + GRAB_REACH_DOWN:
 			_grab(ladder, ladder.y1)
 

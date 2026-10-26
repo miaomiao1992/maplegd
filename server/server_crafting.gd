@@ -41,7 +41,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 
 ## Ends any craft in progress (a cancel, a map change, leaving).
 static func stop(session: ClientSession) -> void:
-	session.crafting = {}
+	session.crafting = { }
 
 
 static func _start(session: ClientSession, message: Dictionary) -> void:
@@ -57,18 +57,27 @@ static func _start(session: ClientSession, message: Dictionary) -> void:
 	if code != SUCCESS:
 		_reply(session, START, code)
 		return
-	var most: int = Crafting.get_max_count(recipe, func(item_id: int) -> int:
-		return session.character.inventory.count_item(item_id), session.character.stats.meso, additive)
+	var most: int = Crafting.get_max_count(
+		recipe,
+		func(item_id: int) -> int:
+			return session.character.inventory.count_item(item_id),
+		session.character.stats.meso,
+		additive,
+	)
 	var count: int = int(message.get("count", 1))
 	count = most if count < 0 else clampi(count, 1, mini(most, Crafting.MAX_COUNT))
-	var cooldowns: Dictionary = session.character.social.get_or_add("craft_cooldowns", {})
+	var cooldowns: Dictionary = session.character.social.get_or_add("craft_cooldowns", { })
 	var ready_at: int = int(cooldowns.get(str(recipe["key"]), 0))
 	if int(Time.get_unix_time_from_system()) < ready_at:
 		_reply(session, START, TRY_AGAIN)
 		return
-	session.crafting = {"key": int(recipe["key"]), "additive": additive, "left": count,
-		"started_ms": Time.get_ticks_msec()}
-	_reply(session, START, SUCCESS, {"key": int(recipe["key"]), "count": count})
+	session.crafting = {
+		"key": int(recipe["key"]),
+		"additive": additive,
+		"left": count,
+		"started_ms": Time.get_ticks_msec(),
+	}
+	_reply(session, START, SUCCESS, { "key": int(recipe["key"]), "count": count })
 
 
 ## The checks of one craft of [param recipe]: skill, tool, ingredients, additive and mesos.
@@ -78,8 +87,13 @@ static func _check(session: ClientSession, recipe: Dictionary, additive: bool) -
 		return SKILL_LEVEL
 	if not _is_near_tool(session, int(recipe["profession"])):
 		return NOT_NEAR
-	if Crafting.get_max_count(recipe, func(item_id: int) -> int: return character.inventory.count_item(item_id),
-			character.stats.meso, additive) < 1:
+	if Crafting.get_max_count(
+		recipe,
+		func(item_id: int) -> int:
+			return character.inventory.count_item(item_id),
+		character.stats.meso,
+		additive,
+	) < 1:
 		return MESOS if character.stats.meso < int(recipe["meso"]) else MATERIALS
 	return SUCCESS
 
@@ -89,13 +103,17 @@ static func _is_near_tool(session: ClientSession, profession: int) -> bool:
 		return false
 	var at := Vector2(session.character.x, session.character.y)
 	for life: LifeData in session.field.data.life:
-		if life.type == LifeData.Type.NPC and life.template_id == Crafting.get_station(profession) \
-				and not life.hidden and Crafting.is_near(at, Vector2(life.x, life.cy)):
+		if (
+			life.type == LifeData.Type.NPC and life.template_id == Crafting.get_station(profession)
+			and not life.hidden and Crafting.is_near(at, Vector2(life.x, life.cy))
+		):
 			return true
 	# A house's crafting furniture (housing.md 13).
 	for placed: Dictionary in session.field.house_npcs:
-		if int(placed["npc_id"]) == Crafting.get_station(profession) \
-				and Crafting.is_near(at, Vector2(int(placed["x"]), int(placed["y"]))):
+		if (
+			int(placed["npc_id"]) == Crafting.get_station(profession)
+			and Crafting.is_near(at, Vector2(int(placed["x"]), int(placed["y"])))
+		):
 			return true
 	return false
 
@@ -121,8 +139,17 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		_reply(session, FINISH, UNKNOWN)
 		stop(session)
 		return
-	var stats: Dictionary = EquipSlots.make_stats(result.info, server.random if additive else null) 			if EquipSlots.get_slot(result.id) != 0 else {}
-	var added: Dictionary = character.inventory.add(result.id, int(recipe["result_count"]), result.get_slot_max(), stats)
+	var stats: Dictionary = (
+		EquipSlots.make_stats(result.info, server.random if additive else null)
+		if EquipSlots.get_slot(result.id) != 0
+		else { }
+	)
+	var added: Dictionary = character.inventory.add(
+		result.id,
+		int(recipe["result_count"]),
+		result.get_slot_max(),
+		stats,
+	)
 	if added.is_empty():
 		_reply(session, FINISH, INVENTORY)
 		stop(session)
@@ -138,12 +165,22 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		character.stats.meso -= int(recipe["meso"])
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
 	if int(recipe["cooldown_sec"]) > 0:
-		var cooldowns: Dictionary = character.social.get_or_add("craft_cooldowns", {})
+		var cooldowns: Dictionary = character.social.get_or_add("craft_cooldowns", { })
 		cooldowns[str(recipe["key"])] = int(Time.get_unix_time_from_system()) + int(recipe["cooldown_sec"])
 	add_exp(session, int(recipe["profession"]), int(recipe["exp"]))
 	var left: int = int(session.crafting["left"]) - 1
-	_reply(session, FINISH, SUCCESS, {"key": int(recipe["key"]), "item_id": result.id,
-		"item_count": int(recipe["result_count"]), "exp": int(recipe["exp"]), "left": left})
+	_reply(
+		session,
+		FINISH,
+		SUCCESS,
+		{
+			"key": int(recipe["key"]),
+			"item_id": result.id,
+			"item_count": int(recipe["result_count"]),
+			"exp": int(recipe["exp"]),
+			"left": left,
+		},
+	)
 	if left <= 0 or int(recipe["cooldown_sec"]) > 0:
 		stop(session)
 	else:
@@ -165,8 +202,10 @@ static func add_exp(session: ClientSession, profession: int, amount: int) -> voi
 	var level: int = maxi(int(stats.skills.get(skill_id, 0)), 1)
 	var points: int = int(stats.profession_exp.get(skill_id, 0)) + maxi(amount, 0)
 	var leveled: bool = false
-	while level < Crafting.MAX_LEVEL and points >= Crafting.get_exp_needed(level) \
-			and stats.level >= Crafting.get_required_level(level + 1):
+	while (
+		level < Crafting.MAX_LEVEL and points >= Crafting.get_exp_needed(level)
+		and stats.level >= Crafting.get_required_level(level + 1)
+	):
 		points -= Crafting.get_exp_needed(level)
 		level += 1
 		leveled = true
@@ -175,9 +214,9 @@ static func add_exp(session: ClientSession, profession: int, amount: int) -> voi
 	stats.skills[skill_id] = level
 	stats.profession_exp[skill_id] = points
 	if learned or leveled:
-		session.send_to_client(Packet.skill_changed({skill_id: level}))
+		session.send_to_client(Packet.skill_changed({ skill_id: level }))
 	session.send_to_client(Packet.profession(skill_id, level, points, leveled))
 
 
-static func _reply(session: ClientSession, action: int, code: int, extra: Dictionary = {}) -> void:
+static func _reply(session: ClientSession, action: int, code: int, extra: Dictionary = { }) -> void:
 	session.send_to_client(Packet.craft_result(action, code, extra))

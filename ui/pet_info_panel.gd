@@ -63,8 +63,9 @@ func build_extras() -> void:
 	for index: int in ROWS.size():
 		var at := Vector2(layout.get_vector(ROOT + "vector:" + ROWS[index]))
 		var label: UiText = _make_text("Label%d" % index, LABEL_SIZE, Color.WHITE, LABELS[index])
-		var width: float = label.font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x \
-				if label.font != null else 0.0
+		var width: float = (
+			label.font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x if label.font != null else 0.0
+		)
 		label.position = Vector2(floorf(at.x + label_offset - width / 2.0), at.y)
 		add_child(label)
 		var value: UiText = _make_text(ROWS[index].capitalize(), VALUE_SIZE, Color.BLACK)
@@ -98,7 +99,10 @@ func _ready() -> void:
 	var hide_button: TextureButton = get_node_or_null(^"Hide")
 	if hide_button != null:
 		Hud.add_button_sounds(hide_button)
-		hide_button.pressed.connect(func() -> void: hide_requested.emit())
+		hide_button.pressed.connect(
+			func() -> void:
+				hide_requested.emit(),
+		)
 
 
 ## Shows pet [param pet] ({"item_id", "name", "level", "closeness", "fullness", "equip"}).
@@ -111,11 +115,17 @@ func show_pet(pet: Dictionary) -> void:
 	var pet_name: UiText = get_node(PET_NAME)
 	pet_name.text = str(pet.get("name", ""))
 	if pet_name.font != null:
-		var width: float = minf(pet_name.font.get_string_size(pet_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				VALUE_SIZE).x, NAME_WIDTH)
+		var width: float = minf(
+			pet_name.font.get_string_size(pet_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, VALUE_SIZE).x,
+			NAME_WIDTH,
+		)
 		pet_name.position.x = floorf(_name_center() - width / 2.0)
-	var values: Array[String] = [data.pet_name if data != null else "", str(int(pet.get("level", 1))),
-		str(int(pet.get("closeness", 0))), str(int(pet.get("fullness", 0)))]
+	var values: Array[String] = [
+		data.pet_name if data != null else "",
+		str(int(pet.get("level", 1))),
+		str(int(pet.get("closeness", 0))),
+		str(int(pet.get("fullness", 0))),
+	]
 	for index: int in ROWS.size():
 		(get_node(ROWS[index].capitalize()) as UiText).text = values[index]
 	var equip_id: int = int(pet.get("equip", 0))

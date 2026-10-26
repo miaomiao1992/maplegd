@@ -51,15 +51,15 @@ const NO_RETURN_MAP: int = 999999999
 const HP_REGEN_AMOUNT: int = 10
 const MP_REGEN_AMOUNT: int = 3
 const REGEN_MIN_GAP_MS: int = 9000
-var fields: Dictionary[int, ServerField] = {}
+var fields: Dictionary[int, ServerField] = { }
 ## The timed spawn points' respawn times of unloaded fields: map id → {point index: server ms}.
-var spawn_timers: Dictionary[int, Dictionary] = {}
+var spawn_timers: Dictionary[int, Dictionary] = { }
 ## When each empty field emptied (server ms).
-var _empty_since_ms: Dictionary[int, int] = {}
+var _empty_since_ms: Dictionary[int, int] = { }
 ## Return Scroll to My Home (housing.md 3).
 const HOME_SCROLL: int = 2030010
 ## House owner key → the house instance map it uses on this channel ([ServerHousing]).
-var house_instances: Dictionary = {}
+var house_instances: Dictionary = { }
 ## The houses without a world (a lone channel).
 var _own_housing: ServerHousing
 var sessions: Array[ClientSession] = []
@@ -99,8 +99,11 @@ static func get_local() -> GameServer:
 ## step 4). With a [member store], a character of that name is loaded when it exists, else made and saved.
 ## [param starting_equipment]: the item ids a new character wears, made into new items; [param starting_items]:
 ## item id → count put in its inventory (debug ammunition).
-func connect_client(starting_stats: CharacterStats, starting_equipment: Array[int] = [],
-		starting_items: Dictionary[int, int] = {}) -> ClientSession:
+func connect_client(
+	starting_stats: CharacterStats,
+	starting_equipment: Array[int] = [],
+	starting_items: Dictionary[int, int] = { },
+) -> ClientSession:
 	var session := ClientSession.new()
 	join(session, starting_stats, starting_equipment, starting_items)
 	return session
@@ -108,10 +111,17 @@ func connect_client(starting_stats: CharacterStats, starting_equipment: Array[in
 
 ## Puts [param session] in the game with the character named in [param starting_stats] (loaded when the store has
 ## it, else made from the client's starting stats, equipment and items): the development stand-in for logging in.
-func join(session: ClientSession, starting_stats: CharacterStats, starting_equipment: Array[int] = [],
-		starting_items: Dictionary[int, int] = {}) -> void:
-	var record: Dictionary = store.find_character(starting_stats.character_name) \
-			if store != null and not starting_stats.character_name.is_empty() else {}
+func join(
+	session: ClientSession,
+	starting_stats: CharacterStats,
+	starting_equipment: Array[int] = [],
+	starting_items: Dictionary[int, int] = { },
+) -> void:
+	var record: Dictionary = (
+		store.find_character(starting_stats.character_name)
+		if (store != null and not starting_stats.character_name.is_empty())
+		else { }
+	)
 	if not record.is_empty():
 		session.character = ServerCharacter.from_data(int(record["id"]), record["data"])
 	else:
@@ -152,7 +162,7 @@ func _make_character_id(character_name: String) -> int:
 		_next_character_id += 1
 		return _next_character_id - 1
 	var made_name: String = character_name if not character_name.is_empty() else "Guest%d" % Time.get_ticks_usec()
-	var character_id: int = store.create_character(0, 0, made_name, {})
+	var character_id: int = store.create_character(0, 0, made_name, { })
 	if character_id == 0:
 		push_error("Couldn't make a database record for %s." % made_name)
 		_next_character_id += 1
@@ -267,10 +277,10 @@ func _tick_fields() -> void:
 ## entering rebuilds it); 0 when every copy is taken or the map isn't instanced.
 func allocate_instance(base_map_id: int) -> int:
 	var generator: FieldGeneratorData = Assets.field_generator()
-	var entry: Dictionary = generator.get_entry(base_map_id) if generator != null else {}
+	var entry: Dictionary = generator.get_entry(base_map_id) if generator != null else { }
 	if entry.is_empty():
 		return 0
-	var taken: Dictionary[int, bool] = {}
+	var taken: Dictionary[int, bool] = { }
 	for session: ClientSession in sessions:
 		taken[session.pending_map_id] = true
 		if session.field != null:
@@ -315,17 +325,21 @@ func _use_home_scroll(session: ClientSession, slot: int) -> void:
 	elif int(character.inventory.tabs[ItemData.Tab.USE].get(slot, [0])[0]) != HOME_SCROLL:
 		code = 1
 	if code != ServerHousing.RESULT_OK:
-		session.send_to_client(Packet.housing_event(ServerHousing.EVENT_RESULT, {"code": code}))
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.housing_event(ServerHousing.EVENT_RESULT, { "code": code }))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	character.inventory.take(ItemData.Tab.USE, slot, 1)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE,
-			{slot: character.inventory.tabs[ItemData.Tab.USE].get(slot, [HOME_SCROLL, 0])}))
+	session.send_to_client(
+		Packet.inventory_operation(
+			ItemData.Tab.USE,
+			{ slot: character.inventory.tabs[ItemData.Tab.USE].get(slot, [HOME_SCROLL, 0]) },
+		)
+	)
 	var seconds: int = int(item.info.get("useCooldown", 0)) if item != null else 0
 	if seconds > 0:
 		character.cooldowns[HOME_SCROLL] = now_ms + seconds * 1000
 		session.send_to_client(Packet.item_cooldown(HOME_SCROLL, false, seconds * 1000))
-	session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.stat_changed({ }, true))
 	housing.visit(self, session, owner, "")
 
 
@@ -370,7 +384,7 @@ func _sit(session: ClientSession, seat_id: int, chair_id: int) -> void:
 		seated = seat_id < session.field.data.seats.size()
 		chair_id = 0
 	elif chair_id > 0 and ItemData.is_chair(chair_id):
-		for entry: Variant in session.character.inventory.tabs.get(ItemData.Tab.SETUP, {}).values():
+		for entry: Variant in session.character.inventory.tabs.get(ItemData.Tab.SETUP, { }).values():
 			if int((entry as Array)[0]) == chair_id:
 				seated = true
 		seat_id = -1
@@ -443,43 +457,59 @@ func _use_item(session: ClientSession, message: Dictionary, from_pet: bool = fal
 	if item_id == HOME_SCROLL:
 		_use_home_scroll(session, slot)
 		return
-	var refused: bool = item == null or not slots.has(slot) or int(slots[slot][0]) != item_id \
-			or character.stats.hp <= 0 or character.stats.level < int(item.info.get("reqLevel", 0)) \
-			or (not from_pet and character.cooldowns.has(_get_cooldown_group(item))) \
-			or (item.restores_hp_or_mp() and session.field != null and session.field.data.info != null
-				and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_POTIONS) \
-			or not (item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
-				or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp") or item.spec.has("moveTo")
-				or not item.summons.is_empty() or ServerBeauty.is_cosmetic(item)) \
-			or character.stats.level > int(item.info.get("maxLevel", character.stats.level))
+	var refused: bool = (
+		item == null or not slots.has(slot) or int(slots[slot][0]) != item_id or character.stats.hp <= 0
+		or character.stats.level < int(item.info.get("reqLevel", 0))
+		or (not from_pet and character.cooldowns.has(_get_cooldown_group(item)))
+		or (
+			item.restores_hp_or_mp() and session.field != null and session.field.data.info != null
+			and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_POTIONS
+		)
+		or not (
+			item.spec.has("hp") or item.spec.has("mp") or item.spec.has("hpR") or item.spec.has("mpR")
+			or not TemporaryStats.get_item_values(item).is_empty() or item.spec.has("exp")
+			or item.spec.has("moveTo") or not item.summons.is_empty() or ServerBeauty.is_cosmetic(item)
+		)
+		or character.stats.level > int(item.info.get("maxLevel", character.stats.level))
+	)
 	var scroll_target: int = 0
 	if not refused and item.spec.has("moveTo"):
 		var info: MapInfoData = session.field.data.info if session.field != null else null
-		var checked: Array = ItemData.get_scroll_target(item, session.field.map_id if session.field != null else 0, info)
+		var checked: Array = ItemData.get_scroll_target(
+			item,
+			session.field.map_id if session.field != null else 0,
+			info,
+		)
 		scroll_target = int(checked[0])
 		refused = not str(checked[1]).is_empty()
 	# The client's own refusals re-checked (Phase 3 audit SHP-06): no sack on a field-limit bit 2 map, no morph item
 	# while already transformed.
-	if not refused and not item.summons.is_empty() and session.field != null and session.field.data.info != null \
-			and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_SUMMON_SACK:
+	if (
+		not refused and not item.summons.is_empty() and session.field != null and session.field.data.info != null
+		and session.field.data.info.field_limit & MapInfoData.FieldLimit.NO_SUMMON_SACK
+	):
 		refused = true
 	if not refused and ItemData.is_morph_item(item) and character.stats.temporary.has_stat(TemporaryStats.MORPH):
 		refused = true
 	# A cosmetic coupon of the wrong gender or the same style (items.md "Beauty" 4).
-	var cosmetic_look: Dictionary = ServerBeauty.get_cosmetic_look(character, item) \
-			if not refused and ServerBeauty.is_cosmetic(item) else {}
+	var cosmetic_look: Dictionary = (
+		ServerBeauty.get_cosmetic_look(character, item)
+		if (not refused and ServerBeauty.is_cosmetic(item))
+		else { }
+	)
 	if not refused and ServerBeauty.is_cosmetic(item) and cosmetic_look.is_empty():
 		refused = true
 	# A profession kit while its stat runs (the client refuses it too: items.md).
-	if not refused and TemporaryStats.KIT_STATS.has(item_id) \
-			and character.stats.temporary.has_stat(TemporaryStats.KIT_STATS[item_id]):
+	if not refused and TemporaryStats.KIT_STATS.has(item_id) and character.stats.temporary.has_stat(
+			TemporaryStats.KIT_STATS[item_id]
+		):
 		refused = true
 	if refused:
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	character.inventory.take(ItemData.Tab.USE, slot, 1)
 	var left: Array = slots.get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: left}))
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: left }))
 	var stats: CharacterStats = character.stats
 	var max_hp: int = character.get_max_hp()
 	var max_mp: int = character.get_max_mp()
@@ -525,7 +555,7 @@ func use_pet_potion(session: ClientSession, message: Dictionary) -> void:
 	var pet: Dictionary = ServerPets.get_pet(session.character)
 	var skill: int = int(pet.get("skill", 0))
 	if pet.is_empty() or not skill & (ServerPets.SKILL_CONSUME_HP | ServerPets.SKILL_CONSUME_MP):
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	_use_item(session, message, true)
 
@@ -576,7 +606,7 @@ func _use_safety_charm(session: ClientSession) -> bool:
 		if int(slots[slot][0]) == SAFETY_CHARM:
 			session.character.inventory.take(ItemData.Tab.CASH, slot, 1)
 			var left: Array = slots.get(slot, [SAFETY_CHARM, 0])
-			session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, {slot: left}))
+			session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: left }))
 			return true
 	return false
 
@@ -642,7 +672,10 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 	if skill != null:
 		@warning_ignore("integer_division")
 		amount += character.get_max_mp() * skill.get_value(level, "x") / 100
-	stats.mp = mini(stats.mp + int(amount * rate) + _get_chair_recovery(character, "recoveryMP"), character.get_max_mp())
+	stats.mp = mini(
+		stats.mp + int(amount * rate) + _get_chair_recovery(character, "recoveryMP"),
+		character.get_max_mp(),
+	)
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["mp"])))
 
 
@@ -650,11 +683,15 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 ## exclusive inventory operation, which also frees the client's request.
 func _arrange_items(session: ClientSession, tab: int, sorted: bool) -> void:
 	var character: ServerCharacter = session.character
-	var changed: Dictionary = {}
+	var changed: Dictionary = { }
 	if character.stats.hp > 0 and character.inventory.tabs.has(tab):
-		changed = character.inventory.arrange(tab, sorted, func(item_id: int) -> int:
-			var item: ItemData = Assets.item(item_id)
-			return item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX)
+		changed = character.inventory.arrange(
+			tab,
+			sorted,
+			func(item_id: int) -> int:
+				var item: ItemData = Assets.item(item_id)
+				return item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX,
+		)
 	session.send_to_client(Packet.inventory_operation(tab, changed, true))
 
 
@@ -696,9 +733,9 @@ func _spend_sp(session: ClientSession, skill_id: int, count: int) -> void:
 	var stats: CharacterStats = session.character.stats
 	if stats.hp > 0 and CharacterGrowth.spend_sp(stats, Assets.skill(skill_id), count):
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["sp"])))
-		session.send_to_client(Packet.skill_changed({skill_id: int(stats.skills[skill_id])}, true))
+		session.send_to_client(Packet.skill_changed({ skill_id: int(stats.skills[skill_id]) }, true))
 	else:
-		session.send_to_client(Packet.skill_changed({}, true))
+		session.send_to_client(Packet.skill_changed({ }, true))
 
 
 ## The id an item's cooldown is kept under: its shared group, or itself.
@@ -779,8 +816,14 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# A debug scene's extra mobs (debug builds only).
 			if OS.is_debug_build() and session.field != null:
 				var field: ServerField = session.field
-				field.spawn_mob(int(message["template_id"]), int(message["x"]), int(message["y"]),
-						field.space.get_foothold(int(message["foothold_id"])), false, -1)
+				field.spawn_mob(
+					int(message["template_id"]),
+					int(message["x"]),
+					int(message["y"]),
+					field.space.get_foothold(int(message["foothold_id"])),
+					false,
+					-1,
+				)
 		Packet.ENTER_FIELD:
 			var first_stage: bool = session.field == null
 			# After the first stage a client only enters the map the server sent it to.
@@ -803,7 +846,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.remove_session(session)
 			# Where the character appears, for the others in the map.
-			var at: Dictionary = message.get("at", {})
+			var at: Dictionary = message.get("at", { })
 			if not at.is_empty():
 				session.character.x = int(at.get("x", 0))
 				session.character.y = int(at.get("y", 0))
@@ -814,13 +857,19 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			_start_clocks(session)
 			# The first stage brings the whole character (a loaded one replaces what the client started with).
 			if first_stage:
-				session.send_to_client(Packet.character_data(session.character.stats.to_data(),
-						session.character.appearance, channel_id))
+				session.send_to_client(
+					Packet.character_data(session.character.stats.to_data(), session.character.appearance, channel_id)
+				)
 				# The channel window's list (a client from the login screen keeps the login's).
 				if world != null:
 					session.send_to_client(Packet.world_list(world.get_world_list(), world.id))
-			session.send_to_client(Packet.stat_changed(session.character.get_stat_values(
-					["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])))
+			session.send_to_client(
+				Packet.stat_changed(
+					session
+					.character
+					.get_stat_values(["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])
+				)
+			)
 			# Like CW, the key settings come once, with the first stage (not again on every map change).
 			if first_stage:
 				session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
@@ -834,12 +883,14 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
 			session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
 			for tab: int in session.character.inventory.tabs:
-				session.send_to_client(Packet.inventory_operation(tab,
-						session.character.inventory.tabs[tab].duplicate(true)))
+				session.send_to_client(
+					Packet.inventory_operation(tab, session.character.inventory.tabs[tab].duplicate(true))
+				)
 			# The saved effect item comes back while its item is held; Portable Storage's cooldown shows.
 			ServerEffectItems.restore(session)
-			var storage_wait: int = session.character.portable_storage_ready \
-					- int(Time.get_unix_time_from_system() * 1000.0)
+			var storage_wait: int = session.character.portable_storage_ready - int(
+				Time.get_unix_time_from_system() * 1000.0
+			)
 			if storage_wait > 0:
 				session.send_to_client(Packet.item_cooldown(ServerStorage.PORTABLE_STORAGE, false, storage_wait))
 			# A house: its info, layout and furniture state (housing.md 5).
@@ -850,8 +901,14 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.character.pet_slot = 0
 			elif not pet.is_empty():
 				var shown: Dictionary = ServerPets.get_remote_info(session.character)
-				shown.merge({"character_id": session.character.id, "slot": session.character.pet_slot,
-					"first": false, "pet": pet.duplicate()})
+				shown.merge(
+					{
+						"character_id": session.character.id,
+						"slot": session.character.pet_slot,
+						"first": false,
+						"pet": pet.duplicate(),
+					}
+				)
 				session.send_to_client(Packet.pet_event(ServerPets.Event.SHOWN, shown))
 			# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
 			if first_stage:
@@ -864,12 +921,15 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.EMOTION:
 			var expression: int = int(message.get("expression", 0))
 			if session.field != null and expression > 0 and expression <= Packet.MAX_EXPRESSION:
-				session.field.broadcast_others(session, Packet.user_emotion(session.character.id, expression,
-						int(message.get("duration_ms", -1))))
+				session.field.broadcast_others(
+					session,
+					Packet.user_emotion(session.character.id, expression, int(message.get("duration_ms", -1))),
+				)
 		Packet.TELEPORT_REPORT:
 			# Both portals must be in the map; the target becomes the character's position.
-			if session.field != null and session.field.has_portal(str(message["from"])) \
-					and session.field.has_portal(str(message["to"])):
+			if session.field != null and session.field.has_portal(str(message["from"])) and session.field.has_portal(
+					str(message["to"])
+				):
 				session.character.x = int(message["to_x"])
 				session.character.y = int(message["to_y"])
 		Packet.SHIP_REQUEST:
@@ -912,7 +972,11 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if alive and session.character.stats.hp <= 0:
 				_on_death(session)
 			elif session.field != null:
-				session.field.apply_attack_disease(session, int(message.get("mob_id", 0)), int(message.get("attack", -1)))
+				session.field.apply_attack_disease(
+					session,
+					int(message.get("mob_id", 0)),
+					int(message.get("attack", -1)),
+				)
 			if session.field != null and int(message.get("reflect", 0)) > 0:
 				session.field.apply_reflect(session, message)
 		Packet.TRANSFER_FIELD:
@@ -926,7 +990,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if session.field != null:
 				session.field.handle_pickup(session, message)
 			else:
-				session.send_to_client(Packet.stat_changed({}, true))
+				session.send_to_client(Packet.stat_changed({ }, true))
 		Packet.ITEM_MOVE:
 			if session.field != null:
 				session.field.handle_item_move(session, message)

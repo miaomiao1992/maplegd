@@ -8,7 +8,7 @@ extends RefCounted
 
 const MIXED_BASE: int = 10000000
 
-static var _cache: Dictionary = {}
+static var _cache: Dictionary = { }
 
 
 static func is_mixed(id: int) -> bool:
@@ -65,8 +65,16 @@ static func blend(base: Texture2D, mix: Texture2D, ratio: int) -> Texture2D:
 		for x: int in base_image.get_width():
 			var from: Color = base_image.get_pixel(x, y)
 			var to: Color = mix_image.get_pixel(x, y)
-			base_image.set_pixel(x, y, Color8(_mix_nibble(from.r8, to.r8, ratio), _mix_nibble(from.g8, to.g8, ratio),
-					_mix_nibble(from.b8, to.b8, ratio), to.a8))
+			base_image.set_pixel(
+				x,
+				y,
+				Color8(
+					_mix_nibble(from.r8, to.r8, ratio),
+					_mix_nibble(from.g8, to.g8, ratio),
+					_mix_nibble(from.b8, to.b8, ratio),
+					to.a8,
+				),
+			)
 	var blended := ImageTexture.create_from_image(base_image)
 	_cache[key] = blended
 	return blended

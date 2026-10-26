@@ -31,8 +31,11 @@ const NAME_COLOR := Color.BLACK
 const TEXT_LINES: Array[Array] = [
 	["vector:text1", "Please select the key settings you want.\\nEach type may have different shortcut keys.", false],
 	["vector:text2", "Classic Style", true],
-	["vector:text3", "Traditional layout using Arrow keys for movement and the Ins/Del/Home cluster for Quickslots.",
-			false],
+	[
+		"vector:text3",
+		"Traditional layout using Arrow keys for movement and the Ins/Del/Home cluster for Quickslots.",
+		false,
+	],
 	["vector:text4", "Modern Style", true],
 	["vector:text5", "Action-game layout using WASD for movement and QERT / ZXCV for Quickslots.", false],
 	["vector:text6", "Compact Classic Style", true],
@@ -77,8 +80,14 @@ func build_extras() -> void:
 	add_child(texts)
 	for entry: Array in TEXT_LINES:
 		var font: Font = Assets.ui_font(FONT_SIZE, entry[2])
-		var lines: Array[Array] = UiRichText.wrap(entry[1], NAME_COLOR if entry[2] else TEXT_COLOR, font, FONT_SIZE,
-				WRAP_WIDTH, true)
+		var lines: Array[Array] = UiRichText.wrap(
+			entry[1],
+			NAME_COLOR if entry[2] else TEXT_COLOR,
+			font,
+			FONT_SIZE,
+			WRAP_WIDTH,
+			true,
+		)
 		for index: int in lines.size():
 			var line := UiRichText.new()
 			line.name = "%s_%d" % [String(entry[0]).trim_prefix("vector:"), index + 1]
@@ -98,9 +107,11 @@ func _ready() -> void:
 	for radio: Node in get_node(RADIOS).get_children():
 		(radio as UiCheckBox).clicked.connect(_select.bind(radio.get_index()))
 	_select(selected)
-	(get_node(^"Confirm") as TextureButton).pressed.connect(func() -> void:
-		chosen.emit(selected)
-		_close())
+	(get_node(^"Confirm") as TextureButton).pressed.connect(
+		func() -> void:
+			chosen.emit(selected)
+			_close(),
+	)
 	(get_node(^"Cancel") as TextureButton).pressed.connect(_close)
 
 

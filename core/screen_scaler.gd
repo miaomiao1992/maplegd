@@ -34,8 +34,9 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	# Alt + Enter switches between windowed and full screen while the Options window allows it (ui-windows.md 73a).
 	var key := event as InputEventKey
-	var alt_enter: bool = key != null and key.pressed and not key.echo and key.alt_pressed \
-			and key.keycode in [KEY_ENTER, KEY_KP_ENTER]
+	var alt_enter: bool = (
+		key != null and key.pressed and not key.echo and key.alt_pressed and key.keycode in [KEY_ENTER, KEY_KP_ENTER]
+	)
 	if alt_enter and GameOptions.get_options().is_on("windowed_hotkey"):
 		var options: GameOptions = GameOptions.get_options()
 		options.set_value("fullscreen", 0 if options.is_on("fullscreen") else 1)
@@ -81,8 +82,10 @@ func set_resolution(new_resolution: Vector2i) -> void:
 		_fit_window()
 		_set_view_filter()
 	_fit_screen()
-	print("resolution %dx%d, world %dx%d" % [new_resolution.x, new_resolution.y, ScreenResolution.world_size.x,
-			ScreenResolution.world_size.y])
+	print(
+		"resolution %dx%d, world %dx%d"
+		% [new_resolution.x, new_resolution.y, ScreenResolution.world_size.x, ScreenResolution.world_size.y]
+	)
 	resolution_changed.emit()
 
 
@@ -118,8 +121,9 @@ func _take_scene() -> void:
 func _set_view_filter() -> void:
 	var resolution: Vector2i = ScreenResolution.resolution
 	var world: Vector2i = ScreenResolution.world_size
-	var whole: bool = resolution.x % world.x == 0 and resolution.y % world.y == 0 \
-			and resolution.x * world.y == resolution.y * world.x
+	var whole: bool = (
+		resolution.x % world.x == 0 and resolution.y % world.y == 0 and resolution.x * world.y == resolution.y * world.x
+	)
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if whole else CanvasItem.TEXTURE_FILTER_LINEAR
 
 
@@ -141,8 +145,10 @@ func _fit_window() -> void:
 	if window.mode != Window.MODE_WINDOWED:
 		return
 	var usable: Rect2i = DisplayServer.screen_get_usable_rect(window.current_screen)
-	var size := Vector2i(mini(ScreenResolution.resolution.x, usable.size.x),
-			mini(ScreenResolution.resolution.y, usable.size.y))
+	var size := Vector2i(
+		mini(ScreenResolution.resolution.x, usable.size.x),
+		mini(ScreenResolution.resolution.y, usable.size.y),
+	)
 	window.size = size
 	@warning_ignore("integer_division")
 	window.position = usable.position + (usable.size - size) / 2

@@ -81,8 +81,12 @@ func build_extras() -> void:
 	var spot := TextureButton.new()
 	spot.focus_mode = Control.FOCUS_NONE
 	spot.name = String(SPOT)
-	for entry: Array in [["normal", "texture_normal"], ["pressed", "texture_pressed"],
-			["mouseOver", "texture_hover"], ["disabled", "texture_disabled"]]:
+	for entry: Array in [
+		["normal", "texture_normal"],
+		["pressed", "texture_pressed"],
+		["mouseOver", "texture_hover"],
+		["disabled", "texture_disabled"],
+	]:
 		var look: SpriteAnimationData = layout.get_animation("%s/%s" % [SPOT_PIECE, entry[0]])
 		if look != null and not look.frames.is_empty():
 			spot.set(entry[1], look.frames[0].texture)
@@ -99,8 +103,10 @@ func build_extras() -> void:
 		label.text = entry[1]
 		if label.font != null and button.texture_normal != null:
 			var face: Vector2 = button.texture_normal.get_size()
-			var text_size := Vector2(label.font.get_string_size(entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1,
-					LABEL_SIZE).x, label.font.get_height(LABEL_SIZE))
+			var text_size := Vector2(
+				label.font.get_string_size(entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x,
+				label.font.get_height(LABEL_SIZE),
+			)
 			label.position = ((face - text_size) / 2.0).floor()
 		button.add_child(label)
 

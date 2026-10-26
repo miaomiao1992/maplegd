@@ -36,7 +36,7 @@ var controller: ClientSession
 ## The controller has aggro (attacked it, or it attacks on sight).
 var aggro: bool = false
 ## Damage dealt to it, by character id.
-var damage_by: Dictionary[int, int] = {}
+var damage_by: Dictionary[int, int] = { }
 ## Buffs and debuffs on the mob (decomp/spec/buffs.md "Mob buffs and debuffs").
 var temporary := TemporaryStats.for_mob()
 ## Ids of the mobs it summoned that are still in the field.
@@ -45,7 +45,7 @@ var summoned: Array[int] = []
 var pending_effects: Array[DelayedEffect] = []
 
 ## Ready time of each skill on cooldown, by "<id>_<level>".
-var _cooldowns: Dictionary = {}
+var _cooldowns: Dictionary = { }
 ## When the mob next regains its "hpRecovery" / "mpRecovery".
 var _next_regen_ms: int = -1
 ## When (server ms) a mob with "removeAfter" leaves on its own (mobs.md Data; −1 for never).
@@ -54,7 +54,7 @@ var remove_at_ms: int = -1
 var stolen: bool = false
 ## The DoT list (bit 94; buffs.md 26), one entry per caster and skill: Vector2i(caster character id, skill id) →
 ## {"session", "damage", "interval_ms", "ticks", "next_ms"}.
-var dots: Dictionary[Vector2i, Dictionary] = {}
+var dots: Dictionary[Vector2i, Dictionary] = { }
 
 
 func _init(object_id: int, mob_data: MobData) -> void:
@@ -136,10 +136,12 @@ func handle_move(action: int, skill_id: int, wants_attack: bool, now_ms: int) ->
 	if not (is_skill or wants_attack) and not data.skills.is_empty():
 		var entry: MobSkillEntry = data.skills[randi() % data.skills.size()]
 		var candidate: MobSkillData = Assets.mob_skill(entry.skill_id, entry.level)
-		if (candidate != null and _can_use(candidate, now_ms) and candidate.hp >= get_hp_percent()
-				and mp >= candidate.mp_cost):
+		if (
+			candidate != null and _can_use(candidate, now_ms)
+			and candidate.hp >= get_hp_percent() and mp >= candidate.mp_cost
+		):
 			offer = candidate
-	return {"attack_allowed": aggro, "mp": mp, "skill": offer, "used": used_skill}
+	return { "attack_allowed": aggro, "mp": mp, "skill": offer, "used": used_skill }
 
 
 ## Returns the skills whose effects are due at [param now_ms], removing them.

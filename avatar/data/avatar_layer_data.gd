@@ -5,7 +5,7 @@ extends Resource
 ## Layer names from front-most to back-most (zmap order).
 @export var order: PackedStringArray = PackedStringArray()
 ## Equipment slots each layer covers (smap), e.g. "cap" -> "CpHdH1H2...", keyed by layer name.
-@export var slots: Dictionary = {}
+@export var slots: Dictionary = { }
 
 
 ## Returns the draw priority of [param layer]: higher values are drawn in front; -1 when unknown.

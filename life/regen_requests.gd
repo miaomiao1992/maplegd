@@ -14,7 +14,7 @@ extends RefCounted
 const INTERVAL_MS: int = 10000
 ## The HP request's action ids (CW's avatar action numbering) for the actions that pass the standing test; other
 ## actions (only sent under the warrior exception) send −1.
-const ACTION_IDS: Dictionary[StringName, int] = {&"stand1": 2, &"stand2": 3, &"sit": 30}
+const ACTION_IDS: Dictionary[StringName, int] = { &"stand1": 2, &"stand2": 3, &"sit": 30 }
 ## The warrior exception: these jobs owning this skill at level ≥ 1.
 const WARRIOR_JOBS: Array[int] = [100, 110, 111, 112, 120, 121, 122, 130, 131, 132]
 const IMPROVED_HP_RECOVERY: int = 1000000
@@ -57,8 +57,10 @@ static func _advance(since_ms: int, ok: bool, now_ms: int) -> int:
 ## Stand (either stance) or sit, and not playing an attack or another one-off action (the alert stance and attacks
 ## fail the client's action test).
 static func _is_standing(player: Player) -> bool:
-	return MoveAction.get_action(player.controller.move_action) == MoveAction.STAND \
-			and not player.avatar.is_playing_once() and ACTION_IDS.has(player.avatar.action)
+	return (
+		MoveAction.get_action(player.controller.move_action) == MoveAction.STAND
+		and not player.avatar.is_playing_once() and ACTION_IDS.has(player.avatar.action)
+	)
 
 
 static func _has_warrior_exception(stats: CharacterStats) -> bool:

@@ -69,8 +69,38 @@ const MAX_LEVEL: int = 30
 const MAX_CLOSENESS: int = 30000
 const MAX_FULLNESS: int = 100
 ## The closeness each level starts at (index = level − 1; v83 / Cosmic ExpTable).
-const CLOSENESS_TABLE: Array[int] = [0, 1, 3, 6, 14, 31, 60, 108, 181, 287, 434, 632, 891, 1224, 1642, 2161, 2793, 3557,
-	4467, 5542, 6801, 8263, 9950, 11882, 14084, 16578, 19391, 22547, 26074, 30000]
+const CLOSENESS_TABLE: Array[int] = [
+	0,
+	1,
+	3,
+	6,
+	14,
+	31,
+	60,
+	108,
+	181,
+	287,
+	434,
+	632,
+	891,
+	1224,
+	1642,
+	2161,
+	2793,
+	3557,
+	4467,
+	5542,
+	6801,
+	8263,
+	9950,
+	11882,
+	14084,
+	16578,
+	19391,
+	22547,
+	26074,
+	30000,
+]
 const HUNGER_MS: int = 60000
 const HUNGRY_FULLNESS: int = 5
 const HOME_FULLNESS: int = 15
@@ -96,8 +126,13 @@ const NO_SKILL_PET: int = 5000011
 const AUTO_MOVE_ITEM: int = 5190002
 const EXPANDED_AUTO_MOVE_ITEM: int = 5190003
 ## A skill item's info key → the flag it adds.
-const SKILL_KEYS: Dictionary[String, int] = {"pickupItem": SKILL_PICKUP_ITEM, "longRange": SKILL_LONG_RANGE,
-	"dropSweep": SKILL_DROP_SWEEP, "consumeHP": SKILL_CONSUME_HP, "consumeMP": SKILL_CONSUME_MP}
+const SKILL_KEYS: Dictionary[String, int] = {
+	"pickupItem": SKILL_PICKUP_ITEM,
+	"longRange": SKILL_LONG_RANGE,
+	"dropSweep": SKILL_DROP_SWEEP,
+	"consumeHP": SKILL_CONSUME_HP,
+	"consumeMP": SKILL_CONSUME_MP,
+}
 ## Field limit bit 15: no pets (field.md "Field limits").
 const NO_PETS_LIMIT: int = 0x8000
 ## The commands need the pet to have stood this long (client side) and the server answers one at a time.
@@ -117,15 +152,23 @@ static func is_food(item_id: int) -> bool:
 ## "pickupItem" → 0x1, "sweepForDrop" → 0x4), a random serial and not yet summoned.
 static func make_pet(item_id: int, now_unix_ms: int = -1) -> Dictionary:
 	var data: PetData = Assets.pet(item_id)
-	var info: Dictionary = data.info if data != null else {}
+	var info: Dictionary = data.info if data != null else { }
 	if now_unix_ms < 0:
 		now_unix_ms = int(Time.get_unix_time_from_system() * 1000.0)
 	var days: int = int(info.get("life", 0))
-	var skill: int = (SKILL_PICKUP_ITEM if int(info.get("pickupItem", 0)) != 0 else 0) \
-			| (SKILL_DROP_SWEEP if int(info.get("sweepForDrop", 0)) != 0 else 0)
-	return {"name": data.pet_name if data != null else "", "level": 1, "closeness": 0, "fullness": MAX_FULLNESS,
-		"expire": now_unix_ms + days * DAY_MS if days > 0 else 0, "skill": skill,
-		"serial": randi() << 31 | randi(), "summoned": false}
+	var skill: int = (SKILL_PICKUP_ITEM if int(info.get("pickupItem", 0)) != 0 else 0) | (
+		SKILL_DROP_SWEEP if int(info.get("sweepForDrop", 0)) != 0 else 0
+	)
+	return {
+		"name": data.pet_name if data != null else "",
+		"level": 1,
+		"closeness": 0,
+		"fullness": MAX_FULLNESS,
+		"expire": now_unix_ms + days * DAY_MS if days > 0 else 0,
+		"skill": skill,
+		"serial": randi() << 31 | randi(),
+		"summoned": false,
+	}
 
 
 ## Whether the pet record [param pet] is a doll (its life ran out) at [param now_unix_ms].
@@ -147,9 +190,9 @@ static func get_level(closeness: int) -> int:
 ## The summoned pet's record of [param character] (empty when none is out).
 static func get_pet(character: ServerCharacter) -> Dictionary:
 	if character.pet_slot == 0:
-		return {}
+		return { }
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(character.pet_slot, [])
-	return entry[2] if entry.size() > 2 and is_pet(int(entry[0])) else {}
+	return entry[2] if entry.size() > 2 and is_pet(int(entry[0])) else { }
 
 
 ## The summoned pet's item id (0 for none).
@@ -164,11 +207,18 @@ static func get_pet_id(character: ServerCharacter) -> int:
 static func get_remote_info(character: ServerCharacter) -> Dictionary:
 	var pet: Dictionary = get_pet(character)
 	if pet.is_empty():
-		return {}
+		return { }
 	var worn: Array = character.inventory.tabs[ItemData.Tab.DECO].get(-get_equip_position(), [])
-	return {"item_id": get_pet_id(character), "name": str(pet.get("name", "")), "serial": int(pet.get("serial", 0)),
-		"x": character.pet_x, "y": character.pet_y, "action": character.pet_action,
-		"foothold": character.pet_foothold, "equip": int(worn[0]) if not worn.is_empty() else 0}
+	return {
+		"item_id": get_pet_id(character),
+		"name": str(pet.get("name", "")),
+		"serial": int(pet.get("serial", 0)),
+		"x": character.pet_x,
+		"y": character.pet_y,
+		"action": character.pet_action,
+		"foothold": character.pet_foothold,
+		"equip": int(worn[0]) if not worn.is_empty() else 0,
+	}
 
 
 ## The summoned pet for the Character Info window's pet panel: kind, name, level, closeness, fullness and equip
@@ -176,11 +226,16 @@ static func get_remote_info(character: ServerCharacter) -> Dictionary:
 static func get_info(character: ServerCharacter) -> Dictionary:
 	var pet: Dictionary = get_pet(character)
 	if pet.is_empty():
-		return {}
+		return { }
 	var worn: Array = character.inventory.tabs[ItemData.Tab.DECO].get(-get_equip_position(), [])
-	return {"item_id": get_pet_id(character), "name": str(pet.get("name", "")), "level": int(pet.get("level", 1)),
-		"closeness": int(pet.get("closeness", 0)), "fullness": int(pet.get("fullness", 0)),
-		"equip": int(worn[0]) if not worn.is_empty() else 0}
+	return {
+		"item_id": get_pet_id(character),
+		"name": str(pet.get("name", "")),
+		"level": int(pet.get("level", 1)),
+		"closeness": int(pet.get("closeness", 0)),
+		"fullness": int(pet.get("fullness", 0)),
+		"equip": int(worn[0]) if not worn.is_empty() else 0,
+	}
 
 
 ## The pet-wear slot's position in the Deco tab (pets.md 2a; items.md: cash slot 14).
@@ -203,8 +258,12 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 				_pickup(server, session, message)
 		Action.POUCH:
 			session.character.item_pouch = bool(message.get("on", true))
-			session.send_to_client(Packet.pet_event(Event.POUCH, {"on": session.character.item_pouch,
-					"sync": bool(message.get("sync", false))}))
+			session.send_to_client(
+				Packet.pet_event(
+					Event.POUCH,
+					{ "on": session.character.item_pouch, "sync": bool(message.get("sync", false)) },
+				)
+			)
 		Action.NAME:
 			_rename(server, session, int(message.get("slot", 0)), str(message.get("name", "")))
 		Action.SKILL:
@@ -216,7 +275,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 				script.slot = int(message["slot"])
 				ServerNpcs.run_script(server, session, script, WaterOfLifeScript.NPC)
 			else:
-				session.send_to_client(Packet.stat_changed({}, true))
+				session.send_to_client(Packet.stat_changed({ }, true))
 
 
 ## Summons the pet in Cash slot [param slot], or puts it away when it's the one out (pets.md "Summoning" 3-4).
@@ -225,11 +284,11 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 	var character: ServerCharacter = session.character
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
 	if entry.is_empty() or not is_pet(int(entry[0])):
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	if slot == character.pet_slot:
 		put_away(session, Hidden.SILENT)
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	if entry.size() < 3:
 		entry.append(make_pet(int(entry[0])))
@@ -241,9 +300,10 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 	elif info != null and info.field_limit & NO_PETS_LIMIT:
 		reason = Hidden.MAP
 	if reason >= 0:
-		session.send_to_client(Packet.pet_event(Event.HIDDEN, {"character_id": character.id, "reason": reason,
-				"slot": slot}))
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(
+			Packet.pet_event(Event.HIDDEN, { "character_id": character.id, "reason": reason, "slot": slot })
+		)
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	if character.pet_slot != 0:
 		put_away(session, Hidden.SILENT)
@@ -256,17 +316,19 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 	var first: bool = not bool(pet.get("summoned", false))
 	pet["summoned"] = true
 	var shown: Dictionary = get_remote_info(character)
-	shown.merge({"character_id": character.id, "slot": slot, "first": first, "pet": pet.duplicate()})
+	shown.merge({ "character_id": character.id, "slot": slot, "first": first, "pet": pet.duplicate() })
 	session.send_to_client(Packet.pet_event(Event.SHOWN, shown))
 	if session.field != null:
 		var others: Dictionary = get_remote_info(character)
 		others["character_id"] = character.id
 		session.field.broadcast_others(session, Packet.pet_event(Event.SHOWN, others))
-	session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.stat_changed({ }, true))
 	# The first summon of a new pet (closeness 0, a pet that can be revived) gets Cloy's intro.
 	var data: PetData = Assets.pet(int(entry[0]))
-	if first and int(pet.get("closeness", 0)) == 0 and (data == null or int(data.info.get("noRevive", 0)) == 0) \
-			and character.conversation == null:
+	if (
+		first and int(pet.get("closeness", 0)) == 0
+		and (data == null or int(data.info.get("noRevive", 0)) == 0) and character.conversation == null
+	):
 		ServerNpcs.run_script(server, session, PetAdoptionScript.new(), PetAdoptionScript.NPC)
 
 
@@ -276,8 +338,12 @@ static func put_away(session: ClientSession, reason: int, expired: bool = false)
 	var character: ServerCharacter = session.character
 	if character.pet_slot == 0:
 		return
-	var hidden: Dictionary = {"character_id": character.id, "reason": reason, "slot": character.pet_slot,
-		"expired": expired}
+	var hidden: Dictionary = {
+		"character_id": character.id,
+		"reason": reason,
+		"slot": character.pet_slot,
+		"expired": expired,
+	}
 	character.pet_slot = 0
 	session.send_to_client(Packet.pet_event(Event.HIDDEN, hidden))
 	if session.field != null:
@@ -296,8 +362,10 @@ static func _move(session: ClientSession, message: Dictionary) -> void:
 	character.pet_action = last.action
 	character.pet_foothold = last.foothold
 	if session.field != null:
-		session.field.broadcast_others(session, Packet.pet_event(Event.MOVED, {"character_id": character.id,
-				"path": path}))
+		session.field.broadcast_others(
+			session,
+			Packet.pet_event(Event.MOVED, { "character_id": character.id, "path": path }),
+		)
 
 
 ## A command (pets.md "Commands and food" 1): entry [param message]["index"] of the pet's interactions, whose level
@@ -308,8 +376,10 @@ static func _command(server: GameServer, session: ClientSession, message: Dictio
 	var pet: Dictionary = get_pet(character)
 	var data: PetData = Assets.pet(get_pet_id(character))
 	var index: int = int(message.get("index", -1))
-	if pet.is_empty() or data == null or index < 0 or index >= data.interactions.size() \
-			or server.now_ms - character.last_pet_command_ms < COMMAND_GAP_MS:
+	if (
+		pet.is_empty() or data == null or index < 0 or index >= data.interactions.size()
+		or server.now_ms - character.last_pet_command_ms < COMMAND_GAP_MS
+	):
 		return
 	var entry: Dictionary = data.interactions[index]
 	var level: int = int(pet.get("level", 1))
@@ -335,21 +405,21 @@ static func _feed(server: GameServer, session: ClientSession, slot: int, item_id
 	var food_tab: int = ItemData.get_tab(item_id)
 	var slots: Dictionary = character.inventory.tabs[food_tab]
 	if pet.is_empty() or food == null or not is_food(item_id) or int(slots.get(slot, [0])[0]) != item_id:
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	if not food_fits(food, pet_id):
-		session.send_to_client(Packet.pet_event(Event.NO_FOOD_PET, {}))
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.pet_event(Event.NO_FOOD_PET, { }))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	character.inventory.take(food_tab, slot, 1)
-	session.send_to_client(Packet.inventory_operation(food_tab, {slot: slots.get(slot, [item_id, 0])}))
-	session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.inventory_operation(food_tab, { slot: slots.get(slot, [item_id, 0]) }))
+	session.send_to_client(Packet.stat_changed({ }, true))
 	var data: PetData = Assets.pet(pet_id)
 	# Premium Pet Food feeds a pet at up to full (pets.md 2a0); the others need it below full.
 	var success: bool = int(pet.get("fullness", 0)) < MAX_FULLNESS or item_id == PREMIUM_FOOD
 	if success:
 		pet["fullness"] = mini(int(pet["fullness"]) + int(food.spec.get("incRepleteness", 0)), MAX_FULLNESS)
-	var entry: Dictionary = PetData.get_for_level(data.foods, int(pet.get("level", 1))) if data != null else {}
+	var entry: Dictionary = PetData.get_for_level(data.foods, int(pet.get("level", 1))) if data != null else { }
 	_react(server, session, Reaction.FOOD, item_id, success, entry, false)
 	add_closeness(server, session, int(food.spec.get("incTameness", 0)) if success else -FULL_FOOD_LOSS)
 	_send_pet_item(session)
@@ -368,16 +438,31 @@ static func food_fits(food: ItemData, pet_id: int) -> bool:
 
 ## Sends the reaction to everyone in the map: a random reaction of the entry's success / fail list and a random
 ## line of it, by index, so every client shows the same.
-static func _react(server: GameServer, session: ClientSession, kind: int, index: int, success: bool,
-		entry: Dictionary, named: bool) -> void:
+static func _react(
+	server: GameServer,
+	session: ClientSession,
+	kind: int,
+	index: int,
+	success: bool,
+	entry: Dictionary,
+	named: bool,
+) -> void:
 	var reactions: Array = entry.get("success" if success else "fail", [])
 	var reaction: int = server.random.randi_range(0, reactions.size() - 1) if not reactions.is_empty() else -1
-	var lines: PackedStringArray = (reactions[reaction] as Dictionary).get("lines", PackedStringArray()) \
-			if reaction >= 0 else PackedStringArray()
+	var lines: PackedStringArray = (
+		(reactions[reaction] as Dictionary).get("lines", PackedStringArray()) if reaction >= 0 else PackedStringArray()
+	)
 	var line: int = server.random.randi_range(0, lines.size() - 1) if not lines.is_empty() else -1
-	var event: Dictionary = {"character_id": session.character.id, "kind": kind, "index": index, "success": success,
-		"reaction": reaction, "line": line, "named": named,
-		"level": int(get_pet(session.character).get("level", 1))}
+	var event: Dictionary = {
+		"character_id": session.character.id,
+		"kind": kind,
+		"index": index,
+		"success": success,
+		"reaction": reaction,
+		"line": line,
+		"named": named,
+		"level": int(get_pet(session.character).get("level", 1)),
+	}
 	if session.field != null:
 		session.field.broadcast(Packet.pet_event(Event.REACTION, event))
 	else:
@@ -398,9 +483,9 @@ static func add_closeness(server: GameServer, session: ClientSession, amount: in
 	var level: int = get_level(after)
 	var gained: bool = level > int(pet.get("level", 1))
 	pet["level"] = level
-	session.send_to_client(Packet.pet_event(Event.CLOSENESS, {"amount": after - before}))
+	session.send_to_client(Packet.pet_event(Event.CLOSENESS, { "amount": after - before }))
 	if gained and session.field != null:
-		session.field.broadcast(Packet.pet_event(Event.LEVEL_UP, {"character_id": session.character.id}))
+		session.field.broadcast(Packet.pet_event(Event.LEVEL_UP, { "character_id": session.character.id }))
 	_send_pet_item(session)
 	server.save_character(session)
 
@@ -410,8 +495,12 @@ static func _send_pet_item(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	if character.pet_slot == 0:
 		return
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
-			{character.pet_slot: character.inventory.tabs[ItemData.Tab.CASH].get(character.pet_slot, [0, 0])}))
+	session.send_to_client(
+		Packet.inventory_operation(
+			ItemData.Tab.CASH,
+			{ character.pet_slot: character.inventory.tabs[ItemData.Tab.CASH].get(character.pet_slot, [0, 0]) },
+		)
+	)
 
 
 ## The pet's pickup (pets.md "Pickup"): the client asks for a drop near its pet. It must be a mob's or reactor's
@@ -443,19 +532,23 @@ static func _rename(server: GameServer, session: ClientSession, slot: int, new_n
 	var character: ServerCharacter = session.character
 	var pet: Dictionary = get_pet(character)
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
-	session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.stat_changed({ }, true))
 	if pet.is_empty() or entry.is_empty() or int(entry[0]) != NAME_TAG:
 		return
 	var trimmed: String = new_name.strip_edges()
 	if not is_valid_name(trimmed):
-		session.send_to_client(Packet.pet_event(Event.BAD_NAME, {}))
+		session.send_to_client(Packet.pet_event(Event.BAD_NAME, { }))
 		return
 	character.inventory.take(ItemData.Tab.CASH, slot, 1)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
-			{slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [NAME_TAG, 0])}))
+	session.send_to_client(
+		Packet.inventory_operation(
+			ItemData.Tab.CASH,
+			{ slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [NAME_TAG, 0]) },
+		)
+	)
 	pet["name"] = trimmed
 	_send_pet_item(session)
-	var event: Dictionary = {"character_id": character.id, "name": trimmed}
+	var event: Dictionary = { "character_id": character.id, "name": trimmed }
 	if session.field != null:
 		session.field.broadcast(Packet.pet_event(Event.NAME, event))
 	server.save_character(session)
@@ -463,8 +556,10 @@ static func _rename(server: GameServer, session: ClientSession, slot: int, new_n
 
 ## Whether [param pet_name] can name a pet (SP 1120: one space at most).
 static func is_valid_name(pet_name: String) -> bool:
-	return not pet_name.is_empty() and pet_name.length() <= MAX_NAME_LENGTH and TextFilter.is_all_typable(pet_name) \
-			and pet_name.count(" ") <= 1
+	return (
+		not pet_name.is_empty() and pet_name.length() <= MAX_NAME_LENGTH
+		and TextFilter.is_all_typable(pet_name) and pet_name.count(" ") <= 1
+	)
 
 
 ## A pet skill item in Cash slot [param slot] on the summoned pet (pets.md 2b): it adds its info's flag (SP 2530-2534);
@@ -474,22 +569,30 @@ static func _add_skill(server: GameServer, session: ClientSession, slot: int) ->
 	var character: ServerCharacter = session.character
 	var pet: Dictionary = get_pet(character)
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
-	session.send_to_client(Packet.stat_changed({}, true))
+	session.send_to_client(Packet.stat_changed({ }, true))
 	if entry.is_empty():
 		return
 	var item_id: int = int(entry[0])
 	var flag: int = get_skill_flag(Assets.item(item_id))
 	var skill: int = int(pet.get("skill", 0))
-	if pet.is_empty() or flag == 0 or get_pet_id(character) == NO_SKILL_PET or skill & flag \
-			or (item_id == EXPANDED_AUTO_MOVE_ITEM and not skill & SKILL_DROP_SWEEP):
-		session.send_to_client(Packet.pet_event(Event.NO_SKILL_PET, {}))
+	if (
+		pet.is_empty() or flag == 0 or get_pet_id(character) == NO_SKILL_PET or skill & flag
+		or (item_id == EXPANDED_AUTO_MOVE_ITEM and not skill & SKILL_DROP_SWEEP)
+	):
+		session.send_to_client(Packet.pet_event(Event.NO_SKILL_PET, { }))
 		return
 	character.inventory.take(ItemData.Tab.CASH, slot, 1)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
-			{slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])}))
+	session.send_to_client(
+		Packet.inventory_operation(
+			ItemData.Tab.CASH,
+			{ slot: character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0]) },
+		)
+	)
 	pet["skill"] = skill | flag
 	_send_pet_item(session)
-	session.send_to_client(Packet.pet_event(Event.SKILL_ADDED, {"item_id": item_id, "name": str(pet.get("name", ""))}))
+	session.send_to_client(
+		Packet.pet_event(Event.SKILL_ADDED, { "item_id": item_id, "name": str(pet.get("name", "")) })
+	)
 	server.save_character(session)
 
 

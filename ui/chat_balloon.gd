@@ -28,8 +28,14 @@ var _sprite: Sprite2D
 ## Shows [param text] in [param style] over [param follow] at [param offset] from it (the balloon's anchor: the
 ## middle of its bottom edge, where the arrow points), on [param parent]. Returns the balloon, or null when the
 ## style can't draw it.
-static func show_over(parent: Node, style: ChatBalloonStyleData, text: String, follow: Node2D,
-		offset: Vector2i, duration_ms: float = DEFAULT_DURATION_MS) -> ChatBalloon:
+static func show_over(
+	parent: Node,
+	style: ChatBalloonStyleData,
+	text: String,
+	follow: Node2D,
+	offset: Vector2i,
+	duration_ms: float = DEFAULT_DURATION_MS,
+) -> ChatBalloon:
 	if style == null or text.is_empty():
 		return null
 	var composed: Dictionary = compose(style, text)
@@ -86,7 +92,7 @@ static func compose(style: ChatBalloonStyleData, text: String) -> Dictionary:
 	var head: SpriteData = style.get_part("head")
 	for part: SpriteData in [nw, n, ne, w, c, e, sw, s, se]:
 		if part == null or part.texture == null:
-			return {}
+			return { }
 	var left: int = maxi(maxi(nw.origin.x, sw.origin.x), w.origin.x)
 	var right: int = maxi(maxi(_right_of(se), _right_of(ne)), _right_of(e))
 	var top: int = maxi(maxi(ne.origin.y, nw.origin.y), n.origin.y)
@@ -133,7 +139,7 @@ static func compose(style: ChatBalloonStyleData, text: String) -> Dictionary:
 			var pen: int = left + (middle - style.get_text_width(lines[row])) / 2
 			_draw_text(image, style, glyphs, lines[row], pen, top - TEXT_RAISE + row * row_height)
 	@warning_ignore("integer_division")
-	return {"image": image, "top_left": Vector2i(ANCHOR_SHIFT - middle / 2 - left, -height)}
+	return { "image": image, "top_left": Vector2i(ANCHOR_SHIFT - middle / 2 - left, -height) }
 
 
 func _process(delta: float) -> void:
@@ -166,8 +172,7 @@ static func _blend(image: Image, part: SpriteData, x: int, y: int) -> void:
 
 ## Draws [param line] from pen position [param x], text top [param y]: each glyph pixel blends the text color
 ## over the balloon by its coverage (k / 15), rounded to 4 bits per channel like the client's A4R4G4B4 canvas.
-static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image, line: String, x: int,
-		y: int) -> void:
+static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image, line: String, x: int, y: int) -> void:
 	var pen: int = x
 	for index: int in line.length():
 		var code: int = line.unicode_at(index)
@@ -177,19 +182,23 @@ static func _draw_text(image: Image, style: ChatBalloonStyleData, glyphs: Image,
 			for gy: int in rect.size.y:
 				for gx: int in rect.size.x:
 					var at: Vector2i = origin + Vector2i(gx, gy)
-					var coverage: int = roundi(glyphs.get_pixel(rect.position.x + gx, rect.position.y + gy).a
-							* COVERAGE_LEVELS)
-					if coverage == 0 or at.x < 0 or at.y < 0 or at.x >= image.get_width() \
-							or at.y >= image.get_height():
+					var coverage: int = (roundi(glyphs.get_pixel(rect.position.x + gx, rect.position.y + gy).a * COVERAGE_LEVELS))
+					if coverage == 0 or at.x < 0 or at.y < 0 or at.x >= image.get_width() or at.y >= image.get_height():
 						continue
-					image.set_pixelv(at, _blend_text(image.get_pixelv(at), style.text_color,
-							float(coverage) / COVERAGE_LEVELS))
+					image.set_pixelv(
+						at,
+						_blend_text(image.get_pixelv(at), style.text_color, float(coverage) / COVERAGE_LEVELS),
+					)
 		pen += int(style.glyph_advances.get(code, style.glyph_advances.get(0x3F, 0)))
 
 
 static func _blend_text(under: Color, text: Color, weight: float) -> Color:
-	return Color(_quantise(lerpf(under.r, text.r, weight)), _quantise(lerpf(under.g, text.g, weight)),
-			_quantise(lerpf(under.b, text.b, weight)), under.a)
+	return Color(
+		_quantise(lerpf(under.r, text.r, weight)),
+		_quantise(lerpf(under.g, text.g, weight)),
+		_quantise(lerpf(under.b, text.b, weight)),
+		under.a,
+	)
 
 
 ## Rounds a channel to 4 bits (multiples of 17 / 255).

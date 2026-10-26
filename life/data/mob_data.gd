@@ -7,9 +7,9 @@ extends Resource
 ## The name from String/Mob.img.
 @export var mob_name: String = ""
 ## The template's "info" properties (e.g. "speed", "flySpeed", "level"), keyed by WZ name.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## Animations by action name ("stand", "move", "jump", "fly", "hit1", "die1", ...).
-@export var animations: Dictionary = {}
+@export var animations: Dictionary = { }
 ## Attacks in order ("attack1", "attack2", ...).
 @export var attacks: Array[MobAttackData] = []
 ## Skills the template can be asked to use ("info/skill").

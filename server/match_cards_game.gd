@@ -5,7 +5,13 @@
 class_name MatchCardsGame
 extends RefCounted
 
-enum Flip { FIRST, MATCH, NO_MATCH, INVALID, FINISHED }
+enum Flip {
+	FIRST,
+	MATCH,
+	NO_MATCH,
+	INVALID,
+	FINISHED,
+}
 
 const CARD_COUNTS: Array[int] = [12, 20, 30]
 const FACES: int = 15
@@ -53,7 +59,12 @@ func flip(player: int, index: int) -> Flip:
 	taken[other] = true
 	taken[index] = true
 	pairs[player] += 1
-	return Flip.FINISHED if taken.all(func(done: bool) -> bool: return done) else Flip.MATCH
+	return (Flip.FINISHED
+		if taken.all(
+			func(done: bool) -> bool:
+				return done,
+		)
+		else Flip.MATCH)
 
 
 ## The turn passes (time over); a half-flipped pair closes.

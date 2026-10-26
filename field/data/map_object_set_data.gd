@@ -4,7 +4,7 @@ class_name MapObjectSetData
 extends Resource
 
 ## Animations by "l0/l1/l2" path, each a [SpriteAnimationData].
-@export var animations: Dictionary = {}
+@export var animations: Dictionary = { }
 
 
 ## Returns the animation at [param path] ("l0/l1/l2"), or null when it does not exist.

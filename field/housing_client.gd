@@ -44,27 +44,27 @@ const USE_GAP_MS: int = 1000
 const VISIT_GAP_MS: int = 1000
 ## The hourglass cursor while a visit is pending (UI/Cursor.img 15; M which of 15-17).
 const WAIT_CURSOR: int = 15
-const SEAT_ACTIONS: Dictionary[int, StringName] = {MoveAction.PRONE: &"prone", 10: &"sit"}
+const SEAT_ACTIONS: Dictionary[int, StringName] = { MoveAction.PRONE: &"prone", 10: &"sit" }
 const MAILBOXES: Array[int] = [237, 433]
 
 ## The house the character is in ({} elsewhere): "owner", "home_name", "resident_name", "town", "access", "likes",
 ## "is_owner", "limits".
-var house: Dictionary = {}
+var house: Dictionary = { }
 var pieces: Array = []
 var _hud: Hud
 var _send: Callable
 var _field: Field
 var _layer: Node2D
-var _views: Dictionary[int, FurnitureView] = {}
-var _last_use_ms: Dictionary[int, int] = {}
+var _views: Dictionary[int, FurnitureView] = { }
+var _last_use_ms: Dictionary[int, int] = { }
 var _seated_serial: int = 0
 var _neighbors: VisitNeighborsWindow
 var _post_box: PostBoxBalloon
-var _edit_balloons: Dictionary[int, EditHomeBalloon] = {}
+var _edit_balloons: Dictionary[int, EditHomeBalloon] = { }
 ## The storage / crafting NPCs standing at their furniture (housing.md 13).
 var _furniture_npcs: Array[Npc] = []
 ## Serials of the pieces someone sits on or that are toggled on.
-var active_serials: Dictionary[int, bool] = {}
+var active_serials: Dictionary[int, bool] = { }
 ## A visit waits for its answer; the last one's time (the 1 s gate).
 var _visit_pending: bool = false
 var _last_visit_ms: int = -VISIT_GAP_MS
@@ -90,7 +90,7 @@ func is_owner() -> bool:
 func on_map_left() -> void:
 	_end_visit()
 	active_serials.clear()
-	house = {}
+	house = { }
 	pieces = []
 	_furniture_npcs.clear()
 	_views.clear()
@@ -108,7 +108,7 @@ func handle(message: Dictionary) -> bool:
 		return false
 	match int(message.get("action", 0)):
 		ServerHousing.EVENT_HOUSE_INFO:
-			house = (message.get("house", {}) as Dictionary).duplicate(true)
+			house = (message.get("house", { }) as Dictionary).duplicate(true)
 			_refresh_post_box()
 		ServerHousing.EVENT_LAYOUT:
 			pieces = (message.get("pieces", []) as Array).duplicate(true)
@@ -180,16 +180,22 @@ func tick() -> void:
 		return
 	var view: FurnitureView = _views[_seated_serial]
 	var dist: float = float(view.item.furniture.get("dist", 0))
-	if 2.0 * absf(player.controller.x - view.position.x) > dist + STAND_DX_EXTRA \
-			or absf(player.controller.y - view.position.y) > STAND_DY:
+	if (
+		2.0 * absf(player.controller.x - view.position.x) > dist + STAND_DX_EXTRA
+		or absf(player.controller.y - view.position.y) > STAND_DY
+	):
 		player.stand_up()
 
 
 ## The local character stood up from its seat.
 func on_stood() -> void:
 	if _seated_serial != 0:
-		_send.call(Packet.housing(ServerHousing.USE_FURNITURE, {"serial": _seated_serial,
-			"kind": ServerHousing.FURNITURE_SEAT, "value": 0}))
+		_send.call(
+			Packet.housing(
+				ServerHousing.USE_FURNITURE,
+				{ "serial": _seated_serial, "kind": ServerHousing.FURNITURE_SEAT, "value": 0 },
+			)
+		)
 		_seated_serial = 0
 
 
@@ -232,7 +238,7 @@ func _use(view: FurnitureView, kind: int, value: int) -> void:
 	if now - int(_last_use_ms.get(serial, -USE_GAP_MS)) < USE_GAP_MS:
 		return
 	_last_use_ms[serial] = now
-	_send.call(Packet.housing(ServerHousing.USE_FURNITURE, {"serial": serial, "kind": kind, "value": value}))
+	_send.call(Packet.housing(ServerHousing.USE_FURNITURE, { "serial": serial, "kind": kind, "value": value }))
 
 
 func _has_free_seat(view: FurnitureView) -> bool:
@@ -282,9 +288,16 @@ func _rebuild_furniture() -> void:
 func _apply_furniture_state(message: Dictionary) -> void:
 	var serial: int = int(message.get("serial", 0))
 	# Which pieces are occupied or toggled (edit mode resets them when they move or go).
-	var active: bool = (int(message.get("kind", 0)) == ServerHousing.FURNITURE_TOGGLE
-			and int(message.get("state", 0)) != 0) or (int(message.get("kind", 0)) == ServerHousing.FURNITURE_SEAT
-			and (message.get("seated", []) as Array).any(func(seat: Variant) -> bool: return seat != null))
+	var active: bool = (
+		(int(message.get("kind", 0)) == ServerHousing.FURNITURE_TOGGLE and int(message.get("state", 0)) != 0)
+		or (
+			int(message.get("kind", 0)) == ServerHousing.FURNITURE_SEAT
+			and (message.get("seated", []) as Array).any(
+				func(seat: Variant) -> bool:
+					return seat != null,
+			)
+		)
+	)
 	if active:
 		active_serials[serial] = true
 	else:
@@ -327,10 +340,10 @@ func _seat_characters(view: FurnitureView, seated: Array) -> void:
 			_seated_serial = int(view.piece["serial"])
 			still_seated = true
 		else:
-			var remote: RemoteCharacter = _field.remote_characters.get(character_id)
-			if remote != null:
-				remote.position = at
-				remote.avatar.show_action(action, facing_left)
+			var remote_character: RemoteCharacter = _field.remote_characters.get(character_id)
+			if remote_character != null:
+				remote_character.position = at
+				remote_character.avatar.show_action(action, facing_left)
 	if not still_seated and _seated_serial == int(view.piece["serial"]):
 		_seated_serial = 0
 
@@ -342,7 +355,10 @@ func _refresh_post_box() -> void:
 	for npc: Npc in _field.npcs:
 		if is_instance_valid(npc) and npc.template_id in MAILBOXES:
 			_post_box = PostBoxBalloon.create(house)
-			_post_box.like_pressed.connect(func() -> void: _send.call(Packet.housing(ServerHousing.LIKE)))
+			_post_box.like_pressed.connect(
+				func() -> void:
+					_send.call(Packet.housing(ServerHousing.LIKE)),
+			)
 			_post_box.position = Vector2(0, -npc.get_frame_top())
 			npc.add_child(_post_box)
 			return
@@ -354,8 +370,13 @@ func _show_edit_balloon(character_id: int, editing: bool) -> void:
 	_edit_balloons.erase(character_id)
 	if not editing:
 		return
-	var holder: Node2D = _field.player if character_id == _field.get_own_character_id() \
-			else _field.remote_characters.get(character_id)
+	var holder: Node2D = (
+		_field.player
+		if character_id == _field.get_own_character_id()
+		else _field \
+				.remote_characters \
+				.get(character_id)
+	)
 	if holder == null:
 		return
 	var balloon := EditHomeBalloon.create()
@@ -368,12 +389,16 @@ func _open_neighbors() -> void:
 		_hud.raise_window(_neighbors)
 		return
 	_neighbors = VisitNeighborsWindow.create()
-	_neighbors.list_requested.connect(func(list: int, name: String) -> void:
-		_send.call(Packet.housing(ServerHousing.NEIGHBORS, {"list": list, "name": name})))
+	_neighbors.list_requested.connect(
+		func(list: int, name: String) -> void:
+			_send.call(Packet.housing(ServerHousing.NEIGHBORS, { "list": list, "name": name })),
+	)
 	_neighbors.visit_requested.connect(_visit)
-	_neighbors.close_requested.connect(func() -> void:
-		if is_instance_valid(_neighbors):
-			_neighbors.queue_free())
+	_neighbors.close_requested.connect(
+		func() -> void:
+			if is_instance_valid(_neighbors):
+				_neighbors.queue_free(),
+	)
 	_hud.show_housing_window(_neighbors)
 
 
@@ -382,11 +407,13 @@ func _open_neighbors() -> void:
 func _visit(owner: int, access: int, own: bool) -> void:
 	if access == ServerHousing.ACCESS_PASSWORD and not own:
 		var keypad := HousePasswordDialog.create(false)
-		keypad.confirmed.connect(func(password: String) -> void:
-			_send_visit({"owner": owner, "password": password}))
+		keypad.confirmed.connect(
+			func(password: String) -> void:
+				_send_visit({ "owner": owner, "password": password }),
+		)
 		_hud.show_dialog(keypad)
 		return
-	_send_visit({"owner": owner})
+	_send_visit({ "owner": owner })
 
 
 func _send_visit(fields: Dictionary) -> void:
@@ -411,19 +438,30 @@ func _open_management(message: Dictionary) -> void:
 	if is_instance_valid(_management):
 		_management.queue_free()
 	_management = HomeManagementWindow.create(message)
-	_management.save_requested.connect(func(fields: Dictionary) -> void:
-		_send.call(Packet.housing(ServerHousing.MANAGE_SAVE, fields)))
-	_management.kick_requested.connect(func() -> void:
-		_hud.ask_yes_no("Kick out all visitors currently in your house?", func() -> void:
-			_send.call(Packet.housing(ServerHousing.KICK_ALL))))
-	_management.decoration_requested.connect(func() -> void:
-		if is_instance_valid(_management):
-			_management.queue_free()
-		start_editing())
-	_management.password_wanted.connect(func(on_password: Callable) -> void:
-		var keypad := HousePasswordDialog.create(true)
-		keypad.confirmed.connect(on_password)
-		_hud.show_dialog(keypad))
+	_management.save_requested.connect(
+		func(fields: Dictionary) -> void:
+			_send.call(Packet.housing(ServerHousing.MANAGE_SAVE, fields)),
+	)
+	_management.kick_requested.connect(
+		func() -> void:
+			_hud.ask_yes_no(
+				"Kick out all visitors currently in your house?",
+				func() -> void:
+					_send.call(Packet.housing(ServerHousing.KICK_ALL)),
+			),
+	)
+	_management.decoration_requested.connect(
+		func() -> void:
+			if is_instance_valid(_management):
+				_management.queue_free()
+			start_editing(),
+	)
+	_management.password_wanted.connect(
+		func(on_password: Callable) -> void:
+			var keypad := HousePasswordDialog.create(true)
+			keypad.confirmed.connect(on_password)
+			_hud.show_dialog(keypad),
+	)
 	_hud.show_dialog(_management)
 
 

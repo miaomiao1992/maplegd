@@ -118,8 +118,11 @@ func _set_text(text: String) -> void:
 	for index: int in lines.size():
 		var line: UiText = template if index == 0 else template.duplicate()
 		line.text = lines[index]
-		var width: float = template.font.get_string_size(lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x \
-				if template.font != null else 0.0
+		var width: float = (
+			template.font.get_string_size(lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+			if template.font != null
+			else 0.0
+		)
 		line.position = Vector2(TEXT_CENTER - floorf(width / 2.0), top + LINE_HEIGHT * index)
 		if index > 0:
 			line.name = "Line%d" % (index + 1)
@@ -142,8 +145,9 @@ static func _wrap(text: String, font: Font) -> PackedStringArray:
 	var line: String = ""
 	for word: String in text.split(" "):
 		var candidate: String = word if line.is_empty() else line + " " + word
-		var too_wide: bool = font != null and \
-				font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > WRAP_WIDTH
+		var too_wide: bool = (
+			font != null and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > WRAP_WIDTH
+		)
 		if not line.is_empty() and too_wide:
 			# A broken line keeps its space, which counts in its centering (live 2026-10-25_20-46-32; M).
 			lines.append(line + " ")

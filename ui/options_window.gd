@@ -23,7 +23,7 @@ const TAB_PITCH: float = 71.0
 const TAB_STRIP := Rect2(10, 24, 355, 21)
 const DRAG_HEIGHT: float = 50.0
 ## Rows left out, by tab: [window y from, to) cut from the art; every piece below moves up by the cut's height.
-const CUTS: Dictionary[String, Vector2i] = {"graphic": Vector2i(196, 292), "game": Vector2i(306, 365)}
+const CUTS: Dictionary[String, Vector2i] = { "graphic": Vector2i(196, 292), "game": Vector2i(306, 365) }
 ## The tabs whose controls apply while the window is open (73d); the game tab's language combo doesn't.
 const LIVE_TABS: Array[String] = ["sound", "game"]
 const SAVE_QUESTION: String = "Save changes before exit?"
@@ -33,7 +33,7 @@ const UNSUPPORTED_MODE: String = "At %dx%d resolution, this PC cannot support %s
 const FULL_SCREEN_MODE: String = "full screen mode"
 const WINDOWED_MODE: String = "windowed mode"
 ## fType → [size, color] (280 the row labels, 283 the descriptions and end labels).
-const FONT_TYPES: Dictionary[int, Array] = {280: [12, Color.WHITE], 283: [11, Color8(0x24, 0x47, 0x6B)]}
+const FONT_TYPES: Dictionary[int, Array] = { 280: [12, Color.WHITE], 283: [11, Color8(0x24, 0x47, 0x6B)] }
 ## The row labels' size (their centering sits 1 px lower, live).
 const LABEL_FONT_SIZE: int = 12
 const GLOW := Color(0x00 / 255.0, 0x00 / 255.0, 0x33 / 255.0, 10.0 / 255.0)
@@ -50,74 +50,132 @@ const BURST_FONT_SIZE: int = 12
 const BURST_TEXT_AT := Vector2.ZERO
 ## The StringTable texts the layout names (SID_*).
 const STRINGS: Dictionary[String, String] = {
-	"SID_OPTIONS_RESOLUTION": "Resolution", "SID_OPTIONS_WINDOWED": "Windowed",
-	"SID_OPTIONS_MAX_RESOLUTION_DESCRIPTION": "Enable Alt + Enter For Fullscreen", "SID_OPTIONS_V_SYNC": "V-Sync",
-	"SID_OPTIONS_VSYNC_DESCRIPTION": "Enable V-Sync", "SID_OPTIONS_UI_SIZE": "UI Size",
-	"SID_OPTIONS_UI_FADE_LABEL": "UI Fade", "SID_OPTIONS_UI_FADE_DESC": "UI Is Transparent During Battle",
-	"SID_OPTIONS_GRAPHIC_QUALITY": "Graphic Quality", "SID_OPTIONS_BACKGROUND_QUALITY_LABEL": "Background Quality",
-	"SID_OPTIONS_EFFECT_QUALITY_LABEL": "Effect Quality", "SID_OPTIONS_LOW": "Low", "SID_OPTIONS_HIGH": "High",
+	"SID_OPTIONS_RESOLUTION": "Resolution",
+	"SID_OPTIONS_WINDOWED": "Windowed",
+	"SID_OPTIONS_MAX_RESOLUTION_DESCRIPTION": "Enable Alt + Enter For Fullscreen",
+	"SID_OPTIONS_V_SYNC": "V-Sync",
+	"SID_OPTIONS_VSYNC_DESCRIPTION": "Enable V-Sync",
+	"SID_OPTIONS_UI_SIZE": "UI Size",
+	"SID_OPTIONS_UI_FADE_LABEL": "UI Fade",
+	"SID_OPTIONS_UI_FADE_DESC": "UI Is Transparent During Battle",
+	"SID_OPTIONS_GRAPHIC_QUALITY": "Graphic Quality",
+	"SID_OPTIONS_BACKGROUND_QUALITY_LABEL": "Background Quality",
+	"SID_OPTIONS_EFFECT_QUALITY_LABEL": "Effect Quality",
+	"SID_OPTIONS_LOW": "Low",
+	"SID_OPTIONS_HIGH": "High",
 	"SID_OPTION_MY_SKILL_TRANSPARENCY_LABEL": "My Skill Opacity",
 	"SID_OPTIONS_OTHER_SKILL_TRANSPARENCY_LABEL": "Other Skill Opacity",
-	"SID_OPTIONS_DAMAGE_SKIN_EFFECTS": "Damage Skin Effects", "SID_OPTIONS_DAMAGE_SKIN_DISPLAY": "Damage Skin Display",
-	"SID_OPTIONS_MIN": "Min", "SID_OPTIONS_MAX": "Max", "SID_OPTIONS_PETS_BACK_LABEL": "Pets Back",
+	"SID_OPTIONS_DAMAGE_SKIN_EFFECTS": "Damage Skin Effects",
+	"SID_OPTIONS_DAMAGE_SKIN_DISPLAY": "Damage Skin Display",
+	"SID_OPTIONS_MIN": "Min",
+	"SID_OPTIONS_MAX": "Max",
+	"SID_OPTIONS_PETS_BACK_LABEL": "Pets Back",
 	"SID_OPTIONS_PETS_BACK_DESCRIPTION": "Show Pets Behind Your Character",
-	"SID_OPTIONS_MASTER_VOLUME_LABEL": "Master Volume", "SID_OPTIONS_BGM_LABEL": "BGM",
-	"SID_OPTIONS_NORMAL_SFX_LABEL": "Normal SFX", "SID_OPTIONS_MONSTER_SFX_LABEL": "Monster SFX",
-	"SID_OPTIONS_SKILL_SFX_LABEL": "Skill SFX", "SID_OPTIONS_MUTE": "Mute",
-	"SID_OPTIONS_HP_WARNING_LABEL": "HP Warning", "SID_OPTIONS_MP_WARNING_LABEL": "MP Warning",
-	"SID_OPTIONS_ENEMY_INFO_LABEL": "Enemy Info", "SID_OPTIONS_SCREENSHOT_FILE_FORMAT_LABEL": "Screenshot File Format",
+	"SID_OPTIONS_MASTER_VOLUME_LABEL": "Master Volume",
+	"SID_OPTIONS_BGM_LABEL": "BGM",
+	"SID_OPTIONS_NORMAL_SFX_LABEL": "Normal SFX",
+	"SID_OPTIONS_MONSTER_SFX_LABEL": "Monster SFX",
+	"SID_OPTIONS_SKILL_SFX_LABEL": "Skill SFX",
+	"SID_OPTIONS_MUTE": "Mute",
+	"SID_OPTIONS_HP_WARNING_LABEL": "HP Warning",
+	"SID_OPTIONS_MP_WARNING_LABEL": "MP Warning",
+	"SID_OPTIONS_ENEMY_INFO_LABEL": "Enemy Info",
+	"SID_OPTIONS_SCREENSHOT_FILE_FORMAT_LABEL": "Screenshot File Format",
 	"SID_OPTIONS_SCREENSHOT_LOCATION_LABEL": "Screenshot Location",
-	"SID_OPTIONS_BURST_SCREENSHOT_LABEL": "Burst Screenshot", "SID_OPTIONS_CONT_CAPTURE": "Continuous Capture",
-	"SID_OPTIONS_BURST_SHOTS": "Shots", "SID_OPTIONS_MIN_MAX_BURST_DESC": "2 to 10 Shots Available",
-	"SID_OPTIONS_AUTO_SCREENSHOT_LABEL": "Auto Screenshot", "SID_AUTO_SS_DESC": "Auto-Capture Memorable Moments",
-	"SID_OPTIONS_LANGUAGE_LABEL": "Language", "SID_OPTIONS_ITEMNAME_ENGLISH": "Display all item names in English",
-	"SID_OPTIONS_WHISPER_LABEL": "Whispers", "SID_OPTIONS_WHISPER_DESC": "Allow Whispers",
-	"SID_OPTIONS_CHAT_INVITES_LABEL": "Chat Invites", "SID_OPTIONS_CHAT_INVITES_DESC": "Allow Chat Invites",
-	"SID_OPTIONS_FRIEND_CHAT_LABEL": "Friend Chat", "SID_OPTIONS_FRIEND_CHAT_DESC": "Show Friend Chat",
-	"SID_OPTIONS_PARTY_INVITES_LABEL": "Party Invites", "SID_OPTIONS_PARTY_INVITES_DESC": "Allow Party Invites",
-	"SID_OPTIONS_TRADE_REQUESTS_LABEL": "Trade Requests", "SID_OPTIONS_TRADE_REQUESTS_DESC": "Allow Trade Requests",
-	"SID_OPTIONS_FRIEND_REQUESTS_LABEL": "Friend Request", "SID_OPTIONS_FRIEND_REQUESTS_DESC": "Allow Friend Requests",
-	"SID_OPTIONS_FRIEND_LOGIN_LABEL": "Friend Login", "SID_OPTIONS_FRIEND_LOGIN_DESC": "Show Friend Login Alerts",
-	"SID_OPTIONS_MESSAGE_TIME_LABEL": "Message Time", "SID_OPTIONS_MESSAGE_TIME_DESC": "Show Chat Timestamps",
-	"SID_OPTIONS_CHAT_BOX_FONT_SIZE_LABEL": "Chat Box Font Size", "SID_OPTIONS_CHATBOX_FONT_SIZE_SMALL": "Small",
-	"SID_OPTIONS_CHATBOX_FONT_SIZE_LARGE": "Large", "SID_OPTIONS_CONTROLLER_LABEL": "Controller",
-	"SID_OPTIONS_CONTROLLER_DESC": "Enable Controller Support", "SID_OPTIONS_STICK_SENSITIVITY_LABEL": "Stick Sensitivity",
-	"SID_OPTIONS_DPAD_SLOTS_LABEL": "D-Pad Slots", "SID_OPTIONS_CONTROLLER_TRIGGERMODE_LABEL": "Trigger Mode",
+	"SID_OPTIONS_BURST_SCREENSHOT_LABEL": "Burst Screenshot",
+	"SID_OPTIONS_CONT_CAPTURE": "Continuous Capture",
+	"SID_OPTIONS_BURST_SHOTS": "Shots",
+	"SID_OPTIONS_MIN_MAX_BURST_DESC": "2 to 10 Shots Available",
+	"SID_OPTIONS_AUTO_SCREENSHOT_LABEL": "Auto Screenshot",
+	"SID_AUTO_SS_DESC": "Auto-Capture Memorable Moments",
+	"SID_OPTIONS_LANGUAGE_LABEL": "Language",
+	"SID_OPTIONS_ITEMNAME_ENGLISH": "Display all item names in English",
+	"SID_OPTIONS_WHISPER_LABEL": "Whispers",
+	"SID_OPTIONS_WHISPER_DESC": "Allow Whispers",
+	"SID_OPTIONS_CHAT_INVITES_LABEL": "Chat Invites",
+	"SID_OPTIONS_CHAT_INVITES_DESC": "Allow Chat Invites",
+	"SID_OPTIONS_FRIEND_CHAT_LABEL": "Friend Chat",
+	"SID_OPTIONS_FRIEND_CHAT_DESC": "Show Friend Chat",
+	"SID_OPTIONS_PARTY_INVITES_LABEL": "Party Invites",
+	"SID_OPTIONS_PARTY_INVITES_DESC": "Allow Party Invites",
+	"SID_OPTIONS_TRADE_REQUESTS_LABEL": "Trade Requests",
+	"SID_OPTIONS_TRADE_REQUESTS_DESC": "Allow Trade Requests",
+	"SID_OPTIONS_FRIEND_REQUESTS_LABEL": "Friend Request",
+	"SID_OPTIONS_FRIEND_REQUESTS_DESC": "Allow Friend Requests",
+	"SID_OPTIONS_FRIEND_LOGIN_LABEL": "Friend Login",
+	"SID_OPTIONS_FRIEND_LOGIN_DESC": "Show Friend Login Alerts",
+	"SID_OPTIONS_MESSAGE_TIME_LABEL": "Message Time",
+	"SID_OPTIONS_MESSAGE_TIME_DESC": "Show Chat Timestamps",
+	"SID_OPTIONS_CHAT_BOX_FONT_SIZE_LABEL": "Chat Box Font Size",
+	"SID_OPTIONS_CHATBOX_FONT_SIZE_SMALL": "Small",
+	"SID_OPTIONS_CHATBOX_FONT_SIZE_LARGE": "Large",
+	"SID_OPTIONS_CONTROLLER_LABEL": "Controller",
+	"SID_OPTIONS_CONTROLLER_DESC": "Enable Controller Support",
+	"SID_OPTIONS_STICK_SENSITIVITY_LABEL": "Stick Sensitivity",
+	"SID_OPTIONS_DPAD_SLOTS_LABEL": "D-Pad Slots",
+	"SID_OPTIONS_CONTROLLER_TRIGGERMODE_LABEL": "Trigger Mode",
 	"SID_OPTIONS_CONTROLLER_TRIGGERMODE_DESC": "Toggle Trigger Quickslots",
 }
 ## Control (tab/kind:name) → its option key ([GameOptions]). "resolution" stands for the resolution and full screen.
 const CONTROL_KEYS: Dictionary[String, String] = {
-	"graphic/combo:resolution": "resolution", "graphic/check:maxResolutionShortcutNotUsed": "windowed_hotkey",
-	"graphic/check:vsync": "vsync", "graphic/combo:uiResolution": "ui_size", "graphic/check:uiAlpha": "ui_alpha",
-	"graphic/slider:alphaMine": "skill_alpha_mine", "graphic/slider:alphaOther": "skill_alpha_other",
-	"graphic/combo:damage": "damage_effect", "graphic/slider:damageSkin": "damage_skin",
+	"graphic/combo:resolution": "resolution",
+	"graphic/check:maxResolutionShortcutNotUsed": "windowed_hotkey",
+	"graphic/check:vsync": "vsync",
+	"graphic/combo:uiResolution": "ui_size",
+	"graphic/check:uiAlpha": "ui_alpha",
+	"graphic/slider:alphaMine": "skill_alpha_mine",
+	"graphic/slider:alphaOther": "skill_alpha_other",
+	"graphic/combo:damage": "damage_effect",
+	"graphic/slider:damageSkin": "damage_skin",
 	"graphic/check:petBack": "pet_back",
-	"sound/slider:volMV": "volume_master", "sound/check:muteMV": "mute_master",
-	"sound/slider:volBG": "volume_bgm", "sound/check:muteBG": "mute_bgm",
-	"sound/slider:volSE": "volume_se", "sound/check:muteSE": "mute_se",
-	"sound/slider:volMSE": "volume_mob", "sound/check:muteMSE": "mute_mob",
-	"sound/slider:volSSE": "volume_skill", "sound/check:muteSSE": "mute_skill",
-	"game/slider:flashHP": "hp_warning", "game/slider:flashMP": "mp_warning", "game/combo:monster": "mob_info",
-	"game/combo:filetype": "shot_format", "game/combo:loc": "shot_location", "game/check:inarow": "shot_burst",
-	"game/edit:inarow": "shot_count", "game/check:auto": "shot_auto", "game/combo:language": "language",
-	"social/check:whisper": "whisper", "social/check:inviteTalk": "chat_invite", "social/check:talkFriend": "friend_chat",
-	"social/check:inviteParty": "party_invite", "social/check:trade": "trade",
-	"social/check:inviteFriend": "friend_request", "social/check:friendLoginAlarm": "friend_login",
-	"social/check:chatTimeStamp": "chat_timestamp", "social/slider:chatFontsize": "chat_font",
+	"sound/slider:volMV": "volume_master",
+	"sound/check:muteMV": "mute_master",
+	"sound/slider:volBG": "volume_bgm",
+	"sound/check:muteBG": "mute_bgm",
+	"sound/slider:volSE": "volume_se",
+	"sound/check:muteSE": "mute_se",
+	"sound/slider:volMSE": "volume_mob",
+	"sound/check:muteMSE": "mute_mob",
+	"sound/slider:volSSE": "volume_skill",
+	"sound/check:muteSSE": "mute_skill",
+	"game/slider:flashHP": "hp_warning",
+	"game/slider:flashMP": "mp_warning",
+	"game/combo:monster": "mob_info",
+	"game/combo:filetype": "shot_format",
+	"game/combo:loc": "shot_location",
+	"game/check:inarow": "shot_burst",
+	"game/edit:inarow": "shot_count",
+	"game/check:auto": "shot_auto",
+	"game/combo:language": "language",
+	"social/check:whisper": "whisper",
+	"social/check:inviteTalk": "chat_invite",
+	"social/check:talkFriend": "friend_chat",
+	"social/check:inviteParty": "party_invite",
+	"social/check:trade": "trade",
+	"social/check:inviteFriend": "friend_request",
+	"social/check:friendLoginAlarm": "friend_login",
+	"social/check:chatTimeStamp": "chat_timestamp",
+	"social/slider:chatFontsize": "chat_font",
 	"social/check:discordPresence": "discord_presence",
-	"controller/check:Controller": "controller", "controller/slider:StickSensitivity": "stick_sensitivity",
-	"controller/combo:DPadSlots": "dpad_slots", "controller/check:TriggerMode": "trigger_mode",
+	"controller/check:Controller": "controller",
+	"controller/slider:StickSensitivity": "stick_sensitivity",
+	"controller/combo:DPadSlots": "dpad_slots",
+	"controller/check:TriggerMode": "trigger_mode",
 }
 ## Slider positions where the layout gives no range (73c).
 const SLIDER_POSITIONS: Dictionary[String, int] = {
-	"graphic/slider:alphaMine": 81, "graphic/slider:alphaOther": 101, "social/slider:chatFontsize": 4,
-	"controller/slider:StickSensitivity": 100, "game/slider:flashHP": 20, "game/slider:flashMP": 20,
+	"graphic/slider:alphaMine": 81,
+	"graphic/slider:alphaOther": 101,
+	"social/slider:chatFontsize": 4,
+	"controller/slider:StickSensitivity": 100,
+	"game/slider:flashHP": 20,
+	"game/slider:flashMP": 20,
 }
 const VOLUME_POSITIONS: int = 20
 ## The options [method GameOptions.apply_display] puts into effect.
 const DISPLAY_KEYS: Array[String] = ["resolution", "fullscreen", "vsync", "ui_size"]
 ## Combos whose index is the option minus this (the file format: 1 jpg, 2 png).
-const COMBO_OFFSETS: Dictionary[String, int] = {"game/combo:filetype": 1}
+const COMBO_OFFSETS: Dictionary[String, int] = { "game/combo:filetype": 1 }
 ## Controls drawn disabled (the item-name check needs a language other than English, 73c; the language combo, with
 ## its one entry, isn't, live).
 const DISABLED: Array[String] = ["game/check:itemNameEnglish"]
@@ -132,14 +190,15 @@ const BURST_DOWN_TIP: String = "You must take at least 2 pictures to use Burst M
 
 @export var layout: UiLayoutData
 ## Whether the current map forces its resolution (a new one is then refused, SP 4691).
-var is_resolution_locked: Callable = func() -> bool: return false
+var is_resolution_locked: Callable = func() -> bool:
+	return false
 ## The resolution combo's rows as (resolution index, full screen 0 / 1), in the order shown.
 var _resolution_rows: Array[Vector2i] = []
 var tab: int = 0
 var _options: GameOptions
-var _snapshot: Dictionary = {}
+var _snapshot: Dictionary = { }
 ## Values set in the window and not yet applied (the non-live controls), by key.
-var _pending: Dictionary[String, int] = {}
+var _pending: Dictionary[String, int] = { }
 var _dragging: bool = false
 var _drag_from := Vector2.ZERO
 var _tool_tip: TextToolTip
@@ -247,8 +306,10 @@ func _build_tab(tab_name: String) -> void:
 	if cut != Vector2i.ZERO:
 		var cut_top: float = cut.x - at.y
 		var cut_bottom: float = cut.y - at.y
-		pieces = [Rect2(0, 0, art.texture.get_size().x, cut_top),
-			Rect2(0, cut_bottom, art.texture.get_size().x, art.texture.get_size().y - cut_bottom)]
+		pieces = [
+			Rect2(0, 0, art.texture.get_size().x, cut_top),
+			Rect2(0, cut_bottom, art.texture.get_size().x, art.texture.get_size().y - cut_bottom),
+		]
 	for index: int in pieces.size():
 		var rect := TextureRect.new()
 		rect.name = "Backgrnd%d" % index
@@ -295,15 +356,16 @@ func _make_control(path: String) -> Control:
 			var slider := UiSlider.new()
 			slider.position = lt
 			slider.size = Vector2(float(layout.get_value(path + "/width", 0)), SLIDER_HEIGHT)
-			slider.positions = int(layout.get_value(path + "/range",
-					SLIDER_POSITIONS.get(path, VOLUME_POSITIONS)))
+			slider.positions = int(layout.get_value(path + "/range", SLIDER_POSITIONS.get(path, VOLUME_POSITIONS)))
 			return slider
 		"combo":
 			var combo := OptionsComboBox.new()
 			combo.position = lt
 			combo.size = Vector2(rb.x - lt.x, COMBO_HEIGHT)
-			combo.text_at = Vector2(float(layout.get_value(path + "/textLeft", 8)),
-					float(layout.get_value(path + "/textTop", 2)))
+			combo.text_at = Vector2(
+				float(layout.get_value(path + "/textLeft", 8)),
+				float(layout.get_value(path + "/textTop", 2)),
+			)
 			combo.disabled = path in DISABLED
 			var items := PackedStringArray()
 			var contents: String = "%s/contents/%s/" % [path, path.get_file().get_slice(":", 1)]
@@ -365,23 +427,29 @@ func _ready() -> void:
 		_show_value(path, control)
 		_bind(path, control)
 		if _is_focusable(control):
-			control.gui_input.connect(func(event: InputEvent) -> void:
-				var press := event as InputEventMouseButton
-				if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
-					_focus = control
-					_burst_focused = false)
+			control.gui_input.connect(
+				func(event: InputEvent) -> void:
+					var press := event as InputEventMouseButton
+					if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+						_focus = control
+						_burst_focused = false,
+			)
 	for button_name: String in ["OK", "Cancel", "Close"]:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
 	# A click focuses any button too (73d), so Tab goes on from it and Space presses it again.
 	for button: Node in find_children("*", "TextureButton", true, false):
 		var focused_button := button as TextureButton
-		focused_button.gui_input.connect(func(event: InputEvent) -> void:
-			var press := event as InputEventMouseButton
-			if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT \
-					and not focused_button.disabled:
-				_focus = focused_button
-				_burst_focused = false)
+		focused_button.gui_input.connect(
+			func(event: InputEvent) -> void:
+				var press := event as InputEventMouseButton
+				if (
+					press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT
+					and not focused_button.disabled
+				):
+					_focus = focused_button
+					_burst_focused = false,
+		)
 	(get_node(^"OK") as TextureButton).pressed.connect(_confirm)
 	(get_node(^"Cancel") as TextureButton).pressed.connect(_ask_save)
 	(get_node(^"Close") as TextureButton).pressed.connect(_ask_save)
@@ -391,8 +459,9 @@ func _ready() -> void:
 
 
 func _get_control(path: String) -> Control:
-	return get_node_or_null(NodePath("%s/%s" % [path.get_base_dir().capitalize(),
-			UiSceneBuilder.get_node_name(path.get_file())]))
+	return get_node_or_null(
+		NodePath("%s/%s" % [path.get_base_dir().capitalize(), UiSceneBuilder.get_node_name(path.get_file())])
+	)
 
 
 ## Shows tab [param index] (its art, its controls; the tab strip's selected tab).
@@ -464,7 +533,7 @@ func _handle_focus_key(key: InputEventKey) -> bool:
 		return false
 	var slider := _focus as UiSlider
 	if slider != null:
-		var steps: Dictionary[Key, int] = {KEY_LEFT: -1, KEY_PAGEUP: -1, KEY_RIGHT: 1, KEY_PAGEDOWN: 1}
+		var steps: Dictionary[Key, int] = { KEY_LEFT: -1, KEY_PAGEUP: -1, KEY_RIGHT: 1, KEY_PAGEDOWN: 1 }
 		if steps.has(key.keycode):
 			slider.set_value(slider.value + steps[key.keycode], true)
 		elif key.keycode == KEY_HOME:
@@ -522,20 +591,27 @@ func _bind(path: String, control: Control) -> void:
 	var live: bool = path.get_base_dir() in LIVE_TABS and key != "language"
 	if control is UiCheckBox:
 		var check: UiCheckBox = control
-		check.clicked.connect(func() -> void:
-			check.checked = not check.checked
-			Sfx.play(self, "UI/BtMouseClick")
-			_change(key, int(check.checked), live))
+		check.clicked.connect(
+			func() -> void:
+				check.checked = not check.checked
+				Sfx.play(self, "UI/BtMouseClick")
+				_change(key, int(check.checked), live),
+		)
 	elif control is UiSlider:
-		(control as UiSlider).value_changed.connect(func(value: int) -> void: _change(key, value, live))
+		(control as UiSlider).value_changed.connect(
+			func(value: int) -> void:
+				_change(key, value, live),
+		)
 	elif control is OptionsComboBox:
-		(control as OptionsComboBox).selected.connect(func(index: int) -> void:
-			if key == "resolution":
-				var row: Vector2i = _resolution_rows[index] if index < _resolution_rows.size() else Vector2i.ZERO
-				_change("resolution", row.x, false)
-				_change("fullscreen", row.y, false)
-			else:
-				_change(key, index + int(COMBO_OFFSETS.get(path, 0)), live))
+		(control as OptionsComboBox).selected.connect(
+			func(index: int) -> void:
+				if key == "resolution":
+					var row: Vector2i = _resolution_rows[index] if index < _resolution_rows.size() else Vector2i.ZERO
+					_change("resolution", row.x, false)
+					_change("fullscreen", row.y, false)
+				else:
+					_change(key, index + int(COMBO_OFFSETS.get(path, 0)), live),
+		)
 	elif control is UiText:
 		control.gui_input.connect(_on_burst_input)
 
@@ -555,14 +631,21 @@ func _bind_burst_buttons() -> void:
 		if button == null:
 			continue
 		Hud.add_button_sounds(button)
-		button.pressed.connect(func() -> void:
-			_set_burst(_get_value("shot_count") + (1 if button_name.ends_with("Up") else -1)))
+		button.pressed.connect(
+			func() -> void:
+				_set_burst(_get_value("shot_count") + (1 if button_name.ends_with("Up") else -1)),
+		)
 		var tip: String = BURST_UP_TIP if button_name.ends_with("Up") else BURST_DOWN_TIP
 		# Shown at once at the button's top-right corner; a disabled button shows none (73d).
-		button.mouse_entered.connect(func() -> void:
-			if not button.disabled:
-				_show_tool_tip(tip, button.get_global_rect()))
-		button.mouse_exited.connect(func() -> void: _tool_tip.visible = false)
+		button.mouse_entered.connect(
+			func() -> void:
+				if not button.disabled:
+					_show_tool_tip(tip, button.get_global_rect()),
+		)
+		button.mouse_exited.connect(
+			func() -> void:
+				_tool_tip.visible = false,
+		)
 
 
 func _set_burst(count: int) -> void:
@@ -599,10 +682,15 @@ func _bind_tool_tips() -> void:
 		if control == null or tip.is_empty():
 			continue
 		# The check's box is its lt–rb (the art sits at + (2, 1)).
-		control.mouse_entered.connect(func() -> void:
-			# The WZ text breaks its lines with a literal "\n", which the tooltip reads.
-			_show_tool_tip(tip, Rect2(control.global_position - CHECK_OFFSET, CHECK_SIZE)))
-		control.mouse_exited.connect(func() -> void: _tool_tip.visible = false)
+		control.mouse_entered.connect(
+			func() -> void:
+				# The WZ text breaks its lines with a literal "\n", which the tooltip reads.
+				_show_tool_tip(tip, Rect2(control.global_position - CHECK_OFFSET, CHECK_SIZE)),
+		)
+		control.mouse_exited.connect(
+			func() -> void:
+				_tool_tip.visible = false,
+		)
 
 
 ## A tooltip box (margin 0) at [param box]'s top-right corner (73d: at once, not following the cursor).
@@ -612,24 +700,32 @@ func _show_tool_tip(text: String, box: Rect2) -> void:
 
 ## OK: applies and saves every control (73d), unless the map refuses a new resolution (SP 4691: closes unsaved).
 func _confirm() -> void:
-	var resolution_changed: bool = _pending.get("resolution", _options.get_value("resolution")) \
-			!= _options.get_value("resolution") \
-			or _pending.get("fullscreen", _options.get_value("fullscreen")) != _options.get_value("fullscreen")
+	var resolution_changed: bool = (
+		_pending.get("resolution", _options.get_value("resolution")) != _options.get_value("resolution")
+		or _pending.get("fullscreen", _options.get_value("fullscreen")) != _options.get_value("fullscreen")
+	)
 	if resolution_changed and is_resolution_locked.call():
 		_options.restore(_snapshot)
 		notice_wanted.emit(RESOLUTION_LOCKED)
 		_close()
 		return
 	# A mode the display can't show reverts the resolution, and the rest still saves (SP 4387).
-	var chosen: Vector2i = ScreenResolution.RESOLUTIONS[clampi(int(_pending.get("resolution",
-			_options.get_value("resolution"))), 0, ScreenResolution.RESOLUTIONS.size() - 1)]
+	var chosen: Vector2i = ScreenResolution.RESOLUTIONS[
+		clampi(
+			int(_pending.get("resolution", _options.get_value("resolution"))),
+			0,
+			ScreenResolution.RESOLUTIONS.size() - 1,
+		)
+	]
 	if resolution_changed and not _fits_display(chosen):
 		var full_screen: bool = int(_pending.get("fullscreen", _options.get_value("fullscreen"))) != 0
 		notice_wanted.emit(UNSUPPORTED_MODE % [chosen.x, chosen.y, FULL_SCREEN_MODE if full_screen else WINDOWED_MODE])
 		_pending.erase("resolution")
 		_pending.erase("fullscreen")
-	var display_changed: bool = _pending.keys().any(func(key: String) -> bool:
-		return key in DISPLAY_KEYS and _pending[key] != _options.get_value(key))
+	var display_changed: bool = _pending.keys().any(
+		func(key: String) -> bool:
+			return key in DISPLAY_KEYS and _pending[key] != _options.get_value(key),
+	)
 	for key: String in _pending:
 		_options.set_value(key, _pending[key])
 	_options.apply()

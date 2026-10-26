@@ -43,7 +43,8 @@ const SOLD_GAP: float = 1.0
 
 ## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
 var chat_records: Array[Dictionary] = []
-var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
+var is_blacklisted: Callable = func(_name_text: String) -> bool:
+	return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
 var _throttle := ChatThrottle.new()
@@ -52,7 +53,7 @@ var _send: Callable
 var _get_self: Callable
 var _window: PlayerShopWindow
 var _sold_window: PlayerShopSoldWindow
-var _sold_log: Dictionary = {}
+var _sold_log: Dictionary = { }
 
 
 func _init(hud: Hud, send: Callable, get_self: Callable) -> void:
@@ -77,15 +78,19 @@ func open_from_permit(slot: int, _item_id: int) -> void:
 	if not bool(_get_self.call().get("map_allows_shop", false)):
 		_hud.show_notice(NOT_HERE)
 		return
-	_hud.ask_text(TITLE_PROMPT, TITLE_LIMIT, func(title: String) -> void:
-		if not title.is_empty():
-			_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CREATE, {"slot": slot, "title": title})))
+	_hud.ask_text(
+		TITLE_PROMPT,
+		TITLE_LIMIT,
+		func(title: String) -> void:
+			if not title.is_empty():
+				_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CREATE, { "slot": slot, "title": title })),
+	)
 
 
 ## A click on an open shop's balloon.
 func enter(balloon: Dictionary) -> void:
 	if not is_open():
-		_send.call(Packet.player_shop(Packet.PLAYER_SHOP_ENTER, {"shop_id": int(balloon.get("room_id", 0))}))
+		_send.call(Packet.player_shop(Packet.PLAYER_SHOP_ENTER, { "shop_id": int(balloon.get("room_id", 0)) }))
 
 
 ## An inventory item offered while setting up (double-clicked, or dropped on the window): the To Sell dialog.
@@ -94,15 +99,21 @@ func offer_item(tab: int, slot: int, at: Vector2) -> void:
 		return
 	if at.is_finite() and not _window.get_global_rect().has_point(at):
 		return
-	var entry: Array = (_get_self.call()["inventory"] as Dictionary).get(tab, {}).get(slot, [])
+	var entry: Array = (_get_self.call()["inventory"] as Dictionary).get(tab, { }).get(slot, [])
 	if entry.is_empty():
 		return
 	var whole: bool = entry.size() > 2 or ItemData.is_rechargeable(int(entry[0]))
 	var dialog := PlayerShopSellDialog.ask(int(entry[1]), whole)
 	dialog.notice_wanted.connect(_hud.show_notice)
-	dialog.confirmed.connect(func(bundles: int, per_bundle: int, price: int) -> void:
-		_send.call(Packet.player_shop(Packet.PLAYER_SHOP_ADD, {"tab": tab, "slot": slot, "bundles": bundles,
-			"per_bundle": per_bundle, "price": price})))
+	dialog.confirmed.connect(
+		func(bundles: int, per_bundle: int, price: int) -> void:
+			_send.call(
+				Packet.player_shop(
+					Packet.PLAYER_SHOP_ADD,
+					{ "tab": tab, "slot": slot, "bundles": bundles, "per_bundle": per_bundle, "price": price },
+				)
+			),
+	)
 	_hud.show_dialog(dialog)
 
 
@@ -123,7 +134,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.PLAYER_SHOP_EVENT_SEAT:
 			var slot: int = int(message.get("slot", 0))
 			var users: Array = _window.users.duplicate()
-			var user: Dictionary = message.get("user", {})
+			var user: Dictionary = message.get("user", { })
 			var before: Dictionary = users[slot]
 			users[slot] = user
 			_window.set_users(users)
@@ -141,7 +152,7 @@ func handle(message: Dictionary) -> bool:
 		Packet.PLAYER_SHOP_EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if not is_blacklisted.call(sender):
-				chat_records.append({"sender": sender, "text": str(message.get("text", "")), "kind": 0})
+				chat_records.append({ "sender": sender, "text": str(message.get("text", "")), "kind": 0 })
 				_window.add_chat_line(int(message.get("slot", 0)), sender, str(message.get("text", "")))
 		Packet.PLAYER_SHOP_EVENT_LISTINGS:
 			_window.set_listings(message.get("listings", []))
@@ -174,17 +185,19 @@ func _open(message: Dictionary) -> void:
 	_window.state = int(message.get("state", ServerPlayerShops.SETUP))
 	_window.mesos = int(_get_self.call().get("mesos", 0))
 	_window.listings = message.get("listings", [])
-	_sold_log = message.duplicate() if message.has("sold") else {}
+	_sold_log = message.duplicate() if message.has("sold") else { }
 	_window.button_pressed.connect(_on_button)
 	_window.chat_requested.connect(_send_chat)
-	_window.listing_activated.connect(func(index: int) -> void:
-		if _window.own_seat == 0:
-			if _window.state == ServerPlayerShops.SETUP:
-				_send.call(Packet.player_shop(Packet.PLAYER_SHOP_TAKE_BACK, {"index": index}))
-		else:
-			_buy(index))
+	_window.listing_activated.connect(
+		func(index: int) -> void:
+			if _window.own_seat == 0:
+				if _window.state == ServerPlayerShops.SETUP:
+					_send.call(Packet.player_shop(Packet.PLAYER_SHOP_TAKE_BACK, { "index": index }))
+			else:
+				_buy(index),
+	)
 	_hud.show_room_window(_window, _escape)
-	_window.set_users(message.get("users", [{}, {}, {}, {}]))
+	_window.set_users(message.get("users", [{ }, { }, { }, { }]))
 
 
 func _close() -> void:
@@ -212,11 +225,18 @@ func _on_button(button_name: String) -> void:
 			if _window.listings.is_empty():
 				_hud.show_notice(NEED_LISTING)
 				return
-			_hud.ask_yes_no(ASK_OPEN, func() -> void: _send.call(Packet.player_shop(Packet.PLAYER_SHOP_OPEN)))
+			_hud.ask_yes_no(
+				ASK_OPEN,
+				func() -> void:
+					_send.call(Packet.player_shop(Packet.PLAYER_SHOP_OPEN)),
+			)
 		"storeclose":
-			_hud.ask_yes_no(ASK_CLOSE, func() -> void:
-				_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CLOSE))
-				_close())
+			_hud.ask_yes_no(
+				ASK_CLOSE,
+				func() -> void:
+					_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CLOSE))
+					_close(),
+			)
 		"leave":
 			_send.call(Packet.player_shop(Packet.PLAYER_SHOP_LEAVE))
 			_close()
@@ -229,8 +249,11 @@ func _on_button(button_name: String) -> void:
 			var seat: int = int(button_name.right(1))
 			var user: Dictionary = _window.users[seat]
 			if not user.is_empty():
-				_hud.ask_yes_no(ASK_BAN % user["name"], func() -> void:
-					_send.call(Packet.player_shop(Packet.PLAYER_SHOP_BAN, {"slot": seat})))
+				_hud.ask_yes_no(
+					ASK_BAN % user["name"],
+					func() -> void:
+						_send.call(Packet.player_shop(Packet.PLAYER_SHOP_BAN, { "slot": seat })),
+				)
 
 
 func _toggle_sold() -> void:
@@ -260,17 +283,31 @@ func _buy(index: int) -> void:
 		if count * price > int(_get_self.call().get("mesos", 0)):
 			_hud.show_notice(NOT_ENOUGH_MESOS)
 			return
-		_send.call(Packet.player_shop(Packet.PLAYER_SHOP_BUY, {"index": index, "bundles": count}))
+		_send.call(Packet.player_shop(Packet.PLAYER_SHOP_BUY, { "index": index, "bundles": count }))
 	if bundles * per_bundle == 1:
-		_hud.ask_yes_no(ASK_BUY_ONE, func() -> void: send_buy.call(1))
+		_hud.ask_yes_no(
+			ASK_BUY_ONE,
+			func() -> void:
+				send_buy.call(1),
+		)
 		return
-	_hud.ask_number(ASK_HOW_MANY, per_bundle, 1, bundles * per_bundle, func(quantity: int) -> void:
-		if quantity % per_bundle != 0:
-			_hud.show_notice(NOT_A_BUNDLE)
-			return
-		@warning_ignore("integer_division")
-		var count: int = quantity / per_bundle
-		_hud.ask_yes_no(ASK_TOTAL % UiFormat.group_digits(count * price), func() -> void: send_buy.call(count)))
+	_hud.ask_number(
+		ASK_HOW_MANY,
+		per_bundle,
+		1,
+		bundles * per_bundle,
+		func(quantity: int) -> void:
+			if quantity % per_bundle != 0:
+				_hud.show_notice(NOT_A_BUNDLE)
+				return
+			@warning_ignore("integer_division")
+			var count: int = quantity / per_bundle
+			_hud.ask_yes_no(
+				ASK_TOTAL % UiFormat.group_digits(count * price),
+				func() -> void:
+					send_buy.call(count),
+			),
+	)
 
 
 ## Sends a room chat line through the throttle (a refusal shows its notice, a line in the lockout is dropped).
@@ -279,4 +316,4 @@ func _send_chat(text: String) -> void:
 		ChatThrottle.Verdict.REFUSED:
 			_hud.show_notice(ChatThrottle.TOO_MUCH_CHATTING)
 		ChatThrottle.Verdict.SEND:
-			_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CHAT, {"text": text}))
+			_send.call(Packet.player_shop(Packet.PLAYER_SHOP_CHAT, { "text": text }))

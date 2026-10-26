@@ -34,9 +34,13 @@ const PRESS_ACTIONS: Array[int] = [KeyMapData.ACTION_JUMP, KeyMapData.ACTION_ATT
 ## The input map's action for each action id (type 5): the field reads only the moves from it (jump, attack and
 ## pick up go through [member action_handler]); the Cash Shop's preview reads them all.
 const ACTIONS: Dictionary[int, StringName] = {
-	KeyMapData.ACTION_LEFT: &"move_left", KeyMapData.ACTION_RIGHT: &"move_right",
-	KeyMapData.ACTION_UP: &"move_up", KeyMapData.ACTION_DOWN: &"move_down",
-	KeyMapData.ACTION_JUMP: &"jump", KeyMapData.ACTION_ATTACK: &"attack", KeyMapData.ACTION_PICK_UP: &"pick_up",
+	KeyMapData.ACTION_LEFT: &"move_left",
+	KeyMapData.ACTION_RIGHT: &"move_right",
+	KeyMapData.ACTION_UP: &"move_up",
+	KeyMapData.ACTION_DOWN: &"move_down",
+	KeyMapData.ACTION_JUMP: &"jump",
+	KeyMapData.ACTION_ATTACK: &"attack",
+	KeyMapData.ACTION_PICK_UP: &"pick_up",
 }
 
 ## The character's key settings; play reads the active preset ([member key_map]).
@@ -49,44 +53,57 @@ var key_map: KeyMapData:
 	get:
 		return settings.get_active() if settings != null else null
 ## Called with jump's, attack's or pick up's action id on a press or a repeat ([param repeat]).
-var action_handler: Callable = func(_id: int, _repeat: bool) -> void: pass
+var action_handler: Callable = func(_id: int, _repeat: bool) -> void:
+	pass
 ## Called with a skill id on its key's press or repeat.
-var skill_handler: Callable = func(_skill: int) -> void: pass
+var skill_handler: Callable = func(_skill: int) -> void:
+	pass
 ## Called with a menu function id (type 4) when its key is pressed.
-var menu_handler: Callable = func(_id: int) -> void: pass
+var menu_handler: Callable = func(_id: int) -> void:
+	pass
 ## Called with an item id (type 2) when its key is pressed.
-var item_handler: Callable = func(_id: int) -> void: pass
+var item_handler: Callable = func(_id: int) -> void:
+	pass
 ## Called with an expression (1-7) when a face key is pressed.
-var face_handler: Callable = func(_expression: int) -> void: pass
+var face_handler: Callable = func(_expression: int) -> void:
+	pass
 ## Closes the most recently opened window; false when none is open.
-var escape_handler: Callable = func() -> bool: return false
+var escape_handler: Callable = func() -> bool:
+	return false
 ## The NPC Chat key was pressed.
-var npc_chat_handler: Callable = func() -> void: pass
+var npc_chat_handler: Callable = func() -> void:
+	pass
 ## The Sit key (function 51).
-var sit_handler: Callable = func() -> void: pass
+var sit_handler: Callable = func() -> void:
+	pass
 ## Called with a system line to show (a refused key).
-var message_handler: Callable = func(_text: String) -> void: pass
+var message_handler: Callable = func(_text: String) -> void:
+	pass
 ## Whether the chat edit has the keys (only faces on F1-F12 fire then).
-var typing: Callable = func() -> bool: return false
+var typing: Callable = func() -> bool:
+	return false
 ## While true (chat typing, dead), presses aren't dispatched.
-var blocked: Callable = func() -> bool: return false
+var blocked: Callable = func() -> bool:
+	return false
 ## While true (chat typing, an NPC dialog), menu-function presses aren't dispatched.
-var menus_blocked: Callable = func() -> bool: return false
+var menus_blocked: Callable = func() -> bool:
+	return false
 ## While true (Picture Mode), item keys and NPC Chat do nothing.
-var quiet: Callable = func() -> bool: return false
+var quiet: Callable = func() -> bool:
+	return false
 
 ## The key repeating now (−1 for none) and when it next repeats.
 var _repeat_scan: int = -1
 var _repeat_at_ms: int = 0
 ## The action bindings last put in the input map (scan code → action id).
-var _applied_actions: Dictionary = {}
+var _applied_actions: Dictionary = { }
 var _last_face_ms: int = -FACE_GAP_MS
 
 
 ## Rebuilds the input map's movement, jump, attack and pick-up actions from [member key_map], when their keys
 ## changed: rebuilding an action releases it, so a key held across a map change would stop counting.
 func apply_actions() -> void:
-	var wanted: Dictionary = {}
+	var wanted: Dictionary = { }
 	if key_map != null:
 		for scan: int in ScanCodes.KEYS:
 			var binding: Array = key_map.get_binding(scan)
@@ -190,8 +207,10 @@ func _run_key_up(key: InputEventKey) -> void:
 	if scan < 0:
 		return
 	var binding: Array = key_map.get_binding(scan)
-	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) in KeyMapData.KEY_UP_MENUS \
-			and not menus_blocked.call():
+	if (
+		int(binding[0]) == KeyMapData.Type.MENU
+		and int(binding[1]) in KeyMapData.KEY_UP_MENUS and not menus_blocked.call()
+	):
 		menu_handler.call(int(binding[1]))
 		get_viewport().set_input_as_handled()
 
@@ -218,8 +237,10 @@ func run_pad_binding(binding: Array, repeat: bool = false) -> bool:
 
 ## A controller button's [param binding] went up: the chat-target functions act then, as a key's do.
 func run_pad_key_up(binding: Array) -> void:
-	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) in KeyMapData.KEY_UP_MENUS \
-			and not menus_blocked.call():
+	if (
+		int(binding[0]) == KeyMapData.Type.MENU
+		and int(binding[1]) in KeyMapData.KEY_UP_MENUS and not menus_blocked.call()
+	):
 		menu_handler.call(int(binding[1]))
 
 

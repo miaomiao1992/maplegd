@@ -74,4 +74,4 @@ enum FieldLimit {
 ## Bit flags restricting skills/actions in the map (WZ "fieldLimit").
 @export var field_limit: int
 ## Every other info property, keyed by its WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }

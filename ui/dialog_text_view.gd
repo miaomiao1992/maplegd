@@ -168,8 +168,10 @@ func get_menu_at(at: Vector2) -> int:
 		if piece.menu < 0:
 			continue
 		var top: int = _cell_top(piece)
-		if at.x > piece.rect.position.x and at.x < piece.rect.end.x + UNDERLINE_EXTRA \
-				and at.y > top and at.y < top + piece.rect.size.y:
+		if (
+			at.x > piece.rect.position.x and at.x < piece.rect.end.x + UNDERLINE_EXTRA
+			and at.y > top and at.y < top + piece.rect.size.y
+		):
 			hit = piece.menu
 	return hit
 
@@ -256,8 +258,14 @@ func _rebuild() -> void:
 				if not _in_view(piece, false):
 					continue
 				if font != null:
-					UiNodeCanvas.text(_canvas, font, at + Vector2(0, glyph_drop + font.get_ascent(DialogText.FONT_SIZE)),
-							shown, DialogText.FONT_SIZE, piece.color)
+					UiNodeCanvas.text(
+						_canvas,
+						font,
+						at + Vector2(0, glyph_drop + font.get_ascent(DialogText.FONT_SIZE)),
+						shown,
+						DialogText.FONT_SIZE,
+						piece.color,
+					)
 				if piece.menu >= 0 and (piece.menu == _hovered or piece.menu == selected):
 					_add_underline(piece)
 			DialogText.Kind.IMAGE:

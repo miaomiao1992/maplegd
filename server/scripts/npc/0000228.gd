@@ -5,5 +5,9 @@ extends NpcScript
 
 
 func talk() -> void:
-	await say(todo("Hey, looks like you need a little break from hunting. You should be enjoying life like me. Well, "
-			+ "if you have some items, I can trade you an item used to play minigames."))
+	await say(
+		todo(
+			"Hey, looks like you need a little break from hunting. You should be enjoying life like me. Well, "
+			+ "if you have some items, I can trade you an item used to play minigames."
+		)
+	)

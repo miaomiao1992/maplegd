@@ -48,9 +48,17 @@ const CHAT_SCROLL_AT := Vector2(578, 258)
 const EDIT_AT := Vector2(385, 372)
 const EDIT_SIZE := Vector2(141, 15)
 const RESULT_AT := Vector2(65, 151)
-const BUTTONS: Dictionary[String, Vector2] = {"btEnter": Vector2(531, 370), "btClaim": Vector2(572, 369),
-	"btStart": Vector2(454, 226), "btReady": Vector2(454, 226), "btDraw": Vector2(433, 396),
-	"btForfeit": Vector2(381, 396), "btBan": Vector2(575, 39), "btUndo": Vector2(489, 396), "btLeave": Vector2(552, 396)}
+const BUTTONS: Dictionary[String, Vector2] = {
+	"btEnter": Vector2(531, 370),
+	"btClaim": Vector2(572, 369),
+	"btStart": Vector2(454, 226),
+	"btReady": Vector2(454, 226),
+	"btDraw": Vector2(433, 396),
+	"btForfeit": Vector2(381, 396),
+	"btBan": Vector2(575, 39),
+	"btUndo": Vector2(489, 396),
+	"btLeave": Vector2(552, 396),
+}
 const OMOK_SIZE: int = 15
 const OMOK_PITCH: float = 24.0
 const CARD_COLUMNS: Array[int] = [4, 5, 6]
@@ -73,7 +81,7 @@ var board: int = 0
 ## Your seat.
 var own_seat: int = 0
 ## Per seat: {"name", "look", "record"} or {}.
-var users: Array = [{}, {}]
+var users: Array = [{ }, { }]
 var in_game: bool = false
 var visitor_ready: bool = false:
 	set(value):
@@ -88,7 +96,7 @@ var turn_seat: int = 0
 var first_seat: int = 0
 var time_left: int = 0
 ## Omok: (x, y) → color.
-var stones: Dictionary[Vector2i, int] = {}
+var stones: Dictionary[Vector2i, int] = { }
 ## Match Cards: per card, the face shown (−1 face down) and whether it is taken.
 var shown_faces: Array[int] = []
 var taken: Array[bool] = []
@@ -146,7 +154,9 @@ func build_extras() -> void:
 		add_child(_make_piece("Score%d" % seat, "Common/score", SCORE_AT[seat]))
 		add_child(_make_text("Points%d" % seat, Color.BLACK, Vector2(POINTS_RIGHT[seat], POINTS_TOP)))
 		for row: int in RECORD_TOPS.size():
-			add_child(_make_text("Record%d_%d" % [seat, row], Color.BLACK, Vector2(RECORD_RIGHT[seat], RECORD_TOPS[row])))
+			add_child(
+				_make_text("Record%d_%d" % [seat, row], Color.BLACK, Vector2(RECORD_RIGHT[seat], RECORD_TOPS[row]))
+			)
 	add_child(_make_text("TurnText", Color.WHITE, TURN_TEXT_AT))
 	add_child(_make_text("TimeText", Color.WHITE, TIME_TEXT_AT))
 	var chat_log := RoomChatLog.new()
@@ -226,7 +236,7 @@ func _ready() -> void:
 func set_users(new_users: Array) -> void:
 	users = new_users
 	for seat: int in 2:
-		var user: Dictionary = users[seat] if seat < users.size() else {}
+		var user: Dictionary = users[seat] if seat < users.size() else { }
 		_avatars[seat].visible = not user.is_empty()
 		if not user.is_empty():
 			_avatars[seat].wear(user.get("look", []))
@@ -303,8 +313,10 @@ func get_card_at(point: Vector2) -> int:
 
 func _get_card_position(index: int) -> Vector2:
 	var columns: int = CARD_COLUMNS[clampi(board, 0, 2)]
-	return CARD_ORIGINS[clampi(board, 0, 2)] + Vector2(CARD_PITCH.x * (index % columns),
-			CARD_PITCH.y * floorf(float(index) / columns))
+	return CARD_ORIGINS[clampi(board, 0, 2)] + Vector2(
+		CARD_PITCH.x * (index % columns),
+		CARD_PITCH.y * floorf(float(index) / columns),
+	)
 
 
 ## The turn frame for the seat to move, the stones or cards, and the result art.
@@ -315,17 +327,29 @@ func _show_board() -> void:
 	for child: Node in holder.get_children():
 		holder.remove_child(child)
 		child.queue_free()
+	var any_face_shown: bool = shown_faces.any(
+		func(face: int) -> bool:
+			return face >= 0,
+	)
 	if kind == Packet.MINI_ROOM_OMOK:
 		for cell: Vector2i in stones:
 			var color: String = "black" if stones[cell] == OmokGame.BLACK else "white"
-			holder.add_child(_make_piece("Stone%d_%d" % [cell.x, cell.y], "Omok/stone/%d/%s" % [piece, color],
-					Vector2(OMOK_PITCH * cell.x + 8, OMOK_PITCH * cell.y + 29)))
-	elif in_game or shown_faces.any(func(face: int) -> bool: return face >= 0):
+			holder.add_child(
+				_make_piece(
+					"Stone%d_%d" % [cell.x, cell.y],
+					"Omok/stone/%d/%s" % [piece, color],
+					Vector2(OMOK_PITCH * cell.x + 8, OMOK_PITCH * cell.y + 29),
+				)
+			)
+	elif in_game or any_face_shown:
 		for index: int in shown_faces.size():
 			if taken[index]:
 				continue
-			var path: String = "MatchCards/card/%d" % shown_faces[index] if shown_faces[index] >= 0 \
-					else "MatchCards/card/back%d" % clampi(board, 0, 2)
+			var path: String = (
+				"MatchCards/card/%d" % shown_faces[index]
+				if shown_faces[index] >= 0
+				else "MatchCards/card/back%d" % clampi(board, 0, 2)
+			)
 			holder.add_child(_make_piece("Card%d" % index, path, _get_card_position(index)))
 	for art: String in RESULTS:
 		(get_node("Result" + art.capitalize()) as CanvasItem).visible = result_art == art
@@ -353,7 +377,7 @@ func _show_texts() -> void:
 	(get_node(^"ReadyOn") as CanvasItem).visible = two and _ready_mark_on
 	(get_node(^"ReadyOff") as CanvasItem).visible = two and not _ready_mark_on
 	for seat: int in 2:
-		var user: Dictionary = users[seat] if seat < users.size() else {}
+		var user: Dictionary = users[seat] if seat < users.size() else { }
 		(get_node("Tag%d" % seat) as CanvasItem).visible = not user.is_empty()
 		(get_node("EmptyTag%d" % seat) as CanvasItem).visible = user.is_empty()
 		var name_text: UiText = get_node("Name%d" % seat)
@@ -366,14 +390,17 @@ func _show_texts() -> void:
 		if user.is_empty():
 			continue
 		var shown: String = str(user.get("name", ""))
-		while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH:
+		while (
+			shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH
+		):
 			shown = shown.left(-1)
 		name_text.text = shown
-		name_text.position.x = floorf(NAME_CENTER_X[seat]
-				- font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x / 2.0)
+		name_text.position.x = floorf(
+			NAME_CENTER_X[seat] - font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x / 2.0
+		)
 		if not scored:
 			continue
-		var record: Dictionary = user.get("record", {})
+		var record: Dictionary = user.get("record", { })
 		_set_right(get_node("Points%d" % seat), font, str(int(record.get("points", 0))), POINTS_RIGHT[seat])
 		var values: Array[int] = [int(record.get("wins", 0)), int(record.get("losses", 0)), int(record.get("draws", 0))]
 		for row: int in 3:
@@ -383,7 +410,7 @@ func _show_texts() -> void:
 	turn_text.visible = in_game
 	time_text.visible = in_game
 	if in_game:
-		var mover: Dictionary = users[turn_seat] if turn_seat < users.size() else {}
+		var mover: Dictionary = users[turn_seat] if turn_seat < users.size() else { }
 		turn_text.text = TURN_TEXT % str(mover.get("name", ""))
 		time_text.text = TIME_TEXT % time_left
 

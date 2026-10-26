@@ -51,7 +51,7 @@ var server_offset_s: int = 0
 var _selected: int = -1
 var _avatars: Array[Avatar] = []
 var _tags: Array[Control] = []
-var _countdowns: Dictionary[int, Control] = {}
+var _countdowns: Dictionary[int, Control] = { }
 var _effect0: UiAnimation
 var _effect1: UiAnimation
 var _board: Control
@@ -97,7 +97,11 @@ func _ready() -> void:
 	_effect0 = get_node(EFFECT0)
 	_effect1 = get_node(EFFECT1)
 	_select.pressed.connect(_on_select)
-	_new.pressed.connect(func() -> void: if not locked: new_pressed.emit())
+	_new.pressed.connect(
+		func() -> void:
+			if not locked:
+				new_pressed.emit(),
+	)
 	_delete.pressed.connect(_on_delete)
 	set_characters(_entries, _last_selected)
 
@@ -128,8 +132,10 @@ func set_characters(entries: Array, last_selected: int) -> void:
 			avatar.show_action(DEAD_ACTION, false)
 			_add_countdown(index)
 	_selected = -1
-	var preselect: int = entries.find_custom(func(entry: Dictionary) -> bool:
-		return int(entry["id"]) == last_selected)
+	var preselect: int = entries.find_custom(
+		func(entry: Dictionary) -> bool:
+			return int(entry["id"]) == last_selected,
+	)
 	# A negative last_selected (after a logout) preselects nothing (login-screens.md; audit P56-09).
 	_select_slot(maxi(preselect, 0) if not entries.is_empty() and last_selected >= 0 else -1, false)
 	_refresh_tags()
@@ -194,8 +200,14 @@ func _add_job_tip(panel: Control, job: String, label: UiText) -> void:
 	area.mouse_filter = Control.MOUSE_FILTER_PASS
 	var tip := TextToolTip.new()
 	tip.name = "ToolTip"
-	area.mouse_entered.connect(func() -> void: tip.show_text(job, area.get_global_mouse_position()))
-	area.mouse_exited.connect(func() -> void: tip.visible = false)
+	area.mouse_entered.connect(
+		func() -> void:
+			tip.show_text(job, area.get_global_mouse_position()),
+	)
+	area.mouse_exited.connect(
+		func() -> void:
+			tip.visible = false,
+	)
 	panel.add_child(area)
 	add_child(tip)
 
@@ -272,9 +284,12 @@ func _select_slot(index: int, with_sound: bool) -> void:
 		_avatars[index].show_action(_avatars[index].walk_action, false)
 		# The new select effects wait for the old stat board's close (login-screens.md Character select 5).
 		if closing != null:
-			closing.finished.connect(func() -> void:
-				if _selected == index:
-					_start_effects(index), CONNECT_ONE_SHOT)
+			closing.finished.connect(
+				func() -> void:
+					if _selected == index:
+						_start_effects(index),
+				CONNECT_ONE_SHOT,
+			)
 		else:
 			_start_effects(index)
 		_open_board(_entries[index], _slot(index))
@@ -285,8 +300,9 @@ func _select_slot(index: int, with_sound: bool) -> void:
 ## Where select effect [param effect] sits for slot [param index]: its first frame's top-left at the slot + the offset
 ## [param vector] names; the later frames' origins move it from there (the sparkles rise; live 2026-10-24 screenshot).
 func _effect_anchor(index: int, effect: UiAnimation, vector: String) -> Vector2:
-	var first: Vector2 = Vector2(effect.animation.frames[0].origin) if not effect.animation.frames.is_empty() \
-			else Vector2.ZERO
+	var first: Vector2 = (
+		Vector2(effect.animation.frames[0].origin) if not effect.animation.frames.is_empty() else Vector2.ZERO
+	)
 	return _slot(index) + Vector2(_art.get_vector(ART + vector)) + first
 
 
@@ -309,11 +325,15 @@ func _open_board(entry: Dictionary, slot: Vector2) -> void:
 	var info: TextureRect = LoginArt.canvas(_art, ART + "Statboard/canvas:charInfo", Vector2.ZERO)
 	if info != null:
 		panel.add_child(info)
-	var stats: Dictionary = entry.get("stats", {})
-	var values: Dictionary = {"job": StatusBar.JOB_NAMES.get(int(entry.get("job", 0)), ""),
-		"level": str(entry.get("level", 1)), "str": str(stats.get("strength", 4)),
-		"dex": str(stats.get("dexterity", 4)), "int": str(stats.get("intelligence", 4)),
-		"luk": str(stats.get("luck", 4))}
+	var stats: Dictionary = entry.get("stats", { })
+	var values: Dictionary = {
+		"job": StatusBar.JOB_NAMES.get(int(entry.get("job", 0)), ""),
+		"level": str(entry.get("level", 1)),
+		"str": str(stats.get("strength", 4)),
+		"dex": str(stats.get("dexterity", 4)),
+		"int": str(stats.get("intelligence", 4)),
+		"luk": str(stats.get("luck", 4)),
+	}
 	for key: String in BOARD_TEXTS:
 		var label: UiText = LoginArt.text(values[key], BOARD_SIZE, false, BOARD_COLOR)
 		if key == "job":
@@ -324,8 +344,11 @@ func _open_board(entry: Dictionary, slot: Vector2) -> void:
 			label.position.x = maxf(label.position.x, at.x - JOB_WIDTH / 2.0)
 			_add_job_tip(panel, str(values[key]), label)
 		panel.add_child(label)
-	roll.finished.connect(func() -> void: if is_instance_valid(_board) and panel.get_parent() == _board:
-		_board.set_meta(&"fade_ms", 0.0))
+	roll.finished.connect(
+		func() -> void:
+			if is_instance_valid(_board) and panel.get_parent() == _board:
+				_board.set_meta(&"fade_ms", 0.0),
+	)
 
 
 ## Rolls the stat board up; returns its closing animation (null with no board).
@@ -363,8 +386,12 @@ func _refresh_tags() -> void:
 		var style: String = ART + "NameTag/%s/" % ("selected" if selected else "normal")
 		var tag := Control.new()
 		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var label: UiText = LoginArt.text(str(_entries[index]["name"]), TAG_SIZE, false,
-				TAG_SELECTED_COLOR if selected else TAG_COLOR)
+		var label: UiText = LoginArt.text(
+			str(_entries[index]["name"]),
+			TAG_SIZE,
+			false,
+			TAG_SELECTED_COLOR if selected else TAG_COLOR,
+		)
 		var text_width: float = ceilf(LoginArt.text_width(label, label.text))
 		var left: TextureRect = LoginArt.canvas(_art, style + "left", Vector2.ZERO)
 		var middle: TiledTextureRect = UiSceneBuilder.make_tiled_canvas(_art, style + "mid")
@@ -377,8 +404,10 @@ func _refresh_tags() -> void:
 		label.position = Vector2(left.size.x, TAG_TEXT_TOP)
 		tag.add_child(label)
 		var width: float = left.size.x + text_width + right.size.x
-		tag.position = _slot(index) + Vector2(_art.get_vector(ART + "NameTag/vector:nametag_offset")) \
-				- Vector2(floorf(width / 2.0), 0.0)
+		tag.position = _slot(index) + Vector2(_art.get_vector(ART + "NameTag/vector:nametag_offset")) - Vector2(
+			floorf(width / 2.0),
+			0.0,
+		)
 		add_child(tag)
 		_tags[index] = tag
 
@@ -405,10 +434,16 @@ func _add_countdown(index: int) -> void:
 	var delete: TextureButton = LoginArt.widget_button(_art, ART + "DeleteCheck/button:delete")
 	delete.name = "Delete"
 	delete.disabled = true
-	delete.pressed.connect(func() -> void: delete_pressed.emit(character_id))
+	delete.pressed.connect(
+		func() -> void:
+			delete_pressed.emit(character_id),
+	)
 	box.add_child(delete)
 	var cancel: TextureButton = LoginArt.widget_button(_art, ART + "DeleteCheck/button:cancel")
-	cancel.pressed.connect(func() -> void: delete_cancel_pressed.emit(character_id))
+	cancel.pressed.connect(
+		func() -> void:
+			delete_cancel_pressed.emit(character_id),
+	)
 	box.add_child(cancel)
 	add_child(box)
 	_countdowns[index] = box

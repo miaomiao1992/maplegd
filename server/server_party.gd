@@ -13,7 +13,7 @@ var leader_id: int = 0
 var leader_loot: bool = false
 var member_ids: Array[int] = []
 ## character id → {"name", "job", "level", "channel", "map_id"}.
-var members: Dictionary[int, Dictionary] = {}
+var members: Dictionary[int, Dictionary] = { }
 
 
 func _init(party_id: int) -> void:
@@ -36,8 +36,13 @@ func is_online(character_id: int) -> bool:
 func set_member(character: ServerCharacter, channel: int, map_id: int) -> void:
 	if not members.has(character.id):
 		member_ids.append(character.id)
-	members[character.id] = {"name": character.stats.character_name, "job": character.stats.job,
-		"level": character.stats.level, "channel": channel, "map_id": map_id}
+	members[character.id] = {
+		"name": character.stats.character_name,
+		"job": character.stats.job,
+		"level": character.stats.level,
+		"channel": channel,
+		"map_id": map_id,
+	}
 
 
 func remove_member(character_id: int) -> void:
@@ -52,4 +57,4 @@ func describe() -> Dictionary:
 		var record: Dictionary = members[character_id].duplicate()
 		record["character_id"] = character_id
 		listed.append(record)
-	return {"party_id": id, "leader_id": leader_id, "leader_loot": leader_loot, "members": listed}
+	return { "party_id": id, "leader_id": leader_id, "leader_loot": leader_loot, "members": listed }

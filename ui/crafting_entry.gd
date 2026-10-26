@@ -76,8 +76,13 @@ func clear(layout: UiLayoutData, state: String) -> void:
 
 ## Shows [param icon] over the shadow at posIcon of [param layout]; [param disabled] grays it through
 ## [param gray], with the shadow too when [param faded_shadow] (the required items; a locked recipe's shadow stays).
-func show_icon(layout: UiLayoutData, icon: SpriteData, gray: Material, disabled: bool = false,
-		faded_shadow: bool = true) -> void:
+func show_icon(
+	layout: UiLayoutData,
+	icon: SpriteData,
+	gray: Material,
+	disabled: bool = false,
+	faded_shadow: bool = true,
+) -> void:
 	if icon == null:
 		return
 	var icon_rect: TextureRect = get_node(ICON)

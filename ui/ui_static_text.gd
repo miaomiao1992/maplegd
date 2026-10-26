@@ -112,6 +112,13 @@ func _draw() -> void:
 		if glow_color.a > 0.0:
 			for dy: int in [-1, 0, 1]:
 				for dx: int in [-1, 0, 1]:
-					draw_string(font, at + Vector2(dx, dy), lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size,
-							glow_color)
+					draw_string(
+						font,
+						at + Vector2(dx, dy),
+						lines[index],
+						HORIZONTAL_ALIGNMENT_LEFT,
+						-1,
+						font_size,
+						glow_color,
+					)
 		draw_string(font, at, lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

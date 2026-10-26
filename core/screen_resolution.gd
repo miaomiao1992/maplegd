@@ -6,9 +6,18 @@ extends RefCounted
 
 ## The resolutions offered, smallest first; 800x600 is the original client's only one (and v83's, which the
 ## v83 comparisons use: debug/sync_replay.gd, debug/render_view.gd).
-const RESOLUTIONS: Array[Vector2i] = [Vector2i(800, 600), Vector2i(1024, 768), Vector2i(1280, 720),
-		Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(1920, 1200), Vector2i(2560, 1440),
-		Vector2i(2560, 1600), Vector2i(2732, 1536), Vector2i(3840, 2160)]
+const RESOLUTIONS: Array[Vector2i] = [
+	Vector2i(800, 600),
+	Vector2i(1024, 768),
+	Vector2i(1280, 720),
+	Vector2i(1366, 768),
+	Vector2i(1920, 1080),
+	Vector2i(1920, 1200),
+	Vector2i(2560, 1440),
+	Vector2i(2560, 1600),
+	Vector2i(2732, 1536),
+	Vector2i(3840, 2160),
+]
 ## The world view never grows past this.
 const MAX_WORLD_SIZE := Vector2i(1366, 768)
 ## Project setting naming the starting resolution ("<width>x<height>").
@@ -21,7 +30,11 @@ const DEFAULT_RESOLUTION := Vector2i(1366, 768)
 const V83_RESOLUTION := Vector2i(800, 600)
 
 ## The Options window's UI Size rows (decomp/spec/ui.md 14).
-enum UiSize { DEFAULT, DEFAULT_FILTERED, IDEAL }
+enum UiSize {
+	DEFAULT,
+	DEFAULT_FILTERED,
+	IDEAL,
+}
 ## Ideal Ratio doubles the UI from this window height.
 const IDEAL_DOUBLE_HEIGHT: int = 1440
 

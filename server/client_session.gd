@@ -9,7 +9,7 @@ var account_id: int = 0
 var world: int = -1
 var channel: int = -1
 ## The account's own data (last world, last selected characters, GM flag).
-var account_data: Dictionary = {}
+var account_data: Dictionary = { }
 ## The logged-in account's name ("" before login or for a direct connect).
 var account_name: String = ""
 ## A session of the in-process server (offline play), not a network client.
@@ -23,7 +23,7 @@ var time_limit_end_ms: int = 0
 ## True while the character moves to another channel (leaving one and entering the next).
 var migrating: bool = false
 ## The craft in progress ([ServerCrafting]): "key", "additive", "left", "started_ms"; empty when none.
-var crafting: Dictionary = {}
+var crafting: Dictionary = { }
 ## True while the character is in the Cash Shop ([ServerCashShop]; out of every field).
 var in_cash_shop: bool = false
 

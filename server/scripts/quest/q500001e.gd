@@ -8,8 +8,14 @@ const RING: int = 1112219
 
 
 func talk() -> void:
-	if await say(todo("You found a #b#i%d# #t%d##k at the cave entrance? It's glowing so brightly..." % [GLOWING_MUSHROOM,
-			GLOWING_MUSHROOM]), false, true) != NEXT:
+	if await say(
+		todo(
+			"You found a #b#i%d# #t%d##k at the cave entrance? It's glowing so brightly..."
+			% [GLOWING_MUSHROOM, GLOWING_MUSHROOM]
+		),
+		false,
+		true,
+	) != NEXT:
 		return
 	# The complete check needs the mushroom held, so it's taken after.
 	if complete_with([[RING, 1]]):

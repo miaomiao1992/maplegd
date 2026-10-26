@@ -53,8 +53,12 @@ func _ready() -> void:
 func show_item(quest_id: int, item_id: int, count: int, needed: int) -> void:
 	var item: ItemData = Assets.item(item_id)
 	var icon: SpriteData = ItemSlot.get_icon(item_id)
-	_show("%d:i%d" % [quest_id, item_id], false, FORMAT % [item.item_name if item != null else "", count, needed],
-			icon.texture if icon != null else null)
+	_show(
+		"%d:i%d" % [quest_id, item_id],
+		false,
+		FORMAT % [item.item_name if item != null else "", count, needed],
+		icon.texture if icon != null else null,
+	)
 
 
 ## A mob notice: quest [param quest_id]'s mob entry [param index] ([param mob_id]) at [param count] of [param needed].
@@ -88,8 +92,9 @@ func _show(key: String, is_mob: bool, line: String, icon_texture: Texture2D) -> 
 	icon.texture = icon_texture
 	icon.visible = icon_texture != null
 	var icon_size: Vector2 = icon_texture.get_size() if icon_texture != null else Vector2.ZERO
-	var text_width: float = text.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x \
-			if text.font != null else 0.0
+	var text_width: float = (
+		text.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x if text.font != null else 0.0
+	)
 	var text_height: float = text.font.get_height(FONT_SIZE) if text.font != null else float(FONT_SIZE)
 	text.size = Vector2(text_width, text_height)
 	var block := Vector2(icon_size.x + text_width, maxf(icon_size.y, text_height))

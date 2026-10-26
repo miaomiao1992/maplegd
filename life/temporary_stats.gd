@@ -63,16 +63,35 @@ const BUFF_CRAFT_TAILOR: int = 490
 const BUFF_CRAFT_ARC: int = 491
 ## Each kit's stat (2002005 Weaponcrafting … 2002010 Arcforging Kit). The kits have no spec node: the bonus and the
 ## 15 minutes are the server's (their descriptions; items.md).
-const KIT_STATS: Dictionary[int, int] = {2002005: BUFF_CRAFT_WEAPON, 2002006: BUFF_CRAFT_WOOD,
-	2002007: BUFF_CRAFT_SMITH, 2002008: BUFF_CRAFT_LEATHER, 2002009: BUFF_CRAFT_TAILOR, 2002010: BUFF_CRAFT_ARC}
+const KIT_STATS: Dictionary[int, int] = {
+	2002005: BUFF_CRAFT_WEAPON,
+	2002006: BUFF_CRAFT_WOOD,
+	2002007: BUFF_CRAFT_SMITH,
+	2002008: BUFF_CRAFT_LEATHER,
+	2002009: BUFF_CRAFT_TAILOR,
+	2002010: BUFF_CRAFT_ARC,
+}
 ## The kit stat per profession (Smithing … Arcforge).
-const PROFESSION_KIT_STATS: Array[int] = [BUFF_CRAFT_SMITH, BUFF_CRAFT_WEAPON, BUFF_CRAFT_TAILOR, BUFF_CRAFT_WOOD,
-	BUFF_CRAFT_LEATHER, BUFF_CRAFT_ARC]
+const PROFESSION_KIT_STATS: Array[int] = [
+	BUFF_CRAFT_SMITH,
+	BUFF_CRAFT_WEAPON,
+	BUFF_CRAFT_TAILOR,
+	BUFF_CRAFT_WOOD,
+	BUFF_CRAFT_LEATHER,
+	BUFF_CRAFT_ARC,
+]
 const KIT_BONUS: int = 10
 const KIT_TIME_MS: int = 15 * 60 * 1000
 ## Mob skill id → the disease it gives.
-const DISEASES: Dictionary[int, int] = {120: SEAL, 121: DARKNESS, 122: WEAKNESS, 123: STUN, 124: CURSE, 125: POISON,
-		126: SLOW}
+const DISEASES: Dictionary[int, int] = {
+	120: SEAL,
+	121: DARKNESS,
+	122: WEAKNESS,
+	123: STUN,
+	124: CURSE,
+	125: POISON,
+	126: SLOW,
+}
 ## Recovery's stat (buffs.md "Not settled": Regen 131 is a guess; no client reader).
 const REGEN: int = 131
 const NO_END: int = -1
@@ -83,33 +102,58 @@ const NO_END: int = -1
 const FROM_LEVEL: String = "#level"
 const FROM_ONE: String = "#one"
 const SKILL_STATS: Dictionary[int, Dictionary] = {
-	1001: {REGEN: "x"},
-	1002: {SPEED: "speed"},
-	1001000: {INDIE_PDDR: "indiePddR"},
-	1101002: {BOOSTER: "x"}, 1101003: {BOOSTER: "x"}, 1201002: {BOOSTER: "x"}, 1201003: {BOOSTER: "x"},
-	1301002: {BOOSTER: "x"}, 1301003: {BOOSTER: "x"}, 3101001: {BOOSTER: "x"}, 3201001: {BOOSTER: "x"},
-	4101000: {BOOSTER: "x"}, 4201000: {BOOSTER: "x"},
-	1101004: {INDIE_PAD: "indiePad", INDIE_PDD: "indiePdd"},
-	1301004: {IRON_WILL: FROM_LEVEL, INDIE_PDD: "indiePdd"},
-	2001000: {MAGIC_GUARD: "x"},
-	2001001: {INDIE_PDD: "indiePdd", INDIE_MDD: "indieMdd"},
-	2101000: {INDIE_MAD: "indieMad"}, 2201000: {INDIE_MAD: "indieMad"},
-	2301002: {INVINCIBLE: FROM_LEVEL},
-	2301003: {BLESS: FROM_LEVEL},
-	3001000: {INDIE_ACC: "indieAcc", INDIE_EVA: "indieEva"},
-	3101003: {SOUL_ARROW: FROM_ONE}, 3201003: {SOUL_ARROW: FROM_ONE},
-	4001001: {DARK_SIGHT: FROM_ONE},
-	4101001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
-	4201001: {INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump"},
+	1001: { REGEN: "x" },
+	1002: { SPEED: "speed" },
+	1001000: { INDIE_PDDR: "indiePddR" },
+	1101002: { BOOSTER: "x" },
+	1101003: { BOOSTER: "x" },
+	1201002: { BOOSTER: "x" },
+	1201003: { BOOSTER: "x" },
+	1301002: { BOOSTER: "x" },
+	1301003: { BOOSTER: "x" },
+	3101001: { BOOSTER: "x" },
+	3201001: { BOOSTER: "x" },
+	4101000: { BOOSTER: "x" },
+	4201000: { BOOSTER: "x" },
+	1101004: { INDIE_PAD: "indiePad", INDIE_PDD: "indiePdd" },
+	1301004: { IRON_WILL: FROM_LEVEL, INDIE_PDD: "indiePdd" },
+	2001000: { MAGIC_GUARD: "x" },
+	2001001: { INDIE_PDD: "indiePdd", INDIE_MDD: "indieMdd" },
+	2101000: { INDIE_MAD: "indieMad" },
+	2201000: { INDIE_MAD: "indieMad" },
+	2301002: { INVINCIBLE: FROM_LEVEL },
+	2301003: { BLESS: FROM_LEVEL },
+	3001000: { INDIE_ACC: "indieAcc", INDIE_EVA: "indieEva" },
+	3101003: { SOUL_ARROW: FROM_ONE },
+	3201003: { SOUL_ARROW: FROM_ONE },
+	4001001: { DARK_SIGHT: FROM_ONE },
+	4101001: { INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump" },
+	4201001: { INDIE_SPEED: "indieSpeed", INDIE_JUMP: "indieJump" },
 }
 ## What a buff item's `spec` keys set (items.md "Using items" 5): key → regular stat, with the item's −id as the
 ## reason.
 const ITEM_STATS: Dictionary[String, int] = {
-	"pad": PAD, "mad": MAD, "pdd": PDD, "mdd": MDD, "acc": ACC, "eva": EVA, "crt": CRT, "crd": CRD,
-	"speed": SPEED, "jump": JUMP, "expBuff": EXP_BUFF_RATE, "morph": MORPH,
+	"pad": PAD,
+	"mad": MAD,
+	"pdd": PDD,
+	"mdd": MDD,
+	"acc": ACC,
+	"eva": EVA,
+	"crt": CRT,
+	"crd": CRD,
+	"speed": SPEED,
+	"jump": JUMP,
+	"expBuff": EXP_BUFF_RATE,
+	"morph": MORPH,
 	# Flat indie stats, which stack with other buffs (the GM's Blessing of Wind: indieSpeed, indieJump).
-	"indiePad": INDIE_PAD, "indieMad": INDIE_MAD, "indiePdd": INDIE_PDD, "indieMdd": INDIE_MDD,
-	"indieAcc": INDIE_ACC, "indieEva": INDIE_EVA, "indieJump": INDIE_JUMP, "indieSpeed": INDIE_SPEED,
+	"indiePad": INDIE_PAD,
+	"indieMad": INDIE_MAD,
+	"indiePdd": INDIE_PDD,
+	"indieMdd": INDIE_MDD,
+	"indieAcc": INDIE_ACC,
+	"indieEva": INDIE_EVA,
+	"indieJump": INDIE_JUMP,
+	"indieSpeed": INDIE_SPEED,
 }
 ## Mob stats (the mob's 160-bit flag; buffs.md "Mob buffs and debuffs"): the indie lists, then the regular ones.
 const MOB_INDIE_PAD: int = 0
@@ -137,7 +181,7 @@ const MOB_DISORDER: int = 83
 ## What a skill's hit sets on the mobs it hits (skills.md 50, mob debuffs): stat → its source as in
 ## [constant SKILL_STATS], a leading "-" negating a level value.
 const MOB_SKILL_STATS: Dictionary[int, Dictionary] = {
-	4001000: {MOB_DISORDER: FROM_ONE, MOB_INDIE_PAD: "-x", MOB_INDIE_PDD: "-y"},
+	4001000: { MOB_DISORDER: FROM_ONE, MOB_INDIE_PAD: "-x", MOB_INDIE_PDD: "-y" },
 }
 ## The toggles: no time, never asked to expire (skills.md 13; buffs.md 12).
 const TOGGLES: Array[int] = [2001000, 4001001]
@@ -146,11 +190,11 @@ const DARK_SIGHT_SKILL: int = 4001001
 ## Stats below this number are indie lists.
 var first_regular: int = FIRST_REGULAR
 ## Indie stats: stat → {reason → [value, end ms]}.
-var indie: Dictionary[int, Dictionary] = {}
+var indie: Dictionary[int, Dictionary] = { }
 ## Regular stats: stat → [n, r, end ms].
-var regular: Dictionary[int, Array] = {}
+var regular: Dictionary[int, Array] = { }
 ## Extra values some regular stats carry (Dark Sight: its speed penalty).
-var extras: Dictionary[int, int] = {}
+var extras: Dictionary[int, int] = { }
 
 
 ## Temporary stats of a mob (their own numbering).
@@ -171,7 +215,7 @@ static func is_buff_skill(skill_id: int) -> bool:
 
 ## The stats a buff item sets: stat → n (empty for an item without a "time" or stat keys).
 static func get_item_values(item: ItemData) -> Dictionary[int, int]:
-	var values: Dictionary[int, int] = {}
+	var values: Dictionary[int, int] = { }
 	if KIT_STATS.has(item.id):
 		values[KIT_STATS[item.id]] = KIT_BONUS
 		return values
@@ -189,10 +233,13 @@ static func get_item_duration(item: ItemData) -> int:
 
 
 ## The stats [param skill] sets at [param level] (from [param table], the user's by default): stat → n.
-static func get_skill_values(skill: SkillData, level: int, table: Dictionary[int, Dictionary] = SKILL_STATS) \
-		-> Dictionary[int, int]:
-	var values: Dictionary[int, int] = {}
-	for stat: int in table.get(skill.id, {}):
+static func get_skill_values(
+	skill: SkillData,
+	level: int,
+	table: Dictionary[int, Dictionary] = SKILL_STATS,
+) -> Dictionary[int, int]:
+	var values: Dictionary[int, int] = { }
+	for stat: int in table.get(skill.id, { }):
 		var source: String = table[skill.id][stat]
 		match source:
 			FROM_LEVEL:
@@ -210,7 +257,7 @@ static func get_skill_values(skill: SkillData, level: int, table: Dictionary[int
 ## [param extra] is the regular stat's extra value (kept only when not 0).
 func set_stat(stat: int, value: int, reason: int, end_ms: int, extra: int = 0) -> void:
 	if is_indie(stat):
-		indie.get_or_add(stat, {})[reason] = [value, end_ms]
+		indie.get_or_add(stat, { })[reason] = [value, end_ms]
 		return
 	regular[stat] = [value, reason, end_ms]
 	if extra != 0:
@@ -223,7 +270,7 @@ func set_stat(stat: int, value: int, reason: int, end_ms: int, extra: int = 0) -
 ## was removed.
 func reset_stat(stat: int, reason: int) -> bool:
 	if is_indie(stat):
-		var entries: Dictionary = indie.get(stat, {})
+		var entries: Dictionary = indie.get(stat, { })
 		if not entries.erase(reason):
 			return false
 		if entries.is_empty():
@@ -259,7 +306,7 @@ func has_stat(stat: int) -> bool:
 ## The indie stat's values summed over its reasons.
 func get_indie_sum(stat: int) -> int:
 	var total: int = 0
-	for entry: Array in indie.get(stat, {}).values():
+	for entry: Array in indie.get(stat, { }).values():
 		total += int(entry[0])
 	return total
 
@@ -282,7 +329,7 @@ func get_expired(now_ms: int, margin_ms: int = 0) -> Array[Array]:
 ## Each reason (skill id) with the latest end among its stats ([constant NO_END] when one never ends), in the
 ## order they were set.
 func get_reasons() -> Dictionary[int, int]:
-	var reasons: Dictionary[int, int] = {}
+	var reasons: Dictionary[int, int] = { }
 	for stat: int in regular:
 		_note_end(reasons, int(regular[stat][1]), int(regular[stat][2]))
 	for stat: int in indie:

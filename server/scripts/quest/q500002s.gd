@@ -8,10 +8,18 @@ const PERION: int = 10004000
 
 
 func talk() -> void:
-	if await say(todo("That bizarre cave entrance... I fear something is wrong beneath the #bWorld Tree#k."), false,
-			true) != NEXT:
+	if await say(
+		todo("That bizarre cave entrance... I fear something is wrong beneath the #bWorld Tree#k."),
+		false,
+		true,
+	) != NEXT:
 		return
-	if await ask_accept(todo("Go to #m%d# and ask #b#p%d##k about it. But do not expect too much, as he is an " % [PERION,
-			DANCES_WITH_BALROG] + "incredibly taciturn man.")) != YES:
+	if await ask_accept(
+		todo(
+			"Go to #m%d# and ask #b#p%d##k about it. But do not expect too much, as he is an "
+			% [PERION, DANCES_WITH_BALROG]
+			+ "incredibly taciturn man."
+		)
+	) != YES:
 		return
 	start_quest()

@@ -10,7 +10,7 @@ const SEPARATOR: String = "|"
 
 static var _groups: Array = []
 ## quest id → its group.
-static var _group_of: Dictionary[int, Dictionary] = {}
+static var _group_of: Dictionary[int, Dictionary] = { }
 
 
 static func get_groups() -> Array:
@@ -21,7 +21,7 @@ static func get_groups() -> Array:
 ## [param quest_id]'s pool, {} when it is in none.
 static func get_group(quest_id: int) -> Dictionary:
 	_load()
-	return _group_of.get(quest_id, {})
+	return _group_of.get(quest_id, { })
 
 
 ## The quests [param group] offers now, from quest-ex [param ex].
@@ -53,6 +53,9 @@ static func _load() -> void:
 		var pool: Dictionary = group
 		# JSON numbers load as floats: the id lists become ints (Array.has doesn't match 1 with 1.0).
 		for key: String in ["list", "do_not_repeat"]:
-			pool[key] = (pool[key] as Array).map(func(id: Variant) -> int: return int(id))
+			pool[key] = (pool[key] as Array).map(
+				func(id: Variant) -> int:
+					return int(id),
+			)
 		for quest_id: int in pool["list"]:
 			_group_of[quest_id] = pool

@@ -15,8 +15,10 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 		return
 	# A target that blacklisted the sender auto-replies like the Whispers option (social.md Whispers 5): the sender
 	# gets the usual echo, then "disabled whispers" (SP 139); GMs bypass it.
-	if ServerBuddies.is_blacklisted(target.character, session.character.stats.character_name) \
-			and not session.character.stats.is_gm():
+	if (
+		ServerBuddies.is_blacklisted(target.character, session.character.stats.character_name)
+		and not session.character.stats.is_gm()
+	):
 		session.send_to_client(Packet.whisper_result(target.character.stats.character_name, true))
 		session.send_to_client(Packet.whisper_result(target.character.stats.character_name, false, true))
 		return
@@ -24,9 +26,16 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 	if bool(ServerBuddies.get_social(target.character)["invisible"]):
 		session.send_to_client(Packet.whisper_result(target_name, false))
 		return
-	target.send_to_client(Packet.whisper_in(session.character.stats.character_name, session.channel,
-			world.get_channel_name(session.channel), target.channel == session.channel, text,
-			session.character.stats.is_gm()))
+	target.send_to_client(
+		Packet.whisper_in(
+			session.character.stats.character_name,
+			session.channel,
+			world.get_channel_name(session.channel),
+			target.channel == session.channel,
+			text,
+			session.character.stats.is_gm(),
+		)
+	)
 	session.send_to_client(Packet.whisper_result(target.character.stats.character_name, true))
 
 
@@ -46,12 +55,15 @@ static func find(world: WorldServer, session: ClientSession, message: Dictionary
 	if target == null:
 		session.send_to_client(Packet.find_result(target_name, Packet.FIND_NOT_FOUND))
 	elif target.in_cash_shop:
-		session.send_to_client(Packet.find_result(target.character.stats.character_name, Packet.FIND_CASH_SHOP, 0,
-				target.channel))
+		session.send_to_client(
+			Packet.find_result(target.character.stats.character_name, Packet.FIND_CASH_SHOP, 0, target.channel)
+		)
 	elif target.channel != session.channel:
-		session.send_to_client(Packet.find_result(target.character.stats.character_name, Packet.FIND_OTHER_CHANNEL,
-				0, target.channel))
+		session.send_to_client(
+			Packet.find_result(target.character.stats.character_name, Packet.FIND_OTHER_CHANNEL, 0, target.channel)
+		)
 	else:
 		var map_id: int = target.field.map_id if target.field != null else target.character.map_id
-		session.send_to_client(Packet.find_result(target.character.stats.character_name, Packet.FIND_MAP, map_id,
-				target.channel))
+		session.send_to_client(
+			Packet.find_result(target.character.stats.character_name, Packet.FIND_MAP, map_id, target.channel)
+		)

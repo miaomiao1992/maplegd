@@ -32,7 +32,7 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 	var character: ServerCharacter = session.character
 	var slot: int = int(message.get("slot", 0))
 	var item_id: int = int(message.get("item_id", 0))
-	var entry: Array = character.inventory.tabs.get(ItemData.Tab.CASH, {}).get(slot, [])
+	var entry: Array = character.inventory.tabs.get(ItemData.Tab.CASH, { }).get(slot, [])
 	var item: ItemData = Assets.item(item_id)
 	var text: String = TextFilter.keep_typable(str(message.get("text", ""))).strip_edges()
 	@warning_ignore("integer_division")
@@ -40,24 +40,37 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 	var map_id: int = session.field.map_id if session.field != null else 0
 	var lines: PackedStringArray = PackedStringArray([text])
 	if kind == KIND_ITEM:
-		lines = PackedStringArray((message.get("lines", []) as Array).map(func(entered: Variant) -> String:
-			return TextFilter.keep_typable(str(entered)).strip_edges()))
+		lines = PackedStringArray(
+			(
+				message.get("lines", []) as Array
+			).map(
+				func(entered: Variant) -> String:
+					return TextFilter.keep_typable(str(entered)).strip_edges(),
+			)
+		)
 		lines.resize(2 if item_id in DOUBLE_ITEM else 1)
 		text = lines[0]
-	var refused: bool = entry.is_empty() or int(entry[0]) != item_id or item == null or not is_megaphone(item_id) \
-			or text.is_empty() or Array(lines).any(func(entered: String) -> bool: return entered.length() > MAX_LENGTH) \
-			or character.stats.level < int(item.info.get("reqLevel", 0)) or character.stats.hp <= 0 \
-			or (kind != KIND_MEGAPHONE and not character.stats.is_gm() and map_id >= EVENT_MAP_FIRST
-				and map_id <= EVENT_MAP_LAST)
+	var refused: bool = (
+		entry.is_empty() or int(entry[0]) != item_id or item == null or not is_megaphone(item_id) or text.is_empty()
+		or Array(lines).any(
+			func(entered: String) -> bool:
+				return entered.length() > MAX_LENGTH,
+		)
+		or character.stats.level < int(item.info.get("reqLevel", 0)) or character.stats.hp <= 0
+		or (
+			kind != KIND_MEGAPHONE and not character.stats.is_gm()
+			and map_id >= EVENT_MAP_FIRST and map_id <= EVENT_MAP_LAST
+		)
+	)
 	if refused:
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	if int(item.info.get("noRemove", 0)) == 0:
 		character.inventory.take(ItemData.Tab.CASH, slot, 1)
 		var left: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])
-		session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, {slot: [item_id, int(left[1])]}, true))
+		session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }, true))
 	else:
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 	session.send_to_client(Packet.megaphone_sent())
 	var line: String = "%s : %s" % [character.stats.character_name, text]
 	if kind == KIND_MEGAPHONE:
@@ -73,16 +86,21 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 			# A second line left empty isn't sent.
 			if index > 0 and lines[index].is_empty():
 				continue
-			shown.append({"text": "%s : %s" % [character.stats.character_name, lines[index]],
-				"item": _get_link(character, links[index] if index < links.size() else [])})
+			shown.append(
+				{
+					"text": "%s : %s" % [character.stats.character_name, lines[index]],
+					"item": _get_link(character, links[index] if index < links.size() else []),
+				}
+			)
 	var channels: Array[GameServer] = server.world.channels if server.world != null else [server]
 	for channel: GameServer in channels:
 		for other: ClientSession in channel.sessions:
 			if other.character == null:
 				continue
 			if kind == KIND_ITEM:
-				other.send_to_client(Packet.item_megaphone_line(item_id in DOUBLE_ITEM, shown, session.channel,
-						whisper))
+				other.send_to_client(
+					Packet.item_megaphone_line(item_id in DOUBLE_ITEM, shown, session.channel, whisper)
+				)
 			else:
 				other.send_to_client(Packet.megaphone_line(KIND_SUPER, line, session.channel, whisper))
 
@@ -91,8 +109,8 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 ## equip's stats), empty for none.
 static func _get_link(character: ServerCharacter, link: Variant) -> Dictionary:
 	if not link is Array or (link as Array).size() < 2:
-		return {}
-	var entry: Array = character.inventory.tabs.get(int(link[0]), {}).get(int(link[1]), [])
+		return { }
+	var entry: Array = character.inventory.tabs.get(int(link[0]), { }).get(int(link[1]), [])
 	if entry.is_empty():
-		return {}
-	return {"item_id": int(entry[0]), "data": (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else {}}
+		return { }
+	return { "item_id": int(entry[0]), "data": (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else { } }

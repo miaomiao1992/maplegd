@@ -9,16 +9,24 @@ const ASSET_ROOT_PREFIX: String = "assets_"
 ## Folder holding the converted data; switch it (before loading anything) to use data from another client.
 static var root: String = "res://assets"
 
-static var _cache: Dictionary = {}
+static var _cache: Dictionary = { }
 ## The field generation each cache entry was last used in (see [method begin_field]).
-static var _used: Dictionary[String, int] = {}
+static var _used: Dictionary[String, int] = { }
 static var _generation: int = 0
 
 ## Cache entries under these folders (relative to [member root]) or paths belong to the field that uses them:
 ## [method evict_unused] drops them once a new field no longer does. CW streams per field the same way (Phase 3 audit
 ## HLT-02). Items, skills, characters, UI and effects stay (small, and used everywhere).
-const FIELD_FOLDERS: Array[String] = ["map/", "mob/", "npc/", "reactor/", "sound/Bgm", "sound/Mob/", "sound/Reactor/",
-		"mob_skill/"]
+const FIELD_FOLDERS: Array[String] = [
+	"map/",
+	"mob/",
+	"npc/",
+	"reactor/",
+	"sound/Bgm",
+	"sound/Mob/",
+	"sound/Reactor/",
+	"mob_skill/",
+]
 const FIELD_PATHS: Array[String] = ["res://maps/", "res://mobs/", "res://npcs/"]
 
 
@@ -71,8 +79,10 @@ static func map_data(map_id: int) -> MapData:
 ## Returns true when map [param map_id] has a scene or converted data.
 static func has_map(map_id: int) -> bool:
 	map_id = get_map_template(map_id)
-	return (ResourceLoader.exists(MapSceneBuilder.get_scene_path(root, map_id))
-			or ResourceLoader.exists(_map_data_path(map_id)))
+	return (
+		ResourceLoader.exists(MapSceneBuilder.get_scene_path(root, map_id))
+		or ResourceLoader.exists(_map_data_path(map_id))
+	)
 
 
 ## A new instance of map [param map_id]'s scene, built from its converted data when it has no scene; null when
@@ -204,8 +214,9 @@ static func instantiate_npc(npc_id: int, for_saving: bool = false) -> Npc:
 	var scene_path: String = NpcSceneBuilder.get_scene_path(root, npc_id)
 	if ResourceLoader.exists(scene_path):
 		var scene: PackedScene = _load(scene_path) as PackedScene
-		var edit_state: PackedScene.GenEditState = PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving \
-				else PackedScene.GEN_EDIT_STATE_DISABLED
+		var edit_state: PackedScene.GenEditState = (
+			PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving else PackedScene.GEN_EDIT_STATE_DISABLED
+		)
 		return scene.instantiate(edit_state) as Npc if scene != null else null
 	var data: NpcData = npc(npc_id)
 	return NpcSceneBuilder.build(data) if data != null else null
@@ -217,8 +228,9 @@ static func instantiate_mob(mob_id: int, for_saving: bool = false) -> Mob:
 	var scene_path: String = MobSceneBuilder.get_scene_path(root, mob_id)
 	if ResourceLoader.exists(scene_path):
 		var scene: PackedScene = _load(scene_path) as PackedScene
-		var edit_state: PackedScene.GenEditState = PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving \
-				else PackedScene.GEN_EDIT_STATE_DISABLED
+		var edit_state: PackedScene.GenEditState = (
+			PackedScene.GEN_EDIT_STATE_INSTANCE if for_saving else PackedScene.GEN_EDIT_STATE_DISABLED
+		)
 		return scene.instantiate(edit_state) as Mob if scene != null else null
 	var data: MobData = mob(mob_id)
 	return MobSceneBuilder.build(data) if data != null else null
@@ -252,8 +264,9 @@ static func ui_layout(ui_name: String) -> UiLayoutData:
 ## The UI's [param face] (Arial unless given, in lower case) at [param size] px ([param bold] or regular), as
 ## Windows GDI draws it for the client.
 static func ui_font(size: int, bold: bool = false, face: String = "arial", antialiased: bool = false) -> FontFile:
-	return _load("%s/ui/fonts/%s_%d%s%s.fnt" % [root, face, size, "_bold" if bold else "",
-			"_aa" if antialiased else ""]) as FontFile
+	return _load(
+		"%s/ui/fonts/%s_%d%s%s.fnt" % [root, face, size, "_bold" if bold else "", "_aa" if antialiased else ""]
+	) as FontFile
 
 
 ## Chat balloon style [param style] (e.g. "npc").

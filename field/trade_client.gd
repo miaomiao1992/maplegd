@@ -40,7 +40,8 @@ const REQUEST_GAP_MS: int = 500
 ## Whether a name is on the blacklist (its invites are declined without a notice, its lines dropped).
 ## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
 var chat_records: Array[Dictionary] = []
-var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
+var is_blacklisted: Callable = func(_name_text: String) -> bool:
+	return false
 var _hud: Hud
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
 var _throttle := ChatThrottle.new()
@@ -76,7 +77,7 @@ func request(character_id: int) -> void:
 	if not _hud.exclusive_gate.begin(true):
 		return
 	_invite_pending = true
-	_send.call(Packet.trade(Packet.TRADE_INVITE, {"character_id": character_id}))
+	_send.call(Packet.trade(Packet.TRADE_INVITE, { "character_id": character_id }))
 
 
 ## An inventory item handed to the trade: a double-click ([param at] infinite → the first free cell) or a drop at
@@ -91,7 +92,7 @@ func put_item(tab: int, slot: int, at: Vector2) -> void:
 			return
 	if cell < 0:
 		return
-	var entry: Array = (_get_self.call()["inventory"] as Dictionary).get(tab, {}).get(slot, [])
+	var entry: Array = (_get_self.call()["inventory"] as Dictionary).get(tab, { }).get(slot, [])
 	if entry.is_empty():
 		return
 	var item_id: int = int(entry[0])
@@ -101,8 +102,12 @@ func put_item(tab: int, slot: int, at: Vector2) -> void:
 		if quantity <= 0 or now - _last_put_ms < REQUEST_GAP_MS or not is_open():
 			return
 		_last_put_ms = now
-		_send.call(Packet.trade(Packet.TRADE_PUT_ITEM,
-				{"tab": tab, "slot": slot, "item_id": item_id, "quantity": quantity, "cell": cell}))
+		_send.call(
+			Packet.trade(
+				Packet.TRADE_PUT_ITEM,
+				{ "tab": tab, "slot": slot, "item_id": item_id, "quantity": quantity, "cell": cell },
+			)
+		)
 	if count > 1 and not ItemData.is_rechargeable(item_id):
 		_hud.ask_number(HOW_MANY, 1, 1, count, send_put, QUANTITY_DIGITS)
 	else:
@@ -119,34 +124,41 @@ func handle(message: Dictionary) -> bool:
 		_hud.exclusive_gate.clear()
 	match action:
 		Packet.TRADE_EVENT_OPENED:
-			_open(message.get("partner", {}))
+			_open(message.get("partner", { }))
 		Packet.TRADE_EVENT_JOINED:
 			if is_open():
-				var partner: Dictionary = message.get("partner", {})
+				var partner: Dictionary = message.get("partner", { })
 				_window.set_character(TradeWindow.SIDE_OTHER, str(partner.get("name", "")), partner.get("look", []))
 		Packet.TRADE_EVENT_INVITED:
 			_show_invite(int(message["trade_id"]), str(message.get("name", "")))
 		Packet.TRADE_EVENT_ITEM:
 			if is_open():
 				var entry: Array = message.get("item", [])
-				_window.set_item(TradeWindow.SIDE_OWN if bool(message.get("own")) else TradeWindow.SIDE_OTHER,
-						int(message["cell"]), int(entry[0]) if not entry.is_empty() else 0,
-						int(entry[1]) if not entry.is_empty() else 0)
+				_window.set_item(
+					TradeWindow.SIDE_OWN if bool(message.get("own")) else TradeWindow.SIDE_OTHER,
+					int(message["cell"]),
+					int(entry[0]) if not entry.is_empty() else 0,
+					int(entry[1]) if not entry.is_empty() else 0,
+				)
 		Packet.TRADE_EVENT_MESOS:
 			if is_open():
-				_window.set_mesos(TradeWindow.SIDE_OWN if bool(message.get("own")) else TradeWindow.SIDE_OTHER,
-						int(message.get("amount", 0)))
+				_window.set_mesos(
+					TradeWindow.SIDE_OWN if bool(message.get("own")) else TradeWindow.SIDE_OTHER,
+					int(message.get("amount", 0)),
+				)
 		Packet.TRADE_EVENT_CHAT:
 			var sender: String = str(message.get("name", ""))
 			if is_open() and not is_blacklisted.call(sender):
-				chat_records.append({"sender": sender, "text": str(message.get("text", "")), "kind": 0})
+				chat_records.append({ "sender": sender, "text": str(message.get("text", "")), "kind": 0 })
 				_window.add_chat_line(sender, str(message.get("text", "")), bool(message.get("own")))
 		Packet.TRADE_EVENT_PARTNER_CONFIRMED:
 			if is_open():
 				_window.set_locked(TradeWindow.SIDE_OTHER)
 		Packet.TRADE_EVENT_REFUSED:
-			_hud.chat_log.add_line(_get_refusal_text(int(message.get("reason", 0)), str(message.get("name", ""))),
-					ChatLog.SYSTEM)
+			_hud.chat_log.add_line(
+				_get_refusal_text(int(message.get("reason", 0)), str(message.get("name", ""))),
+				ChatLog.SYSTEM,
+			)
 		Packet.TRADE_EVENT_RESULT:
 			_show_result(message)
 	return true
@@ -171,7 +183,10 @@ func _open(partner: Dictionary) -> void:
 	var own: Dictionary = _get_self.call()
 	_window = TradeWindow.create()
 	chat_records = []
-	_window.report_requested.connect(func() -> void: report_wanted.emit(chat_records))
+	_window.report_requested.connect(
+		func() -> void:
+			report_wanted.emit(chat_records),
+	)
 	_hud.show_trade_room(_window, _leave)
 	_window.set_character(TradeWindow.SIDE_OWN, str(own.get("name", "")), own.get("look", []))
 	if not partner.is_empty():
@@ -185,20 +200,30 @@ func _open(partner: Dictionary) -> void:
 func _ask_trade() -> void:
 	if not is_open() or not _window.can_offer():
 		return
-	_hud.ask_yes_no(ARE_YOU_SURE, func() -> void:
-		if is_open() and _window.can_offer():
-			_window.set_locked(TradeWindow.SIDE_OWN)
-			_send.call(Packet.trade(Packet.TRADE_CONFIRM)))
+	_hud.ask_yes_no(
+		ARE_YOU_SURE,
+		func() -> void:
+			if is_open() and _window.can_offer():
+				_window.set_locked(TradeWindow.SIDE_OWN)
+				_send.call(Packet.trade(Packet.TRADE_CONFIRM)),
+	)
 
 
 func _ask_mesos() -> void:
 	if not is_open() or not _window.can_offer():
 		return
-	_hud.ask_number(HOW_MUCH, 0, 0, ServerTrades.MESO_OFFER_CAP, func(amount: int) -> void:
-		if amount > int(_get_self.call()["mesos"]):
-			_hud.show_notice(NOT_ENOUGH_MESOS)
-		elif amount > 0 and is_open():
-			_send.call(Packet.trade(Packet.TRADE_PUT_MESOS, {"amount": amount})), MESO_DIGITS)
+	_hud.ask_number(
+		HOW_MUCH,
+		0,
+		0,
+		ServerTrades.MESO_OFFER_CAP,
+		func(amount: int) -> void:
+			if amount > int(_get_self.call()["mesos"]):
+				_hud.show_notice(NOT_ENOUGH_MESOS)
+			elif amount > 0 and is_open():
+				_send.call(Packet.trade(Packet.TRADE_PUT_MESOS, { "amount": amount })),
+		MESO_DIGITS,
+	)
 
 
 ## CANCEL, Esc or the close: leaves the room (no notice for yourself).
@@ -241,9 +266,11 @@ func _show_result(message: Dictionary) -> void:
 	var window: TradeWindow = _window
 	window.set_character(TradeWindow.SIDE_OTHER, "", [])
 	var dialog: NoticeDialog = NoticeDialog.show_text(text)
-	dialog.tree_exited.connect(func() -> void:
-		if is_instance_valid(window):
-			window.queue_free())
+	dialog.tree_exited.connect(
+		func() -> void:
+			if is_instance_valid(window):
+				window.queue_free(),
+	)
 	_window = null
 	_hud.show_dialog(dialog)
 
@@ -251,23 +278,26 @@ func _show_result(message: Dictionary) -> void:
 ## An invite from [param inviter]: a blacklisted inviter or an open trade declines at once; OK joins, Cancel
 ## declines, expiry sends nothing.
 func _show_invite(trade_id: int, inviter: String) -> void:
-	var decline: Dictionary = Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id})
+	var decline: Dictionary = Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id })
 	# Trade Requests off or a blacklisted inviter → not accepting (SP 457); already trading → busy (SP 455;
 	# ui-windows.md 73b).
 	if is_blacklisted.call(inviter) or not GameOptions.get_options().is_on("trade"):
-		_send.call(Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id,
-				"reason": Packet.TRADE_REFUSED_NOT_ACCEPTING}))
+		_send.call(
+			Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id, "reason": Packet.TRADE_REFUSED_NOT_ACCEPTING })
+		)
 		return
 	# Busy (SP 455) with any item dialog open: a trade or mini-game room, a shop, storage, a modal dialog.
 	if is_open() or _hud.is_trade_window_open() or _hud.is_modal_open():
-		_send.call(Packet.trade(Packet.TRADE_DECLINE, {"trade_id": trade_id, "reason": Packet.TRADE_REFUSED_BUSY}))
+		_send.call(Packet.trade(Packet.TRADE_DECLINE, { "trade_id": trade_id, "reason": Packet.TRADE_REFUSED_BUSY }))
 		return
 	var notice: RequestNotice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % inviter, INVITE_ICON)
-	notice.answered.connect(func(accepted: bool) -> void:
-		if not accepted:
-			_send.call(decline)
-		elif not is_open():
-			_send.call(Packet.trade(Packet.TRADE_ACCEPT, {"trade_id": trade_id})))
+	notice.answered.connect(
+		func(accepted: bool) -> void:
+			if not accepted:
+				_send.call(decline)
+			elif not is_open():
+				_send.call(Packet.trade(Packet.TRADE_ACCEPT, { "trade_id": trade_id })),
+	)
 
 
 ## Sends a room chat line through the throttle (a refusal shows its notice, a line in the lockout is dropped).
@@ -283,4 +313,4 @@ func _send_chat(text: String) -> void:
 					_window.restore_input(text)
 				return
 			_last_chat_ms = now
-			_send.call(Packet.trade(Packet.TRADE_CHAT, {"text": text}))
+			_send.call(Packet.trade(Packet.TRADE_CHAT, { "text": text }))

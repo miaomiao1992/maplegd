@@ -113,12 +113,17 @@ func _ready() -> void:
 		var button: TextureButton = get_node(BAR).get_node(BUTTON_NAMES[index])
 		Hud.add_button_sounds(button)
 		var pressed_signal: Signal = emitted[index]
-		button.pressed.connect(func() -> void: pressed_signal.emit())
+		button.pressed.connect(
+			func() -> void:
+				pressed_signal.emit(),
+		)
 	_z_edit = get_node(Z_INPUT)
 	LoginArt.ascii_only(_z_edit)
-	_z_edit.text_submitted.connect(func(typed: String) -> void:
-		if typed.is_valid_int():
-			z_typed.emit(int(typed)))
+	_z_edit.text_submitted.connect(
+		func(typed: String) -> void:
+			if typed.is_valid_int():
+				z_typed.emit(int(typed)),
+	)
 	_place_corners()
 
 
@@ -164,8 +169,12 @@ func _place_corners() -> void:
 		var art_size: Vector2 = art.texture.get_size()
 		stretched.position = span.position - Vector2(art.origin)
 		stretched.size = Vector2(maxf(span.size.x, art_size.x), maxf(span.size.y, art_size.y))
-	var points: Array[Vector2] = [_rect.position, Vector2(_rect.end.x, _rect.position.y),
-		Vector2(_rect.position.x, _rect.end.y), _rect.end]
+	var points: Array[Vector2] = [
+		_rect.position,
+		Vector2(_rect.end.x, _rect.position.y),
+		Vector2(_rect.position.x, _rect.end.y),
+		_rect.end,
+	]
 	for index: int in CORNERS.size():
 		var piece: SpriteData = layout.get_canvas(ROOT + "selected/" + CORNERS[index])
 		var rect: TextureRect = get_node_or_null(CORNERS[index].to_upper())

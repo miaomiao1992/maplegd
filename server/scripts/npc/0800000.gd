@@ -9,13 +9,18 @@ func talk() -> void:
 	var result: PartyQuests.StartResult = server.party_quests.start_kpq(session)
 	match result:
 		PartyQuests.StartResult.NO_PARTY, PartyQuests.StartResult.NOT_LEADER:
-			await say(todo("How about you and your party members collectively beating a quest? Here you'll find "
+			await say(
+				todo(
+					"How about you and your party members collectively beating a quest? Here you'll find "
 					+ "obstacles and problems where you won't be able to beat it without great teamwork.  If you want "
-					+ "to try it, please tell the #bleader of your party#k to talk to me."))
+					+ "to try it, please tell the #bleader of your party#k to talk to me."
+				)
+			)
 		PartyQuests.StartResult.NOT_FOUR:
 			await say(todo("Your party is not a party of four. Please come back when you have four party members."))
 		PartyQuests.StartResult.LEVEL:
 			await say(todo("Someone in your party is below level 21. Please double-check."))
 		PartyQuests.StartResult.FULL:
-			await say(todo("Some other party has already gotten in to try clearing the quest. Please try again "
-					+ "later."))
+			await say(
+				todo("Some other party has already gotten in to try clearing the quest. Please try again " + "later.")
+			)

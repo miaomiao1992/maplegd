@@ -24,7 +24,11 @@ signal close_requested
 ## The Display HP box was toggled.
 signal show_hp_toggled(shown: bool)
 
-enum Tab { BUDDY = 0, PARTY = 1, BLACKLIST = 2 }
+enum Tab {
+	BUDDY = 0,
+	PARTY = 1,
+	BLACKLIST = 2,
+}
 
 const UI_NAME: String = "UserList"
 const SCENE_NAME: String = "UserListWindow"
@@ -80,7 +84,8 @@ var party_client: PartyClient
 var buddy_client: BuddyClient
 ## The local character's id.
 var _tool_tip: TextToolTip
-var own_id: Callable = func() -> int: return 0
+var own_id: Callable = func() -> int:
+	return 0
 var show_hp: bool = true
 ## The selected member's character id (0 for none).
 var selected_id: int = 0
@@ -159,8 +164,10 @@ func build_extras() -> void:
 		var button: TextureButton = UiSceneBuilder.make_button(layout, "Party/button:" + button_name)
 		button.name = button_name.capitalize()
 		party.add_child(button)
-	for entry: Array in [[String(PICKUP_LABEL).get_file(), PICKUP_RIGHT, PICKUP_TOP],
-			[String(SHOW_HP_LABEL).get_file(), SHOW_HP_RIGHT, SHOW_HP_TOP]]:
+	for entry: Array in [
+		[String(PICKUP_LABEL).get_file(), PICKUP_RIGHT, PICKUP_TOP],
+		[String(SHOW_HP_LABEL).get_file(), SHOW_HP_RIGHT, SHOW_HP_TOP],
+	]:
 		var label := UiText.new()
 		label.name = entry[0]
 		label.font = Assets.ui_font(FONT_SIZE)
@@ -184,20 +191,27 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	(get_node(SHOW_HP_LABEL) as UiText).text = SHOW_HP_TEXT
 	(get_node(ROWS) as Control).gui_input.connect(_on_rows_input)
-	(get_node(ROWS) as Control).mouse_exited.connect(func() -> void:
-		if _tool_tip != null:
-			_tool_tip.visible = false)
+	(get_node(ROWS) as Control).mouse_exited.connect(
+		func() -> void:
+			if _tool_tip != null:
+				_tool_tip.visible = false,
+	)
 	var close: TextureButton = get_node(CLOSE)
 	Hud.add_button_sounds(close)
-	close.pressed.connect(func() -> void: close_requested.emit())
+	close.pressed.connect(
+		func() -> void:
+			close_requested.emit(),
+	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(PARTY.get_concatenated_names() + "/" + button_name.capitalize())
 		Hud.add_button_sounds(button)
 		button.pressed.connect(_on_button.bind(button_name))
-	(get_node(SHOW_HP_BOX) as UiCheckBox).clicked.connect(func() -> void:
-		show_hp = not show_hp
-		show_hp_toggled.emit(show_hp)
-		refresh())
+	(get_node(SHOW_HP_BOX) as UiCheckBox).clicked.connect(
+		func() -> void:
+			show_hp = not show_hp
+			show_hp_toggled.emit(show_hp)
+			refresh(),
+	)
 	refresh()
 
 
@@ -230,23 +244,39 @@ func refresh() -> void:
 	var in_party: bool = party_client != null and party_client.is_in_party()
 	var leader: bool = in_party and party_client.is_leader()
 	var members: Array = _get_sorted_members()
-	if not members.any(func(member: Dictionary) -> bool: return int(member["character_id"]) == selected_id):
+	if not members.any(
+		func(member: Dictionary) -> bool:
+			return int(member["character_id"]) == selected_id,
+	):
 		selected_id = 0
-	var selected: Dictionary = {}
+	var selected: Dictionary = { }
 	for member: Dictionary in members:
 		if int(member["character_id"]) == selected_id:
 			selected = member
 	var other_selected: bool = not selected.is_empty() and selected_id != own_id.call()
-	var enabled: Dictionary = {"create": not in_party, "invite": in_party, "expel": leader and other_selected,
-		"leave": in_party, "pickup": leader,
+	var enabled: Dictionary = {
+		"create": not in_party,
+		"invite": in_party,
+		"expel": leader and other_selected,
+		"leave": in_party,
+		"pickup": leader,
 		"leader": leader and other_selected and int(selected.get("channel", ServerParty.OFFLINE)) != ServerParty.OFFLINE,
-		"whisper": false, "talk": false}
+		"whisper": false,
+		"talk": false,
+	}
 	for button_name: String in BUTTONS:
-		(get_node(PARTY.get_concatenated_names() + "/" + button_name.capitalize()) as TextureButton).disabled = \
-				not enabled[button_name]
+		(get_node(PARTY.get_concatenated_names() + "/" + button_name.capitalize()) as TextureButton).disabled = not enabled[
+			button_name
+		]
 	var pickup: UiText = get_node(PICKUP_LABEL)
-	pickup.text = PICKUP_TEXT + (PartyClient.LOOT_LEADER if bool(party_client.party.get("leader_loot", false))
-			else PartyClient.LOOT_ALL) if in_party else ""
+	pickup.text = (
+		PICKUP_TEXT
+		+ (PartyClient.LOOT_LEADER
+			if bool(party_client.party.get("leader_loot", false))
+			else PartyClient.LOOT_ALL)
+		if in_party
+		else ""
+	)
 	var box: UiCheckBox = get_node(SHOW_HP_BOX)
 	box.checked = show_hp
 	# "Display HP" shows only in a party (live empty-party tab; audit P56-07).
@@ -260,12 +290,14 @@ func _get_sorted_members() -> Array:
 	if party_client == null:
 		return []
 	var members: Array = party_client.get_members().duplicate()
-	members.sort_custom(func(first: Dictionary, second: Dictionary) -> bool:
-		var first_offline: bool = int(first["channel"]) == ServerParty.OFFLINE
-		var second_offline: bool = int(second["channel"]) == ServerParty.OFFLINE
-		if first_offline != second_offline:
-			return second_offline
-		return int(first["character_id"]) < int(second["character_id"]))
+	members.sort_custom(
+		func(first: Dictionary, second: Dictionary) -> bool:
+			var first_offline: bool = int(first["channel"]) == ServerParty.OFFLINE
+			var second_offline: bool = int(second["channel"]) == ServerParty.OFFLINE
+			if first_offline != second_offline:
+				return second_offline
+			return int(first["character_id"]) < int(second["character_id"]),
+	)
 	return members
 
 
@@ -301,8 +333,11 @@ func _show_rows() -> void:
 			var mark: SpriteData = hp_art.get_canvas("bossOn" if selected else "bossOff")
 			if mark != null:
 				UiNodeCanvas.texture(rows, mark.texture, top + LEADER_AT)
-		var color: Color = Color.WHITE if selected \
-				else (OFFLINE_COLOR if int(member["channel"]) == ServerParty.OFFLINE else Color.BLACK)
+		var color: Color = (
+			Color.WHITE
+			if selected
+			else (OFFLINE_COLOR if int(member["channel"]) == ServerParty.OFFLINE else Color.BLACK)
+		)
 		_add_text(rows, str(member["name"]), top + NAME_AT, NAME_WIDTH, color)
 		_add_text(rows, str(StatusBar.JOB_NAMES.get(int(member["job"]), "")), top + JOB_AT, JOB_WIDTH, color)
 		_add_text(rows, str(int(member["level"])), top + LEVEL_AT, 0.0, color)
@@ -334,8 +369,10 @@ func _add_count(rows: Control, members: int) -> void:
 func _add_text(rows: Control, text: String, at: Vector2, width: float, color: Color) -> void:
 	var shown: String = text
 	if width > 0.0 and _font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width:
-		while shown.length() > 1 and _font.get_string_size(shown + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE).x > width:
+		while (
+			shown.length() > 1
+			and _font.get_string_size(shown + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > width
+		):
 			shown = shown.left(-1)
 		shown += ELLIPSIS
 	UiNodeCanvas.text(rows, _font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
@@ -353,8 +390,7 @@ func _on_rows_input(event: InputEvent) -> void:
 		return
 	var index: int = floori((click.position.y - ROWS_TOP) / ROW_HEIGHT)
 	var members: Array = _get_sorted_members()
-	selected_id = int(members[index]["character_id"]) if click.position.y >= ROWS_TOP and index < members.size() \
-			else 0
+	selected_id = int(members[index]["character_id"]) if click.position.y >= ROWS_TOP and index < members.size() else 0
 	refresh()
 
 
@@ -416,11 +452,15 @@ func _update_tool_tip(local: Vector2, at: Vector2) -> void:
 	var full: String = ""
 	if _font != null and local.y >= ROWS_TOP and index < members.size():
 		var member: Dictionary = members[index]
-		var columns: Array[Array] = [[NAME_AT.x, NAME_WIDTH, str(member["name"])],
-			[JOB_AT.x, JOB_WIDTH, str(StatusBar.JOB_NAMES.get(int(member["job"]), ""))]]
+		var columns: Array[Array] = [
+			[NAME_AT.x, NAME_WIDTH, str(member["name"])],
+			[JOB_AT.x, JOB_WIDTH, str(StatusBar.JOB_NAMES.get(int(member["job"]), ""))],
+		]
 		for column: Array in columns:
-			if local.x >= float(column[0]) and local.x < float(column[0]) + float(column[1]) \
-					and _font.get_string_size(column[2], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > float(column[1]):
+			if (
+				local.x >= float(column[0]) and local.x < float(column[0]) + float(column[1])
+				and _font.get_string_size(column[2], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > float(column[1])
+			):
 				full = column[2]
 	_tool_tip.visible = not full.is_empty()
 	if _tool_tip.visible:

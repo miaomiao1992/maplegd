@@ -106,8 +106,10 @@ static func _wrap(text: String, font: Font, wrap_width: int) -> PackedStringArra
 		var line: String = ""
 		for word: String in paragraph.split(" "):
 			var candidate: String = word if line.is_empty() else line + " " + word
-			var too_wide: bool = font != null and \
-					font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > wrap_width
+			var too_wide: bool = (
+				font != null
+				and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > wrap_width
+			)
 			if not line.is_empty() and too_wide:
 				lines.append(line)
 				line = word

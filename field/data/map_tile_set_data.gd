@@ -4,7 +4,7 @@ class_name MapTileSetData
 extends Resource
 
 ## Tile sprites by variant name ("bsc", "enH0", ...), each an [Array] of [SpriteData] indexed by number.
-@export var variants: Dictionary = {}
+@export var variants: Dictionary = { }
 
 
 ## Returns the sprite [param number] of [param variant], or null when it does not exist.

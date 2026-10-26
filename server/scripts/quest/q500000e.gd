@@ -13,7 +13,13 @@ func talk() -> void:
 	if session.character.quests.started.get(quest.id, "") != ANALYZED:
 		await say(todo("Please go and speak with #b#p313##k."))
 		return
-	if await say(todo("So that's what #p313# found... Thank you so much for going all that way. Please take this "
-			+ "as a token of my thanks."), false, true) != NEXT:
+	if await say(
+		todo(
+			"So that's what #p313# found... Thank you so much for going all that way. Please take this "
+			+ "as a token of my thanks."
+		),
+		false,
+		true,
+	) != NEXT:
 		return
 	complete_with([[RING, 1]])

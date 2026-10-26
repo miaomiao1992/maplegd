@@ -8,7 +8,7 @@ extends Node2D
 
 const INVALID_TINT := Color8(0xFF, 0x60, 0x60)
 
-var piece: Dictionary = {}
+var piece: Dictionary = { }
 var item: ItemData
 ## The toggle state's index in the item's selector.
 var state: int = 0
@@ -48,7 +48,7 @@ func set_state(index: int) -> void:
 	var from_name: String = _get_state_name(state)
 	var to_name: String = _get_state_name(index)
 	state = index
-	var states: Dictionary = item.furniture.get("states", {}) if item != null else {}
+	var states: Dictionary = item.furniture.get("states", { }) if item != null else { }
 	var transition: String = "%s_to_%s" % [from_name, to_name]
 	_queued = _get_state_animation(index)
 	if states.has(transition):
@@ -74,7 +74,7 @@ func _get_state_name(index: int) -> String:
 
 
 func _get_state_animation(index: int) -> SpriteAnimationData:
-	var states: Dictionary = item.furniture.get("states", {}) if item != null else {}
+	var states: Dictionary = item.furniture.get("states", { }) if item != null else { }
 	var state_name: String = _get_state_name(index)
 	if states.has(state_name):
 		return states[state_name]

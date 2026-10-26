@@ -86,8 +86,13 @@ static func stretched(holder: Control, picture: Texture2D, area: Rect2, tint: Co
 
 ## Adds the [param source] part of [param picture] stretched over [param area] (an atlas frame's part is taken from
 ## its sheet).
-static func region(holder: Control, picture: Texture2D, area: Rect2, source: Rect2,
-		tint: Color = Color.WHITE) -> TextureRect:
+static func region(
+	holder: Control,
+	picture: Texture2D,
+	area: Rect2,
+	source: Rect2,
+	tint: Color = Color.WHITE,
+) -> TextureRect:
 	var part := AtlasTexture.new()
 	var atlas := picture as AtlasTexture
 	if atlas != null:

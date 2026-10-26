@@ -110,9 +110,16 @@ func _ready() -> void:
 	for edit: LineEdit in [_account, _password]:
 		edit.size = EDIT_SIZE
 		LoginArt.ascii_only(edit)
-		edit.text_submitted.connect(func(_text: String) -> void: _on_login())
+		edit.text_submitted.connect(
+			func(_text: String) -> void:
+				_on_login(),
+		)
 	(get_node(LOGIN) as TextureButton).pressed.connect(_on_login)
-	(get_node(QUIT) as TextureButton).pressed.connect(func() -> void: if not locked: quit_pressed.emit())
+	(get_node(QUIT) as TextureButton).pressed.connect(
+		func() -> void:
+			if not locked:
+				quit_pressed.emit(),
+	)
 	(get_node(SAVE_LABEL) as TextureButton).pressed.connect(_toggle_save_id)
 	_check.gui_input.connect(_on_check_input)
 	var settings := ConfigFile.new()

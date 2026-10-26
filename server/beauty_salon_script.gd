@@ -29,10 +29,17 @@ const RESULT_TEXTS: Dictionary[String, String] = {
 	"color_lens": "The eye color has been changed as you selected.",
 }
 const ALREADY_TEXT: String = "You already have that %s, so the item was not used."
-const ALREADY_NAMES: Dictionary[String, String] = {Beauty.HAIR: "hairstyle", Beauty.HAIR_COLOR: "hair color",
-	Beauty.FACE: "face", Beauty.EYE_COLOR: "eye color", Beauty.SKIN: "skin color"}
+const ALREADY_NAMES: Dictionary[String, String] = {
+	Beauty.HAIR: "hairstyle",
+	Beauty.HAIR_COLOR: "hair color",
+	Beauty.FACE: "face",
+	Beauty.EYE_COLOR: "eye color",
+	Beauty.SKIN: "skin color",
+}
 const NO_COUPON: String = "Hmmm...it looks like you don't have our designated coupon...I'm afraid I can't do that without it. I'm sorry..."
-const RANDOM_QUESTION: String = "If you use a regular coupon your look will change RANDOMLY. Do you still want to use #b#t%d##k and change it up?"
+const RANDOM_QUESTION: String = (
+	"If you use a regular coupon your look will change RANDOMLY. Do you still want to use #b#t%d##k and change it up?"
+)
 
 ## The coupons this NPC takes, in menu order.
 var coupons: Array[int] = []
@@ -69,9 +76,8 @@ func talk() -> void:
 	else:
 		var item: ItemData = Assets.item(coupon)
 		var coupon_name: String = "#b%s#k" % item.item_name if item != null else ""
-		var text: String = ONE_CHOICE_TEXT % coupon_name if choices.size() == 1 \
-				else _choice_text(kind, coupon_name)
-		var answer: Variant = await _ask(STYLE_CHOICE, text, {"coupon": coupon, "kind": kind, "styles": choices})
+		var text: String = ONE_CHOICE_TEXT % coupon_name if choices.size() == 1 else _choice_text(kind, coupon_name)
+		var answer: Variant = await _ask(STYLE_CHOICE, text, { "coupon": coupon, "kind": kind, "styles": choices })
 		if answer == null or not int(answer) in choices:
 			return
 		picked = int(answer)
@@ -79,8 +85,11 @@ func talk() -> void:
 		return
 	var before: Array = character.get_look()
 	ServerBeauty.set_appearance(session, Beauty.apply(character.appearance, kind, picked))
-	await _ask(STYLE_RESULT, _result_text(kind, Beauty.is_random(coupon), picked),
-			{"before": before, "after": character.get_look()})
+	await _ask(
+		STYLE_RESULT,
+		_result_text(kind, Beauty.is_random(coupon), picked),
+		{ "before": before, "after": character.get_look() },
+	)
 
 
 static func _choice_text(kind: String, coupon_name: String) -> String:
@@ -95,8 +104,11 @@ static func _choice_text(kind: String, coupon_name: String) -> String:
 static func _result_text(kind: String, random: bool, picked: int) -> String:
 	match kind:
 		Beauty.HAIR:
-			return RESULT_TEXTS["random_hair"] % Beauty.get_style_name(kind, picked) if random \
-					else RESULT_TEXTS["choice_hair"]
+			return (
+				RESULT_TEXTS["random_hair"] % Beauty.get_style_name(kind, picked)
+				if random
+				else RESULT_TEXTS["choice_hair"]
+			)
 		Beauty.HAIR_COLOR:
 			return RESULT_TEXTS["random_haircolor" if random else "choice_haircolor"]
 		Beauty.FACE:

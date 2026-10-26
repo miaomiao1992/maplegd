@@ -6,10 +6,10 @@ extends Resource
 
 ## Digit images 0-9 by set name: "NoRed", "NoBlue", "NoViolet" and "NoCri", suffixed "1" for the larger first
 ## digit and "0" for the rest.
-@export var digits: Dictionary = {}
+@export var digits: Dictionary = { }
 ## "Miss" images by digit set name (only some sets have one), and the "guard" images shown for a shield block.
-@export var misses: Dictionary = {}
-@export var guards: Dictionary = {}
+@export var misses: Dictionary = { }
+@export var guards: Dictionary = { }
 ## Drawn behind the first digit of a critical hit ("NoCri1/effect").
 @export var critical_effect: SpriteData
 

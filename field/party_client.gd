@@ -23,8 +23,7 @@ const SOMEONE_LEFT: String = "'%s' have left the party."
 const LEADER_DISBANDED: String = "You have quit as the leader of the party. The party has been disbanded."
 const DISBANDED: String = "You have left the party since the party leader quit."
 const LEADER_CHANGED: String = "%s has become the leader of the party."
-const LEADER_BY_DISCONNECT: String = \
-		"Due to the party leader disconnecting from the game, %s has been assigned as the new leader."
+const LEADER_BY_DISCONNECT: String = "Due to the party leader disconnecting from the game, %s has been assigned as the new leader."
 const LOOT_CHANGED: String = "The party's item pick-up rights changed to %s."
 ## A modal notice.
 const INVITE_SENT: String = "You have invited '%s' to your party."
@@ -59,7 +58,7 @@ const NAME_MIN: int = 4
 const NAME_MAX: int = 12
 
 ## The party ([method ServerParty.describe]'s data), empty for none.
-var party: Dictionary = {}
+var party: Dictionary = { }
 var _hud: Hud
 var _send: Callable
 var _get_character_id: Callable
@@ -67,7 +66,8 @@ var _get_character_name: Callable
 ## The invite notice showing, or null.
 var _invite_notice: RequestNotice
 ## Whether a name is on the blacklist (its invites are declined without a notice).
-var is_blacklisted: Callable = func(_name_text: String) -> bool: return false
+var is_blacklisted: Callable = func(_name_text: String) -> bool:
+	return false
 
 
 ## [param hud] shows the lines and notices; [param send] sends a message to the server; the two getters give the
@@ -97,7 +97,7 @@ func find_member(member_name: String) -> Dictionary:
 	for member: Dictionary in get_members():
 		if str(member["name"]).nocasecmp_to(member_name) == 0:
 			return member
-	return {}
+	return { }
 
 
 ## Handles a party message from the server; false for any other message.
@@ -130,8 +130,10 @@ func run_command(line: String) -> bool:
 			# Without a name it opens the User List on its Party tab (social.md "Party messages", Commands).
 			if not argument.is_empty():
 				invite(argument)
-			elif not (is_instance_valid(_hud.user_list_window) and _hud.user_list_window.visible
-					and _hud.user_list_window.tab == UserListWindow.Tab.PARTY):
+			elif not (
+				is_instance_valid(_hud.user_list_window) and _hud.user_list_window.visible
+				and _hud.user_list_window.tab == UserListWindow.Tab.PARTY
+			):
 				_hud.toggle_user_list(UserListWindow.Tab.PARTY)
 		"/partyexpel":
 			if not argument.is_empty():
@@ -161,20 +163,29 @@ func invite(target_name: String) -> void:
 	if get_members().size() >= MAX_MEMBERS:
 		_system_line(CANNOT_INVITE)
 		return
-	_send.call(Packet.party_request(Packet.PARTY_INVITE_PLAYER, {"name": target_name}))
+	_send.call(Packet.party_request(Packet.PARTY_INVITE_PLAYER, { "name": target_name }))
 
 
 ## The invite button: the name prompt (SP 1103), then the name checks (4-12 letters or digits, else "Incorrect ID.";
 ## not your own: CW shows its whisper text 1106 there, the clone the party's 293) and the invite.
 func invite_with_prompt() -> void:
-	_hud.ask_name(INVITE_PROMPT, func(entered: String) -> void:
-		var valid: bool = entered.length() >= NAME_MIN and entered.length() <= NAME_MAX
-		for character: String in entered:
-			valid = valid and (character.unicode_at(0) < 128 and (character.is_valid_int() or character.to_lower() != character.to_upper()))
-		if not valid:
-			_hud.show_notice(INCORRECT_ID)
-			return
-		invite(entered))
+	_hud.ask_name(
+		INVITE_PROMPT,
+		func(entered: String) -> void:
+			var valid: bool = entered.length() >= NAME_MIN and entered.length() <= NAME_MAX
+			for character: String in entered:
+				valid = (
+					valid
+					and (
+						character.unicode_at(0) < 128
+						and (character.is_valid_int() or character.to_lower() != character.to_upper())
+					)
+				)
+			if not valid:
+				_hud.show_notice(INCORRECT_ID)
+				return
+			invite(entered),
+	)
 
 
 ## Leaves the party (no confirmation); a leader's leave disbands it.
@@ -193,7 +204,7 @@ func expel_by_name(member_name: String) -> void:
 	if member.is_empty():
 		_system_line(NOT_A_MEMBER % member_name)
 		return
-	_send.call(Packet.party_request(Packet.PARTY_EXPEL, {"character_id": int(member["character_id"])}))
+	_send.call(Packet.party_request(Packet.PARTY_EXPEL, { "character_id": int(member["character_id"]) }))
 
 
 ## Passes the lead to [param character_id] after a Yes / No (SP 2782).
@@ -203,8 +214,11 @@ func change_leader(character_id: int) -> void:
 		return
 	for member: Dictionary in get_members():
 		if int(member["character_id"]) == character_id:
-			_hud.ask_yes_no(PASS_LEADER % member["name"], func() -> void:
-				_send.call(Packet.party_request(Packet.PARTY_CHANGE_LEADER, {"character_id": character_id})))
+			_hud.ask_yes_no(
+				PASS_LEADER % member["name"],
+				func() -> void:
+					_send.call(Packet.party_request(Packet.PARTY_CHANGE_LEADER, { "character_id": character_id })),
+			)
 			return
 
 
@@ -213,7 +227,7 @@ func toggle_loot() -> void:
 	if not is_leader():
 		_hud.show_notice(NOT_MASTER)
 		return
-	_send.call(Packet.party_request(Packet.PARTY_SET_LOOT, {"leader_loot": not bool(party["leader_loot"])}))
+	_send.call(Packet.party_request(Packet.PARTY_SET_LOOT, { "leader_loot": not bool(party["leader_loot"]) }))
 
 
 ## Sends a party chat line to the online members other than the character, and logs it at once (social.md "Group
@@ -227,8 +241,12 @@ func send_chat(text: String) -> bool:
 		_system_line(NO_MEMBER_ONLINE)
 		return false
 	_send.call(Packet.group_chat(Packet.GROUP_PARTY, recipients, text))
-	_hud.chat_log.add_chat_line(CHAT_LINE % [_get_character_name.call(), text], ChatLog.PARTY, _get_character_name.call(),
-			text)
+	_hud.chat_log.add_chat_line(
+		CHAT_LINE % [_get_character_name.call(), text],
+		ChatLog.PARTY,
+		_get_character_name.call(),
+		text,
+	)
 	return true
 
 
@@ -295,11 +313,13 @@ func _show_invite(message: Dictionary) -> void:
 		_send.call(Packet.party_reply(inviter_id, Packet.INVITE_BUSY))
 		return
 	_invite_notice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % message["name"], RequestNotice.PARTY_ICON)
-	_invite_notice.answered.connect(func(accepted: bool) -> void:
-		# OK accepts only while the "accept party invites" option is still on (social.md Party 4); else nothing goes.
-		if accepted and not GameOptions.get_options().is_on("party_invite"):
-			return
-		_send.call(Packet.party_reply(inviter_id, Packet.INVITE_ACCEPTED if accepted else Packet.INVITE_DECLINED)))
+	_invite_notice.answered.connect(
+		func(accepted: bool) -> void:
+			# OK accepts only while the "accept party invites" option is still on (social.md Party 4); else nothing goes.
+			if accepted and not GameOptions.get_options().is_on("party_invite"):
+				return
+			_send.call(Packet.party_reply(inviter_id, Packet.INVITE_ACCEPTED if accepted else Packet.INVITE_DECLINED)),
+	)
 
 
 func _system_line(text: String) -> void:

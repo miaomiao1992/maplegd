@@ -8,13 +8,7 @@ class_name CharacterGrowth
 extends RefCounted
 
 ## Max HP / MP gained per level by job branch (job % 1000 / 100): Beginner, Warrior, Magician, Bowman, Thief.
-const HP_MP_PER_LEVEL: Dictionary = {
-	0: [16, 12],
-	1: [28, 12],
-	2: [16, 22],
-	3: [22, 17],
-	4: [22, 17],
-}
+const HP_MP_PER_LEVEL: Dictionary = { 0: [16, 12], 1: [28, 12], 2: [16, 22], 3: [22, 17], 4: [22, 17] }
 ## Levels up to this use the Beginner rates whatever the job.
 const BEGINNER_RATE_LEVEL: int = 10
 const AP_PER_LEVEL: int = 5
@@ -24,17 +18,17 @@ const BEGINNER_SP_LAST_LEVEL: int = 10
 const BEGINNER_SKILLS: Array[int] = [1000, 1001, 1002]
 const JOB_SP_PER_LEVEL: int = 3
 ## The last level each job grade gains SP at: 1st job 30, 2nd job 70, 3rd job (unreleased) beyond.
-const JOB_SP_LAST_LEVEL: Dictionary = {1: 30, 2: 70, 3: 200}
+const JOB_SP_LAST_LEVEL: Dictionary = { 1: 30, 2: 70, 3: 200 }
 ## Max HP / MP a job advancement adds by job branch (500 points split by class; docs/roadmap/cw-systems.md §3).
-const ADVANCEMENT_HP_MP: Dictionary = {1: [350, 150], 2: [150, 350], 3: [250, 250], 4: [250, 250]}
+const ADVANCEMENT_HP_MP: Dictionary = { 1: [350, 150], 2: [150, 350], 3: [250, 250], 4: [250, 250] }
 ## Job branches whose 2nd-job grant is rolled instead: [HP low, HP high, MP low, MP high], inclusive. A live
 ## Fighter (2026-10-26; Max HP Increase level 1 throughout) gained exactly +348 HP / +153 MP, which fits Nexon's
 ## 2nd-job ranges for non-magicians (v12 job2.s: random(300, 350) HP, random(150, 200) MP) and not a fixed +350 / +150.
-const SECOND_JOB_ROLLS: Dictionary = {1: [300, 350, 150, 200]}
+const SECOND_JOB_ROLLS: Dictionary = { 1: [300, 350, 150, 200] }
 ## The level a 1st-job advancement needs (every class in CW, no stat requirement).
 const FIRST_JOB_LEVEL: int = 10
 ## The level each job grade's SP counts from (its advancement level): 1st job 10, 2nd job 30.
-const JOB_FIRST_LEVEL: Dictionary = {1: 10, 2: 30}
+const JOB_FIRST_LEVEL: Dictionary = { 1: 10, 2: 30 }
 ## SP a job advancement grants.
 const ADVANCEMENT_SP: int = 1
 ## The stats AP can go into (decomp/spec/characters.md "AP spending" 3).
@@ -46,8 +40,8 @@ const RESET_STAT_FLOOR: int = 4
 const RESET_AP_LIMIT: int = 19980
 ## Max HP / MP one AP gives by job branch, [low, high] inclusive. CW's server doesn't publish them
 ## (characters.md "Not settled"); these are the classic (v83 server) ranges.
-const HP_PER_AP: Dictionary = {0: [8, 12], 1: [20, 24], 2: [6, 10], 3: [16, 20], 4: [16, 20]}
-const MP_PER_AP: Dictionary = {0: [6, 8], 1: [2, 4], 2: [18, 20], 3: [10, 12], 4: [10, 12]}
+const HP_PER_AP: Dictionary = { 0: [8, 12], 1: [20, 24], 2: [6, 10], 3: [16, 20], 4: [16, 20] }
+const MP_PER_AP: Dictionary = { 0: [6, 8], 1: [2, 4], 2: [18, 20], 3: [10, 12], 4: [10, 12] }
 ## The highest each kind of stat goes (classic caps; assumed for CW).
 const MAX_BASIC_STAT: int = 999
 const MAX_HP_MP: int = 30000
@@ -124,8 +118,9 @@ static func spend_ap(stats: CharacterStats, stat: String, amount: int, random: R
 	@warning_ignore("integer_division")
 	var branch: int = stats.job % 1000 / 100
 	if stat == "max_hp" or stat == "max_mp":
-		var range_per_ap: Array = (HP_PER_AP if stat == "max_hp" else MP_PER_AP).get(branch, HP_PER_AP[0] \
-				if stat == "max_hp" else MP_PER_AP[0])
+		var range_per_ap: Array = (
+			HP_PER_AP if stat == "max_hp" else MP_PER_AP
+		).get(branch, HP_PER_AP[0] if stat == "max_hp" else MP_PER_AP[0])
 		var value: int = int(stats.get(stat))
 		if value >= MAX_HP_MP:
 			return false
@@ -191,7 +186,7 @@ static func get_resettable_skills(stats: CharacterStats) -> Array[int]:
 
 ## The SP Reset: every job skill back to 0, its SP back to its book. Returns the cleared skills (id → 0).
 static func reset_sp(stats: CharacterStats) -> Dictionary:
-	var cleared: Dictionary = {}
+	var cleared: Dictionary = { }
 	for skill_id: int in get_resettable_skills(stats):
 		var book: int = get_book(skill_id)
 		stats.sp[book] = int(stats.sp.get(book, 0)) + int(stats.skills[skill_id])

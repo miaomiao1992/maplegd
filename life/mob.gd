@@ -19,7 +19,11 @@ signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critica
 
 ## Server answer states (CMob +0x130): a move was sent and is unanswered, or the server answered and allows or
 ## refuses an attack next.
-enum MoveState { SENT = 2, ANSWERED = 3, ATTACK_ALLOWED = 4 }
+enum MoveState {
+	SENT = 2,
+	ANSWERED = 3,
+	ATTACK_ALLOWED = 4,
+}
 
 ## A mob skill's stat reason is its id | level << 16 with ids below this (100-299 live); player skill ids are larger.
 const MOB_SKILL_ID_LIMIT: int = 1000
@@ -55,13 +59,13 @@ const NAME_INFO_BIT: int = 1
 const HP_INFO_BIT: int = 2
 
 ## Templates read back from mob scenes, by scene file.
-static var _templates: Dictionary = {}
+static var _templates: Dictionary = { }
 
 ## The mob template (its "Mob/<id>.img").
 @export var template_id: int
 @export_group("Template")
 ## The template's "info" properties (e.g. "speed", "flySpeed", "level"), keyed by WZ name.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## Attacks in order ("attack1", "attack2", ...), with their effect animations.
 @export var attack_data: Array[MobAttackData] = []
 ## Skills the template can be asked to use ("info/skill").
@@ -83,7 +87,7 @@ static var _templates: Dictionary = {}
 @export var spawn_hidden: bool
 
 ## The frame keyed last when an animation of the AnimationPlayer plays (in the editor).
-var frame_properties: Dictionary = {}
+var frame_properties: Dictionary = { }
 
 var data: MobData
 var controller: MobMovementController
@@ -109,12 +113,12 @@ var temporary := TemporaryStats.for_mob()
 ## The local character's id (Disorder by it stops this client's mobs chasing it; set by the field).
 static var local_character_id: int = 0
 ## Each stat reason's looping skill "mob" effect, on the sprite (decomp/spec/buffs.md "Mob stat effects").
-var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = {}
+var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = { }
 ## Mob skill once-art still playing ([method play_mob_skill_once]).
 var _once_effects: Array[SpriteAnimationPlayer] = []
 ## Running DoTs, one per caster and skill: Vector2i(caster id, skill id) → [next tick ms, interval ms, ticks left,
 ## damage].
-var _dots: Dictionary[Vector2i, Array] = {}
+var _dots: Dictionary[Vector2i, Array] = { }
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -125,7 +129,7 @@ var _effect: SpriteAnimationData
 var _effect_due_ms: int = -1
 var _effect_mirrored: bool = false
 ## Sprites of the projectiles in flight.
-var _bullet_views: Dictionary = {}
+var _bullet_views: Dictionary = { }
 var _animation: SpriteAnimationData
 var _frame: int = 0
 var _frame_left_ms: int = 0
@@ -150,7 +154,7 @@ var _placed_facing_right: bool = false
 ## Classic World: no attack or skill starts before this field time (0 for no wait; CMob +3208), and when each
 ## attack action may start again (its cooltime; CMob +3128).
 var _attack_wait_until_ms: int = 0
-var _cooltimes: Dictionary = {}
+var _cooltimes: Dictionary = { }
 
 
 ## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
@@ -196,8 +200,10 @@ func get_template() -> MobData:
 	template.skills = skills
 	var player := get_node_or_null(NodePath(ANIMATION_PLAYER_NAME)) as AnimationPlayer
 	for animation_name: StringName in player.get_animation_list() if player != null else PackedStringArray():
-		template.animations[animation_name] = SpriteAnimationBaker.unbake(player.get_animation(animation_name),
-				FRAME_PROPERTIES_PATH)
+		template.animations[animation_name] = SpriteAnimationBaker.unbake(
+			player.get_animation(animation_name),
+			FRAME_PROPERTIES_PATH,
+		)
 	if not scene_file_path.is_empty():
 		_templates[scene_file_path] = template
 	return template
@@ -229,8 +235,16 @@ func to_life_data() -> LifeData:
 ## Spawns mob [param mob_data] on [param foothold] at [param x], [param y] (on the foothold when
 ## [constant NO_Y]) in [param space] (a scene's own template is [method get_template]). A non-boss mob gets the
 ## home [param home] on [param home_foothold] only when both are set (mobs.md 4).
-func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, flipped: bool, y: int = NO_Y,
-		home := Vector2i.ZERO, home_foothold: Foothold = null) -> void:
+func spawn(
+	mob_data: MobData,
+	space: PhysicalSpace,
+	x: int,
+	foothold: Foothold,
+	flipped: bool,
+	y: int = NO_Y,
+	home := Vector2i.ZERO,
+	home_foothold: Foothold = null,
+) -> void:
 	data = mob_data
 	_placed_facing_right = is_placed_facing_right()
 	scale.x = 1.0
@@ -242,11 +256,13 @@ func spawn(mob_data: MobData, space: PhysicalSpace, x: int, foothold: Foothold, 
 			child.free()
 	mp = int(data.get_info("maxMP", 0))
 	controller = MobMovementController.new(space)
-	controller.setup(data.get_move_ability(), foothold.group if foothold != null else 0,
-			data.create_movement_attributes())
+	controller.setup(
+		data.get_move_ability(),
+		foothold.group if foothold != null else 0,
+		data.create_movement_attributes(),
+	)
 	if y == NO_Y:
-		y = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null \
-				and foothold.is_floor() else 0
+		y = foothold.height_at(clampi(x, foothold.x1, foothold.x2)) if foothold != null and foothold.is_floor() else 0
 	controller.place(x, y, 0.0, 0.0, int(not flipped), foothold)
 	if home != Vector2i.ZERO and home_foothold != null and int(data.get_info("boss", 0)) == 0:
 		controller.set_home(home, home_foothold)
@@ -276,9 +292,10 @@ func provoke(player: Player) -> void:
 ## Whether this client controls the mob and the local character put Disorder on it (not a boss): the mob doesn't
 ## chase it, so it wanders and picks no attacks; touch damage still applies (buffs.md 24).
 func is_disordered() -> bool:
-	return controlled and int(data.get_info("boss", 0)) == 0 \
-			and temporary.get_reason(TemporaryStats.MOB_DISORDER) != 0 \
-			and int(temporary.extras.get(TemporaryStats.MOB_DISORDER, 0)) == local_character_id
+	return (
+		controlled and int(data.get_info("boss", 0)) == 0 and temporary.get_reason(TemporaryStats.MOB_DISORDER) != 0
+		and int(temporary.extras.get(TemporaryStats.MOB_DISORDER, 0)) == local_character_id
+	)
 
 
 ## Whether the mob won't chase [param player]: Disorder from the local character, or (controlled here) the player in
@@ -302,7 +319,7 @@ func is_stunned() -> bool:
 func get_speed_change() -> int:
 	var change: int = temporary.get_n(TemporaryStats.MOB_SPEED) if temporary.has_stat(TemporaryStats.MOB_SPEED) else 0
 	var slow: int = 0
-	for entry: Variant in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary).values():
+	for entry: Variant in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, { }) as Dictionary).values():
 		slow = maxi(slow, int((entry as Array)[0]))
 	return mini(change, -slow)
 
@@ -312,8 +329,12 @@ func get_speed_change() -> int:
 ## [param now_ms].
 func add_dots(entries: Array, now_ms: int) -> void:
 	for entry: Dictionary in entries:
-		_dots[Vector2i(int(entry.get("caster_id", 0)), int(entry["skill_id"]))] = [now_ms + int(entry["interval_ms"]),
-				int(entry["interval_ms"]), int(entry["ticks"]), int(entry["damage"])]
+		_dots[Vector2i(int(entry.get("caster_id", 0)), int(entry["skill_id"]))] = [
+			now_ms + int(entry["interval_ms"]),
+			int(entry["interval_ms"]),
+			int(entry["ticks"]),
+			int(entry["damage"]),
+		]
 	refresh_stat_effects()
 
 
@@ -358,7 +379,7 @@ func refresh_stat_effects() -> void:
 		controller.attributes.walk_speed = attributes.walk_speed
 		controller.attributes.fly_speed = attributes.fly_speed
 	# Cold Beam's IndieSlow entry tints the mob only with a value above 0 (buffs.md 20).
-	var slows: Dictionary = temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {})
+	var slows: Dictionary = temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, { })
 	var iced: bool = slows.has(COLD_BEAM) and int((slows[COLD_BEAM] as Array)[0]) > 0
 	if sprite != null:
 		# Only the mob's own frame takes the tint, not the stat art drawn as its children (P4-09).
@@ -391,10 +412,13 @@ func refresh_stat_effects() -> void:
 		if skill.mob_effect_pre != null:
 			effect.animation = skill.mob_effect_pre
 			effect.looping = false
-			effect.finished.connect(func() -> void:
-				effect.looping = true
-				effect.animation = skill.mob_effect
-				effect.restart(), CONNECT_ONE_SHOT)
+			effect.finished.connect(
+				func() -> void:
+					effect.looping = true
+					effect.animation = skill.mob_effect
+					effect.restart(),
+				CONNECT_ONE_SHOT,
+			)
 		effect.set_meta(&"pos", skill.mob_effect_pos)
 		sprite.add_child(effect)
 		_stat_effects[reason] = effect
@@ -404,10 +428,10 @@ func refresh_stat_effects() -> void:
 ## The reasons whose art the mob shows: its regular stats' and IndieSlow's (the other indie lists draw none;
 ## buffs.md 19).
 func _get_art_reasons() -> Dictionary[int, int]:
-	var reasons: Dictionary[int, int] = {}
+	var reasons: Dictionary[int, int] = { }
 	for stat: int in temporary.regular:
 		reasons[int(temporary.regular[stat][1])] = 0
-	for reason: int in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {}) as Dictionary):
+	for reason: int in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, { }) as Dictionary):
 		reasons[reason] = 0
 	return reasons
 
@@ -427,9 +451,11 @@ func play_mob_skill_once(reason: int) -> void:
 		var once := SpriteAnimationPlayer.new()
 		once.animation = mob_skill.mob_effects_once[index]
 		once.looping = false
-		once.finished.connect(func() -> void:
-			_once_effects.erase(once)
-			once.queue_free())
+		once.finished.connect(
+			func() -> void:
+				_once_effects.erase(once)
+				once.queue_free(),
+		)
 		once.position = Vector2(_get_pos_point(mob_skill.mob_effects_once_pos[index]))
 		sprite.add_child(once)
 		_once_effects.append(once)
@@ -511,8 +537,10 @@ func show_hp_indicator(percent: int) -> void:
 	if _name_tag == null and int(data.get_info("hideName", 0)) == 0:
 		# The scene's template doesn't keep the name; the mob's data does.
 		var named: MobData = Assets.mob(template_id)
-		_name_tag = MobNameTag.create(named.mob_name if named != null else data.mob_name,
-				MobNameTag.get_badge_level(data, template_id))
+		_name_tag = MobNameTag.create(
+			named.mob_name if named != null else data.mob_name,
+			MobNameTag.get_badge_level(data, template_id),
+		)
 		_name_tag.visible = false
 		add_child(_name_tag)
 
@@ -593,8 +621,10 @@ func _exit_tree() -> void:
 ## Returns true when touching this mob hurts: WZ info "bodyAttack", unless it has "notAttack" (Classic World's
 ## touch search 0x141D85960 skips those, template +128).
 func has_body_attack() -> bool:
-	return (not _dead and not _held and _fade_in_ms < 0 and int(data.get_info("bodyAttack", 0)) != 0
-			and int(data.get_info("notAttack", 0)) == 0)
+	return (
+		not _dead and not _held and _fade_in_ms < 0 and int(data.get_info("bodyAttack", 0)) != 0
+		and int(data.get_info("notAttack", 0)) == 0
+	)
 
 
 ## Returns true while the character's attacks can hit this mob.
@@ -633,10 +663,20 @@ func reveal() -> void:
 ## [param offset] where it struck relative to the mob's shown position; [param knockback_type] says how it
 ## pushes the mob. A skill's hit [param animations] replace the effect, and [param line] is the hit's line of
 ## damage.
-func queue_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String = "",
-		offset := Vector2i.ZERO, critical: bool = false, knockback_type: int = 1, animations: Array = [],
-		line: int = 0, sound: String = "", no_number: bool = false,
-		push_to_x: int = CharacterAttack.NO_PUSH_TARGET) -> void:
+func queue_hit(
+	due_ms: int,
+	damage: int,
+	attacker_facing_left: bool,
+	effect: String = "",
+	offset := Vector2i.ZERO,
+	critical: bool = false,
+	knockback_type: int = 1,
+	animations: Array = [],
+	line: int = 0,
+	sound: String = "",
+	no_number: bool = false,
+	push_to_x: int = CharacterAttack.NO_PUSH_TARGET,
+) -> void:
 	var hit := Hit.new()
 	hit.sound = sound
 	hit.no_number = no_number
@@ -730,7 +770,6 @@ func get_touch_areas() -> Array[Rect2i]:
 	return areas
 
 
-
 ## Returns true while the mob faces (and is drawn facing) left (0x663FE2).
 func is_facing_left() -> bool:
 	return true if _cannot_turn() else _facing_left
@@ -753,11 +792,25 @@ func _try_action(now_ms: int, player: Player) -> void:
 		return
 	# Mobs update after the character, which has already moved this tick.
 	var target_at: Vector2i = player.controller.get_snapshot(0.0)
-	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action, target_at, target_at,
-			player.avatar.get_morph_box())
-	var choice: Dictionary = MobAttacks.choose(data.attacks, shown_position, is_facing_left(),
-			not _cannot_turn(), mp, body, ClientRandom.attacks, now_ms, attacks.last_area_ms, playback.space,
-			_cooltimes)
+	var body: Rect2i = BodyAttack.get_character_area(
+		player.controller.move_action,
+		target_at,
+		target_at,
+		player.avatar.get_morph_box(),
+	)
+	var choice: Dictionary = MobAttacks.choose(
+		data.attacks,
+		shown_position,
+		is_facing_left(),
+		not _cannot_turn(),
+		mp,
+		body,
+		ClientRandom.attacks,
+		now_ms,
+		attacks.last_area_ms,
+		playback.space,
+		_cooltimes,
+	)
 	if choice.is_empty():
 		return
 	var attack: MobAttackData = choice["attack"]
@@ -766,8 +819,14 @@ func _try_action(now_ms: int, player: Player) -> void:
 	_attack_wait_until_ms = now_ms + attack.after_delay if attack.after_delay > 0 else 0
 	_start_action(MobAttacks.ATTACK_ACTION + attack.index, choice["facing_left"])
 	_schedule_effect(attack.effect, now_ms + attack.effect_after)
-	var started: MobAttacks.Started = attacks.begin(attack, now_ms, shown_position, choice["facing_left"],
-			choice["option"], playback.space)
+	var started: MobAttacks.Started = attacks.begin(
+		attack,
+		now_ms,
+		shown_position,
+		choice["facing_left"],
+		choice["option"],
+		playback.space,
+	)
 	# Area warnings show where the columns will land (in the field, not following the mob).
 	for warning: Vector2i in started.warnings:
 		OneShotEffect.play(get_parent(), attack.area_warning, Vector2(warning))
@@ -845,8 +904,13 @@ func _take_hits(now_ms: int, player: Player) -> void:
 				var push: float = -1.0 if hit.attacker_facing_left else 1.0
 				# Type 1 is dropped for a boss (unless "pushableBoss") and for a line below the mob's "pushed"
 				# (combat.md 18).
-				if hit.knockback_type == 1 and ((int(data.get_info("boss", 0)) != 0
-						and int(data.get_info("pushableBoss", 0)) == 0) or hit.damage < int(data.get_info("pushed", 0))):
+				if (
+					hit.knockback_type == 1
+					and (
+						(int(data.get_info("boss", 0)) != 0 and int(data.get_info("pushableBoss", 0)) == 0)
+						or hit.damage < int(data.get_info("pushed", 0))
+					)
+				):
 					push = 0.0
 				var hold_ms: int = _send_action(player, hit_action, push, hit.knockback_type, hit.push_to_x)
 				_hit_until_ms = now_ms + maxi(hold_ms, 1)
@@ -876,8 +940,17 @@ func _take_remote_hit(hit: Hit, now_ms: int) -> void:
 
 
 ## Queues another player's hit line ([param line]) of [param damage], landing at [param due_ms].
-func queue_remote_hit(due_ms: int, damage: int, attacker_facing_left: bool, effect: String, offset: Vector2i,
-		critical: bool, animations: Array, line: int, sound: String) -> void:
+func queue_remote_hit(
+	due_ms: int,
+	damage: int,
+	attacker_facing_left: bool,
+	effect: String,
+	offset: Vector2i,
+	critical: bool,
+	animations: Array,
+	line: int,
+	sound: String,
+) -> void:
 	var hit := Hit.new()
 	hit.remote = true
 	hit.due_ms = due_ms
@@ -916,8 +989,12 @@ func _show_hit_effect(hit: Hit) -> void:
 	if body.has_area():
 		at = Vector2i(clampi(at.x, body.position.x, body.end.x), clampi(at.y, body.position.y, body.end.y))
 	for animation: SpriteAnimationData in shown:
-		var effect: OneShotEffect = OneShotEffect.play(get_parent(), animation, Vector2(at),
-				not hit.attacker_facing_left)
+		var effect: OneShotEffect = OneShotEffect.play(
+			get_parent(),
+			animation,
+			Vector2(at),
+			not hit.attacker_facing_left,
+		)
 		# A hit effect is drawn just in front of its mob, at the attacker's skill opacity (ui-windows.md 73b).
 		if effect != null:
 			effect.modulate.a = GameOptions.get_skill_alpha(not hit.remote)
@@ -930,7 +1007,10 @@ func _show_hit_effect(hit: Hit) -> void:
 ## has none.
 func _roll_hit_action() -> int:
 	var count: int = 0
-	while count < MobData.MAX_HIT_ACTIONS and data.get_animation(MobData.get_action_name(MobData.HIT_ACTION + count)) != null:
+	while (
+		count < MobData.MAX_HIT_ACTIONS
+		and data.get_animation(MobData.get_action_name(MobData.HIT_ACTION + count)) != null
+	):
 		count += 1
 	return randi() % count + MobData.HIT_ACTION if count > 0 else -1
 
@@ -953,8 +1033,12 @@ func _die() -> void:
 
 ## Lands queued attacks on [param player] (0x666362).
 func _land_attacks(now_ms: int, player: Player) -> void:
-	var body: Rect2i = BodyAttack.get_character_area(player.controller.move_action,
-			player.controller.get_snapshot(0.0), player.shown_position, player.avatar.get_morph_box())
+	var body: Rect2i = BodyAttack.get_character_area(
+		player.controller.move_action,
+		player.controller.get_snapshot(0.0),
+		player.shown_position,
+		player.avatar.get_morph_box(),
+	)
 	for hit: MobAttacks.Hit in attacks.process(now_ms, body, player.controller.foothold != null):
 		player.take_mob_attack(self, hit)
 
@@ -967,8 +1051,7 @@ func _start_action(new_action: int, facing_left: bool) -> void:
 	# An attack or skill action plays Attack<n> / Skill<n> as it starts (audio.md 15).
 	var action_name: String = MobData.get_action_name(new_action)
 	if action_name.begins_with("attack") or action_name.begins_with("skill"):
-		Sfx.play(self, "Mob/%07d/%s" % [data.id, action_name.capitalize().replace(" ", "")], 0,
-				_get_sound_point())
+		Sfx.play(self, "Mob/%07d/%s" % [data.id, action_name.capitalize().replace(" ", "")], 0, _get_sound_point())
 
 
 ## Sends a move carrying [param sent_action] (the current action by default; 0x66B6FC): the drawn copy is cut
@@ -976,28 +1059,49 @@ func _start_action(new_action: int, facing_left: bool) -> void:
 ## chunk. A hit action ([param push] the way the attacker faced, -1 or 1) starts the action unless the mob is
 ## attacking or using a skill, and the hold becomes a knockback of [param knockback_type]. Returns how long the
 ## AI copy is held, in ms.
-func _send_action(player: Player, sent_action: int = -2, push: float = 0.0, knockback_type: int = 1,
-		push_to_x: int = CharacterAttack.NO_PUSH_TARGET) -> int:
+func _send_action(
+	player: Player,
+	sent_action: int = -2,
+	push: float = 0.0,
+	knockback_type: int = 1,
+	push_to_x: int = CharacterAttack.NO_PUSH_TARGET,
+) -> int:
 	if sent_action == -2:
 		sent_action = action
 	elif MobData.is_hit_action(sent_action) and action < MobAttacks.ATTACK_ACTION:
 		_start_action(sent_action, is_facing_left())
 	var ability: MobMovementController.MoveAbility = controller.move_ability
-	var keep_airborne: bool = ability == MobMovementController.MoveAbility.WALK \
-			or ability == MobMovementController.MoveAbility.JUMP
-	var start: MovePath.Element = playback.path.rebase(playback.x, playback.y, playback.vx, playback.vy,
-			playback.move_action, playback.get_path_foothold(), keep_airborne)
+	var keep_airborne: bool = (
+		ability == MobMovementController.MoveAbility.WALK or ability == MobMovementController.MoveAbility.JUMP
+	)
+	var start: MovePath.Element = playback.path.rebase(
+		playback.x,
+		playback.y,
+		playback.vx,
+		playback.vy,
+		playback.move_action,
+		playback.get_path_foothold(),
+		keep_airborne,
+	)
 	var hold_ms: int = data.get_action_duration(MobData.get_action_name(sent_action)) - playback.path.get_time_left()
 	if ability != MobMovementController.MoveAbility.STOP:
 		var chased: MovementController = controller.target
-		controller.begin_chunk(start.x, start.y, start.vx, start.vy, start.action,
-				playback.space.get_foothold(start.foothold) if start.foothold > 0 else null)
+		controller.begin_chunk(
+			start.x,
+			start.y,
+			start.vx,
+			start.vy,
+			start.action,
+			playback.space.get_foothold(start.foothold) if start.foothold > 0 else null,
+		)
 		controller.set_target(chased if chased != null or _drops_chase(player) else player.controller)
 	if hold_ms >= MobMovementController.MIN_HOLD_MS:
 		# A mob that can't move (moveAbility 0) is never pushed (combat.md 18).
 		if push != 0.0 and ability != MobMovementController.MoveAbility.STOP:
-			var knockback: Array = MobMovementController.HIT_KNOCKBACKS.get(knockback_type,
-					MobMovementController.HIT_KNOCKBACKS[1])
+			var knockback: Array = MobMovementController.HIT_KNOCKBACKS.get(
+				knockback_type,
+				MobMovementController.HIT_KNOCKBACKS[1],
+			)
 			var stop_x: float = NAN if push_to_x == CharacterAttack.NO_PUSH_TARGET else float(push_to_x)
 			controller.knock_back(hold_ms, push * float(knockback[0]), float(knockback[1]), stop_x)
 		else:
@@ -1022,13 +1126,21 @@ func _send_move() -> void:
 ## Sends the move to the server (MOB_MOVE): it carries [param sent_action], the skill used, whether the mob wants
 ## to attack next (while chasing, [constant ATTACK_REQUEST_CHANCE]% of the time) and where it is.
 func _send(sent_action: int, path: Array = []) -> void:
-	var wants_attack: bool = controller.target != null \
-			and ClientRandom.attacks.next() % 100 < ATTACK_REQUEST_CHANCE
+	var wants_attack: bool = controller.target != null and ClientRandom.attacks.next() % 100 < ATTACK_REQUEST_CHANCE
 	move_state = MoveState.SENT
 	if send_message.is_valid():
-		send_message.call(Packet.mob_move(object_id, sent_action, _used_skill.skill_id if _used_skill != null else 0,
-				wants_attack, int(controller.x), int(controller.y),
-				controller.foothold.id if controller.foothold != null else 0, path))
+		send_message.call(
+			Packet.mob_move(
+				object_id,
+				sent_action,
+				_used_skill.skill_id if _used_skill != null else 0,
+				wants_attack,
+				int(controller.x),
+				int(controller.y),
+				controller.foothold.id if controller.foothold != null else 0,
+				path,
+			)
+		)
 
 
 ## Keeps the move animation and facing in step with the drawn copy while no action plays (0x6644F3).
@@ -1086,8 +1198,11 @@ func _show_frame() -> void:
 
 
 func _move_animation() -> SpriteAnimationData:
-	var animation_name: StringName = &"fly" if controller.move_ability == MobMovementController.MoveAbility.FLY \
-			else ANIMATIONS.get(MoveAction.get_action(playback.move_action), &"stand")
+	var animation_name: StringName = (
+		&"fly"
+		if controller.move_ability == MobMovementController.MoveAbility.FLY
+		else ANIMATIONS.get(MoveAction.get_action(playback.move_action), &"stand")
+	)
 	if data.get_animation(animation_name) == null:
 		animation_name = &"stand" if data.get_animation(&"stand") != null else &"move"
 	return data.get_animation(animation_name)

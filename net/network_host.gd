@@ -6,7 +6,7 @@ extends RefCounted
 
 var _host := ENetConnection.new()
 var _login: LoginServer
-var _sessions: Dictionary[ENetPacketPeer, ClientSession] = {}
+var _sessions: Dictionary[ENetPacketPeer, ClientSession] = { }
 
 
 func _init(login: LoginServer) -> void:

@@ -19,8 +19,10 @@ static func make_context(session: ClientSession) -> QuestChecks.Context:
 	context.fame = character.stats.fame
 	context.gender = character.stats.gender
 	context.records = character.quests
-	context.count_item = func(item_id: int) -> int: return _count(character.inventory, item_id)
-	context.get_skill_level = func(skill_id: int) -> int: return int(character.stats.skills.get(skill_id, 0))
+	context.count_item = func(item_id: int) -> int:
+		return _count(character.inventory, item_id)
+	context.get_skill_level = func(skill_id: int) -> int:
+		return int(character.stats.skills.get(skill_id, 0))
 	context.now = int(Time.get_unix_time_from_system())
 	var citizenship: String = ServerCitizenship.get_text(character)
 	context.citizenship_town = Citizenship.get_active_town(citizenship)
@@ -81,8 +83,15 @@ static func _forfeit(server: GameServer, session: ClientSession, quest: QuestDat
 ## Runs [param check]'s script [param key] for [param quest] (quests.md 4-6) as a conversation with the request's NPC:
 ## the start script when the start check passes (but for the script), the end script when the complete check passes
 ## ([param needs_complete]), the fail script when the quest is started. A script not written yet says so.
-static func _run_script(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
-		check: Dictionary, key: String, needs_complete: bool) -> void:
+static func _run_script(
+	server: GameServer,
+	session: ClientSession,
+	quest: QuestData,
+	message: Dictionary,
+	check: Dictionary,
+	key: String,
+	needs_complete: bool,
+) -> void:
 	var character: ServerCharacter = session.character
 	var script_name: String = str(check.get(key, ""))
 	if script_name.is_empty() or character.conversation != null:
@@ -102,13 +111,19 @@ static func _run_script(server: GameServer, session: ClientSession, quest: Quest
 
 ## Starts quest script [param script_name] for [param quest] as a conversation with the request's NPC (a script not
 ## written yet says so).
-static func _launch_script(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
-		script_name: String) -> void:
+static func _launch_script(
+	server: GameServer,
+	session: ClientSession,
+	quest: QuestData,
+	message: Dictionary,
+	script_name: String,
+) -> void:
 	var character: ServerCharacter = session.character
 	var npc_id: int = int(message.get("npc_id", 0))
 	var path: String = QuestScript.SCRIPT_PATH % script_name
-	var script: QuestScript = (load(path) as GDScript).new() as QuestScript if ResourceLoader.exists(path) \
-			else TodoQuestScript.new()
+	var script: QuestScript = (
+		(load(path) as GDScript).new() as QuestScript if ResourceLoader.exists(path) else TodoQuestScript.new()
+	)
 	if script is TodoQuestScript:
 		(script as TodoQuestScript).script_name = script_name
 	script.npc_id = npc_id if npc_id != 0 else QuestScript.DEFAULT_SPEAKER
@@ -155,8 +170,10 @@ static func wants_item(character: ServerCharacter, item_id: int) -> bool:
 		if quest == null:
 			continue
 		for entry: Dictionary in QuestData.get_entries(quest.complete_check, "item"):
-			if int(entry.get("id", 0)) == item_id and _count(character.inventory, item_id) \
-					< int(entry.get("count", QuestChecks.CHECK_ITEM_DEFAULT_COUNT)):
+			if (
+				int(entry.get("id", 0)) == item_id
+				and _count(character.inventory, item_id) < int(entry.get("count", QuestChecks.CHECK_ITEM_DEFAULT_COUNT))
+			):
 				return true
 	return false
 
@@ -164,14 +181,20 @@ static func wants_item(character: ServerCharacter, item_id: int) -> bool:
 ## Starts [param quest] (a start request, or its start script with [param scripted]): the NPC near, the start check,
 ## Act/0. A quest with a start script only starts from it. [param anywhere]: a server rule starting it where the
 ## character stands (a script item), skipping the NPC. True when it started.
-static func start(session: ClientSession, quest: QuestData, message: Dictionary, scripted: bool = false,
-		anywhere: bool = false) -> bool:
+static func start(
+	session: ClientSession,
+	quest: QuestData,
+	message: Dictionary,
+	scripted: bool = false,
+	anywhere: bool = false,
+) -> bool:
 	if quest.start_check.has("startscript") and not scripted:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false
 	var npc_id: int = int(message.get("npc_id", 0))
-	var self_started: bool = int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0 \
-			or anywhere
+	var self_started: bool = (
+		int(quest.info.get("selfStart", 0)) != 0 or int(quest.info.get("autoStart", 0)) != 0 or anywhere
+	)
 	if not self_started and not _is_npc_near(session, npc_id, message):
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false
@@ -199,8 +222,14 @@ static func start(session: ClientSession, quest: QuestData, message: Dictionary,
 ## Completes [param quest] (a complete request, or its end script with [param scripted]): the NPC near, the complete
 ## check, Act/1. A quest with an end script only completes from it. [param anywhere]: a server rule completing it
 ## where the character stands (a script portal), skipping the NPC. True when it completed.
-static func complete(server: GameServer, session: ClientSession, quest: QuestData, message: Dictionary,
-		scripted: bool = false, anywhere: bool = false) -> bool:
+static func complete(
+	server: GameServer,
+	session: ClientSession,
+	quest: QuestData,
+	message: Dictionary,
+	scripted: bool = false,
+	anywhere: bool = false,
+) -> bool:
 	if quest.complete_check.has("endscript") and not scripted:
 		session.send_to_client(Packet.quest_result(Packet.QUEST_UNKNOWN_ERROR))
 		return false
@@ -234,7 +263,7 @@ static func complete(server: GameServer, session: ClientSession, quest: QuestDat
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(changed)))
 	_send_gains(session, reward_exp, lines, money, int(act.get("pop", 0)))
 	# Contribution goes to the reward's own town, its formula in the grade held there (characters.md "Citizenship").
-	var contribution: Variant = act.get("citizenshipContr", {})
+	var contribution: Variant = act.get("citizenshipContr", { })
 	var town: int = Citizenship.get_reward_town(contribution)
 	if town != 0:
 		var grade: int = int(ServerCitizenship.get_town(character, town)["grade"])
@@ -280,10 +309,12 @@ static func _send_gains(session: ClientSession, gained_exp: int, lines: Array, m
 ## character no longer holds in full come back (the shortfall).
 static func _restore(session: ClientSession, quest: QuestData, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
-	if character.quests.get_state(quest.id) != QuestRecords.State.STARTED \
-			or not _is_npc_near(session, int(message.get("npc_id", 0)), message):
+	if (
+		character.quests.get_state(quest.id) != QuestRecords.State.STARTED
+		or not _is_npc_near(session, int(message.get("npc_id", 0)), message)
+	):
 		return
-	var missing: Dictionary = {}
+	var missing: Dictionary = { }
 	for entry: Dictionary in QuestData.get_entries(quest.start_act, "item"):
 		var item_id: int = int(entry.get("id", 0))
 		var need: int = int(entry.get("count", 1))
@@ -291,9 +322,9 @@ static func _restore(session: ClientSession, quest: QuestData, message: Dictiona
 			continue
 		var short: int = need - _count(character.inventory, item_id)
 		if short > 0:
-			missing[str(missing.size())] = {"id": item_id, "count": short}
+			missing[str(missing.size())] = { "id": item_id, "count": short }
 	if not missing.is_empty():
-		var code: int = _apply_items(session, {"item": missing}, -1)
+		var code: int = _apply_items(session, { "item": missing }, -1)
 		if code != Packet.QUEST_SUCCESS:
 			session.send_to_client(Packet.quest_result(code, quest.id))
 
@@ -351,8 +382,11 @@ static func _plan_items(session: ClientSession, act: Dictionary, selection: int,
 		var item: ItemData = Assets.item(item_id)
 		if item == null:
 			continue
-		var changed: Dictionary = trial.take_item(item_id, -count) if count < 0 else \
-				trial.add(item_id, count, item.get_slot_max(), _make_stats(item))
+		var changed: Dictionary = (
+			trial.take_item(item_id, -count)
+			if count < 0
+			else trial.add(item_id, count, item.get_slot_max(), _make_stats(item))
+		)
 		if changed.is_empty():
 			return Packet.QUEST_INVENTORY_FULL if count > 0 else Packet.QUEST_UNKNOWN_ERROR
 	return Packet.QUEST_SUCCESS
@@ -368,8 +402,13 @@ static func _give_items(session: ClientSession, rows: Array[Dictionary], lines: 
 		var item: ItemData = Assets.item(item_id)
 		if item == null:
 			continue
-		var changed: Dictionary = character.inventory.take_item(item_id, -count) if count < 0 else \
-				character.inventory.add(item_id, count, item.get_slot_max(), _make_stats(item))
+		var changed: Dictionary = (
+			character.inventory.take_item(item_id, -count)
+			if count < 0
+			else character \
+					.inventory \
+					.add(item_id, count, item.get_slot_max(), _make_stats(item))
+		)
 		session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
 		lines.append([item_id, count])
 
@@ -380,15 +419,15 @@ static func _fits(entry: Dictionary, character: ServerCharacter) -> bool:
 
 
 static func _make_stats(item: ItemData) -> Dictionary:
-	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else {}
+	return EquipSlots.make_stats(item.info) if EquipSlots.get_slot(item.id) != 0 else { }
 
 
 ## Teaches Act/1's skills ("skill": index → {"id", "skillLevel", "masterLevel", "job" list}).
 static func _give_skills(session: ClientSession, act: Dictionary) -> void:
 	var stats: CharacterStats = session.character.stats
-	var learned: Dictionary = {}
+	var learned: Dictionary = { }
 	for entry: Dictionary in QuestData.get_entries(act, "skill"):
-		var jobs: Variant = entry.get("job", {})
+		var jobs: Variant = entry.get("job", { })
 		if jobs is Dictionary and not (jobs as Dictionary).is_empty() and not QuestChecks._job_allowed(jobs, stats.job):
 			continue
 		var skill_id: int = int(entry.get("id", 0))
@@ -407,15 +446,17 @@ static func _give_skills(session: ClientSession, act: Dictionary) -> void:
 static func _is_npc_near(session: ClientSession, npc_id: int, message: Dictionary) -> bool:
 	var at := Vector2(int(message.get("x", 0)), int(message.get("y", 0)))
 	for life: LifeData in session.field.data.life:
-		if life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden \
-				and int(at.distance_to(Vector2(life.x, life.cy))) < NPC_RANGE:
+		if (
+			life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden
+			and int(at.distance_to(Vector2(life.x, life.cy))) < NPC_RANGE
+		):
 			return true
 	return false
 
 
 static func _count(inventory: Inventory, item_id: int) -> int:
 	var total: int = 0
-	for slot: Variant in inventory.tabs.get(ItemData.get_tab(item_id), {}).keys():
+	for slot: Variant in inventory.tabs.get(ItemData.get_tab(item_id), { }).keys():
 		var entry: Array = inventory.tabs[ItemData.get_tab(item_id)][slot]
 		if int(slot) > 0 and int(entry[0]) == item_id:
 			total += int(entry[1])

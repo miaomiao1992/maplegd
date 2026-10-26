@@ -40,8 +40,18 @@ signal quick_slot_keys_confirmed(keys: Array[int])
 signal close_requested
 
 const UI_NAME: String = "KeyBindings"
-const SHOWN: Array[String] = ["backgrnd", "backgrnd_keyboard", "button_Default", "button_Delete", "button_quickslots",
-		"button_presetPage1", "button_presetPage2", "button_presetPage3", "button_presetSave", "button_presetUndo"]
+const SHOWN: Array[String] = [
+	"backgrnd",
+	"backgrnd_keyboard",
+	"button_Default",
+	"button_Delete",
+	"button_quickslots",
+	"button_presetPage1",
+	"button_presetPage2",
+	"button_presetPage3",
+	"button_presetSave",
+	"button_presetUndo",
+]
 const TABS: NodePath = ^"Tabs"
 const SLOTS: NodePath = ^"Slots"
 const LABELS: NodePath = ^"Labels"
@@ -57,7 +67,7 @@ const LABEL_AT := Vector2(2, 3)
 const SPACE_LABEL_AT := Vector2(0, 3)
 const SPACE: int = 57
 ## The right-hand keys reuse the left-hand labels.
-const LABEL_ALIASES: Dictionary[int, int] = {54: 42, 89: 29, 90: 56}
+const LABEL_ALIASES: Dictionary[int, int] = { 54: 42, 89: 29, 90: 56 }
 const PALETTE_IDS: String = "pid"
 const PALETTE_SIZE: int = 54
 const PALETTE_COLUMNS: int = 18
@@ -76,51 +86,144 @@ const ASK_CLEAR: String = "Would you like to clear all key bindings?"
 const ASK_REVERT: String = "Do you want to cancel the edit\r\nand revert the changes?"
 ## The bindable keys' slots (scan code → top-left), from the client's key-slot table (ui-drawing.md).
 const SLOT_POSITIONS: Dictionary[int, Vector2] = {
-	1: Vector2(17, 81), 59: Vector2(85, 81), 60: Vector2(119, 81), 61: Vector2(153, 81), 62: Vector2(187, 81),
-	63: Vector2(229, 81), 64: Vector2(263, 81), 65: Vector2(297, 81), 66: Vector2(331, 81), 67: Vector2(373, 81),
-	68: Vector2(407, 81), 87: Vector2(441, 81), 88: Vector2(475, 81), 70: Vector2(551, 81),
-	41: Vector2(17, 120), 2: Vector2(51, 120), 3: Vector2(85, 120), 4: Vector2(119, 120), 5: Vector2(153, 120),
-	6: Vector2(187, 120), 7: Vector2(221, 120), 8: Vector2(255, 120), 9: Vector2(289, 120), 10: Vector2(323, 120),
-	11: Vector2(357, 120), 12: Vector2(391, 120), 13: Vector2(425, 120),
-	16: Vector2(67, 153), 17: Vector2(101, 153), 18: Vector2(135, 153), 19: Vector2(169, 153), 20: Vector2(203, 153),
-	21: Vector2(237, 153), 22: Vector2(271, 153), 23: Vector2(305, 153), 24: Vector2(339, 153), 25: Vector2(373, 153),
-	26: Vector2(407, 153), 27: Vector2(441, 153), 43: Vector2(475, 153),
-	30: Vector2(84, 186), 31: Vector2(118, 186), 32: Vector2(152, 186), 33: Vector2(186, 186), 34: Vector2(220, 186),
-	35: Vector2(254, 186), 36: Vector2(288, 186), 37: Vector2(322, 186), 38: Vector2(356, 186), 39: Vector2(390, 186),
+	1: Vector2(17, 81),
+	59: Vector2(85, 81),
+	60: Vector2(119, 81),
+	61: Vector2(153, 81),
+	62: Vector2(187, 81),
+	63: Vector2(229, 81),
+	64: Vector2(263, 81),
+	65: Vector2(297, 81),
+	66: Vector2(331, 81),
+	67: Vector2(373, 81),
+	68: Vector2(407, 81),
+	87: Vector2(441, 81),
+	88: Vector2(475, 81),
+	70: Vector2(551, 81),
+	41: Vector2(17, 120),
+	2: Vector2(51, 120),
+	3: Vector2(85, 120),
+	4: Vector2(119, 120),
+	5: Vector2(153, 120),
+	6: Vector2(187, 120),
+	7: Vector2(221, 120),
+	8: Vector2(255, 120),
+	9: Vector2(289, 120),
+	10: Vector2(323, 120),
+	11: Vector2(357, 120),
+	12: Vector2(391, 120),
+	13: Vector2(425, 120),
+	16: Vector2(67, 153),
+	17: Vector2(101, 153),
+	18: Vector2(135, 153),
+	19: Vector2(169, 153),
+	20: Vector2(203, 153),
+	21: Vector2(237, 153),
+	22: Vector2(271, 153),
+	23: Vector2(305, 153),
+	24: Vector2(339, 153),
+	25: Vector2(373, 153),
+	26: Vector2(407, 153),
+	27: Vector2(441, 153),
+	43: Vector2(475, 153),
+	30: Vector2(84, 186),
+	31: Vector2(118, 186),
+	32: Vector2(152, 186),
+	33: Vector2(186, 186),
+	34: Vector2(220, 186),
+	35: Vector2(254, 186),
+	36: Vector2(288, 186),
+	37: Vector2(322, 186),
+	38: Vector2(356, 186),
+	39: Vector2(390, 186),
 	40: Vector2(424, 186),
-	42: Vector2(42, 219), 44: Vector2(101, 219), 45: Vector2(135, 219), 46: Vector2(169, 219), 47: Vector2(203, 219),
-	48: Vector2(237, 219), 49: Vector2(271, 219), 50: Vector2(305, 219), 51: Vector2(339, 219), 52: Vector2(373, 219),
+	42: Vector2(42, 219),
+	44: Vector2(101, 219),
+	45: Vector2(135, 219),
+	46: Vector2(169, 219),
+	47: Vector2(203, 219),
+	48: Vector2(237, 219),
+	49: Vector2(271, 219),
+	50: Vector2(305, 219),
+	51: Vector2(339, 219),
+	52: Vector2(373, 219),
 	54: Vector2(457, 219),
-	29: Vector2(24, 252), 56: Vector2(125, 252), 57: Vector2(237, 252), 90: Vector2(350, 252), 89: Vector2(461, 252),
-	82: Vector2(517, 120), 71: Vector2(551, 120), 73: Vector2(585, 120), 83: Vector2(517, 153), 79: Vector2(551, 153),
-	81: Vector2(585, 153), 72: Vector2(551, 219), 75: Vector2(517, 252), 80: Vector2(551, 252), 77: Vector2(585, 252),
+	29: Vector2(24, 252),
+	56: Vector2(125, 252),
+	57: Vector2(237, 252),
+	90: Vector2(350, 252),
+	89: Vector2(461, 252),
+	82: Vector2(517, 120),
+	71: Vector2(551, 120),
+	73: Vector2(585, 120),
+	83: Vector2(517, 153),
+	79: Vector2(551, 153),
+	81: Vector2(585, 153),
+	72: Vector2(551, 219),
+	75: Vector2(517, 252),
+	80: Vector2(551, 252),
+	77: Vector2(585, 252),
 }
 ## Where the window first opens (ui.md 11: window id 5, k = 12, at (15k, 15k)).
 const DEFAULT_POSITION := Vector2(180, 180)
 ## The views (the tabs).
-enum View { KEYBOARD, CONTROLLER }
+enum View {
+	KEYBOARD,
+	CONTROLLER,
+}
 const PAD_SLOTS: NodePath = ^"PadSlots"
 const PAD_TEXTS: NodePath = ^"PadTexts"
 const DPAD_COMBO: NodePath = ^"DPadSlots"
 const PAD_PALETTE_IDS: String = "pid_controller"
 ## The pieces only one view shows.
-const KEYBOARD_ONLY: Array[String] = ["backgrnd_keyboard", "button_quickslots", "button_presetPage1",
-	"button_presetPage2", "button_presetPage3"]
+const KEYBOARD_ONLY: Array[String] = [
+	"backgrnd_keyboard",
+	"button_quickslots",
+	"button_presetPage1",
+	"button_presetPage2",
+	"button_presetPage3",
+]
 const CONTROLLER_ONLY: Array[String] = ["backgrnd_controller"]
 ## The controller view's slots (pad code → top-left; ui.md "Controller" 7); the RT layer is the LT layer + 370 in x.
 const PAD_SLOT_POSITIONS: Dictionary[int, Vector2] = {
-	0: Vector2(482, 224), 1: Vector2(516, 208), 2: Vector2(448, 208), 3: Vector2(482, 192), 4: Vector2(170, 153),
-	5: Vector2(437, 153), 6: Vector2(125, 192), 7: Vector2(125, 224), 8: Vector2(91, 208), 9: Vector2(159, 208),
-	10: Vector2(323, 95), 11: Vector2(283, 95),
-	24: Vector2(170, 111), 25: Vector2(204, 95), 26: Vector2(136, 95), 27: Vector2(170, 79), 28: Vector2(67, 79),
-	29: Vector2(67, 111), 30: Vector2(33, 95), 31: Vector2(101, 95),
-	32: Vector2(540, 111), 33: Vector2(574, 95), 34: Vector2(506, 95), 35: Vector2(540, 79), 36: Vector2(437, 79),
-	37: Vector2(437, 111), 38: Vector2(403, 95), 39: Vector2(471, 95),
+	0: Vector2(482, 224),
+	1: Vector2(516, 208),
+	2: Vector2(448, 208),
+	3: Vector2(482, 192),
+	4: Vector2(170, 153),
+	5: Vector2(437, 153),
+	6: Vector2(125, 192),
+	7: Vector2(125, 224),
+	8: Vector2(91, 208),
+	9: Vector2(159, 208),
+	10: Vector2(323, 95),
+	11: Vector2(283, 95),
+	24: Vector2(170, 111),
+	25: Vector2(204, 95),
+	26: Vector2(136, 95),
+	27: Vector2(170, 79),
+	28: Vector2(67, 79),
+	29: Vector2(67, 111),
+	30: Vector2(33, 95),
+	31: Vector2(101, 95),
+	32: Vector2(540, 111),
+	33: Vector2(574, 95),
+	34: Vector2(506, 95),
+	35: Vector2(540, 79),
+	36: Vector2(437, 79),
+	37: Vector2(437, 111),
+	38: Vector2(403, 95),
+	39: Vector2(471, 95),
 }
 ## The plate labels (text, top-left, Arial size; white): ui.md's points; "D-Pad Slots" (Arial 11 beside the combo)
 ## is fitted to a live 2x capture.
-const PAD_LABELS: Array[Array] = [["L Quick Slot", Vector2(101, 59), 12], ["R Quick Slot", Vector2(473, 59), 12],
-	["D-Pad Slots", Vector2(228, 62), 11], ["Move", Vector2(278, 266), 12], ["Cursor", Vector2(329, 266), 12]]
+const PAD_LABELS: Array[Array] = [
+	["L Quick Slot", Vector2(101, 59), 12],
+	["R Quick Slot", Vector2(473, 59), 12],
+	["D-Pad Slots", Vector2(228, 62), 11],
+	["Move", Vector2(278, 266), 12],
+	["Cursor", Vector2(329, 266), 12],
+]
 const DPAD_COMBO_AT := Vector2(289, 60)
 ## Fitted to the live capture (its fill ends at x 393).
 const DPAD_COMBO_WIDTH: float = 127.0
@@ -137,7 +240,7 @@ const ASK_PAD_DEFAULT: String = "Are you sure you want to reset to the default k
 @export var layout: UiLayoutData
 ## The character's key settings (shared with the key router), items and stats.
 var settings: KeySettingsData
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 var stats: CharacterStats
 ## The preset shown and edited.
 var shown_preset: int = 0
@@ -266,11 +369,15 @@ func _ready() -> void:
 	if layout == null:
 		return
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	for slot: Node in get_node(SLOTS).get_children() + get_node(PALETTE).get_children() + [get_node(HELD)] \
-			+ get_node(PAD_SLOTS).get_children():
+	for slot: Node in get_node(SLOTS).get_children() + get_node(PALETTE).get_children() + [get_node(HELD)] + get_node(
+		PAD_SLOTS
+	).get_children():
 		(slot as KeySlot).layout = layout
 	var combo: OptionsComboBox = get_node(DPAD_COMBO)
-	combo.selected.connect(func(index: int) -> void: _pending_dpad = index)
+	combo.selected.connect(
+		func(index: int) -> void:
+			_pending_dpad = index,
+	)
 	visibility_changed.connect(_on_visibility_changed)
 	_connect("button:Default", _on_default)
 	_connect("button:quickslots", quick_slot_keys_wanted.emit)
@@ -352,8 +459,11 @@ func refresh() -> void:
 		var key_slot := slot as KeySlot
 		key_slot.inventory = inventory
 		key_slot.stats = stats
-		key_slot.binding = key_map.get_binding(int(String(slot.name).trim_prefix("Key"))) if not pad \
-				else [KeyMapData.Type.NONE, 0]
+		key_slot.binding = (
+			key_map.get_binding(int(String(slot.name).trim_prefix("Key")))
+			if not pad
+			else [KeyMapData.Type.NONE, 0]
+		)
 	# A layer slot repeating Jump from an earlier code (normally its base button) draws grayed.
 	var jump_codes: Array[int] = []
 	for code: int in settings.controller.bindings:
@@ -371,8 +481,9 @@ func refresh() -> void:
 		var index: int = slot.get_index()
 		var function: Array = _get_palette_function(index)
 		# A function on the cursor isn't back in the palette until it is dropped.
-		var bound: bool = function.is_empty() or _held == function \
-				or not key_map.find(int(function[0]), int(function[1])).is_empty()
+		var bound: bool = function.is_empty() or _held == function or not key_map.find(int(function[0]), int(
+				function[1]
+			)).is_empty()
 		(slot as KeySlot).binding = [KeyMapData.Type.NONE, 0] if bound else function
 	for index: int in PRESET_BUTTONS.size():
 		var button := get_node_or_null(UiSceneBuilder.get_node_path(PRESET_BUTTONS[index])) as TextureButton
@@ -401,8 +512,10 @@ func _get_palette_function(index: int) -> Array:
 
 ## The binding type of function id [param id]: actions 50-54 and 300-303, faces 100-106, the rest menus.
 static func _get_function_type(id: int) -> int:
-	if (id >= KeyMapData.ACTION_PICK_UP and id <= KeyMapData.ACTION_NPC_CHAT) \
-			or (id >= KeyMapData.ACTION_LEFT and id <= KeyMapData.ACTION_DOWN):
+	if (
+		(id >= KeyMapData.ACTION_PICK_UP and id <= KeyMapData.ACTION_NPC_CHAT)
+		or (id >= KeyMapData.ACTION_LEFT and id <= KeyMapData.ACTION_DOWN)
+	):
 		return KeyMapData.Type.ACTION
 	if id >= KeyMapData.FIRST_FACE and id < KeyMapData.FIRST_FACE + 7:
 		return KeyMapData.Type.FACE
@@ -571,7 +684,7 @@ func _after_edit() -> void:
 
 ## The controller codes whose binding differs from what was last sent (type 0 for unbound ones).
 func _get_pad_changes() -> Dictionary:
-	var changes: Dictionary = {}
+	var changes: Dictionary = { }
 	if settings == null or _sent_pad == null:
 		return changes
 	for code: int in KeySettingsData.CONTROLLER_CODES:
@@ -583,7 +696,7 @@ func _get_pad_changes() -> Dictionary:
 
 ## The keys whose binding differs from what was last sent (type 0 for unbound ones).
 func _get_changes() -> Dictionary:
-	var changes: Dictionary = {}
+	var changes: Dictionary = { }
 	var key_map: KeyMapData = settings.presets[shown_preset] if settings != null else null
 	if key_map == null or _sent == null:
 		return changes
@@ -634,9 +747,14 @@ func _on_default() -> void:
 	if view != View.CONTROLLER:
 		default_wanted.emit()
 		return
-	question_wanted.emit(ASK_PAD_DEFAULT, func() -> void:
-		settings.controller = KeyMapData.make_pad_default()
-		_after_edit(), func() -> void: pass)
+	question_wanted.emit(
+		ASK_PAD_DEFAULT,
+		func() -> void:
+			settings.controller = KeyMapData.make_pad_default()
+			_after_edit(),
+		func() -> void:
+			pass,
+	)
 
 
 func _ask_cancel() -> void:
@@ -644,7 +762,12 @@ func _ask_cancel() -> void:
 	if not _has_edits():
 		close_requested.emit()
 		return
-	question_wanted.emit(ASK_REVERT, _cancel_keyboard, func() -> void: pass)
+	question_wanted.emit(
+		ASK_REVERT,
+		_cancel_keyboard,
+		func() -> void:
+			pass,
+	)
 
 
 ## CANCEL's Yes (ui.md 7c): only the shown keyboard preset reverts; if the controller map, the quick-slot keys or
@@ -652,8 +775,10 @@ func _ask_cancel() -> void:
 func _cancel_keyboard() -> void:
 	settings.presets[shown_preset] = _sent.copy()
 	bindings_changed.emit()
-	var others: bool = not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty() \
-			or (_pending_dpad >= 0 and _pending_dpad != GameOptions.get_options().get_value(DPAD_OPTION))
+	var others: bool = (
+		not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty()
+		or (_pending_dpad >= 0 and _pending_dpad != GameOptions.get_options().get_value(DPAD_OPTION))
+	)
 	if not others:
 		close_requested.emit()
 		return
@@ -662,8 +787,10 @@ func _cancel_keyboard() -> void:
 
 ## Whether either view has unsent edits.
 func _has_edits() -> bool:
-	return not _get_changes().is_empty() or not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty() \
-			or (_pending_dpad >= 0 and _pending_dpad != GameOptions.get_options().get_value(DPAD_OPTION))
+	return (
+		not _get_changes().is_empty() or not _get_pad_changes().is_empty() or not _sent_quick_slot_keys.is_empty()
+		or (_pending_dpad >= 0 and _pending_dpad != GameOptions.get_options().get_value(DPAD_OPTION))
+	)
 
 
 func _revert_and_close() -> void:
@@ -689,19 +816,24 @@ func ask_close() -> void:
 ## CLEAR ALL: every key in the keyboard view; in the controller view the palette's functions (skills and items
 ## stay; FuncKeyMapped::ClearPaletteFuncs).
 func _ask_clear() -> void:
-	question_wanted.emit(ASK_CLEAR, func() -> void:
-		if view != View.CONTROLLER:
-			get_key_map().bindings.clear()
-		else:
-			var functions: Array = []
-			for index: int in PALETTE_SIZE:
-				var function: Array = _get_palette_function(index)
-				if not function.is_empty():
-					functions.append(function)
-			for code: int in settings.controller.bindings.keys():
-				if settings.controller.bindings[code] in functions:
-					settings.controller.bindings.erase(code)
-		_after_edit(), func() -> void: pass)
+	question_wanted.emit(
+		ASK_CLEAR,
+		func() -> void:
+			if view != View.CONTROLLER:
+				get_key_map().bindings.clear()
+			else:
+				var functions: Array = []
+				for index: int in PALETTE_SIZE:
+					var function: Array = _get_palette_function(index)
+					if not function.is_empty():
+						functions.append(function)
+				for code: int in settings.controller.bindings.keys():
+					if settings.controller.bindings[code] in functions:
+						settings.controller.bindings.erase(code)
+			_after_edit(),
+		func() -> void:
+			pass,
+	)
 
 
 ## A preset button: save (or revert) the shown preset's edits, then ask the server for that preset.
@@ -712,13 +844,17 @@ func _ask_preset(preset: int) -> void:
 	if _get_changes().is_empty():
 		preset_wanted.emit(preset)
 		return
-	question_wanted.emit(ASK_SAVE, func() -> void:
-		changes_confirmed.emit(shown_preset, _get_changes())
-		_sent = get_key_map().copy()
-		preset_wanted.emit(preset), func() -> void:
-		settings.presets[shown_preset] = _sent.copy()
-		bindings_changed.emit()
-		preset_wanted.emit(preset))
+	question_wanted.emit(
+		ASK_SAVE,
+		func() -> void:
+			changes_confirmed.emit(shown_preset, _get_changes())
+			_sent = get_key_map().copy()
+			preset_wanted.emit(preset),
+		func() -> void:
+			settings.presets[shown_preset] = _sent.copy()
+			bindings_changed.emit()
+			preset_wanted.emit(preset),
+	)
 
 
 ## Whether pad [param code] is a trigger-layer slot holding Jump under a base button that holds Jump.

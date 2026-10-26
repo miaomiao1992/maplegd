@@ -44,9 +44,11 @@ func _ready() -> void:
 		thumb.name = "Thumb"
 		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		clip.add_child(thumb)
-	mouse_exited.connect(func() -> void:
-		_hovered = false
-		_show_thumb())
+	mouse_exited.connect(
+		func() -> void:
+			_hovered = false
+			_show_thumb(),
+	)
 	_show_thumb()
 
 

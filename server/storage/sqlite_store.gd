@@ -8,17 +8,16 @@ const SCHEMA_VERSION: int = 1
 const SCHEMA: Array[String] = [
 	"CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER)",
 	"CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE"
-			+ " NOCASE, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at INTEGER NOT NULL, data BLOB,"
-			+ " gm INTEGER NOT NULL DEFAULT 0)",
+	+ " NOCASE, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at INTEGER NOT NULL, data BLOB,"
+	+ " gm INTEGER NOT NULL DEFAULT 0)",
 	"CREATE TABLE IF NOT EXISTS characters (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL,"
-			+ " world INTEGER NOT NULL, name TEXT NOT NULL UNIQUE COLLATE NOCASE, level INTEGER NOT NULL DEFAULT 1,"
-			+ " job INTEGER NOT NULL DEFAULT 0, map_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL,"
-			+ " data BLOB)",
+	+ " world INTEGER NOT NULL, name TEXT NOT NULL UNIQUE COLLATE NOCASE, level INTEGER NOT NULL DEFAULT 1,"
+	+ " job INTEGER NOT NULL DEFAULT 0, map_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL," + " data BLOB)",
 	"CREATE INDEX IF NOT EXISTS characters_account ON characters (account_id, world)",
 	"CREATE TABLE IF NOT EXISTS houses (account_id INTEGER NOT NULL, world INTEGER NOT NULL, data BLOB,"
-			+ " PRIMARY KEY (account_id, world))",
+	+ " PRIMARY KEY (account_id, world))",
 	"CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, reporter_id INTEGER NOT NULL,"
-			+ " reported TEXT NOT NULL, reason INTEGER NOT NULL, created_at INTEGER NOT NULL, data BLOB)",
+	+ " reported TEXT NOT NULL, reason INTEGER NOT NULL, created_at INTEGER NOT NULL, data BLOB)",
 ]
 
 var _db: Object
@@ -63,20 +62,37 @@ func list_characters(account_id: int, world: int) -> Array[Dictionary]:
 func create_character(account_id: int, world: int, character_name: String, data: Dictionary) -> int:
 	if not find_character(character_name).is_empty():
 		return 0
-	var stats: Dictionary = data.get("stats", {})
-	if not _query("INSERT INTO characters (account_id, world, name, level, job, map_id, created_at, data) VALUES"
-			+ " (?, ?, ?, ?, ?, ?, ?, ?)", [account_id, world, character_name, int(stats.get("level", 1)),
-			int(stats.get("job", 0)), int(data.get("map_id", 0)), int(Time.get_unix_time_from_system()),
-			MessageCodec.encode(data)]):
+	var stats: Dictionary = data.get("stats", { })
+	if not _query(
+		"INSERT INTO characters (account_id, world, name, level, job, map_id, created_at, data) VALUES"
+		+ " (?, ?, ?, ?, ?, ?, ?, ?)",
+		[
+			account_id,
+			world,
+			character_name,
+			int(stats.get("level", 1)),
+			int(stats.get("job", 0)),
+			int(data.get("map_id", 0)),
+			int(Time.get_unix_time_from_system()),
+			MessageCodec.encode(data),
+		],
+	):
 		return 0
 	return int(_db.get("last_insert_rowid"))
 
 
 func save_character(character_id: int, data: Dictionary) -> bool:
-	var stats: Dictionary = data.get("stats", {})
-	return _query("UPDATE characters SET level = ?, job = ?, map_id = ?, data = ? WHERE id = ?",
-			[int(stats.get("level", 1)), int(stats.get("job", 0)), int(data.get("map_id", 0)),
-			MessageCodec.encode(data), character_id])
+	var stats: Dictionary = data.get("stats", { })
+	return _query(
+		"UPDATE characters SET level = ?, job = ?, map_id = ?, data = ? WHERE id = ?",
+		[
+			int(stats.get("level", 1)),
+			int(stats.get("job", 0)),
+			int(data.get("map_id", 0)),
+			MessageCodec.encode(data),
+			character_id,
+		],
+	)
 
 
 func delete_character(character_id: int) -> bool:
@@ -90,12 +106,17 @@ func find_account(account_name: String) -> Dictionary:
 ## An account record from the first of [param rows]: its data carries the gm column as "gm".
 func _account_row(rows: Array) -> Dictionary:
 	if rows.is_empty():
-		return {}
+		return { }
 	var row: Dictionary = rows[0]
 	var data: Dictionary = _decode(row.get("data"))
 	data["gm"] = int(row.get("gm", 0)) != 0
-	return {"id": int(row["id"]), "name": str(row["name"]), "password_hash": str(row["password_hash"]),
-		"salt": str(row["salt"]), "data": data}
+	return {
+		"id": int(row["id"]),
+		"name": str(row["name"]),
+		"password_hash": str(row["password_hash"]),
+		"salt": str(row["salt"]),
+		"data": data,
+	}
 
 
 func get_account(account_id: int) -> Dictionary:
@@ -105,8 +126,10 @@ func get_account(account_id: int) -> Dictionary:
 func create_account(account_name: String, password_hash: String, salt: String) -> int:
 	if not find_account(account_name).is_empty():
 		return 0
-	if not _query("INSERT INTO accounts (name, password_hash, salt, created_at, data) VALUES (?, ?, ?, ?, ?)",
-			[account_name, password_hash, salt, int(Time.get_unix_time_from_system()), MessageCodec.encode({})]):
+	if not _query(
+		"INSERT INTO accounts (name, password_hash, salt, created_at, data) VALUES (?, ?, ?, ?, ?)",
+		[account_name, password_hash, salt, int(Time.get_unix_time_from_system()), MessageCodec.encode({ })],
+	):
 		return 0
 	return int(_db.get("last_insert_rowid"))
 
@@ -143,14 +166,23 @@ func list_houses(world: int) -> Array[Dictionary]:
 func save_house(account_id: int, world: int, data: Dictionary) -> bool:
 	if data.is_empty():
 		return _query("DELETE FROM houses WHERE account_id = ? AND world = ?", [account_id, world])
-	return _query("INSERT OR REPLACE INTO houses (account_id, world, data) VALUES (?, ?, ?)",
-			[account_id, world, MessageCodec.encode(data)])
+	return _query(
+		"INSERT OR REPLACE INTO houses (account_id, world, data) VALUES (?, ?, ?)",
+		[account_id, world, MessageCodec.encode(data)],
+	)
 
 
 func save_report(report: Dictionary) -> bool:
-	return _query("INSERT INTO reports (reporter_id, reported, reason, created_at, data) VALUES (?, ?, ?, ?, ?)",
-			[int(report.get("reporter_id", 0)), str(report.get("reported", "")), int(report.get("reason", 0)),
-			int(Time.get_unix_time_from_system()), MessageCodec.encode(report)])
+	return _query(
+		"INSERT INTO reports (reporter_id, reported, reason, created_at, data) VALUES (?, ?, ?, ?, ?)",
+		[
+			int(report.get("reporter_id", 0)),
+			str(report.get("reported", "")),
+			int(report.get("reason", 0)),
+			int(Time.get_unix_time_from_system()),
+			MessageCodec.encode(report),
+		],
+	)
 
 
 func close() -> void:
@@ -177,12 +209,19 @@ func _select(statement: String, bindings: Array = []) -> Array:
 ## A character record from the first of [param rows], or an empty dictionary.
 func _character_row(rows: Array) -> Dictionary:
 	if rows.is_empty():
-		return {}
+		return { }
 	var row: Dictionary = rows[0]
-	return {"id": int(row["id"]), "account_id": int(row["account_id"]), "world": int(row["world"]),
-		"name": str(row["name"]), "level": int(row["level"]), "job": int(row["job"]), "map_id": int(row["map_id"]),
-		"data": _decode(row.get("data"))}
+	return {
+		"id": int(row["id"]),
+		"account_id": int(row["account_id"]),
+		"world": int(row["world"]),
+		"name": str(row["name"]),
+		"level": int(row["level"]),
+		"job": int(row["job"]),
+		"map_id": int(row["map_id"]),
+		"data": _decode(row.get("data")),
+	}
 
 
 func _decode(blob: Variant) -> Dictionary:
-	return MessageCodec.decode(PackedByteArray(blob)) if blob is PackedByteArray else {}
+	return MessageCodec.decode(PackedByteArray(blob)) if blob is PackedByteArray else { }

@@ -9,9 +9,30 @@ class_name FaceExpression
 extends RefCounted
 
 ## Face actions by expression number.
-const NAMES: Array[StringName] = [&"blink", &"hit", &"smile", &"troubled", &"cry", &"angry", &"bewildered",
-		&"stunned", &"vomit", &"oops", &"cheers", &"chu", &"wink", &"pain", &"glitter", &"blaze", &"shine", &"love",
-		&"despair", &"hum", &"bowing", &"hot"]
+const NAMES: Array[StringName] = [
+	&"blink",
+	&"hit",
+	&"smile",
+	&"troubled",
+	&"cry",
+	&"angry",
+	&"bewildered",
+	&"stunned",
+	&"vomit",
+	&"oops",
+	&"cheers",
+	&"chu",
+	&"wink",
+	&"pain",
+	&"glitter",
+	&"blaze",
+	&"shine",
+	&"love",
+	&"despair",
+	&"hum",
+	&"bowing",
+	&"hot",
+]
 const REST: int = 0
 const HIT: int = 1
 const VOMIT: int = 8

@@ -57,7 +57,10 @@ func build_extras(layout: UiLayoutData) -> void:
 func _ready() -> void:
 	var rows: Control = get_node(ROWS)
 	rows.gui_input.connect(_on_rows_input)
-	rows.mouse_exited.connect(func() -> void: _update_tool_tip(-1, Vector2.ZERO))
+	rows.mouse_exited.connect(
+		func() -> void:
+			_update_tool_tip(-1, Vector2.ZERO),
+	)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name.capitalize())
 		Hud.add_button_sounds(button)
@@ -97,12 +100,20 @@ func _show_rows() -> void:
 		var color: Color = Color.WHITE if index == selected else Color.BLACK
 		var shown: String = str(buddy_client.blacklist[index]["name"])
 		if font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH:
-			while shown.length() > 1 and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1,
-					FONT_SIZE).x > NAME_WIDTH:
+			while (
+				shown.length() > 1
+				and font.get_string_size(shown + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > NAME_WIDTH
+			):
 				shown = shown.left(-1)
 			shown += "..."
-		UiNodeCanvas.text(rows, font, at + Vector2(NAME_X, NAME_TOP + font.get_ascent(FONT_SIZE)), shown,
-				FONT_SIZE, color)
+		UiNodeCanvas.text(
+			rows,
+			font,
+			at + Vector2(NAME_X, NAME_TOP + font.get_ascent(FONT_SIZE)),
+			shown,
+			FONT_SIZE,
+			color,
+		)
 
 
 func _add_canvas(rows: Control, layout: UiLayoutData, path: String, at: Vector2) -> void:
@@ -153,11 +164,22 @@ func _on_rows_input(event: InputEvent) -> void:
 	refresh()
 	if click.button_index == MOUSE_BUTTON_RIGHT and selected >= 0:
 		var entry: Dictionary = buddy_client.blacklist[selected]
-		hud.show_context_menu([["BtMemo", func() -> void:
-			var dialog := BuddyDialog.open(BuddyDialog.Kind.MEMO, [], str(entry["name"]))
-			dialog.confirmed.connect(func(memo: String, _unused: String) -> void:
-				buddy_client.request(Packet.BLACKLIST_MEMO, {"name": entry["name"], "memo": memo}))
-			hud.show_dialog(dialog)]] as Array[Array], click.global_position)
+		hud.show_context_menu(
+			[
+				[
+					"BtMemo",
+					func() -> void:
+						var dialog := BuddyDialog.open(BuddyDialog.Kind.MEMO, [], str(entry["name"]))
+						dialog.confirmed.connect(
+							func(memo: String, _unused: String) -> void:
+								buddy_client.request(Packet.BLACKLIST_MEMO, { "name": entry["name"], "memo": memo }),
+						)
+						hud.show_dialog(dialog),
+				]
+			]
+			as Array[Array],
+			click.global_position,
+		)
 
 
 func _on_button(button_name: String) -> void:
@@ -166,7 +188,7 @@ func _on_button(button_name: String) -> void:
 			hud.open_blacklist_add()
 		"delete":
 			if selected >= 0:
-				buddy_client.request(Packet.BLACKLIST_DELETE, {"name": buddy_client.blacklist[selected]["name"]})
+				buddy_client.request(Packet.BLACKLIST_DELETE, { "name": buddy_client.blacklist[selected]["name"] })
 
 
 ## The "Blacklist Information" tooltip of entry [param index] at the cursor [param at] (hidden for −1).

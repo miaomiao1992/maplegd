@@ -10,7 +10,7 @@ extends Control
 const HIGHLIGHT := Color8(0xFF, 0xCC, 0x00)
 const BREAK_AFTER: String = ",.:;"
 ## "#xx" escapes for characters the codes use.
-const HEX_ESCAPES: Dictionary[String, String] = {"23": "#", "5C": "\\", "3C": "<", "3E": ">", "26": "&"}
+const HEX_ESCAPES: Dictionary[String, String] = { "23": "#", "5C": "\\", "3C": "<", "3E": ">", "26": "&" }
 
 ## [text, color] runs, left to right (exported, so a scene keeps lines built ahead).
 @export var runs: Array[Array] = []:
@@ -74,8 +74,16 @@ static func parse(text: String, color: Color, highlight: Color = HIGHLIGHT) -> A
 ## [param reach]: break before the character that would reach past [param width] (dialog texts), instead of once
 ## the pen has passed it (tooltips). [param keep_space]: a break at a space keeps it at the next line's start (the
 ## tooltip's dye line, live).
-static func wrap(text: String, color: Color, text_font: Font, text_size: int, width: float,
-		reach: bool = false, keep_space: bool = false, highlight: Color = HIGHLIGHT) -> Array[Array]:
+static func wrap(
+	text: String,
+	color: Color,
+	text_font: Font,
+	text_size: int,
+	width: float,
+	reach: bool = false,
+	keep_space: bool = false,
+	highlight: Color = HIGHLIGHT,
+) -> Array[Array]:
 	var lines: Array[Array] = []
 	for characters: Array in parse(text, color, highlight):
 		var start: int = 0
@@ -92,8 +100,7 @@ static func wrap(text: String, color: Color, text_font: Font, text_size: int, wi
 
 
 ## Where the line starting at [param start] ends: all of it when it fits, else back at the last break.
-static func _fit(characters: Array, start: int, text_font: Font, text_size: int, width: float,
-		reach: bool) -> int:
+static func _fit(characters: Array, start: int, text_font: Font, text_size: int, width: float, reach: bool) -> int:
 	var pen: float = 0.0
 	var last_break: int = -1
 	for index: int in range(start, characters.size()):

@@ -39,12 +39,19 @@ func build() -> void:
 func _ready() -> void:
 	var edit: LineEdit = get_node(^"Edit")
 	edit.text_changed.connect(_on_text_changed)
-	edit.text_submitted.connect(func(_text: String) -> void:
-		if not _shown.is_empty():
-			_pick(0))
-	edit.focus_exited.connect(func() -> void: _hide_list.call_deferred())
+	edit.text_submitted.connect(
+		func(_text: String) -> void:
+			if not _shown.is_empty():
+				_pick(0),
+	)
+	edit.focus_exited.connect(
+		func() -> void:
+			_hide_list.call_deferred(),
+	)
 	(get_node(^"Matches") as ItemList).item_clicked.connect(
-			func(index: int, _at: Vector2, _button: int) -> void: _pick(index))
+		func(index: int, _at: Vector2, _button: int) -> void:
+			_pick(index),
+	)
 
 
 ## The id to use: the picked match's, else the typed text when it is a number, else -1.

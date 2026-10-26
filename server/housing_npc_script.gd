@@ -6,10 +6,17 @@
 class_name HousingNpcScript
 extends NpcScript
 
-enum Role { AGENT, REGISTRAR, DOORBELL, MAILBOX }
+enum Role {
+	AGENT,
+	REGISTRAR,
+	DOORBELL,
+	MAILBOX,
+}
 
 const AGENT_OFFER: String = "Looking for a place of your own? A house in %s costs #b%d mesos#k. Would you like to buy it?"
-const AGENT_RULES: String = "Only a citizen of %s of the #bVisitor#k grade or higher can buy a house here. You may own only one house."
+const AGENT_RULES: String = (
+	"Only a citizen of %s of the #bVisitor#k grade or higher can buy a house here. You may own only one house."
+)
 const AGENT_DONE: String = "Congratulations! The house is yours. Ring the doorbell to visit your new home."
 const NO_MESOS: String = "You don't have enough mesos."
 const REGISTRAR_MENU: String = "I keep the town's house records. What can I do for you?\r\n#L0#I want to give up my house.#l"
@@ -38,9 +45,11 @@ func talk() -> void:
 func _sell(housing: ServerHousing) -> void:
 	var town_name: String = Citizenship.TOWN_NAMES[town]
 	var character: ServerCharacter = get_character()
-	if not housing.get_house(ServerHousing.get_owner_key(session)).is_empty() \
-			or ServerCitizenship.get_active_town(character) != town \
-			or int(ServerCitizenship.get_town(character, town)["grade"]) < ServerHousing.MIN_GRADE:
+	if (
+		not housing.get_house(ServerHousing.get_owner_key(session)).is_empty()
+		or ServerCitizenship.get_active_town(character) != town
+		or int(ServerCitizenship.get_town(character, town)["grade"]) < ServerHousing.MIN_GRADE
+	):
 		await say(todo(AGENT_RULES % town_name))
 		return
 	if await ask_yes_no(todo(AGENT_OFFER % [town_name, ServerHousing.PRICE])) != YES:

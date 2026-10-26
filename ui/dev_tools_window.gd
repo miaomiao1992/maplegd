@@ -31,27 +31,58 @@ const UI_NAME: String = "DevTools"
 const WINDOW_SIZE := Vector2(540, 470)
 const CHARACTER: NodePath = ^"Panel/Box/Tabs/Character/Tabs"
 ## The Stats sub-tab's fields: [CharacterStats name, label, low, high].
-const STAT_ROWS: Array[Array] = [["level", "Level", 1, 200], ["strength", "STR", 0, 32767],
-	["dexterity", "DEX", 0, 32767], ["intelligence", "INT", 0, 32767], ["luck", "LUK", 0, 32767],
-	["ap", "AP", 0, 32767], ["sp", "SP (this job)", 0, 32767], ["hp", "HP", 0, 500000], ["mp", "MP", 0, 500000],
-	["max_hp", "Max HP (base)", 1, 500000], ["max_mp", "Max MP (base)", 0, 500000], ["fame", "Fame", -30000, 30000]]
+const STAT_ROWS: Array[Array] = [
+	["level", "Level", 1, 200],
+	["strength", "STR", 0, 32767],
+	["dexterity", "DEX", 0, 32767],
+	["intelligence", "INT", 0, 32767],
+	["luck", "LUK", 0, 32767],
+	["ap", "AP", 0, 32767],
+	["sp", "SP (this job)", 0, 32767],
+	["hp", "HP", 0, 500000],
+	["mp", "MP", 0, 500000],
+	["max_hp", "Max HP (base)", 1, 500000],
+	["max_mp", "Max MP (base)", 0, 500000],
+	["fame", "Fame", -30000, 30000],
+]
 ## The Overrides sub-tab: [CharacterStats total, label].
-const OVERRIDE_ROWS: Array[Array] = [["total_strength", "STR"], ["total_dexterity", "DEX"],
-	["total_intelligence", "INT"], ["total_luck", "LUK"], ["total_max_hp", "Max HP"], ["total_max_mp", "Max MP"],
-	["weapon_attack", "Weapon ATT"], ["attack_power", "Attack power"], ["magic_attack", "Magic ATT"],
-	["physical_defense", "Weapon DEF"], ["magic_defense", "Magic DEF"], ["accuracy", "Accuracy"],
-	["avoidability", "Avoidability"], ["critical_rate", "Critical rate %"], ["critical_damage", "Critical damage %"],
-	["total_speed", "Speed %"], ["total_jump", "Jump %"]]
+const OVERRIDE_ROWS: Array[Array] = [
+	["total_strength", "STR"],
+	["total_dexterity", "DEX"],
+	["total_intelligence", "INT"],
+	["total_luck", "LUK"],
+	["total_max_hp", "Max HP"],
+	["total_max_mp", "Max MP"],
+	["weapon_attack", "Weapon ATT"],
+	["attack_power", "Attack power"],
+	["magic_attack", "Magic ATT"],
+	["physical_defense", "Weapon DEF"],
+	["magic_defense", "Magic DEF"],
+	["accuracy", "Accuracy"],
+	["avoidability", "Avoidability"],
+	["critical_rate", "Critical rate %"],
+	["critical_damage", "Critical damage %"],
+	["total_speed", "Speed %"],
+	["total_jump", "Jump %"],
+]
 ## The inventory tabs with slot counts: [tab, label].
-const SLOT_ROWS: Array[Array] = [[ItemData.Tab.EQUIP, "Equip"], [ItemData.Tab.USE, "Use"],
-	[ItemData.Tab.SETUP, "Set-up"], [ItemData.Tab.ETC, "Etc"], [ItemData.Tab.CASH, "Cash"]]
+const SLOT_ROWS: Array[Array] = [
+	[ItemData.Tab.EQUIP, "Equip"],
+	[ItemData.Tab.USE, "Use"],
+	[ItemData.Tab.SETUP, "Set-up"],
+	[ItemData.Tab.ETC, "Etc"],
+	[ItemData.Tab.CASH, "Cash"],
+]
 const QUEST_STATES: Array[String] = ["Not started", "Started", "Completed"]
 const TABS: NodePath = ^"Panel/Box/Tabs"
 ## The rate spin boxes and the switch check boxes, by [DevSettings] name: [tab, label].
 const RATE_ROWS: Array[Array] = [["exp_rate", "EXP rate"], ["meso_rate", "Meso rate"], ["drop_rate", "Drop rate"]]
-const SWITCH_ROWS: Array[Array] = [["drop_all", "Rates", "Mobs drop everything they can"],
-	["god_mode", "Cheats", "Godmode (no damage, no MP spent)"], ["sure_scrolls", "Cheats", "Scrolls always succeed"],
-	["freeze_pet", "Cheats", "Freeze pet fullness"]]
+const SWITCH_ROWS: Array[Array] = [
+	["drop_all", "Rates", "Mobs drop everything they can"],
+	["god_mode", "Cheats", "Godmode (no damage, no MP spent)"],
+	["sure_scrolls", "Cheats", "Scrolls always succeed"],
+	["freeze_pet", "Cheats", "Freeze pet fullness"],
+]
 const ZOOM_MIN: float = 0.25
 const ZOOM_MAX: float = 4.0
 
@@ -115,8 +146,10 @@ func build_extras() -> void:
 	for row: Array in SWITCH_ROWS:
 		_add_check(tabs.get_node(NodePath(row[1])), row[0], row[2])
 	_add_spin_row(rates, "respawn", "Mob respawn (s)", -1, DevSettings.RESPAWN_MAX_MS / 1000.0, 0.1, -1).suffix = "s"
-	_add_label(rates, "Mob respawn: how long killed mobs take to come back on your map, bosses too (-1: the map's "
-			+ "own timing).")
+	_add_label(
+		rates,
+		"Mob respawn: how long killed mobs take to come back on your map, bosses too (-1: the map's " + "own timing).",
+	)
 	var debug: Control = tabs.get_node(^"Debug")
 	_add_check(debug, "debug_info", "Show debug info (position, foothold, FPS, ping…)")
 	_add_check(debug, "hitboxes", "Show hitboxes, footholds and ladders")
@@ -286,8 +319,15 @@ static func _add_check(page: Control, check_name: String, text: String) -> Check
 	return check
 
 
-static func _add_spin_row(page: Control, spin_name: String, text: String, low: float, high: float, step: float,
-		value: float) -> SpinBox:
+static func _add_spin_row(
+	page: Control,
+	spin_name: String,
+	text: String,
+	low: float,
+	high: float,
+	step: float,
+	value: float,
+) -> SpinBox:
 	var row := HBoxContainer.new()
 	row.name = spin_name + "_row"
 	page.add_child(row)
@@ -310,12 +350,20 @@ func _ready() -> void:
 	var tabs: Control = get_node(TABS)
 	for row: Array in RATE_ROWS:
 		var spin: SpinBox = tabs.get_node("Rates/%s_row/%s" % [row[0], row[0]])
-		spin.value_changed.connect(func(value: float) -> void: _report(row[0], value))
+		spin.value_changed.connect(
+			func(value: float) -> void:
+				_report(row[0], value),
+		)
 	for row: Array in SWITCH_ROWS:
 		var check: CheckButton = tabs.get_node("%s/%s" % [row[1], row[0]])
-		check.toggled.connect(func(on: bool) -> void: _report(row[0], on))
-	(tabs.get_node(^"Rates/respawn_row/respawn") as SpinBox).value_changed.connect(func(seconds: float) -> void:
-		_report("respawn_ms", -1 if seconds < 0.0 else roundi(seconds * 1000.0)))
+		check.toggled.connect(
+			func(on: bool) -> void:
+				_report(row[0], on),
+		)
+	(tabs.get_node(^"Rates/respawn_row/respawn") as SpinBox).value_changed.connect(
+		func(seconds: float) -> void:
+			_report("respawn_ms", -1 if seconds < 0.0 else roundi(seconds * 1000.0)),
+	)
 	(tabs.get_node(^"Debug/debug_info") as CheckButton).toggled.connect(debug_info_toggled.emit)
 	(tabs.get_node(^"Debug/hitboxes") as CheckButton).toggled.connect(hitboxes_toggled.emit)
 	(tabs.get_node(^"Debug/zoom_row/zoom") as SpinBox).value_changed.connect(zoom_changed.emit)
@@ -323,72 +371,121 @@ func _ready() -> void:
 	(tabs.get_node(^"Control/pickup") as CheckButton).toggled.connect(pickup_toggled.emit)
 	_connect_character()
 	(tabs.get_node(^"Control/vacuum") as CheckButton).toggled.connect(vacuum_toggled.emit)
-	var search: Callable = func(path: String) -> int: return (tabs.get_node(path) as DevSearchBox).get_id()
-	var amount: Callable = func(path: String) -> int: return int((tabs.get_node(path) as SpinBox).value)
-	(tabs.get_node(^"Warp/warp") as Button).pressed.connect(func() -> void:
-		if search.call("Warp/map") >= 0:
-			warp_requested.emit(search.call("Warp/map")))
-	(tabs.get_node(^"Warp/talk") as Button).pressed.connect(func() -> void:
-		if search.call("Warp/npc") >= 0:
-			talk_requested.emit(search.call("Warp/npc")))
-	(tabs.get_node(^"Spawn/spawn") as Button).pressed.connect(func() -> void:
-		if search.call("Spawn/mob") >= 0:
-			spawn_requested.emit(search.call("Spawn/mob"), amount.call("Spawn/mob_count_row/mob_count")))
+	var search: Callable = func(path: String) -> int:
+		return (tabs.get_node(path) as DevSearchBox).get_id()
+	var amount: Callable = func(path: String) -> int:
+		return int((tabs.get_node(path) as SpinBox).value)
+	(tabs.get_node(^"Warp/warp") as Button).pressed.connect(
+		func() -> void:
+			if search.call("Warp/map") >= 0:
+				warp_requested.emit(search.call("Warp/map")),
+	)
+	(tabs.get_node(^"Warp/talk") as Button).pressed.connect(
+		func() -> void:
+			if search.call("Warp/npc") >= 0:
+				talk_requested.emit(search.call("Warp/npc")),
+	)
+	(tabs.get_node(^"Spawn/spawn") as Button).pressed.connect(
+		func() -> void:
+			if search.call("Spawn/mob") >= 0:
+				spawn_requested.emit(search.call("Spawn/mob"), amount.call("Spawn/mob_count_row/mob_count")),
+	)
 	for drop: bool in [false, true]:
 		(tabs.get_node("Items/ItemButtons/%s" % ("drop" if drop else "give")) as Button).pressed.connect(
-				func() -> void:
-					if search.call("Items/item") >= 0:
-						item_requested.emit(search.call("Items/item"), amount.call("Items/item_count_row/item_count"),
-								(tabs.get_node(^"Items/best") as CheckButton).button_pressed, drop))
+			func() -> void:
+				if search.call("Items/item") >= 0:
+					item_requested.emit(
+						search.call("Items/item"),
+						amount.call("Items/item_count_row/item_count"),
+						(tabs.get_node(^"Items/best") as CheckButton).button_pressed,
+						drop,
+					),
+		)
 	(get_node(^"Panel/Box/TitleBar/Title") as Label).gui_input.connect(_on_title_input)
 
 
 func _connect_character() -> void:
 	var tabs: Control = get_node(CHARACTER)
-	var spin: Callable = func(path: String) -> int: return int((tabs.get_node(path) as SpinBox).value)
+	var spin: Callable = func(path: String) -> int:
+		return int((tabs.get_node(path) as SpinBox).value)
 	(get_node(^"Panel/Box/Tabs/Character/Refresh") as Button).pressed.connect(refresh_requested.emit)
-	(tabs.get_node(^"Stats/List/apply_stats") as Button).pressed.connect(func() -> void:
-		var values: Dictionary = {"job": (tabs.get_node(^"Stats/List/job_row/job") as OptionButton).get_selected_id()}
-		for row: Array in STAT_ROWS:
-			values[row[0]] = spin.call("Stats/List/%s_row/%s" % [row[0], row[0]])
-		stats_requested.emit(values))
-	(tabs.get_node(^"Overrides/List/apply_overrides") as Button).pressed.connect(func() -> void:
-		var overrides: Dictionary = {}
-		for row: Array in OVERRIDE_ROWS:
-			if (tabs.get_node("Overrides/List/%s_row/on" % row[0]) as CheckButton).button_pressed:
-				overrides[row[0]] = spin.call("Overrides/List/%s_row/value" % row[0])
-		var speed_on: bool = (tabs.get_node(^"Overrides/List/attack_speed_row/on") as CheckButton).button_pressed
-		settings_changed.emit({"stat_overrides": overrides,
-			"attack_speed": spin.call("Overrides/List/attack_speed_row/value") if speed_on else -1}))
-	(tabs.get_node(^"Look/List/apply_look") as Button).pressed.connect(func() -> void:
-		look_requested.emit((tabs.get_node(^"Look/List/skin_row/skin") as OptionButton).get_selected_id(),
+	(tabs.get_node(^"Stats/List/apply_stats") as Button).pressed.connect(
+		func() -> void:
+			var values: Dictionary = {
+				"job": (tabs.get_node(^"Stats/List/job_row/job") as OptionButton).get_selected_id()
+			}
+			for row: Array in STAT_ROWS:
+				values[row[0]] = spin.call("Stats/List/%s_row/%s" % [row[0], row[0]])
+			stats_requested.emit(values),
+	)
+	(tabs.get_node(^"Overrides/List/apply_overrides") as Button).pressed.connect(
+		func() -> void:
+			var overrides: Dictionary = { }
+			for row: Array in OVERRIDE_ROWS:
+				if (tabs.get_node("Overrides/List/%s_row/on" % row[0]) as CheckButton).button_pressed:
+					overrides[row[0]] = spin.call("Overrides/List/%s_row/value" % row[0])
+			var speed_on: bool = (tabs.get_node(^"Overrides/List/attack_speed_row/on") as CheckButton).button_pressed
+			settings_changed.emit(
+				{
+					"stat_overrides": overrides,
+					"attack_speed": spin.call("Overrides/List/attack_speed_row/value") if speed_on else -1,
+				}
+			),
+	)
+	(tabs.get_node(^"Look/List/apply_look") as Button).pressed.connect(
+		func() -> void:
+			look_requested.emit(
+				(tabs.get_node(^"Look/List/skin_row/skin") as OptionButton).get_selected_id(),
 				(tabs.get_node(^"Look/List/face") as DevSearchBox).get_id(),
-				(tabs.get_node(^"Look/List/hair") as DevSearchBox).get_id()))
-	(tabs.get_node(^"Buffs/List/give_buff") as Button).pressed.connect(func() -> void:
-		var skill_id: int = (tabs.get_node(^"Buffs/List/buff") as DevSearchBox).get_id()
-		if skill_id >= 0:
-			buff_requested.emit(skill_id, spin.call("Buffs/List/buff_level_row/buff_level")))
-	(tabs.get_node(^"Quests/List/apply_quest") as Button).pressed.connect(func() -> void:
-		var quest_id: int = (tabs.get_node(^"Quests/List/quest") as DevSearchBox).get_id()
-		if quest_id >= 0:
-			quest_requested.emit(quest_id, (tabs.get_node(^"Quests/List/state") as OptionButton).get_selected_id(),
-					(tabs.get_node(^"Quests/List/value") as LineEdit).text))
-	(tabs.get_node(^"Slots/List/apply_slots") as Button).pressed.connect(func() -> void:
-		var slots: Dictionary = {}
-		for row: Array in SLOT_ROWS:
-			slots[row[0]] = spin.call("Slots/List/tab_%d_row/tab_%d" % [row[0], row[0]])
-		slots_requested.emit(slots, spin.call("Slots/List/storage_row/storage")))
-	(tabs.get_node(^"Pet/List/apply_pet") as Button).pressed.connect(func() -> void:
-		pet_requested.emit({"name": (tabs.get_node(^"Pet/List/pet_name") as LineEdit).text,
-			"level": spin.call("Pet/List/pet_level_row/pet_level"),
-			"closeness": spin.call("Pet/List/closeness_row/closeness"),
-			"fullness": spin.call("Pet/List/fullness_row/fullness")}))
+				(tabs.get_node(^"Look/List/hair") as DevSearchBox).get_id(),
+			),
+	)
+	(tabs.get_node(^"Buffs/List/give_buff") as Button).pressed.connect(
+		func() -> void:
+			var skill_id: int = (tabs.get_node(^"Buffs/List/buff") as DevSearchBox).get_id()
+			if skill_id >= 0:
+				buff_requested.emit(skill_id, spin.call("Buffs/List/buff_level_row/buff_level")),
+	)
+	(tabs.get_node(^"Quests/List/apply_quest") as Button).pressed.connect(
+		func() -> void:
+			var quest_id: int = (tabs.get_node(^"Quests/List/quest") as DevSearchBox).get_id()
+			if quest_id >= 0:
+				quest_requested.emit(
+					quest_id,
+					(tabs.get_node(^"Quests/List/state") as OptionButton).get_selected_id(),
+					(tabs.get_node(^"Quests/List/value") as LineEdit).text,
+				),
+	)
+	(tabs.get_node(^"Slots/List/apply_slots") as Button).pressed.connect(
+		func() -> void:
+			var slots: Dictionary = { }
+			for row: Array in SLOT_ROWS:
+				slots[row[0]] = spin.call("Slots/List/tab_%d_row/tab_%d" % [row[0], row[0]])
+			slots_requested.emit(slots, spin.call("Slots/List/storage_row/storage")),
+	)
+	(tabs.get_node(^"Pet/List/apply_pet") as Button).pressed.connect(
+		func() -> void:
+			pet_requested.emit(
+				{
+					"name": (tabs.get_node(^"Pet/List/pet_name") as LineEdit).text,
+					"level": spin.call("Pet/List/pet_level_row/pet_level"),
+					"closeness": spin.call("Pet/List/closeness_row/closeness"),
+					"fullness": spin.call("Pet/List/fullness_row/fullness"),
+				}
+			),
+	)
 
 
 ## Fills the Character tab from [param stats] (base stats, job, the overrides in [param settings]), [param look]
 ## ("skin"), [param slots] (tab → count), [param storage] and [param pet] (its record, empty for none).
-func show_character(stats: CharacterStats, settings: Dictionary, look: Dictionary, slots: Dictionary,
-		storage: int, pet: Dictionary) -> void:
+func show_character(
+	stats: CharacterStats,
+	settings: Dictionary,
+	look: Dictionary,
+	slots: Dictionary,
+	storage: int,
+	pet: Dictionary,
+) -> void:
 	var tabs: Control = get_node(CHARACTER)
 	var set_spin: Callable = func(path: String, value: int) -> void:
 		(tabs.get_node(path) as SpinBox).set_value_no_signal(value)
@@ -397,10 +494,9 @@ func show_character(stats: CharacterStats, settings: Dictionary, look: Dictionar
 	for row: Array in STAT_ROWS:
 		var value: int = int(stats.sp.get(stats.job, 0)) if row[0] == "sp" else int(stats.get(row[0]))
 		set_spin.call("Stats/List/%s_row/%s" % [row[0], row[0]], value)
-	var overrides: Dictionary = settings.get("stat_overrides", {})
+	var overrides: Dictionary = settings.get("stat_overrides", { })
 	for row: Array in OVERRIDE_ROWS:
-		(tabs.get_node("Overrides/List/%s_row/on" % row[0]) as CheckButton).set_pressed_no_signal(
-				overrides.has(row[0]))
+		(tabs.get_node("Overrides/List/%s_row/on" % row[0]) as CheckButton).set_pressed_no_signal(overrides.has(row[0]))
 		set_spin.call("Overrides/List/%s_row/value" % row[0], int(overrides.get(row[0], stats.get(row[0]))))
 	var speed: int = int(settings.get("attack_speed", -1))
 	(tabs.get_node(^"Overrides/List/attack_speed_row/on") as CheckButton).set_pressed_no_signal(speed >= 0)
@@ -418,7 +514,7 @@ func show_character(stats: CharacterStats, settings: Dictionary, look: Dictionar
 
 func _report(key: String, value: Variant) -> void:
 	if not _quiet:
-		settings_changed.emit({key: value})
+		settings_changed.emit({ key: value })
 
 
 ## Shows the server's switches ([param values]: [method DevSettings.to_dictionary]) without sending them back.

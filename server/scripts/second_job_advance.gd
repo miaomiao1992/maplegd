@@ -18,8 +18,11 @@ func talk() -> void:
 	for index: int in branches.size():
 		names.append("#r%s#k" % branches[index][1])
 		menu += "\r\n#L%d#%s#l" % [index, branches[index][1]]
-	if await say(todo("I see you have done well. I will allow you to take the next step on your long road."), false,
-			true) != NEXT:
+	if await say(
+		todo("I see you have done well. I will allow you to take the next step on your long road."),
+		false,
+		true,
+	) != NEXT:
 		return
 	if await say(todo("You may be ready to take the next step as %s." % " or ".join(names)), true, true) != NEXT:
 		return

@@ -93,12 +93,17 @@ const LOCK_X: int = 7
 const ONE_OF_A_KIND_SALE: String = "One-of-a-kind items cannot be \nrepurchased when sold."
 ## Result messages by code (npcs.md "Shops" 8).
 const RESULT_TEXTS: Dictionary[int, String] = {
-	1: "The vendor doesn't have enough in stock.", 11: "The vendor doesn't have enough in stock.",
-	2: NO_MESOS, 17: NO_MESOS, 7: "That item cannot be purchased right now.",
+	1: "The vendor doesn't have enough in stock.",
+	11: "The vendor doesn't have enough in stock.",
+	2: NO_MESOS,
+	17: NO_MESOS,
+	7: "That item cannot be purchased right now.",
 	9: "Please check if your inventory is full or not.",
 	13: "You can't sell that item right now. You already have too many mesos on you.",
-	20: "You need more items", 21: "You must be under lv.%d to purchase this item",
-	22: "You must be over lv.%d to purchase this item", 23: "You can no longer purchase this item.",
+	20: "You need more items",
+	21: "You must be under lv.%d to purchase this item",
+	22: "You must be over lv.%d to purchase this item",
+	23: "You can no longer purchase this item.",
 	26: "Shop restocked.\r\nPlease close and reopen the window.",
 }
 const UNKNOWN_ERROR: String = "An unknown error prevented\r\nthe trade from completing."
@@ -140,7 +145,6 @@ var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
 var _dragging: bool = false
 var _drag_offset := Vector2.ZERO
-
 
 var _repaint_queued: bool = false
 
@@ -213,17 +217,29 @@ func _ready() -> void:
 	(get_node(^"Sell") as TextureButton).pressed.connect(_sell)
 	(get_node(^"Exit") as TextureButton).pressed.connect(close_requested.emit)
 	for row: int in ROWS:
-		(get_node("Recharge%d" % (row + 1)) as TextureButton).pressed.connect(func() -> void: _recharge(row))
+		(get_node("Recharge%d" % (row + 1)) as TextureButton).pressed.connect(
+			func() -> void:
+				_recharge(row),
+		)
 	for bar: StringName in [&"BuyScroll", &"SellScroll"]:
-		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(func(_first: int) -> void: refresh())
+		(get_node(NodePath(bar)) as UiScrollBar).scrolled.connect(
+			func(_first: int) -> void:
+				refresh(),
+		)
 	add_figures(self, npc_id, &"shop" if npc_id == SHOP_ACTION_NPC else &"stand", NPC_AT, avatar_parts, AVATAR_AT)
 	refresh()
 
 
 ## Puts the NPC (looping [param action], facing right) at [param npc_at] and the character (standing, facing left) at
 ## [param avatar_at] in [param window]'s top boxes, above the image and below the buttons.
-static func add_figures(window: Control, npc: int, action: StringName, npc_at: Vector2, parts: Array[AvatarPartData],
-		avatar_at: Vector2) -> void:
+static func add_figures(
+	window: Control,
+	npc: int,
+	action: StringName,
+	npc_at: Vector2,
+	parts: Array[AvatarPartData],
+	avatar_at: Vector2,
+) -> void:
 	var data: NpcData = Assets.npc(npc)
 	var animation: SpriteAnimationData = data.get_animation(action) if data != null else null
 	if animation == null and data != null:
@@ -299,11 +315,16 @@ func _row_y(row: int) -> int:
 ## The sell pane's rows: [slot, entry] of the chosen tab, in slot order (worn equipment and items shops don't take
 ## left out: [method ItemData.is_sellable]).
 func _get_sell_items() -> Array:
-	var slots: Dictionary = inventory.get(SELL_TABS[_sell_tab], {}) if inventory != null else {}
-	var keys: Array = slots.keys().filter(func(slot: int) -> bool:
-			return slot > 0 and ItemData.is_sellable(int(slots[slot][0])))
+	var slots: Dictionary = inventory.get(SELL_TABS[_sell_tab], { }) if inventory != null else { }
+	var keys: Array = slots.keys().filter(
+		func(slot: int) -> bool:
+			return slot > 0 and ItemData.is_sellable(int(slots[slot][0])),
+	)
 	keys.sort()
-	return keys.map(func(slot: int) -> Array: return [slot, slots[slot]])
+	return keys.map(
+		func(slot: int) -> Array:
+			return [slot, slots[slot]],
+	)
 
 
 ## The cost to fill a rechargeable stack the shop sells; 0 when it can't be recharged here.
@@ -349,8 +370,13 @@ func _add_content() -> void:
 		if int(good.get("count", 1)) > 1:
 			_add_count(int(good["count"]), Vector2(BUY_LEFT, y + 20))
 		var color: Color = SELECTED_COLOR if selected else NORMAL_COLOR
-		_add_text(font, FONT_SIZE, _cut(font, _get_item_name(int(good["item_id"])), NAME_WIDTH),
-				Vector2(BUY_NAME_X, y + 2), color)
+		_add_text(
+			font,
+			FONT_SIZE,
+			_cut(font, _get_item_name(int(good["item_id"])), NAME_WIDTH),
+			Vector2(BUY_NAME_X, y + 2),
+			color,
+		)
 		if meso_icon != null:
 			UiNodeCanvas.texture(_canvas, meso_icon.texture, Vector2(BUY_NAME_X, y + 20))
 		_add_buy_price(font, good, y, color)
@@ -380,8 +406,9 @@ func _add_content() -> void:
 		if meso_icon != null:
 			UiNodeCanvas.texture(_canvas, meso_icon.texture, Vector2(SELL_NAME_X, y + 20))
 		var item: ItemData = Assets.item(item_id)
-		var unit: int = item.get_sell_price(int(entry[1]) if ItemData.is_rechargeable(item_id) else 1) \
-				if item != null else 0
+		var unit: int = (
+			item.get_sell_price(int(entry[1]) if ItemData.is_rechargeable(item_id) else 1) if item != null else 0
+		)
 		_add_text(font, FONT_SIZE, format_number(unit) + MESOS_SUFFIX, Vector2(SELL_PRICE_X, y + 20), color)
 		if recharge > 0:
 			var text: String = RECHARGE_TEXT % recharge
@@ -552,8 +579,18 @@ func _update_tool_tip(at: Vector2) -> void:
 		if index < items.size():
 			entry = items[index][1]
 			key = "sell%d" % index
-	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry,
-			inventory if inventory != null else {}, stats, true, ItemToolTip.CURSOR_OFFSET, Vector2.ZERO)
+	_tool_tip_key = ItemToolTip.update_hover(
+		tool_tip_layer,
+		_tool_tips,
+		_tool_tip_key,
+		key,
+		entry,
+		inventory if inventory != null else { },
+		stats,
+		true,
+		ItemToolTip.CURSOR_OFFSET,
+		Vector2.ZERO,
+	)
 
 
 func _notification(what: int) -> void:
@@ -571,12 +608,15 @@ func _buy() -> void:
 		return
 	if _buy_tab == BUY_TAB_BACK:
 		var back_index: int = _buy_selected
-		confirm_wanted.emit(BUY_CONFIRM, func() -> void:
-			if int(buy_back[back_index]["price"]) > stats.meso:
-				notice_wanted.emit(NO_MESOS)
-			elif not _pending:
-				_pending = true
-				buy_back_requested.emit(back_index))
+		confirm_wanted.emit(
+			BUY_CONFIRM,
+			func() -> void:
+				if int(buy_back[back_index]["price"]) > stats.meso:
+					notice_wanted.emit(NO_MESOS)
+				elif not _pending:
+					_pending = true
+					buy_back_requested.emit(back_index),
+		)
 		return
 	var good: Dictionary = goods[_buy_selected]
 	if good.has("locked_town"):
@@ -588,13 +628,25 @@ func _buy() -> void:
 	var index: int = _buy_selected
 	var item_id: int = int(good["item_id"])
 	var price: int = int(good["price"])
-	var single: bool = ItemData.get_tab(item_id) == ItemData.Tab.EQUIP or int(good["max_per_slot"]) <= 1 \
-			or ItemData.is_rechargeable(item_id)
+	var single: bool = (
+		ItemData.get_tab(item_id) == ItemData.Tab.EQUIP
+		or int(good["max_per_slot"]) <= 1 or ItemData.is_rechargeable(item_id)
+	)
 	if single:
-		confirm_wanted.emit(BUY_CONFIRM, func() -> void: _buy_if_affordable(index, item_id, price, 1))
+		confirm_wanted.emit(
+			BUY_CONFIRM,
+			func() -> void:
+				_buy_if_affordable(index, item_id, price, 1),
+		)
 		return
-	number_wanted.emit(BUY_COUNT, 1, 1, maxi(int(good["max_per_slot"]), 1), func(quantity: int) -> void:
-		_buy_if_affordable(index, item_id, price, quantity))
+	number_wanted.emit(
+		BUY_COUNT,
+		1,
+		1,
+		maxi(int(good["max_per_slot"]), 1),
+		func(quantity: int) -> void:
+			_buy_if_affordable(index, item_id, price, quantity),
+	)
 
 
 ## A buy row's price: plain, or (citizen discount) the original struck through, the arrow and the new price.
@@ -614,8 +666,13 @@ func _add_buy_price(font: Font, good: Dictionary, y: int, color: Color) -> void:
 	if arrow != null:
 		UiNodeCanvas.texture(_canvas, arrow.texture, Vector2(arrow_x, y + 20) - Vector2(arrow.origin))
 		arrow_width = arrow.texture.get_width()
-	_add_text(font, FONT_SIZE, format_number(price) + MESOS_SUFFIX, Vector2(arrow_x + arrow_width + ARROW_GAP, y + 20),
-			color)
+	_add_text(
+		font,
+		FONT_SIZE,
+		format_number(price) + MESOS_SUFFIX,
+		Vector2(arrow_x + arrow_width + ARROW_GAP, y + 20),
+		color,
+	)
 
 
 ## After the answer: price × [param quantity] must be within the mesos, else SP 155 (npcs.md 5).
@@ -646,12 +703,27 @@ func _sell() -> void:
 	var tab: int = SELL_TABS[_sell_tab]
 	# A one-of-a-kind item: a yes / no warning (SP 1207), quantity 1 (npcs.md 6).
 	if ItemData.is_one_of_a_kind(item_id):
-		confirm_wanted.emit(ONE_OF_A_KIND_SALE, func() -> void: _send_sell(tab, slot, item_id, 1))
+		confirm_wanted.emit(
+			ONE_OF_A_KIND_SALE,
+			func() -> void:
+				_send_sell(tab, slot, item_id, 1),
+		)
 		return
 	if ItemData.get_tab(item_id) == ItemData.Tab.EQUIP or ItemData.is_rechargeable(item_id):
-		confirm_wanted.emit(SELL_CONFIRM, func() -> void: _send_sell(tab, slot, item_id, count))
+		confirm_wanted.emit(
+			SELL_CONFIRM,
+			func() -> void:
+				_send_sell(tab, slot, item_id, count),
+		)
 		return
-	number_wanted.emit(SELL_COUNT, count, 1, count, func(quantity: int) -> void: _send_sell(tab, slot, item_id, quantity))
+	number_wanted.emit(
+		SELL_COUNT,
+		count,
+		1,
+		count,
+		func(quantity: int) -> void:
+			_send_sell(tab, slot, item_id, quantity),
+	)
 
 
 func _send_sell(tab: int, slot: int, item_id: int, quantity: int) -> void:
@@ -674,7 +746,10 @@ func _recharge(row: int) -> void:
 	if cost > stats.meso:
 		notice_wanted.emit(NO_MESOS)
 		return
-	confirm_wanted.emit(RECHARGE_CONFIRM, func() -> void:
-		if not _pending:
-			_pending = true
-			recharge_requested.emit(slot))
+	confirm_wanted.emit(
+		RECHARGE_CONFIRM,
+		func() -> void:
+			if not _pending:
+				_pending = true
+				recharge_requested.emit(slot),
+	)

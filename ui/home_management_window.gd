@@ -21,22 +21,42 @@ const ROOT: String = "HomeManagement/"
 const TEXT_COLOR := Color8(0x24, 0x47, 0x6B)
 const FONT_SIZE: int = 12
 const LABEL_SIZE: int = 11
-const SECTIONS: Array[Array] = [["HOME INFO", "vector:posSectionHomeInfo"], ["SETTING", "vector:posSectionSetting"],
-	["DECORATE", "vector:posSectionDecorate"]]
-const LABELS: Array[Array] = [["HOME NAME", "vector:posLabelHomeName"], ["RESIDENT", "vector:posLabelResident"],
-	["START DATE", "vector:posLabelStartDate"], ["ACCESS SETTING", "vector:posLabelAccessType"],
-	["PET BEHAVIOR", "vector:posLabelPet"], ["FURNITURE & DECOR", "vector:posLabelFurniture"],
-	["STORAGE", "vector:posLabelStorage"], ["TRAINING", "vector:posLabelTraining"],
-	["CRAFTING STATIONS", "vector:posLabelCrafting"]]
-const COUNT_AT: Array[String] = ["vector:posFurnitureCount", "vector:posStorageCount", "vector:posTrainingCount",
-	"vector:posCraftingCount"]
+const SECTIONS: Array[Array] = [
+	["HOME INFO", "vector:posSectionHomeInfo"],
+	["SETTING", "vector:posSectionSetting"],
+	["DECORATE", "vector:posSectionDecorate"],
+]
+const LABELS: Array[Array] = [
+	["HOME NAME", "vector:posLabelHomeName"],
+	["RESIDENT", "vector:posLabelResident"],
+	["START DATE", "vector:posLabelStartDate"],
+	["ACCESS SETTING", "vector:posLabelAccessType"],
+	["PET BEHAVIOR", "vector:posLabelPet"],
+	["FURNITURE & DECOR", "vector:posLabelFurniture"],
+	["STORAGE", "vector:posLabelStorage"],
+	["TRAINING", "vector:posLabelTraining"],
+	["CRAFTING STATIONS", "vector:posLabelCrafting"],
+]
+const COUNT_AT: Array[String] = [
+	"vector:posFurnitureCount",
+	"vector:posStorageCount",
+	"vector:posTrainingCount",
+	"vector:posCraftingCount",
+]
 const ACCESS_NAMES: Array[String] = ["Locked", "Password", "Open"]
 const PET_NAMES: Array[String] = ["Default", "Roam Freely"]
 const COMBO_FONT_SIZE: int = 11
 const NAME_LIMIT: int = 20
 const NO_PASSWORD: String = "Password must be 4 characters using 0-9 or *."
-const BUTTON_NAMES: Array[String] = ["editHomeName", "editResident", "setPassword", "kickOutAll", "homeDecoration",
-	"confirm", "cancel"]
+const BUTTON_NAMES: Array[String] = [
+	"editHomeName",
+	"editResident",
+	"setPassword",
+	"kickOutAll",
+	"homeDecoration",
+	"confirm",
+	"cancel",
+]
 const HOME_NAME: NodePath = ^"Content/HomeName"
 const RESIDENT_NAME: NodePath = ^"Content/ResidentName"
 const START_DATE: NodePath = ^"Content/StartDate"
@@ -45,7 +65,7 @@ const RESIDENT: NodePath = ^"Resident"
 const ACCESS: NodePath = ^"Access"
 const PET: NodePath = ^"Pet"
 
-var data: Dictionary = {}
+var data: Dictionary = { }
 var _name_edit: LineEdit
 var _resident: UiComboBox
 var _access: UiComboBox
@@ -83,22 +103,48 @@ func build_extras() -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(content)
 	for index: int in SECTIONS.size():
-		content.add_child(_make_text("Section%d" % index, FONT_SIZE, TEXT_COLOR,
-				Vector2(layout.get_vector(ROOT + str(SECTIONS[index][1]))), str(SECTIONS[index][0]), true))
+		content.add_child(
+			_make_text(
+				"Section%d" % index,
+				FONT_SIZE,
+				TEXT_COLOR,
+				Vector2(layout.get_vector(ROOT + str(SECTIONS[index][1]))),
+				str(SECTIONS[index][0]),
+				true,
+			)
+		)
 	var small: Font = Assets.ui_font(LABEL_SIZE)
 	for index: int in LABELS.size():
 		var at := Vector2(layout.get_vector(ROOT + str(LABELS[index][1])))
-		var width: float = small.get_string_size(str(LABELS[index][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x \
-				if small != null else 0.0
-		content.add_child(_make_text("Label%d" % index, LABEL_SIZE, Color.WHITE,
-				Vector2(floorf(at.x - width / 2.0), at.y), str(LABELS[index][0])))
-	for entry: Array in [[HOME_NAME, "vector:posHomeName"], [RESIDENT_NAME, "vector:posResidentName"],
-			[START_DATE, "vector:posStartDate"]]:
-		content.add_child(_make_text(String(entry[0]).get_file(), FONT_SIZE, TEXT_COLOR,
-				Vector2(layout.get_vector(ROOT + str(entry[1])))))
+		var width: float = (
+			small.get_string_size(str(LABELS[index][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x if small != null else 0.0
+		)
+		content.add_child(
+			_make_text(
+				"Label%d" % index,
+				LABEL_SIZE,
+				Color.WHITE,
+				Vector2(floorf(at.x - width / 2.0), at.y),
+				str(LABELS[index][0]),
+			)
+		)
+	for entry: Array in [
+		[HOME_NAME, "vector:posHomeName"],
+		[RESIDENT_NAME, "vector:posResidentName"],
+		[START_DATE, "vector:posStartDate"],
+	]:
+		content.add_child(
+			_make_text(
+				String(entry[0]).get_file(),
+				FONT_SIZE,
+				TEXT_COLOR,
+				Vector2(layout.get_vector(ROOT + str(entry[1]))),
+			)
+		)
 	for index: int in COUNT_AT.size():
-		content.add_child(_make_text("Count%d" % index, FONT_SIZE, TEXT_COLOR,
-				Vector2(layout.get_vector(ROOT + COUNT_AT[index]))))
+		content.add_child(
+			_make_text("Count%d" % index, FONT_SIZE, TEXT_COLOR, Vector2(layout.get_vector(ROOT + COUNT_AT[index])))
+		)
 	var name_edit: LineEdit = RoomChatLog.make_plain_input(NAME_LIMIT)
 	name_edit.name = String(NAME_EDIT)
 	var name_lt := Vector2(layout.get_vector(ROOT + "edit:homeName/lt"))
@@ -140,20 +186,34 @@ func _ready() -> void:
 			resident_index = index
 	_resident = _fill_combo(RESIDENT, names, resident_index)
 	_access = _fill_combo(ACCESS, ACCESS_NAMES, int(data.get("access", ServerHousing.ACCESS_OPEN)))
-	_access.chosen.connect(func(_index: int) -> void: _refresh())
+	_access.chosen.connect(
+		func(_index: int) -> void:
+			_refresh(),
+	)
 	_pet = _fill_combo(PET, PET_NAMES, int(data.get("pet", 0)))
-	var actions: Dictionary[String, Callable] = {"editHomeName": _edit_name, "editResident": _edit_resident,
-		"setPassword": _ask_password, "kickOutAll": func() -> void: kick_requested.emit(),
-		"homeDecoration": func() -> void: decoration_requested.emit(), "confirm": _confirm,
-		"cancel": func() -> void: queue_free()}
+	var actions: Dictionary[String, Callable] = {
+		"editHomeName": _edit_name,
+		"editResident": _edit_resident,
+		"setPassword": _ask_password,
+		"kickOutAll": func() -> void:
+			kick_requested.emit(),
+		"homeDecoration": func() -> void:
+			decoration_requested.emit(),
+		"confirm": _confirm,
+		"cancel": func() -> void:
+			queue_free(),
+	}
 	for button_name: String in BUTTON_NAMES:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
 		button.pressed.connect(actions[button_name])
 	_set_password = get_node(^"setPassword")
 	var start: Dictionary = Time.get_date_dict_from_unix_time(int(data.get("start", 0)))
-	(get_node(START_DATE) as UiText).text = "%02d/%02d/%04d" % [int(start["month"]), int(start["day"]),
-			int(start["year"])]
+	(get_node(START_DATE) as UiText).text = "%02d/%02d/%04d" % [
+		int(start["month"]),
+		int(start["day"]),
+		int(start["year"]),
+	]
 	var counts: Array = data.get("counts", [0, 0, 0, 0])
 	var limits: Array = data.get("limits", ServerHousing.START_LIMITS)
 	for index: int in COUNT_AT.size():
@@ -161,8 +221,14 @@ func _ready() -> void:
 	_refresh()
 
 
-static func _make_text(text_name: String, font_size: int, color: Color, at: Vector2, text: String = "",
-		bold: bool = false) -> UiText:
+static func _make_text(
+	text_name: String,
+	font_size: int,
+	color: Color,
+	at: Vector2,
+	text: String = "",
+	bold: bool = false,
+) -> UiText:
 	var line := UiText.new()
 	line.name = text_name
 	line.font = Assets.ui_font(font_size, bold)
@@ -215,16 +281,22 @@ func _edit_resident() -> void:
 
 
 func _ask_password() -> void:
-	password_wanted.emit(func(password: String) -> void: _new_password = password)
+	password_wanted.emit(
+		func(password: String) -> void:
+			_new_password = password,
+	)
 
 
 func _confirm() -> void:
 	var access: int = _access.selected
-	if access == ServerHousing.ACCESS_PASSWORD and _new_password.is_empty() and not bool(data.get("has_password", false)):
+	if (
+		access == ServerHousing.ACCESS_PASSWORD and _new_password.is_empty()
+		and not bool(data.get("has_password", false))
+	):
 		var notice := NoticeDialog.show_text(NO_PASSWORD)
 		get_parent().add_child(notice)
 		return
-	var fields: Dictionary = {"home_name": _name_edit.text.strip_edges(), "access": access, "pet": _pet.selected}
+	var fields: Dictionary = { "home_name": _name_edit.text.strip_edges(), "access": access, "pet": _pet.selected }
 	if not _new_password.is_empty():
 		fields["password"] = _new_password
 	if _resident.selected < _characters.size():

@@ -53,8 +53,9 @@ func build_extras() -> void:
 	icon.name = "Icon"
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(icon)
-	add_child(_text("PackageName", Vector2(layout.get_vector(ROOT + "vector:packageName")), NAME_SIZE, Color.WHITE,
-			true))
+	add_child(
+		_text("PackageName", Vector2(layout.get_vector(ROOT + "vector:packageName")), NAME_SIZE, Color.WHITE, true)
+	)
 	add_child(_text("Count", Vector2(layout.get_vector(ROOT + "vector:entityCount")), FONT_SIZE, Color.WHITE))
 	var rows := Control.new()
 	rows.name = "Rows"
@@ -113,7 +114,9 @@ func show_package(item_id: int, catalog: CashShopData) -> void:
 	var rows: Control = get_node(^"Rows")
 	var template: Control = rows.get_child(0)
 	var top: TextureRect = get_node(^"Top")
-	var pitch: float = float(layout.get_value(ROOT + "entity/h", 41)) + float(layout.get_value(ROOT + "entity/margin", 4))
+	var pitch: float = float(layout.get_value(ROOT + "entity/h", 41)) + float(
+		layout.get_value(ROOT + "entity/margin", 4)
+	)
 	var left: float = float(layout.get_vector(ROOT + "vector:entity_offset").x)
 	for index: int in sns.size():
 		var row: Control = template if index == 0 else template.duplicate()
@@ -121,12 +124,14 @@ func show_package(item_id: int, catalog: CashShopData) -> void:
 			rows.add_child(row)
 		@warning_ignore("integer_division")
 		row.position = Vector2(left + COLUMN_STEP * (index % 2), top.size.y + pitch * (index / 2))
-		var commodity: Dictionary = catalog.commodities.get(int(sns[index]), {})
+		var commodity: Dictionary = catalog.commodities.get(int(sns[index]), { })
 		var row_item_id: int = int(commodity.get("ItemId", 0))
 		var row_item: ItemData = Assets.item(row_item_id)
 		row.set_meta(&"item_id", row_item_id)
-		(row.get_node(^"ItemName") as Label).text = ROW_NAME % [row_item.item_name if row_item != null else "",
-				int(commodity.get("Count", 1))]
+		(row.get_node(^"ItemName") as Label).text = ROW_NAME % [
+			row_item.item_name if row_item != null else "",
+			int(commodity.get("Count", 1)),
+		]
 		var row_icon: TextureRect = row.get_node(^"Icon")
 		var row_art: SpriteData = ItemSlot.get_icon(row_item_id)
 		row_icon.texture = row_art.texture if row_art != null else null
@@ -179,6 +184,14 @@ func _update_tip(at: Vector2) -> void:
 	var host: Control = get_parent_control()
 	if host == null:
 		return
-	var entry: Array = [item_id, 1, {ItemToolTip.SALE_KEY: true}] if item_id != 0 else []
-	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, str(item_id) if item_id != 0 else "", entry, {}, null,
-			false)
+	var entry: Array = [item_id, 1, { ItemToolTip.SALE_KEY: true }] if item_id != 0 else []
+	_tip_key = ItemToolTip.update_hover(
+		host,
+		_tips,
+		_tip_key,
+		str(item_id) if item_id != 0 else "",
+		entry,
+		{ },
+		null,
+		false,
+	)

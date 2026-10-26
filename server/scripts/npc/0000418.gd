@@ -20,8 +20,10 @@ func talk() -> void:
 	if menu.is_empty():
 		await say(todo("Here is the ticket reader. You won't be allowed in without a ticket."))
 		return
-	var picked: int = await ask_menu(todo("Here is the ticket reader. You'll be taken inside right away. Which ticket "
-			+ "would you like to use?") + menu)
+	var picked: int = await ask_menu(
+		todo("Here is the ticket reader. You'll be taken inside right away. Which ticket " + "would you like to use?")
+		+ menu
+	)
 	if picked < 0 or picked >= FLOORS.size():
 		return
 	if not take_item(FLOORS[picked][0]):

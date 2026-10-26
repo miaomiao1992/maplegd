@@ -12,8 +12,14 @@ func talk() -> void:
 	var data: NpcData = Assets.npc(npc_id)
 	if data == null:
 		return
-	var key: String = "d1" if done_quest != 0 and data.dialog_lines.has("d1") \
-			and get_quest_state(done_quest) == QuestRecords.State.COMPLETED else "d0"
+	var key: String = (
+		"d1"
+		if (
+			done_quest != 0 and data.dialog_lines.has("d1")
+			and get_quest_state(done_quest) == QuestRecords.State.COMPLETED
+		)
+		else "d0"
+	)
 	var line: String = str(data.dialog_lines.get(key, ""))
 	if not line.is_empty():
 		await say(todo(line))

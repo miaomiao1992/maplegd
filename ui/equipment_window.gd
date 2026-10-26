@@ -56,8 +56,10 @@ const PET_POTION_OFFSET := Vector2(0, 1)
 ## The pet skill flags that make each potion slot usable (pets.md "The pet skill flags": 0x20 HP, 0x40 MP).
 const PET_POTION_FLAGS: Array[int] = [0x20, 0x40]
 ## SP 2019 / 2020: an item that doesn't restore the slot's stat.
-const PET_POTION_REFUSED: Array[String] = ["Only items that restore HP can be used.",
-	"Only items that restore MP can be used."]
+const PET_POTION_REFUSED: Array[String] = [
+	"Only items that restore HP can be used.",
+	"Only items that restore MP can be used.",
+]
 const BASIC_UI: String = "Basic"
 const CLOSE_BUTTON: String = "BtClose"
 const CLOSE_AT := Vector2(156, 6)
@@ -71,16 +73,32 @@ const DOUBLE_CLICK_MS: int = 500
 const DOUBLE_CLICK_BOX: float = 4.0
 ## Slot names → body part (the position is −part, −(100 + part) on the Deco tab).
 const PARTS: Dictionary[String, int] = {
-	"cap": 1, "faceacc": 2, "eyeacc": 3, "earacc": 4, "clothes": 5, "pants": 6, "shoes": 7, "gloves": 8, "cape": 9,
-	"shield": 10, "weapon": 11, "ring1": 12, "ring2": 13, "petwear": 14, "ring3": 15, "ring4": 16,
+	"cap": 1,
+	"faceacc": 2,
+	"eyeacc": 3,
+	"earacc": 4,
+	"clothes": 5,
+	"pants": 6,
+	"shoes": 7,
+	"gloves": 8,
+	"cape": 9,
+	"shield": 10,
+	"weapon": 11,
+	"ring1": 12,
+	"ring2": 13,
+	"petwear": 14,
+	"ring3": 15,
+	"ring4": 16,
 }
 
 @export var layout: UiLayoutData
 ## Tab → slot → entry, shared with the field (worn items at negative positions).
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 ## The inventory's held item as [tab, slot], empty for none (set by the HUD), and how to let it go.
-var inventory_held: Callable = func() -> Array: return []
-var release_inventory_held: Callable = func() -> void: pass
+var inventory_held: Callable = func() -> Array:
+	return []
+var release_inventory_held: Callable = func() -> void:
+	pass
 var current_tab: int = 0
 ## The character (the tooltips' requirements), where the tooltips go (set by the HUD), and the ones shown.
 var stats: CharacterStats
@@ -88,11 +106,13 @@ var tool_tip_layer: Control
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
 ## The character's look ([member Player.look]; the Beauty slots name its hair, face and skin; set by the HUD).
-var get_look: Callable = func() -> Array: return []
+var get_look: Callable = func() -> Array:
+	return []
 ## The pet's HP and MP potions (item ids; the key settings' pet_potions).
 var pet_potions: Array[int] = [0, 0]
 ## The summoned pet's skill flags, −1 with no pet out.
-var get_pet_skill: Callable = func() -> int: return -1
+var get_pet_skill: Callable = func() -> int:
+	return -1
 ## The pet potion slot whose icon is being dragged (0 HP, 1 MP), −1 for none.
 var _held_pet_potion: int = -1
 ## The one-line tooltip shown (Beauty slots, the pants slot under an overall) and its text.
@@ -231,17 +251,22 @@ func _ready() -> void:
 	var album: TextureButton = find_child("BeautyAlbum", true, false) as TextureButton
 	if album != null:
 		Hud.add_button_sounds(album)
-		album.pressed.connect(func() -> void: beauty_album_wanted.emit())
+		album.pressed.connect(
+			func() -> void:
+				beauty_album_wanted.emit(),
+		)
 	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
 	if close != null:
 		close.pressed.connect(close_requested.emit)
-	visibility_changed.connect(func() -> void:
-		var parent := get_parent() as Control
-		if visible and not _placed and parent != null:
-			_placed = true
-			position = ((parent.size - size) / 2.0).floor()
-		if not visible:
-			_let_go())
+	visibility_changed.connect(
+		func() -> void:
+			var parent := get_parent() as Control
+			if visible and not _placed and parent != null:
+				_placed = true
+				position = ((parent.size - size) / 2.0).floor()
+			if not visible:
+				_let_go(),
+	)
 	refresh()
 
 
@@ -258,11 +283,11 @@ func refresh() -> void:
 		var selected: bool = tab.get_index() == current_tab
 		(tab.get_node(^"Selected") as CanvasItem).visible = selected
 		(tab.get_node(^"Normal") as CanvasItem).visible = not selected
-	var equip_tab: Dictionary = inventory.get(ItemData.Tab.EQUIP, {})
+	var equip_tab: Dictionary = inventory.get(ItemData.Tab.EQUIP, { })
 	for page: Node in get_node(CHILD).get_children():
 		var page_tab: int = page.get_index()
 		(page as CanvasItem).visible = page_tab == current_tab
-		var slots: Dictionary = inventory.get(ItemData.Tab.DECO if page_tab == 1 else ItemData.Tab.EQUIP, {})
+		var slots: Dictionary = inventory.get(ItemData.Tab.DECO if page_tab == 1 else ItemData.Tab.EQUIP, { })
 		for node: Node in page.get_children():
 			var slot := node as ItemSlot
 			if slot == null:
@@ -274,10 +299,11 @@ func refresh() -> void:
 			var entry: Array = slots.get(position_of, [0, 0])
 			# A dragged item stays drawn in its slot (live).
 			slot.item_id = int(entry[0])
-			slot.data = entry[2] if entry.size() > 2 else {}
+			slot.data = entry[2] if entry.size() > 2 else { }
 			var failing: bool = stats != null and int(entry[0]) != 0 and int(entry[0]) in stats.unusable_ids
-			(slot.get_node(^"WearDisabled") as CanvasItem).visible = failing or not _is_wearable(String(slot.name),
-					page_tab, slots, equip_tab)
+			(slot.get_node(^"WearDisabled") as CanvasItem).visible = (
+				failing or not _is_wearable(String(slot.name), page_tab, slots, equip_tab)
+			)
 	_show_held()
 
 
@@ -287,7 +313,7 @@ func _show_pet_potion(slot: ItemSlot) -> void:
 	var kind: int = PET_POTION_SLOTS.find(String(slot.name))
 	slot.item_id = pet_potions[kind] if kind < pet_potions.size() else 0
 	var total: int = 0
-	var use_tab: Dictionary = inventory.get(ItemData.Tab.USE, {})
+	var use_tab: Dictionary = inventory.get(ItemData.Tab.USE, { })
 	for entry: Array in use_tab.values():
 		if int(entry[0]) == slot.item_id:
 			total += int(entry[1])
@@ -426,7 +452,7 @@ func _on_pet_potion_press(slot: ItemSlot) -> void:
 	var skill: int = get_pet_skill.call()
 	if skill < 0 or not skill & PET_POTION_FLAGS[kind]:
 		return
-	var entry: Array = inventory.get(int(held[0]), {}).get(int(held[1]), [])
+	var entry: Array = inventory.get(int(held[0]), { }).get(int(held[1]), [])
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	release_inventory_held.call()
 	if item == null or not item.fits_pet_potion(kind == 1):
@@ -442,7 +468,7 @@ func _on_pet_potion_press(slot: ItemSlot) -> void:
 ## Takes the worn item at [param position_of] off into the lowest empty slot of its tab; nothing when it's full.
 func _take_off(position_of: int) -> void:
 	var tab: int = ItemData.Tab.DECO if position_of <= -EquipSlots.CASH_OFFSET else ItemData.Tab.EQUIP
-	var slots: Dictionary = inventory.get(tab, {})
+	var slots: Dictionary = inventory.get(tab, { })
 	for slot: int in range(1, ItemWindow.get_slot_count(tab) + 1):
 		if not slots.has(slot):
 			move_requested.emit(tab, position_of, slot)
@@ -500,10 +526,18 @@ func _update_tool_tip() -> void:
 		slot = _get_slot_at(get_local_mouse_position())
 	if slot != null and slot.item_id != 0:
 		var tab: int = ItemData.Tab.DECO if current_tab == 1 else ItemData.Tab.EQUIP
-		entry = inventory.get(tab, {}).get(get_position_of(String(slot.name), current_tab), [])
+		entry = inventory.get(tab, { }).get(get_position_of(String(slot.name), current_tab), [])
 	var key: String = "%s:%s" % [String(slot.name) if slot != null else "", str(entry)]
-	_tool_tip_key = ItemToolTip.update_hover(tool_tip_layer, _tool_tips, _tool_tip_key, key, entry, inventory, stats,
-			false)
+	_tool_tip_key = ItemToolTip.update_hover(
+		tool_tip_layer,
+		_tool_tips,
+		_tool_tip_key,
+		key,
+		entry,
+		inventory,
+		stats,
+		false,
+	)
 	var line: String = ""
 	if visible and _held_position == 0 and get_viewport().gui_get_hovered_control() == self:
 		line = _get_line_text(slot)
@@ -512,8 +546,10 @@ func _update_tool_tip() -> void:
 
 ## The one-line tooltip for the mouse: a Beauty slot's name, or the overall message over the blocked pants slot.
 func _get_line_text(slot: ItemSlot) -> String:
-	if slot != null and slot.item_id == 0 and String(slot.name) == "pants" \
-			and (slot.get_node(^"WearDisabled") as CanvasItem).visible:
+	if (
+		slot != null and slot.item_id == 0 and String(slot.name) == "pants"
+		and (slot.get_node(^"WearDisabled") as CanvasItem).visible
+	):
 		return OVERALL_PANTS
 	if current_tab != 2:
 		return ""
@@ -530,8 +566,10 @@ func _get_look_name(slot_name: String) -> String:
 	for entry: Array in get_look.call():
 		var category: String = entry[0]
 		var part_id: int = int(entry[1])
-		var wanted: bool = (slot_name == "hair" and category == "Hair") or (slot_name == "face" and category == "Face") \
-				or (slot_name == "skin" and category == "" and part_id >= 12000 and part_id < 13000)
+		var wanted: bool = (
+			(slot_name == "hair" and category == "Hair") or (slot_name == "face" and category == "Face")
+			or (slot_name == "skin" and category == "" and part_id >= 12000 and part_id < 13000)
+		)
 		if wanted:
 			var part: AvatarPartData = Assets.avatar_part(category, part_id)
 			return part.item_name if part != null else ""
@@ -560,10 +598,11 @@ func _show_held() -> void:
 		return
 	var item_id: int = pet_potions[_held_pet_potion] if _held_pet_potion >= 0 else 0
 	if _held_position != 0:
-		var entry: Array = inventory.get(int(get_held()[0]), {}).get(_held_position, [])
+		var entry: Array = inventory.get(int(get_held()[0]), { }).get(_held_position, [])
 		item_id = int(entry[0]) if not entry.is_empty() else 0
 	var icon: SpriteData = ItemSlot.get_icon(item_id) if item_id != 0 else null
 	show_held_icon(held, icon, held.get_global_mouse_position() + HELD_OFFSET, HELD_ALPHA)
+
 
 ## The held item's icon on the Held layer, a [TextureRect] made on first use; hidden when nothing is held.
 static func show_held_icon(held: Control, icon: SpriteData, at: Vector2, alpha: float) -> void:
@@ -580,4 +619,3 @@ static func show_held_icon(held: Control, icon: SpriteData, at: Vector2, alpha: 
 	shown.size = icon.texture.get_size()
 	shown.position = at - Vector2(icon.origin)
 	shown.modulate.a = alpha
-

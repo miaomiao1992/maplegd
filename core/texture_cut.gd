@@ -6,7 +6,7 @@ class_name TextureCut
 extends RefCounted
 
 ## Standalone copies made by [method standalone], by texture.
-static var _standalone: Dictionary[Texture2D, Texture2D] = {}
+static var _standalone: Dictionary[Texture2D, Texture2D] = { }
 
 
 ## Forgets the copies (at a field change: the textures they came from may be freed).

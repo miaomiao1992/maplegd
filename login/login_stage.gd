@@ -6,18 +6,31 @@
 class_name LoginStage
 extends Node2D
 
-enum Step { TITLE, SERVER_SELECT, CHAR_SELECT, NEW_CHAR }
+enum Step {
+	TITLE,
+	SERVER_SELECT,
+	CHAR_SELECT,
+	NEW_CHAR,
+}
 
 const STEP_NAMES: Array[String] = ["Title", "ServerSelect", "CharSelect", "NewChar"]
 ## Each step's line in the Discord presence ([DiscordPresenceNode]).
-const PRESENCE_STATES: Dictionary[Step, String] = {Step.TITLE: "Logging in", Step.SERVER_SELECT: "Selecting a world",
-	Step.CHAR_SELECT: "Selecting a character", Step.NEW_CHAR: "Creating a character"}
+const PRESENCE_STATES: Dictionary[Step, String] = {
+	Step.TITLE: "Logging in",
+	Step.SERVER_SELECT: "Selecting a world",
+	Step.CHAR_SELECT: "Selecting a character",
+	Step.NEW_CHAR: "Creating a character",
+}
 ## The window size every step window is centered with.
 const WINDOW_SIZE := Vector2(800, 600)
 ## How long the camera takes to reach each step (easeOutQuint; login-screens.md "Steps, camera and sound"): the
 ## server select and back to the title 600 ms, character select 450, to and from creation 495 (330 × 1.5).
-const MOVE_MS: Dictionary[Step, float] = {Step.TITLE: 600.0, Step.SERVER_SELECT: 600.0, Step.CHAR_SELECT: 450.0,
-	Step.NEW_CHAR: 495.0}
+const MOVE_MS: Dictionary[Step, float] = {
+	Step.TITLE: 600.0,
+	Step.SERVER_SELECT: 600.0,
+	Step.CHAR_SELECT: 450.0,
+	Step.NEW_CHAR: 495.0,
+}
 const CREATION_MOVE_MS: float = 495.0
 const BGM: String = "BgmUI/TitleClassic"
 ## Entering the game fades the stage to black linearly (live recording 2026-10-24: ~300 ms), then the field fades in.
@@ -224,8 +237,10 @@ func _make_window(step: Step) -> Control:
 	match step:
 		Step.TITLE:
 			var title: TitleWindow = TitleWindow.create()
-			title.login_requested.connect(func(account: String, password: String) -> void:
-				connection.send(Packet.login(account, password)))
+			title.login_requested.connect(
+				func(account: String, password: String) -> void:
+					connection.send(Packet.login(account, password)),
+			)
 			title.quit_pressed.connect(_ask_quit)
 			title.notice_requested.connect(show_notice)
 			return title
@@ -238,20 +253,31 @@ func _make_window(step: Step) -> Control:
 			var characters: CharSelectWindow = CharSelectWindow.create()
 			characters.server_offset_s = _server_offset_s
 			characters.set_characters(_entries, _last_selected)
-			characters.select_pressed.connect(func(character_id: int) -> void:
-				connection.send(Packet.select_character(character_id)))
+			characters.select_pressed.connect(
+				func(character_id: int) -> void:
+					connection.send(Packet.select_character(character_id)),
+			)
 			characters.new_pressed.connect(_on_new)
 			characters.delete_reserve_pressed.connect(_ask_delete)
-			characters.delete_cancel_pressed.connect(func(character_id: int) -> void:
-				connection.send(Packet.delete_request(Packet.DELETE_CANCEL, character_id)))
-			characters.delete_pressed.connect(func(character_id: int) -> void:
-				connection.send(Packet.delete_request(Packet.DELETE_CHARACTER, character_id)))
+			characters.delete_cancel_pressed.connect(
+				func(character_id: int) -> void:
+					connection.send(Packet.delete_request(Packet.DELETE_CANCEL, character_id)),
+			)
+			characters.delete_pressed.connect(
+				func(character_id: int) -> void:
+					connection.send(Packet.delete_request(Packet.DELETE_CHARACTER, character_id)),
+			)
 			characters.back_pressed.connect(_on_back)
 			return characters
 	var creation: NewCharWindow = NewCharWindow.create()
-	creation.check_requested.connect(func(character_name: String) -> void:
-		connection.send(Packet.name_check(character_name)))
-	creation.cancel_pressed.connect(func() -> void: _enter_step(Step.CHAR_SELECT, CREATION_MOVE_MS))
+	creation.check_requested.connect(
+		func(character_name: String) -> void:
+			connection.send(Packet.name_check(character_name)),
+	)
+	creation.cancel_pressed.connect(
+		func() -> void:
+			_enter_step(Step.CHAR_SELECT, CREATION_MOVE_MS),
+	)
 	creation.notice_requested.connect(show_notice)
 	return creation
 
@@ -315,7 +341,7 @@ func _handle(message: Dictionary) -> void:
 		Packet.NAME_CHECK_RESULT:
 			_on_name_checked(int(message["result"]))
 		Packet.CREATE_RESULT:
-			_on_created(int(message["result"]), message.get("character", {}))
+			_on_created(int(message["result"]), message.get("character", { }))
 		Packet.DELETE_RESULT:
 			_on_delete_result(int(message["character_id"]), int(message["result"]), int(message["reserved_at"]))
 		Packet.SELECT_RESULT:
@@ -329,8 +355,13 @@ func _handle(message: Dictionary) -> void:
 func _fade_in_after(delay_ms: float) -> void:
 	var tween: Tween = create_tween()
 	tween.tween_interval(delay_ms / 1000.0)
-	tween.tween_method(func(brightness: float) -> void: _fade.set_brightness(int(brightness)), 0.0,
-			float(ScreenFade.MAX_BRIGHTNESS), ENTER_FADE_MS / 1000.0)
+	tween.tween_method(
+		func(brightness: float) -> void:
+			_fade.set_brightness(int(brightness)),
+		0.0,
+		float(ScreenFade.MAX_BRIGHTNESS),
+		ENTER_FADE_MS / 1000.0,
+	)
 	tween.tween_callback(_fade.queue_free)
 
 
@@ -365,9 +396,13 @@ func _on_name_checked(result: int) -> void:
 	match result:
 		LoginServer.NameResult.AVAILABLE:
 			# "This name is available. Would you like to create a character?": OK creates it, Cancel keeps the name.
-			show_notice("availableName", true, func(yes: bool) -> void:
-				if yes and _window is NewCharWindow:
-					connection.send(Packet.create_character((_window as NewCharWindow).get_choice())))
+			show_notice(
+				"availableName",
+				true,
+				func(yes: bool) -> void:
+					if yes and _window is NewCharWindow:
+						connection.send(Packet.create_character((_window as NewCharWindow).get_choice())),
+			)
 		LoginServer.NameResult.IN_USE:
 			show_notice("alreadyUsedName")
 		LoginServer.NameResult.CANNOT_USE:
@@ -396,9 +431,13 @@ func _on_created(result: int, entry: Dictionary) -> void:
 
 
 func _ask_delete(character_id: int) -> void:
-	show_notice("confirmDeleteCharacterPermanently", true, func(yes: bool) -> void:
-		if yes:
-			connection.send(Packet.delete_request(Packet.DELETE_RESERVE, character_id)))
+	show_notice(
+		"confirmDeleteCharacterPermanently",
+		true,
+		func(yes: bool) -> void:
+			if yes:
+				connection.send(Packet.delete_request(Packet.DELETE_RESERVE, character_id)),
+	)
 
 
 func _on_delete_result(character_id: int, result: int, reserved_at: int) -> void:
@@ -413,7 +452,10 @@ func _on_delete_result(character_id: int, result: int, reserved_at: int) -> void
 			if characters != null:
 				characters.set_reserved(character_id, 0)
 		LoginServer.DeleteResult.DELETED:
-			_entries = _entries.filter(func(entry: Dictionary) -> bool: return int(entry["id"]) != character_id)
+			_entries = _entries.filter(
+				func(entry: Dictionary) -> bool:
+					return int(entry["id"]) != character_id,
+			)
 			if characters != null:
 				characters.set_characters(_entries, _last_selected)
 		LoginServer.DeleteResult.HOUSE_OWNER:
@@ -434,10 +476,14 @@ func _on_back() -> void:
 		return
 	match _step:
 		Step.SERVER_SELECT:
-			show_notice("confirmReturnToLogin", true, func(yes: bool) -> void:
-				if yes:
-					_open_connection()
-					_enter_step(Step.TITLE, MOVE_MS[Step.TITLE]))
+			show_notice(
+				"confirmReturnToLogin",
+				true,
+				func(yes: bool) -> void:
+					if yes:
+						_open_connection()
+						_enter_step(Step.TITLE, MOVE_MS[Step.TITLE]),
+			)
 		Step.CHAR_SELECT:
 			_on_world_select()
 		Step.NEW_CHAR:
@@ -468,9 +514,13 @@ func _on_world_select() -> void:
 
 
 func _ask_quit() -> void:
-	show_notice("confirmExit", true, func(yes: bool) -> void:
-		if yes:
-			get_tree().quit())
+	show_notice(
+		"confirmExit",
+		true,
+		func(yes: bool) -> void:
+			if yes:
+				get_tree().quit(),
+	)
 
 
 ## The selected character enters the game: a [Field] on its map takes over this connection.
@@ -489,8 +539,13 @@ func _enter_game(character_id: int, map_id: int) -> void:
 	_fade.name = &"Fade"
 	add_child(_fade)
 	var tween: Tween = create_tween()
-	tween.tween_method(func(brightness: float) -> void: _fade.set_brightness(int(brightness)),
-			float(ScreenFade.MAX_BRIGHTNESS), 0.0, ENTER_FADE_MS / 1000.0)
+	tween.tween_method(
+		func(brightness: float) -> void:
+			_fade.set_brightness(int(brightness)),
+		float(ScreenFade.MAX_BRIGHTNESS),
+		0.0,
+		ENTER_FADE_MS / 1000.0,
+	)
 	tween.tween_callback(_start_field.bind(character_id, map_id))
 
 

@@ -63,8 +63,9 @@ const PET_DRIED: String = "The water of life has dried up."
 const PET_DRIES: String = "Water of Life Dries Up: %s UTC"
 const PET_COMMANDS: String = "[Usable Commands]"
 const PET_COMMAND_LEVEL: String = "Lv. %d+:"
-const PET_TIP: String = ("Tip: You can control what your pet says once it reaches Lv. 15. Other players cannot see "
-		+ "what your pet says.")
+const PET_TIP: String = (
+	"Tip: You can control what your pet says once it reaches Lv. 15. Other players cannot see " + "what your pet says."
+)
 const PET_EXAMPLE: String = "Ex) /Pet [what to say]"
 const JOB_ROW: float = 74.0
 const JOB_X: float = 12.0
@@ -104,25 +105,79 @@ const MINUS := Color8(0xFF, 0x4F, 0x4F)
 ## Equipment categories by family ("Type:", SP 791-805 for weapons, 813-850 for armor; "Shield" 823 is M; the
 ## cash weapons have none; pet equipment shows "Pet Equipment", live 2026-10-24_12-53-18).
 const CATEGORIES: Dictionary[int, String] = {
-	100: "Hat", 101: "Face Accessory", 102: "Eye Accessory", 103: "Earrings", 104: "Top", 105: "Outfit",
-	106: "Bottom", 107: "Shoes", 108: "Gloves", 109: "Shield", 110: "Cape", 111: "Ring", 112: "Pendant",
-	130: "One-handed Sword", 131: "One-handed Axe", 132: "One-handed Blunt Weapon", 133: "Dagger", 137: "Wand",
-	138: "Staff", 140: "Two-handed Sword", 141: "Two-handed Axe", 142: "Two-handed Blunt Weapon", 143: "Spear",
-	144: "Polearm", 145: "Bow", 146: "Crossbow", 147: "Claw", 180: "Pet Equipment",
+	100: "Hat",
+	101: "Face Accessory",
+	102: "Eye Accessory",
+	103: "Earrings",
+	104: "Top",
+	105: "Outfit",
+	106: "Bottom",
+	107: "Shoes",
+	108: "Gloves",
+	109: "Shield",
+	110: "Cape",
+	111: "Ring",
+	112: "Pendant",
+	130: "One-handed Sword",
+	131: "One-handed Axe",
+	132: "One-handed Blunt Weapon",
+	133: "Dagger",
+	137: "Wand",
+	138: "Staff",
+	140: "Two-handed Sword",
+	141: "Two-handed Axe",
+	142: "Two-handed Blunt Weapon",
+	143: "Spear",
+	144: "Polearm",
+	145: "Bow",
+	146: "Crossbow",
+	147: "Claw",
+	180: "Pet Equipment",
 }
 ## Attack speed words by "attackSpeed" (SP 873-882).
-const SPEEDS: Array[String] = ["Super Fast", "Super Fast", "Very Fast", "Very Fast", "Fast", "Fast", "Average",
-		"Slow", "Slow", "Very Slow", "Super Slow", "Super Slow", "Super Slow"]
+const SPEEDS: Array[String] = [
+	"Super Fast",
+	"Super Fast",
+	"Very Fast",
+	"Very Fast",
+	"Fast",
+	"Fast",
+	"Average",
+	"Slow",
+	"Slow",
+	"Very Slow",
+	"Super Slow",
+	"Super Slow",
+	"Super Slow",
+]
 ## Stat lines in order: [stat key, label].
 const STAT_LINES: Array[Array] = [
-	["incSTR", "STR"], ["incDEX", "DEX"], ["incINT", "INT"], ["incLUK", "LUK"], ["incMHP", "MaxHP"],
-	["incMMP", "MaxMP"], ["incWAT", "Weapon Attack"], ["incPAD", "Attack Power"], ["incMAD", "Magic Attack"],
-	["incPDD", "Weapon Def."], ["incMDD", "Magic Def."], ["incACC", "Accuracy"], ["incEVA", "Evasion"],
-	["incCRT", "Critical Rate"], ["incCRD", "Critical Damage"], ["incSpeed", "Speed"], ["incJump", "Jump"],
+	["incSTR", "STR"],
+	["incDEX", "DEX"],
+	["incINT", "INT"],
+	["incLUK", "LUK"],
+	["incMHP", "MaxHP"],
+	["incMMP", "MaxMP"],
+	["incWAT", "Weapon Attack"],
+	["incPAD", "Attack Power"],
+	["incMAD", "Magic Attack"],
+	["incPDD", "Weapon Def."],
+	["incMDD", "Magic Def."],
+	["incACC", "Accuracy"],
+	["incEVA", "Evasion"],
+	["incCRT", "Critical Rate"],
+	["incCRD", "Critical Damage"],
+	["incSpeed", "Speed"],
+	["incJump", "Jump"],
 ]
 ## Flag lines by info key (SP 954, 955, 957, 962, 3253; joined with ", "; the trade-once variants aren't mapped).
-const FLAGS: Array[Array] = [["only", "One-of-a-kind Item"], ["quest", "Quest Item"], ["tradeBlock", "Untradable"],
-		["onlyEquip", "Unique Equipped Item"], ["accountSharable", "Account-bound. Transferable within world."]]
+const FLAGS: Array[Array] = [
+	["only", "One-of-a-kind Item"],
+	["quest", "Quest Item"],
+	["tradeBlock", "Untradable"],
+	["onlyEquip", "Unique Equipped Item"],
+	["accountSharable", "Account-bound. Transferable within world."],
+]
 const UNTRADABLE: String = "Untradable"
 ## A Cash Shop sale entry's tooltip (its data's [constant SALE_KEY]; login-and-channels.md 7 "Hover"): the trade line
 ## after the description, SP 3235 for cashTradeBlock items and the permits, else SP 3233; a pet shows its magic
@@ -130,8 +185,12 @@ const UNTRADABLE: String = "Untradable"
 const SALE_KEY: String = "cash_shop_sale"
 const SALE_TRADABLE: String = "#Tradable once before it is used if purchased with NX.#"
 const SALE_UNTRADABLE: String = "#Untradable even if purchased with NX.#"
-const SALE_UNTRADABLE_RANGES: Array[Vector2i] = [Vector2i(5030000, 5030011), Vector2i(5140000, 5140004),
-	Vector2i(5230000, 5230000), Vector2i(5230003, 5230003)]
+const SALE_UNTRADABLE_RANGES: Array[Vector2i] = [
+	Vector2i(5030000, 5030011),
+	Vector2i(5140000, 5140004),
+	Vector2i(5230000, 5230000),
+	Vector2i(5230003, 5230003),
+]
 const PET_DURATION: String = "Magic Duration: %d days"
 ## A limited sale entry's lines (SP 3244, 4093): the data's [constant SALE_LIMIT_KEY] is the count left.
 const SALE_LIMIT_KEY: String = "cash_shop_limit_left"
@@ -148,14 +207,22 @@ const PREVIEW_MARGIN: float = 8.0
 const DYE_X: float = 13.0
 const PREVIEW_DROP: float = 4.0
 ## SP 6260: a crate item not yet worn (items.md 10).
-const EXCHANGE_NOTE: String = ("#cThis item cannot be traded once it has been equipped.#\\n#c If this item is "
-		+ "equipped, it cannot be exchanged for an Aurora Stamp.#")
-const REQUIREMENTS: Array[Array] = [["reqLEV", "reqLevel"], ["reqSTR", "reqSTR"], ["reqDEX", "reqDEX"],
-		["reqINT", "reqINT"], ["reqLUK", "reqLUK"], ["reqPOP", "reqPOP"]]
+const EXCHANGE_NOTE: String = (
+	"#cThis item cannot be traded once it has been equipped.#\\n#c If this item is "
+	+ "equipped, it cannot be exchanged for an Aurora Stamp.#"
+)
+const REQUIREMENTS: Array[Array] = [
+	["reqLEV", "reqLevel"],
+	["reqSTR", "reqSTR"],
+	["reqDEX", "reqDEX"],
+	["reqINT", "reqINT"],
+	["reqLUK", "reqLUK"],
+	["reqPOP", "reqPOP"],
+]
 
 var item: ItemData
 ## The equip instance's stats (its "inc" values, "tuc", "upgrades"); empty for the template.
-var instance: Dictionary = {}
+var instance: Dictionary = { }
 var stats: CharacterStats
 
 var _title_font: Font
@@ -201,7 +268,11 @@ func _init() -> void:
 
 
 ## A tooltip for [param item_data] (with [param equip_stats] for an equip instance) as [param character] sees it.
-static func show_item(item_data: ItemData, equip_stats: Dictionary = {}, character: CharacterStats = null) -> ItemToolTip:
+static func show_item(
+	item_data: ItemData,
+	equip_stats: Dictionary = { },
+	character: CharacterStats = null,
+) -> ItemToolTip:
 	var tool_tip := ItemToolTip.new()
 	tool_tip.item = item_data
 	tool_tip.instance = equip_stats
@@ -216,21 +287,30 @@ static func show_item(item_data: ItemData, equip_stats: Dictionary = {}, charact
 ## [param layer] as one block. An empty [param entry] hides them. Returns the key now shown.
 ## [param offset] places a single tooltip from the cursor, [param pair_offset] a compare pair (the shop's pair sits
 ## at the raw cursor: ui-drawing.md "Shop behavior"; Phase 3 audit SHP-05, VER-01).
-static func update_hover(layer: Control, tips: Array[ItemToolTip], shown_key: String, key: String, entry: Array,
-		inventory: Dictionary, character: CharacterStats, compare: bool, offset: Vector2 = CURSOR_OFFSET,
-		pair_offset: Vector2 = CURSOR_OFFSET) -> String:
+static func update_hover(
+	layer: Control,
+	tips: Array[ItemToolTip],
+	shown_key: String,
+	key: String,
+	entry: Array,
+	inventory: Dictionary,
+	character: CharacterStats,
+	compare: bool,
+	offset: Vector2 = CURSOR_OFFSET,
+	pair_offset: Vector2 = CURSOR_OFFSET,
+) -> String:
 	if key != shown_key:
 		for tip: ItemToolTip in tips:
 			tip.queue_free()
 		tips.clear()
 		var item_data: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 		if item_data != null and layer != null:
-			tips.append(show_item(item_data, entry[2] if entry.size() > 2 else {}, character))
+			tips.append(show_item(item_data, entry[2] if entry.size() > 2 else { }, character))
 			if compare and EquipSlots.get_slot(item_data.id) != 0:
-				var worn: Array = inventory.get(ItemData.Tab.EQUIP, {}).get(EquipSlots.get_position(item_data.id), [])
+				var worn: Array = inventory.get(ItemData.Tab.EQUIP, { }).get(EquipSlots.get_position(item_data.id), [])
 				var worn_data: ItemData = Assets.item(int(worn[0])) if not worn.is_empty() else null
 				if worn_data != null:
-					tips.append(show_item(worn_data, worn[2] if worn.size() > 2 else {}, character))
+					tips.append(show_item(worn_data, worn[2] if worn.size() > 2 else { }, character))
 			for tip: ItemToolTip in tips:
 				layer.add_child(tip)
 	if tips.is_empty():
@@ -266,8 +346,11 @@ static func add_frame2(holder: Control, frame: UiLayoutData, rect: Rect2) -> voi
 		@warning_ignore("integer_division")
 		var row: int = index / 3
 		if piece != null:
-			UiNodeCanvas.stretched(holder, piece.texture, Rect2(rect.position + Vector2(columns[index % 3], rows[row]),
-					Vector2(widths[index % 3], heights[row])))
+			UiNodeCanvas.stretched(
+				holder,
+				piece.texture,
+				Rect2(rect.position + Vector2(columns[index % 3], rows[row]), Vector2(widths[index % 3], heights[row])),
+			)
 
 
 func _is_equip() -> bool:
@@ -350,12 +433,15 @@ func _lay_out() -> void:
 	if exchangeable:
 		_description.append_array(_wrap_item(EXCHANGE_NOTE, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X))
 	if instance.get(SALE_KEY, false):
-		_description.append_array(_wrap_item(_get_sale_trade_line(), WHITE, _font, 12,
-				DESCRIPTION_RIGHT - DESCRIPTION_X))
+		_description.append_array(
+			_wrap_item(_get_sale_trade_line(), WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X)
+		)
 	_add_shadow(Vector2(ICON_ANCHOR.x, _get_icon_top() + ICON_ANCHOR.y))
 	_lay_out_dye()
-	var height: float = _get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * _lines.size() \
-			+ LINE_PITCH * _dye_lines.size() + _preview_height + LINE_PITCH * _description.size() + BOTTOM
+	var height: float = (
+		_get_icon_top() + ICON_BLOCK + STATS_GAP + LINE_PITCH * _lines.size()
+		+ LINE_PITCH * _dye_lines.size() + _preview_height + LINE_PITCH * _description.size() + BOTTOM
+	)
 	size = Vector2(EQUIP_WIDTH, height)
 	_queue_repaint()
 
@@ -392,8 +478,11 @@ func _add_shadow(anchor: Vector2) -> void:
 	add_child(icon_rect)
 	# A dyed item's prism label at the doubled icon's bottom-left, doubled with it (ui-drawing.md "Icon badges"; M).
 	var prism_layout: UiLayoutData = Assets.ui_layout(ItemSlot.PRISM_UI)
-	var prism: SpriteData = prism_layout.get_canvas(ItemSlot.PRISM_BADGE) \
-			if prism_layout != null and not Dye.of(instance).is_empty() else null
+	var prism: SpriteData = (
+		prism_layout.get_canvas(ItemSlot.PRISM_BADGE)
+		if (prism_layout != null and not Dye.of(instance).is_empty())
+		else null
+	)
 	if prism != null:
 		var prism_rect := TextureRect.new()
 		prism_rect.texture = prism.texture
@@ -428,12 +517,12 @@ func _lay_out_dye() -> void:
 	if dye.is_empty():
 		return
 	_dye_lines.append([])
-	_dye_lines.append_array(UiRichText.wrap(Dye.describe(dye), DYE_COLOR, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X,
-			false, true))
+	_dye_lines.append_array(
+		UiRichText.wrap(Dye.describe(dye), DYE_COLOR, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X, false, true)
+	)
 	var mannequin := Avatar.new()
 	mannequin.name = "DyePreview"
-	mannequin.wear([["", Player.BODY_ID], ["", Player.HEAD_ID],
-			[EquipSlots.get_category(item.id), item.id, dye]])
+	mannequin.wear([["", Player.BODY_ID], ["", Player.HEAD_ID], [EquipSlots.get_category(item.id), item.id, dye]])
 	mannequin.show_action(mannequin.stand_action, true)
 	add_child(mannequin)
 	var drawn: float = float(mannequin.get_height())
@@ -467,8 +556,11 @@ func _lay_out_item(name_text: String) -> void:
 	if pet != null:
 		if _is_untradable():
 			_pet_rows.append([UNTRADABLE, PET_ORANGE])
-		var life: String = PET_DURATION % int(item.info.get("life", 0)) if instance.get(SALE_KEY, false) \
-				else _get_pet_life(dead)
+		var life: String = (
+			PET_DURATION % int(item.info.get("life", 0))
+			if instance.get(SALE_KEY, false)
+			else _get_pet_life(dead)
+		)
 		_pet_rows.append([life, WHITE])
 		if dead and not pet.description_dead.is_empty():
 			text = pet.description_dead
@@ -482,8 +574,9 @@ func _lay_out_item(name_text: String) -> void:
 		_description.append_array(_wrap_item(_get_sale_trade_line(), WHITE, _font, 12, wrap_width))
 		if instance.has(SALE_LIMIT_KEY):
 			_description.append_array(_wrap_item(SALE_LIMIT, WHITE, _font, 12, wrap_width))
-			_description.append_array(_wrap_item(SALE_LIMIT_LEFT % int(instance[SALE_LIMIT_KEY]), WHITE, _font, 12,
-					wrap_width))
+			_description.append_array(
+				_wrap_item(SALE_LIMIT_LEFT % int(instance[SALE_LIMIT_KEY]), WHITE, _font, 12, wrap_width)
+			)
 	var cooldown: int = int(item.info.get("useCooldown", 0))
 	if cooldown > 0:
 		# Its own line, in orange (live screenshot 2026-10-22: #FF9900).
@@ -507,8 +600,9 @@ static func get_usable_until(data: Dictionary) -> String:
 		return ""
 	@warning_ignore("integer_division")
 	var date: Dictionary = Time.get_datetime_dict_from_unix_time(expire / 1000)
-	return USABLE_UNTIL % ("%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"],
-			date["minute"]])
+	return USABLE_UNTIL % (
+		"%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"], date["minute"]]
+	)
 
 
 ## [method UiRichText.wrap] with the item tooltip's highlight (FontType 11, #FF9900; ui-drawing.md "Tooltip
@@ -534,15 +628,16 @@ func _get_pet_life(dead: bool) -> String:
 		return PET_DRIED
 	@warning_ignore("integer_division")
 	var date: Dictionary = Time.get_datetime_dict_from_unix_time(expire / 1000)
-	return PET_DRIES % ("%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"],
-			date["minute"]])
+	return PET_DRIES % (
+		"%d-%02d-%02d %02d:%02d" % [date["year"], date["month"], date["day"], date["hour"], date["minute"]]
+	)
 
 
 ## The pet's command list (pets.md "The pet tooltip" 7): "[Usable Commands]", one "Lv. n+: word, word" line per level
 ## group (each word once, at the lowest l0 of the entries with it, words in byte order), then the /pet tip; nothing
 ## for a pet without commands.
 static func get_pet_command_lines(pet: PetData) -> Array[String]:
-	var first_level: Dictionary[String, int] = {}
+	var first_level: Dictionary[String, int] = { }
 	for entry: Dictionary in pet.interactions:
 		for word: String in entry.get("words", PackedStringArray()):
 			var level: int = int(entry.get("l0", 0))
@@ -559,7 +654,10 @@ static func get_pet_command_lines(pet: PetData) -> Array[String]:
 		if level in done:
 			continue
 		done.append(level)
-		var words: Array = first_level.keys().filter(func(word: String) -> bool: return first_level[word] == level)
+		var words: Array = first_level.keys().filter(
+			func(word: String) -> bool:
+				return first_level[word] == level,
+		)
 		words.sort()
 		var line: String = PET_COMMAND_LEVEL % level
 		for word: String in words:
@@ -599,12 +697,22 @@ func _add_equip() -> void:
 	else:
 		for index: int in _name_lines.size():
 			var width: float = _title_font.get_string_size(_name_lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-			_add_text(_name_lines[index], Vector2(floorf((EQUIP_WIDTH - width) / 2.0), NAME_AT.y + NAME_LINE * index),
-					_title_font, 14, name_color)
+			_add_text(
+				_name_lines[index],
+				Vector2(floorf((EQUIP_WIDTH - width) / 2.0), NAME_AT.y + NAME_LINE * index),
+				_title_font,
+				14,
+				name_color,
+			)
 	if not _flags.is_empty():
 		var flag_width: float = _font.get_string_size(_flags, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		_add_text(_flags, Vector2(floorf((EQUIP_WIDTH - flag_width) / 2.0),
-				LINE_AREA + NAME_LINE * _name_lines.size()), _font, 12, FLAG)
+		_add_text(
+			_flags,
+			Vector2(floorf((EQUIP_WIDTH - flag_width) / 2.0), LINE_AREA + NAME_LINE * _name_lines.size()),
+			_font,
+			12,
+			FLAG,
+		)
 	var y0: float = _get_icon_top()
 	_add_icon(Vector2(ICON_BASE_X, y0), Vector2(ICON_ANCHOR.x, y0 + ICON_ANCHOR.y), false)
 	_add_requirements(y0)
@@ -644,8 +752,13 @@ func _add_item() -> void:
 		_add_text(_name_lines[0], Vector2(floorf((size.x - title_width) / 2.0), ITEM_NAME_AT.y), _title_font, 14, WHITE)
 		for index: int in _pet_rows.size():
 			var row_width: float = _font.get_string_size(_pet_rows[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			_add_text(_pet_rows[index][0], Vector2(floorf((size.x - row_width) / 2.0),
-					PET_ROWS_TOP + PET_ROW_PITCH * index), _font, 12, _pet_rows[index][1])
+			_add_text(
+				_pet_rows[index][0],
+				Vector2(floorf((size.x - row_width) / 2.0), PET_ROWS_TOP + PET_ROW_PITCH * index),
+				_font,
+				12,
+				_pet_rows[index][1],
+			)
 	_add_icon(ITEM_ICON_BASE + shift, ITEM_ICON_ANCHOR + shift, false)
 	var required: int = int(item.info.get("reqLevel", 0))
 	var description_at: Vector2 = ITEM_DESCRIPTION + shift
@@ -735,8 +848,11 @@ func _add_glyph(glyph_set: String, glyph: String, at: Vector2) -> float:
 func _add_jobs(y0: float) -> void:
 	var required: int = int(item.info.get("reqJob", 0))
 	for index: int in JOB_COUNT:
-		var allowed: bool = required <= 0 if index == 0 \
-				else required >= 0 and (required == 0 or required & (1 << (index - 1)) != 0)
+		var allowed: bool = (
+			required <= 0
+			if index == 0
+			else (required >= 0 and (required == 0 or required & (1 << (index - 1)) != 0))
+		)
 		var sprite: SpriteData = _frame.get_canvas(JOBS % ["enable" if allowed else "disable", index])
 		if sprite != null:
 			UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(JOB_X, y0 + JOB_ROW) - Vector2(sprite.origin))

@@ -25,10 +25,12 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 	var slot: int = int(message.get("slot", 0))
 	var item_id: int = int(message.get("item_id", 0))
 	var item: ItemData = Assets.item(item_id)
-	var entry: Array = character.inventory.tabs.get(tab, {}).get(slot, [])
-	session.send_to_client(Packet.stat_changed({}, true))
-	if entry.is_empty() or int(entry[0]) != item_id or ItemData.get_tab(item_id) != tab or not is_script_item(item) \
-			or character.stats.hp <= 0 or character.conversation != null:
+	var entry: Array = character.inventory.tabs.get(tab, { }).get(slot, [])
+	session.send_to_client(Packet.stat_changed({ }, true))
+	if (
+		entry.is_empty() or int(entry[0]) != item_id or ItemData.get_tab(item_id) != tab
+		or not is_script_item(item) or character.stats.hp <= 0 or character.conversation != null
+	):
 		return
 	var script := ScriptItemScript.new()
 	script.item_id = item_id

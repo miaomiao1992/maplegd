@@ -60,8 +60,10 @@ func open(records: Array[Dictionary], prefilled: String = "") -> void:
 	var senders: Array[String] = []
 	for record: Dictionary in _records:
 		var sender: String = str(record.get("sender", ""))
-		if not sender.is_empty() and sender != own and sender not in senders \
-				and int(record.get("kind", 0)) != WHISPER_KIND:
+		if (
+			not sender.is_empty() and sender != own and sender not in senders
+			and int(record.get("kind", 0)) != WHISPER_KIND
+		):
 			senders.append(sender)
 	_window.chat_senders = senders
 	var users: Array[String] = []
@@ -85,7 +87,10 @@ func on_user_left(user_name: String, now_ms: int) -> void:
 
 ## A user came back to the map: off the recently-left list.
 func on_user_entered(user_name: String) -> void:
-	recent = recent.filter(func(entry: Array) -> bool: return str(entry[0]) != user_name)
+	recent = recent.filter(
+		func(entry: Array) -> bool:
+			return str(entry[0]) != user_name,
+	)
 
 
 ## A map change clears the recently-left list (M).
@@ -121,8 +126,11 @@ func _submit(reason: int, target: String, details: String) -> void:
 	if target == _get_own_name.call():
 		_hud.show_notice(SELF)
 		return
-	var records: Array = [] if reason in ReportWindow.MAP_REASONS else pick_records(_records, target,
-			_get_own_name.call())
+	var records: Array = (
+		[]
+		if reason in ReportWindow.MAP_REASONS
+		else pick_records(_records, target, _get_own_name.call())
+	)
 	_send.call(Packet.report(reason, target, details, records))
 
 
@@ -136,10 +144,11 @@ static func pick_records(records: Array[Dictionary], target: String, own: String
 		var sender: String = str(record.get("sender", ""))
 		if int(record.get("kind", 0)) == WHISPER_KIND or (sender != target and sender != own):
 			continue
-		var cost: int = sender.to_utf8_buffer().size() + str(record.get("text", "")).to_utf8_buffer().size() \
-				+ RECORD_OVERHEAD
+		var cost: int = (
+			sender.to_utf8_buffer().size() + str(record.get("text", "")).to_utf8_buffer().size() + RECORD_OVERHEAD
+		)
 		if total + cost > RECORD_BUDGET:
 			break
 		total += cost
-		kept.push_front({"sender": sender, "text": str(record.get("text", "")), "kind": 0})
+		kept.push_front({ "sender": sender, "text": str(record.get("text", "")), "kind": 0 })
 	return kept

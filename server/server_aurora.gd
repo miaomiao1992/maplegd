@@ -29,19 +29,24 @@ static func exchange(server: GameServer, session: ClientSession, slot: int) -> v
 	var deco: Dictionary = inventory.tabs[ItemData.Tab.DECO]
 	var entry: Array = deco.get(slot, [])
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
-	if slot < 1 or item == null or int(item.info.get("cash", 0)) == 0 or not is_exchangeable(entry) \
-			or inventory.get_free_slot(ItemData.Tab.USE) == 0:
-		session.send_to_client(Packet.stat_changed({}, true))
+	if (
+		slot < 1 or item == null or int(item.info.get("cash", 0)) == 0
+		or not is_exchangeable(entry) or inventory.get_free_slot(ItemData.Tab.USE) == 0
+	):
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	var stamp: ItemData = Assets.item(STAMP)
-	var added: Dictionary = inventory.add(STAMP, STAMPS_PER_ITEM, stamp.get_slot_max() if stamp != null \
-			else ItemData.DEFAULT_SLOT_MAX)
+	var added: Dictionary = inventory.add(
+		STAMP,
+		STAMPS_PER_ITEM,
+		stamp.get_slot_max() if stamp != null else ItemData.DEFAULT_SLOT_MAX,
+	)
 	if added.is_empty():
-		session.send_to_client(Packet.stat_changed({}, true))
+		session.send_to_client(Packet.stat_changed({ }, true))
 		return
 	deco.erase(slot)
 	server.save_character(session)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, {slot: [int(entry[0]), 0]}))
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, { slot: [int(entry[0]), 0] }))
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, added, true))
 
 
@@ -58,14 +63,18 @@ static func use(server: GameServer, session: ClientSession, slot: int) -> void:
 			var cash_slot: int = give_expiring(session, palette, 1, COUPON_ITEM_DAYS)
 			if cash_slot == 0:
 				session.send_to_client(Packet.notice_line(AuroraStampShopScript.CASH_FULL))
-				session.send_to_client(Packet.stat_changed({}, true))
+				session.send_to_client(Packet.stat_changed({ }, true))
 				return
 			inventory.take(ItemData.Tab.USE, slot, 1)
-			session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE,
-					{slot: inventory.tabs[ItemData.Tab.USE].get(slot, [item_id, 0])}))
+			session.send_to_client(
+				Packet.inventory_operation(
+					ItemData.Tab.USE,
+					{ slot: inventory.tabs[ItemData.Tab.USE].get(slot, [item_id, 0]) },
+				)
+			)
 			server.save_character(session)
 		_:
-			session.send_to_client(Packet.stat_changed({}, true))
+			session.send_to_client(Packet.stat_changed({ }, true))
 
 
 ## Puts [param count] of [param item_id] lasting [param days] in the first free slot of its tab as one stack (its
@@ -77,6 +86,6 @@ static func give_expiring(session: ClientSession, item_id: int, count: int, days
 	if slot == 0:
 		return 0
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
-	inventory.tabs[tab][slot] = [item_id, count, {ServerCashShop.EXPIRE_KEY: now + days * ServerCashShop.DAY_MS}]
-	session.send_to_client(Packet.inventory_operation(tab, {slot: inventory.tabs[tab][slot]}))
+	inventory.tabs[tab][slot] = [item_id, count, { ServerCashShop.EXPIRE_KEY: now + days * ServerCashShop.DAY_MS }]
+	session.send_to_client(Packet.inventory_operation(tab, { slot: inventory.tabs[tab][slot] }))
 	return slot

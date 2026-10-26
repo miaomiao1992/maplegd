@@ -88,9 +88,11 @@ var layout: UiLayoutData
 ## Where the helper button's tooltip shows (set by the HUD).
 var tool_tip_layer: Control
 ## Whether a quest may go on the quest helper now (its "add to helper" button is disabled otherwise).
-var can_add_to_helper: Callable = func(_quest_id: int) -> bool: return false
+var can_add_to_helper: Callable = func(_quest_id: int) -> bool:
+	return false
 ## Whether the quest helper is full (set by the HUD): the add button isn't made then.
-var helper_full: Callable = func() -> bool: return false
+var helper_full: Callable = func() -> bool:
+	return false
 ## The quest shown and the list tab it was opened from ([enum QuestWindow.Tab]).
 var quest: QuestData
 var tab: int = 0
@@ -107,8 +109,7 @@ var _sections: Array[Dictionary] = []
 var _content_height: int = 0
 var _scroll: int = 0
 var _body: Control
-var _buttons: Dictionary[String, TextureButton] = {}
-
+var _buttons: Dictionary[String, TextureButton] = { }
 
 var _repaint_queued: bool = false
 
@@ -184,16 +185,29 @@ func _ready() -> void:
 	_body = get_node(BODY)
 	_portrait_player = get_node(PORTRAIT)
 	_scroll_bar = get_node(SCROLL)
-	_scroll_bar.scrolled.connect(func(first: int) -> void:
-		_scroll = first * SCROLL_STEP
-		_queue_repaint())
+	_scroll_bar.scrolled.connect(
+		func(first: int) -> void:
+			_scroll = first * SCROLL_STEP
+			_queue_repaint(),
+	)
 	for button_name: String in ["BtGiveup", "BtArlim", "BtClose"]:
 		_buttons[button_name] = get_node(button_name)
 	_buttons["BtClose"].pressed.connect(hide)
-	_buttons["BtGiveup"].pressed.connect(func() -> void: forfeit_requested.emit(quest.id))
-	_buttons["BtArlim"].pressed.connect(func() -> void: helper_requested.emit(quest.id))
+	_buttons["BtGiveup"].pressed.connect(
+		func() -> void:
+			forfeit_requested.emit(quest.id),
+	)
+	_buttons["BtArlim"].pressed.connect(
+		func() -> void:
+			helper_requested.emit(quest.id),
+	)
 	# The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc; ui.md 24a).
-	ButtonToolTip.attach(_buttons["BtArlim"], HELPER_TIP, func() -> Control: return tool_tip_layer)
+	ButtonToolTip.attach(
+		_buttons["BtArlim"],
+		HELPER_TIP,
+		func() -> Control:
+			return tool_tip_layer,
+	)
 
 
 ## Shows [param shown] as listed in [param list_tab] ([enum QuestWindow.Tab]), its text substituted with
@@ -268,8 +282,12 @@ func show_quest(shown: QuestData, list_tab: int, records: QuestRecords, text_con
 	# The "add to helper" button exists only while the helper holds fewer than 5 quests (ui-drawing.md, 2003).
 	_buttons["BtArlim"].visible = state == 1 and not helper_full.call()
 	refresh_buttons()
-	(get_node(QUEST_NAME) as UiText).text = QuestWindow.cut_text((get_node(QUEST_NAME) as UiText).font, FONT_SIZE,
-			quest.quest_name, NAME_WIDTH)
+	(get_node(QUEST_NAME) as UiText).text = QuestWindow.cut_text(
+		(get_node(QUEST_NAME) as UiText).font,
+		FONT_SIZE,
+		quest.quest_name,
+		NAME_WIDTH,
+	)
 	(get_node(LEVEL) as UiText).text = _header
 	visible = true
 	_queue_repaint()
@@ -303,8 +321,12 @@ func _get_chain_tip(records: QuestRecords) -> String:
 		var member: QuestData = Assets.quest(quest_id)
 		if member != null and str(member.info.get("parent", "")) == parent:
 			members.append(quest_id)
-	var done: int = members.filter(func(quest_id: int) -> bool:
-			return records.get_state(quest_id) == QuestRecords.State.COMPLETED).size()
+	var done: int = members \
+			.filter(
+		func(quest_id: int) -> bool:
+			return records.get_state(quest_id) == QuestRecords.State.COMPLETED,
+	) \
+			.size()
 	return CHAIN_TIP % [done, members.size()]
 
 
@@ -321,12 +343,12 @@ func _add_section(texts: Array, boxed: bool, context: Dictionary, margin: int) -
 	for text: String in texts:
 		var laid: Dictionary = DialogText.layout(text, TEXT_WIDTH, 0, DialogText.DEFAULT_COLOR, context)
 		var entry_height: int = int(laid["height"]) + 2 * margin
-		entries.append({"pieces": laid["pieces"], "top": height, "margin": margin})
+		entries.append({ "pieces": laid["pieces"], "top": height, "margin": margin })
 		height += entry_height
 	if boxed:
 		var bottom: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/b")
 		height += BOX_TEXT_TOP + (bottom.texture.get_height() if bottom != null else 0)
-	_sections.append({"box": boxed, "entries": entries, "height": height})
+	_sections.append({ "box": boxed, "entries": entries, "height": height })
 
 
 func _add_body() -> void:
@@ -344,8 +366,11 @@ func _add_body() -> void:
 		if section["box"] and top != null and middle != null and bottom != null:
 			var bottom_y: int = y + height - bottom.texture.get_height()
 			UiNodeCanvas.texture(_body, top.texture, Vector2(0, y))
-			UiNodeCanvas.tiled(_body, middle.texture, Rect2(0, y + BOX_TEXT_TOP, middle.texture.get_width(),
-					bottom_y - y - BOX_TEXT_TOP))
+			UiNodeCanvas.tiled(
+				_body,
+				middle.texture,
+				Rect2(0, y + BOX_TEXT_TOP, middle.texture.get_width(), bottom_y - y - BOX_TEXT_TOP),
+			)
 			UiNodeCanvas.texture(_body, bottom.texture, Vector2(0, bottom_y))
 			text_top += BOX_TEXT_TOP
 		for entry: Dictionary in section["entries"]:
@@ -358,8 +383,14 @@ func _add_body() -> void:
 				elif piece.kind == DialogText.Kind.TEXT:
 					var piece_font: Font = bold if piece.bold else font
 					if piece_font != null:
-						UiNodeCanvas.text(_body, piece_font, at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)),
-								piece.text, FONT_SIZE, piece.color)
+						UiNodeCanvas.text(
+							_body,
+							piece_font,
+							at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)),
+							piece.text,
+							FONT_SIZE,
+							piece.color,
+						)
 		y += height + SECTION_GAP
 
 
@@ -392,8 +423,12 @@ func _get_portrait_rect() -> Rect2:
 	if _portrait == null or _portrait_npc == null or _portrait.frames.is_empty():
 		return Rect2()
 	var frame_size: Vector2 = _portrait.frames[0].texture.get_size()
-	return Rect2(PORTRAIT_HOVER_BOTTOM.x - floorf(frame_size.x / 2.0), PORTRAIT_HOVER_BOTTOM.y - frame_size.y,
-			frame_size.x, frame_size.y)
+	return Rect2(
+		PORTRAIT_HOVER_BOTTOM.x - floorf(frame_size.x / 2.0),
+		PORTRAIT_HOVER_BOTTOM.y - frame_size.y,
+		frame_size.x,
+		frame_size.y,
+	)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -404,7 +439,10 @@ func _gui_input(event: InputEvent) -> void:
 	if click.button_index != MOUSE_BUTTON_WHEEL_UP and click.button_index != MOUSE_BUTTON_WHEEL_DOWN:
 		return
 	var step: int = -1 if click.button_index == MOUSE_BUTTON_WHEEL_UP else 1
-	_scroll_bar.set_range(_scroll_bar.total, _scroll_bar.page, clampi(_scroll_bar.first + step, 0,
-			_scroll_bar.get_last_first()))
+	_scroll_bar.set_range(
+		_scroll_bar.total,
+		_scroll_bar.page,
+		clampi(_scroll_bar.first + step, 0, _scroll_bar.get_last_first()),
+	)
 	_scroll = _scroll_bar.first * SCROLL_STEP
 	_queue_repaint()

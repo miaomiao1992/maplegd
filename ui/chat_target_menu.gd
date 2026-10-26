@@ -61,8 +61,14 @@ func _repaint() -> void:
 		if body != null:
 			UiNodeCanvas.texture(_canvas, body.texture, Vector2(0, HEAD_HEIGHT + ROW_HEIGHT * index))
 		if _font != null:
-			UiNodeCanvas.text(_canvas, _font, TEXT_AT + Vector2(0, ROW_HEIGHT * index + _font.get_ascent(FONT_SIZE)),
-					ENTRIES[index], FONT_SIZE, Color.WHITE)
+			UiNodeCanvas.text(
+				_canvas,
+				_font,
+				TEXT_AT + Vector2(0, ROW_HEIGHT * index + _font.get_ascent(FONT_SIZE)),
+				ENTRIES[index],
+				FONT_SIZE,
+				Color.WHITE,
+			)
 	if tail != null:
 		UiNodeCanvas.texture(_canvas, tail.texture, Vector2(0, HEAD_HEIGHT + ROW_HEIGHT * ENTRIES.size()))
 

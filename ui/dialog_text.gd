@@ -15,7 +15,12 @@
 class_name DialogText
 extends RefCounted
 
-enum Kind { TEXT, IMAGE, BULLET }
+enum Kind {
+	TEXT,
+	IMAGE,
+	BULLET,
+}
+
 
 ## One placed piece of laid-out text.
 class Piece:
@@ -39,15 +44,32 @@ class Piece:
 
 
 ## The text colors by index (font = bold + 2 × color).
-const COLORS: Array[Color] = [Color8(0x55, 0x55, 0x55), Color8(0xFF, 0, 0), Color8(0, 0xFF, 0), Color8(0, 0, 0xFF),
-		Color8(0xFF, 0xFF, 0xFF), Color8(0x51, 0x37, 0x8C), Color8(0xAA, 0xAA, 0xAA), Color8(0xFF, 0xFF, 0),
-		Color8(0xFF, 0xAA, 0), Color8(0, 0x99, 0xCC)]
+const COLORS: Array[Color] = [
+	Color8(0x55, 0x55, 0x55),
+	Color8(0xFF, 0, 0),
+	Color8(0, 0xFF, 0),
+	Color8(0, 0, 0xFF),
+	Color8(0xFF, 0xFF, 0xFF),
+	Color8(0x51, 0x37, 0x8C),
+	Color8(0xAA, 0xAA, 0xAA),
+	Color8(0xFF, 0xFF, 0),
+	Color8(0xFF, 0xAA, 0),
+	Color8(0, 0x99, 0xCC),
+]
 const DEFAULT_COLOR: int = 0
 ## The popup dialogs' default color (white).
 const POPUP_COLOR: int = 4
-const COLOR_CODES: Dictionary[String, int] = {"#k": 0, "#r": 1, "#g": 2, "#b": 3, "#d": 5, "#y": 6}
-const NAMED_COLORS: Dictionary[String, int] = {"red": 1, "green": 2, "blue": 3, "violet": 5, "gray": 6,
-		"yellow": 7, "orange": 8, "oceanblue": 9}
+const COLOR_CODES: Dictionary[String, int] = { "#k": 0, "#r": 1, "#g": 2, "#b": 3, "#d": 5, "#y": 6 }
+const NAMED_COLORS: Dictionary[String, int] = {
+	"red": 1,
+	"green": 2,
+	"blue": 3,
+	"violet": 5,
+	"gray": 6,
+	"yellow": 7,
+	"orange": 8,
+	"oceanblue": 9,
+}
 ## Codes running to the next '#', CR or '\' (a closing '#' is consumed).
 const RUN_CODES: String = "BCFLMZ_acfhimopqstuvxyz"
 ## Codes running up to and including the next '#'.
@@ -71,6 +93,7 @@ const MARKER_WIDTH: int = 18
 const NPC_TEXT_HEIGHT: int = 15
 const NPC_MIN_LINE: int = 16
 
+
 ## [param text] as tokens: plain runs, [constant BREAK] and "#" codes (a run-to-'#' code without its closing '#').
 ## [param lone_lf_breaks]: a lone LF breaks like CR (the clone's own scripts); the quest window's text skips it (live).
 ## [param split_literal_crlf]: a literal "\r\n" is two breaks (the quest window, live), not one.
@@ -84,8 +107,10 @@ static func tokenize(text: String, lone_lf_breaks: bool = true, split_literal_cr
 		if character == "\n" and not lone_lf_breaks:
 			index += 1
 			continue
-		if character == "\r" or character == "\n" or (character == "\\" and index + 1 < length
-				and text[index + 1] != "#"):
+		if (
+			character == "\r" or character == "\n"
+			or (character == "\\" and index + 1 < length and text[index + 1] != "#")
+		):
 			if not plain.is_empty():
 				tokens.append(plain)
 				plain = ""
@@ -131,9 +156,13 @@ static func tokenize(text: String, lone_lf_breaks: bool = true, split_literal_cr
 ## "line_height" (Arial 12 and [constant FONT_HEIGHT] by default), "colors" (replacing [constant COLORS]) and
 ## "w_image" (Callable(name) -> Texture2D, the picture a "#W<name>#" code shows).
 ## Returns {"pieces": Array[Piece], "height": int}.
-static func layout(text: String, width: int, margin: int, default_color: int, context: Dictionary = {}) -> Dictionary:
-	var state := _Layout.new(width, margin, int(context.get("font_size", FONT_SIZE)),
-			int(context.get("line_height", FONT_HEIGHT)))
+static func layout(text: String, width: int, margin: int, default_color: int, context: Dictionary = { }) -> Dictionary:
+	var state := _Layout.new(
+		width,
+		margin,
+		int(context.get("font_size", FONT_SIZE)),
+		int(context.get("line_height", FONT_HEIGHT)),
+	)
 	if context.has("empty_line_height"):
 		state.empty_height = int(context["empty_line_height"])
 	state.strict = bool(context.get("npc_layout", false))
@@ -144,8 +173,11 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 	var w_image: Callable = context.get("w_image", Callable())
 	var color: int = default_color
 	var bold: bool = false
-	for token: String in tokenize(text, bool(context.get("lone_lf_breaks", true)),
-			bool(context.get("split_literal_crlf", false))):
+	for token: String in tokenize(
+		text,
+		bool(context.get("lone_lf_breaks", true)),
+		bool(context.get("split_literal_crlf", false)),
+	):
 		if token == BREAK:
 			state.end_line(true)
 			continue
@@ -171,8 +203,11 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 			pass
 		elif token[1] in "iv":
 			var item: ItemData = Assets.item(_id_of(token))
-			var icon: SpriteData = item.icon.frames[0] if item != null and item.icon != null \
-					and not item.icon.frames.is_empty() else null
+			var icon: SpriteData = (
+				item.icon.frames[0]
+				if (item != null and item.icon != null and not item.icon.frames.is_empty())
+				else null
+			)
 			if icon != null:
 				state.add_image(icon.texture)
 				state.pieces[-1].item_id = item.id
@@ -198,7 +233,7 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 						piece.item_id = _id_of(token)
 						piece.full_tip = true
 	state.end_line(false)
-	return {"pieces": state.pieces, "height": state.y + margin}
+	return { "pieces": state.pieces, "height": state.y + margin }
 
 
 ## The text a substitution code shows, or null for codes that show nothing (an unknown pair shows itself).
@@ -280,6 +315,7 @@ class _Layout:
 	var _font_size: int
 	var _font_height: int
 
+
 	func _init(layout_width: int, layout_margin: int, font_size: int, font_height: int) -> void:
 		width = layout_width
 		margin = layout_margin
@@ -291,9 +327,11 @@ class _Layout:
 		_font = Assets.ui_font(font_size)
 		_bold_font = Assets.ui_font(font_size, true)
 
+
 	func measure(text: String, bold: bool) -> int:
 		var font: Font = _bold_font if bold else _font
 		return roundi(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size).x) if font != null else 0
+
 
 	func add_text(text: String, color: Color, bold: bool) -> void:
 		var rest: String = text
@@ -312,6 +350,7 @@ class _Layout:
 			end_line(true)
 			if strict:
 				rest = rest.lstrip(" ")
+
 
 	## Where [param text] splits to fit [param room] px: after its last space, else its last '.', else nothing (0)
 	## off a line start, else as many characters as fit (at least one).
@@ -334,12 +373,14 @@ class _Layout:
 			return 0
 		return maxi(fitting, 1)
 
+
 	func _place_text(text: String, color: Color, bold: bool) -> void:
 		var piece := Piece.new()
 		piece.text = text
 		piece.color = color
 		piece.bold = bold
 		_place(piece, measure(text, bold), NPC_TEXT_HEIGHT if strict else _font_height)
+
 
 	func add_image(texture: Texture2D) -> void:
 		if texture == null:
@@ -352,11 +393,13 @@ class _Layout:
 		piece.texture = texture
 		_place(piece, size.x, size.y)
 
+
 	## The "#L" marker (its bullet drawn by the view): 18 px wide.
 	func add_bullet() -> void:
 		var piece := Piece.new()
 		piece.kind = Kind.BULLET
 		_place(piece, MARKER_WIDTH, NPC_TEXT_HEIGHT if strict else _font_height)
+
 
 	func _place(piece: Piece, piece_width: int, piece_height: int) -> void:
 		piece.menu = menu
@@ -366,6 +409,7 @@ class _Layout:
 		_line_height = maxi(_line_height, piece_height)
 		_line.append(piece)
 		pieces.append(piece)
+
 
 	## Ends the line ([param forced] by a break: an empty line still takes the font height).
 	func end_line(forced: bool) -> void:

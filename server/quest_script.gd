@@ -11,7 +11,7 @@ const DEFAULT_SPEAKER: int = 9010000
 
 var quest: QuestData
 ## The request that ran the script (its NPC and position).
-var request: Dictionary = {}
+var request: Dictionary = { }
 
 
 ## Starts the quest as an ordinary start would (its checks, Act/0 items and mesos).

@@ -13,7 +13,7 @@ const MESO_CAP: int = ServerShops.MESO_CAP
 
 ## A new, empty storage: {"slots", "mesos", "items": tab → Array of [item id, count] or [item id, 1, stats]}.
 static func make_storage() -> Dictionary:
-	return {"slots": DEFAULT_SLOTS, "mesos": 0, "items": {}}
+	return { "slots": DEFAULT_SLOTS, "mesos": 0, "items": { } }
 
 
 ## Portable Storage (cash 5450000, "unlimited for 30 days": never used up; items.md "Portable Storage"): the
@@ -30,10 +30,12 @@ static func open_portable(session: ClientSession, slot: int) -> void:
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
 	var item: ItemData = Assets.item(PORTABLE_STORAGE)
 	var now: int = int(Time.get_unix_time_from_system() * 1000.0)
-	session.send_to_client(Packet.stat_changed({}, true))
-	if entry.is_empty() or int(entry[0]) != PORTABLE_STORAGE or item == null or character.stats.hp <= 0 \
-			or character.conversation != null or now < character.portable_storage_ready \
-			or character.stats.level < int(item.info.get("reqLevel", 0)):
+	session.send_to_client(Packet.stat_changed({ }, true))
+	if (
+		entry.is_empty() or int(entry[0]) != PORTABLE_STORAGE or item == null
+		or character.stats.hp <= 0 or character.conversation != null or now < character.portable_storage_ready
+		or character.stats.level < int(item.info.get("reqLevel", 0))
+	):
 		return
 	open(session, int(item.info.get("npc", PORTABLE_STORAGE_NPC)))
 
@@ -61,8 +63,12 @@ static func open(session: ClientSession, npc_id: int) -> void:
 ## What the client shows: the keeper, the slot count, the mesos and the items per tab.
 static func get_contents(session: ClientSession) -> Dictionary:
 	var storage: Dictionary = session.character.storage
-	return {"npc_id": session.character.storage_npc, "slots": int(storage["slots"]), "mesos": int(storage["mesos"]),
-			"items": (storage["items"] as Dictionary).duplicate(true)}
+	return {
+		"npc_id": session.character.storage_npc,
+		"slots": int(storage["slots"]),
+		"mesos": int(storage["mesos"]),
+		"items": (storage["items"] as Dictionary).duplicate(true),
+	}
 
 
 ## A storage request: get, put, sort, mesos or close.
@@ -84,11 +90,15 @@ static func handle(session: ClientSession, message: Dictionary) -> void:
 			return
 		_:
 			return
-	var with_contents: bool = code in [Packet.STORAGE_GOT, Packet.STORAGE_PUT_DONE, Packet.STORAGE_SORTED,
-			Packet.STORAGE_MESOS_DONE]
-	var contents: Dictionary = get_contents(session) if with_contents else {}
+	var with_contents: bool = code in [
+		Packet.STORAGE_GOT,
+		Packet.STORAGE_PUT_DONE,
+		Packet.STORAGE_SORTED,
+		Packet.STORAGE_MESOS_DONE,
+	]
+	var contents: Dictionary = get_contents(session) if with_contents else { }
 	if code == Packet.STORAGE_NO_FEE:
-		contents = {"fee": _get_fee(session, "trunkPut")}
+		contents = { "fee": _get_fee(session, "trunkPut") }
 	session.send_to_client(Packet.storage_result(code, contents))
 
 
@@ -106,8 +116,11 @@ static func _get_fee(session: ClientSession, key: String) -> int:
 	if npc == null:
 		return 0
 	var fee: int = int(npc.info.get(key, 0))
-	return Citizenship.apply_discount(fee, get_citizen_discount(npc, ServerCitizenship.get_text(session.character))) \
-			if key == "trunkPut" else fee
+	return (
+		Citizenship.apply_discount(fee, get_citizen_discount(npc, ServerCitizenship.get_text(session.character)))
+		if key == "trunkPut"
+		else fee
+	)
 
 
 ## The put discount (percent) keeper [param npc] gives a character with citizenship record [param citizenship].
@@ -145,7 +158,7 @@ static func _withdraw_item(session: ClientSession, message: Dictionary) -> int:
 	var stats: CharacterStats = session.character.stats
 	if fee > stats.meso:
 		return Packet.STORAGE_NO_MESOS
-	var item_stats: Dictionary = entry[2] if entry.size() > 2 else {}
+	var item_stats: Dictionary = entry[2] if entry.size() > 2 else { }
 	var changed: Dictionary = session.character.inventory.add(item.id, quantity, item.get_slot_max(), item_stats)
 	if changed.is_empty():
 		return Packet.STORAGE_INVENTORY_FULL
@@ -168,7 +181,7 @@ static func _store_item(session: ClientSession, message: Dictionary) -> int:
 	var inventory: Inventory = session.character.inventory
 	var tab: int = int(message.get("tab", 0))
 	var slot: int = int(message.get("slot", 0))
-	var held: Array = inventory.tabs.get(tab, {}).get(slot, [])
+	var held: Array = inventory.tabs.get(tab, { }).get(slot, [])
 	if slot <= 0 or held.is_empty() or int(held[0]) != int(message.get("item_id", 0)):
 		return Packet.STORAGE_UNKNOWN_ERROR
 	var item: ItemData = Assets.item(int(held[0]))
@@ -180,8 +193,11 @@ static func _store_item(session: ClientSession, message: Dictionary) -> int:
 	var stats: CharacterStats = session.character.stats
 	if fee > stats.meso:
 		return Packet.STORAGE_NO_FEE
-	var quantity: int = int(held[1]) if ItemData.is_rechargeable(item.id) \
-			else clampi(int(message.get("quantity", 1)), 1, int(held[1]))
+	var quantity: int = (
+		int(held[1])
+		if ItemData.is_rechargeable(item.id)
+		else clampi(int(message.get("quantity", 1)), 1, int(held[1]))
+	)
 	var entry: Array = [item.id, quantity]
 	if held.size() > 2:
 		entry.append((held[2] as Dictionary).duplicate(true))
@@ -191,8 +207,8 @@ static func _store_item(session: ClientSession, message: Dictionary) -> int:
 		items[tab] = []
 	(items[tab] as Array).append(entry)
 	stats.meso -= fee
-	var left: Array = inventory.tabs.get(tab, {}).get(slot, [])
-	session.send_to_client(Packet.inventory_operation(tab, {slot: left if not left.is_empty() else [item.id, 0]}))
+	var left: Array = inventory.tabs.get(tab, { }).get(slot, [])
+	session.send_to_client(Packet.inventory_operation(tab, { slot: left if not left.is_empty() else [item.id, 0] }))
 	if fee > 0:
 		session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.STORAGE_PUT_DONE
@@ -206,7 +222,10 @@ static func _is_unstorable(item: ItemData) -> bool:
 ## Sorts every stored tab by item id.
 static func _sort(session: ClientSession) -> int:
 	for entries: Array in (session.character.storage["items"] as Dictionary).values():
-		entries.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+		entries.sort_custom(
+			func(a: Array, b: Array) -> bool:
+				return int(a[0]) < int(b[0]),
+		)
 	return Packet.STORAGE_SORTED
 
 

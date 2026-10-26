@@ -23,10 +23,16 @@ func _init() -> void:
 
 func talk() -> void:
 	var quests: QuestRecords = session.character.quests
-	if quests.get_state(SPORE_QUEST) == QuestRecords.State.STARTED and quests.started[SPORE_QUEST] != ANALYZED \
-			and count_item(SPORE) > 0:
-		await say(todo("Hmm, a #b#t%d##k... This is no ordinary spore. Its magic feels old, as if it came from " % SPORE
-				+ "deep beneath the World Tree. Tell #p304# what I found."))
+	if (
+		quests.get_state(SPORE_QUEST) == QuestRecords.State.STARTED
+		and quests.started[SPORE_QUEST] != ANALYZED and count_item(SPORE) > 0
+	):
+		await say(
+			todo(
+				"Hmm, a #b#t%d##k... This is no ordinary spore. Its magic feels old, as if it came from " % SPORE
+				+ "deep beneath the World Tree. Tell #p304# what I found."
+			)
+		)
 		if take_item(SPORE):
 			quests.apply(SPORE_QUEST, QuestRecords.State.STARTED, ANALYZED)
 			session.send_to_client(Packet.quest_record(SPORE_QUEST, QuestRecords.State.STARTED, ANALYZED))

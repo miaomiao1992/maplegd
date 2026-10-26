@@ -44,7 +44,12 @@ static var _config: ConfigFile
 
 ## Lets other windows snap to [param window] while it is shown.
 static func register(window: Control) -> void:
-	_windows.assign(_windows.filter(func(known: Variant) -> bool: return is_instance_valid(known)))
+	_windows.assign(
+		_windows.filter(
+			func(known: Variant) -> bool:
+				return is_instance_valid(known),
+		)
+	)
 	if not _windows.has(window):
 		_windows.append(window)
 
@@ -108,8 +113,10 @@ static func load_saved(id: int, screen: Vector2) -> Variant:
 	if not config.has_section_key(section, "%dx" % id) or not config.has_section_key(section, "%dy" % id):
 		return null
 	var at := Vector2(int(config.get_value(section, "%dx" % id)), int(config.get_value(section, "%dy" % id)))
-	return Vector2(clampf(at.x, CLAMP_LOW, screen.x - CLAMP_HIGH_INSET),
-			clampf(at.y, CLAMP_LOW, screen.y - CLAMP_HIGH_INSET))
+	return Vector2(
+		clampf(at.x, CLAMP_LOW, screen.x - CLAMP_HIGH_INSET),
+		clampf(at.y, CLAMP_LOW, screen.y - CLAMP_HIGH_INSET),
+	)
 
 
 ## Window [param id]'s cascade default position at [param screen] (ui.md 11): a window still there isn't saved.

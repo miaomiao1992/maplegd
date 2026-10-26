@@ -145,13 +145,17 @@ func _build_cells() -> void:
 		cell.size = CELL_SIZE
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		cell.gui_input.connect(_on_cell_input.bind(index))
-		cell.mouse_entered.connect(func() -> void:
-			_hovered = index
-			_refresh())
-		cell.mouse_exited.connect(func() -> void:
-			if _hovered == index:
-				_hovered = -1
-				_refresh())
+		cell.mouse_entered.connect(
+			func() -> void:
+				_hovered = index
+				_refresh(),
+		)
+		cell.mouse_exited.connect(
+			func() -> void:
+				if _hovered == index:
+					_hovered = -1
+					_refresh(),
+		)
 		var label := UiText.new()
 		label.font = font
 		label.font_size = LABEL_SIZE
@@ -186,7 +190,6 @@ func _refresh() -> void:
 			state = "channelHover" if index == _hovered else "channelNormal"
 		var art: SpriteData = _art.get_canvas(ART + state) if _art != null else null
 		cell.texture = art.texture if art != null else null
-
 
 
 func _on_cell_input(event: InputEvent, index: int) -> void:
@@ -273,7 +276,10 @@ func _select_cell(index: int) -> void:
 
 ## The hover clears when the mouse leaves the window.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT and _hovered >= 0 and not get_global_rect().has_point(get_global_mouse_position()):
+	if (
+		what == NOTIFICATION_MOUSE_EXIT and _hovered >= 0
+		and not get_global_rect().has_point(get_global_mouse_position())
+	):
 		_hovered = -1
 		_refresh()
 

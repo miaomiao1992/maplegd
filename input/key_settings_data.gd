@@ -47,8 +47,13 @@ func to_data() -> Dictionary:
 	var preset_data: Array = []
 	for preset: KeyMapData in presets:
 		preset_data.append(preset.bindings.duplicate(true))
-	return {"presets": preset_data, "active": active, "quick_slot_keys": quick_slot_keys.duplicate(),
-		"pet_potions": pet_potions.duplicate(), "controller": controller.bindings.duplicate(true)}
+	return {
+		"presets": preset_data,
+		"active": active,
+		"quick_slot_keys": quick_slot_keys.duplicate(),
+		"pet_potions": pet_potions.duplicate(),
+		"controller": controller.bindings.duplicate(true),
+	}
 
 
 ## Settings from [param data] ([method to_data]'s form).

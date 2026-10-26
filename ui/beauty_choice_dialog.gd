@@ -44,11 +44,16 @@ var _index: int = 0
 var shop: bool = false
 var _stripped: bool = false
 var _avatar: Avatar
-var _buttons: Dictionary[String, TextureButton] = {}
+var _buttons: Dictionary[String, TextureButton] = { }
 
 
-static func create(speaker: int, shown_text: String, style_kind: String, offered: Array, base_look: Array) \
-		-> BeautyChoiceDialog:
+static func create(
+	speaker: int,
+	shown_text: String,
+	style_kind: String,
+	offered: Array,
+	base_look: Array,
+) -> BeautyChoiceDialog:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, SCENE_NAME)
 	var dialog: BeautyChoiceDialog
 	if ResourceLoader.exists(path):
@@ -136,9 +141,11 @@ func _ready() -> void:
 
 func _show_style() -> void:
 	# Never the weapon; no equips at all once stripped.
-	var shown_look: Array = look.filter(func(entry: Array) -> bool:
-		var slot: int = EquipSlots.get_slot(int(entry[1]))
-		return slot == 0 or (not _stripped and slot != EquipSlots.WEAPON))
+	var shown_look: Array = look.filter(
+		func(entry: Array) -> bool:
+			var slot: int = EquipSlots.get_slot(int(entry[1]))
+			return slot == 0 or (not _stripped and slot != EquipSlots.WEAPON),
+	)
 	var shown: Array = Beauty.swap_look(shown_look, kind, int(styles[_index])) if not styles.is_empty() else shown_look
 	_avatar.wear(shown)
 	_avatar.show_action(_avatar.stand_action, false)

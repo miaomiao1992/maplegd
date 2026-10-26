@@ -19,8 +19,19 @@ const PLACE_RISE: float = 1.0
 const FONT_SIZE: int = 12
 const EMPTY_COLOR := Color8(0xA0, 0xA0, 0xA0)
 const MASK: String = "*"
-const KEYS: Dictionary[String, String] = {"1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8",
-	"9": "9", "0": "0", "asterisk": "*"}
+const KEYS: Dictionary[String, String] = {
+	"1": "1",
+	"2": "2",
+	"3": "3",
+	"4": "4",
+	"5": "5",
+	"6": "6",
+	"7": "7",
+	"8": "8",
+	"9": "9",
+	"0": "0",
+	"asterisk": "*",
+}
 const BACKSPACE: String = "backspace"
 const HIDE: String = "passwordhide"
 const UNHIDE: String = "passwordunhide"
@@ -88,21 +99,41 @@ func _ready() -> void:
 	if not has_node(CANCEL):
 		return
 	for key: String in KEYS:
-		_connect(key, func() -> void: _type(KEYS[key]))
-	_connect(BACKSPACE, func() -> void:
-		password = password.left(-1)
-		_refresh())
-	_hide_button = _connect(HIDE, func() -> void:
-		masked = false
-		_refresh())
-	_unhide_button = _connect(UNHIDE, func() -> void:
-		masked = true
-		_refresh())
-	_ok = _connect(OK_SAVE if setting else OK_CONFIRM, func() -> void:
-		if password.length() == LENGTH:
-			confirmed.emit(password)
-			queue_free())
-	_connect(CANCEL, func() -> void: queue_free())
+		_connect(
+			key,
+			func() -> void:
+				_type(KEYS[key]),
+		)
+	_connect(
+		BACKSPACE,
+		func() -> void:
+			password = password.left(-1)
+			_refresh(),
+	)
+	_hide_button = _connect(
+		HIDE,
+		func() -> void:
+			masked = false
+			_refresh(),
+	)
+	_unhide_button = _connect(
+		UNHIDE,
+		func() -> void:
+			masked = true
+			_refresh(),
+	)
+	_ok = _connect(
+		OK_SAVE if setting else OK_CONFIRM,
+		func() -> void:
+			if password.length() == LENGTH:
+				confirmed.emit(password)
+				queue_free(),
+	)
+	_connect(
+		CANCEL,
+		func() -> void:
+			queue_free(),
+	)
 	_refresh()
 
 

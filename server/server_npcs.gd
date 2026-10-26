@@ -14,8 +14,10 @@ const TALK_RANGE: int = 1514
 static func talk(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var npc_id: int = int(message["npc_id"])
-	if character.conversation != null or character.shop_npc != 0 or character.storage_npc != 0 \
-			or character.stats.hp <= 0 or session.field == null:
+	if (
+		character.conversation != null or character.shop_npc != 0
+		or character.storage_npc != 0 or character.stats.hp <= 0 or session.field == null
+	):
 		return
 	var at := Vector2(int(message["x"]), int(message["y"]))
 	if not _is_placed_near(session.field, npc_id, at):
@@ -99,12 +101,16 @@ static func stop(session: ClientSession) -> void:
 
 static func _is_placed_near(field: ServerField, npc_id: int, at: Vector2) -> bool:
 	for life: LifeData in field.data.life:
-		if life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden \
-				and int(at.distance_to(Vector2(life.x, life.cy))) < TALK_RANGE:
+		if (
+			life.type == LifeData.Type.NPC and life.template_id == npc_id and not life.hidden
+			and int(at.distance_to(Vector2(life.x, life.cy))) < TALK_RANGE
+		):
 			return true
 	# A house's storage / crafting furniture stands in for its NPC (housing.md 13).
 	for placed: Dictionary in field.house_npcs:
-		if int(placed["npc_id"]) == npc_id and int(at.distance_to(Vector2(int(placed["x"]), int(placed["y"])))) \
-				< TALK_RANGE:
+		if (
+			int(placed["npc_id"]) == npc_id
+			and int(at.distance_to(Vector2(int(placed["x"]), int(placed["y"])))) < TALK_RANGE
+		):
 			return true
 	return false

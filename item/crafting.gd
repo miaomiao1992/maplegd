@@ -8,11 +8,23 @@ class_name Crafting
 extends RefCounted
 
 const DATA_PATH: String = "res://server/data/craft_recipes.json"
-const PROFESSION_NAMES: Array[String] = ["Smithing", "Weaponcrafting", "Tailoring", "Woodcrafting", "Leatherworking",
-	"Arcforge"]
+const PROFESSION_NAMES: Array[String] = [
+	"Smithing",
+	"Weaponcrafting",
+	"Tailoring",
+	"Woodcrafting",
+	"Leatherworking",
+	"Arcforge",
+]
 ## The Icon/<name> art per profession.
-const ICON_NAMES: Array[String] = ["smithing", "weaponcrafting", "tailoring", "woodcrafting", "leatherworking",
-	"arcforge"]
+const ICON_NAMES: Array[String] = [
+	"smithing",
+	"weaponcrafting",
+	"tailoring",
+	"woodcrafting",
+	"leatherworking",
+	"arcforge",
+]
 const SKILL_BASE: int = 92000000
 const SKILL_STEP: int = 10000
 const STATION_BASE: int = 800010
@@ -23,7 +35,7 @@ const MAX_COUNT: int = 9999
 const MAX_LEVEL: int = 8
 
 static var _recipes: Array = []
-static var _by_key: Dictionary[int, Dictionary] = {}
+static var _by_key: Dictionary[int, Dictionary] = { }
 
 
 static func get_skill(profession: int) -> int:
@@ -65,7 +77,7 @@ static func get_recipes(profession: int) -> Array[Dictionary]:
 ## The recipe of [param key], {} when there is none.
 static func get_recipe(key: int) -> Dictionary:
 	_load()
-	return _by_key.get(key, {})
+	return _by_key.get(key, { })
 
 
 ## The most of [param recipe] a character can craft: each ingredient's held count ÷ its need, the additive's ÷ its
@@ -119,8 +131,22 @@ static func _load() -> void:
 	for entry: Variant in (parsed as Dictionary).get("recipes", []):
 		var recipe: Dictionary = entry
 		# JSON numbers come back as floats.
-		for key: String in ["key", "profession", "level", "index", "cooldown_sec", "process_ms", "additive",
-				"additive_count", "meso", "result", "result_count", "exp", "skill", "skill_level"]:
+		for key: String in [
+			"key",
+			"profession",
+			"level",
+			"index",
+			"cooldown_sec",
+			"process_ms",
+			"additive",
+			"additive_count",
+			"meso",
+			"result",
+			"result_count",
+			"exp",
+			"skill",
+			"skill_level",
+		]:
 			recipe[key] = int(recipe.get(key, 0))
 		var ingredients: Array = []
 		for pair: Variant in recipe.get("ingredients", []):

@@ -27,13 +27,13 @@ const ITEM_SLOT: int = 5
 ## slider, a horizontal bar's thumb); the right stick's wheel mode follows them (ui.md "Controller" 5).
 const RESIZE_BAND: int = 7
 const SLIDER: int = 8
-const PRESSED_ARROWS: Dictionary[int, int] = {RESIZE_BAND: 9, SLIDER: 10}
+const PRESSED_ARROWS: Dictionary[int, int] = { RESIZE_BAND: 9, SLIDER: 10 }
 const DRAGGING: int = 11
 const PRESSED: int = 12
 const RIGHT_MARGIN: float = 5.0
 const IDLE_HIDE_MS: int = 60000
 ## The controller-mode variants (the hand with a red push button): 1 → 18, 4 → 29.
-const CONTROLLER_STATES: Dictionary[int, int] = {WORLD_OBJECT: 18, BUTTON: 29}
+const CONTROLLER_STATES: Dictionary[int, int] = { WORLD_OBJECT: 18, BUTTON: 29 }
 
 ## An item (or skill) is held on the cursor (set by the window holding it).
 static var dragging: bool = false
@@ -42,7 +42,8 @@ static var hidden: bool = false
 ## A state a control holds while it captures the mouse (the chat log's resize: 9), over everything else; −1 for none.
 static var forced_state: int = -1
 ## Whether an object of the world (an NPC) is under the mouse at [param at] (window pixels); set by the field.
-static var world_hover: Callable = func(_at: Vector2) -> bool: return false
+static var world_hover: Callable = func(_at: Vector2) -> bool:
+	return false
 
 var state: int = NORMAL
 

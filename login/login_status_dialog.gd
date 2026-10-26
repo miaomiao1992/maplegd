@@ -32,16 +32,21 @@ const LINE_GAP: int = -2
 const MAX_LINES: int = 8
 const MAX_RUNS: int = 4
 ## The text codes' colors and sizes (all bold).
-const STYLES: Dictionary[String, Array] = {"k": [Color8(0x52, 0x29, 0x0F), 11], "r": [Color8(0xC1, 0x3E, 0x30), 11],
-	"g": [Color8(0x7D, 0x56, 0x41), 10]}
+const STYLES: Dictionary[String, Array] = {
+	"k": [Color8(0x52, 0x29, 0x0F), 11],
+	"r": [Color8(0xC1, 0x3E, 0x30), 11],
+	"g": [Color8(0x7D, 0x56, 0x41), 10],
+}
 const LABEL_NORMAL: Array = [Color8(0x6D, 0x49, 0x2B), 11]
 const LABEL_PRESSED: Array = [Color8(0x6D, 0x49, 0x2B), 12]
 const LABEL_HOVER: Array = [Color8(0xFF, 0xF9, 0xF4), 11]
 const LABEL_DISABLED: Array = [Color8(0xB7, 0xA0, 0x80), 12]
 ## SP 6140 and 6141: a house owner's last character can't be deleted.
-const HOUSE_OWNER_TEXT: String = "This character #rcannot be deleted#k due to an active game status.\r\nPlease " \
-		+ "resolve the character's status before trying again.\r\n#gHomeowner Status: Relinquish house ownership " \
-		+ "before deleting the last character.#k"
+const HOUSE_OWNER_TEXT: String = (
+	"This character #rcannot be deleted#k due to an active game status.\r\nPlease "
+	+ "resolve the character's status before trying again.\r\n#gHomeowner Status: Relinquish house ownership "
+	+ "before deleting the last character.#k"
+)
 
 var _box: Control
 var _rest := Vector2.ZERO
@@ -129,7 +134,11 @@ func _show(text: String) -> void:
 	button.pressed.connect(_close)
 	for signal_name: StringName in [&"mouse_entered", &"mouse_exited", &"button_down", &"button_up"]:
 		# Deferred: the button's draw mode changes after these signals.
-		button.connect(signal_name, func() -> void: _style_label.call_deferred())
+		button.connect(
+			signal_name,
+			func() -> void:
+				_style_label.call_deferred(),
+		)
 	_style_label()
 	var background: Control = get_node(BACKGROUND)
 	@warning_ignore("integer_division")
@@ -209,7 +218,7 @@ static func _finish(line: Array, width: float, height: int) -> Dictionary:
 		var trimmed: String = str(last[0]).rstrip(" ")
 		width -= _measure(str(last[0]), int(last[2])) - _measure(trimmed, int(last[2]))
 		last[0] = trimmed
-	return {"runs": line, "width": roundi(width), "pitch": height + LINE_GAP}
+	return { "runs": line, "width": roundi(width), "pitch": height + LINE_GAP }
 
 
 ## [param text] cut before each space ("a b c" → "a", " b", " c").
@@ -255,8 +264,10 @@ func _style_label() -> void:
 	label.text = CONFIRM_TEXT
 	var face: Vector2 = button.texture_normal.get_size() if button.texture_normal != null else Vector2(72, 23)
 	@warning_ignore("integer_division")
-	label.position = Vector2((int(face.x) - int(_measure(CONFIRM_TEXT, size_px))) / 2,
-			(int(face.y) - _font_height(size_px)) / 2)
+	label.position = Vector2(
+		(int(face.x) - int(_measure(CONFIRM_TEXT, size_px))) / 2,
+		(int(face.y) - _font_height(size_px)) / 2,
+	)
 
 
 func _enter_tree() -> void:

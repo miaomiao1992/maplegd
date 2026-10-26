@@ -16,4 +16,4 @@ extends Resource
 ## True when mirrored horizontally (WZ "f").
 @export var flipped: bool
 ## Every other object property (e.g. "r", "reactor", "name"), keyed by its WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }

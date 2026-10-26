@@ -11,7 +11,7 @@ class_name ServerHousing
 extends RefCounted
 
 const PRICE: int = 15000
-const TOWN_MAPS: Dictionary[int, int] = {Citizenship.HENESYS: 88000000, Citizenship.KERNING: 88001000}
+const TOWN_MAPS: Dictionary[int, int] = { Citizenship.HENESYS: 88000000, Citizenship.KERNING: 88001000 }
 ## The town maps a house's out portal leads to (its map's returnMap).
 const VISITOR_LIMIT: int = 10
 ## The furniture use ranges the server accepts: a seat's (the client's stand-up bounds) and a toggle's (its 44 × 65
@@ -39,14 +39,14 @@ const START_LIMITS: Array[int] = [14, 0, 0, 0]
 ## ("grade_step" more each further step). Live: decor 16 needs Helpful Stranger (3), storage 1 for 10,000 (its most,
 ## per meowdb), training 1 needs Recognized Guest (4), crafting 1 for 50,000; the rest assumed.
 const EXPANSIONS: Array[Dictionary] = [
-	{"step": 2, "max": 30, "mesos": 0, "grade": 3, "grade_step": 1},
-	{"step": 1, "max": 1, "mesos": 10000, "grade": 0, "grade_step": 0},
-	{"step": 1, "max": 1, "mesos": 0, "grade": 4, "grade_step": 0},
-	{"step": 1, "max": 6, "mesos": 50000, "grade": 0, "grade_step": 0},
+	{ "step": 2, "max": 30, "mesos": 0, "grade": 3, "grade_step": 1 },
+	{ "step": 1, "max": 1, "mesos": 10000, "grade": 0, "grade_step": 0 },
+	{ "step": 1, "max": 1, "mesos": 0, "grade": 4, "grade_step": 0 },
+	{ "step": 1, "max": 6, "mesos": 50000, "grade": 0, "grade_step": 0 },
 ]
 const CATEGORY_NAMES: Array[String] = ["furniture", "storage", "training", "crafting station"]
 ## The registrar who expands a house of each town (Bianca 231, Scarlett 427).
-const HOUSE_REGISTRARS: Dictionary[int, int] = {Citizenship.HENESYS: 231, Citizenship.KERNING: 427}
+const HOUSE_REGISTRARS: Dictionary[int, int] = { Citizenship.HENESYS: 231, Citizenship.KERNING: 427 }
 const MAX_PIECES: int = 120
 ## Functional items must stand on a floor this close below them.
 const FLOOR_SNAP: int = 12
@@ -107,7 +107,7 @@ var world: WorldServer
 var store: CharacterStore
 var world_id: int = 0
 ## Owner key → house record.
-var houses: Dictionary[int, Dictionary] = {}
+var houses: Dictionary[int, Dictionary] = { }
 var _loaded: bool = false
 
 
@@ -146,12 +146,12 @@ func load_all() -> void:
 
 func get_house(owner: int) -> Dictionary:
 	load_all()
-	return houses.get(owner, {})
+	return houses.get(owner, { })
 
 
 func save(owner: int) -> void:
 	if store != null:
-		store.save_house(owner, world_id, houses.get(owner, {}))
+		store.save_house(owner, world_id, houses.get(owner, { }))
 
 
 ## Buys a house in [param town] for [param session]'s account (the estate agent's script): false when the account
@@ -159,16 +159,30 @@ func save(owner: int) -> void:
 func buy(session: ClientSession, town: int) -> bool:
 	var owner: int = get_owner_key(session)
 	var character: ServerCharacter = session.character
-	if not get_house(owner).is_empty() or ServerCitizenship.get_active_town(character) != town \
-			or int(ServerCitizenship.get_town(character, town)["grade"]) < MIN_GRADE or character.stats.meso < PRICE:
+	if (
+		not get_house(owner).is_empty() or ServerCitizenship.get_active_town(character) != town
+		or int(ServerCitizenship.get_town(character, town)["grade"]) < MIN_GRADE or character.stats.meso < PRICE
+	):
 		return false
 	character.stats.meso -= PRICE
 	session.send_to_client(Packet.stat_changed(character.get_stat_values(["meso"])))
-	houses[owner] = {"owner": owner, "town": town, "home_name": "%s's House" % character.stats.character_name,
-		"resident_id": character.id, "resident_name": character.stats.character_name,
-		"start": int(Time.get_unix_time_from_system()), "access": ACCESS_OPEN, "password": "", "pet": 0, "likes": 0,
-		"liked": {}, "layout": [], "next_serial": 1, "limits": START_LIMITS.duplicate(),
-		"grade": int(ServerCitizenship.get_town(character, town)["grade"])}
+	houses[owner] = {
+		"owner": owner,
+		"town": town,
+		"home_name": "%s's House" % character.stats.character_name,
+		"resident_id": character.id,
+		"resident_name": character.stats.character_name,
+		"start": int(Time.get_unix_time_from_system()),
+		"access": ACCESS_OPEN,
+		"password": "",
+		"pet": 0,
+		"likes": 0,
+		"liked": { },
+		"layout": [],
+		"next_serial": 1,
+		"limits": START_LIMITS.duplicate(),
+		"grade": int(ServerCitizenship.get_town(character, town)["grade"]),
+	}
 	save(owner)
 	return true
 
@@ -204,8 +218,12 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		EDIT_MODE:
 			housing._edit_mode(session, bool(message.get("enter", false)))
 		USE_FURNITURE:
-			housing._use_furniture(session, int(message.get("serial", 0)), int(message.get("kind", 0)),
-					int(message.get("value", 0)))
+			housing._use_furniture(
+				session,
+				int(message.get("serial", 0)),
+				int(message.get("kind", 0)),
+				int(message.get("value", 0)),
+			)
 		RESET_FURNITURE:
 			housing._reset_furniture(session, int(message.get("serial", 0)))
 		EXPAND:
@@ -214,11 +232,13 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 
 ## The house of the field [param session] stands in (by its owner), {} outside houses.
 func get_house_here(session: ClientSession) -> Dictionary:
-	return get_house(session.field.house_owner) if session.field != null and session.field.house_owner != 0 else {}
+	return get_house(session.field.house_owner) if session.field != null and session.field.house_owner != 0 else { }
 
 
 func is_owner_here(session: ClientSession) -> bool:
-	return session.field != null and session.field.house_owner != 0 and session.field.house_owner == get_owner_key(session)
+	return (
+		session.field != null and session.field.house_owner != 0 and session.field.house_owner == get_owner_key(session)
+	)
 
 
 ## A visit to [param owner]'s house (the Visit button, the Return Scroll to My Home with the own key).
@@ -245,8 +265,14 @@ func visit(server: GameServer, session: ClientSession, owner: int, password: Str
 		_result(session, RESULT_CANNOT_ENTER)
 		return
 	# Visitors only count against the limit (the owner's place is always kept; audit HOME-27).
-	var visitors: int = server.get_field(map_id).sessions.filter(func(other: ClientSession) -> bool:
-		return get_owner_key(other) != owner).size()
+	var visitors: int = server \
+			.get_field(map_id) \
+			.sessions \
+			.filter(
+		func(other: ClientSession) -> bool:
+			return get_owner_key(other) != owner,
+	) \
+			.size()
 	if not own and visitors >= VISITOR_LIMIT:
 		_result(session, RESULT_FULL)
 		return
@@ -275,8 +301,7 @@ func get_instance(server: GameServer, owner: int) -> int:
 ## The owner's citizenship badge grade for [param house] (housing.md 7, 9: the current one): the resident's grade
 ## in the house's town while it is online (kept as the house's "grade"), else the last one seen.
 func get_badge(house: Dictionary) -> int:
-	var resident: ClientSession = world.find_session_by_id(int(house.get("resident_id", 0))) if world != null \
-			else null
+	var resident: ClientSession = world.find_session_by_id(int(house.get("resident_id", 0))) if world != null else null
 	if resident != null and resident.character != null:
 		var grade: int = int(ServerCitizenship.get_town(resident.character, int(house["town"]))["grade"])
 		if grade != int(house.get("grade", MIN_GRADE)):
@@ -291,32 +316,41 @@ func on_enter(session: ClientSession) -> void:
 	if house.is_empty():
 		return
 	var owner: int = int(house["owner"])
-	var info: Dictionary = {"owner": owner, "home_name": house["home_name"], "resident_name": house["resident_name"],
-		"town": house["town"], "access": house["access"], "likes": house["likes"], "badge": get_badge(house),
-		"is_owner": owner == get_owner_key(session), "limits": get_limits(house)}
-	session.send_to_client(Packet.housing_event(EVENT_HOUSE_INFO, {"house": info}))
-	session.send_to_client(Packet.housing_event(EVENT_LAYOUT, {"pieces": house["layout"]}))
+	var info: Dictionary = {
+		"owner": owner,
+		"home_name": house["home_name"],
+		"resident_name": house["resident_name"],
+		"town": house["town"],
+		"access": house["access"],
+		"likes": house["likes"],
+		"badge": get_badge(house),
+		"is_owner": owner == get_owner_key(session),
+		"limits": get_limits(house),
+	}
+	session.send_to_client(Packet.housing_event(EVENT_HOUSE_INFO, { "house": info }))
+	session.send_to_client(Packet.housing_event(EVENT_LAYOUT, { "pieces": house["layout"] }))
 	for serial: Variant in session.field.furniture_state:
 		var state: Dictionary = session.field.furniture_state[serial]
-		session.send_to_client(Packet.housing_event(EVENT_FURNITURE_STATE, {"serial": int(serial)}.merged(state)))
+		session.send_to_client(Packet.housing_event(EVENT_FURNITURE_STATE, { "serial": int(serial) }.merged(state)))
 	# Someone decorating already shows "Editing Home..." to the newcomer (audit HOME-23).
 	for other: ClientSession in session.field.sessions:
 		if other != session and session.field.house_editors.has(other.character.id):
-			session.send_to_client(Packet.housing_event(EVENT_EDIT_STATE, {"character_id": other.character.id,
-				"state": true}))
+			session.send_to_client(
+				Packet.housing_event(EVENT_EDIT_STATE, { "character_id": other.character.id, "state": true })
+			)
 
 
 ## A character left a house field (a map change or a disconnect): it stands up from any seat and stops decorating.
 func on_leave(field: ServerField, character_id: int) -> void:
 	if field.house_editors.has(character_id):
 		field.house_editors.erase(character_id)
-		field.broadcast(Packet.housing_event(EVENT_EDIT_STATE, {"character_id": character_id, "state": false}))
+		field.broadcast(Packet.housing_event(EVENT_EDIT_STATE, { "character_id": character_id, "state": false }))
 	for serial: Variant in field.furniture_state.keys():
 		var state: Dictionary = field.furniture_state[serial]
 		if int(state.get("kind", 0)) == FURNITURE_SEAT and character_id in (state.get("seated", []) as Array):
 			var seated: Array = state["seated"]
 			seated[seated.find(character_id)] = 0
-			field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, {"serial": int(serial)}.merged(state)))
+			field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, { "serial": int(serial) }.merged(state)))
 
 
 ## The neighbor list [param list] (Random, Social: the buddies' houses, Search by
@@ -330,8 +364,12 @@ func send_neighbors(session: ClientSession, list: int, name: String = "") -> voi
 			var wanted: String = name.strip_edges().to_lower()
 			for owner: int in houses:
 				var house: Dictionary = houses[owner]
-				if not wanted.is_empty() and (wanted in str(house["home_name"]).to_lower()
-						or wanted in str(house["resident_name"]).to_lower()):
+				if (
+					not wanted.is_empty()
+					and (
+						wanted in str(house["home_name"]).to_lower() or wanted in str(house["resident_name"]).to_lower()
+					)
+				):
 					picked.append(house)
 		LIST_SOCIAL:
 			# Only the buddies' houses, not your own (live; audit P56-14).
@@ -343,10 +381,19 @@ func send_neighbors(session: ClientSession, list: int, name: String = "") -> voi
 			picked = houses.values()
 			picked.shuffle()
 	for house: Dictionary in picked.slice(0, NEIGHBOR_ROWS):
-		rows.append({"owner": house["owner"], "home_name": house["home_name"], "resident_name": house["resident_name"],
-			"town": house["town"], "access": house["access"], "likes": house["likes"],
-			"badge": get_badge(house), "own": int(house["owner"]) == get_owner_key(session)})
-	session.send_to_client(Packet.housing_event(EVENT_NEIGHBOR_LIST, {"list": list, "rows": rows}))
+		rows.append(
+			{
+				"owner": house["owner"],
+				"home_name": house["home_name"],
+				"resident_name": house["resident_name"],
+				"town": house["town"],
+				"access": house["access"],
+				"likes": house["likes"],
+				"badge": get_badge(house),
+				"own": int(house["owner"]) == get_owner_key(session),
+			}
+		)
+	session.send_to_client(Packet.housing_event(EVENT_NEIGHBOR_LIST, { "list": list, "rows": rows }))
 
 
 ## Opens Visit Neighbors (the doorbell) with the Random list.
@@ -365,15 +412,28 @@ func show_management(session: ClientSession) -> void:
 		var category: int = get_category(int(piece["item"]))
 		if category >= 0:
 			counts[category] += 1
-	var characters: Array = [{"id": session.character.id, "name": session.character.stats.character_name}]
+	var characters: Array = [{ "id": session.character.id, "name": session.character.stats.character_name }]
 	if store != null and session.account_id > 0:
 		characters = []
 		for record: Dictionary in store.list_characters(session.account_id, session.world):
-			characters.append({"id": int(record["id"]), "name": str(record["name"])})
-	session.send_to_client(Packet.housing_event(EVENT_SHOW_MANAGEMENT, {"home_name": house["home_name"],
-		"resident_id": house["resident_id"], "resident_name": house["resident_name"], "start": house["start"],
-		"access": house["access"], "has_password": not str(house["password"]).is_empty(), "pet": house["pet"],
-		"counts": counts, "limits": get_limits(house), "characters": characters}))
+			characters.append({ "id": int(record["id"]), "name": str(record["name"]) })
+	session.send_to_client(
+		Packet.housing_event(
+			EVENT_SHOW_MANAGEMENT,
+			{
+				"home_name": house["home_name"],
+				"resident_id": house["resident_id"],
+				"resident_name": house["resident_name"],
+				"start": house["start"],
+				"access": house["access"],
+				"has_password": not str(house["password"]).is_empty(),
+				"pet": house["pet"],
+				"counts": counts,
+				"limits": get_limits(house),
+				"characters": characters,
+			},
+		)
+	)
 
 
 func _like(session: ClientSession) -> void:
@@ -401,11 +461,24 @@ func _like(session: ClientSession) -> void:
 			if get_owner_key(other) == int(house["owner"]):
 				on_enter(other)
 			else:
-				other.send_to_client(Packet.housing_event(EVENT_HOUSE_INFO, {"house": {"owner": house["owner"],
-					"home_name": house["home_name"], "resident_name": house["resident_name"], "town": house["town"],
-					"access": house["access"], "likes": house["likes"], "badge": get_badge(house),
-					"is_owner": false,
-					"limits": get_limits(house)}}))
+				other.send_to_client(
+					Packet.housing_event(
+						EVENT_HOUSE_INFO,
+						{
+							"house": {
+								"owner": house["owner"],
+								"home_name": house["home_name"],
+								"resident_name": house["resident_name"],
+								"town": house["town"],
+								"access": house["access"],
+								"likes": house["likes"],
+								"badge": get_badge(house),
+								"is_owner": false,
+								"limits": get_limits(house),
+							}
+						},
+					)
+				)
 
 
 func _save_management(session: ClientSession, message: Dictionary) -> void:
@@ -459,8 +532,9 @@ func _edit_mode(session: ClientSession, enter: bool) -> void:
 		session.field.house_editors[session.character.id] = true
 	else:
 		session.field.house_editors.erase(session.character.id)
-	session.field.broadcast(Packet.housing_event(EVENT_EDIT_STATE, {"character_id": session.character.id,
-		"state": enter}))
+	session.field.broadcast(
+		Packet.housing_event(EVENT_EDIT_STATE, { "character_id": session.character.id, "state": enter })
+	)
 
 
 ## Saves the owner's decoration: every placed piece {serial (0 new), item, x, y, z, flip}. New pieces come out of the
@@ -475,7 +549,7 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 	var house: Dictionary = get_house_here(session)
 	var field: ServerField = session.field
 	var counts: Array[int] = [0, 0, 0, 0]
-	var wanted: Dictionary[int, int] = {}
+	var wanted: Dictionary[int, int] = { }
 	var cleaned: Array = []
 	for entry: Variant in pieces:
 		var piece: Dictionary = entry
@@ -500,13 +574,21 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 				return
 			at.y = int(below[1])
 		wanted[item_id] = int(wanted.get(item_id, 0)) + 1
-		cleaned.append({"serial": int(piece.get("serial", 0)), "item": item_id, "x": at.x, "y": at.y,
-			"z": clampi(int(piece.get("z", 0)), 0, 100), "flip": bool(piece.get("flip", false))})
-	var placed: Dictionary[int, int] = {}
+		cleaned.append(
+			{
+				"serial": int(piece.get("serial", 0)),
+				"item": item_id,
+				"x": at.x,
+				"y": at.y,
+				"z": clampi(int(piece.get("z", 0)), 0, 100),
+				"flip": bool(piece.get("flip", false)),
+			}
+		)
+	var placed: Dictionary[int, int] = { }
 	for piece: Dictionary in house["layout"]:
 		placed[int(piece["item"])] = int(placed.get(int(piece["item"]), 0)) + 1
 	var inventory: Inventory = session.character.inventory
-	var changes: Dictionary[int, int] = {}
+	var changes: Dictionary[int, int] = { }
 	for item_id: int in wanted.keys() + placed.keys():
 		changes[item_id] = int(wanted.get(item_id, 0)) - int(placed.get(item_id, 0))
 	for item_id: int in changes:
@@ -518,13 +600,22 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 	var trial := Inventory.new()
 	trial.tabs = inventory.tabs.duplicate(true)
 	trial.slot_counts = inventory.slot_counts.duplicate()
-	if not _exchange(trial, changes, func(_tab: int, _changed: Dictionary) -> void: pass):
+	if not _exchange(
+		trial,
+		changes,
+		func(_tab: int, _changed: Dictionary) -> void:
+			pass,
+	):
 		_result(session, RESULT_NOT_ENOUGH_ITEMS)
 		return
-	_exchange(inventory, changes, func(tab: int, changed: Dictionary) -> void:
-		session.send_to_client(Packet.inventory_operation(tab, changed)))
+	_exchange(
+		inventory,
+		changes,
+		func(tab: int, changed: Dictionary) -> void:
+			session.send_to_client(Packet.inventory_operation(tab, changed)),
+	)
 	var serial: int = int(house["next_serial"])
-	var known: Dictionary = {}
+	var known: Dictionary = { }
 	for piece: Dictionary in house["layout"]:
 		known[int(piece["serial"])] = true
 	for piece: Dictionary in cleaned:
@@ -535,14 +626,14 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 	house["layout"] = cleaned
 	save(int(house["owner"]))
 	# Unmoved pieces keep their seats and toggles; moved or removed ones were reset by the editor (housing.md 19).
-	var kept: Dictionary = {}
+	var kept: Dictionary = { }
 	for piece: Dictionary in cleaned:
 		kept[int(piece["serial"])] = true
 	for state_serial: Variant in field.furniture_state.keys():
 		if not kept.has(int(state_serial)):
 			field.furniture_state.erase(state_serial)
 	_place_functional(field, house)
-	field.broadcast(Packet.housing_event(EVENT_LAYOUT, {"pieces": cleaned}))
+	field.broadcast(Packet.housing_event(EVENT_LAYOUT, { "pieces": cleaned }))
 	_result(session, RESULT_SAVED)
 
 
@@ -556,7 +647,11 @@ static func _exchange(inventory: Inventory, changes: Dictionary[int, int], on_ch
 	for item_id: int in changes:
 		if changes[item_id] < 0:
 			var item: ItemData = Assets.item(item_id)
-			var changed: Dictionary = inventory.add(item_id, -changes[item_id], item.get_slot_max() if item != null else 1)
+			var changed: Dictionary = inventory.add(
+				item_id,
+				-changes[item_id],
+				item.get_slot_max() if item != null else 1,
+			)
 			if changed.is_empty():
 				return false
 			on_change.call(ItemData.get_tab(item_id), changed)
@@ -581,12 +676,12 @@ func _expand(server: GameServer, session: ClientSession, category: int) -> void:
 
 ## Whether [param item] placed with its feet at [param at] lies inside one of the map's housing grid rects.
 static func is_inside_grid(data: MapData, item: ItemData, at: Vector2i) -> bool:
-	var housing: Dictionary = data.info.properties.get("housing", {}) if data != null and data.info != null else {}
+	var housing: Dictionary = data.info.properties.get("housing", { }) if data != null and data.info != null else { }
 	var width: int = int(item.info.get("width", 0))
 	var height: int = int(item.info.get("height", 0))
 	@warning_ignore("integer_division")
 	var rect := Rect2i(at.x - width / 2, at.y - height, width, height)
-	for grid: Variant in (housing.get("grid", {}) as Dictionary).values():
+	for grid: Variant in (housing.get("grid", { }) as Dictionary).values():
 		var lt: Vector2i = (grid as Dictionary).get("lt", Vector2i.ZERO)
 		var rb: Vector2i = (grid as Dictionary).get("rb", Vector2i.ZERO)
 		if Rect2i(lt, rb - lt).encloses(rect):
@@ -606,8 +701,9 @@ func _place_functional(field: ServerField, house: Dictionary) -> void:
 			continue
 		var npc_id: int = int(item.info.get("npcID", 0))
 		if npc_id != 0:
-			field.house_npcs.append({"npc_id": npc_id, "x": int(piece["x"]), "y": int(piece["y"]),
-				"serial": int(piece["serial"])})
+			field.house_npcs.append(
+				{ "npc_id": npc_id, "x": int(piece["x"]), "y": int(piece["y"]), "serial": int(piece["serial"]) }
+			)
 		var mob_id: int = int(item.info.get("mobID", 0))
 		if mob_id != 0:
 			var below: Array = field.space.find_foothold_below(int(piece["x"]), int(piece["y"]) - 1)
@@ -616,7 +712,7 @@ func _place_functional(field: ServerField, house: Dictionary) -> void:
 
 func _use_furniture(session: ClientSession, serial: int, kind: int, value: int) -> void:
 	var house: Dictionary = get_house_here(session)
-	var piece: Dictionary = {}
+	var piece: Dictionary = { }
 	for entry: Dictionary in house.get("layout", []):
 		if int(entry["serial"]) == serial:
 			piece = entry
@@ -624,7 +720,7 @@ func _use_furniture(session: ClientSession, serial: int, kind: int, value: int) 
 	if item == null or item.furniture.is_empty() or not _may_use(session, item, piece, kind, value):
 		return
 	var field: ServerField = session.field
-	var state: Dictionary = field.furniture_state.get_or_add(serial, {"kind": kind})
+	var state: Dictionary = field.furniture_state.get_or_add(serial, { "kind": kind })
 	var character_id: int = session.character.id
 	if kind == FURNITURE_SEAT:
 		var seats: Array = item.furniture.get("seats", [])
@@ -644,7 +740,7 @@ func _use_furniture(session: ClientSession, serial: int, kind: int, value: int) 
 			return
 		state["state"] = posmod(value, states)
 		state["effect"] = true
-	field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, {"serial": serial}.merged(state)))
+	field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, { "serial": serial }.merged(state)))
 	state.erase("effect")
 
 
@@ -660,17 +756,22 @@ func _may_use(session: ClientSession, item: ItemData, piece: Dictionary, kind: i
 		FURNITURE_SEAT:
 			if (item.furniture.get("seats", []) as Array).is_empty():
 				return false
-			return value == 0 or (2 * dx <= int(item.furniture.get("dist", 0)) + SEAT_RANGE_SLACK and dy <= SEAT_RANGE_Y)
+			return (
+				value == 0 or (2 * dx <= int(item.furniture.get("dist", 0)) + SEAT_RANGE_SLACK and dy <= SEAT_RANGE_Y)
+			)
 		FURNITURE_TOGGLE:
 			var states: int = (item.furniture.get("selector", []) as Array).size()
 			if states <= 1:
 				return false
-			var current: int = int((session.field.furniture_state.get(int(piece["serial"]), {}) as Dictionary).get(
-					"state", 0))
+			var current: int = int(
+				(session.field.furniture_state.get(int(piece["serial"]), { }) as Dictionary).get("state", 0)
+			)
 			@warning_ignore("integer_division")
 			var reach: int = int(item.info.get("width", 0)) / 2 + TOGGLE_REACH_X
-			return value == posmod(current + 1, states) and dx <= reach \
-					and dy <= int(item.info.get("height", 0)) + TOGGLE_REACH_Y
+			return (
+				value == posmod(current + 1, states) and dx <= reach
+				and dy <= int(item.info.get("height", 0)) + TOGGLE_REACH_Y
+			)
 	return false
 
 
@@ -693,7 +794,7 @@ func _reset_furniture(session: ClientSession, serial: int) -> void:
 	if not is_owner_here(session) or not session.field.furniture_state.has(serial):
 		return
 	session.field.furniture_state.erase(serial)
-	session.field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, {"serial": serial, "kind": 0}))
+	session.field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, { "serial": serial, "kind": 0 }))
 
 
 func _get_buddy_names(session: ClientSession) -> Array[String]:
@@ -725,4 +826,4 @@ static func _is_valid_password(password: String) -> bool:
 
 
 static func _result(session: ClientSession, code: int, name: String = "") -> void:
-	session.send_to_client(Packet.housing_event(EVENT_RESULT, {"code": code, "name": name}))
+	session.send_to_client(Packet.housing_event(EVENT_RESULT, { "code": code, "name": name }))

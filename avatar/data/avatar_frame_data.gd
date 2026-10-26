@@ -7,7 +7,7 @@ extends Resource
 ## The part sprites of this frame.
 @export var sprites: Array[AvatarSpriteData] = []
 ## Every other frame property (e.g. "face", "move", "rotate", "action"/"frame" redirects), keyed by WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }
 
 
 ## Returns the frame property [param key], or [param default] when the frame does not define it.

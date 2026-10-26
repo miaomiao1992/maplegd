@@ -32,14 +32,21 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 			crate_id = int(record["item_id"])
 	count = clampi(count, 1, MAX_DRAW)
 	var owned: int = _count_in_locker(locker, crate_id)
-	if not session.in_cash_shop or not is_crate(crate_id) or owned < count \
-			or locker.size() + count > ServerCashShop.LOCKER_SIZE:
-		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, {"reason": NOT_A_CRATE}))
+	if (
+		not session.in_cash_shop or not is_crate(crate_id) or owned < count
+		or locker.size() + count > ServerCashShop.LOCKER_SIZE
+	):
+		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
 		return
 	# The named record first, then the others in locker order.
-	var order: Array = locker.filter(func(record: Dictionary) -> bool:
-		return int(record.get("item_id", 0)) == crate_id)
-	order.sort_custom(func(a: Dictionary, _b: Dictionary) -> bool: return int(a.get("serial", 0)) == serial)
+	var order: Array = locker.filter(
+		func(record: Dictionary) -> bool:
+			return int(record.get("item_id", 0)) == crate_id,
+	)
+	order.sort_custom(
+		func(a: Dictionary, _b: Dictionary) -> bool:
+			return int(a.get("serial", 0)) == serial,
+	)
 	var left: int = count
 	for record: Dictionary in order:
 		if left <= 0:
@@ -57,13 +64,18 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 			continue
 		var stats: Dictionary = EquipSlots.make_stats(item.info)
 		stats[EXCHANGEABLE_KEY] = true
-		locker.append({"serial": randi() << 31 | randi(), "item_id": item.id, "sn": 0, "count": 1, "expire": 0,
-			"data": stats})
+		locker.append(
+			{ "serial": randi() << 31 | randi(), "item_id": item.id, "sn": 0, "count": 1, "expire": 0, "data": stats }
+		)
 		won.append([item.id, int(pick.get("tier", 0))])
 	ServerCashShop._save_account(server, session)
-	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.LOCKER, {"records": locker.duplicate(true)}))
-	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_RESULT, {"crate_id": crate_id,
-		"items": won, "left": _count_in_locker(locker, crate_id)}))
+	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.LOCKER, { "records": locker.duplicate(true) }))
+	session.send_to_client(
+		Packet.cash_shop_event(
+			ServerCashShop.Event.CRATE_RESULT,
+			{ "crate_id": crate_id, "items": won, "left": _count_in_locker(locker, crate_id) },
+		)
+	)
 
 
 static func _count_in_locker(locker: Array, crate_id: int) -> int:
@@ -82,24 +94,27 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 	var crate_id: int = int((cash.get(slot, [0]) as Array)[0])
 	count = clampi(count, 1, MAX_DRAW)
 	if session.in_cash_shop or slot < 1 or not is_crate(crate_id) or inventory.count_item(crate_id) < count:
-		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, {"reason": NOT_A_CRATE}))
+		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, { "reason": NOT_A_CRATE }))
 		return
 	var free: int = 0
 	for deco_slot: int in range(1, inventory.get_slot_count(ItemData.Tab.DECO) + 1):
 		if not inventory.tabs[ItemData.Tab.DECO].has(deco_slot):
 			free += 1
 	if free < count:
-		session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, {"reason": NO_ROOM,
-				"count": count}))
+		session.send_to_client(
+			Packet.cash_shop_event(ServerCashShop.Event.CRATE_FAILED, { "reason": NO_ROOM, "count": count })
+		)
 		return
 	# The crates: the clicked stack first, then the others (take() keeps each stack's expiry).
 	var stacks: Array = [slot]
-	var others: Array = cash.keys().filter(func(other: Variant) -> bool:
-		return int(other) > 0 and int(other) != slot and int((cash[other] as Array)[0]) == crate_id)
+	var others: Array = cash.keys().filter(
+		func(other: Variant) -> bool:
+			return int(other) > 0 and int(other) != slot and int((cash[other] as Array)[0]) == crate_id,
+	)
 	others.sort()
 	stacks.append_array(others)
 	var left: int = count
-	var changed_cash: Dictionary = {}
+	var changed_cash: Dictionary = { }
 	for stack: Variant in stacks:
 		if left <= 0:
 			break
@@ -108,7 +123,7 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 		changed_cash[int(stack)] = cash.get(int(stack), [crate_id, 0])
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, changed_cash))
 	var won: Array = []
-	var changed_deco: Dictionary = {}
+	var changed_deco: Dictionary = { }
 	for draw: int in count:
 		var pick: Dictionary = pick_item(crate_id, character.stats.gender)
 		var item_id: int = int(pick.get("item_id", 0))
@@ -122,8 +137,12 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 		won.append([item_id, int(pick.get("tier", 0))])
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.DECO, changed_deco))
 	server.save_character(session)
-	session.send_to_client(Packet.cash_shop_event(ServerCashShop.Event.CRATE_RESULT, {"crate_id": crate_id,
-		"items": won, "left": inventory.count_item(crate_id)}))
+	session.send_to_client(
+		Packet.cash_shop_event(
+			ServerCashShop.Event.CRATE_RESULT,
+			{ "crate_id": crate_id, "items": won, "left": inventory.count_item(crate_id) },
+		)
+	)
 
 
 ## One item of [param crate_id] for [param gender] (0 male, 1 female), weighted by its rate: {"item_id", "tier"}.
@@ -140,7 +159,7 @@ static func pick_item(crate_id: int, gender: int, random: RandomNumberGenerator 
 			fitting.append(entry)
 			total += rate
 	if fitting.is_empty():
-		return {}
+		return { }
 	var roll: float = (random.randf() if random != null else randf()) * total
 	var chosen: Dictionary = fitting[-1]
 	for entry: Dictionary in fitting:
@@ -148,4 +167,4 @@ static func pick_item(crate_id: int, gender: int, random: RandomNumberGenerator 
 		if roll < 0.0:
 			chosen = entry
 			break
-	return {"item_id": int(chosen["item_id"]), "tier": 1 if float(chosen.get("rate", 0.0)) <= lowest else 0}
+	return { "item_id": int(chosen["item_id"]), "tier": 1 if float(chosen.get("rate", 0.0)) <= lowest else 0 }

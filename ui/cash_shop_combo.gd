@@ -36,8 +36,12 @@ static func create(layout: UiLayoutData, path: String, combo_options: Array[Stri
 	combo.border_color = _argb(str(layout.get_value(path + "/borderColor", "ff000000")).hex_to_int())
 	var button := TextureButton.new()
 	button.name = "Button"
-	var states: Dictionary = {"normal": "texture_normal", "pressed": "texture_pressed", "mouseOver": "texture_hover",
-		"disabled": "texture_disabled"}
+	var states: Dictionary = {
+		"normal": "texture_normal",
+		"pressed": "texture_pressed",
+		"mouseOver": "texture_hover",
+		"disabled": "texture_disabled",
+	}
 	for state: String in states:
 		var art: SpriteData = layout.get_canvas("%s/button/%s/1" % [path, state])
 		if art != null:
@@ -91,14 +95,22 @@ func _toggle_list() -> void:
 		row.position = Vector2(1, 1 + ROW_HEIGHT * index)
 		row.size = Vector2(box_width - 2, ROW_HEIGHT)
 		row.mouse_filter = Control.MOUSE_FILTER_STOP
-		row.mouse_entered.connect(func() -> void: row.color = focused_color)
-		row.mouse_exited.connect(func() -> void: row.color = back_color)
-		row.gui_input.connect(func(event: InputEvent) -> void:
-			var click := event as InputEventMouseButton
-			if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-				select(index)
-				_list.queue_free()
-				chosen.emit(index))
+		row.mouse_entered.connect(
+			func() -> void:
+				row.color = focused_color,
+		)
+		row.mouse_exited.connect(
+			func() -> void:
+				row.color = back_color,
+		)
+		row.gui_input.connect(
+			func(event: InputEvent) -> void:
+				var click := event as InputEventMouseButton
+				if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+					select(index)
+					_list.queue_free()
+					chosen.emit(index),
+		)
 		_list.add_child(row)
 		var text := UiText.new()
 		text.font = Assets.ui_font(FONT_SIZE)

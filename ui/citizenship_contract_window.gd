@@ -174,14 +174,19 @@ func _ready() -> void:
 	background.finished.connect(_on_unrolled)
 	background.play_once()
 	_terms_scroll = get_node(SCROLL)
-	_terms_scroll.scrolled.connect(func(first: int) -> void:
-		_terms_first = first
-		_show_term_lines())
+	_terms_scroll.scrolled.connect(
+		func(first: int) -> void:
+			_terms_first = first
+			_show_term_lines(),
+	)
 	for index: int in BUTTONS.size():
 		var button: TextureButton = get_node(BUTTONS[index])
 		Hud.add_button_sounds(button)
 		var accept: bool = index == 0
-		button.pressed.connect(func() -> void: _answer(accept))
+		button.pressed.connect(
+			func() -> void:
+				_answer(accept),
+		)
 		_buttons.append(button)
 	_fill_contents()
 
@@ -266,8 +271,14 @@ func _fill_contents() -> void:
 		headline = headline % _town_name(town)
 	var body_lt := Vector2(_layout.get_vector(ROOT + "vector:body_lt"))
 	var body_rb := Vector2(_layout.get_vector(ROOT + "vector:body_rb"))
-	_fill_headline(DialogText.layout(headline, int(body_rb.x - body_lt.x), 0, DialogText.DEFAULT_COLOR,
-			{"colors": colors})["pieces"], Vector2(_layout.get_vector(ROOT + "vector:body_pt")), body_lt, body_rb)
+	_fill_headline(
+		DialogText.layout(headline, int(body_rb.x - body_lt.x), 0, DialogText.DEFAULT_COLOR, { "colors": colors })[
+			"pieces"
+		],
+		Vector2(_layout.get_vector(ROOT + "vector:body_pt")),
+		body_lt,
+		body_rb,
+	)
 	(get_node(GRADE) as CanvasItem).visible = kind == GRADE_UPDATE
 	(get_node(TERMS_GROUP) as CanvasItem).visible = kind != GRADE_UPDATE
 	if kind == GRADE_UPDATE:
@@ -283,8 +294,15 @@ func _fill_contents() -> void:
 				terms = terms % _town_name(town)
 		var terms_lt := Vector2(_layout.get_vector(ROOT + "vector:body2_lt"))
 		var terms_rb := Vector2(_layout.get_vector(ROOT + "vector:body2_rb"))
-		_fill_terms(DialogText.layout(terms, int(terms_rb.x - terms_lt.x), 0, DialogText.DEFAULT_COLOR,
-				{"colors": colors, "font_size": TERMS_SIZE, "line_height": LINE_HEIGHT + 1})["pieces"])
+		_fill_terms(
+			DialogText.layout(
+				terms,
+				int(terms_rb.x - terms_lt.x),
+				0,
+				DialogText.DEFAULT_COLOR,
+				{ "colors": colors, "font_size": TERMS_SIZE, "line_height": LINE_HEIGHT + 1 },
+			)["pieces"]
+		)
 
 
 ## A copy of [param group]'s template piece for [param piece], shown.
@@ -302,7 +320,7 @@ static func _add_piece(group: Control, piece: DialogText.Piece) -> UiText:
 func _fill_headline(pieces: Array, center: Vector2, top_left: Vector2, bottom_right: Vector2) -> void:
 	if pieces.is_empty():
 		return
-	var lines: Dictionary[int, Array] = {}
+	var lines: Dictionary[int, Array] = { }
 	for piece: DialogText.Piece in pieces:
 		lines.get_or_add(piece.rect.position.y, []).append(piece)
 	var tops: Array = lines.keys()
@@ -361,8 +379,11 @@ func _fill_grade() -> void:
 		badge_rect.texture = badge.texture
 		badge_rect.position = Vector2(_layout.get_vector(ROOT + "vector:badge")) - drawn / 2.0
 		badge_rect.size = drawn
-	var lines: Array[String] = ["%s: %s" % [CITIZEN, Citizenship.get_grade_name(grade)],
-		"%s %s" % [APPOINTED_BY, clerk_name], NEW_RANK]
+	var lines: Array[String] = [
+		"%s: %s" % [CITIZEN, Citizenship.get_grade_name(grade)],
+		"%s %s" % [APPOINTED_BY, clerk_name],
+		NEW_RANK,
+	]
 	for index: int in lines.size():
 		(group.get_node("Line%d" % index) as UiText).text = lines[index]
 

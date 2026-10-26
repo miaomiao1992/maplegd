@@ -18,8 +18,12 @@ const ETC_FULL: String = "Your Etc. inventory seems to be full. Please make room
 
 func talk() -> void:
 	if get_level() < MIN_LEVEL:
-		await say(todo("Among the herb bushes you find roots with a mysterious energy, but a strange aura around "
-				+ "them makes it impossible to pick them."))
+		await say(
+			todo(
+				"Among the herb bushes you find roots with a mysterious energy, but a strange aura around "
+				+ "them makes it impossible to pick them."
+			)
+		)
 		return
 	match get_quest_state(QUEST):
 		QuestRecords.State.STARTED:
@@ -34,10 +38,18 @@ func talk() -> void:
 			var roll: int = randi_range(1, 30)
 			var reward: int = DIAMOND_ORE if roll <= 10 else (BLACK_CRYSTAL_ORE if roll <= 20 else GOLD_ORE)
 			if not give_item(reward, REWARD_COUNT):
-				await say(todo("You need to make room in your Equip and Etc. inventories to keep the items you find "
-						+ "in the herb bushes. Please check again after making room."))
+				await say(
+					todo(
+						"You need to make room in your Equip and Etc. inventories to keep the items you find "
+						+ "in the herb bushes. Please check again after making room."
+					)
+				)
 				return
 			warp(ELLINIA)
 		_:
-			await say(todo("Among the herb bushes you find roots with a mysterious energy, but since #b#p603##k "
-					+ "didn't explain anything about them, there's no way to know which root to take..."))
+			await say(
+				todo(
+					"Among the herb bushes you find roots with a mysterious energy, but since #b#p603##k "
+					+ "didn't explain anything about them, there's no way to know which root to take..."
+				)
+			)

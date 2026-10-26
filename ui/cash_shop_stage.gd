@@ -55,9 +55,23 @@ signal to_locker_requested(slots: Array[Vector2i])
 signal delete_requested(serials: Array[int])
 
 const UI_NAME: String = "CashShopUI"
-const TEMPLATES: Array[String] = ["saleEntry", "checkOut", "slotEntity", "sendGift", "receiveGift", "packageDetail",
-	"tooltipPackage", "BeautyPreview", "CashShopGuide", "SpecialPreview", "cameraPos", "cashLocker/combo_sort",
-	"itemInven/combo_sort", "itemInven/tab_inven", "preview/sprite_magnify"]
+const TEMPLATES: Array[String] = [
+	"saleEntry",
+	"checkOut",
+	"slotEntity",
+	"sendGift",
+	"receiveGift",
+	"packageDetail",
+	"tooltipPackage",
+	"BeautyPreview",
+	"CashShopGuide",
+	"SpecialPreview",
+	"cameraPos",
+	"cashLocker/combo_sort",
+	"itemInven/combo_sort",
+	"itemInven/tab_inven",
+	"preview/sprite_magnify",
+]
 const STAGE_OFFSET := Vector2(6, 1)
 const STAGE_SIZE := Vector2(1366, 768)
 const TAB_STEP: float = 82.0
@@ -143,27 +157,34 @@ var locker_sort: int = 0
 ## The item inventory panel's sort: 0 Default (slot order), 1 NameDesc, 2 NameAsc.
 var inventory_sort: int = 0
 ## The crates' contents for the viewer's gender (crate item id → item ids; the server's stage).
-var crates: Dictionary = {}
+var crates: Dictionary = { }
 ## The Beauty coupons' style pools (the server's stage): coupon id → {"male": [ids], "female": [ids]}.
-var style_pools: Dictionary = {}
+var style_pools: Dictionary = { }
 var inventory_tab: int = 0
 ## The field's inventory, the character's look and stats (set by the client).
-var get_inventory: Callable = func() -> Dictionary: return {}
+var get_inventory: Callable = func() -> Dictionary:
+	return { }
 ## How many more of an SN the account may buy (−1: no limit; the client).
-var get_buy_left: Callable = func(_sn: int) -> int: return -1
-var get_look: Callable = func() -> Array: return []
-var get_stats: Callable = func() -> CharacterStats: return null
-var get_pet: Callable = func() -> int: return 0
+var get_buy_left: Callable = func(_sn: int) -> int:
+	return -1
+var get_look: Callable = func() -> Array:
+	return []
+var get_stats: Callable = func() -> CharacterStats:
+	return null
+var get_pet: Callable = func() -> int:
+	return 0
 ## The character's name tag and chat balloon styles (its rings: 0 for the plain ones).
-var get_tag_style: Callable = func() -> int: return 0
-var get_balloon_style: Callable = func() -> int: return 0
+var get_tag_style: Callable = func() -> int:
+	return 0
+var get_balloon_style: Callable = func() -> int:
+	return 0
 ## The tried items in order: {"item_id", "sn"} (sn 0 for a locker / inventory item).
 var tried: Array[Dictionary] = []
 var try_page: int = 0
 ## takeoff: the base look is the bare one (hair and face) and no pet.
 var bare: bool = false
 ## A style the beauty preview tried on: category ("Hair" / "Face") → its id (mixed ids too).
-var tried_styles: Dictionary = {}
+var tried_styles: Dictionary = { }
 ## The coupon the beauty preview shows (0 for none).
 var _beauty_coupon: int = 0
 ## The pet shown: −1 your own, 0 none, else a tried pet item.
@@ -314,14 +335,22 @@ func _build_crate_list(layout: UiLayoutData) -> void:
 func _build_panels(layout: UiLayoutData) -> void:
 	for panel: String in ["cashLocker", "itemInven"]:
 		var group: Control = get_node(panel)
-		for piece: String in ["canvas_askMoveBack", "canvas_askMoveIcon", "button_askMoveConfirm", "button_askMoveCancel",
-				"canvas_noResult"]:
+		for piece: String in [
+			"canvas_askMoveBack",
+			"canvas_askMoveIcon",
+			"button_askMoveConfirm",
+			"button_askMoveCancel",
+			"canvas_noResult",
+		]:
 			(group.get_node(piece) as CanvasItem).visible = false
 		var rows: int = 2 if panel == "cashLocker" else 3
 		var list_lt := Vector2(layout.get_vector(panel + "/vector:list_lt"))
 		var scroll_lt := Vector2(layout.get_vector(panel + "/scroll:scrEntity/lt"))
-		var grid: CashShopItemGrid = CashShopItemGrid.create(rows, scroll_lt - list_lt,
-				int(layout.get_value(panel + "/scroll:scrEntity/length", 72)))
+		var grid: CashShopItemGrid = CashShopItemGrid.create(
+			rows,
+			scroll_lt - list_lt,
+			int(layout.get_value(panel + "/scroll:scrEntity/length", 72)),
+		)
 		grid.name = "Grid"
 		grid.position = list_lt
 		group.add_child(grid)
@@ -332,8 +361,11 @@ func _build_panels(layout: UiLayoutData) -> void:
 		search_box.position = search_lt
 		search_box.size = Vector2(layout.get_vector(panel + "/edit:editSearch/rb")) - search_lt
 		group.add_child(search_box)
-		var combo: CashShopCombo = CashShopCombo.create(layout, panel + "/combo:sort",
-				LOCKER_SORTS if panel == "cashLocker" else INVENTORY_SORTS)
+		var combo: CashShopCombo = CashShopCombo.create(
+			layout,
+			panel + "/combo:sort",
+			LOCKER_SORTS if panel == "cashLocker" else INVENTORY_SORTS,
+		)
 		combo.name = "Sort"
 		group.add_child(combo)
 		var no_result := UiText.new()
@@ -360,10 +392,24 @@ func _build_panels(layout: UiLayoutData) -> void:
 ## The preview's job / name row, the character and its pet.
 func _build_preview(layout: UiLayoutData) -> void:
 	var preview: Control = get_node(^"preview")
-	for piece: String in ["button_petOff", "button_stopAction", "layer_preview_back", "layer_zoom_frame",
-			"button_zoomIn", "button_zoomOut", "button_preview_back0", "button_preview_back1", "button_preview_back2",
-			"button_preview_back3", "button_preview_back4", "layer_preview_back1", "layer_preview_back2",
-			"layer_preview_back3", "layer_preview_back4", "sprite_magnify"]:
+	for piece: String in [
+		"button_petOff",
+		"button_stopAction",
+		"layer_preview_back",
+		"layer_zoom_frame",
+		"button_zoomIn",
+		"button_zoomOut",
+		"button_preview_back0",
+		"button_preview_back1",
+		"button_preview_back2",
+		"button_preview_back3",
+		"button_preview_back4",
+		"layer_preview_back1",
+		"layer_preview_back2",
+		"layer_preview_back3",
+		"layer_preview_back4",
+		"sprite_magnify",
+	]:
 		var node: CanvasItem = preview.get_node_or_null(piece)
 		if node != null:
 			node.visible = false
@@ -459,28 +505,47 @@ func _ready() -> void:
 	var context: Control = get_node(CONTEXT)
 	var exit: TextureButton = context.get_node(^"button_exit")
 	Hud.add_button_sounds(exit)
-	exit.pressed.connect(func() -> void: leave_requested.emit())
+	exit.pressed.connect(
+		func() -> void:
+			leave_requested.emit(),
+	)
 	var help: TextureButton = context.get_node(^"button_help")
-	help.pressed.connect(func() -> void: guide_requested.emit())
+	help.pressed.connect(
+		func() -> void:
+			guide_requested.emit(),
+	)
 	var check: TextureButton = context.get_node(^"button_checkCash")
 	Hud.add_button_sounds(check)
-	check.pressed.connect(func() -> void: balance_requested.emit())
+	check.pressed.connect(
+		func() -> void:
+			balance_requested.emit(),
+	)
 	# CW's Coupon button is disabled; Charge and the rates open web pages (out of scope).
 	(context.get_node(^"button_coupon") as TextureButton).disabled = true
 	var search_box: LineEdit = context.get_node(^"Search")
-	search_box.text_changed.connect(func(typed: String) -> void:
-		search = typed.strip_edges()
-		page = 0
-		refresh())
+	search_box.text_changed.connect(
+		func(typed: String) -> void:
+			search = typed.strip_edges()
+			page = 0
+			refresh(),
+	)
 	_connect_panels(context)
 	for entry: Node in context.get_node(^"Grid").get_children():
 		var cell: CashShopEntry = entry
-		cell.buy_pressed.connect(func(sn: int) -> void: buy_requested.emit(sn))
-		cell.detail_pressed.connect(func(sn: int) -> void: detail_requested.emit(sn))
+		cell.buy_pressed.connect(
+			func(sn: int) -> void:
+				buy_requested.emit(sn),
+		)
+		cell.detail_pressed.connect(
+			func(sn: int) -> void:
+				detail_requested.emit(sn),
+		)
 		cell.cart_toggled.connect(_toggle_cart)
 		cell.selected.connect(_on_entry_clicked)
-		cell.tried.connect(func(sn: int) -> void:
-			try_on(int((catalog.commodities.get(sn, {}) as Dictionary).get("ItemId", 0)), sn))
+		cell.tried.connect(
+			func(sn: int) -> void:
+				try_on(int((catalog.commodities.get(sn, { }) as Dictionary).get("ItemId", 0)), sn),
+		)
 	_connect_preview()
 	var beauty: CashShopBeautyPreview = get_node_or_null(^"BeautyPreview") as CashShopBeautyPreview
 	if beauty != null:
@@ -494,62 +559,93 @@ func _connect_panels(context: Control) -> void:
 	var locker_grid: CashShopItemGrid = locker_group.get_node(^"Grid")
 	var inventory_grid: CashShopItemGrid = inventory_group.get_node(^"Grid")
 	# A double-click moves the item to the other panel (live; no confirmation).
-	locker_grid.activated.connect(func(index: int) -> void:
-		if index >= 0 and index < _locker_shown.size():
-			to_inventory_requested.emit([int(_locker_shown[index].get("serial", 0))] as Array[int]))
-	inventory_grid.activated.connect(func(index: int) -> void:
-		if index >= 0 and index < _inventory_shown.size():
-			to_locker_requested.emit([Vector2i(int(_inventory_shown[index]["tab"]),
-					int(_inventory_shown[index]["slot"]))] as Array[Vector2i]))
+	locker_grid.activated.connect(
+		func(index: int) -> void:
+			if index >= 0 and index < _locker_shown.size():
+				to_inventory_requested.emit([int(_locker_shown[index].get("serial", 0))] as Array[int]),
+	)
+	inventory_grid.activated.connect(
+		func(index: int) -> void:
+			if index >= 0 and index < _inventory_shown.size():
+				to_locker_requested.emit(
+					[Vector2i(int(_inventory_shown[index]["tab"]), int(_inventory_shown[index]["slot"]))]
+					as Array[Vector2i]
+				),
+	)
 	locker_grid.hide_single_count = true
-	locker_grid.selected.connect(func(_index: int) -> void: _update_move_buttons())
-	inventory_grid.selected.connect(func(_index: int) -> void: _update_move_buttons())
+	locker_grid.selected.connect(
+		func(_index: int) -> void:
+			_update_move_buttons(),
+	)
+	inventory_grid.selected.connect(
+		func(_index: int) -> void:
+			_update_move_buttons(),
+	)
 	var to_inventory: TextureButton = locker_group.get_node(^"button_moveToInven")
-	to_inventory.pressed.connect(func() -> void:
-		var serials: Array[int] = []
-		for record: Dictionary in locker_grid.get_selected_entries():
-			serials.append(int(record.get("serial", 0)))
-		if not serials.is_empty():
-			to_inventory_requested.emit(serials))
+	to_inventory.pressed.connect(
+		func() -> void:
+			var serials: Array[int] = []
+			for record: Dictionary in locker_grid.get_selected_entries():
+				serials.append(int(record.get("serial", 0)))
+			if not serials.is_empty():
+				to_inventory_requested.emit(serials),
+	)
 	var destroy: TextureButton = locker_group.get_node(^"button_destroy")
 	destroy.pressed.connect(_ask_delete)
 	var to_locker: TextureButton = inventory_group.get_node(^"button_moveToLocker")
-	to_locker.pressed.connect(func() -> void:
-		var slots: Array[Vector2i] = []
-		for entry: Dictionary in inventory_grid.get_selected_entries():
-			slots.append(Vector2i(int(entry["tab"]), int(entry["slot"])))
-		if not slots.is_empty():
-			to_locker_requested.emit(slots))
-	(locker_group.get_node(^"Search") as LineEdit).text_changed.connect(func(_typed: String) -> void: _show_locker())
-	(inventory_group.get_node(^"Search") as LineEdit).text_changed.connect(func(_typed: String) -> void:
-		_show_inventory())
-	(locker_group.get_node(^"Sort") as CashShopCombo).chosen.connect(func(index: int) -> void:
-		locker_sort = index
-		_show_locker())
-	(inventory_group.get_node(^"Sort") as CashShopCombo).chosen.connect(func(index: int) -> void:
-		inventory_sort = index
-		_show_inventory())
+	to_locker.pressed.connect(
+		func() -> void:
+			var slots: Array[Vector2i] = []
+			for entry: Dictionary in inventory_grid.get_selected_entries():
+				slots.append(Vector2i(int(entry["tab"]), int(entry["slot"])))
+			if not slots.is_empty():
+				to_locker_requested.emit(slots),
+	)
+	(locker_group.get_node(^"Search") as LineEdit).text_changed.connect(
+		func(_typed: String) -> void:
+			_show_locker(),
+	)
+	(inventory_group.get_node(^"Search") as LineEdit).text_changed.connect(
+		func(_typed: String) -> void:
+			_show_inventory(),
+	)
+	(locker_group.get_node(^"Sort") as CashShopCombo).chosen.connect(
+		func(index: int) -> void:
+			locker_sort = index
+			_show_locker(),
+	)
+	(inventory_group.get_node(^"Sort") as CashShopCombo).chosen.connect(
+		func(index: int) -> void:
+			inventory_sort = index
+			_show_inventory(),
+	)
 	var cart_buy: TextureButton = context.get_node(^"button_cartBuy")
-	cart_buy.pressed.connect(func() -> void:
-		if not cart_checked.is_empty():
-			cart_buy_requested.emit(cart_checked.duplicate()))
+	cart_buy.pressed.connect(
+		func() -> void:
+			if not cart_checked.is_empty():
+				cart_buy_requested.emit(cart_checked.duplicate()),
+	)
 	var cart_delete: TextureButton = context.get_node(^"button_cartDelete")
-	cart_delete.pressed.connect(func() -> void:
-		for sn: int in cart_checked:
-			cart.erase(sn)
-		cart_checked.clear()
-		refresh())
-	inventory_group.gui_input.connect(func(event: InputEvent) -> void:
-		var click := event as InputEventMouseButton
-		if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
-			return
-		for index: int in INVENTORY_TABS.size():
-			var art: TextureRect = inventory_group.get_node("Tabs/Tab%d" % index)
-			if Rect2(art.position, art.size).has_point(click.position) and index != inventory_tab:
-				inventory_tab = index
-				(inventory_group.get_node(^"Grid") as CashShopItemGrid).clear_selection()
-				_show_inventory()
-				return)
+	cart_delete.pressed.connect(
+		func() -> void:
+			for sn: int in cart_checked:
+				cart.erase(sn)
+			cart_checked.clear()
+			refresh(),
+	)
+	inventory_group.gui_input.connect(
+		func(event: InputEvent) -> void:
+			var click := event as InputEventMouseButton
+			if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+				return
+			for index: int in INVENTORY_TABS.size():
+				var art: TextureRect = inventory_group.get_node("Tabs/Tab%d" % index)
+				if Rect2(art.position, art.size).has_point(click.position) and index != inventory_tab:
+					inventory_tab = index
+					(inventory_group.get_node(^"Grid") as CashShopItemGrid).clear_selection()
+					_show_inventory()
+					return,
+	)
 	inventory_group.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
@@ -579,7 +675,7 @@ func _show_locker() -> void:
 		if query.is_empty() or (item != null and item.item_name.to_lower().contains(query)):
 			# The tooltip reads the end from the data, as an inventory entry carries it.
 			var shown_record: Dictionary = (record as Dictionary).duplicate(true)
-			var data: Dictionary = shown_record.get("data", {})
+			var data: Dictionary = shown_record.get("data", { })
 			if int(shown_record.get("expire", 0)) > 0 and not ServerPets.is_pet(int(shown_record.get("item_id", 0))):
 				data[ServerCashShop.EXPIRE_KEY] = int(shown_record["expire"])
 			shown_record["data"] = data
@@ -588,10 +684,12 @@ func _show_locker() -> void:
 		0:
 			shown.reverse()
 		1, 2:
-			shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-				var name_a: String = _item_name(int(a.get("item_id", 0)))
-				var name_b: String = _item_name(int(b.get("item_id", 0)))
-				return name_a > name_b if locker_sort == 1 else name_a < name_b)
+			shown.sort_custom(
+				func(a: Dictionary, b: Dictionary) -> bool:
+					var name_a: String = _item_name(int(a.get("item_id", 0)))
+					var name_b: String = _item_name(int(b.get("item_id", 0)))
+					return name_a > name_b if locker_sort == 1 else name_a < name_b,
+			)
 	_locker_shown = shown
 	var grid: CashShopItemGrid = group.get_node(^"Grid")
 	grid.stats = get_stats.call()
@@ -607,30 +705,43 @@ func _show_inventory() -> void:
 	var x: float = lt.x
 	for index: int in INVENTORY_TABS.size():
 		var art: TextureRect = group.get_node("Tabs/Tab%d" % index)
-		var sprite: SpriteData = layout.get_canvas("itemInven/tab:inven/%s/%d" % [
-				"selected" if index == inventory_tab else "normal", index])
+		var sprite: SpriteData = layout.get_canvas(
+			"itemInven/tab:inven/%s/%d" % ["selected" if index == inventory_tab else "normal", index]
+		)
 		art.texture = sprite.texture if sprite != null else null
 		if sprite != null:
 			art.size = sprite.texture.get_size()
 			art.position = Vector2(x, Vector2(layout.get_vector("itemInven/tab:inven/rb")).y - art.size.y)
 			x += art.size.x
 	var tab_id: int = INVENTORY_TABS[inventory_tab]
-	var slots: Dictionary = (get_inventory.call() as Dictionary).get(tab_id, {})
+	var slots: Dictionary = (get_inventory.call() as Dictionary).get(tab_id, { })
 	var query: String = (group.get_node(^"Search") as LineEdit).text.strip_edges().to_lower()
-	var ordered: Array = slots.keys().filter(func(slot: Variant) -> bool: return int(slot) > 0)
+	var ordered: Array = slots.keys().filter(
+		func(slot: Variant) -> bool:
+			return int(slot) > 0,
+	)
 	ordered.sort()
 	var shown: Array[Dictionary] = []
 	for slot: Variant in ordered:
 		var entry: Array = slots[slot]
 		if not query.is_empty() and not _item_name(int(entry[0])).to_lower().contains(query):
 			continue
-		shown.append({"item_id": int(entry[0]), "count": int(entry[1]), "data": entry[2] if entry.size() > 2 else {},
-			"tab": tab_id, "slot": int(slot)})
+		shown.append(
+			{
+				"item_id": int(entry[0]),
+				"count": int(entry[1]),
+				"data": entry[2] if entry.size() > 2 else { },
+				"tab": tab_id,
+				"slot": int(slot),
+			}
+		)
 	if inventory_sort != 0:
-		shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			var name_a: String = _item_name(int(a["item_id"]))
-			var name_b: String = _item_name(int(b["item_id"]))
-			return name_a > name_b if inventory_sort == 1 else name_a < name_b)
+		shown.sort_custom(
+			func(a: Dictionary, b: Dictionary) -> bool:
+				var name_a: String = _item_name(int(a["item_id"]))
+				var name_b: String = _item_name(int(b["item_id"]))
+				return name_a > name_b if inventory_sort == 1 else name_a < name_b,
+		)
 	_inventory_shown = shown
 	var grid: CashShopItemGrid = group.get_node(^"Grid")
 	grid.stats = get_stats.call()
@@ -653,8 +764,9 @@ func _update_move_buttons() -> void:
 	var in_locker: bool = not locker_grid.get_selected_entries().is_empty()
 	(get_node(^"cashLocker/button_moveToInven") as TextureButton).disabled = not in_locker
 	(get_node(^"cashLocker/button_destroy") as TextureButton).disabled = not in_locker
-	(get_node(^"itemInven/button_moveToLocker") as TextureButton).disabled = \
-			inventory_grid.get_selected_entries().is_empty()
+	(get_node(^"itemInven/button_moveToLocker") as TextureButton).disabled = inventory_grid \
+			.get_selected_entries() \
+			.is_empty()
 
 
 ## destroy (login-and-channels.md 7): a noRemove item in the selection stops it (SP 694); else SP 540 asks, and
@@ -672,7 +784,11 @@ func _ask_delete() -> void:
 	if serials.is_empty():
 		return
 	if hud != null:
-		hud.ask_yes_no(DELETE_QUESTION, func() -> void: delete_requested.emit(serials))
+		hud.ask_yes_no(
+			DELETE_QUESTION,
+			func() -> void:
+				delete_requested.emit(serials),
+		)
 	else:
 		delete_requested.emit(serials)
 
@@ -688,8 +804,9 @@ func _show_preview() -> void:
 		job.position.x = float(layout.get_vector("preview/vector:jobName").x) - floorf(_width(job.font, job.text) / 2.0)
 		var char_name: UiText = preview.get_node(^"CharName")
 		char_name.text = stats.character_name
-		char_name.position.x = float(layout.get_vector("preview/vector:charName").x) \
-				- floorf(_width(char_name.font, char_name.text) / 2.0)
+		char_name.position.x = float(layout.get_vector("preview/vector:charName").x) - floorf(
+			_width(char_name.font, char_name.text) / 2.0
+		)
 		var tag: NameTag = preview.get_node(^"View/NameTag")
 		tag.lines = NameTag.character_lines(stats.character_name)
 		tag.style = int(get_tag_style.call())
@@ -703,8 +820,7 @@ func _show_preview() -> void:
 	var data: PetData = Assets.pet(pet_id) if pet_id != 0 else null
 	var pet: SpriteAnimationPlayer = preview.get_node(^"View/Pet")
 	pet.animation = data.animations.get(&"stand0") if data != null else null
-	(preview.get_node(^"View/PetTag") as NameTag).lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] \
-			if data != null else []
+	(preview.get_node(^"View/PetTag") as NameTag).lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] if data != null else []
 	_wanted_pet_id = pet_id
 	var pet_on: TextureButton = preview.get_node(^"button_petOn")
 	var pet_off: TextureButton = preview.get_node(^"button_petOff")
@@ -714,8 +830,14 @@ func _show_preview() -> void:
 	# A pet that appears greets (the following one once the field runs).
 	var static_pet: bool = _walker == null and not ResourceLoader.exists(PREVIEW_MAP % Assets.root)
 	if pet_id != _shown_pet_id and pet_id != 0 and static_pet:
-		_say(pet, PET_HELLO, PET_BALLOON_STYLE, -(pet.get_current_frame().origin.y + PET_BALLOON_GAP)
-				if pet.get_current_frame() != null else -40)
+		_say(
+			pet,
+			PET_HELLO,
+			PET_BALLOON_STYLE,
+			(-(pet.get_current_frame().origin.y + PET_BALLOON_GAP)
+				if pet.get_current_frame() != null
+				else -40),
+		)
 	_shown_pet_id = pet_id
 	pet.visible = static_pet
 	(preview.get_node(^"View/PetTag") as CanvasItem).visible = static_pet
@@ -727,7 +849,10 @@ func _show_preview() -> void:
 func get_preview_look() -> Array:
 	var look: Array = (get_look.call() as Array).duplicate(true)
 	if bare:
-		look = look.filter(func(entry: Array) -> bool: return EquipSlots.get_slot(int(entry[1])) == 0)
+		look = look.filter(
+			func(entry: Array) -> bool:
+				return EquipSlots.get_slot(int(entry[1])) == 0,
+		)
 	for entry: Dictionary in tried:
 		var item_id: int = int(entry["item_id"])
 		if EquipSlots.get_slot(item_id) == 0:
@@ -741,12 +866,20 @@ func get_preview_look() -> Array:
 		elif category == WEAPON_CATEGORY and EquipSlots.is_two_handed(item_id):
 			cleared.append(SHIELD_CATEGORY)
 		elif category == SHIELD_CATEGORY:
-			look = look.filter(func(worn: Array) -> bool:
-				return not (worn[0] == WEAPON_CATEGORY and EquipSlots.is_two_handed(int(worn[1]))))
-		look = look.filter(func(worn: Array) -> bool: return not str(worn[0]) in cleared)
+			look = look.filter(
+				func(worn: Array) -> bool:
+					return not (worn[0] == WEAPON_CATEGORY and EquipSlots.is_two_handed(int(worn[1]))),
+			)
+		look = look.filter(
+			func(worn: Array) -> bool:
+				return not str(worn[0]) in cleared,
+		)
 		look.append([category, item_id])
 	for category: Variant in tried_styles:
-		look = look.filter(func(worn: Array) -> bool: return str(worn[0]) != str(category))
+		look = look.filter(
+			func(worn: Array) -> bool:
+				return str(worn[0]) != str(category),
+		)
 		look.append([str(category), int(tried_styles[category])])
 	return look
 
@@ -758,7 +891,7 @@ func try_on(item_id: int, sn: int) -> void:
 		return
 	if catalog != null and catalog.is_package(item_id):
 		for package_sn: Variant in catalog.packages.get(item_id, []):
-			var commodity: Dictionary = catalog.commodities.get(int(package_sn), {})
+			var commodity: Dictionary = catalog.commodities.get(int(package_sn), { })
 			_try_one(int(commodity.get("ItemId", 0)), int(package_sn))
 	else:
 		_try_one(item_id, sn)
@@ -780,19 +913,28 @@ func _try_one(item_id: int, sn: int) -> void:
 			hud.chat_log.add_line(WRONG_GENDER, ChatLog.SYSTEM)
 		return
 	if ServerPets.is_pet(item_id):
-		tried = tried.filter(func(entry: Dictionary) -> bool: return not ServerPets.is_pet(int(entry["item_id"])))
+		tried = tried.filter(
+			func(entry: Dictionary) -> bool:
+				return not ServerPets.is_pet(int(entry["item_id"])),
+		)
 		preview_pet = item_id
 	elif EquipSlots.get_slot(item_id) == 0:
 		return
 	else:
 		# The same body part's earlier try goes, and what it can't be worn with.
 		var clashes: Array[String] = _get_clashes(item_id)
-		tried = tried.filter(func(entry: Dictionary) -> bool:
-			var other: int = int(entry["item_id"])
-			return not (EquipSlots.get_category(other) in clashes
-					or (EquipSlots.get_category(other) == WEAPON_CATEGORY and WEAPON_CATEGORY + "2" in clashes
-					and EquipSlots.is_two_handed(other))))
-	tried.append({"item_id": item_id, "sn": sn})
+		tried = tried.filter(
+			func(entry: Dictionary) -> bool:
+				var other: int = int(entry["item_id"])
+				return not (
+					EquipSlots.get_category(other) in clashes
+					or (
+						EquipSlots.get_category(other) == WEAPON_CATEGORY
+						and WEAPON_CATEGORY + "2" in clashes and EquipSlots.is_two_handed(other)
+					)
+				),
+		)
+	tried.append({ "item_id": item_id, "sn": sn })
 	@warning_ignore("integer_division")
 	try_page = maxi((tried.size() - 1) / TRY_PER_PAGE, 0)
 
@@ -829,24 +971,28 @@ func _show_try_row() -> void:
 	(preview.get_node(^"button_prev") as TextureButton).disabled = try_page == 0
 	(preview.get_node(^"button_next") as TextureButton).disabled = try_page >= pages - 1
 	(preview.get_node(^"button_buyall") as TextureButton).disabled = not tried.any(
-			func(entry: Dictionary) -> bool: return int(entry["sn"]) != 0)
+		func(entry: Dictionary) -> bool:
+			return int(entry["sn"]) != 0,
+	)
 
 
 func _connect_preview() -> void:
 	var preview: Control = get_node(^"preview")
 	var row: Control = preview.get_node(^"TryRow")
-	row.gui_input.connect(func(event: InputEvent) -> void:
-		var click := event as InputEventMouseButton
-		if click == null or not click.pressed or not click.double_click or click.button_index != MOUSE_BUTTON_LEFT:
-			return
-		var index: int = try_page * TRY_PER_PAGE + int(click.position.x / TRY_STEP)
-		if index >= 0 and index < tried.size() and click.position.x < TRY_STEP * TRY_PER_PAGE:
-			var removed: Dictionary = tried[index]
-			tried.remove_at(index)
-			if preview_pet == int(removed["item_id"]):
-				preview_pet = -1
-			_show_preview()
-			_show_try_row())
+	row.gui_input.connect(
+		func(event: InputEvent) -> void:
+			var click := event as InputEventMouseButton
+			if click == null or not click.pressed or not click.double_click or click.button_index != MOUSE_BUTTON_LEFT:
+				return
+			var index: int = try_page * TRY_PER_PAGE + int(click.position.x / TRY_STEP)
+			if index >= 0 and index < tried.size() and click.position.x < TRY_STEP * TRY_PER_PAGE:
+				var removed: Dictionary = tried[index]
+				tried.remove_at(index)
+				if preview_pet == int(removed["item_id"]):
+					preview_pet = -1
+				_show_preview()
+				_show_try_row(),
+	)
 	var buttons: Dictionary[String, Callable] = {
 		"button_default": func() -> void:
 			tried.clear()
@@ -858,39 +1004,58 @@ func _connect_preview() -> void:
 			tried_styles.clear()
 			bare = true
 			preview_pet = 0,
-		"button_prev": func() -> void: try_page -= 1,
-		"button_next": func() -> void: try_page += 1,
+		"button_prev": func() -> void:
+			try_page -= 1,
+		"button_next": func() -> void:
+			try_page += 1,
 		"button_buyall": _buy_tried,
-		"button_petOn": func() -> void: pet_hidden = true,
-		"button_petOff": func() -> void: pet_hidden = false,
+		"button_petOn": func() -> void:
+			pet_hidden = true,
+		"button_petOff": func() -> void:
+			pet_hidden = false,
 		"button_preview_back": func() -> void:
 			preview.set_meta(&"picking", not bool(preview.get_meta(&"picking", false))),
-		"button_zoom": func() -> void: zoomed = not zoomed,
-		"button_zoomIn": func() -> void: zoomed = true,
-		"button_zoomOut": func() -> void: zoomed = false,
+		"button_zoom": func() -> void:
+			zoomed = not zoomed,
+		"button_zoomIn": func() -> void:
+			zoomed = true,
+		"button_zoomOut": func() -> void:
+			zoomed = false,
 		"button_chat": _send_chat,
 		"button_playAction": _start_playing,
-		"button_stopAction": func() -> void: _play_queue.clear(),
+		"button_stopAction": func() -> void:
+			_play_queue.clear(),
 	}
 	for index: int in BACKGROUNDS:
 		buttons["button_preview_back%d" % index] = func() -> void:
 			background = index
 			preview.set_meta(&"picking", false)
 	var box: LineEdit = preview.get_node(^"ChatInput")
-	box.text_submitted.connect(func(_line: String) -> void: _send_chat())
+	box.text_submitted.connect(
+		func(_line: String) -> void:
+			_send_chat(),
+	)
 	var tip := TextToolTip.new()
 	tip.name = "PlayTip"
 	preview.add_child(tip)
 	var play: TextureButton = preview.get_node(^"button_playAction")
-	play.mouse_entered.connect(func() -> void: tip.show_text(PLAY_TIP, play.get_global_mouse_position()))
-	play.mouse_exited.connect(func() -> void: tip.visible = false)
+	play.mouse_entered.connect(
+		func() -> void:
+			tip.show_text(PLAY_TIP, play.get_global_mouse_position()),
+	)
+	play.mouse_exited.connect(
+		func() -> void:
+			tip.visible = false,
+	)
 	for button_name: String in buttons:
 		var button: TextureButton = preview.get_node(button_name)
 		Hud.add_button_sounds(button)
-		button.pressed.connect(func() -> void:
-			buttons[button_name].call()
-			_show_preview()
-			_show_try_row())
+		button.pressed.connect(
+			func() -> void:
+				buttons[button_name].call()
+				_show_preview()
+				_show_try_row(),
+		)
 
 
 ## A balloon over [param speaker] in the preview's view, [param style], [param height] above it, for 5 s.
@@ -900,8 +1065,14 @@ func _say(speaker: Node2D, text: String, style: String, height: float) -> void:
 	var old: Variant = speaker.get_meta(&"balloon") if speaker.has_meta(&"balloon") else null
 	if old is Node and is_instance_valid(old):
 		(old as Node).queue_free()
-	var balloon: ChatBalloon = ChatBalloon.show_over(get_node(^"preview/View"), Assets.chat_balloon(style), text, speaker,
-			Vector2i(0, int(height)), BALLOON_MS)
+	var balloon: ChatBalloon = ChatBalloon.show_over(
+		get_node(^"preview/View"),
+		Assets.chat_balloon(style),
+		text,
+		speaker,
+		Vector2i(0, int(height)),
+		BALLOON_MS,
+	)
 	speaker.set_meta(&"balloon", balloon)
 
 
@@ -913,14 +1084,18 @@ func _start_playing() -> void:
 		return
 	for action_name: Variant in avatar.parts[0].actions:
 		var shown: String = str(action_name)
-		if not SKIPPED_ACTIONS.any(func(prefix: String) -> bool: return shown.begins_with(prefix)):
+		if not SKIPPED_ACTIONS.any(
+			func(prefix: String) -> bool:
+				return shown.begins_with(prefix),
+		):
 			_play_queue.append(StringName(shown))
 
 
 ## The preview field (its footholds and ladder) with the character at its "sp" portal.
 func _start_walker() -> void:
-	var data: MapData = load(PREVIEW_MAP % Assets.root) as MapData if ResourceLoader.exists(PREVIEW_MAP % Assets.root) \
-			else null
+	var data: MapData = (
+		load(PREVIEW_MAP % Assets.root) as MapData if ResourceLoader.exists(PREVIEW_MAP % Assets.root) else null
+	)
 	if data == null:
 		return
 	var space := PhysicalSpace.new(data, Assets.physics_constants())
@@ -940,8 +1115,10 @@ func _walk(avatar: Avatar, elapsed_ms: int) -> void:
 	if typing or avatar.is_playing_once() or not _play_queue.is_empty():
 		_walker.set_input(0, 0)
 	else:
-		_walker.set_input(int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")),
-				int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up")))
+		_walker.set_input(
+			int(Input.is_action_pressed(&"move_right")) - int(Input.is_action_pressed(&"move_left")),
+			int(Input.is_action_pressed(&"move_down")) - int(Input.is_action_pressed(&"move_up")),
+		)
 		if Input.is_action_just_pressed(&"jump"):
 			_walker.press_jump(false)
 		elif Input.is_action_just_pressed(&"attack") and _walker.foothold != null:
@@ -992,8 +1169,11 @@ func _swing(avatar: Avatar) -> void:
 			weapon = part
 	if weapon == null:
 		return
-	var action: int = WeaponAttack.choose_action(weapon, MoveAction.get_action(_walker.move_action) == MoveAction.PRONE,
-			randi())
+	var action: int = WeaponAttack.choose_action(
+		weapon,
+		MoveAction.get_action(_walker.move_action) == MoveAction.PRONE,
+		randi(),
+	)
 	if action >= 0:
 		avatar.play_once(WeaponAttack.get_action_name(action), MoveAction.is_facing_left(_walker.move_action))
 
@@ -1006,8 +1186,12 @@ func _process(delta: float) -> void:
 		_start_walker()
 	var playing: bool = not _play_queue.is_empty()
 	if playing and not avatar.is_playing_once():
-		avatar.play_once(_play_queue.pop_front(), MoveAction.is_facing_left(_walker.move_action) if _walker != null
-				else true)
+		avatar.play_once(
+			_play_queue.pop_front(),
+			(MoveAction.is_facing_left(_walker.move_action)
+				if _walker != null
+				else true),
+		)
 	_walk_ms += delta * 1000.0
 	var elapsed: int = int(_walk_ms)
 	_walk_ms -= elapsed
@@ -1018,10 +1202,12 @@ func _process(delta: float) -> void:
 		avatar.show_action(avatar.stand_action, true)
 	avatar.advance(elapsed, _walker != null and _walker.input_y != 0)
 	var preview: Control = get_node(^"preview")
-	(preview.get_node(^"button_playAction") as CanvasItem).visible = _play_queue.is_empty() \
-			and not avatar.is_playing_once()
-	(preview.get_node(^"button_stopAction") as CanvasItem).visible = not (preview.get_node(^"button_playAction")
-			as CanvasItem).visible
+	(preview.get_node(^"button_playAction") as CanvasItem).visible = (
+		_play_queue.is_empty() and not avatar.is_playing_once()
+	)
+	(preview.get_node(^"button_stopAction") as CanvasItem).visible = not (
+		preview.get_node(^"button_playAction") as CanvasItem
+	).visible
 
 
 ## The chat box's line: a balloon over the character (local only).
@@ -1059,7 +1245,9 @@ func _show_zoom(preview: Control) -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	# The point centered: the brow anchor + magOffset (0, 26) (the spec's "head point − magOffset" read so the
 	# head and body fill the view; M).
-	var head: Vector2 = Vector2(copy.get_anchor("brow")) + Vector2(layout.get_vector("preview/sprite:magnify/magOffset"))
+	var head: Vector2 = Vector2(copy.get_anchor("brow")) + Vector2(
+		layout.get_vector("preview/sprite:magnify/magOffset")
+	)
 	copy.position = (magnify.size / 2.0 - head * MAGNIFY_SCALE).floor()
 
 
@@ -1138,9 +1326,11 @@ func get_entries() -> Array[int]:
 			listed = catalog.get_sub_entries(subs[sub])
 	if search.is_empty() or tab == CART_TAB:
 		return listed
-	return listed.filter(func(sn: int) -> bool:
-		var item: ItemData = Assets.item(int((catalog.commodities[sn] as Dictionary).get("ItemId", 0)))
-		return item != null and item.item_name.to_lower().contains(search.to_lower()))
+	return listed.filter(
+		func(sn: int) -> bool:
+			var item: ItemData = Assets.item(int((catalog.commodities[sn] as Dictionary).get("ItemId", 0)))
+			return item != null and item.item_name.to_lower().contains(search.to_lower()),
+	)
 
 
 func get_page_count() -> int:
@@ -1169,7 +1359,7 @@ func refresh() -> void:
 		cell.visible = index < per_page
 		var sn: int = on_page[index] if index < on_page.size() else 0
 		cell.in_cart = cart.has(sn)
-		var commodity: Dictionary = catalog.commodities.get(sn, {})
+		var commodity: Dictionary = catalog.commodities.get(sn, { })
 		var item_id: int = int(commodity.get("ItemId", 0))
 		cell.is_selected = sn != 0 and (cart_checked.has(sn) if tab == CART_TAB else sn == selected_sn)
 		cell.buy_left = get_buy_left.call(sn) if sn != 0 else -1
@@ -1186,7 +1376,7 @@ func refresh() -> void:
 		(context.get_node(piece) as CanvasItem).visible = tab == CART_TAB
 	var sum: int = 0
 	for sn: int in cart_checked:
-		sum += int((catalog.commodities.get(sn, {}) as Dictionary).get("Price", 0))
+		sum += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0))
 	(context.get_node(^"CartCount") as UiText).text = TOTAL_FORMAT % cart_checked.size()
 	(context.get_node(^"CartSum") as UiText).text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(sum)
 	_show_pager(layout, context)
@@ -1204,7 +1394,7 @@ func _show_beauty_preview() -> void:
 	if not shown:
 		_beauty_coupon = 0
 		return
-	var coupon_id: int = int((catalog.commodities.get(selected_sn, {}) as Dictionary).get("ItemId", 0))
+	var coupon_id: int = int((catalog.commodities.get(selected_sn, { }) as Dictionary).get("ItemId", 0))
 	if coupon_id == _beauty_coupon:
 		return
 	_beauty_coupon = coupon_id
@@ -1212,7 +1402,7 @@ func _show_beauty_preview() -> void:
 	var category: String = CashShopBeautyPreview.HAIR if kind == Beauty.HAIR else CashShopBeautyPreview.FACE
 	var stats: CharacterStats = get_stats.call()
 	var gender: int = stats.gender if stats != null else 0
-	var pools: Dictionary = style_pools.get(coupon_id, style_pools.get(str(coupon_id), {}))
+	var pools: Dictionary = style_pools.get(coupon_id, style_pools.get(str(coupon_id), { }))
 	var pool: Array[int] = []
 	pool.assign(pools.get("female" if gender == 1 else "male", []))
 	panel.show_coupon(coupon_id, category, pool, get_preview_look(), gender)
@@ -1237,7 +1427,7 @@ func _show_crate_list() -> void:
 	var list: CashShopCrateList = panel.get_node_or_null(^"CrateList")
 	if list == null or not shown:
 		return
-	var crate_id: int = int((catalog.commodities.get(selected_sn, {}) as Dictionary).get("ItemId", 0))
+	var crate_id: int = int((catalog.commodities.get(selected_sn, { }) as Dictionary).get("ItemId", 0))
 	var items: Array[int] = []
 	items.assign(crates.get(crate_id, []))
 	list.stats = get_stats.call()
@@ -1250,8 +1440,9 @@ func _show_tabs(layout: UiLayoutData, context: Control) -> void:
 	for index: int in CART_TAB + 1:
 		var art: TextureRect = tabs.get_node("Tab%d" % index)
 		var chosen: bool = index == tab
-		var sprite: SpriteData = layout.get_canvas("context/tab:category/%s/%d" % ["selected" if chosen else "normal",
-				index])
+		var sprite: SpriteData = layout.get_canvas(
+			"context/tab:category/%s/%d" % ["selected" if chosen else "normal", index]
+		)
 		art.texture = sprite.texture if sprite != null else null
 		if sprite == null:
 			continue
@@ -1303,7 +1494,9 @@ func _show_pager(layout: UiLayoutData, context: Control) -> void:
 	var total: float = 0.0
 	for part: UiText in parts:
 		total += _width(part.font, part.text, PAGER_SIZE)
-	var center: float = (layout.get_vector("context/vector:page_lt").x + layout.get_vector("context/vector:page_rb").x) / 2.0
+	var center: float = (
+		(layout.get_vector("context/vector:page_lt").x + layout.get_vector("context/vector:page_rb").x) / 2.0
+	)
 	var top: float = float(layout.get_vector("context/vector:entry_lt").y) + GRID_STEP.y * get_rows() - 3.0
 	x = floorf(center - total / 2.0)
 	for part: UiText in parts:

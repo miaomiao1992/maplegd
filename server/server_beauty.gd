@@ -19,14 +19,14 @@ static func set_appearance(session: ClientSession, appearance: Dictionary) -> vo
 static func get_cosmetic_look(character: ServerCharacter, item: ItemData) -> Dictionary:
 	var style: int = int(item.spec.get("cosmetic", 0))
 	if style <= 0:
-		return {}
+		return { }
 	@warning_ignore("integer_division")
 	var is_hair: bool = style / 10000 == 3
 	var key: String = "hair" if is_hair else "face"
 	if is_hair and get_style_gender(style) != -1 and get_style_gender(style) != character.stats.gender:
-		return {}
+		return { }
 	if int(character.appearance.get(key, 0)) == style:
-		return {}
+		return { }
 	var changed: Dictionary = character.appearance.duplicate()
 	changed[key] = style
 	return changed

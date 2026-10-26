@@ -10,9 +10,9 @@ var stats: CharacterStats
 var dev := DevSettings.new()
 var inventory := Inventory.new()
 ## Running item cooldowns: item id (or shared group id) → when it ends (server ms).
-var cooldowns: Dictionary[int, int] = {}
+var cooldowns: Dictionary[int, int] = { }
 ## Running skill cooldowns: skill id → when it ends (server ms).
-var skill_cooldowns: Dictionary[int, int] = {}
+var skill_cooldowns: Dictionary[int, int] = { }
 ## The NPC conversation going on, or null.
 var conversation: NpcScript
 ## The quest records (the server's copy).
@@ -25,7 +25,7 @@ var buy_back_day: int = 0
 ## The map the character is in, or was saved in (0: none yet; a loaded character starts there).
 var map_id: int = 0
 ## The look that isn't equipment: {"skin": 0-3, "face": id, "hair": id} (empty for a character made without one).
-var appearance: Dictionary = {}
+var appearance: Dictionary = { }
 ## The NPC whose shop / storage is open (0 for none).
 ## Where the character is (the client reports it with each movement flush).
 var x: int = 0
@@ -38,17 +38,17 @@ var storage_npc: int = 0
 ## The character's storage ([method ServerStorage.make_storage]); the account's once accounts exist.
 var storage: Dictionary = ServerStorage.make_storage()
 ## Maps to come back to, by purpose (e.g. "free_market": the map the character entered the Free Market from).
-var saved_locations: Dictionary[String, int] = {}
+var saved_locations: Dictionary[String, int] = { }
 ## The buddy list and blacklist ([ServerBuddies]): "buddies" [{"id", "name", "group", "memo", "requested"}],
 ## "incoming" requests [{"id", "name"}], "capacity", "groups" (the saved order), "blacklist" [{"name", "memo"}],
 ## "invisible" (appear offline).
-var social: Dictionary = {}
+var social: Dictionary = { }
 ## The Mailbox's mail ([ServerMail] records), oldest first.
 var mail: Array[Dictionary] = []
 ## When Recovery heals next (server ms).
 var next_recovery_ms: int = 0
 ## Until when (server ms) Critical / Nimble Recovery can't heal again, by skill id.
-var recovery_until_ms: Dictionary[int, int] = {}
+var recovery_until_ms: Dictionary[int, int] = { }
 ## A Safety Charm was used for the last death (the revive restores HP and MP fully).
 var charm_used: bool = false
 ## The chair the character sits on (0 for none or a map seat): its recoveryHP / recoveryMP add to the regen.
@@ -100,8 +100,11 @@ func to_data(saved_map: int) -> Dictionary:
 		"stats": stats.to_data(),
 		"inventory": inventory.tabs.duplicate(true),
 		"inventory_slots": inventory.slot_counts.duplicate(),
-		"quests": {"started": quests.started.duplicate(), "completed": quests.completed.duplicate(),
-			"ex": quests.ex.duplicate()},
+		"quests": {
+			"started": quests.started.duplicate(),
+			"completed": quests.completed.duplicate(),
+			"ex": quests.ex.duplicate(),
+		},
 		"keys": key_settings.to_data(),
 		"storage": storage.duplicate(true),
 		"saved_locations": saved_locations.duplicate(),
@@ -120,30 +123,30 @@ func to_data(saved_map: int) -> Dictionary:
 
 ## A character [param character_id] made from [param data] ([method to_data]'s form).
 static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
-	var character := ServerCharacter.new(character_id, CharacterStats.from_data(data.get("stats", {})))
-	for tab: Variant in data.get("inventory", {}):
-		var slots: Dictionary = {}
+	var character := ServerCharacter.new(character_id, CharacterStats.from_data(data.get("stats", { })))
+	for tab: Variant in data.get("inventory", { }):
+		var slots: Dictionary = { }
 		for slot: Variant in data["inventory"][tab]:
 			slots[int(slot)] = data["inventory"][tab][slot]
 		character.inventory.tabs[int(tab)] = slots
-	for tab: Variant in data.get("inventory_slots", {}):
+	for tab: Variant in data.get("inventory_slots", { }):
 		character.inventory.slot_counts[int(tab)] = int(data["inventory_slots"][tab])
-	var quest_data: Dictionary = data.get("quests", {})
-	character.quests.started.assign(quest_data.get("started", {}))
-	character.quests.completed.assign(quest_data.get("completed", {}))
-	character.quests.ex.assign(quest_data.get("ex", {}))
+	var quest_data: Dictionary = data.get("quests", { })
+	character.quests.started.assign(quest_data.get("started", { }))
+	character.quests.completed.assign(quest_data.get("completed", { }))
+	character.quests.ex.assign(quest_data.get("ex", { }))
 	if data.has("keys"):
 		character.key_settings = KeySettingsData.from_data(data["keys"])
 	if data.has("storage"):
 		character.storage = data["storage"]
-	character.saved_locations.assign(data.get("saved_locations", {}))
-	character.social = (data.get("social", {}) as Dictionary).duplicate(true)
+	character.saved_locations.assign(data.get("saved_locations", { }))
+	character.social = (data.get("social", { }) as Dictionary).duplicate(true)
 	character.portable_storage_ready = int(data.get("portable_storage_ready", 0))
 	character.buy_back.assign(data.get("buy_back", []))
 	character.mail.assign(data.get("mail", []))
 	character.buy_back_day = int(data.get("buy_back_day", 0))
 	character.map_id = int(data.get("map_id", 0))
-	character.appearance = data.get("appearance", {})
+	character.appearance = data.get("appearance", { })
 	character.item_pouch = bool(data.get("item_pouch", true))
 	character.pet_slot = int(data.get("pet_slot", 0))
 	return character
@@ -153,11 +156,15 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 ## replacing the normal item in its slot), as [category, item id] pairs.
 func get_look() -> Array:
 	var skin: int = int(appearance.get("skin", 0))
-	var look: Array = [["", Player.BODY_ID + skin], ["", Player.HEAD_ID + skin],
-		["Face", int(appearance.get("face", 20000))], ["Hair", int(appearance.get("hair", 30000))]]
-	var covers: Dictionary = inventory.tabs.get(ItemData.Tab.DECO, {})
+	var look: Array = [
+		["", Player.BODY_ID + skin],
+		["", Player.HEAD_ID + skin],
+		["Face", int(appearance.get("face", 20000))],
+		["Hair", int(appearance.get("hair", 30000))],
+	]
+	var covers: Dictionary = inventory.tabs.get(ItemData.Tab.DECO, { })
 	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
-		var slots: Dictionary = inventory.tabs.get(tab, {})
+		var slots: Dictionary = inventory.tabs.get(tab, { })
 		for slot: Variant in slots:
 			if int(slot) >= 0:
 				continue
@@ -173,21 +180,37 @@ func get_look() -> Array:
 
 ## The enter message's character block for the others in the map.
 func get_user_info() -> Dictionary:
-	return {"character_id": id, "name": stats.character_name, "level": stats.level, "job": stats.job,
-		"gender": stats.gender, "look": get_look(), "x": x, "y": y, "action": action, "foothold": foothold,
-		"seat": seat_id, "chair": chair_id, "temporary": get_remote_temporary_stats(),
-		"pet": ServerPets.get_remote_info(self), "effect_item": effect_item, "rings": get_ring_values()}
+	return {
+		"character_id": id,
+		"name": stats.character_name,
+		"level": stats.level,
+		"job": stats.job,
+		"gender": stats.gender,
+		"look": get_look(),
+		"x": x,
+		"y": y,
+		"action": action,
+		"foothold": foothold,
+		"seat": seat_id,
+		"chair": chair_id,
+		"temporary": get_remote_temporary_stats(),
+		"pet": ServerPets.get_remote_info(self),
+		"effect_item": effect_item,
+		"rings": get_ring_values(),
+	}
 
 
 ## The worn Chat / Label Rings' styles others draw ({"chatBalloon", "nameTag"}; 0 for none; audit P56-09).
 func get_ring_values() -> Dictionary:
-	return {"chatBalloon": Player.get_ring_value_in(inventory.tabs, "chatBalloon"),
-		"nameTag": Player.get_ring_value_in(inventory.tabs, "nameTag")}
+	return {
+		"chatBalloon": Player.get_ring_value_in(inventory.tabs, "chatBalloon"),
+		"nameTag": Player.get_ring_value_in(inventory.tabs, "nameTag"),
+	}
 
 
 ## The temporary stats others see (stat → [n, reason]; remote-players.md 16).
 func get_remote_temporary_stats() -> Dictionary:
-	var shown: Dictionary = {}
+	var shown: Dictionary = { }
 	for stat: int in Packet.REMOTE_TEMPORARY_STATS:
 		if stats.temporary.has_stat(stat):
 			shown[stat] = [stats.temporary.get_n(stat), stats.temporary.get_reason(stat)]
@@ -266,7 +289,7 @@ func spend(hp_cost: int, mp_cost: int) -> void:
 
 ## The values of [param keys] (stat names), for a stat change message.
 func get_stat_values(keys: Array[String]) -> Dictionary:
-	var values: Dictionary = {}
+	var values: Dictionary = { }
 	for key: String in keys:
 		var value: Variant = stats.get(key)
 		values[key] = value.duplicate() if value is Dictionary else value

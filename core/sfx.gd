@@ -15,11 +15,18 @@
 class_name Sfx
 extends RefCounted
 
-enum Category { GENERAL, SKILL, MOB }
+enum Category {
+	GENERAL,
+	SKILL,
+	MOB,
+}
 
 ## Each category's bus.
-const BUSES: Dictionary[Category, StringName] = {Category.GENERAL: &"General", Category.SKILL: &"Skill",
-	Category.MOB: &"Mob"}
+const BUSES: Dictionary[Category, StringName] = {
+	Category.GENERAL: &"General",
+	Category.SKILL: &"Skill",
+	Category.MOB: &"Mob",
+}
 const BGM_BUS: StringName = &"BGM"
 ## The quietest a bus is set (a 0 volume mutes it instead).
 const MIN_LINEAR: float = 0.0001
@@ -37,12 +44,12 @@ static var bgm_setting: int = DEFAULT_SETTING
 static var general_setting: int = DEFAULT_SETTING
 static var skill_setting: int = DEFAULT_SETTING
 static var mob_setting: int = DEFAULT_SETTING
-static var muted: Dictionary[String, bool] = {}
+static var muted: Dictionary[String, bool] = { }
 ## The local character's world position, for distance volume (null without one).
 static var get_listener: Callable = Callable()
 
 ## When each gated sound last played (engine ms).
-static var _last_played: Dictionary[String, int] = {}
+static var _last_played: Dictionary[String, int] = { }
 
 
 ## The effective volume (0–100) of a 0–19 [param setting] under the master (audio.md Formulas).
@@ -55,9 +62,12 @@ static func effective(setting: int, mute_key: String = "") -> int:
 
 ## Sets each category bus to its effective volume (muted at 0). Buses missing from the layout are skipped.
 static func apply_buses() -> void:
-	var volumes: Dictionary[StringName, int] = {BGM_BUS: effective(bgm_setting, "bgm"),
+	var volumes: Dictionary[StringName, int] = {
+		BGM_BUS: effective(bgm_setting, "bgm"),
 		BUSES[Category.GENERAL]: effective(general_setting, "general"),
-		BUSES[Category.SKILL]: effective(skill_setting, "skill"), BUSES[Category.MOB]: effective(mob_setting, "mob")}
+		BUSES[Category.SKILL]: effective(skill_setting, "skill"),
+		BUSES[Category.MOB]: effective(mob_setting, "mob"),
+	}
 	for bus: StringName in volumes:
 		var index: int = AudioServer.get_bus_index(bus)
 		if index < 0:

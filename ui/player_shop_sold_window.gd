@@ -94,11 +94,17 @@ func _ready() -> void:
 	if _layout == null or not has_node(ENTRIES):
 		return
 	_scroll = get_node(^"Scroll")
-	_scroll.scrolled.connect(func(_first: int) -> void: _show_entries())
+	_scroll.scrolled.connect(
+		func(_first: int) -> void:
+			_show_entries(),
+	)
 	var close: TextureButton = get_node_or_null(^"BtClose")
 	if close != null:
 		Hud.add_button_sounds(close)
-		close.pressed.connect(func() -> void: close_requested.emit())
+		close.pressed.connect(
+			func() -> void:
+				close_requested.emit(),
+		)
 	refresh()
 
 
@@ -148,7 +154,10 @@ func _show_entries() -> void:
 			icon.position = icon_at - Vector2(picture.get_width() / 2.0, picture.get_height()).floor()
 		for line: int in 3:
 			var shown: String = texts[line]
-			while shown.length() > 1 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > LINE_WIDTH:
+			while (
+				shown.length() > 1
+				and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > LINE_WIDTH
+			):
 				shown = shown.left(-1)
 			(holder.get_node("Line%d" % line) as UiText).text = shown
 

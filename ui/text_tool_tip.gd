@@ -96,8 +96,10 @@ func show_box(text: String, at: Vector2, margin: float = DEFAULT_MARGIN) -> void
 	var font: Font = Assets.ui_font(FONT_SIZE)
 	var font_height: float = font.get_height(FONT_SIZE) if font != null else 15.0
 	_text_at = Vector2(margin, margin) + BOX_TEXT_AT
-	size = Vector2(_get_width(font), LINE_PITCH * (_lines.size() - 1) + font_height) + Vector2(2 * margin,
-			2 * margin) + BOX_ROOM
+	size = (
+		Vector2(_get_width(font), LINE_PITCH * (_lines.size() - 1) + font_height)
+		+ Vector2(2 * margin, 2 * margin) + BOX_ROOM
+	)
 	global_position = at.floor()
 	visible = true
 	_queue_repaint()

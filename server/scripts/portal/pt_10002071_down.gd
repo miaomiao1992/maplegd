@@ -9,7 +9,9 @@ const GLOWING_MUSHROOM: int = 4031081
 
 func enter() -> void:
 	var character: ServerCharacter = session.character
-	if character.quests.get_state(QUEST) != QuestRecords.State.STARTED or character.inventory.count_item(GLOWING_MUSHROOM) > 0:
+	if character.quests.get_state(QUEST) != QuestRecords.State.STARTED or character.inventory.count_item(
+			GLOWING_MUSHROOM
+		) > 0:
 		refuse(NpcScript.todo("The entrance is sealed by a strange force."))
 		return
 	var item: ItemData = Assets.item(GLOWING_MUSHROOM)

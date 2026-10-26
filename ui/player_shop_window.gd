@@ -30,8 +30,11 @@ const PRICE_TEXT: String = "%d for %s mesos"
 const FEE_NORMAL := Color8(0x2D, 0x3D, 0x4F)
 const FEE_HIGHLIGHT := Color8(0xAA, 0x11, 0x00)
 ## The fee line's runs (SP 5968 with 3 %): [text, highlighted].
-const FEE_RUNS: Array[Array] = [["Please be aware that a ", false], ["3% fee  will be deducted", true],
-	[" from sales.", false]]
+const FEE_RUNS: Array[Array] = [
+	["Please be aware that a ", false],
+	["3% fee  will be deducted", true],
+	[" from sales.", false],
+]
 const FEE_LINE_PITCH: float = 14.0
 const FEE_SPLIT_SLACK: float = 10.0
 const CHAT_PITCH: float = 16.0
@@ -42,8 +45,19 @@ const INPUT_LIMIT: int = 70
 const DRAG_HEIGHT: float = 20.0
 const DOUBLE_CLICK_MS: int = 500
 const SCENE_NAME: String = "PlayerShopWindow"
-const BUTTONS: Array[String] = ["sellerinfo", "buy", "leave", "sold", "storeclose", "storeopen", "claim", "enter",
-	"ban1", "ban2", "ban3"]
+const BUTTONS: Array[String] = [
+	"sellerinfo",
+	"buy",
+	"leave",
+	"sold",
+	"storeclose",
+	"storeopen",
+	"claim",
+	"enter",
+	"ban1",
+	"ban2",
+	"ban3",
+]
 const LIST: NodePath = ^"List"
 const LOG: NodePath = ^"Log"
 const INPUT: NodePath = ^"Input"
@@ -54,7 +68,7 @@ var own_seat: int = 0
 var state: int = ServerPlayerShops.SETUP
 var mesos: int = 0
 ## Per seat: {"name", "look"} or {}.
-var users: Array = [{}, {}, {}, {}]
+var users: Array = [{ }, { }, { }, { }]
 ## {"item": [item id, per bundle, stats?], "bundles", "price"}.
 var listings: Array = []
 var selected: int = -1
@@ -191,7 +205,10 @@ func _ready() -> void:
 	for seat: int in SEATS:
 		_avatars.append(get_node("Avatar%d" % seat))
 	_list_scroll = get_node(^"ListScroll")
-	_list_scroll.scrolled.connect(func(_first: int) -> void: _show_list())
+	_list_scroll.scrolled.connect(
+		func(_first: int) -> void:
+			_show_list(),
+	)
 	_log = get_node(LOG)
 	# Not saved with the scene: the log's pitch and wrap indent.
 	_log.line_pitch = CHAT_PITCH
@@ -215,7 +232,7 @@ func _vector(key: String) -> Vector2:
 func set_users(new_users: Array) -> void:
 	users = new_users
 	for seat: int in SEATS:
-		var user: Dictionary = users[seat] if seat < users.size() else {}
+		var user: Dictionary = users[seat] if seat < users.size() else { }
 		_avatars[seat].visible = not user.is_empty()
 		if not user.is_empty():
 			_avatars[seat].wear(user.get("look", []))
@@ -276,12 +293,15 @@ func _add_fee() -> void:
 		var words: PackedStringArray = str(run[0]).split(" ")
 		for index: int in words.size():
 			var word: String = words[index] + (" " if index < words.size() - 1 else "")
-			var word_width: float = font.get_string_size(word.strip_edges(false, true), HORIZONTAL_ALIGNMENT_LEFT, -1,
-					FONT_SIZE).x
+			var word_width: float = font.get_string_size(word.strip_edges(false, true), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 			if x > 0.0 and x + word_width > width:
 				row += 1
 				x = 0.0
-			var piece: UiText = _make_text("Piece%d" % holder.get_child_count(), color, Vector2(x, FEE_LINE_PITCH * row))
+			var piece: UiText = _make_text(
+				"Piece%d" % holder.get_child_count(),
+				color,
+				Vector2(x, FEE_LINE_PITCH * row),
+			)
 			piece.text = word
 			holder.add_child(piece)
 			x += font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
@@ -308,14 +328,18 @@ func _show_list() -> void:
 		icon.texture = icon_art.texture if icon_art != null else null
 		if icon_art != null:
 			icon.size = icon_art.texture.get_size()
-			icon.position = _vector("ItemEntry/posItemIcon") - Vector2(icon_art.texture.get_width() / 2.0,
-					icon_art.texture.get_height()).floor()
+			icon.position = _vector("ItemEntry/posItemIcon") - Vector2(
+				icon_art.texture.get_width() / 2.0,
+				icon_art.texture.get_height(),
+			).floor()
 		var count: int = int(listing["bundles"]) * int(item[1])
 		_show_count(holder.get_node(^"Count"), count)
 		var data: ItemData = Assets.item(int(item[0]))
 		(holder.get_node(^"Name") as UiText).text = _cut(data.item_name if data != null else "", font)
-		(holder.get_node(^"Price") as UiText).text = _cut(PRICE_TEXT % [int(item[1]),
-				UiFormat.group_digits(int(listing["price"]))], font)
+		(holder.get_node(^"Price") as UiText).text = _cut(
+			PRICE_TEXT % [int(item[1]), UiFormat.group_digits(int(listing["price"]))],
+			font,
+		)
 		(holder.get_node(^"Soldout") as CanvasItem).visible = int(listing["bundles"]) <= 0
 
 
@@ -354,7 +378,7 @@ func _show_texts() -> void:
 		return
 	(get_node(^"Title") as UiText).text = title
 	for seat: int in SEATS:
-		var user: Dictionary = users[seat] if seat < users.size() else {}
+		var user: Dictionary = users[seat] if seat < users.size() else { }
 		var tag: TextureRect = get_node("Tag%d" % seat)
 		tag.visible = not user.is_empty()
 		(get_node("EmptyTag%d" % seat) as CanvasItem).visible = user.is_empty()
@@ -365,8 +389,10 @@ func _show_texts() -> void:
 		var shown: String = str(user.get("name", ""))
 		name_text.text = shown
 		var tag_at: Vector2 = _vector("vector:nameTagPos%d" % seat)
-		name_text.position.x = floorf(tag_at.x + (tag.texture.get_width()
-				- font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) / 2.0)
+		name_text.position.x = floorf(
+			tag_at.x
+			+ (tag.texture.get_width() - font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x) / 2.0
+		)
 	var meso: UiText = get_node(^"Meso")
 	meso.text = UiFormat.group_digits(mesos)
 	meso.position.x = MESO_RIGHT - font.get_string_size(meso.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x

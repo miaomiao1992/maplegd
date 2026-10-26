@@ -106,5 +106,11 @@ func take_auto(delay_ms: int) -> void:
 ## YYMMDD_hhmmss now.
 static func _get_stamp() -> String:
 	var now: Dictionary = Time.get_datetime_dict_from_system()
-	return "%02d%02d%02d_%02d%02d%02d" % [int(now["year"]) % 100, now["month"], now["day"], now["hour"],
-			now["minute"], now["second"]]
+	return "%02d%02d%02d_%02d%02d%02d" % [
+		int(now["year"]) % 100,
+		now["month"],
+		now["day"],
+		now["hour"],
+		now["minute"],
+		now["second"],
+	]

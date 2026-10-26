@@ -29,7 +29,9 @@ const GAUGE_TIP: String = "%s / %s"
 const GAUGE_TIP_OFFSET := Vector2(24, 0)
 const ROW_GAUGES: Array[String] = ["contribute_active", "contribute_inactive"]
 const NO_HOUSE: String = "-"
-const EMPTY_TEXT: String = "You can obtain Citizenship by visiting the Town Clerk of a specific town once you reach Level 12 or higher."
+const EMPTY_TEXT: String = (
+	"You can obtain Citizenship by visiting the Town Clerk of a specific town once you reach Level 12 or higher."
+)
 const PROGRESS: String = "%.2f%%"
 const DRAG_HEIGHT: float = 20.0
 const EMPTY_LINE_PITCH: float = 14.0
@@ -40,7 +42,7 @@ const SCROLL: NodePath = ^"Scroll"
 const HIDE: NodePath = ^"Hide"
 
 ## Per town (1, 2): {"state", "grade", "contribution"}, and the character's level (the grade-up icon).
-var records: Dictionary = {}
+var records: Dictionary = { }
 var level: int = 0
 var _layout: UiLayoutData
 var _grab: Variant = null
@@ -99,7 +101,10 @@ func _ready() -> void:
 	_scroll.set_range(1, 1, 0)
 	var hide_button: TextureButton = get_node(HIDE)
 	Hud.add_button_sounds(hide_button)
-	hide_button.pressed.connect(func() -> void: close_requested.emit())
+	hide_button.pressed.connect(
+		func() -> void:
+			close_requested.emit(),
+	)
 	_update_rows()
 
 
@@ -163,8 +168,15 @@ static func _make_empty_page(layout: UiLayoutData) -> Control:
 	for row: int in rows.size():
 		var measured: String = rows[row] + (" " if row < rows.size() - 1 else "")
 		var row_width: float = font.get_string_size(measured, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		page.add_child(_make_text("Line%d" % row, FONT_SIZE, Color.BLACK,
-				Vector2(at.x + maxf(floorf((width - row_width) / 2.0), 0.0), at.y + EMPTY_LINE_PITCH * row), rows[row]))
+		page.add_child(
+			_make_text(
+				"Line%d" % row,
+				FONT_SIZE,
+				Color.BLACK,
+				Vector2(at.x + maxf(floorf((width - row_width) / 2.0), 0.0), at.y + EMPTY_LINE_PITCH * row),
+				rows[row],
+			)
+		)
 	return page
 
 
@@ -179,10 +191,18 @@ static func _make_row(layout: UiLayoutData, row: int) -> Control:
 	var label_offset: float = float(layout.get_value(ROOT + "labelOffset", -52))
 	for index: int in LABELS.size():
 		var at := Vector2(layout.get_vector(ROOT + group + "vector:" + VALUE_KEYS[index]))
-		var width: float = label_font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x \
-				if label_font != null else 0.0
-		row_node.add_child(_make_text("Label%d" % index, LABEL_SIZE, Color.WHITE,
-				Vector2(at.x + label_offset - _half(width), at.y), LABELS[index]))
+		var width: float = (
+			label_font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x if label_font != null else 0.0
+		)
+		row_node.add_child(
+			_make_text(
+				"Label%d" % index,
+				LABEL_SIZE,
+				Color.WHITE,
+				Vector2(at.x + label_offset - _half(width), at.y),
+				LABELS[index],
+			)
+		)
 		row_node.add_child(_make_text("Value%d" % index, FONT_SIZE, Color.BLACK, at))
 	var gauge := Control.new()
 	gauge.name = "Gauge"
@@ -193,8 +213,9 @@ static func _make_row(layout: UiLayoutData, row: int) -> Control:
 		var piece: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "gaugeBar:%s/%d" % [ROW_GAUGES[row], index])
 		piece.name = ["Left", "Middle", "Right"][index]
 		gauge.add_child(piece)
-	row_node.add_child(_make_text("Percent", FONT_SIZE, Color.BLACK,
-			Vector2(layout.get_vector(ROOT + group + "vector:contribText"))))
+	row_node.add_child(
+		_make_text("Percent", FONT_SIZE, Color.BLACK, Vector2(layout.get_vector(ROOT + group + "vector:contribText")))
+	)
 	for node_name: String in ["GradeUp", "Badge"]:
 		var rect := TextureRect.new()
 		rect.name = node_name
@@ -210,14 +231,16 @@ static func _make_row(layout: UiLayoutData, row: int) -> Control:
 func _get_order() -> Array[int]:
 	var first: int = Citizenship.HENESYS
 	for town: int in Citizenship.TOWNS:
-		if int((records.get(town, {}) as Dictionary).get("state", 0)) == Citizenship.ACTIVE:
+		if int((records.get(town, { }) as Dictionary).get("state", 0)) == Citizenship.ACTIVE:
 			first = town
 	return [first, Citizenship.KERNING if first == Citizenship.HENESYS else Citizenship.HENESYS]
 
 
 func _is_joined() -> bool:
-	return Citizenship.TOWNS.any(func(town: int) -> bool:
-		return int((records.get(town, {}) as Dictionary).get("state", 0)) != Citizenship.NEVER)
+	return Citizenship.TOWNS.any(
+		func(town: int) -> bool:
+			return int((records.get(town, { }) as Dictionary).get("state", 0)) != Citizenship.NEVER,
+	)
 
 
 func _get_row(row: int) -> Control:
@@ -233,27 +256,34 @@ func _update_rows() -> void:
 		var row_node: Control = _get_row(row)
 		row_node.visible = joined
 		if joined:
-			_update_row(row_node, row, order[row], records.get(order[row], {}))
+			_update_row(row_node, row, order[row], records.get(order[row], { }))
 
 
 func _update_row(row_node: Control, row: int, town: int, record: Dictionary) -> void:
 	var grade: int = int(record.get("grade", 0))
 	var state: int = int(record.get("state", 0))
-	var values: Array[String] = [Citizenship.TOWN_NAMES.get(town, ""),
-		Citizenship.get_grade_name(grade) if state != Citizenship.NEVER else Citizenship.NO_GRADE, "", NO_HOUSE]
+	var values: Array[String] = [
+		Citizenship.TOWN_NAMES.get(town, ""),
+		Citizenship.get_grade_name(grade) if state != Citizenship.NEVER else Citizenship.NO_GRADE,
+		"",
+		NO_HOUSE,
+	]
 	for index: int in values.size():
 		(row_node.get_node("Value%d" % index) as UiText).text = values[index]
-	var progress: float = Citizenship.get_progress(grade, int(record.get("contribution", 0))) \
-			if state != Citizenship.NEVER else 0.0
+	var progress: float = (
+		Citizenship.get_progress(grade, int(record.get("contribution", 0))) if state != Citizenship.NEVER else 0.0
+	)
 	_update_gauge(row_node.get_node(^"Gauge"), ROW_GAUGES[row], progress)
 	var percent: UiText = row_node.get_node(^"Percent")
 	percent.text = PROGRESS % progress
 	var center := Vector2(_layout.get_vector(ROOT + ROW_GROUPS[row] + "vector:contribText"))
-	percent.position.x = center.x - _half(percent.font.get_string_size(percent.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE).x)
+	percent.position.x = center.x - _half(
+		percent.font.get_string_size(percent.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	)
 	var grade_up: TextureRect = row_node.get_node(^"GradeUp")
-	grade_up.visible = state != Citizenship.NEVER and Citizenship.can_promote(grade, level,
-			int(record.get("contribution", 0)))
+	grade_up.visible = (
+		state != Citizenship.NEVER and Citizenship.can_promote(grade, level, int(record.get("contribution", 0)))
+	)
 	_update_grade_up_frame(row)
 	_update_badge(row_node, ROW_GROUPS[row], grade if state != Citizenship.NEVER else 0)
 
@@ -269,8 +299,9 @@ func _update_grade_up_frame(row: int) -> void:
 		return
 	var frame: SpriteData = icon.frames[int(_icon_ms / maxf(icon.frames[0].delay, 1.0)) % icon.frames.size()]
 	grade_up.texture = frame.texture
-	grade_up.position = Vector2(_layout.get_vector(ROOT + ROW_GROUPS[row] + "vector:gradeUpIcon")) \
-			- Vector2(frame.origin)
+	grade_up.position = Vector2(_layout.get_vector(ROOT + ROW_GROUPS[row] + "vector:gradeUpIcon")) - Vector2(
+		frame.origin
+	)
 	grade_up.size = frame.texture.get_size()
 
 
@@ -291,8 +322,9 @@ func _update_gauge(gauge: Control, gauge_name: String, progress: float) -> void:
 	var middle: TextureRect = gauge.get_node(^"Middle")
 	var right: TextureRect = gauge.get_node(^"Right")
 	var cap: float = left.size.x + right.size.x
-	gauge.visible = fill > 0.0 and left.texture != null and middle.texture != null and right.texture != null \
-			and fill >= cap
+	gauge.visible = (
+		fill > 0.0 and left.texture != null and middle.texture != null and right.texture != null and fill >= cap
+	)
 	middle.position.x = left.size.x
 	middle.size.x = fill - cap
 	right.position.x = fill - right.size.x
@@ -342,12 +374,16 @@ func _update_gauge_tip(at: Vector2) -> void:
 			var lt := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/lt" % ROW_GAUGES[row]))
 			var rb := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/rb" % ROW_GAUGES[row]))
 			var origin: Vector2 = row_node.get_global_position() - get_global_position()
-			var record: Dictionary = records.get(order[row], {})
+			var record: Dictionary = records.get(order[row], { })
 			var grade: int = int(record.get("grade", 0))
-			if row_node.visible and Rect2(origin + lt, rb - lt).has_point(at) and grade < Citizenship.MAX_GRADE \
-					and int(record.get("state", 0)) != Citizenship.NEVER:
-				text = GAUGE_TIP % [ShopWindow.format_number(int(record.get("contribution", 0))),
-						ShopWindow.format_number(Citizenship.get_required_contribution(grade + 1))]
+			if (
+				row_node.visible and Rect2(origin + lt, rb - lt).has_point(at)
+				and grade < Citizenship.MAX_GRADE and int(record.get("state", 0)) != Citizenship.NEVER
+			):
+				text = GAUGE_TIP % [
+					ShopWindow.format_number(int(record.get("contribution", 0))),
+					ShopWindow.format_number(Citizenship.get_required_contribution(grade + 1)),
+				]
 	if text.is_empty():
 		if is_instance_valid(_gauge_tip):
 			_gauge_tip.queue_free()

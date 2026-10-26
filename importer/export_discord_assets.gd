@@ -41,8 +41,11 @@ func _initialize() -> void:
 			if path.begins_with(DiscordAssets.WORLD_PREFIX) and path.ends_with("/normal"):
 				var world: String = path.trim_prefix(DiscordAssets.WORLD_PREFIX).get_slice("/", 0)
 				if world.is_valid_int():
-					count += _save(_first_frame(art.get_animation(path)), output,
-							DiscordAssets.world_key(world.to_int()))
+					count += _save(
+						_first_frame(art.get_animation(path)),
+						output,
+						DiscordAssets.world_key(world.to_int()),
+					)
 	var status_bar: UiLayoutData = Assets.ui_layout("StatusBar")
 	if status_bar != null:
 		var normal: Variant = status_bar.get_button("button:CashShop").get("normal")

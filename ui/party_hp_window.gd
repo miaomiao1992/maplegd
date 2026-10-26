@@ -197,10 +197,15 @@ func _place_frame() -> void:
 	var bottom: float = sw.texture.get_height()
 	var middle := Vector2(size.x - left - right, size.y - top - bottom)
 	var rects: Dictionary[String, Rect2] = {
-		"NW": Rect2(0, 0, left, top), "N": Rect2(left, 0, middle.x, top), "NE": Rect2(size.x - right, 0, right, top),
-		"W": Rect2(0, top, left, middle.y), "C": Rect2(Vector2(left, top), middle),
-		"E": Rect2(size.x - right, top, right, middle.y), "SW": Rect2(0, size.y - bottom, left, bottom),
-		"S": Rect2(left, size.y - bottom, middle.x, bottom), "SE": Rect2(size.x - right, size.y - bottom, right, bottom),
+		"NW": Rect2(0, 0, left, top),
+		"N": Rect2(left, 0, middle.x, top),
+		"NE": Rect2(size.x - right, 0, right, top),
+		"W": Rect2(0, top, left, middle.y),
+		"C": Rect2(Vector2(left, top), middle),
+		"E": Rect2(size.x - right, top, right, middle.y),
+		"SW": Rect2(0, size.y - bottom, left, bottom),
+		"S": Rect2(left, size.y - bottom, middle.x, bottom),
+		"SE": Rect2(size.x - right, size.y - bottom, right, bottom),
 	}
 	for piece_name: String in rects:
 		var piece: TextureRect = frame.get_node(piece_name)

@@ -59,7 +59,10 @@ func _process(delta: float) -> void:
 		return
 	for line: Array in _lines:
 		line[2] += delta * 1000.0
-	_lines = _lines.filter(func(line: Array) -> bool: return line[2] < line[3])
+	_lines = _lines.filter(
+		func(line: Array) -> bool:
+			return line[2] < line[3],
+	)
 	_queue_repaint()
 
 

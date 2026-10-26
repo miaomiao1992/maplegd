@@ -17,8 +17,9 @@ func talk() -> void:
 	var path: Dictionary = SecondJob.get_class_path(class_job)
 	if path.is_empty():
 		return
-	var collect: String = todo("You will have to collect me #b%d #t%d##k. Good luck." % [SecondJob.MARBLES,
-			int(path["marble"])])
+	var collect: String = todo(
+		"You will have to collect me #b%d #t%d##k. Good luck." % [SecondJob.MARBLES, int(path["marble"])]
+	)
 	match part:
 		"start":
 			if await say(todo("So you want to prove your skills? Very well..."), false, true) != NEXT:

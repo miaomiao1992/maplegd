@@ -6,7 +6,12 @@ class_name MapObject
 extends SpriteAnimationPlayer
 
 ## Frame motion types (frame 0's "moveType"): none, a horizontal swing, a vertical swing, an ellipse.
-enum Motion { NONE = 0, HORIZONTAL = 1, VERTICAL = 2, ELLIPSE = 3 }
+enum Motion {
+	NONE = 0,
+	HORIZONTAL = 1,
+	VERTICAL = 2,
+	ELLIPSE = 3,
+}
 
 ## Motion defaults when frame 0 leaves a key out (map-rendering.md 3).
 ## Obstacle boxes under this size on both axes don't count; the dir impulse's strength (field.md "Obstacles").
@@ -16,7 +21,7 @@ const DEFAULT_MOVE_SIZE: int = 100
 const DEFAULT_MOVE_PERIOD_MS: int = 5000
 ## Obstacle art whose damage the clone sets itself, by art path prefix: the Kerning lasers all hurt for 1, laserV's
 ## data value of 10 aside (the user's call, 2026-10-24; field.md Obstacles 8).
-const DAMAGE_OVERRIDES: Dictionary[String, int] = {"laser/laserV": 1}
+const DAMAGE_OVERRIDES: Dictionary[String, int] = { "laser/laserV": 1 }
 
 ## Object set (WZ "oS"), i.e. the Map/Obj image the animation lives in.
 @export var object_set_name: String:
@@ -33,7 +38,7 @@ const DAMAGE_OVERRIDES: Dictionary[String, int] = {"laser/laserV": 1}
 ## Secondary draw order (WZ "zM"); kept for the data, the client doesn't read it for objects.
 @export var z_m: int
 ## Every other object property (e.g. "name", "showNamedObject", "dynamic"), keyed by its WZ name.
-@export var properties: Dictionary = {}
+@export var properties: Dictionary = { }
 
 ## The motion read from frame 0: its type, width, height and period (ms).
 var _motion: Motion = Motion.NONE
@@ -103,8 +108,12 @@ func _apply_motion() -> void:
 	var shown: SpriteData = get_current_frame()
 	if shown == null:
 		return
-	var moved: Vector2i = get_motion_offset(_motion, _move_size, _move_period_ms,
-			GameClockNode.of(self).get_time_ms() - _start_ms)
+	var moved: Vector2i = get_motion_offset(
+		_motion,
+		_move_size,
+		_move_period_ms,
+		GameClockNode.of(self).get_time_ms() - _start_ms,
+	)
 	offset = Vector2(moved.x * signf(scale.x), moved.y) - Vector2(shown.origin)
 
 
@@ -136,8 +145,12 @@ func get_obstacle_box() -> Rect2i:
 	var rb: Vector2i = first.properties["rb"]
 	if rb.x - lt.x < OBSTACLE_MIN_SIZE and rb.y - lt.y < OBSTACLE_MIN_SIZE:
 		return Rect2i()
-	var moved: Vector2i = get_motion_offset(_motion, _move_size, _move_period_ms,
-			GameClockNode.of(self).get_time_ms() - _start_ms)
+	var moved: Vector2i = get_motion_offset(
+		_motion,
+		_move_size,
+		_move_period_ms,
+		GameClockNode.of(self).get_time_ms() - _start_ms,
+	)
 	var flipped: bool = scale.x < 0.0
 	# The art's motion offset is mirrored inside the flipped node, so on screen it moves by +moved.x either way.
 	var at := Vector2i(roundi(position.x) + moved.x, roundi(position.y) + moved.y)
@@ -194,7 +207,7 @@ func _update_animation() -> void:
 	MapScene.use_assets_of(self)
 	var object_set: MapObjectSetData = Assets.object_set(object_set_name) if not object_set_name.is_empty() else null
 	animation = object_set.get_animation(animation_path) if object_set != null else null
-	material = MapBlend.material_for(animation.properties if animation != null else {})
+	material = MapBlend.material_for(animation.properties if animation != null else { })
 	_read_repeat()
 	_read_motion()
 
@@ -215,6 +228,8 @@ func _read_motion() -> void:
 		return
 	var first: SpriteData = animation.frames[0]
 	_motion = int(first.get_property("moveType", Motion.NONE)) as Motion
-	_move_size = Vector2i(int(first.get_property("moveW", DEFAULT_MOVE_SIZE)),
-			int(first.get_property("moveH", DEFAULT_MOVE_SIZE)))
+	_move_size = Vector2i(
+		int(first.get_property("moveW", DEFAULT_MOVE_SIZE)),
+		int(first.get_property("moveH", DEFAULT_MOVE_SIZE)),
+	)
 	_move_period_ms = int(first.get_property("moveP", DEFAULT_MOVE_PERIOD_MS))

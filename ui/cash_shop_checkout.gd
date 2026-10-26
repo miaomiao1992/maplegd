@@ -27,9 +27,11 @@ const DESC_LINE: int = 14
 const FINAL_COST: String = "Final Cost"
 const CURRENCY: String = "Maple Points"
 const ATTENTION: String = "Attention"
-const ATTENTION_TEXT: String = ("Purchasing virtual currency or a digital item only grants you a license to use the "
-		+ "currency or item within MapleStory.\nFor the full license details, please check the Terms of Service and End "
-		+ "User License Agreement.")
+const ATTENTION_TEXT: String = (
+	"Purchasing virtual currency or a digital item only grants you a license to use the "
+	+ "currency or item within MapleStory.\nFor the full license details, please check the Terms of Service and End "
+	+ "User License Agreement."
+)
 const CONFIRM: String = "Are you sure you want to complete the purchase?"
 const ATTENTION_COLOR := Color8(0x2B, 0x4E, 0x7A)
 const TEXT_GRAY := Color8(0x8C, 0x8C, 0x8C)
@@ -37,7 +39,7 @@ const DRAG_HEIGHT: float = 20.0
 
 var catalog: CashShopData
 ## The rows: SN → quantity, in order.
-var counts: Dictionary = {}
+var counts: Dictionary = { }
 var _grab: Variant = null
 
 
@@ -77,20 +79,41 @@ func build_extras() -> void:
 	var currency_back: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + "tail/canvas:leafPointBackgrnd")
 	currency_back.position = -Vector2(layout.get_canvas(ROOT + "tail/canvas:leafPointBackgrnd").origin)
 	tail.add_child(currency_back)
-	tail.add_child(_text("FinalCost", FINAL_COST, Vector2(layout.get_vector(ROOT + "tail/vector:posFinalCost")),
-			NAME_SIZE, Color.WHITE))
+	tail.add_child(
+		_text(
+			"FinalCost",
+			FINAL_COST,
+			Vector2(layout.get_vector(ROOT + "tail/vector:posFinalCost")),
+			NAME_SIZE,
+			Color.WHITE,
+		)
+	)
 	var check: TextureRect = _make_check(true)
 	check.position = Vector2(layout.get_vector(ROOT + "tail/check:leafPoint/lt"))
 	tail.add_child(check)
-	tail.add_child(_text("Currency", CURRENCY, Vector2(layout.get_vector(ROOT + "tail/vector:posLeafPoint")), NAME_SIZE,
-			Color.WHITE))
+	tail.add_child(
+		_text(
+			"Currency",
+			CURRENCY,
+			Vector2(layout.get_vector(ROOT + "tail/vector:posLeafPoint")),
+			NAME_SIZE,
+			Color.WHITE,
+		)
+	)
 	var total: UiText = _text("Total", "", Vector2.ZERO, PRICE_SIZE, Color.WHITE)
 	total.align_right = true
 	total.size = Vector2(200, PRICE_SIZE + 4)
 	total.position = Vector2(layout.get_vector(ROOT + "tail/vector:posTotalPrice")) - Vector2(total.size.x, 0)
 	tail.add_child(total)
-	tail.add_child(_text("Attention", ATTENTION, Vector2(layout.get_vector(ROOT + "tail/vector:posAttentionTitle")),
-			NAME_SIZE, ATTENTION_COLOR))
+	tail.add_child(
+		_text(
+			"Attention",
+			ATTENTION,
+			Vector2(layout.get_vector(ROOT + "tail/vector:posAttentionTitle")),
+			NAME_SIZE,
+			ATTENTION_COLOR,
+		)
+	)
 	var desc_lt := Vector2(layout.get_vector(ROOT + "tail/vector:posAttentionDesc_lt"))
 	var desc_rb := Vector2(layout.get_vector(ROOT + "tail/vector:posAttentionDesc_rb"))
 	var desc := Label.new()
@@ -107,8 +130,15 @@ func build_extras() -> void:
 	desc.add_theme_color_override(&"font_color", TEXT_GRAY)
 	desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tail.add_child(desc)
-	tail.add_child(_text("Confirm", CONFIRM, Vector2(layout.get_vector(ROOT + "tail/vector:posConfirmMsg")), NAME_SIZE,
-			Color.BLACK))
+	tail.add_child(
+		_text(
+			"Confirm",
+			CONFIRM,
+			Vector2(layout.get_vector(ROOT + "tail/vector:posConfirmMsg")),
+			NAME_SIZE,
+			Color.BLACK,
+		)
+	)
 	for button_name: String in ["buy", "gift", "cancel"]:
 		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "tail/button:" + button_name)
 		button.name = button_name.capitalize()
@@ -122,14 +152,16 @@ func _ready() -> void:
 	var tail: Control = get_node(^"Tail")
 	var buy: TextureButton = tail.get_node(^"Buy")
 	Hud.add_button_sounds(buy)
-	buy.pressed.connect(func() -> void:
-		var chosen: Dictionary = {}
-		for row: Node in get_node(^"Rows").get_children():
-			if row.get_meta(&"sn", 0) != 0 and bool(row.get_meta(&"checked", true)):
-				chosen[int(row.get_meta(&"sn"))] = int(counts.get(int(row.get_meta(&"sn")), 1))
-		queue_free()
-		if not chosen.is_empty():
-			bought.emit(chosen))
+	buy.pressed.connect(
+		func() -> void:
+			var chosen: Dictionary = { }
+			for row: Node in get_node(^"Rows").get_children():
+				if row.get_meta(&"sn", 0) != 0 and bool(row.get_meta(&"checked", true)):
+					chosen[int(row.get_meta(&"sn"))] = int(counts.get(int(row.get_meta(&"sn")), 1))
+			queue_free()
+			if not chosen.is_empty():
+				bought.emit(chosen),
+	)
 	var cancel: TextureButton = tail.get_node(^"Cancel")
 	Hud.add_button_sounds(cancel)
 	cancel.pressed.connect(queue_free)
@@ -146,7 +178,9 @@ func show_items(sns: Array[int]) -> void:
 	var template: Control = rows.get_child(0)
 	for index: int in range(rows.get_child_count() - 1, 0, -1):
 		rows.get_child(index).queue_free()
-	var pitch: float = float(layout.get_value(ROOT + "entity/h", 41)) + float(layout.get_value(ROOT + "entity/margin", 4))
+	var pitch: float = float(layout.get_value(ROOT + "entity/h", 41)) + float(
+		layout.get_value(ROOT + "entity/margin", 4)
+	)
 	for index: int in sns.size():
 		var row: Control = template if index == 0 else template.duplicate()
 		if index > 0:
@@ -167,7 +201,7 @@ func show_items(sns: Array[int]) -> void:
 func _fill_row(row: Control, sn: int) -> void:
 	row.set_meta(&"sn", sn)
 	row.set_meta(&"checked", true)
-	var commodity: Dictionary = catalog.commodities.get(sn, {})
+	var commodity: Dictionary = catalog.commodities.get(sn, { })
 	var item_id: int = int(commodity.get("ItemId", 0))
 	var item: ItemData = Assets.item(item_id)
 	(row.get_node(^"ItemName") as UiText).text = item.item_name if item != null else ""
@@ -176,16 +210,23 @@ func _fill_row(row: Control, sn: int) -> void:
 	icon.texture = art.texture if art != null else null
 	if art != null:
 		icon.size = art.texture.get_size()
-		icon.position = Vector2(Assets.ui_layout(UI_NAME).get_vector(ROOT + "entity/posIcon")) \
-				+ ItemSlot.ICON_BASE - Vector2(art.origin)
+		icon.position = Vector2(Assets.ui_layout(UI_NAME).get_vector(ROOT + "entity/posIcon")) + ItemSlot.ICON_BASE - Vector2(
+			art.origin
+		)
 	var minus: TextureButton = row.get_node(^"Minus")
 	var plus: TextureButton = row.get_node(^"Plus")
 	for connection: Dictionary in minus.pressed.get_connections():
 		minus.pressed.disconnect(connection["callable"])
 	for connection: Dictionary in plus.pressed.get_connections():
 		plus.pressed.disconnect(connection["callable"])
-	minus.pressed.connect(func() -> void: _change(row, sn, -1))
-	plus.pressed.connect(func() -> void: _change(row, sn, 1))
+	minus.pressed.connect(
+		func() -> void:
+			_change(row, sn, -1),
+	)
+	plus.pressed.connect(
+		func() -> void:
+			_change(row, sn, 1),
+	)
 	_show_row(row, sn)
 
 
@@ -196,7 +237,7 @@ func _change(row: Control, sn: int, step: int) -> void:
 
 
 func _show_row(row: Control, sn: int) -> void:
-	var commodity: Dictionary = catalog.commodities.get(sn, {})
+	var commodity: Dictionary = catalog.commodities.get(sn, { })
 	var count: int = int(counts.get(sn, 1))
 	(row.get_node(^"Count") as UiText).text = str(count)
 	var price: UiText = row.get_node(^"Price")
@@ -206,7 +247,7 @@ func _show_row(row: Control, sn: int) -> void:
 func _show_total() -> void:
 	var total: int = 0
 	for sn: Variant in counts:
-		total += int((catalog.commodities.get(sn, {}) as Dictionary).get("Price", 0)) * int(counts[sn])
+		total += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0)) * int(counts[sn])
 	var tail: Control = get_node(^"Tail")
 	(tail.get_node(^"Total") as UiText).text = CashShopEntry.PRICE_FORMAT % CashShopEntry.format_points(total)
 
@@ -215,7 +256,7 @@ func _show_total() -> void:
 func get_total() -> int:
 	var total: int = 0
 	for sn: Variant in counts:
-		total += int((catalog.commodities.get(sn, {}) as Dictionary).get("Price", 0)) * int(counts[sn])
+		total += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0)) * int(counts[sn])
 	return total
 
 

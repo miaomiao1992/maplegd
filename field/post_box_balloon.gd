@@ -32,7 +32,7 @@ const HEART: NodePath = ^"Heart"
 const LIKES: NodePath = ^"Likes"
 const LIKE_BUTTON: NodePath = ^"Like"
 
-var house: Dictionary = {}
+var house: Dictionary = { }
 var _last_like_ms: int = -LIKE_GAP_MS
 
 
@@ -92,11 +92,13 @@ func _ready() -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	if layout == null or not has_node(LIKE_BUTTON):
 		return
-	(get_node(LIKE_BUTTON) as TextureButton).pressed.connect(func() -> void:
-		var now: int = Time.get_ticks_msec()
-		if now - _last_like_ms >= LIKE_GAP_MS:
-			_last_like_ms = now
-			like_pressed.emit())
+	(get_node(LIKE_BUTTON) as TextureButton).pressed.connect(
+		func() -> void:
+			var now: int = Time.get_ticks_msec()
+			if now - _last_like_ms >= LIKE_GAP_MS:
+				_last_like_ms = now
+				like_pressed.emit(),
+	)
 	_lay_out(layout)
 
 
@@ -124,8 +126,10 @@ func _lay_out(layout: UiLayoutData) -> void:
 	var heart_width: float = heart.size.x if heart.texture != null else 11.0
 	var heart_gap: float = float(layout.get_value(ROOT + "heartIconTextGap", 3))
 	var like_width: float = maxf(MIN_LIKE_WIDTH, heart_width + 3.0 + _width(likes, RESIDENT_SIZE))
-	var width: float = pad + BADGE_SIZE + pad + names_width + float(layout.get_value(ROOT + "midSpacing", 8)) \
-			+ like_width + pad - WIDTH_FIX
+	var width: float = (
+		pad + BADGE_SIZE + pad + names_width + float(layout.get_value(ROOT + "midSpacing", 8)) + like_width + pad
+		- WIDTH_FIX
+	)
 	var button: TextureButton = get_node(LIKE_BUTTON)
 	button.position.x = width / 2.0 - pad - like_width + WIDTH_FIX
 	# Your own house's like button is gray (live; audit P56-14).
@@ -169,5 +173,6 @@ func _lay_out_frame(left: float, right: float) -> void:
 
 
 static func _width(line: UiText, font_size: int) -> float:
-	return line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
-			if line.font != null else 0.0
+	return (
+		line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if line.font != null else 0.0
+	)

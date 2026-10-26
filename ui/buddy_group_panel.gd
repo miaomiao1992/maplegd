@@ -36,7 +36,7 @@ const ROWS: NodePath = ^"Rows"
 ## The buddies ([member BuddyClient.entries]) and the edited group ("" when creating).
 var entries: Array = []
 var old_name: String = ""
-var _checked: Dictionary[int, bool] = {}
+var _checked: Dictionary[int, bool] = { }
 var _edit: LineEdit
 var _ok: TextureButton
 
@@ -119,7 +119,10 @@ func _ready() -> void:
 	_edit.size = EDIT_RECT.size
 	_edit.text = old_name
 	LoginArt.ascii_only(_edit)
-	_edit.text_changed.connect(func(_text: String) -> void: _ok.disabled = _edit.text.strip_edges().is_empty())
+	_edit.text_changed.connect(
+		func(_text: String) -> void:
+			_ok.disabled = _edit.text.strip_edges().is_empty(),
+	)
 	var rows: Control = get_node(ROWS)
 	for index: int in entries.size():
 		rows.add_child(_make_row(index, entries[index]))
@@ -144,13 +147,17 @@ func _make_row(index: int, entry: Dictionary) -> Control:
 	var character_id: int = int(entry["id"])
 	_checked[character_id] = not old_name.is_empty() and str(entry["group"]) == old_name
 	check.checked = _checked[character_id]
-	check.clicked.connect(func() -> void:
-		_checked[character_id] = not _checked[character_id]
-		check.checked = _checked[character_id])
+	check.clicked.connect(
+		func() -> void:
+			_checked[character_id] = not _checked[character_id]
+			check.checked = _checked[character_id],
+	)
 	row.add_child(check)
 	var color: Color = Color.BLACK if int(entry.get("channel", -1)) >= 0 else OFFLINE_COLOR
-	for column: Array in [["Name", NAME_AT, str(entry["name"]), int(NAME_WIDTH)], ["Group", GROUP_AT,
-			str(entry["group"]), 0]]:
+	for column: Array in [
+		["Name", NAME_AT, str(entry["name"]), int(NAME_WIDTH)],
+		["Group", GROUP_AT, str(entry["group"]), 0],
+	]:
 		var text := UiText.new()
 		text.name = column[0]
 		text.font = Assets.ui_font(FONT_SIZE)

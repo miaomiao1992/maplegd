@@ -28,16 +28,18 @@ static func use(session: ClientSession, message: Dictionary) -> void:
 	var stats: CharacterStats = character.stats
 	var slot: int = int(message.get("slot", 0))
 	var item_id: int = int(message.get("item_id", 0))
-	var entry: Array = character.inventory.tabs.get(ItemData.Tab.CASH, {}).get(slot, [])
-	if entry.is_empty() or int(entry[0]) != item_id or not is_reset(item_id) or stats.hp <= 0 \
-			or not can_use(stats, item_id):
-		session.send_to_client(Packet.stat_changed({}, true))
+	var entry: Array = character.inventory.tabs.get(ItemData.Tab.CASH, { }).get(slot, [])
+	if (
+		entry.is_empty() or int(entry[0]) != item_id or not is_reset(item_id)
+		or stats.hp <= 0 or not can_use(stats, item_id)
+	):
+		session.send_to_client(Packet.stat_changed({ }, true))
 		if is_reset(item_id):
 			session.send_to_client(Packet.stat_reset_result(item_id, false))
 		return
 	character.inventory.take(ItemData.Tab.CASH, slot, 1)
 	var left: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [item_id, 0])
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, {slot: [item_id, int(left[1])]}))
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }))
 	if item_id == AP_RESET:
 		session.send_to_client(Packet.stat_changed(character.get_stat_values(CharacterGrowth.reset_ap(stats)), true))
 	else:

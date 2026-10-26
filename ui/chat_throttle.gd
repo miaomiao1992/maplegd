@@ -7,7 +7,11 @@
 class_name ChatThrottle
 extends RefCounted
 
-enum Verdict { SEND, REFUSED, DROPPED }
+enum Verdict {
+	SEND,
+	REFUSED,
+	DROPPED,
+}
 
 const LINES: int = 4
 const WINDOW_MS: int = 2000
@@ -39,7 +43,9 @@ func _allows(line: String, now: int) -> bool:
 	var repeated: bool = _identical.size() >= LINES - 1
 	for previous: String in _identical:
 		repeated = repeated and previous == line
-	var crowded: bool = _pass_times.size() >= LINES - 1 and now - _pass_times[_pass_times.size() - (LINES - 1)] < WINDOW_MS
+	var crowded: bool = (
+		_pass_times.size() >= LINES - 1 and now - _pass_times[_pass_times.size() - (LINES - 1)] < WINDOW_MS
+	)
 	if repeated or crowded:
 		return false
 	if now - _identical_since_ms >= RESET_MS:

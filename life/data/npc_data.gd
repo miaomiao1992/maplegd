@@ -9,9 +9,9 @@ extends Resource
 ## The role tag under the name ("func": Grocer, Storage Keeper, ...), empty for most NPCs.
 @export var role: String = ""
 ## The template's "info" properties, keyed by WZ name.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## Animations by action name ("stand", "move", "say", ...).
-@export var animations: Dictionary = {}
+@export var animations: Dictionary = { }
 ## Gestures the NPC plays now and then (its image's other animations, in image order; CNpcTemplate 0x6DCE02),
 ## with the lines it may say during each.
 @export var actions: Array[StringName] = []
@@ -23,7 +23,7 @@ extends Resource
 ## Lines the NPC says without a gesture ("info/speak").
 @export var speeches: PackedStringArray = []
 ## String/Npc.img lines the client shows itself: "d0" (the quest menu's header), "d1" (every quest done).
-@export var dialog_lines: Dictionary = {}
+@export var dialog_lines: Dictionary = { }
 ## The citizen line sets ("info/speak/condition<n>"; npcs.md 5): {"town", "grade", "lines"} each, said instead of
 ## the plain lines to a citizen of that town with exactly that grade.
 @export var citizen_speeches: Array = []

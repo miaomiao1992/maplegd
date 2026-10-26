@@ -10,17 +10,25 @@ const FARE: int = 300
 
 
 func talk() -> void:
-	var answer: int = await ask_yes_no(todo("Take this ship and you'll head off to a bigger continent. For #e300 "
+	var answer: int = await ask_yes_no(
+		todo(
+			"Take this ship and you'll head off to a bigger continent. For #e300 "
 			+ "mesos#n, I'll take you to #bVictoria Island#k. The thing is, once you leave this place, you can't ever "
-			+ "come back. What do you think? Do you want to go to Victoria Island?"))
+			+ "come back. What do you think? Do you want to go to Victoria Island?"
+		)
+	)
 	if answer == NO:
 		await say(todo("Hmm... I guess you still have things to do here?"))
 		return
 	if answer != YES:
 		return
 	if get_level() < MIN_LEVEL:
-		await say(todo("Let's see... I don't think you are strong enough. You'll have to be at least #bLevel 7#k to "
-				+ "go to Victoria Island."))
+		await say(
+			todo(
+				"Let's see... I don't think you are strong enough. You'll have to be at least #bLevel 7#k to "
+				+ "go to Victoria Island."
+			)
+		)
 		return
 	if await say(todo("Bored of this place? Here... give me #e300 mesos#n first..."), false, true) != NEXT:
 		return

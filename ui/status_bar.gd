@@ -41,17 +41,37 @@ const LEVEL_SPACING: int = 1
 ## in some states (Controller with a gamepad, QuickSlotD with the quick slot out) and the chat's own pieces the log
 ## window draws or that aren't used yet (the edit box until typing starts, the target list, the resize strip and the
 ## strip's scroll bar; live CW screenshots show the log with Basic's "VScr4" and no resize strip).
-const HIDDEN: Array[String] = ["gauge/layer:gaugeBarrier", "gauge/layer:gaugeEx", GAUGE_BACK, "alertHP", "alertMP",
-		"alertNewMail", "alertAPSP", "lvNumber", "submenu", "button:Controller", "button:QuickSlotD",
-		"chat/canvas:chatbackgrnd1", "chat/canvas:resize", "chat/canvas:chatedit", "chat/targetSelect", "chat/VScr"]
+const HIDDEN: Array[String] = [
+	"gauge/layer:gaugeBarrier",
+	"gauge/layer:gaugeEx",
+	GAUGE_BACK,
+	"alertHP",
+	"alertMP",
+	"alertNewMail",
+	"alertAPSP",
+	"lvNumber",
+	"submenu",
+	"button:Controller",
+	"button:QuickSlotD",
+	"chat/canvas:chatbackgrnd1",
+	"chat/canvas:resize",
+	"chat/canvas:chatedit",
+	"chat/targetSelect",
+	"chat/VScr",
+]
 ## Pieces the image lists before the gauges but that draw over them: the gauges' shading ("layer:gaugeCover") and
 ## the low HP / MP warnings (assumed: the cover's shading only shows on top, as on live CW screenshots).
 const OVER_GAUGES: Array[String] = ["layer:gaugeCover", "alertHP", "alertMP"]
 ## The chat strip collapsed (live CW screenshots): the gray line ("chatbackgrnd2") with the newest log line and the
 ## Prev / Next buttons on "scrollbg", and ChatLogMax. Expanded: the log window above, the white strip of
 ## "backgrnd1" with the chat target, and ChatLogMin.
-const CHAT_COLLAPSED: Array[String] = ["chat/canvas:chatbackgrnd2", "chat/canvas:scrollbg", "chat/button:ChatPrev",
-		"chat/button:ChatNext", "button:ChatLogMax"]
+const CHAT_COLLAPSED: Array[String] = [
+	"chat/canvas:chatbackgrnd2",
+	"chat/canvas:scrollbg",
+	"chat/button:ChatPrev",
+	"chat/button:ChatNext",
+	"button:ChatLogMax",
+]
 const CHAT_EXPANDED: Array[String] = ["chat/button:ChatTargetSelect", "button:ChatLogMin"]
 const CHAT_BACKGROUND: String = "chat/canvas:chatbackgrnd1"
 ## The collapsed line: GDI Arial 14 from "chat/vector:chatlog_lt", cut at "chat/vector:chatlog_rb" (its top and
@@ -96,12 +116,24 @@ const CHAT_TARGET_TOP: int = 2
 const MAIL_ALERT: String = "alertNewMail"
 const MAIL_COUNT_AT: String = "vector:posRemainMailCount"
 ## The AP / SP alert sits at the button's top-right corner (its origin is relative to that corner; assumed).
-const ALERT_BUTTONS: Dictionary = {"AlertAP": "button:Stat", "AlertSP": "button:Skill"}
+const ALERT_BUTTONS: Dictionary = { "AlertAP": "button:Stat", "AlertSP": "button:Skill" }
 ## Job names by job id: the client's job-name lookup (StringPool 32-73, read by 0x1402F7050).
 const JOB_NAMES: Dictionary = {
-	0: "Beginner", 100: "Swordsman", 110: "Fighter", 120: "Page", 130: "Spearman", 200: "Magician",
-	210: "Wizard (Fire,Poison)", 220: "Wizard (Ice,Lightning)", 230: "Cleric", 300: "Archer", 310: "Hunter",
-	320: "Crossbowman", 400: "Rogue", 410: "Assassin", 420: "Bandit",
+	0: "Beginner",
+	100: "Swordsman",
+	110: "Fighter",
+	120: "Page",
+	130: "Spearman",
+	200: "Magician",
+	210: "Wizard (Fire,Poison)",
+	220: "Wizard (Ice,Lightning)",
+	230: "Cleric",
+	300: "Archer",
+	310: "Hunter",
+	320: "Crossbowman",
+	400: "Rogue",
+	410: "Assassin",
+	420: "Bandit",
 }
 ## The nodes [method build_extras] adds.
 const LEVEL: NodePath = ^"Level"
@@ -143,13 +175,13 @@ var submenu: StatusSubmenu:
 
 var _since_refresh_ms: float = REDRAW_MS
 ## HP and MP at the last redraw (the warning's test), by gauge.
-var _redraw_values: Dictionary[String, int] = {}
+var _redraw_values: Dictionary[String, int] = { }
 ## Per gauge: [shown ratio from, to, elapsed ms] (EXP doesn't slide).
-var _slides: Dictionary = {"hp": [1.0, 1.0, GAUGE_SLIDE_MS], "mp": [1.0, 1.0, GAUGE_SLIDE_MS]}
+var _slides: Dictionary = { "hp": [1.0, 1.0, GAUGE_SLIDE_MS], "mp": [1.0, 1.0, GAUGE_SLIDE_MS] }
 var _last_hp: int = -1
 var _last_mp: int = -1
 ## Per gauge: the cut of its layer it shows ([method _fill]).
-var _cuts: Dictionary[String, AtlasTexture] = {}
+var _cuts: Dictionary[String, AtlasTexture] = { }
 ## The log line the collapsed strip shows, −1 for the newest (decomp/spec/ui.md 45).
 var _chat_preview: int = -1
 
@@ -307,14 +339,24 @@ func _ready() -> void:
 	# The chat log view's line actions (connected here: the view comes from the saved scene).
 	var view := get_node_or_null(CHAT_LOG_VIEW) as ChatLogView
 	if view != null:
-		view.item_link_clicked.connect(func(link: Dictionary) -> void: item_link_clicked.emit(link))
-		view.sender_menu_wanted.connect(func(sender: String, at: Vector2) -> void:
-			sender_menu_wanted.emit(sender, view.get_global_transform_with_canvas() * at))
-		view.badge_whisper_wanted.connect(func(sender: String) -> void: badge_whisper_wanted.emit(sender))
+		view.item_link_clicked.connect(
+			func(link: Dictionary) -> void:
+				item_link_clicked.emit(link),
+		)
+		view.sender_menu_wanted.connect(
+			func(sender: String, at: Vector2) -> void:
+				sender_menu_wanted.emit(sender, view.get_global_transform_with_canvas() * at),
+		)
+		view.badge_whisper_wanted.connect(
+			func(sender: String) -> void:
+				badge_whisper_wanted.emit(sender),
+		)
 	update_resolution()
 	var actions: Dictionary = {
-		"button:ChatLogMax": set_chat_expanded.bind(true), "button:ChatLogMin": set_chat_expanded.bind(false),
-		"chat/button:ChatPrev": _step_chat_preview.bind(-1), "chat/button:ChatNext": _step_chat_preview.bind(1),
+		"button:ChatLogMax": set_chat_expanded.bind(true),
+		"button:ChatLogMin": set_chat_expanded.bind(false),
+		"chat/button:ChatPrev": _step_chat_preview.bind(-1),
+		"chat/button:ChatNext": _step_chat_preview.bind(1),
 	}
 	for path: String in actions:
 		var button: TextureButton = get_piece(path) as TextureButton
@@ -375,12 +417,16 @@ func _add_target_menu() -> void:
 	menu.layout = layout
 	menu.position = button.position - Vector2(0, menu.size.y)
 	button.add_sibling(menu)
-	button.pressed.connect(func() -> void:
-		menu.visible = true
-		menu.queue_redraw())
-	menu.chosen.connect(func(picked: int) -> void:
-		chat_input.select_target(picked)
-		_show_target(picked))
+	button.pressed.connect(
+		func() -> void:
+			menu.visible = true
+			menu.queue_redraw(),
+	)
+	menu.chosen.connect(
+		func(picked: int) -> void:
+			chat_input.select_target(picked)
+			_show_target(picked),
+	)
 
 
 ## Shows target [param target]'s label on the button, centered.

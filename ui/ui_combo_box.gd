@@ -77,7 +77,9 @@ func _get_text_x(text: String) -> float:
 	var font: Font = Assets.ui_font(font_size)
 	if not centered or font == null:
 		return text_left
-	return floorf((size.x - _arrow_width - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) / 2.0)
+	return floorf(
+		(size.x - _arrow_width - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x) / 2.0
+	)
 
 
 func _show_chosen() -> void:
@@ -108,9 +110,11 @@ func _toggle_list() -> void:
 	_list.size = Vector2(size.x, options.size() * ROW_HEIGHT + 2)
 	_list.mouse_filter = Control.MOUSE_FILTER_STOP
 	_list.gui_input.connect(_on_list_input)
-	_list.mouse_exited.connect(func() -> void:
-		_hovered = -1
-		_show_hover())
+	_list.mouse_exited.connect(
+		func() -> void:
+			_hovered = -1
+			_show_hover(),
+	)
 	var border := ColorRect.new()
 	border.name = "Border"
 	border.color = BORDER_COLOR

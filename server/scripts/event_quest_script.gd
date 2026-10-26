@@ -15,5 +15,8 @@ func complete_with(rewards: Array) -> bool:
 
 ## The quest's line [param key] ("0" before, "1" in progress, "2" done) with its escaped breaks made real.
 static func get_info_line(quest_data: QuestData, key: String) -> String:
-	return str(quest_data.info.get(key, "")).replace("\\r\\n", "\r\n").replace("\\n", "\r\n").replace("\\r", "\r") \
+	return str(quest_data.info.get(key, "")) \
+			.replace("\\r\\n", "\r\n") \
+			.replace("\\n", "\r\n") \
+			.replace("\\r", "\r") \
 			.replace("\\\"", "\"")

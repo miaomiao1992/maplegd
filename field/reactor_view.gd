@@ -70,8 +70,7 @@ func predict_hit(event: int, delay_ms: int, now_ms: int) -> void:
 
 ## The server changed the state: unless our own hit is already showing it, the old state's hit plays after
 ## [param hit_delay_ms].
-func change_state(new_state: int, hit_delay_ms: int, event: int, next_hit_in_ms: int, own: bool,
-		now_ms: int) -> void:
+func change_state(new_state: int, hit_delay_ms: int, event: int, next_hit_in_ms: int, own: bool, now_ms: int) -> void:
 	next_hit_ms = now_ms + next_hit_in_ms
 	if own and not _pending.is_empty():
 		_pending[2] = new_state
@@ -169,5 +168,8 @@ func _draw() -> void:
 	if flipped:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 	# The frame's a0 / a1 fade (flower and herb breaks fade out; Phase 3 audit LIF-02).
-	draw_texture(frame.texture, -Vector2(frame.origin),
-			Color(1, 1, 1, SpriteAnimationPlayer.get_frame_alpha(frame, _current_frame_progress())))
+	draw_texture(
+		frame.texture,
+		-Vector2(frame.origin),
+		Color(1, 1, 1, SpriteAnimationPlayer.get_frame_alpha(frame, _current_frame_progress())),
+	)

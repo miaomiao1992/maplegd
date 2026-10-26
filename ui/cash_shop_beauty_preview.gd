@@ -56,7 +56,7 @@ const AMOUNT_FORMAT: String = "%d%%"
 const NORMAL_LABEL: String = "Normal"
 const BLEND_LABEL: String = "Color Blend"
 ## The add color a Normal opening starts its blend with (live: brown for hair, hazel for lenses; M).
-const DEFAULT_ADD_COLORS: Dictionary[String, int] = {"Hair": 7, "Face": 4}
+const DEFAULT_ADD_COLORS: Dictionary[String, int] = { "Hair": 7, "Face": 4 }
 const TIP_OFFSET := Vector2(-20, 20)
 const HAIR: String = "Hair"
 const FACE: String = "Face"
@@ -155,13 +155,17 @@ func build_extras(layout: UiLayoutData) -> void:
 		var count: int = HAIR_COLORS if palette == HAIR else FACE_COLORS
 		var left: float = HAIR_SWATCH_X if palette == HAIR else FACE_SWATCH_X
 		for index: int in count:
-			var swatch: TextureRect = UiSceneBuilder.make_canvas(layout,
-					"%scolorPalette/%s/tab:normalColor/normal/%d" % [ROOT, key, index])
+			var swatch: TextureRect = UiSceneBuilder.make_canvas(
+				layout,
+				"%scolorPalette/%s/tab:normalColor/normal/%d" % [ROOT, key, index],
+			)
 			swatch.name = "Swatch%d" % index
 			swatch.position = Vector2(left + SWATCH_STEP * index, SWATCH_Y)
 			holder.add_child(swatch)
-		var check: TextureRect = UiSceneBuilder.make_canvas(layout,
-				"%scolorPalette/%s/tab:normalColor/selected/0" % [ROOT, key])
+		var check: TextureRect = UiSceneBuilder.make_canvas(
+			layout,
+			"%scolorPalette/%s/tab:normalColor/selected/0" % [ROOT, key],
+		)
 		check.name = "Check"
 		holder.add_child(check)
 	for amount: Array in [["BaseAmount", BASE_AMOUNT_AT], ["AddAmount", ADD_AMOUNT_AT]]:
@@ -197,8 +201,10 @@ func build_extras(layout: UiLayoutData) -> void:
 				var group: Node = palette.get_node_or_null(list)
 				if group != null and group.has_node(^"button_dropBox"):
 					group.move_child(group.get_node(^"button_dropBox"), 0)
-	for label: Array in [["NormalLabel", NORMAL_LABEL, Vector2(layout.get_vector(ROOT + "vector:normalColor"))],
-			["BlendLabel", BLEND_LABEL, Vector2(layout.get_vector(ROOT + "vector:colorBlend"))]]:
+	for label: Array in [
+		["NormalLabel", NORMAL_LABEL, Vector2(layout.get_vector(ROOT + "vector:normalColor"))],
+		["BlendLabel", BLEND_LABEL, Vector2(layout.get_vector(ROOT + "vector:colorBlend"))],
+	]:
 		var text := UiText.new()
 		text.name = label[0]
 		text.font = Assets.ui_font(11)
@@ -221,43 +227,55 @@ func _ready() -> void:
 	var slots: Control = get_node(^"Slots")
 	slots.gui_input.connect(_on_slots_input)
 	(get_node(^"PaletteHit") as Control).gui_input.connect(_on_palette_input)
-	slots.mouse_exited.connect(func() -> void:
-		_hovered = -1
-		_tip.visible = false)
-	(get_node(^"Scroll") as UiScrollBar).scrolled.connect(func(first: int) -> void:
-		first_row = first
-		refresh())
-	(get_node(^"Slider") as UiScrollBar).scrolled.connect(func(first: int) -> void:
-		ratio = first + 1
-		refresh())
+	slots.mouse_exited.connect(
+		func() -> void:
+			_hovered = -1
+			_tip.visible = false,
+	)
+	(get_node(^"Scroll") as UiScrollBar).scrolled.connect(
+		func(first: int) -> void:
+			first_row = first
+			refresh(),
+	)
+	(get_node(^"Slider") as UiScrollBar).scrolled.connect(
+		func(first: int) -> void:
+			ratio = first + 1
+			refresh(),
+	)
 	var reset: TextureButton = get_node(^"button_reset")
 	Hud.add_button_sounds(reset)
-	reset.pressed.connect(func() -> void:
-		blend = bool(_opening[0])
-		color = int(_opening[1])
-		base_color = int(_opening[2])
-		add_color = int(_opening[3])
-		ratio = int(_opening[4])
-		open_list = ""
-		refresh())
+	reset.pressed.connect(
+		func() -> void:
+			blend = bool(_opening[0])
+			color = int(_opening[1])
+			base_color = int(_opening[2])
+			add_color = int(_opening[3])
+			ratio = int(_opening[4])
+			open_list = ""
+			refresh(),
+	)
 	for palette: String in ["hair", "face"]:
 		for list: String in LISTS:
 			var group: Control = get_node_or_null("colorPalette/%s/%s" % [palette, list])
 			if group == null:
 				continue
 			var drop: TextureButton = group.get_node(^"button_dropBox")
-			drop.pressed.connect(func() -> void:
-				open_list = "" if open_list == list else list
-				refresh())
+			drop.pressed.connect(
+				func() -> void:
+					open_list = "" if open_list == list else list
+					refresh(),
+			)
 			for index: int in BLEND_COLORS:
 				var item: TextureButton = group.get_node("button_%s%d" % [list, index])
-				item.pressed.connect(func() -> void:
-					if list == "baseColor":
-						base_color = index
-					else:
-						add_color = index
-					open_list = ""
-					refresh())
+				item.pressed.connect(
+					func() -> void:
+						if list == "baseColor":
+							base_color = index
+						else:
+							add_color = index
+						open_list = ""
+						refresh(),
+				)
 
 
 ## Shows coupon [param new_coupon] ("Hair" or "Face" [param new_kind]) with [param new_pool] (raw style ids) on
@@ -311,8 +329,10 @@ func get_style_id(style: int) -> int:
 
 ## The slots' look for [param style_id]: the base look without equips, in the coat and pants, with the style.
 func get_slot_look(style_id: int) -> Array:
-	var look: Array = base_look.filter(func(entry: Array) -> bool:
-		return EquipSlots.get_slot(int(entry[1])) == 0 and str(entry[0]) != kind)
+	var look: Array = base_look.filter(
+		func(entry: Array) -> bool:
+			return EquipSlots.get_slot(int(entry[1])) == 0 and str(entry[0]) != kind,
+	)
 	look.append(["Coat", COAT])
 	look.append(["Pants", PANTS])
 	look.append([kind, style_id])
@@ -343,8 +363,11 @@ func refresh() -> void:
 		shown.wear(look)
 		shown.show_action(shown.stand_action, true)
 		var mark: TextureRect = slot.get_node(^"Gender")
-		var mark_art: SpriteData = layout.get_canvas("saleEntry/%s" % ("female" if gender == 1 else "male")) \
-				if is_gendered(pool[at]) else null
+		var mark_art: SpriteData = (
+			layout.get_canvas("saleEntry/%s" % ("female" if gender == 1 else "male"))
+			if is_gendered(pool[at])
+			else null
+		)
 		mark.texture = mark_art.texture if mark_art != null else null
 		mark.size = mark_art.texture.get_size() if mark_art != null else Vector2.ZERO
 	_show_palettes(layout)
@@ -388,7 +411,9 @@ func _show_palettes(layout: UiLayoutData) -> void:
 			var item: TextureButton = group.get_node("button_%s%d" % [list, index])
 			item.visible = opened
 			item.disabled = index == other
-			var states: Dictionary = layout.get_button("%scolorPalette/%s/%s/button:%s%d" % [ROOT, key, list, list, index])
+			var states: Dictionary = layout.get_button(
+				"%scolorPalette/%s/%s/button:%s%d" % [ROOT, key, list, list, index]
+			)
 			var checked: SpriteData = UiSceneBuilder._first_frame(states.get("checked")) if index == pick else null
 			var normal: SpriteData = UiSceneBuilder._first_frame(states.get("normal"))
 			item.texture_normal = checked.texture if checked != null else (normal.texture if normal != null else null)
@@ -405,8 +430,9 @@ func _on_slots_input(event: InputEvent) -> void:
 			_tip.visible = false
 		elif hovered != _hovered or not _tip.visible:
 			var style: ItemData = Assets.item(pool[hovered])
-			var style_name: String = Beauty.get_style_name(kind.to_lower(), pool[hovered]) if style == null \
-					else style.item_name
+			var style_name: String = (
+				Beauty.get_style_name(kind.to_lower(), pool[hovered]) if style == null else style.item_name
+			)
 			_tip.show_text(style_name, motion.global_position + TIP_OFFSET)
 		_hovered = hovered
 		return

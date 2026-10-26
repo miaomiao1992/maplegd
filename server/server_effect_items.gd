@@ -20,8 +20,13 @@ static func is_effect_item(item_id: int) -> bool:
 static func use(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var item_id: int = int(message.get("item_id", 0))
-	if item_id != 0 and (not is_effect_item(item_id) or character.inventory.count_item(item_id) == 0
-			or character.stats.temporary.has_stat(TemporaryStats.MORPH)):
+	if (
+		item_id != 0
+		and (
+			not is_effect_item(item_id) or character.inventory.count_item(item_id) == 0
+			or character.stats.temporary.has_stat(TemporaryStats.MORPH)
+		)
+	):
 		item_id = 0
 	_set_active(session, item_id)
 
@@ -42,7 +47,7 @@ static func restore(session: ClientSession) -> void:
 static func _set_active(session: ClientSession, item_id: int) -> void:
 	var character: ServerCharacter = session.character
 	character.effect_item = item_id
-	character.quests.ex[RECORD] = Citizenship.format({KEY: item_id}) if item_id != 0 else ""
+	character.quests.ex[RECORD] = Citizenship.format({ KEY: item_id }) if item_id != 0 else ""
 	session.send_to_client(Packet.quest_ex(RECORD, character.quests.ex[RECORD]))
 	if session.field != null:
 		session.field.broadcast_others(session, Packet.effect_item(character.id, item_id))

@@ -89,8 +89,14 @@ func _ready() -> void:
 		return
 	for button_name: String in ["Draw1", "DrawAll", "Close"]:
 		Hud.add_button_sounds(foot.get_node(button_name) as TextureButton)
-	(foot.get_node(^"Draw1") as TextureButton).pressed.connect(func() -> void: _request_draw(1))
-	(foot.get_node(^"DrawAll") as TextureButton).pressed.connect(func() -> void: _request_draw(mini(_owned, MAX_DRAW)))
+	(foot.get_node(^"Draw1") as TextureButton).pressed.connect(
+		func() -> void:
+			_request_draw(1),
+	)
+	(foot.get_node(^"DrawAll") as TextureButton).pressed.connect(
+		func() -> void:
+			_request_draw(mini(_owned, MAX_DRAW)),
+	)
 	(foot.get_node(^"Close") as TextureButton).pressed.connect(queue_free)
 
 
@@ -134,8 +140,10 @@ func show_crate(crate_id: int, owned: int, purchased: bool = false) -> void:
 	count.visible = all
 	count.text = str(mini(owned, MAX_DRAW))
 	var center := Vector2(layout.get_vector(USE_N_ROOT + "vector:use_n_text"))
-	count.position = Vector2(center.x - floorf(count.font.get_string_size(count.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			BADGE_SIZE).x / 2.0), center.y)
+	count.position = Vector2(
+		center.x - floorf(count.font.get_string_size(count.text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_SIZE).x / 2.0),
+		center.y,
+	)
 
 
 func _request_draw(count: int) -> void:
@@ -150,4 +158,3 @@ func _input(event: InputEvent) -> void:
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		queue_free()
-

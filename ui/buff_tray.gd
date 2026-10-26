@@ -18,8 +18,12 @@ const FROM_RIGHT: float = 35.0
 const TOP: float = 3.0
 const HIT_FROM_RIGHT: float = 3.0
 ## Icons per row by screen width: [below this width, per row], else [constant WIDE_PER_ROW].
-const PER_ROW_BY_WIDTH: Array[Vector2i] = [Vector2i(1024, 24), Vector2i(1280, 31), Vector2i(1366, 39),
-		Vector2i(1920, 42)]
+const PER_ROW_BY_WIDTH: Array[Vector2i] = [
+	Vector2i(1024, 24),
+	Vector2i(1280, 31),
+	Vector2i(1366, 39),
+	Vector2i(1920, 42),
+]
 const WIDE_PER_ROW: int = 59
 const ICON_ALPHA: float = 210.0 / 255.0
 const BLINK_ALPHA: float = 64.0 / 255.0
@@ -46,22 +50,23 @@ const ITEM_BASE: String = "IconBase/0"
 var temporary: TemporaryStats
 var stats: CharacterStats
 ## The field's time (ms), which the stats' ends are in.
-var get_now: Callable = func() -> int: return 0
+var get_now: Callable = func() -> int:
+	return 0
 ## Where the tooltip goes.
 var tool_tip_layer: Control
 
 ## Composed item-buff icons by item id (null: no art).
-var _item_icons: Dictionary[int, Texture2D] = {}
+var _item_icons: Dictionary[int, Texture2D] = { }
 ## Reasons, oldest first (icon n counts from the right), and each one's full length (ms; [constant TemporaryStats.NO_END] for toggles).
 var _order: Array[int] = []
-var _lengths: Dictionary[int, int] = {}
+var _lengths: Dictionary[int, int] = { }
 var _since_update_ms: float = 0.0
 var _tool_tip: Control
 var _tool_tip_reason: int = 0
 var _last_cancel_ms: int = -CANCEL_GAP_MS
 ## Each reason's time left at the last update, and when its blink started.
-var _last_left: Dictionary[int, int] = {}
-var _blink_start: Dictionary[int, int] = {}
+var _last_left: Dictionary[int, int] = { }
+var _blink_start: Dictionary[int, int] = { }
 
 
 ## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
@@ -109,7 +114,7 @@ func _process(delta: float) -> void:
 
 ## The reasons shown, oldest first (the ones the stats still hold).
 func _get_shown() -> Array[int]:
-	var held: Dictionary[int, int] = temporary.get_reasons() if temporary != null else {}
+	var held: Dictionary[int, int] = temporary.get_reasons() if temporary != null else { }
 	for reason: int in _order.duplicate():
 		if not held.has(reason):
 			_order.erase(reason)
@@ -136,7 +141,7 @@ func _get_icon_position(index: int) -> Vector2:
 func _repaint() -> void:
 	_repaint_queued = false
 	UiNodeCanvas.clear(_canvas)
-	var ends: Dictionary[int, int] = temporary.get_reasons() if temporary != null else {}
+	var ends: Dictionary[int, int] = temporary.get_reasons() if temporary != null else { }
 	var now: int = get_now.call()
 	var shown: Array[int] = _get_shown()
 	for index: int in shown.size():
@@ -163,7 +168,9 @@ func _update_blink(reason: int, left: int) -> void:
 func _add_icon(at: Vector2, reason: int, left: int, length: int) -> void:
 	var alpha: float = ICON_ALPHA
 	if _blink_start.has(reason):
-		var phase: float = float((Time.get_ticks_msec() - int(_blink_start[reason])) % BLINK_PERIOD_MS) / BLINK_PERIOD_MS
+		var phase: float = (
+			float((Time.get_ticks_msec() - int(_blink_start[reason])) % BLINK_PERIOD_MS) / BLINK_PERIOD_MS
+		)
 		alpha = lerpf(ICON_ALPHA, BLINK_ALPHA, phase)
 	if reason < 0:
 		if not _add_item_icon(at, -reason, alpha):
@@ -246,8 +253,11 @@ func _add_seconds(text: String, at: Vector2) -> void:
 		glyphs.append(glyph.texture)
 	if glyphs.size() == 1:
 		@warning_ignore("integer_division")
-		UiNodeCanvas.texture(_canvas, glyphs[0],
-				at + Vector2(16 - glyphs[0].get_width() / 2, 16 - glyphs[0].get_height() / 2))
+		UiNodeCanvas.texture(
+			_canvas,
+			glyphs[0],
+			at + Vector2(16 - glyphs[0].get_width() / 2, 16 - glyphs[0].get_height() / 2),
+		)
 		return
 	@warning_ignore("integer_division")
 	var x: int = (32 - (glyphs[0].get_width() + glyphs[1].get_width())) / 2 + 1
@@ -311,6 +321,8 @@ func _update_tool_tip() -> void:
 	# The tray covers the HUD (the tooltip layer has no size of its own) at the same origin.
 	var screen: Vector2 = size
 	var at: Vector2 = get_local_mouse_position()
-	at = Vector2(clampf(at.x, 0.0, maxf(screen.x - _tool_tip.size.x - 1.0, 0.0)),
-			clampf(at.y, 0.0, maxf(screen.y - _tool_tip.size.y - 1.0, 0.0)))
+	at = Vector2(
+		clampf(at.x, 0.0, maxf(screen.x - _tool_tip.size.x - 1.0, 0.0)),
+		clampf(at.y, 0.0, maxf(screen.y - _tool_tip.size.y - 1.0, 0.0)),
+	)
 	_tool_tip.position = at.floor()

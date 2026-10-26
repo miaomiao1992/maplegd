@@ -110,8 +110,11 @@ func _init() -> void:
 func set_skill(skill: SkillData, level: int) -> void:
 	var title: UiText = get_node(TITLE)
 	title.text = skill.skill_name
-	var title_width: float = title.font.get_string_size(skill.skill_name, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			TITLE_SIZE).x if title.font != null else 0.0
+	var title_width: float = (
+		title.font.get_string_size(skill.skill_name, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE).x
+		if title.font != null
+		else 0.0
+	)
 	var width: int = maxi(MIN_WIDTH, int(title_width) + TITLE_MARGIN)
 	var icon: TextureRect = get_node(^"Icon")
 	icon.texture = skill.icon.texture if skill.icon != null else null
@@ -120,8 +123,13 @@ func set_skill(skill: SkillData, level: int) -> void:
 	var lines: Node = get_node(LINES)
 	for child: Node in lines.get_children():
 		child.queue_free()
-	var description: Array[Array] = UiRichText.wrap(skill.description, Color.WHITE, font, TEXT_SIZE,
-			width - TEXT_OFFSET - DESCRIPTION_AT.x)
+	var description: Array[Array] = UiRichText.wrap(
+		skill.description,
+		Color.WHITE,
+		font,
+		TEXT_SIZE,
+		width - TEXT_OFFSET - DESCRIPTION_AT.x,
+	)
 	_add_lines(lines, description, DESCRIPTION_AT, font)
 	var description_height: int = LINE_HEIGHT * description.size()
 	var separator_y: int = BLOCK_BOTTOM
@@ -141,8 +149,9 @@ func set_skill(skill: SkillData, level: int) -> void:
 		var header: String = (CURRENT_LEVEL if shown == level else NEXT_LEVEL) % shown
 		var header_runs: Array[Array] = [[header, Color.WHITE]]
 		var block: Array[Array] = [header_runs]
-		block.append_array(UiRichText.wrap(_get_level_text(skill, shown), Color.WHITE, font, TEXT_SIZE,
-				width - 2 * TEXT_OFFSET))
+		block.append_array(
+			UiRichText.wrap(_get_level_text(skill, shown), Color.WHITE, font, TEXT_SIZE, width - 2 * TEXT_OFFSET)
+		)
 		_add_lines(lines, block, Vector2(TEXT_OFFSET, y), font)
 		y += LINE_HEIGHT * block.size()
 	size = Vector2(width, y + BOTTOM_PADDING)
@@ -151,7 +160,7 @@ func set_skill(skill: SkillData, level: int) -> void:
 
 ## Level [param level]'s line: the String text its "hs" names, else "h<level>".
 static func _get_level_text(skill: SkillData, level: int) -> String:
-	var data: Dictionary = skill.levels[level - 1] if level <= skill.levels.size() else {}
+	var data: Dictionary = skill.levels[level - 1] if level <= skill.levels.size() else { }
 	return str(skill.texts.get(str(data.get("hs", "h%d" % level)), ""))
 
 

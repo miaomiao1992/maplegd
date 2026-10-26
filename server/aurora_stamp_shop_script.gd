@@ -21,8 +21,10 @@ const CASH_FULL: String = "Please make room in your Cash tab and try again."
 const GREETING: String = "You have #i%d# #b#t%d##k #r#ex#c%d##n#k.\r\nPlease select the item you want to exchange."
 ## A space follows the marker (the icon at x 29 = 8 + 18 + 3; M).
 const ROW: String = "#L%d# #i%d# #b#t%d# x%d #k#r#e(Required Aurora Stamps x%d)#n#k#l"
-const NOT_ENOUGH: String = ("You need to have at least 5 of those #i%d# #b#t%d##k items to make an exchange! Please "
-		+ "gather some more and try again.")
+const NOT_ENOUGH: String = (
+	"You need to have at least 5 of those #i%d# #b#t%d##k items to make an exchange! Please "
+	+ "gather some more and try again."
+)
 
 
 func talk() -> void:
@@ -42,8 +44,15 @@ func talk() -> void:
 		return
 	var item_id: int = int(chosen[0])
 	if inventory.get_free_slot(ItemData.get_tab(item_id)) == 0:
-		await say(todo(CASH_FULL if ItemData.get_tab(item_id) == ItemData.Tab.CASH
-				else "Please make room in your Use tab and try again."))
+		await say(
+			todo(
+				(
+					CASH_FULL
+					if ItemData.get_tab(item_id) == ItemData.Tab.CASH
+					else "Please make room in your Use tab and try again."
+				)
+			)
+		)
 		return
 	var taken: Dictionary = inventory.take_item(ServerAurora.STAMP, price)
 	if taken.is_empty():

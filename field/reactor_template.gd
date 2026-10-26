@@ -39,7 +39,7 @@ func get_events(state: int) -> Array[Dictionary]:
 		var key: String = "%d/event/%d/" % [state, index]
 		if not layout.values.has(key + "type"):
 			break
-		events.append({"type": int(layout.values[key + "type"]), "state": int(layout.values.get(key + "state", 0))})
+		events.append({ "type": int(layout.values[key + "type"]), "state": int(layout.values.get(key + "state", 0)) })
 	return events
 
 

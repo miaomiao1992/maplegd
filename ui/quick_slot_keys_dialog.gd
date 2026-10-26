@@ -44,12 +44,74 @@ const ASK_REVERT: String = "Do you want to cancel the edit and revert the change
 ## The client's key-name table (init_quickslot_key_names_q, ui-windows.md "Binding by drag"): the only 69 keys the
 ## dialog takes (after the right-hand modifiers' aliases), by scan code; any other key keeps "Set Key".
 const KEY_NAMES: Dictionary[int, String] = {
-	2: "1", 3: "2", 4: "3", 5: "4", 6: "5", 7: "6", 8: "7", 9: "8", 10: "9", 11: "0", 12: "-", 13: "=", 16: "Q",
-	17: "W", 18: "E", 19: "R", 20: "T", 21: "Y", 22: "U", 23: "I", 24: "O", 25: "P", 26: "[", 27: "]", 29: "Ctrl",
-	30: "A", 31: "S", 32: "D", 33: "F", 34: "G", 35: "H", 36: "J", 37: "K", 38: "L", 39: ";", 40: "'", 41: "`",
-	42: "Shift", 43: "\\", 44: "Z", 45: "X", 46: "C", 47: "V", 48: "B", 49: "N", 50: "M", 51: ",", 52: ".", 56: "Alt",
-	57: "Space", 59: "F1", 60: "F2", 61: "F3", 62: "F4", 63: "F5", 64: "F6", 65: "F7", 66: "F8", 67: "F9", 68: "F10",
-	70: "Scroll Lock", 71: "Home", 73: "Page Up", 79: "End", 81: "Page Down", 82: "Insert", 83: "Delete", 87: "F11",
+	2: "1",
+	3: "2",
+	4: "3",
+	5: "4",
+	6: "5",
+	7: "6",
+	8: "7",
+	9: "8",
+	10: "9",
+	11: "0",
+	12: "-",
+	13: "=",
+	16: "Q",
+	17: "W",
+	18: "E",
+	19: "R",
+	20: "T",
+	21: "Y",
+	22: "U",
+	23: "I",
+	24: "O",
+	25: "P",
+	26: "[",
+	27: "]",
+	29: "Ctrl",
+	30: "A",
+	31: "S",
+	32: "D",
+	33: "F",
+	34: "G",
+	35: "H",
+	36: "J",
+	37: "K",
+	38: "L",
+	39: ";",
+	40: "'",
+	41: "`",
+	42: "Shift",
+	43: "\\",
+	44: "Z",
+	45: "X",
+	46: "C",
+	47: "V",
+	48: "B",
+	49: "N",
+	50: "M",
+	51: ",",
+	52: ".",
+	56: "Alt",
+	57: "Space",
+	59: "F1",
+	60: "F2",
+	61: "F3",
+	62: "F4",
+	63: "F5",
+	64: "F6",
+	65: "F7",
+	66: "F8",
+	67: "F9",
+	68: "F10",
+	70: "Scroll Lock",
+	71: "Home",
+	73: "Page Up",
+	79: "End",
+	81: "Page Down",
+	82: "Insert",
+	83: "Delete",
+	87: "F11",
 	88: "F12",
 }
 
@@ -121,20 +183,24 @@ func build_extras() -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	(get_node(^"Check") as UiCheckBox).clicked.connect(func() -> void:
-		three_rows = not three_rows
-		refresh())
+	(get_node(^"Check") as UiCheckBox).clicked.connect(
+		func() -> void:
+			three_rows = not three_rows
+			refresh(),
+	)
 	for index: int in SLOTS:
 		(get_node("Slot%d" % index) as TextureButton).pressed.connect(_wait_for_key.bind(index))
 	(get_node(^"Confirm") as TextureButton).pressed.connect(_confirm)
 	(get_node(^"Cancel") as TextureButton).pressed.connect(ask_cancel)
 	# The close button acts like Cancel (assumed).
 	(get_node(^"Close") as TextureButton).pressed.connect(ask_cancel)
-	visibility_changed.connect(func() -> void:
-		var parent := get_parent() as Control
-		if visible and not _placed and parent != null:
-			_placed = true
-			position = ((parent.size - size) / 2.0).floor())
+	visibility_changed.connect(
+		func() -> void:
+			var parent := get_parent() as Control
+			if visible and not _placed and parent != null:
+				_placed = true
+				position = ((parent.size - size) / 2.0).floor(),
+	)
 
 
 ## Starts an edit of [param current] keys with the option [param rows].
@@ -161,10 +227,16 @@ func refresh() -> void:
 		var waiting: bool = index == _waiting
 		name_text.text = SET_KEY if waiting else str(KEY_NAMES.get(keys[index], "")) if index < keys.size() else ""
 		name_text.color = GRAY if waiting or not enabled else TEXT_COLOR
-		var width: float = name_text.font.get_string_size(name_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				FONT_SIZE).x if name_text.font != null else 0.0
+		var width: float = (
+			name_text.font.get_string_size(name_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+			if name_text.font != null
+			else 0.0
+		)
 		@warning_ignore("integer_division")
-		name_text.position = Vector2(floorf((button.size.x - width) / 2.0), ((int(button.size.y) - TEXT_HEIGHT) >> 1) - 1)
+		name_text.position = Vector2(
+			floorf((button.size.x - width) / 2.0),
+			((int(button.size.y) - TEXT_HEIGHT) >> 1) - 1,
+		)
 
 
 func _wait_for_key(index: int) -> void:
@@ -192,13 +264,17 @@ func _input(event: InputEvent) -> void:
 		_waiting = -1
 		refresh()
 		return
-	question_wanted.emit(ASK_SWAP, func() -> void:
-		keys[other] = keys[slot]
-		keys[slot] = scan
-		_waiting = -1
-		refresh(), func() -> void:
-		_waiting = -1
-		refresh())
+	question_wanted.emit(
+		ASK_SWAP,
+		func() -> void:
+			keys[other] = keys[slot]
+			keys[slot] = scan
+			_waiting = -1
+			refresh(),
+		func() -> void:
+			_waiting = -1
+			refresh(),
+	)
 
 
 func _confirm() -> void:
@@ -211,4 +287,9 @@ func ask_cancel() -> void:
 	if keys == _original and three_rows == _original_three_rows:
 		close_requested.emit()
 		return
-	question_wanted.emit(ASK_REVERT, close_requested.emit, func() -> void: pass)
+	question_wanted.emit(
+		ASK_REVERT,
+		close_requested.emit,
+		func() -> void:
+			pass,
+	)

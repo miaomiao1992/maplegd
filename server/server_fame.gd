@@ -16,10 +16,18 @@ static func request_info(server: GameServer, session: ClientSession, message: Di
 	if target == null:
 		return
 	var stats: CharacterStats = target.character.stats
-	var reply: Dictionary = Packet.character_info(target.character.id, stats.character_name, stats.level, stats.job,
-			stats.fame, target.character.get_look(), _get_equipped(target.character),
-			ServerCitizenship.get_text(target.character), ServerCitizenship.is_account_citizen(server, target),
-			ServerPets.get_info(target.character))
+	var reply: Dictionary = Packet.character_info(
+		target.character.id,
+		stats.character_name,
+		stats.level,
+		stats.job,
+		stats.fame,
+		target.character.get_look(),
+		_get_equipped(target.character),
+		ServerCitizenship.get_text(target.character),
+		ServerCitizenship.is_account_citizen(server, target),
+		ServerPets.get_info(target.character),
+	)
 	# The pet's double-click opens the pet panel (echoed).
 	reply["show_pet"] = bool(message.get("show_pet", false))
 	session.send_to_client(reply)
@@ -27,10 +35,19 @@ static func request_info(server: GameServer, session: ClientSession, message: Di
 
 ## [param character]'s equipped (not cash) item ids in slot order, for the item list.
 static func _get_equipped(character: ServerCharacter) -> Array:
-	var slots: Dictionary = character.inventory.tabs.get(ItemData.Tab.EQUIP, {})
-	var worn: Array = slots.keys().filter(func(slot: Variant) -> bool: return int(slot) < 0)
-	worn.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) > int(b))
-	return worn.map(func(slot: Variant) -> int: return int((slots[slot] as Array)[0]))
+	var slots: Dictionary = character.inventory.tabs.get(ItemData.Tab.EQUIP, { })
+	var worn: Array = slots.keys().filter(
+		func(slot: Variant) -> bool:
+			return int(slot) < 0,
+	)
+	worn.sort_custom(
+		func(a: Variant, b: Variant) -> bool:
+			return int(a) > int(b),
+	)
+	return worn.map(
+		func(slot: Variant) -> int:
+			return int((slots[slot] as Array)[0]),
+	)
 
 
 ## A fame request ([constant Packet.FAME]: "character_id", "up").
@@ -49,7 +66,7 @@ static func give(session: ClientSession, message: Dictionary) -> void:
 	if str(social.get("fame_day", "")) == today:
 		session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_TODAY))
 		return
-	var given: Dictionary = social.get_or_add("fame_log", {})
+	var given: Dictionary = social.get_or_add("fame_log", { })
 	var now: int = int(Time.get_unix_time_from_system())
 	var key: String = str(target.character.id)
 	if given.has(key) and now - int(given[key]) < MONTH_SECONDS:
@@ -61,8 +78,9 @@ static func give(session: ClientSession, message: Dictionary) -> void:
 	stats.fame += 1 if up else -1
 	target.send_to_client(Packet.stat_changed(target.character.get_stat_values(["fame"])))
 	target.send_to_client(Packet.fame_result(Packet.FAME_RESULT_RECEIVED, giver.stats.character_name, up))
-	session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_GIVEN, stats.character_name, up, stats.fame,
-			target.character.id))
+	session.send_to_client(
+		Packet.fame_result(Packet.FAME_RESULT_GIVEN, stats.character_name, up, stats.fame, target.character.id)
+	)
 
 
 static func _find_in_map(session: ClientSession, character_id: int) -> ClientSession:

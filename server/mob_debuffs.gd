@@ -11,15 +11,15 @@ extends RefCounted
 
 ## skill id → {"stats": [[mob stat, value]], "prop": rolls prop, "duration": "time" / "time_ms" / "subTime"}.
 const DEBUFFS: Dictionary = {
-	1201004: {"stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"], [TemporaryStats.MOB_INDIE_PDD, "x"]]},
-	2101002: {"stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"], [TemporaryStats.MOB_INDIE_EVA, "-x"]]},
-	2201002: {"stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"], [TemporaryStats.MOB_INDIE_EVA, "-x"]]},
-	2201003: {"stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"]]},
-	2201004: {"stats": [[TemporaryStats.MOB_STUN, 1]], "prop": true, "duration": "time_ms"},
-	3101005: {"stats": [[TemporaryStats.MOB_STUN, 1]], "prop": true},
-	4201002: {"stats": [[TemporaryStats.MOB_STUN, 1]], "prop": true, "duration": "subTime"},
-	3100001: {"stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"]], "prop": true},
-	3200001: {"stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"]], "prop": true},
+	1201004: { "stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"], [TemporaryStats.MOB_INDIE_PDD, "x"]] },
+	2101002: { "stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"], [TemporaryStats.MOB_INDIE_EVA, "-x"]] },
+	2201002: { "stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"], [TemporaryStats.MOB_INDIE_EVA, "-x"]] },
+	2201003: { "stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"]] },
+	2201004: { "stats": [[TemporaryStats.MOB_STUN, 1]], "prop": true, "duration": "time_ms" },
+	3101005: { "stats": [[TemporaryStats.MOB_STUN, 1]], "prop": true },
+	4201002: { "stats": [[TemporaryStats.MOB_STUN, 1]], "prop": true, "duration": "subTime" },
+	3100001: { "stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"]], "prop": true },
+	3200001: { "stats": [[TemporaryStats.MOB_INDIE_SLOW, "speed"]], "prop": true },
 }
 ## Skills whose hits set a DoT (Fire Arrow, Poison Breath's cloud).
 const DOT_SKILLS: Array[int] = [2101003, 2101005]
@@ -37,9 +37,9 @@ const SLOW_SKILLS: Array[int] = [2101002, 2201002]
 ## Puts [param skill_id]'s debuff on [param mob], hit by [param session]'s character at [param now_ms]: returns
 ## [regular, indie, extras, dots] for the mob stat-set message (all empty when nothing landed).
 static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSession, now_ms: int) -> Array:
-	var regular: Dictionary = {}
-	var indie: Dictionary = {}
-	var extras: Dictionary = {}
+	var regular: Dictionary = { }
+	var indie: Dictionary = { }
+	var extras: Dictionary = { }
 	var dots: Array = []
 	var skill: SkillData = Assets.skill(skill_id)
 	if skill == null:
@@ -48,11 +48,11 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 	if DamageFormulas.get_element_rate(skill, mob.data, mob.temporary) < 1.0:
 		return [regular, indie, extras, dots]
 	var boss: bool = int(mob.data.get_info("boss", 0)) != 0
-	var entry: Dictionary = DEBUFFS.get(skill_id, {})
+	var entry: Dictionary = DEBUFFS.get(skill_id, { })
 	if skill_id in SLOW_SKILLS and _is_slowed_by_slow(mob):
-		entry = {}
+		entry = { }
 	if skill_id == STEAL and mob.stolen:
-		entry = {}
+		entry = { }
 	if not entry.is_empty() and (not entry.get("prop", false) or randi() % 100 < skill.get_value(level, "prop")):
 		var duration: int = _get_duration(skill, level, str(entry.get("duration", "time")))
 		for stat_value: Array in entry["stats"]:
@@ -62,7 +62,7 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 			var value: int = _get_value(skill, level, stat_value[1])
 			mob.temporary.set_stat(stat, value, skill_id, now_ms + duration)
 			if mob.temporary.is_indie(stat):
-				indie[stat] = {skill_id: [value, 0, duration]}
+				indie[stat] = { skill_id: [value, 0, duration] }
 			else:
 				regular[stat] = [value, skill_id, duration]
 		if skill_id == STEAL:
@@ -72,9 +72,15 @@ static func apply(mob: ServerMob, skill_id: int, level: int, session: ClientSess
 		var dot: Dictionary = make_dot(session.character.stats, skill, level, mob)
 		if not dot.is_empty():
 			mob.set_dot(skill_id, session, dot, now_ms)
-			dots.append({"caster_id": session.character.id, "skill_id": skill_id, "damage": dot["damage"],
+			dots.append(
+				{
+					"caster_id": session.character.id,
+					"skill_id": skill_id,
+					"damage": dot["damage"],
 					"interval_ms": dot["interval_ms"],
-					"ticks": dot["ticks"]})
+					"ticks": dot["ticks"],
+				}
+			)
 	return [regular, indie, extras, dots]
 
 
@@ -87,14 +93,17 @@ static func make_dot(stats: CharacterStats, skill: SkillData, level: int, mob: S
 	var ticks: int = skill.get_value(level, "dotTime") / interval
 	var damage: int = int(DamageFormulas.roll_dot(stats, skill, level, mob.data, mob.temporary, randi() % 100)[0])
 	if damage <= 0 or ticks <= 0:
-		return {}
-	return {"damage": damage, "interval_ms": interval * 1000, "ticks": ticks}
+		return { }
+	return { "damage": damage, "interval_ms": interval * 1000, "ticks": ticks }
 
 
 ## Whether one of the Slow skills already slows [param mob].
 static func _is_slowed_by_slow(mob: ServerMob) -> bool:
-	var slows: Dictionary = mob.temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, {})
-	return SLOW_SKILLS.any(func(slow: int) -> bool: return slows.has(slow))
+	var slows: Dictionary = mob.temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, { })
+	return SLOW_SKILLS.any(
+		func(slow: int) -> bool:
+			return slows.has(slow),
+	)
 
 
 ## The value [param spec] asks for: a skill level key, "-key" negated, or a number.
@@ -122,5 +131,6 @@ static func _steal_buff(session: ClientSession, skill: SkillData, level: int, no
 		return
 	var stats: CharacterStats = session.character.stats
 	stats.temporary.set_stat(TemporaryStats.INDIE_PAD, value, STEAL, now_ms + STEAL_BUFF_MS)
-	session.send_to_client(Packet.temporary_stat_set({}, {TemporaryStats.INDIE_PAD: {STEAL: [value, 0,
-			STEAL_BUFF_MS]}}))
+	session.send_to_client(
+		Packet.temporary_stat_set({ }, { TemporaryStats.INDIE_PAD: { STEAL: [value, 0, STEAL_BUFF_MS] } })
+	)

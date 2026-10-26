@@ -6,10 +6,10 @@ extends Resource
 
 @export var id: int
 ## The "info" properties: speed, jump, fs, swim, morphEffect.
-@export var info: Dictionary = {}
+@export var info: Dictionary = { }
 ## Animations by action ("stand", "walk", "jump", "prone", "ladder", "rope", "fly", "sit"); each frame carries
 ## its origin and the "head", "lt" and "rb" points.
-@export var animations: Dictionary = {}
+@export var animations: Dictionary = { }
 
 
 ## Returns the info property [param key], or [param default] when the morph doesn't define it.

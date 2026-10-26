@@ -32,7 +32,11 @@ extends Control
 ## The player wants the World Map.
 signal world_map_requested
 
-enum State { MAX = 0, MIN = 1, TITLE = 2 }
+enum State {
+	MAX = 0,
+	MIN = 1,
+	TITLE = 2,
+}
 
 const UI_NAME: String = "MiniMap"
 const SCENE_NAME: String = "MinimapWindow"
@@ -81,8 +85,21 @@ const TRANSPORT_NPC: int = 9010022
 const EVENT_NPC_FROM: int = 9000000
 const EVENT_NPC_TO: int = 9019999
 ## Ids in the event range that still show the plain npc mark (ui-drawing.md "Minimap").
-const EVENT_NPC_EXCEPTIONS: Array[int] = [9010009, 9000040, 9000041, 9000072, 9000073, 9000074, 9000075, 9000076,
-		9000077, 9000078, 9000079, 9000080, 9000082]
+const EVENT_NPC_EXCEPTIONS: Array[int] = [
+	9010009,
+	9000040,
+	9000041,
+	9000072,
+	9000073,
+	9000074,
+	9000075,
+	9000076,
+	9000077,
+	9000078,
+	9000079,
+	9000080,
+	9000082,
+]
 ## A startable quest this many levels below the character is low-level (the startnpc2 mark).
 const LOW_LEVEL_GAP: int = 10
 ## The hover boxes around a marker's point: x from, x to, y from, y to.
@@ -96,10 +113,12 @@ const UNNAMED_PORTALS: Array = [[130000200, "st00"], [80002000, "out00"]]
 var state: State = State.MAX
 var map_data: MapData
 ## The character's world position (Vector2i).
-var get_user_position: Callable = func() -> Vector2i: return Vector2i.ZERO
+var get_user_position: Callable = func() -> Vector2i:
+	return Vector2i.ZERO
 ## The other characters in the map: [marker name, world position] each, "another" or a class ("partymaster",
 ## "party", "friend"; no guilds in CW yet) (ui-drawing.md "Minimap" markers 1 and 3; audit P56-02).
-var get_others: Callable = func() -> Array: return []
+var get_others: Callable = func() -> Array:
+	return []
 var quests: ClientQuests
 var layout: UiLayoutData
 var helper: UiLayoutData
@@ -124,8 +143,7 @@ var _tool_tip: MinimapToolTip
 ## The last hover found a portal (its own tooltip box).
 var _hovering_portal: bool = false
 ## Target map id → its name, for the portal tooltips.
-var _map_names: Dictionary[int, String] = {}
-
+var _map_names: Dictionary[int, String] = { }
 
 var _repaint_queued: bool = false
 
@@ -172,9 +190,15 @@ func build_extras() -> void:
 	mark.position = MARK_AT
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(mark)
-	for entry: Array in [[STREET_SHADOW, true, TITLE_SHADOW], [STREET, true, Color.WHITE],
-			[MAP_NAME_SHADOW, true, TITLE_SHADOW], [MAP_NAME, true, Color.WHITE], [BAR_STREET, false, Color.BLACK],
-			[BAR_COLON, false, Color.BLACK], [BAR_MAP_NAME, false, Color.BLACK]]:
+	for entry: Array in [
+		[STREET_SHADOW, true, TITLE_SHADOW],
+		[STREET, true, Color.WHITE],
+		[MAP_NAME_SHADOW, true, TITLE_SHADOW],
+		[MAP_NAME, true, Color.WHITE],
+		[BAR_STREET, false, Color.BLACK],
+		[BAR_COLON, false, Color.BLACK],
+		[BAR_MAP_NAME, false, Color.BLACK],
+	]:
 		var label := UiText.new()
 		label.name = String(entry[0])
 		label.font = Assets.ui_font(FONT_SIZE, entry[1])
@@ -204,9 +228,15 @@ func _ready() -> void:
 	_bt_map = get_node(BT_MAP)
 	_bt_map.pressed.connect(world_map_requested.emit)
 	_bt_max = get_node(BT_MAX)
-	_bt_max.pressed.connect(func() -> void: set_state(maxi(state - 1, State.MAX) as State))
+	_bt_max.pressed.connect(
+		func() -> void:
+			set_state(maxi(state - 1, State.MAX) as State),
+	)
 	_bt_min = get_node(BT_MIN)
-	_bt_min.pressed.connect(func() -> void: set_state(mini(state + 1, State.TITLE) as State))
+	_bt_min.pressed.connect(
+		func() -> void:
+			set_state(mini(state + 1, State.TITLE) as State),
+	)
 	_tool_tip = get_node(TOOL_TIP)
 	_relayout()
 
@@ -214,7 +244,7 @@ func _ready() -> void:
 ## Shows map [param data] (its minimap, names, NPCs and portals).
 func set_map(data: MapData) -> void:
 	map_data = data
-	var info: Dictionary = data.info.properties if data != null and data.info != null else {}
+	var info: Dictionary = data.info.properties if data != null and data.info != null else { }
 	var mark_name: String = str(info.get("mapMark", ""))
 	_mark = helper.get_canvas("mark/" + mark_name) if helper != null and mark_name not in ["", "None"] else null
 	visible = int(info.get("hideMinimap", 0)) == 0 and int(info.get("miniMapOnOff", 0)) == 0
@@ -279,8 +309,10 @@ func _get_quest_marker(npc_id: int) -> String:
 	var startable: Array = lists[ClientQuests.Kind.STARTABLE]
 	if not startable.is_empty():
 		var level: int = quests.context.level
-		var all_low: bool = startable.all(func(quest_id: int) -> bool:
-			return level >= int(Assets.quest(quest_id).start_check.get("lvmin", 0)) + LOW_LEVEL_GAP)
+		var all_low: bool = startable.all(
+			func(quest_id: int) -> bool:
+				return level >= int(Assets.quest(quest_id).start_check.get("lvmin", 0)) + LOW_LEVEL_GAP,
+		)
 		return "start%snpc%s" % [event, "2" if all_low else ""]
 	if not (lists[ClientQuests.Kind.IN_PROGRESS] as Array).is_empty():
 		return ""
@@ -322,8 +354,10 @@ func _relayout() -> void:
 	var name_width: int = _text_width(bold, _map_name())
 	var canvas_size := Vector2i(minimap.canvas.texture.get_size()) if minimap != null else Vector2i.ZERO
 	# Clipped from 280 / 150 on (>=; layout_clean.c 1273-1277, Phase 3 audit WUI-01).
-	_view_size = Vector2i(VIEW_LIMIT.x if canvas_size.x >= VIEW_CLIP_OVER.x else canvas_size.x,
-			VIEW_LIMIT.y if canvas_size.y >= VIEW_CLIP_OVER.y else canvas_size.y)
+	_view_size = Vector2i(
+		VIEW_LIMIT.x if canvas_size.x >= VIEW_CLIP_OVER.x else canvas_size.x,
+		VIEW_LIMIT.y if canvas_size.y >= VIEW_CLIP_OVER.y else canvas_size.y,
+	)
 	var min_width: int = MIN_WIDTH_NPCS if _has_npcs() else MIN_WIDTH
 	var window_size := Vector2i.ZERO
 	match _shown:
@@ -382,8 +416,9 @@ func _place_markers() -> void:
 		return
 	_user = get_user_position.call()
 	_scroll = Vector2i(
-			_axis_scroll(_user.x, minimap.center_x, minimap.width, _view_size.x, minimap.mag),
-			_axis_scroll(_user.y, minimap.center_y, minimap.height, _view_size.y, minimap.mag))
+		_axis_scroll(_user.x, minimap.center_x, minimap.width, _view_size.x, minimap.mag),
+		_axis_scroll(_user.y, minimap.center_y, minimap.height, _view_size.y, minimap.mag),
+	)
 	_queue_repaint()
 
 
@@ -418,11 +453,17 @@ func _place_frame() -> void:
 	_place_piece(frame + "/n", Vector2(left.x, 0), Vector2(width - left.x - right.x, left.y))
 	_place_piece(frame + "/ne", Vector2(width - right.x, 0))
 	_place_piece(frame + "/w", Vector2(0, left.y), Vector2(_piece_size("w").x, height - left.y - bottom))
-	_place_piece(frame + "/e", Vector2(width - _piece_size("e").x, left.y),
-			Vector2(_piece_size("e").x, height - left.y - bottom))
+	_place_piece(
+		frame + "/e",
+		Vector2(width - _piece_size("e").x, left.y),
+		Vector2(_piece_size("e").x, height - left.y - bottom),
+	)
 	_place_piece(frame + "/sw", Vector2(0, height - bottom))
-	_place_piece(frame + "/s", Vector2(_piece_size("sw").x, height - bottom),
-			Vector2(width - _piece_size("sw").x - _piece_size("se").x, bottom))
+	_place_piece(
+		frame + "/s",
+		Vector2(_piece_size("sw").x, height - bottom),
+		Vector2(width - _piece_size("sw").x - _piece_size("se").x, bottom),
+	)
 	_place_piece(frame + "/se", Vector2(width - _piece_size("se").x, height - bottom))
 
 
@@ -481,8 +522,12 @@ func _add_view() -> void:
 	UiNodeCanvas.rect(_view, Rect2(0, 0, canvas_left, view_height), MARGIN)
 	var canvas_right: float = canvas_left + _view_size.x
 	UiNodeCanvas.rect(_view, Rect2(canvas_right, 0, _view.size.x - canvas_right, view_height), MARGIN)
-	UiNodeCanvas.region(_view, minimap.canvas.texture, Rect2(canvas_left, 0, _view_size.x, view_height),
-			Rect2(_scroll, _view_size))
+	UiNodeCanvas.region(
+		_view,
+		minimap.canvas.texture,
+		Rect2(canvas_left, 0, _view_size.x, view_height),
+		Rect2(_scroll, _view_size),
+	)
 	var others: Array = get_others.call()
 	for other: Array in others:
 		if other[0] == OTHER_MARKER:
@@ -503,8 +548,9 @@ func _add_marker(marker_name: String, world: Vector2i, minimap: MinimapData) -> 
 	var texture: Texture2D = _get_marker(marker_name)
 	if texture == null:
 		return
-	var point := Vector2i((world.x + minimap.center_x) >> minimap.mag, (world.y + minimap.center_y) >> minimap.mag) \
-			- _scroll
+	var point := (
+		Vector2i((world.x + minimap.center_x) >> minimap.mag, (world.y + minimap.center_y) >> minimap.mag) - _scroll
+	)
 	var marker_size := Vector2i(texture.get_size())
 	@warning_ignore("integer_division")
 	var at := Vector2i(_canvas_x - SIDE + point.x - marker_size.x / 2, point.y - marker_size.y)
@@ -554,8 +600,10 @@ func _get_hover_lines(at: Vector2i) -> PackedStringArray:
 	if not found.is_empty():
 		return found
 	for portal: PortalData in map_data.portals:
-		if portal.type in MARKED_PORTALS and _hover_box(Vector2i(portal.x, portal.y), PORTAL_HOVER, minimap) \
-				.has_point(at):
+		if (
+			portal.type in MARKED_PORTALS
+			and _hover_box(Vector2i(portal.x, portal.y), PORTAL_HOVER, minimap).has_point(at)
+		):
 			var target: String = _get_portal_target(portal)
 			if not target.is_empty():
 				_hovering_portal = true
@@ -565,16 +613,18 @@ func _get_hover_lines(at: Vector2i) -> PackedStringArray:
 
 ## The hover box of a marker at world point [param world], in window coordinates.
 func _hover_box(world: Vector2i, box: Rect2i, minimap: MinimapData) -> Rect2i:
-	var point := Vector2i((world.x + minimap.center_x) >> minimap.mag, (world.y + minimap.center_y) >> minimap.mag) \
-			- _scroll
+	var point := (
+		Vector2i((world.x + minimap.center_x) >> minimap.mag, (world.y + minimap.center_y) >> minimap.mag) - _scroll
+	)
 	return Rect2i(Vector2i(_canvas_x + point.x, _top + point.y) + box.position, box.size)
 
 
 ## The name a portal's tooltip shows, empty when it shows none.
 func _get_portal_target(portal: PortalData) -> String:
-	if portal.target_map == NO_TARGET_MAP or int(portal.properties.get("hideTooltip", 0)) != 0 \
-			or portal.portal_name.begins_with(UNNAMED_PORTAL_PREFIX) \
-			or [map_data.id, portal.portal_name] in UNNAMED_PORTALS:
+	if (
+		portal.target_map == NO_TARGET_MAP or int(portal.properties.get("hideTooltip", 0)) != 0
+		or portal.portal_name.begins_with(UNNAMED_PORTAL_PREFIX) or [map_data.id, portal.portal_name] in UNNAMED_PORTALS
+	):
 		return ""
 	if not _map_names.has(portal.target_map):
 		var target: MapData = Assets.map_data(portal.target_map)

@@ -32,8 +32,13 @@ var after: Array = []
 var preview: bool = false
 
 
-static func create(speaker: int, shown_text: String, look_before: Array, look_after: Array,
-		is_preview: bool = false) -> BeautyResultDialog:
+static func create(
+	speaker: int,
+	shown_text: String,
+	look_before: Array,
+	look_after: Array,
+	is_preview: bool = false,
+) -> BeautyResultDialog:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, PREVIEW_SCENE if is_preview else RESULT_SCENE)
 	var dialog: BeautyResultDialog
 	if ResourceLoader.exists(path):

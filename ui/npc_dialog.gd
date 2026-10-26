@@ -46,8 +46,16 @@ const TEXT: NodePath = ^"Text"
 const INPUT: NodePath = ^"Input"
 const INPUT_BOX: NodePath = ^"InputBox"
 ## Buttons: node name, UtilDlgEx piece.
-const BUTTONS: Dictionary[String, String] = {"Prev": "BtPrev", "Next": "BtNext", "OK": "BtOK", "Close": "BtClose",
-		"Yes": "BtYes", "No": "BtNo", "Accept": "BtQYes", "Decline": "BtQNo"}
+const BUTTONS: Dictionary[String, String] = {
+	"Prev": "BtPrev",
+	"Next": "BtNext",
+	"OK": "BtOK",
+	"Close": "BtClose",
+	"Yes": "BtYes",
+	"No": "BtNo",
+	"Accept": "BtQYes",
+	"Decline": "BtQNo",
+}
 const WIDTH: int = 529
 const TOP_HEIGHT: int = 28
 const BOTTOM_HEIGHT: int = 58
@@ -134,7 +142,8 @@ static var saved_position: Variant = null
 ## The dialog type (an [NpcScript] constant).
 var type: int = NpcScript.SAY
 ## Tells whether a key event is bound to the NPC Chat action (set by the host).
-var is_npc_chat_key: Callable = func(_event: InputEventKey) -> bool: return false
+var is_npc_chat_key: Callable = func(_event: InputEventKey) -> bool:
+	return false
 var _minimum: int = 0
 var _maximum: int = 0
 var _input_text: String = ""
@@ -157,8 +166,13 @@ var _portrait_mirrored: bool = true
 ## A dialog of [param dialog_type] from NPC [param npc_id] showing [param text]; [param extra] holds the type's
 ## fields (Say "prev" / "next", the input kinds "default" / "min" / "max"), [param context] the text's
 ## substitutions ([method DialogText.layout]).
-static func create(npc_id: int, dialog_type: int, text: String, extra: Dictionary,
-		context: Dictionary = {}) -> NpcDialog:
+static func create(
+	npc_id: int,
+	dialog_type: int,
+	text: String,
+	extra: Dictionary,
+	context: Dictionary = { },
+) -> NpcDialog:
 	var path: String = UiSceneBuilder.get_scene_path(Assets.root, UI_NAME)
 	var dialog: NpcDialog
 	if ResourceLoader.exists(path):
@@ -256,13 +270,15 @@ func build_extras() -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_button("Prev").pressed.connect(_reply.bind(NpcScript.PREV))
-	_button("Next").pressed.connect(func() -> void:
-		# A menu's Next picks the selected item (M).
-		if type == NpcScript.ASK_MENU:
-			if _text_view().selected >= 0:
-				_reply(_text_view().selected)
-		else:
-			_reply(NpcScript.NEXT))
+	_button("Next").pressed.connect(
+		func() -> void:
+			# A menu's Next picks the selected item (M).
+			if type == NpcScript.ASK_MENU:
+				if _text_view().selected >= 0:
+					_reply(_text_view().selected)
+			else:
+				_reply(NpcScript.NEXT),
+	)
 	_button("OK").pressed.connect(_on_ok)
 	_button("Close").pressed.connect(_reply.bind(null))
 	_button("Yes").pressed.connect(_reply.bind(NpcScript.YES))
@@ -270,8 +286,10 @@ func _ready() -> void:
 	_button("Accept").pressed.connect(_reply.bind(NpcScript.YES))
 	_button("Decline").pressed.connect(_reply.bind(NpcScript.NO))
 	(get_node(TEXT) as DialogTextView).menu_chosen.connect(_reply)
-	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(func(first: int) -> void:
-		_text_view().scroll = first * SCROLL_STEP)
+	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(
+		func(first: int) -> void:
+			_text_view().scroll = first * SCROLL_STEP,
+	)
 	_text_view().tip_piece_changed.connect(_show_tip)
 
 
@@ -296,13 +314,19 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 	var input_kind: bool = _is_input()
 	var npc_context: Dictionary = context.duplicate()
 	npc_context["npc_layout"] = true
-	var laid: Dictionary = DialogText.layout(text, LAYOUT_WIDTH, INPUT_MARGIN if input_kind else MARGIN,
-			DialogText.DEFAULT_COLOR, npc_context)
+	var laid: Dictionary = DialogText.layout(
+		text,
+		LAYOUT_WIDTH,
+		INPUT_MARGIN if input_kind else MARGIN,
+		DialogText.DEFAULT_COLOR,
+		npc_context,
+	)
 	var text_height: int = int(laid["height"]) + (MENU_EXTRA if type == NpcScript.ASK_MENU else 0)
 	var visible_height: int = maxi(text_height, MIN_TEXT_HEIGHT)
 	@warning_ignore("integer_division")
-	var scrolled: bool = not input_kind and text_height > MAX_TEXT_HEIGHT \
-			and (text_height - MAX_TEXT_HEIGHT) / SCROLL_STEP > 1
+	var scrolled: bool = (
+		not input_kind and text_height > MAX_TEXT_HEIGHT and (text_height - MAX_TEXT_HEIGHT) / SCROLL_STEP > 1
+	)
 	if not input_kind:
 		visible_height = mini(visible_height, MAX_TEXT_HEIGHT)
 	var height: int = visible_height + (INPUT_HEIGHT_EXTRA if input_kind else HEIGHT_EXTRA)
@@ -376,8 +400,7 @@ func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
 	var label: UiText = get_node(NAME)
 	label.text = _cut_name(npc.npc_name if npc != null else "", label.font)
 	if label.font != null:
-		var text_width: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				NAME_FONT_SIZE).x
+		var text_width: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x
 		label.position = Vector2(floorf((NAME_TAG_SIZE.x - text_width) / 2.0), NAME_TEXT_Y)
 
 
@@ -420,8 +443,10 @@ static func _cut_name(text: String, font: Font) -> String:
 	if font == null or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x <= NAME_TAG_SIZE.x:
 		return text
 	var cut: String = text
-	while not cut.is_empty() and font.get_string_size(cut + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			NAME_FONT_SIZE).x > NAME_TAG_SIZE.x:
+	while (
+		not cut.is_empty()
+		and font.get_string_size(cut + ELLIPSIS, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x > NAME_TAG_SIZE.x
+	):
 		cut = cut.left(-1)
 	# Trailing spaces go before the "..." is added (Font__TruncateWithEllipsis_q).
 	return cut.strip_edges(false, true) + ELLIPSIS
@@ -429,7 +454,7 @@ static func _cut_name(text: String, font: Font) -> String:
 
 func _set_buttons(extra: Dictionary, height: int) -> void:
 	var corner := Vector2(WIDTH, height)
-	var shown: Dictionary[String, Vector2] = {}
+	var shown: Dictionary[String, Vector2] = { }
 	if int(extra.get("param", 0)) & PARAM_NO_END_CHAT == 0:
 		shown["Close"] = Vector2(CLOSE_AT_FROM_BOTTOM.x, height - CLOSE_AT_FROM_BOTTOM.y)
 	match type:
@@ -578,9 +603,11 @@ func _scroll_to_step(first: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	# The wheel over the dialog scrolls the text a step a notch.
 	var wheel := event as InputEventMouseButton
-	if wheel != null and wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
-			and (get_node(SCROLL_BAR) as CanvasItem).visible and wheel.position.x >= WHEEL_AREA.x \
-			and wheel.position.x < WHEEL_AREA.y and _is_over_text(wheel.position.y):
+	if (
+		wheel != null and wheel.pressed and wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+		and (get_node(SCROLL_BAR) as CanvasItem).visible and wheel.position.x >= WHEEL_AREA.x
+		and wheel.position.x < WHEEL_AREA.y and _is_over_text(wheel.position.y)
+	):
 		var bar: UiScrollBar = get_node(SCROLL_BAR)
 		_scroll_to_step(bar.first + (1 if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
 		accept_event()
@@ -685,7 +712,10 @@ func _move_focus(step: int) -> void:
 			buttons.append(_button(button_name))
 	if buttons.is_empty():
 		return
-	buttons.sort_custom(func(a: TextureButton, b: TextureButton) -> bool: return a.position.x < b.position.x)
+	buttons.sort_custom(
+		func(a: TextureButton, b: TextureButton) -> bool:
+			return a.position.x < b.position.x,
+	)
 	var index: int = buttons.find(_focused)
 	if index < 0:
 		index = 0 if step > 0 else buttons.size() - 1

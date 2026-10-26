@@ -21,7 +21,10 @@ func talk() -> void:
 		if not ServerPets.is_pet(int(entry[0])) or entry.size() <= 2:
 			continue
 		var data: PetData = Assets.pet(int(entry[0]))
-		if (data != null and int(data.info.get("noRevive", 0)) != 0) or int((entry[2] as Dictionary).get("expire", 0)) == 0:
+		if (
+			(data != null and int(data.info.get("noRevive", 0)) != 0)
+			or int((entry[2] as Dictionary).get("expire", 0)) == 0
+		):
 			continue
 		dolls.append(pet_slot)
 	dolls.sort()
@@ -44,6 +47,10 @@ func talk() -> void:
 	# A living pet's date moves later; a doll's starts again from now.
 	pet["expire"] = maxi(int(pet.get("expire", 0)), now_ms) + days * ServerPets.DAY_MS
 	session.character.inventory.take(ItemData.Tab.CASH, slot, 1)
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH,
-			{slot: tab.get(slot, [ServerPets.WATER_OF_LIFE, 0]), dolls[picked]: tab[dolls[picked]]}))
+	session.send_to_client(
+		Packet.inventory_operation(
+			ItemData.Tab.CASH,
+			{ slot: tab.get(slot, [ServerPets.WATER_OF_LIFE, 0]), dolls[picked]: tab[dolls[picked]] },
+		)
+	)
 	await say(todo("Your pet is full of life again!"))

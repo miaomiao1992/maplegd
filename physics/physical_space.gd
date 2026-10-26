@@ -17,7 +17,7 @@ var field_limit: int = 0
 ## The map's "limitSpeedAndJump" level: 1 makes characters ignore their speed and jump stats.
 var speed_jump_limit: int = 0
 ## Footholds by id.
-var footholds: Dictionary = {}
+var footholds: Dictionary = { }
 ## Ladders and ropes in id order (the order the client searches them).
 var ladder_ropes: Array[LadderRopeData] = []
 ## Movement bounds ("MBR"); objects are clamped to left/right/top. Bottom marks falling out of the map.
@@ -31,12 +31,12 @@ var base_group: int = 0
 ## Foothold groups in the order their first foothold is stored (v83 space +56; flying mobs pick from it).
 var group_order: Array[int] = []
 ## Footholds of each group in stored order, by group (v83 space +60).
-var group_footholds: Dictionary = {}
+var group_footholds: Dictionary = { }
 
 ## Horizontal extent [min x, max x] of each foothold group, by group.
-var _group_ranges: Dictionary = {}
+var _group_ranges: Dictionary = { }
 ## Foothold arrays by cell key.
-var _cells: Dictionary = {}
+var _cells: Dictionary = { }
 ## Range of cells that hold any foothold; queries never look outside it.
 var _min_cell := Vector2i(0x7FFFFFFF, 0x7FFFFFFF)
 var _max_cell := Vector2i(-0x80000000, -0x80000000)
@@ -61,7 +61,10 @@ func _init(map: MapData, physics_constants: PhysicsConstants) -> void:
 		_apply_view_range(map.info)
 	base_group = _group_ranges.keys().min() if not _group_ranges.is_empty() else 0
 	ladder_ropes.assign(map.ladder_ropes)
-	ladder_ropes.sort_custom(func(a: LadderRopeData, b: LadderRopeData) -> bool: return a.id < b.id)
+	ladder_ropes.sort_custom(
+		func(a: LadderRopeData, b: LadderRopeData) -> bool:
+			return a.id < b.id,
+	)
 	if map.info != null:
 		_apply_field_info(map.info)
 
@@ -103,14 +106,16 @@ func find_footholds(x1: int, y1: int, x2: int, y2: int) -> Array[Foothold]:
 	var max_x: int = maxi(x1, x2)
 	var min_y: int = mini(y1, y2)
 	var max_y: int = maxi(y1, y2)
-	var found: Dictionary = {}
+	var found: Dictionary = { }
 	var first_cell := Vector2i(maxi(_cell_of(min_x), _min_cell.x), maxi(_cell_of(min_y), _min_cell.y))
 	var last_cell := Vector2i(mini(_cell_of(max_x), _max_cell.x), mini(_cell_of(max_y), _max_cell.y))
 	for cell_x: int in range(first_cell.x, last_cell.x + 1):
 		for cell_y: int in range(first_cell.y, last_cell.y + 1):
 			for foothold: Foothold in _cells.get(Vector2i(cell_x, cell_y), []):
-				if (mini(foothold.x1, foothold.x2) <= max_x and maxi(foothold.x1, foothold.x2) >= min_x
-						and mini(foothold.y1, foothold.y2) <= max_y and maxi(foothold.y1, foothold.y2) >= min_y):
+				if (
+					mini(foothold.x1, foothold.x2) <= max_x and maxi(foothold.x1, foothold.x2) >= min_x
+					and mini(foothold.y1, foothold.y2) <= max_y and maxi(foothold.y1, foothold.y2) >= min_y
+				):
 					found[foothold.id] = foothold
 	var ids: Array = found.keys()
 	ids.sort()
@@ -182,8 +187,9 @@ func find_line_block(x0: int, y0: int, x1: int, y1: int, group: int) -> Array:
 		var segment_x: int = candidate.x2 - candidate.x1
 		var segment_y: int = candidate.y2 - candidate.y1
 		var denominator: int = absi(dx * segment_y - dy * segment_x)
-		var numerator: int = absi(candidate.x1 * candidate.y2 + y0 * segment_x - x0 * segment_y
-				- candidate.y1 * candidate.x2)
+		var numerator: int = absi(
+			candidate.x1 * candidate.y2 + y0 * segment_x - x0 * segment_y - candidate.y1 * candidate.x2
+		)
 		if best_numerator * denominator - best_denominator * numerator > 0:
 			best_numerator = numerator
 			best_denominator = denominator

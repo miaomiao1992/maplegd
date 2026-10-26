@@ -62,8 +62,9 @@ func show_text(shown_title: String, description: String, cursor: Vector2) -> voi
 	_bold_title = not description.is_empty()
 	var title_size: int = TITLE_SIZE if _bold_title else PLAIN_TITLE_SIZE
 	var title_font: Font = Assets.ui_font(title_size, _bold_title)
-	_title_width = roundi(title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x) \
-			if title_font != null else 0
+	_title_width = (
+		roundi(title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x) if title_font != null else 0
+	)
 	var width: int = maxi(WIDE if _bold_title else NARROW, _title_width + TITLE_ROOM)
 	var title_height: int = TITLE_HEIGHT if _bold_title else PLAIN_TITLE_HEIGHT
 	var height: int = title_height + 2 * TOP
@@ -71,8 +72,13 @@ func show_text(shown_title: String, description: String, cursor: Vector2) -> voi
 	if _bold_title:
 		var colors: Array = DialogText.COLORS.duplicate()
 		colors[0] = Color.WHITE
-		var laid: Dictionary = DialogText.layout(description, width - WRAP_ROOM + DialogText.SPLIT_SLACK, 0,
-				DialogText.DEFAULT_COLOR, {"colors": colors, "line_height": DESC_LINE_HEIGHT})
+		var laid: Dictionary = DialogText.layout(
+			description,
+			width - WRAP_ROOM + DialogText.SPLIT_SLACK,
+			0,
+			DialogText.DEFAULT_COLOR,
+			{ "colors": colors, "line_height": DESC_LINE_HEIGHT },
+		)
 		_desc_pieces = laid["pieces"]
 		height += int(laid["height"]) + DESC_GAP
 	size = Vector2(width, height)
@@ -100,15 +106,26 @@ func _repaint() -> void:
 	if title_font == null or font == null:
 		return
 	@warning_ignore("integer_division")
-	UiNodeCanvas.text(_canvas, title_font,
-			Vector2((int(size.x) - _title_width) / 2, TOP + title_font.get_ascent(title_size)), title, title_size,
-			Color.WHITE)
+	UiNodeCanvas.text(
+		_canvas,
+		title_font,
+		Vector2((int(size.x) - _title_width) / 2, TOP + title_font.get_ascent(title_size)),
+		title,
+		title_size,
+		Color.WHITE,
+	)
 	var desc_top: float = TOP + TITLE_HEIGHT + DESC_GAP
 	for piece: DialogText.Piece in _desc_pieces:
 		var at := Vector2(piece.rect.position) + Vector2(TEXT_X, desc_top)
 		if piece.kind == DialogText.Kind.TEXT:
 			var piece_font: Font = bold if piece.bold else font
-			UiNodeCanvas.text(_canvas, piece_font, at + Vector2(0, piece_font.get_ascent(FONT_SIZE)), piece.text,
-					FONT_SIZE, piece.color)
+			UiNodeCanvas.text(
+				_canvas,
+				piece_font,
+				at + Vector2(0, piece_font.get_ascent(FONT_SIZE)),
+				piece.text,
+				FONT_SIZE,
+				piece.color,
+			)
 		elif piece.kind == DialogText.Kind.IMAGE:
 			UiNodeCanvas.texture(_canvas, piece.texture, at)

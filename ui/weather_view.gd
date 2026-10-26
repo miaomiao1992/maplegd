@@ -49,7 +49,7 @@ var _type: int = 0
 var _fireworks_left_s: float = 0.0
 var _squib_timers: Array[float] = []
 ## The squibs' animations by index, made once a weather.
-var _squibs: Dictionary[int, SpriteAnimationData] = {}
+var _squibs: Dictionary[int, SpriteAnimationData] = { }
 
 
 func _init() -> void:
@@ -70,14 +70,20 @@ func start(item: ItemData) -> void:
 	if _type == TYPE_FIREWORKS:
 		_squibs.clear()
 		_fireworks_left_s = FIREWORKS_S
-		_squib_timers.assign(SQUIBS.map(func(_squib: Array) -> float: return 0.0))
+		_squib_timers.assign(
+			SQUIBS.map(
+				func(_squib: Array) -> float:
+					return 0.0,
+			)
+		)
 		return
 	var canvases: Array[SpriteData] = _get_canvases()
 	if canvases.is_empty():
 		return
 	@warning_ignore("integer_division")
-	var count: int = GM_COUNT if item.id / 1000 == GM_FAMILY else FLOWERAGE_COUNT \
-			if _node_path.get_file() == FLOWERAGE else COUNT
+	var count: int = (
+		GM_COUNT if item.id / 1000 == GM_FAMILY else FLOWERAGE_COUNT if _node_path.get_file() == FLOWERAGE else COUNT
+	)
 	var resize: bool = _layout.get_value("%s/%s" % [_node_path, NO_RESIZE]) == null
 	@warning_ignore("integer_division")
 	var particles: int = count * (30 + randi() % 25) / 100
@@ -143,14 +149,16 @@ func _add_particle(canvas: SpriteData, resize: bool) -> void:
 	piece.pivot_offset = piece.size / 2.0
 	add_child(piece)
 	var fall_s: float = FALL_TIME / side / 1000.0
-	_particles.append({
-		"node": piece,
-		"center": Vector2(randf() * size.x, randf() * size.y),
-		"velocity": Vector2(randf_range(-DRIFT, DRIFT), size.y / 2.0) / fall_s,
-		"size": float(side),
-		"sway_ms": randf() * SWAY_MS,
-		"spin_ms": float(SPIN_MIN_MS + randi() % SPIN_SPREAD_MS) if _type == TYPE_SPINNING else 0.0,
-	})
+	_particles.append(
+		{
+			"node": piece,
+			"center": Vector2(randf() * size.x, randf() * size.y),
+			"velocity": Vector2(randf_range(-DRIFT, DRIFT), size.y / 2.0) / fall_s,
+			"size": float(side),
+			"sway_ms": randf() * SWAY_MS,
+			"spin_ms": float(SPIN_MIN_MS + randi() % SPIN_SPREAD_MS) if _type == TYPE_SPINNING else 0.0,
+		}
+	)
 
 
 func _process(delta: float) -> void:

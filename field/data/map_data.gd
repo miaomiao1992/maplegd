@@ -22,7 +22,7 @@ extends Resource
 @export var areas: Array[Rect2i] = []
 ## Its ship ("shipObj"; field.md "Ships and instanced maps" 3; live only 010002090): {"x" docked, "x0" away,
 ## "y", "t_move" (s), "flipped", "kind", "art" (SpriteAnimationData)}; empty for none.
-@export var ship: Dictionary = {}
+@export var ship: Dictionary = { }
 ## Its minimap, null for maps without one.
 @export var minimap: MinimapData
 ## Its time-of-day clock's area in map coordinates ("clock"; live only 010002090), empty for none.

@@ -8,8 +8,19 @@ class_name Passives
 extends RefCounted
 
 ## The psd keys the client sums (resistances come with elements).
-const TOTAL_KEYS: Array[String] = ["padX", "madX", "pddX", "mddX", "accX", "evaX", "crtX", "crdX", "mhpR", "mmpR",
-		"mhpX"]
+const TOTAL_KEYS: Array[String] = [
+	"padX",
+	"madX",
+	"pddX",
+	"mddX",
+	"accX",
+	"evaX",
+	"crtX",
+	"crdX",
+	"mhpR",
+	"mmpR",
+	"mhpX",
+]
 ## Mastery skills by job and weapon type: [jobs, weapon types, skill id, the stat "x" adds to, the stat "y" adds to]
 ## ([CharacterStats] property names; "" for none).
 const MASTERIES: Array[Array] = [
@@ -52,7 +63,7 @@ static func is_active(stats: CharacterStats, skill: SkillData, weapon_type: int)
 
 ## The active passives' [constant TOTAL_KEYS] amounts summed by key.
 static func get_totals(stats: CharacterStats, weapon_type: int) -> Dictionary[String, int]:
-	var totals: Dictionary[String, int] = {}
+	var totals: Dictionary[String, int] = { }
 	for key: String in TOTAL_KEYS:
 		totals[key] = 0
 	for skill_id: int in stats.skills:
@@ -76,7 +87,7 @@ static func get_mastery_row(stats: CharacterStats, weapon_type: int) -> Array:
 ## The max HP (or MP, [param rate_key] "mmpR") a base of [param base] gives with the passives' percent (and, for HP,
 ## their flat "mhpX"): b + b × rate / 100 in integers (b = base + flat), HP kept within 50-500000. The server uses it for its caps
 ## (no equipment there yet).
-static func get_boosted_max(stats: CharacterStats, base: int, rate_key: String, totals: Dictionary = {}) -> int:
+static func get_boosted_max(stats: CharacterStats, base: int, rate_key: String, totals: Dictionary = { }) -> int:
 	if totals.is_empty():
 		totals = get_totals(stats, WeaponAttack.WeaponType.NONE)
 	var flat: int = int(totals.get("mhpX", 0)) if rate_key == "mhpR" else 0

@@ -5,14 +5,18 @@ class_name QuestRecords
 extends RefCounted
 
 ## Record states (quests.md "Records" 5).
-enum State { NOT_STARTED = 0, STARTED = 1, COMPLETED = 2 }
+enum State {
+	NOT_STARTED = 0,
+	STARTED = 1,
+	COMPLETED = 2,
+}
 
 ## Quest id → progress string (3 digits per mob of its complete check).
-var started: Dictionary[int, String] = {}
+var started: Dictionary[int, String] = { }
 ## Quest id → completion time (Unix seconds).
-var completed: Dictionary[int, int] = {}
+var completed: Dictionary[int, int] = { }
 ## Quest id → "key=value;…" string.
-var ex: Dictionary[int, String] = {}
+var ex: Dictionary[int, String] = { }
 
 
 func get_state(quest_id: int) -> State:

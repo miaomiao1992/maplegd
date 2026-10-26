@@ -32,13 +32,13 @@ var tombstone: Node2D
 ## Whether the character has ticked yet (a character entering dead gets a landed, silent tombstone).
 var _ticked: bool = false
 ## The temporary stats others see (stat → [n, reason]; remote-players.md 16).
-var temporary: Dictionary = {}
+var temporary: Dictionary = { }
 ## The map seat it sits on (−1 for none; a chair is [member CharacterView.chair_id]).
 var seat_id: int = -1
 var playback: MovementController
 var name_tag: NameTag
 ## The worn Chat / Label Rings' styles ({"chatBalloon", "nameTag"}).
-var rings: Dictionary = {}
+var rings: Dictionary = { }
 
 
 ## A character from an enter message's block ([method Packet.user_enter]) in [param space].
@@ -70,16 +70,18 @@ func _spawn(info: Dictionary, space: PhysicalSpace) -> void:
 	set_seat(int(info.get("seat", -1)), int(info.get("chair", 0)))
 	set_effect_item(int(info.get("effect_item", 0)))
 	# Already set on entry: no transformation puff, no Final Attack effect.
-	set_temporary_stats(info.get("temporary", {}), true)
+	set_temporary_stats(info.get("temporary", { }), true)
 	name_tag = NameTag.for_character(character_name)
 	add_child(name_tag)
-	set_rings(info.get("rings", {}))
+	set_rings(info.get("rings", { }))
 	_track(playback)
 	avatar.once_frame_reached.connect(_on_attack_frame)
 	# The tombstone lives beside the character: it leaves with it.
-	tree_exiting.connect(func() -> void:
-		if is_instance_valid(tombstone):
-			tombstone.queue_free())
+	tree_exiting.connect(
+		func() -> void:
+			if is_instance_valid(tombstone):
+				tombstone.queue_free(),
+	)
 
 
 ## Whether the character faces left.
@@ -176,11 +178,14 @@ func _refresh_temporary(entering: bool) -> void:
 		avatar.set_morph(shown, not entering)
 		var effects: SpriteAnimationSetData = Assets.basic_effects()
 		if not entering and effects != null:
-			var effect: String = Player.TRANSFORM_ON_LADDER_EFFECT if playback.ladder_rope != null \
-					else Player.TRANSFORM_EFFECT
+			var effect: String = (
+				Player.TRANSFORM_ON_LADDER_EFFECT if playback.ladder_rope != null else Player.TRANSFORM_EFFECT
+			)
 			OneShotEffect.play(self, effects.get_animation(effect), Vector2.ZERO, not is_facing_left())
 	# The walk pace from the relayed Speed over a base of 100 (assumed: the client's remote speed base is [S]).
-	var speed: int = BASE_SPEED + (int(temporary[TemporaryStats.SPEED][0]) if temporary.has(TemporaryStats.SPEED) else 0)
+	var speed: int = BASE_SPEED + (
+		int(temporary[TemporaryStats.SPEED][0]) if temporary.has(TemporaryStats.SPEED) else 0
+	)
 	avatar.walk_delay_speed = maxi(speed + MovementAttributes.SPEED_BONUS, Player.WALK_DELAY_MIN_SPEED)
 
 
@@ -210,8 +215,9 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 			hit_sound = skill_hit
 	var ball: SpriteAnimationData = _get_ball(message, skill, skill_level)
 	for shot: Array in message.get("shots", []):
-		_shots.append([int(shot[1]), int(shot[2]), int(shot[3]), int(shot[4]), _now_ms + int(shot[0]), int(shot[5]),
-				ball, null])
+		_shots.append(
+			[int(shot[1]), int(shot[2]), int(shot[3]), int(shot[4]), _now_ms + int(shot[0]), int(shot[5]), ball, null]
+		)
 	var hits: Array = skill.get_hits(skill_level) if skill != null else []
 	for target: Dictionary in message.get("targets", []):
 		var mob: Mob = mobs_by_id.get(int(target["id"]))
@@ -222,9 +228,17 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 		var offset: Array = target.get("offset", [0, 0])
 		var damages: Array = target.get("damage", [])
 		for index: int in damages.size():
-			mob.queue_remote_hit(now_ms + int(target["delays"][index]), int(damages[index]), left,
-					str(target.get("effect", "")), Vector2i(int(offset[0]), int(offset[1])),
-					bool(target["critical"][index]), animations, index, hit_sound)
+			mob.queue_remote_hit(
+				now_ms + int(target["delays"][index]),
+				int(damages[index]),
+				left,
+				str(target.get("effect", "")),
+				Vector2i(int(offset[0]), int(offset[1])),
+				bool(target["critical"][index]),
+				animations,
+				index,
+				hit_sound,
+			)
 
 
 ## Another player's skill use (user effect 1, remote-players.md 19): the skill's pose (its first action), its use
@@ -243,8 +257,11 @@ func play_skill_use(skill_id: int, skill_level: int) -> void:
 ## the hit face, and a violet number; nothing shows "Miss", or the guard art and sound for a block. No knockback.
 func show_hurt(message: Dictionary, mob: Mob) -> void:
 	var attack_index: int = int(message.get("attack", -1))
-	var attack: MobAttackData = mob.data.attacks[attack_index] \
-			if mob != null and attack_index >= 0 and attack_index < mob.data.attacks.size() else null
+	var attack: MobAttackData = (
+		mob.data.attacks[attack_index]
+		if (mob != null and attack_index >= 0 and attack_index < mob.data.attacks.size())
+		else null
+	)
 	if attack != null:
 		if attack.hit == null:
 			Sfx.play(self, "Mob/%07d/CharDam%d" % [mob.data.id, attack_index + 1], 0, position)
@@ -255,8 +272,14 @@ func show_hurt(message: Dictionary, mob: Mob) -> void:
 		avatar.set_expression(FaceExpression.HIT, Player.HIT_EXPRESSION_MS)
 	elif guard:
 		Sfx.play(self, "Game/Guard", 0, position)
-	damage_shown.emit(damage, DamageNumber.Style.TAKEN, shown_position - Vector2i(0, avatar.get_height()), false,
-			guard, 0)
+	damage_shown.emit(
+		damage,
+		DamageNumber.Style.TAKEN,
+		shown_position - Vector2i(0, avatar.get_height()),
+		false,
+		guard,
+		0,
+	)
 
 
 ## The worn weapon, or null.

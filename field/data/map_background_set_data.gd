@@ -4,9 +4,9 @@ class_name MapBackgroundSetData
 extends Resource
 
 ## Static backgrounds by number ("back/<no>"), each a [SpriteData].
-@export var sprites: Dictionary = {}
+@export var sprites: Dictionary = { }
 ## Animated backgrounds by number ("ani/<no>"), each a [SpriteAnimationData].
-@export var animations: Dictionary = {}
+@export var animations: Dictionary = { }
 
 
 ## Returns the static sprite [param number], or null when it does not exist.

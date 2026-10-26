@@ -129,16 +129,30 @@ static var speed_bonus: int = 0
 ##
 ## A ranged weapon's melee try reaches at most [param max_reach] in front; without a mob in reach it is given
 ## up ([member Swing.abandoned], after the roll) unless [param keep_without_target].
-static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, prone: bool,
-		mobs: Array[Mob], random: CRand32, stats: CharacterStats = null, max_reach: int = -1,
-		keep_without_target: bool = true, skill: SkillData = null, skill_level: int = 0) -> Swing:
+static func start(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	at: Vector2i,
+	facing_left: bool,
+	prone: bool,
+	mobs: Array[Mob],
+	random: CRand32,
+	stats: CharacterStats = null,
+	max_reach: int = -1,
+	keep_without_target: bool = true,
+	skill: SkillData = null,
+	skill_level: int = 0,
+) -> Swing:
 	var job: int = stats.job if stats != null else 0
 	var roll: int = random.next()
 	var action: int = WeaponAttack.choose_action(weapon, prone, roll)
 	if skill != null:
 		# A Final Attack swings with the weapon's alternate row (combat.md 6).
-		action = (WeaponAttack.choose_final_attack_action(weapon, false, roll) if skill.is_final_attack()
-				else WeaponAttack.choose_skill_action(weapon, skill, roll))
+		action = (
+			WeaponAttack.choose_final_attack_action(weapon, false, roll)
+			if skill.is_final_attack()
+			else WeaponAttack.choose_skill_action(weapon, skill, roll)
+		)
 	if action < 0:
 		return null
 	var count: int = skill.get_mob_count(skill_level) if skill != null else MAX_TARGETS
@@ -148,10 +162,18 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 		found = _find_nearest(mobs, area, at, count)
 	else:
 		# The afterimage set is the weapon mastery (animation-and-effects.md 9).
-		area = WeaponAttack.get_range(weapon, action, at, facing_left, stats.weapon_mastery if stats != null else 0,
-				max_reach)
-		if (area.has_area() and skill != null and SkillData.REACH_PROCESS in skill.get_process_types()
-				and not _find_in_area(mobs, area, 1).is_empty()):
+		area = WeaponAttack.get_range(
+			weapon,
+			action,
+			at,
+			facing_left,
+			stats.weapon_mastery if stats != null else 0,
+			max_reach,
+		)
+		if (
+			area.has_area() and skill != null and SkillData.REACH_PROCESS in skill.get_process_types()
+			and not _find_in_area(mobs, area, 1).is_empty()
+		):
 			area = _stretch_front(area, at, facing_left, skill.get_value(skill_level, "range"))
 		found = _find_nearest(mobs, area, at, count) if area.has_area() else []
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
@@ -177,9 +199,19 @@ static func start(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 ## [param space] drops a target the terrain hides from the character, of foothold [param group] (the shot then
 ## stops where the terrain is). The projectile leaves when the action's hit lands and the damage lands when it arrives,
 ## 1.5 ms per pixel later. Returns null when the weapon can't shoot.
-static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
-		random: CRand32, bullet: BulletData, space: PhysicalSpace, group: int, job: int = 0,
-		range_bonus: int = 0) -> Swing:
+static func shoot(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	at: Vector2i,
+	facing_left: bool,
+	mobs: Array[Mob],
+	random: CRand32,
+	bullet: BulletData,
+	space: PhysicalSpace,
+	group: int,
+	job: int = 0,
+	range_bonus: int = 0,
+) -> Swing:
 	var action: int = WeaponAttack.choose_shoot_action(weapon, random.next())
 	if action < 0:
 		return null
@@ -199,8 +231,12 @@ static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 		end = blocked[0]
 	var swing := _begin(weapon, avatar, action, job, null, 0)
 	@warning_ignore("integer_division")
-	swing.area = Rect2i(line.position.x, y - shot_range / SHOT_BAND_SLOPE, line.size.x,
-			shot_range / SHOT_BAND_SLOPE * 2)
+	swing.area = Rect2i(
+		line.position.x,
+		y - shot_range / SHOT_BAND_SLOPE,
+		line.size.x,
+		shot_range / SHOT_BAND_SLOPE * 2,
+	)
 	swing.projectile_attack = bullet.get_attack()
 	var shot := Shot.new()
 	shot.animation = bullet.animation
@@ -236,12 +272,27 @@ static func shoot(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_l
 ## - without process type 134, line k lands 120 ms × k later (CMob::QueueDamage).
 ##
 ## Returns null when the weapon can't shoot.
-static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool,
-		mobs: Array[Mob], random: CRand32, bullet: BulletData, space: PhysicalSpace, group: int, job: int,
-		skill: SkillData, skill_level: int, shot_range: int) -> Swing:
+static func shoot_skill(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	at: Vector2i,
+	facing_left: bool,
+	mobs: Array[Mob],
+	random: CRand32,
+	bullet: BulletData,
+	space: PhysicalSpace,
+	group: int,
+	job: int,
+	skill: SkillData,
+	skill_level: int,
+	shot_range: int,
+) -> Swing:
 	var roll: int = random.next()
-	var action: int = (WeaponAttack.choose_skill_action(weapon, skill, roll) if not skill.actions.is_empty()
-			else WeaponAttack.choose_shoot_action(weapon, roll))
+	var action: int = (
+		WeaponAttack.choose_skill_action(weapon, skill, roll)
+		if not skill.actions.is_empty()
+		else WeaponAttack.choose_shoot_action(weapon, roll)
+	)
 	if skill.is_final_attack():
 		action = WeaponAttack.choose_final_attack_action(weapon, true, roll)
 	if action < 0:
@@ -277,8 +328,11 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 			miss_end = blocked[0]
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
 	@warning_ignore("integer_division")
-	swing.area = Rect2i(area.position.x, origin.y - shot_range / SHOT_BAND_SLOPE, area.size.x,
-			shot_range / SHOT_BAND_SLOPE * 2) if area.size.y == 1 else area
+	swing.area = (
+		Rect2i(area.position.x, origin.y - shot_range / SHOT_BAND_SLOPE, area.size.x, shot_range / SHOT_BAND_SLOPE * 2)
+		if area.size.y == 1
+		else area
+	)
 	swing.projectile_attack = bullet.get_attack()
 	var bullets: int = maxi(1, skill.get_value(skill_level, "bulletCount", 1))
 	var lines_per_ball: int = skill.get_attack_count(skill_level)
@@ -346,9 +400,19 @@ static func shoot_skill(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, fa
 ## a shot: stopped by the terrain of [param space], launched when the action's hit lands, its lines landing when it
 ## arrives (120 ms apart without process 134); other spells land when the hit lands. Spells play at the base speed 6 whatever the weapon (0x14292F930). Returns null
 ## when the weapon can't cast it.
-static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
-		random: CRand32, skill: SkillData, skill_level: int, job: int = 0, space: PhysicalSpace = null,
-		group: int = 0) -> Swing:
+static func cast(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	at: Vector2i,
+	facing_left: bool,
+	mobs: Array[Mob],
+	random: CRand32,
+	skill: SkillData,
+	skill_level: int,
+	job: int = 0,
+	space: PhysicalSpace = null,
+	group: int = 0,
+) -> Swing:
 	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
 	if action < 0:
 		return null
@@ -369,12 +433,15 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 		if not blocked.is_empty():
 			mob = null
 			end = blocked[0]
-	var swing := _begin(weapon, avatar, action, job, skill, skill_level,
-			WeaponAttack.DEFAULT_SPEED)
+	var swing := _begin(weapon, avatar, action, job, skill, skill_level, WeaponAttack.DEFAULT_SPEED)
 	swing.magic = true
 	@warning_ignore("integer_division")
-	swing.area = Rect2i(line.position.x, y - magic_range / SHOT_BAND_SLOPE, line.size.x,
-			magic_range / SHOT_BAND_SLOPE * 2)
+	swing.area = Rect2i(
+		line.position.x,
+		y - magic_range / SHOT_BAND_SLOPE,
+		line.size.x,
+		magic_range / SHOT_BAND_SLOPE * 2,
+	)
 	var ball: SpriteAnimationData = skill.get_ball(skill_level)
 	# A magic ball is a real projectile, like a shot: it leaves from the character when the action's hit lands,
 	# flies 1.5 ms per pixel to its (jittered) end, and the damage lands when it arrives. Other spells' balls are
@@ -407,8 +474,11 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 	if mob != null:
 		var target: Target = _target(mob, weapon, action, skill, skill_level)
 		target.hit_offset = end - mob.shown_position
-		var line_delay: int = (0 if magic_ball and SkillData.PROJECTILE_TIMING_PROCESS in skill.get_process_types()
-				else LINE_DELAY_MS)
+		var line_delay: int = (
+			0
+			if magic_ball and SkillData.PROJECTILE_TIMING_PROCESS in skill.get_process_types()
+			else LINE_DELAY_MS
+		)
 		for line_index: int in skill.get_attack_count(skill_level):
 			target.line_ms.append(arrival_ms + line_index * line_delay)
 		swing.targets.append(target)
@@ -419,16 +489,31 @@ static func cast(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 ## Phase 4 audit P4-11), the undead mobs in it up to min(mobCount, 15) nearest first, then shuffled with
 ## [param shuffle_random] (the attack generator: each i swaps with a drawn index); 50 ms × index after the hit; at
 ## the base speed. [param random] picks the action. Returns null when the weapon can't cast it.
-static func cast_heal(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
-		random: CRand32, skill: SkillData, skill_level: int, job: int = 0,
-		shuffle_random: CRand32 = null) -> Swing:
+static func cast_heal(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	at: Vector2i,
+	facing_left: bool,
+	mobs: Array[Mob],
+	random: CRand32,
+	skill: SkillData,
+	skill_level: int,
+	job: int = 0,
+	shuffle_random: CRand32 = null,
+) -> Swing:
 	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
 	if action < 0:
 		return null
 	var area: Rect2i = _get_skill_box(skill, skill_level, at, facing_left)
-	var undead: Array[Mob] = mobs.filter(func(mob: Mob) -> bool: return int(mob.data.get_info("undead", 0)) != 0)
-	var found: Array[Mob] = _find_nearest(undead, area, at, mini(skill.get_mob_count(skill_level),
-			MAX_CANDIDATES)) if area.has_area() else []
+	var undead: Array[Mob] = mobs.filter(
+		func(mob: Mob) -> bool:
+			return int(mob.data.get_info("undead", 0)) != 0,
+	)
+	var found: Array[Mob] = (
+		_find_nearest(undead, area, at, mini(skill.get_mob_count(skill_level), MAX_CANDIDATES))
+		if area.has_area()
+		else []
+	)
 	if shuffle_random == null:
 		shuffle_random = random
 	for index: int in found.size():
@@ -451,22 +536,36 @@ static func cast_heal(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, faci
 ## (mirrored when facing right) at the starting position; a melee attack whose targets are pushed (type 5) to
 ## [constant RUSH_PUSH_PAST] px past the box edge on the facing side (combat.md 18). The dash itself is the
 ## player's.
-static func rush(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
-		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
+static func rush(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	at: Vector2i,
+	facing_left: bool,
+	mobs: Array[Mob],
+	random: CRand32,
+	skill: SkillData,
+	skill_level: int,
+	job: int = 0,
+) -> Swing:
 	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
 	if action < 0:
 		return null
 	var swing := _begin(weapon, avatar, action, job, skill, skill_level)
 	swing.area = _get_skill_box(skill, skill_level, at, facing_left)
-	var found: Array[Mob] = _find_nearest(mobs, swing.area, at, skill.get_mob_count(skill_level)) \
-			if swing.area.has_area() else []
-	var push_to_x: int = swing.area.position.x - RUSH_PUSH_PAST if facing_left \
-			else swing.area.end.x + RUSH_PUSH_PAST
+	var found: Array[Mob] = (
+		_find_nearest(mobs, swing.area, at, skill.get_mob_count(skill_level))
+		if swing \
+				.area \
+				.has_area()
+		else []
+	)
+	var push_to_x: int = swing.area.position.x - RUSH_PUSH_PAST if facing_left else swing.area.end.x + RUSH_PUSH_PAST
 	for index: int in found.size():
 		var target: Target = _target(found[index], weapon, action, skill, skill_level)
 		target.push_to_x = push_to_x
-		target.hit_offset = WeaponAttack.get_hit_point(swing.area, found[index].get_body_area()) \
-				- found[index].shown_position
+		target.hit_offset = (
+			WeaponAttack.get_hit_point(swing.area, found[index].get_body_area()) - found[index].shown_position
+		)
 		for line: int in skill.get_attack_count(skill_level):
 			target.line_ms.append(swing.hit_ms + get_mob_delay(index) + line * LINE_DELAY_MS)
 		swing.targets.append(target)
@@ -477,8 +576,14 @@ static func rush(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_le
 ## [param center]: its own lt / rb box around that mob (facing as the character), up to mobCount nearest the mob
 ## first, its lines from now [constant LINE_DELAY_MS] apart; the magic packet when its processes include 2 or 116.
 ## No action plays.
-static func sub_skill(weapon: AvatarPartData, center: Vector2i, facing_left: bool, mobs: Array[Mob],
-		skill: SkillData, skill_level: int) -> Swing:
+static func sub_skill(
+	weapon: AvatarPartData,
+	center: Vector2i,
+	facing_left: bool,
+	mobs: Array[Mob],
+	skill: SkillData,
+	skill_level: int,
+) -> Swing:
 	var swing := Swing.new()
 	swing.action = -1
 	swing.skill = skill
@@ -486,8 +591,13 @@ static func sub_skill(weapon: AvatarPartData, center: Vector2i, facing_left: boo
 	var processes: Array[int] = skill.get_process_types()
 	swing.magic = SkillData.BOX_MAGIC_PROCESS in processes or SkillData.MAGIC_BALL_PROCESS in processes
 	swing.area = _get_skill_box(skill, skill_level, center, facing_left)
-	var found: Array[Mob] = _find_nearest(mobs, swing.area, center, skill.get_mob_count(skill_level)) \
-			if swing.area.has_area() else []
+	var found: Array[Mob] = (
+		_find_nearest(mobs, swing.area, center, skill.get_mob_count(skill_level))
+		if swing \
+				.area \
+				.has_area()
+		else []
+	)
 	for index: int in found.size():
 		var target: Target = _target(found[index], weapon, -1, skill, skill_level)
 		for line: int in skill.get_attack_count(skill_level):
@@ -500,8 +610,17 @@ static func sub_skill(weapon: AvatarPartData, center: Vector2i, facing_left: boo
 ## from a band-line search (marker 119) or its own lt / rb box, nearest first, up to mobCount, then shuffled with
 ## [param random]; no terrain check; per-mob delay 90 ms × index after the hit, lines [constant LINE_DELAY_MS]
 ## apart. Cast at the base speed like every spell. Returns null when the weapon can't cast it.
-static func cast_area(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, facing_left: bool, mobs: Array[Mob],
-		random: CRand32, skill: SkillData, skill_level: int, job: int = 0) -> Swing:
+static func cast_area(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	at: Vector2i,
+	facing_left: bool,
+	mobs: Array[Mob],
+	random: CRand32,
+	skill: SkillData,
+	skill_level: int,
+	job: int = 0,
+) -> Swing:
 	var action: int = WeaponAttack.choose_skill_action(weapon, skill, random.next())
 	if action < 0:
 		return null
@@ -519,8 +638,12 @@ static func cast_area(weapon: AvatarPartData, avatar: Avatar, at: Vector2i, faci
 		found = find_all_in_bands(mobs, at.x, start_x, end_x, y, mini(count, MAX_CANDIDATES))
 		_sort_by_distance(found, at)
 		@warning_ignore("integer_division")
-		area = Rect2i(mini(start_x, end_x), y - magic_range / SHOT_BAND_SLOPE, absi(end_x - start_x),
-				magic_range / SHOT_BAND_SLOPE * 2)
+		area = Rect2i(
+			mini(start_x, end_x),
+			y - magic_range / SHOT_BAND_SLOPE,
+			absi(end_x - start_x),
+			magic_range / SHOT_BAND_SLOPE * 2,
+		)
 	else:
 		area = _get_skill_box(skill, skill_level, at, facing_left)
 		found = _find_nearest(mobs, area, at, count) if area.has_area() else []
@@ -572,8 +695,14 @@ static func find_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x: in
 ## Up to [param count] different [param mobs] in the bands of [method find_in_bands], band by band (spawn order
 ## within a band). Classic World's search for a shot's other targets runs in its protected code; this order is
 ## assumed.
-static func find_all_in_bands(mobs: Array[Mob], from_x: int, start_x: int, end_x: int, y: int,
-		count: int) -> Array[Mob]:
+static func find_all_in_bands(
+	mobs: Array[Mob],
+	from_x: int,
+	start_x: int,
+	end_x: int,
+	y: int,
+	count: int,
+) -> Array[Mob]:
 	var found: Array[Mob] = []
 	var x: int = start_x
 	var rightward: bool = start_x <= end_x
@@ -642,7 +771,10 @@ static func roll_knockback(weapon: AvatarPartData, mob: MobData, random: CRand32
 
 ## Whether [param mob]'s template takes no push beyond type 1 (boss, defenseMob, ignoreMoveImpact, invincible).
 static func is_push_immune(mob: MobData) -> bool:
-	return PUSH_IMMUNE_KEYS.any(func(key: String) -> bool: return int(mob.get_info(key, 0)) != 0)
+	return PUSH_IMMUNE_KEYS.any(
+		func(key: String) -> bool:
+			return int(mob.get_info(key, 0)) != 0,
+	)
 
 
 ## The knockback type a hit of melee skill [param skill] gives [param mob] (Classic World QueueDamage step
@@ -651,15 +783,23 @@ static func is_push_immune(mob: MobData) -> bool:
 ## ([param pushed]), and for process-type-1 skills without both 19 and 27 when [param random] rolls under
 ## [param weapon]'s chance; type 1 otherwise, with no roll. For an immune mob a process-1 skill still draws its roll
 ## (using up a random number) and gives type 1.
-static func get_skill_knockback(skill: SkillData, weapon: AvatarPartData, mob: MobData, pushed: bool,
-		random: CRand32) -> int:
+static func get_skill_knockback(
+	skill: SkillData,
+	weapon: AvatarPartData,
+	mob: MobData,
+	pushed: bool,
+	random: CRand32,
+) -> int:
 	var immune: bool = is_push_immune(mob)
 	if skill.is_rush():
 		return 1 if immune else 5
 	if pushed:
 		return 1 if immune else 2
 	var processes: Array[int] = skill.get_process_types()
-	if NO_ROLL_PROCESSES.all(func(process: int) -> bool: return process in processes):
+	if NO_ROLL_PROCESSES.all(
+		func(process: int) -> bool:
+			return process in processes,
+	):
 		return 1
 	if KNOCKBACK_ROLL_PROCESS in processes:
 		var chance: int = clampi(int(weapon.info.get("knockback", 0)) if weapon != null else 0, 0, 100)
@@ -670,15 +810,28 @@ static func get_skill_knockback(skill: SkillData, weapon: AvatarPartData, mob: M
 
 ## A swing of [param action]: its name, frame scale (at [param speed], else the weapon's) and when its hit
 ## lands.
-static func _begin(weapon: AvatarPartData, avatar: Avatar, action: int, job: int, skill: SkillData,
-		skill_level: int, speed: int = -1) -> Swing:
+static func _begin(
+	weapon: AvatarPartData,
+	avatar: Avatar,
+	action: int,
+	job: int,
+	skill: SkillData,
+	skill_level: int,
+	speed: int = -1,
+) -> Swing:
 	var swing := Swing.new()
 	swing.action = action
 	swing.action_name = WeaponAttack.get_action_name(action)
-	swing.delay_scale = (WeaponAttack.get_speed_scale(speed) if speed >= 0
-			else WeaponAttack.get_delay_scale(weapon, job, speed_bonus))
-	swing.hit_ms = WeaponAttack.get_hit_ms(avatar.parts[0] if not avatar.parts.is_empty() else null,
-			swing.action_name, avatar.get_action_duration(swing.action_name, swing.delay_scale))
+	swing.delay_scale = (
+		WeaponAttack.get_speed_scale(speed)
+		if speed >= 0
+		else WeaponAttack.get_delay_scale(weapon, job, speed_bonus)
+	)
+	swing.hit_ms = WeaponAttack.get_hit_ms(
+		avatar.parts[0] if not avatar.parts.is_empty() else null,
+		swing.action_name,
+		avatar.get_action_duration(swing.action_name, swing.delay_scale),
+	)
 	swing.skill = skill
 	swing.skill_level = skill_level
 	return swing

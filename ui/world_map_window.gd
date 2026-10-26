@@ -161,8 +161,14 @@ func show_map(shown_image: String, map_id: int) -> void:
 			continue
 		if map_id in maps:
 			_current_spot = _spots.size()
-		_spots.append({"at": IMAGE_AT + origin + Vector2(_image.vectors[key + "spot"]), "type": type, "maps": maps,
-				"title": str(_image.values.get(key + "title", ""))})
+		_spots.append(
+			{
+				"at": IMAGE_AT + origin + Vector2(_image.vectors[key + "spot"]),
+				"type": type,
+				"maps": maps,
+				"title": str(_image.values.get(key + "title", "")),
+			}
+		)
 	_place_spots()
 	_markers.size = size
 	if not _placed:
@@ -178,9 +184,16 @@ func show_map(shown_image: String, map_id: int) -> void:
 func _place_border() -> void:
 	var width: float = size.x
 	var height: float = size.y
-	var areas: Array[Rect2] = [Rect2(0, 0, 0, 0), Rect2(7, 0, width - 14, 33), Rect2(width - 7, 0, 0, 0),
-		Rect2(0, 33, 7, height - 51), Rect2(width - 7, 33, 7, height - 51), Rect2(0, height - 18, 0, 0),
-		Rect2(7, height - 18, width - 14, 18), Rect2(width - 7, height - 18, 0, 0)]
+	var areas: Array[Rect2] = [
+		Rect2(0, 0, 0, 0),
+		Rect2(7, 0, width - 14, 33),
+		Rect2(width - 7, 0, 0, 0),
+		Rect2(0, 33, 7, height - 51),
+		Rect2(width - 7, 33, 7, height - 51),
+		Rect2(0, height - 18, 0, 0),
+		Rect2(7, height - 18, width - 14, 18),
+		Rect2(width - 7, height - 18, 0, 0),
+	]
 	for index: int in BORDER_PIECES:
 		var rect: TextureRect = get_node("Border%d" % index)
 		var area: Rect2 = areas[index]
@@ -232,15 +245,25 @@ func _place_markers() -> void:
 	var at: Vector2 = _spots[_current_spot]["at"]
 	var now: int = Time.get_ticks_msec()
 	# The ring plays at delay rate 7000: 7× its data delays (ui-drawing.md "World map" markers).
-	_show_frame(_ring, _helper.get_animation("worldMap/npcPos%d" % _spots[_current_spot]["type"]), at, now,
-			RING_DELAY_RATE)
+	_show_frame(
+		_ring,
+		_helper.get_animation("worldMap/npcPos%d" % _spots[_current_spot]["type"]),
+		at,
+		now,
+		RING_DELAY_RATE,
+	)
 	_show_frame(_arrow, _helper.get_animation("worldMap/curPos"), at, now)
 
 
 ## Shows on [param marker] [param animation]'s frame at [param now_ms] with its origin on [param at], its frame times
 ## scaled by [param delay_rate] / 1000 (Gr2D's Animate delay rate; 1000 plays the data delays).
-func _show_frame(marker: TextureRect, animation: SpriteAnimationData, at: Vector2, now_ms: int,
-		delay_rate: int = 1000) -> void:
+func _show_frame(
+	marker: TextureRect,
+	animation: SpriteAnimationData,
+	at: Vector2,
+	now_ms: int,
+	delay_rate: int = 1000,
+) -> void:
 	marker.visible = animation != null and not animation.frames.is_empty()
 	if not marker.visible:
 		return
@@ -254,8 +277,9 @@ func _show_frame(marker: TextureRect, animation: SpriteAnimationData, at: Vector
 ## The spot under [param at] (window), −1 for none: the first in list order within ±⌊iconW / 3⌋.
 func get_spot_at(at: Vector2) -> int:
 	for index: int in _spots.size():
-		var icon: SpriteData = _helper.get_canvas("worldMap/mapImage/%d" % _spots[index]["type"]) if _helper != null \
-				else null
+		var icon: SpriteData = (
+			_helper.get_canvas("worldMap/mapImage/%d" % _spots[index]["type"]) if _helper != null else null
+		)
 		@warning_ignore("integer_division")
 		var reach: int = int(icon.texture.get_width()) / 3 if icon != null else 5
 		var offset: Vector2 = (at - _spots[index]["at"]).abs()

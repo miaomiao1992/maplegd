@@ -42,10 +42,12 @@ func toggle() -> void:
 	_window.claim_requested.connect(_claim)
 	_window.delete_requested.connect(_delete)
 	var window: MailboxWindow = _window
-	_window.close_requested.connect(func() -> void:
-		window.queue_free()
-		if _window == window:
-			_window = null)
+	_window.close_requested.connect(
+		func() -> void:
+			window.queue_free()
+			if _window == window:
+				_window = null,
+	)
 	_hud.show_mailbox(_window)
 
 
@@ -74,7 +76,10 @@ func _refresh(keep_selection: bool) -> void:
 
 
 func _remove(mail_id: int) -> void:
-	var index: int = mails.find_custom(func(mail: Dictionary) -> bool: return int(mail["id"]) == mail_id)
+	var index: int = mails.find_custom(
+		func(mail: Dictionary) -> bool:
+			return int(mail["id"]) == mail_id,
+	)
 	if index >= 0:
 		mails.remove_at(index)
 	_refresh(true)
@@ -100,14 +105,20 @@ func _claim(mail: Dictionary) -> void:
 		return
 	if int(mail["type"]) == ServerMail.TYPE_ITEM:
 		var tab: int = ItemData.get_tab(int(mail["item_id"]))
-		var held: Dictionary = (_get_self.call()["inventory"] as Dictionary).get(tab, {})
-		var used: int = held.keys().filter(func(slot: Variant) -> bool: return int(slot) > 0).size()
+		var held: Dictionary = (_get_self.call()["inventory"] as Dictionary).get(tab, { })
+		var used: int = held.keys().filter(
+			func(slot: Variant) -> bool:
+				return int(slot) > 0,
+		).size()
 		if used >= ItemWindow.get_slot_count(tab):
 			_hud.show_notice(NO_SLOTS)
 			return
-		_hud.ask_yes_no(CLAIM_QUESTION, func() -> void:
-			if _can_request():
-				_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM)))
+		_hud.ask_yes_no(
+			CLAIM_QUESTION,
+			func() -> void:
+				if _can_request():
+					_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM)),
+		)
 		return
 	if _can_request():
 		_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_CLAIM))
@@ -115,15 +126,18 @@ func _claim(mail: Dictionary) -> void:
 
 ## Deletes letter [param mail] after the question; it leaves the list before the request.
 func _delete(mail: Dictionary) -> void:
-	_hud.ask_yes_no(DELETE_QUESTION, func() -> void:
-		if _can_request():
-			_remove(int(mail["id"]))
-			_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_DELETE)))
+	_hud.ask_yes_no(
+		DELETE_QUESTION,
+		func() -> void:
+			if _can_request():
+				_remove(int(mail["id"]))
+				_send.call(Packet.mail(int(mail["id"]), Packet.MAIL_DELETE)),
+	)
 
 
 func _show_result(message: Dictionary) -> void:
 	var result: int = int(message.get("result", 0))
-	var mail: Dictionary = message.get("mail", {})
+	var mail: Dictionary = message.get("mail", { })
 	var text: String = FAILED
 	match result:
 		Packet.MAIL_RESULT_ITEM:

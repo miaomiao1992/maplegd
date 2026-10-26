@@ -18,7 +18,7 @@ const STAT_TOTAL: int = 25
 @export var skins: Array = []
 ## Gender (0 male, 1 female) → {"face", "hair", "top", "bottom", "shoes", "weapon": item ids in display order,
 ## "hair_colors": listed hair id → its 8 color ids}.
-@export var looks: Dictionary = {}
+@export var looks: Dictionary = { }
 ## The names nobody may take, lowercase.
 @export var forbidden_names: PackedStringArray = []
 
@@ -31,8 +31,9 @@ static func is_name_well_formed(character_name: String) -> bool:
 	var i_and_l: int = 0
 	for character: String in character_name:
 		var code: int = character.unicode_at(0)
-		var is_letter_or_digit: bool = (code >= 0x41 and code <= 0x5A) or (code >= 0x61 and code <= 0x7A) \
-				or (code >= 0x30 and code <= 0x39)
+		var is_letter_or_digit: bool = (
+			(code >= 0x41 and code <= 0x5A) or (code >= 0x61 and code <= 0x7A) or (code >= 0x30 and code <= 0x39)
+		)
 		if not is_letter_or_digit:
 			return false
 		if character == "I" or character == "l":

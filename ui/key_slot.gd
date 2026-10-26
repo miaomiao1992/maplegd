@@ -44,11 +44,11 @@ var binding: Array = [KeyMapData.Type.NONE, 0]:
 ## The key binding image (for the function icons).
 var layout: UiLayoutData
 ## The character's items (tab → slot → [item id, count]) and stats, for counts and usability.
-var inventory: Dictionary[int, Dictionary] = {}
+var inventory: Dictionary[int, Dictionary] = { }
 var stats: CharacterStats
 var quick_slot: bool = false
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms].
-var cooldowns: Dictionary[int, Array] = {}
+var cooldowns: Dictionary[int, Array] = { }
 ## Draws the icon grayed (a duplicate Jump on a trigger layer).
 var gray_copy: bool = false:
 	set(value):
@@ -138,8 +138,12 @@ func _repaint() -> void:
 		return
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
 	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
-	UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin),
-			GRAYED if grayed else Color.WHITE)
+	UiNodeCanvas.texture(
+		_canvas,
+		sprite.texture,
+		Vector2(0, SIZE.y) - Vector2(sprite.origin),
+		GRAYED if grayed else Color.WHITE,
+	)
 	if count >= 0 and not grayed and not gray_copy:
 		_add_count(mini(count, MAX_COUNT))
 	# Cash items carry the "C" badge here too (KeySlotRenderer draws through the shared icon drawer).
@@ -171,8 +175,9 @@ func _show_final_attack() -> void:
 	if int(binding[0]) == KeyMapData.Type.SKILL:
 		var skill: SkillData = Assets.skill(int(binding[1]))
 		final_attack = skill != null and skill.is_final_attack()
-	var armed: bool = final_attack and stats != null \
-			and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) == int(binding[1])
+	var armed: bool = final_attack and stats != null and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) == int(
+			binding[1]
+		)
 	_effect.visible = armed
 	_unarmed.visible = final_attack and not armed
 
@@ -196,8 +201,13 @@ func _add_cooldown() -> void:
 		_add_number(str(left / 60000), Assets.ui_layout(DIGITS_UI), DIGITS, 0.0, false)
 	elif left >= 1000:
 		@warning_ignore("integer_division")
-		_add_number(str(left / 1000), Assets.ui_layout(COOLDOWN_UI), COOLDOWN_DIGITS % COOLDOWN_STYLE,
-				COOLDOWN_OVERLAP, true)
+		_add_number(
+			str(left / 1000),
+			Assets.ui_layout(COOLDOWN_UI),
+			COOLDOWN_DIGITS % COOLDOWN_STYLE,
+			COOLDOWN_OVERLAP,
+			true,
+		)
 
 
 ## [param text]'s digits from [param digits_path] of [param digits], [param overlap] px into each other: centered in

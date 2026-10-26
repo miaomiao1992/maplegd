@@ -29,44 +29,106 @@ enum WeaponType {
 
 ## Attack actions both clients number alike: the swings and stabs.
 const SWING_STAB_ACTIONS: Dictionary = {
-	5: &"swingO1", 6: &"swingO2", 7: &"swingO3", 8: &"swingOF",
-	9: &"swingT1", 10: &"swingT2", 11: &"swingT3", 12: &"swingTF",
-	13: &"swingP1", 14: &"swingP2", 15: &"swingPF",
-	16: &"stabO1", 17: &"stabO2", 18: &"stabOF", 19: &"stabT1", 20: &"stabT2", 21: &"stabTF",
+	5: &"swingO1",
+	6: &"swingO2",
+	7: &"swingO3",
+	8: &"swingOF",
+	9: &"swingT1",
+	10: &"swingT2",
+	11: &"swingT3",
+	12: &"swingTF",
+	13: &"swingP1",
+	14: &"swingP2",
+	15: &"swingPF",
+	16: &"stabO1",
+	17: &"stabO2",
+	18: &"stabOF",
+	19: &"stabT1",
+	20: &"stabT2",
+	21: &"stabTF",
 }
 ## The other attack actions by client. v83 registers its actions in this order (0x4A38E7), with copies of
 ## swingO1-3 for claws (24-26) and of swingO1, swingO3 and stabO1 (28-30); Classic World drops the copies
 ## (claws throw with swingO1-3 themselves), so its shootF and proneStab move to 24 and 25, and its table goes on to
 ## the 2nd-job actions (combat.md 6: 26-34, 35-50, rushT 61, rushO 62; v83's numbers differ after 23).
 const CLIENT_ACTIONS: Dictionary = {
-	ClientRules.Client.CLASSIC_WORLD: {22: &"shoot1", 23: &"shoot2", 24: &"shootF", 25: &"proneStab", 26: &"prone",
-		27: &"heal", 28: &"fly", 29: &"jump", 30: &"sit", 31: &"ladder", 32: &"rope", 33: &"dead", 34: &"blink",
-		35: &"alert2", 36: &"alert3", 37: &"alert4", 38: &"alert5", 39: &"ladder2", 40: &"rope2", 41: &"shoot6",
-		42: &"magic1", 43: &"magic2", 44: &"magic3", 45: &"burster1", 46: &"burster2", 47: &"savage",
-		48: &"avenger", 49: &"assaulter", 50: &"prone2", 61: &"rushT", 62: &"rushO"},
-	ClientRules.Client.V83: {22: &"shoot1", 23: &"shoot2", 24: &"swingO1", 25: &"swingO2", 26: &"swingO3",
-			27: &"shootF", 28: &"swingO1", 29: &"swingO3", 30: &"stabO1", 32: &"proneStab"},
+	ClientRules.Client.CLASSIC_WORLD: {
+		22: &"shoot1",
+		23: &"shoot2",
+		24: &"shootF",
+		25: &"proneStab",
+		26: &"prone",
+		27: &"heal",
+		28: &"fly",
+		29: &"jump",
+		30: &"sit",
+		31: &"ladder",
+		32: &"rope",
+		33: &"dead",
+		34: &"blink",
+		35: &"alert2",
+		36: &"alert3",
+		37: &"alert4",
+		38: &"alert5",
+		39: &"ladder2",
+		40: &"rope2",
+		41: &"shoot6",
+		42: &"magic1",
+		43: &"magic2",
+		44: &"magic3",
+		45: &"burster1",
+		46: &"burster2",
+		47: &"savage",
+		48: &"avenger",
+		49: &"assaulter",
+		50: &"prone2",
+		61: &"rushT",
+		62: &"rushO",
+	},
+	ClientRules.Client.V83: {
+		22: &"shoot1",
+		23: &"shoot2",
+		24: &"swingO1",
+		25: &"swingO2",
+		26: &"swingO3",
+		27: &"shootF",
+		28: &"swingO1",
+		29: &"swingO3",
+		30: &"stabO1",
+		32: &"proneStab",
+	},
 }
 ## Action used when attacking while lying down ("proneStab"), by client.
-const PRONE_ACTIONS: Dictionary = {
-	ClientRules.Client.CLASSIC_WORLD: 25,
-	ClientRules.Client.V83: 32,
-}
+const PRONE_ACTIONS: Dictionary = { ClientRules.Client.CLASSIC_WORLD: 25, ClientRules.Client.V83: 32 }
 ## Melee actions by the weapon's "attack" type (v83 0xBDAFD8, Classic World 0x143AE46F0: row 2 × type − 2;
 ## the rows between are skills' alternates). The clients differ only in type 9.
 const MELEE_CHOICES: Dictionary = {
 	ClientRules.Client.CLASSIC_WORLD: {
-		1: [5, 6, 7, 16, 17], 2: [10, 13, 14, 19, 20], 3: [9, 11], 4: [9, 19], 5: [9, 10, 11, 16, 17], 6: [6],
-		7: [16, 17], 8: [16, 17], 9: [9, 10],
+		1: [5, 6, 7, 16, 17],
+		2: [10, 13, 14, 19, 20],
+		3: [9, 11],
+		4: [9, 19],
+		5: [9, 10, 11, 16, 17],
+		6: [6],
+		7: [16, 17],
+		8: [16, 17],
+		9: [9, 10],
 	},
 	ClientRules.Client.V83: {
-		1: [5, 6, 7, 16, 17], 2: [10, 13, 14, 19, 20], 3: [9, 11], 4: [9, 19], 5: [9, 10, 11, 16, 17], 6: [6],
-		7: [16, 17], 8: [16, 17], 9: [9, 10, 10],
+		1: [5, 6, 7, 16, 17],
+		2: [10, 13, 14, 19, 20],
+		3: [9, 11],
+		4: [9, 19],
+		5: [9, 10, 11, 16, 17],
+		6: [6],
+		7: [16, 17],
+		8: [16, 17],
+		9: [9, 10, 10],
 	},
 }
 ## The alternate (Final Attack) melee rows by the weapon's "attack" type (combat.md 6); a bow's alternate shot is
 ## shootF.
-const FINAL_ATTACK_CHOICES: Dictionary = {1: [8, 18], 2: [15, 21], 3: [24], 5: [12, 18], 8: [16]}
+const FINAL_ATTACK_CHOICES: Dictionary = { 1: [8, 18], 2: [15, 21], 3: [24], 5: [12, 18], 8: [16] }
 const FINAL_ATTACK_SHOT: int = 24
 ## Rush (Fighter, Page, Spearman) picks its action by weapon, not at random: entry 0 with a two-handed weapon
 ## (types 40-59), else entry 1 (combat.md 6).
@@ -75,28 +137,39 @@ const TWO_HANDED_TYPES := Vector2i(40, 59)
 ## Shot actions by the weapon's "attack" type (v83 0xBDB188, Classic World 0x143AE48A0, same rows): bows
 ## shoot1, crossbows shoot2, claws throw with a swing. Guns (pirates) are left out.
 const SHOOT_CHOICES: Dictionary = {
-	ClientRules.Client.CLASSIC_WORLD: {3: [22], 4: [23], 7: [5, 6, 7]},
-	ClientRules.Client.V83: {3: [22], 4: [23], 7: [24, 25, 26]},
+	ClientRules.Client.CLASSIC_WORLD: { 3: [22], 4: [23], 7: [5, 6, 7] },
+	ClientRules.Client.V83: { 3: [22], 4: [23], 7: [24, 25, 26] },
 }
 ## Weapon types whose basic attacks hit with the "sword" effects; the rest of the weapons use "mace"
 ## (0x75A628).
-const SWORD_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_SWORD, WeaponType.ONE_HANDED_AXE,
-		WeaponType.DAGGER, WeaponType.TWO_HANDED_SWORD, WeaponType.TWO_HANDED_AXE, WeaponType.SPEAR,
-		WeaponType.POLEARM]
-const MACE_HIT_TYPES: Array[WeaponType] = [WeaponType.ONE_HANDED_BLUNT, WeaponType.WAND, WeaponType.STAFF,
-		WeaponType.TYPE_39, WeaponType.TWO_HANDED_BLUNT, WeaponType.BOW, WeaponType.CROSSBOW, WeaponType.CLAW,
-		WeaponType.KNUCKLE, WeaponType.GUN]
+const SWORD_HIT_TYPES: Array[WeaponType] = [
+	WeaponType.ONE_HANDED_SWORD,
+	WeaponType.ONE_HANDED_AXE,
+	WeaponType.DAGGER,
+	WeaponType.TWO_HANDED_SWORD,
+	WeaponType.TWO_HANDED_AXE,
+	WeaponType.SPEAR,
+	WeaponType.POLEARM,
+]
+const MACE_HIT_TYPES: Array[WeaponType] = [
+	WeaponType.ONE_HANDED_BLUNT,
+	WeaponType.WAND,
+	WeaponType.STAFF,
+	WeaponType.TYPE_39,
+	WeaponType.TWO_HANDED_BLUNT,
+	WeaponType.BOW,
+	WeaponType.CROSSBOW,
+	WeaponType.CLAW,
+	WeaponType.KNUCKLE,
+	WeaponType.GUN,
+]
 ## Final ("F") attack actions use the "F" hit effect; the others pick "1" or "2" at random
 ## (is_final_attack_action 0x1420404C0, mask 0x1249000: swingTF, swingPF, stabOF, stabTF and shootF).
 const FINAL_ACTIONS: Array[int] = [12, 15, 18, 21, 24]
 ## The barehands pseudo-weapon's afterimage, which marks it.
 const BAREHANDS_AFTERIMAGE: String = "barehands"
 ## How far ranged weapons shoot (CSkillInfo::GetShootRange 0x14080EAD0 with no skill).
-const SHOOT_RANGES: Dictionary = {
-	WeaponType.BOW: 300,
-	WeaponType.CROSSBOW: 300,
-	WeaponType.CLAW: 200,
-}
+const SHOOT_RANGES: Dictionary = { WeaponType.BOW: 300, WeaponType.CROSSBOW: 300, WeaponType.CLAW: 200 }
 ## Attack speeds stay within these (weapon "attackSpeed" plus boosters, 0x765066).
 const MIN_SPEED: int = 2
 const MAX_SPEED: int = 10
@@ -271,8 +344,11 @@ static func get_hit_ms(body: AvatarPartData, action_name: StringName, scaled_dur
 		negative += -frame.delay if frame.delay < 0 else 0
 	if duration <= 0:
 		return DEFAULT_HIT_MS
-	var hit_time: int = negative if is_pieced(get_action_id(action_name)) \
-			else duration - absi((frames[-1] as AvatarFrameData).delay)
+	var hit_time: int = (
+		negative
+		if is_pieced(get_action_id(action_name))
+		else duration - absi((frames[-1] as AvatarFrameData).delay)
+	)
 	@warning_ignore("integer_division")
 	return hit_time * scaled_duration / duration
 
@@ -282,8 +358,14 @@ static func get_hit_ms(body: AvatarPartData, action_name: StringName, scaled_dur
 ## mastery skill's level, 0 without one (0x764795 → 0x764AFE, e.g. Sword Mastery 1100000 / 1200000: 1 at
 ## Lv 1-2 up to 10 at Lv 19-20), so leveling the skill lengthens the reach. With [param max_reach], the area
 ## reaches no farther in front than that (Classic World's melee try of a ranged weapon: 65 px).
-static func get_range(weapon: AvatarPartData, action: int, at: Vector2i, facing_left: bool,
-		mastery: int = 0, max_reach: int = -1) -> Rect2i:
+static func get_range(
+	weapon: AvatarPartData,
+	action: int,
+	at: Vector2i,
+	facing_left: bool,
+	mastery: int = 0,
+	max_reach: int = -1,
+) -> Rect2i:
 	var afterimage: AfterimageData = Assets.afterimage(str(weapon.info.get("afterImage", "")))
 	if afterimage == null:
 		return Rect2i()

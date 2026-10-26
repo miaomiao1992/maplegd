@@ -24,16 +24,18 @@ static func instantiate(ui_name: String) -> Control:
 ## Keeps [param edit] to printable ASCII (the client's font has nothing else): other characters are dropped as they
 ## are typed or pasted.
 static func ascii_only(edit: LineEdit) -> void:
-	edit.text_changed.connect(func(typed: String) -> void:
-		var kept: String = ""
-		for character: String in typed:
-			var code: int = character.unicode_at(0)
-			if code >= ASCII_FIRST and code <= ASCII_LAST:
-				kept += character
-		if kept != typed:
-			var caret: int = edit.caret_column - (typed.length() - kept.length())
-			edit.text = kept
-			edit.caret_column = clampi(caret, 0, kept.length()))
+	edit.text_changed.connect(
+		func(typed: String) -> void:
+			var kept: String = ""
+			for character: String in typed:
+				var code: int = character.unicode_at(0)
+				if code >= ASCII_FIRST and code <= ASCII_LAST:
+					kept += character
+			if kept != typed:
+				var caret: int = edit.caret_column - (typed.length() - kept.length())
+				edit.text = kept
+				edit.caret_column = clampi(caret, 0, kept.length()),
+	)
 
 
 ## Canvas [param path] drawn with its origin at [param at] (null when missing).
@@ -100,8 +102,9 @@ static func text(value: String, font_size: int, bold: bool, color: Color, antial
 
 ## How wide [param value] is in [param label]'s font.
 static func text_width(label: UiText, value: String) -> float:
-	return label.font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x \
-			if label.font != null else 0.0
+	return (
+		label.font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x if label.font != null else 0.0
+	)
 
 
 ## Places [param label] so its text is centered on x [param center_x] with its top at [param top].

@@ -69,8 +69,14 @@ const LOCKED_TIP: String = "%s Level %d or higher is required to craft."
 ## master's map).
 const NEAR_TOOL_TEXT: String = "You can craft them near the %s in %s."
 const APPRENTICE_TEXT: String = "%s in %s is looking for an apprentice to teach %s.\r\nIt seems you'll need to be at least level 10 to become his apprentice."
-const TOWNS: Array[String] = ["Perion", "Kerning City and Perion", "Ellinia", "Henesys and Ellinia",
-	"Henesys and Kerning City", "Ellinia and Sleepywood"]
+const TOWNS: Array[String] = [
+	"Perion",
+	"Kerning City and Perion",
+	"Ellinia",
+	"Henesys and Ellinia",
+	"Henesys and Kerning City",
+	"Ellinia and Sleepywood",
+]
 const MASTERS: Array[int] = [504, 503, 303, 208, 401, 602]
 const MASTER_TOWNS: Array[String] = ["Perion", "Perion", "Ellinia", "Henesys", "Kerning City", "Sleepywood"]
 const MESO_ICON_ITEM: int = 9000001
@@ -104,9 +110,10 @@ const TOOL_TIP: NodePath = ^"ToolTip"
 ## The profession shown, the character's profession levels and EXP (skill id → value), the held count of an item
 ## id, the character's mesos and whether a craft is running (set by [CraftingClient]).
 var profession: int = 0
-var levels: Dictionary = {}
-var exps: Dictionary = {}
-var count_of: Callable = func(_item_id: int) -> int: return 0
+var levels: Dictionary = { }
+var exps: Dictionary = { }
+var count_of: Callable = func(_item_id: int) -> int:
+	return 0
 var mesos: int = 0
 var crafting: bool = false
 var _layout: UiLayoutData
@@ -116,7 +123,7 @@ var _first: int = 0
 var _scroll: UiScrollBar
 var _additive: TextureButton
 var _count_edit: LineEdit
-var _buttons: Dictionary[String, TextureButton] = {}
+var _buttons: Dictionary[String, TextureButton] = { }
 var _tool_tip: MinimapToolTip
 var _gray: Material
 var _grab: Variant = null
@@ -155,8 +162,11 @@ func build_extras() -> void:
 	additive.name = String(ADDITIVE_CHECK)
 	additive.toggle_mode = true
 	additive.position = Vector2(layout.get_vector("check:additive/lt")) + CHECK_OFFSET
-	for state: Array in [["unchecked", &"texture_normal"], ["checked", &"texture_pressed"],
-			["unchecked_disabled", &"texture_disabled"]]:
+	for state: Array in [
+		["unchecked", &"texture_normal"],
+		["checked", &"texture_pressed"],
+		["unchecked_disabled", &"texture_disabled"],
+	]:
 		var canvas: SpriteData = layout.get_canvas("check:additive/" + str(state[0]))
 		if canvas != null:
 			additive.set(state[1], canvas.texture)
@@ -207,11 +217,16 @@ func _ready() -> void:
 		return
 	_gray = CraftingEntry.make_gray_material()
 	_scroll = get_node(SCROLL)
-	_scroll.scrolled.connect(func(first: int) -> void:
-		_first = first
-		_update_content())
+	_scroll.scrolled.connect(
+		func(first: int) -> void:
+			_first = first
+			_update_content(),
+	)
 	_additive = get_node(ADDITIVE_CHECK)
-	_additive.toggled.connect(func(_on: bool) -> void: refresh())
+	_additive.toggled.connect(
+		func(_on: bool) -> void:
+			refresh(),
+	)
 	for button_name: String in BUTTON_NAMES:
 		var button: TextureButton = get_node(button_name)
 		Hud.add_button_sounds(button)
@@ -224,7 +239,10 @@ func _ready() -> void:
 	var close: TextureButton = get_node_or_null(CLOSE)
 	if close != null:
 		Hud.add_button_sounds(close)
-		close.pressed.connect(func() -> void: close_requested.emit())
+		close.pressed.connect(
+			func() -> void:
+				close_requested.emit(),
+		)
 	_tool_tip = get_node(TOOL_TIP)
 	show_profession(profession)
 
@@ -242,7 +260,7 @@ func show_profession(shown: int) -> void:
 
 ## The selected recipe, {} when there is none.
 func get_selected() -> Dictionary:
-	return _recipes[_selected] if _selected < _recipes.size() else {}
+	return _recipes[_selected] if _selected < _recipes.size() else { }
 
 
 func get_count() -> int:
@@ -269,8 +287,9 @@ func refresh() -> void:
 		_additive.button_pressed = false
 	# CRAFT turns gray only for materials or the skill level (CheckCanCraft 3 / 6); short mesos leave it live and the
 	# click shows SP 6026 (audit CIV-6).
-	var most: int = Crafting.get_max_count(recipe, count_of, MESOS_IGNORED, _additive.button_pressed) \
-			if not recipe.is_empty() else 0
+	var most: int = (
+		Crafting.get_max_count(recipe, count_of, MESOS_IGNORED, _additive.button_pressed) if not recipe.is_empty() else 0
+	)
 	var can_craft: bool = learned and not recipe.is_empty() and get_level() >= int(recipe["skill_level"]) and most >= 1
 	_buttons["craft"].visible = not crafting
 	_buttons["cancel"].visible = crafting
@@ -304,8 +323,14 @@ func _build_header(layout: UiLayoutData, content: Control) -> void:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.position = Vector2(layout.get_vector("vector:categoryIcon"))
 	header.add_child(icon)
-	header.add_child(_make_text("Level", Vector2(layout.get_vector("vector:skillLevel")), TEXT_COLOR,
-			Assets.ui_font(FONT_SIZE, true, "arial", true)))
+	header.add_child(
+		_make_text(
+			"Level",
+			Vector2(layout.get_vector("vector:skillLevel")),
+			TEXT_COLOR,
+			Assets.ui_font(FONT_SIZE, true, "arial", true),
+		)
+	)
 	var lt := Vector2(layout.get_vector("gaugeBar:skill/lt"))
 	var gauge: Control = _add_group(header, "Gauge")
 	gauge.position = lt
@@ -319,10 +344,10 @@ func _build_header(layout: UiLayoutData, content: Control) -> void:
 
 func _build_apprentice_page(content: Control) -> void:
 	var page: Control = _add_group(content, "Apprentice")
-	var master := TextureRect.new()
-	master.name = "Master"
-	master.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.add_child(master)
+	var master_icon := TextureRect.new()
+	master_icon.name = "Master"
+	master_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(master_icon)
 	for index: int in APPRENTICE_LINES:
 		page.add_child(_make_text("Line%d" % index, Vector2.ZERO, Color.BLACK))
 
@@ -349,8 +374,12 @@ func _build_panel(layout: UiLayoutData, content: Control) -> void:
 	icon.name = "Icon"
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(icon)
-	var title: UiText = _make_text("Title", Vector2(layout.get_vector("vector:resultTitle")), Color.WHITE,
-			Assets.ui_font(TITLE_SIZE, true))
+	var title: UiText = _make_text(
+		"Title",
+		Vector2(layout.get_vector("vector:resultTitle")),
+		Color.WHITE,
+		Assets.ui_font(TITLE_SIZE, true),
+	)
 	title.font_size = TITLE_SIZE
 	panel.add_child(title)
 	panel.add_child(_make_text("Explain", Vector2(layout.get_vector("vector:resultExplain")), Color.WHITE))
@@ -414,8 +443,9 @@ func _on_button(button_name: String) -> void:
 	var recipe: Dictionary = get_selected()
 	match button_name:
 		"plus", "minus":
-			var most: int = maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1) \
-					if not recipe.is_empty() else 1
+			var most: int = (
+				maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1) if not recipe.is_empty() else 1
+			)
 			var step: int = 1 if button_name == "plus" else -1
 			_count_edit.text = str(clampi(get_count() + step, 1, mini(most, Crafting.MAX_COUNT)))
 		"craft":
@@ -439,8 +469,9 @@ func _on_count_typed(typed: String) -> void:
 			_count_edit.text = ""
 		return
 	var recipe: Dictionary = get_selected()
-	var most: int = maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1) \
-			if not recipe.is_empty() else 1
+	var most: int = (
+		maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1) if not recipe.is_empty() else 1
+	)
 	var clamped: String = str(clampi(int(digits), 1, mini(most, Crafting.MAX_COUNT)))
 	if clamped != typed:
 		_count_edit.text = clamped
@@ -486,8 +517,10 @@ func _update_header() -> void:
 	var percent: UiText = get_node(PERCENT)
 	percent.text = "%.2f%%" % progress
 	percent.position.x = floorf((lt.x + rb.x) / 2.0 - _width(percent.font, percent.text) / 2.0)
-	(get_node(MESSAGE) as UiText).text = NEAR_TOOL_TEXT % [_npc_name(Crafting.get_station(profession)),
-			TOWNS[profession]]
+	(get_node(MESSAGE) as UiText).text = NEAR_TOOL_TEXT % [
+		_npc_name(Crafting.get_station(profession)),
+		TOWNS[profession],
+	]
 
 
 ## The gauge's fill: 2 px caps around the stretched 1 px middle, [param progress] % of [param width].
@@ -512,13 +545,15 @@ func _update_apprentice_page() -> void:
 		page.visible = false
 		return
 	var center: Vector2 = (-Vector2(cover.origin) + cover.texture.get_size() / 2.0).floor()
-	var master: NpcData = Assets.npc(MASTERS[profession])
-	var stand: SpriteAnimationData = master.get_animation(Npc.STAND_ANIMATION) if master != null else null
+	var master_npc: NpcData = Assets.npc(MASTERS[profession])
+	var stand: SpriteAnimationData = master_npc.get_animation(Npc.STAND_ANIMATION) if master_npc != null else null
 	var frame: SpriteData = stand.frames[0] if stand != null and not stand.frames.is_empty() else null
 	var feet: Vector2 = Vector2(frame.origin) if frame != null else Vector2.ZERO
 	CraftingEntry.place(get_node(MASTER), frame, center + MASTER_FEET - feet)
-	var lines: PackedStringArray = (APPRENTICE_TEXT % [_npc_name(MASTERS[profession]), MASTER_TOWNS[profession],
-			Crafting.PROFESSION_NAMES[profession]]).split("\r\n")
+	var lines: PackedStringArray = (
+		APPRENTICE_TEXT
+		% [_npc_name(MASTERS[profession]), MASTER_TOWNS[profession], Crafting.PROFESSION_NAMES[profession]]
+	).split("\r\n")
 	for index: int in APPRENTICE_LINES:
 		var line: UiText = page.get_node("Line%d" % index)
 		line.text = lines[index] if index < lines.size() else ""
@@ -552,8 +587,11 @@ func _update_panel(recipe: Dictionary) -> void:
 	var icon_rect: TextureRect = get_node(RESULT_ICON)
 	icon_rect.visible = icon != null
 	if icon != null:
-		CraftingEntry.place(icon_rect, icon, Vector2(_layout.get_vector("vector:resultIcon")) + ItemSlot.ICON_BASE
-				- Vector2(icon.origin))
+		CraftingEntry.place(
+			icon_rect,
+			icon,
+			Vector2(_layout.get_vector("vector:resultIcon")) + ItemSlot.ICON_BASE - Vector2(icon.origin),
+		)
 	(get_node(RESULT_TITLE) as UiText).text = _item_name(result_id)
 	(get_node(RESULT_EXPLAIN) as UiText).text = CRAFT_TEXT % [int(recipe["result_count"]), _item_name(result_id)]
 	(get_node(TOOL_NAME) as UiText).text = _npc_name(Crafting.get_station(profession))
@@ -586,8 +624,9 @@ func _update_result_count(count: int) -> void:
 	var x: float = 0.0
 	for index: int in digits.get_child_count():
 		var rect: TextureRect = digits.get_child(index)
-		var sprite: SpriteData = basic.get_canvas("ItemNo/" + text[index]) \
-				if basic != null and index < text.length() else null
+		var sprite: SpriteData = (
+			basic.get_canvas("ItemNo/" + text[index]) if basic != null and index < text.length() else null
+		)
 		rect.visible = sprite != null
 		if sprite == null:
 			continue
@@ -639,8 +678,11 @@ func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		if _get_list_rect().has_point(click.position):
-			_scroll.set_range(maxi(_recipes.size(), LIST_ROWS), LIST_ROWS,
-					_first + (1 if click.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
+			_scroll.set_range(
+				maxi(_recipes.size(), LIST_ROWS),
+				LIST_ROWS,
+				_first + (1 if click.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1),
+			)
 			_first = _scroll.first
 			_update_content()
 		accept_event()

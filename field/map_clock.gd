@@ -20,7 +20,8 @@ const SECONDS_PER_DAY: int = 86400
 ## The clock's area in map coordinates.
 var area := Rect2i()
 ## The field's clock (Callable() -> int, field ms).
-var get_now: Callable = func() -> int: return 0
+var get_now: Callable = func() -> int:
+	return 0
 
 ## The time of day (seconds) at [member _set_ms]; −1 until set.
 var _set_seconds: int = -1

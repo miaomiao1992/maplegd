@@ -21,12 +21,21 @@ static func get_table() -> ShopTableData:
 
 ## The citizenship towns' shops (cw-systems.md §25): their grade-gated rows need active citizenship there. Raymond
 ## 232, Oak 233, Flint 234 (Henesys); Max 428, Weston 429, Ben 430 (Kerning City).
-const SHOP_TOWNS: Dictionary[int, int] = {232: Citizenship.HENESYS, 233: Citizenship.HENESYS,
-	234: Citizenship.HENESYS, 428: Citizenship.KERNING, 429: Citizenship.KERNING, 430: Citizenship.KERNING}
+const SHOP_TOWNS: Dictionary[int, int] = {
+	232: Citizenship.HENESYS,
+	233: Citizenship.HENESYS,
+	234: Citizenship.HENESYS,
+	428: Citizenship.KERNING,
+	429: Citizenship.KERNING,
+	430: Citizenship.KERNING,
+}
 ## The shops whose goods take the citizen discount (assumed from the wiki's "buff potions, pet food, return scrolls,
 ## some general-store items": the general stores and Dr. Faymus 410; the per-item tags are server-side).
-const DISCOUNT_SHOPS: Dictionary[int, int] = {232: Citizenship.HENESYS, 428: Citizenship.KERNING,
-	410: Citizenship.KERNING}
+const DISCOUNT_SHOPS: Dictionary[int, int] = {
+	232: Citizenship.HENESYS,
+	428: Citizenship.KERNING,
+	410: Citizenship.KERNING,
+}
 
 
 ## Whether NPC [param npc_id] runs a shop.
@@ -44,17 +53,27 @@ static func open(session: ClientSession, npc_id: int) -> void:
 	for row: ShopItemData in rows:
 		var item: ItemData = Assets.item(row.item_id)
 		var rechargeable: bool = ItemData.is_rechargeable(row.item_id)
-		var good: Dictionary = {"item_id": row.item_id, "price": get_price(session.character, npc_id, row),
-			"base_price": row.price, "quantity": 1,
+		var good: Dictionary = {
+			"item_id": row.item_id,
+			"price": get_price(session.character, npc_id, row),
+			"base_price": row.price,
+			"quantity": 1,
 			"unit_price": item.get_unit_price() if item != null and rechargeable else 0.0,
-			"max_per_slot": item.get_slot_max() if item != null else 1, "level_limit": 0}
+			"max_per_slot": item.get_slot_max() if item != null else 1,
+			"level_limit": 0,
+		}
 		good.merge(_get_lock(session.character, npc_id, row))
 		goods.append(good)
 	session.character.shop_npc = npc_id
-	var buy_back: Array = get_buy_back(session.character).map(func(sold: Dictionary) -> Dictionary:
-		return {"item_id": int(sold["entry"][0]), "count": int(sold["entry"][1]), "price": int(sold["price"])})
-	var town_background: int = SHOP_TOWNS.get(npc_id, 0) if not rows.is_empty() \
-			and (rows[0] as ShopItemData).citizen_grade > 0 else 0
+	var buy_back: Array = get_buy_back(session.character).map(
+		func(sold: Dictionary) -> Dictionary:
+			return { "item_id": int(sold["entry"][0]), "count": int(sold["entry"][1]), "price": int(sold["price"]) },
+	)
+	var town_background: int = (
+		SHOP_TOWNS.get(npc_id, 0)
+		if (not rows.is_empty() and (rows[0] as ShopItemData).citizen_grade > 0)
+		else 0
+	)
 	session.send_to_client(Packet.shop_open(npc_id, goods, buy_back, town_background))
 
 
@@ -66,8 +85,10 @@ static func get_price(character: ServerCharacter, npc_id: int, row: ShopItemData
 	var citizenship: String = ServerCitizenship.get_text(character)
 	if town == 0 or Citizenship.get_active_town(citizenship) != town:
 		return row.price
-	var discounted: int = Citizenship.apply_discount(row.price,
-			Citizenship.get_shop_discount(Citizenship.get_active_grade(citizenship)))
+	var discounted: int = Citizenship.apply_discount(
+		row.price,
+		Citizenship.get_shop_discount(Citizenship.get_active_grade(citizenship)),
+	)
 	var item: ItemData = Assets.item(row.item_id)
 	var floor_price: float = 0.7 * item.get_sell_price(1) if item != null else 0.0
 	return row.price if discounted < floor_price else discounted
@@ -78,13 +99,13 @@ static func get_price(character: ServerCharacter, npc_id: int, row: ShopItemData
 static func _get_lock(character: ServerCharacter, npc_id: int, row: ShopItemData) -> Dictionary:
 	var town: int = SHOP_TOWNS.get(npc_id, 0)
 	if row.citizen_grade <= 0 or town == 0:
-		return {}
+		return { }
 	var citizenship: String = ServerCitizenship.get_text(character)
 	if Citizenship.get_active_town(citizenship) != town:
-		return {"locked_town": Citizenship.TOWN_NAMES[town]}
+		return { "locked_town": Citizenship.TOWN_NAMES[town] }
 	if Citizenship.get_active_grade(citizenship) < row.citizen_grade:
-		return {"locked_grade": row.citizen_grade}
-	return {}
+		return { "locked_grade": row.citizen_grade }
+	return { }
 
 
 ## A shop request: buy, sell, recharge or close.
@@ -135,12 +156,17 @@ static func _buy(session: ClientSession, message: Dictionary) -> int:
 		return Packet.SHOP_UNKNOWN_ERROR
 	var row: ShopItemData = rows[index]
 	var item: ItemData = Assets.item(row.item_id)
-	if row.item_id != int(message.get("item_id", 0)) or item == null \
-			or not _get_lock(session.character, session.character.shop_npc, row).is_empty():
+	if (
+		row.item_id != int(message.get("item_id", 0)) or item == null
+		or not _get_lock(session.character, session.character.shop_npc, row).is_empty()
+	):
 		return Packet.SHOP_UNKNOWN_ERROR
 	var rechargeable: bool = ItemData.is_rechargeable(row.item_id)
-	var quantity: int = 1 if rechargeable or ItemData.get_tab(row.item_id) == ItemData.Tab.EQUIP \
-			else clampi(int(message.get("quantity", 1)), 1, item.get_slot_max())
+	var quantity: int = (
+		1
+		if rechargeable or ItemData.get_tab(row.item_id) == ItemData.Tab.EQUIP
+		else clampi(int(message.get("quantity", 1)), 1, item.get_slot_max())
+	)
 	var count: int = item.get_slot_max() if rechargeable else quantity
 	var cost: int = get_price(session.character, session.character.shop_npc, row) * quantity
 	var stats: CharacterStats = session.character.stats
@@ -149,7 +175,7 @@ static func _buy(session: ClientSession, message: Dictionary) -> int:
 		return Packet.SHOP_UNKNOWN_ERROR
 	if cost > stats.meso:
 		return Packet.SHOP_NO_MESOS
-	var item_stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(row.item_id) != 0 else {}
+	var item_stats: Dictionary = EquipSlots.make_stats(item.info) if EquipSlots.get_slot(row.item_id) != 0 else { }
 	var changed: Dictionary = session.character.inventory.add(row.item_id, count, item.get_slot_max(), item_stats)
 	if changed.is_empty():
 		return Packet.SHOP_INVENTORY_FULL
@@ -164,14 +190,17 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	var tab: int = int(message.get("tab", 0))
 	var slot: int = int(message.get("slot", 0))
 	var inventory: Inventory = session.character.inventory
-	var held: Array = inventory.tabs.get(tab, {}).get(slot, [])
+	var held: Array = inventory.tabs.get(tab, { }).get(slot, [])
 	if slot <= 0 or held.is_empty() or int(held[0]) != int(message.get("item_id", 0)):
 		return Packet.SHOP_UNKNOWN_ERROR
 	var item: ItemData = Assets.item(int(held[0]))
 	if item == null or not ItemData.is_sellable(item.id):
 		return Packet.SHOP_UNKNOWN_ERROR
-	var quantity: int = int(held[1]) if ItemData.is_rechargeable(item.id) \
-			else clampi(int(message.get("quantity", 1)), 1, int(held[1]))
+	var quantity: int = (
+		int(held[1])
+		if ItemData.is_rechargeable(item.id)
+		else clampi(int(message.get("quantity", 1)), 1, int(held[1]))
+	)
 	var gain: int = item.get_sell_price(quantity)
 	var stats: CharacterStats = session.character.stats
 	if stats.meso + gain > MESO_CAP:
@@ -184,10 +213,12 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 		return Packet.SHOP_UNKNOWN_ERROR
 	# One-of-a-kind items can't be bought back (SP 1207).
 	if not ItemData.is_one_of_a_kind(int(sold[0])):
-		get_buy_back(session.character).append({"entry": sold, "price": gain})
+		get_buy_back(session.character).append({ "entry": sold, "price": gain })
 	stats.meso += gain
-	var left: Array = inventory.tabs.get(tab, {}).get(slot, [])
-	session.send_to_client(Packet.inventory_operation(tab, {slot: left if not left.is_empty() else [int(held[0]), 0]}))
+	var left: Array = inventory.tabs.get(tab, { }).get(slot, [])
+	session.send_to_client(
+		Packet.inventory_operation(tab, { slot: left if not left.is_empty() else [int(held[0]), 0] })
+	)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.SHOP_OK
 
@@ -216,8 +247,12 @@ static func _buy_back(session: ClientSession, index: int) -> int:
 		return Packet.SHOP_UNKNOWN_ERROR
 	if price > stats.meso:
 		return Packet.SHOP_NO_MESOS
-	var changed: Dictionary = session.character.inventory.add(item.id, int(entry[1]), item.get_slot_max(),
-			entry[2] if entry.size() > 2 else {})
+	var changed: Dictionary = session.character.inventory.add(
+		item.id,
+		int(entry[1]),
+		item.get_slot_max(),
+		entry[2] if entry.size() > 2 else { },
+	)
 	if changed.is_empty():
 		return Packet.SHOP_INVENTORY_FULL
 	buy_back.remove_at(index)
@@ -231,11 +266,13 @@ static func _buy_back(session: ClientSession, index: int) -> int:
 ## only for items the shop sells.
 static func _recharge(session: ClientSession, slot: int) -> int:
 	var inventory: Inventory = session.character.inventory
-	var held: Array = inventory.tabs.get(ItemData.Tab.USE, {}).get(slot, [])
+	var held: Array = inventory.tabs.get(ItemData.Tab.USE, { }).get(slot, [])
 	if held.is_empty() or not ItemData.is_rechargeable(int(held[0])):
 		return Packet.SHOP_UNKNOWN_ERROR
 	var listed: bool = _get_rows(session.character.shop_npc).any(
-			func(row: ShopItemData) -> bool: return row.item_id == int(held[0]))
+		func(row: ShopItemData) -> bool:
+			return row.item_id == int(held[0]),
+	)
 	var item: ItemData = Assets.item(int(held[0]))
 	if not listed or item == null:
 		return Packet.SHOP_UNKNOWN_ERROR
@@ -248,6 +285,6 @@ static func _recharge(session: ClientSession, slot: int) -> int:
 		return Packet.SHOP_NO_MESOS
 	stats.meso -= cost
 	held[1] = item.get_slot_max()
-	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, {slot: held.duplicate()}))
+	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: held.duplicate() }))
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
 	return Packet.SHOP_OK

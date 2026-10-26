@@ -132,20 +132,29 @@ func _ready() -> void:
 		return
 	var buy: TextureButton = get_node(^"Buy")
 	Hud.add_button_sounds(buy)
-	buy.pressed.connect(func() -> void:
-		if sn != 0:
-			buy_pressed.emit(sn))
+	buy.pressed.connect(
+		func() -> void:
+			if sn != 0:
+				buy_pressed.emit(sn),
+	)
 	var detail: TextureButton = get_node(^"Detail")
 	Hud.add_button_sounds(detail)
-	detail.pressed.connect(func() -> void:
-		if sn != 0:
-			detail_pressed.emit(sn))
+	detail.pressed.connect(
+		func() -> void:
+			if sn != 0:
+				detail_pressed.emit(sn),
+	)
 	var cart: TextureButton = get_node(^"Cart")
-	cart.pressed.connect(func() -> void:
-		if sn != 0:
-			cart_toggled.emit(sn))
-	mouse_exited.connect(func() -> void: _show_tip(false))
-	show_commodity(sn, {})
+	cart.pressed.connect(
+		func() -> void:
+			if sn != 0:
+				cart_toggled.emit(sn),
+	)
+	mouse_exited.connect(
+		func() -> void:
+			_show_tip(false),
+	)
+	show_commodity(sn, { })
 
 
 ## Shows commodity [param new_sn] ([param commodity]: its catalog fields; an empty one shows the empty cell).
@@ -158,13 +167,26 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 		return
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	var filled: bool = sn != 0 and not commodity.is_empty()
-	for node_name: String in ["Backgrnd", "Icon", "ItemName", "Quantity", "OriginalPrice", "Strike", "Buy", "Discount",
-			"Detail", "Cart", "Male", "Female"]:
+	for node_name: String in [
+		"Backgrnd",
+		"Icon",
+		"ItemName",
+		"Quantity",
+		"OriginalPrice",
+		"Strike",
+		"Buy",
+		"Discount",
+		"Detail",
+		"Cart",
+		"Male",
+		"Female",
+	]:
 		(get_node(node_name) as CanvasItem).visible = filled
 	(get_node(^"Empty") as CanvasItem).visible = not filled
 	for tag_name: String in CashShopData.TAGS.values():
-		(get_node("Tag_" + tag_name) as CanvasItem).visible = filled and not in_cart_tab \
-				and CashShopData.TAGS.get(int(commodity.get("Class", -1)), "") == tag_name
+		(get_node("Tag_" + tag_name) as CanvasItem).visible = (
+			filled and not in_cart_tab and CashShopData.TAGS.get(int(commodity.get("Class", -1)), "") == tag_name
+		)
 	(get_node(^"Frame") as CanvasItem).visible = filled and is_selected
 	if not filled:
 		return
@@ -210,7 +232,9 @@ func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in
 		var rate: int = (original_price - price) * 100 / original_price
 		var rate_text: UiText = discount.get_node(^"Rate")
 		rate_text.text = DISCOUNT_FORMAT % rate
-		rate_text.position.x = float(layout.get_vector(ROOT + "posDiscountRateText").x) - floorf(_width(rate_text) / 2.0)
+		rate_text.position.x = float(layout.get_vector(ROOT + "posDiscountRateText").x) - floorf(
+			_width(rate_text) / 2.0
+		)
 	(get_node(^"Detail") as CanvasItem).visible = detail
 	var cart: TextureButton = get_node(^"Cart")
 	# The detail button or the cart, never both (d4.c 0x141147187; live 18-55-25; audit P56-06).
@@ -242,12 +266,20 @@ func _show_tip(shown: bool) -> void:
 		host = host.get_parent_control()
 	if host == null:
 		return
-	var sale: Dictionary = {ItemToolTip.SALE_KEY: true}
+	var sale: Dictionary = { ItemToolTip.SALE_KEY: true }
 	if buy_left >= 0:
 		sale[ItemToolTip.SALE_LIMIT_KEY] = buy_left
 	var entry: Array = [_item_id, 1, sale] if shown and _item_id != 0 else []
-	_tip_key = ItemToolTip.update_hover(host, _tips, _tip_key, "%d:%d" % [sn, _item_id] if not entry.is_empty() else "",
-			entry, {}, null, false)
+	_tip_key = ItemToolTip.update_hover(
+		host,
+		_tips,
+		_tip_key,
+		"%d:%d" % [sn, _item_id] if not entry.is_empty() else "",
+		entry,
+		{ },
+		null,
+		false,
+	)
 
 
 ## [param points] with thousands commas ("35,000").
@@ -275,8 +307,12 @@ static func _make_text(text_name: String, at: Vector2) -> UiText:
 ## −its origin.
 static func _make_state_button(layout: UiLayoutData, path: String) -> TextureButton:
 	var button := TextureButton.new()
-	var states: Dictionary = {"normal": "texture_normal", "pressed": "texture_pressed", "disabled": "texture_disabled",
-		"mouseOver": "texture_hover"}
+	var states: Dictionary = {
+		"normal": "texture_normal",
+		"pressed": "texture_pressed",
+		"disabled": "texture_disabled",
+		"mouseOver": "texture_hover",
+	}
 	for state: String in states:
 		var frame: SpriteData = layout.get_canvas("%s/%s/0" % [path, state])
 		if frame != null:
@@ -288,8 +324,9 @@ static func _make_state_button(layout: UiLayoutData, path: String) -> TextureBut
 
 
 static func _width(line: UiText) -> float:
-	return line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.font_size).x if line.font != null \
-			else 0.0
+	return (
+		line.font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.font_size).x if line.font != null else 0.0
+	)
 
 
 ## [param text] cut to [param room] px with "..." (the whole text when it fits).
