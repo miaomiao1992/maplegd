@@ -168,7 +168,8 @@ static func _give(server: GameServer, session: ClientSession, command: String, a
 	match command:
 		"mesos":
 			var stats: CharacterStats = target.character.stats
-			stats.meso = clampi(stats.meso + amount, 0, 2147483647)
+			# A GM edit clamps to 0..the meso cap (CW mesos are 64-bit; drops.md 28).
+			stats.meso = clampi(stats.meso + amount, 0, ServerCharacter.MESO_CAP)
 			target.send_to_client(Packet.stat_changed(target.character.get_stat_values(["meso"])))
 			_reply(session, "%s now has %d mesos." % [target_name, stats.meso])
 		"mp":
