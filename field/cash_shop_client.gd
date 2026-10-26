@@ -125,7 +125,7 @@ func enter() -> void:
 	if not hud.exclusive_gate.can_send(true, 500):
 		return
 	hud.exclusive_gate.begin(true, 500)
-	send(Packet.cash_shop(CashShopRules.Action.ENTER))
+	send(CashShopPackets.cash_shop(CashShopRules.Action.ENTER))
 
 
 ## The Cash Shop button, key and Escape, and the inventory window's crates, stamps and palettes.
@@ -277,7 +277,7 @@ func exchange_for_stamp(slot: int) -> void:
 		EXCHANGE_QUESTION % item.item_name,
 		func() -> void:
 			hud.exclusive_gate.begin(true, STAMP_GATE_MS)
-			send(Packet.cash_shop(CashShopRules.Action.EXCHANGE_STAMP, { "slot": slot })),
+			send(CashShopPackets.cash_shop(CashShopRules.Action.EXCHANGE_STAMP, { "slot": slot })),
 	)
 
 
@@ -297,7 +297,10 @@ func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 		if not hud.exclusive_gate.begin(field.player_stats.hp > 0, STAMP_GATE_MS):
 			return
 		send(
-			Packet.cash_shop(CashShopRules.Action.USE_PALETTE, { "palette_slot": palette_slot, "deco_slot": deco_slot })
+			CashShopPackets.cash_shop(
+				CashShopRules.Action.USE_PALETTE,
+				{ "palette_slot": palette_slot, "deco_slot": deco_slot },
+			)
 		)
 	if palette_id == Palettes.PALETTE_CLEANSER:
 		var window: PaletteWindow = PaletteWindow.create(true)
@@ -384,7 +387,7 @@ func _open_crates(slot: int, item_id: int, count: int) -> void:
 		hud.show_notice(DECO_FULL % count)
 		return
 	_crate_pending = true
-	send(Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": count }))
+	send(CashShopPackets.cash_shop(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": count }))
 	_open_slot = slot
 
 
@@ -414,7 +417,12 @@ func _open_in_locker(crate_id: int, count: int) -> void:
 	for record: Variant in locker:
 		if int((record as Dictionary).get("item_id", 0)) == crate_id:
 			_crate_pending = true
-			send(Packet.cash_shop(CashShopRules.Action.OPEN_CRATE, { "serial": int(record["serial"]), "count": count }))
+			send(
+				CashShopPackets.cash_shop(
+					CashShopRules.Action.OPEN_CRATE,
+					{ "serial": int(record["serial"]), "count": count },
+				)
+			)
 			return
 
 
@@ -450,7 +458,7 @@ func leave() -> void:
 	if not is_open() or _leave_queued:
 		return
 	if not _is_request_pending():
-		send(Packet.cash_shop(CashShopRules.Action.LEAVE))
+		send(CashShopPackets.cash_shop(CashShopRules.Action.LEAVE))
 		return
 	_leave_queued = true
 	field.get_tree().create_timer(LEAVE_WAIT_MS / 1000.0).timeout.connect(_leave_queued_now)
@@ -464,7 +472,7 @@ func _is_request_pending() -> bool:
 func _leave_queued_now() -> void:
 	if _leave_queued and is_open():
 		_leave_queued = false
-		send(Packet.cash_shop(CashShopRules.Action.LEAVE))
+		send(CashShopPackets.cash_shop(CashShopRules.Action.LEAVE))
 
 
 func _open() -> void:
@@ -482,7 +490,7 @@ func _open() -> void:
 			var now: int = Time.get_ticks_msec()
 			if now - _last_balance_ms >= BALANCE_GAP_MS:
 				_last_balance_ms = now
-				send(Packet.cash_shop(CashShopRules.Action.BALANCE)),
+				send(CashShopPackets.cash_shop(CashShopRules.Action.BALANCE)),
 	)
 	stage.buy_requested.connect(
 		func(sn: int) -> void:
@@ -646,7 +654,7 @@ func _send_next() -> void:
 		_bought_crate = 0
 		return
 	_waiting = true
-	send(Packet.cash_shop(CashShopRules.Action.BUY, { "sn": _queue.pop_front() }))
+	send(CashShopPackets.cash_shop(CashShopRules.Action.BUY, { "sn": _queue.pop_front() }))
 
 
 ## How many more of commodity [param sn] the account may buy (−1: no limit); a limited one counts 0 until the
@@ -659,7 +667,7 @@ func _get_buy_left(sn: int) -> int:
 	if not _bought_counts.has(sn):
 		if not _asked_counts.has(sn):
 			_asked_counts[sn] = true
-			send(Packet.cash_shop(CashShopRules.Action.BOUGHT_COUNT, { "sn": sn }))
+			send(CashShopPackets.cash_shop(CashShopRules.Action.BOUGHT_COUNT, { "sn": sn }))
 		return 0
 	return maxi(int(commodity.get("LimitMax", 1)) - _bought_counts[sn], 0)
 
@@ -710,7 +718,7 @@ func _next_locker() -> void:
 		hud.show_notice(refusal)
 		return
 	_locker_pending = true
-	send(Packet.cash_shop(int(request["kind"]), fields))
+	send(CashShopPackets.cash_shop(int(request["kind"]), fields))
 
 
 ## The first free slot of locker record [param serial]'s item tab (0 when full or the record is gone).

@@ -116,7 +116,7 @@ func bind_hud() -> void:
 	hud.item_window.cosmetic_preview_wanted.connect(_show_cosmetic_preview)
 	hud.item_window.stamp_item_used.connect(
 		func(slot: int, _item_id: int) -> void:
-			field.connection.send(Packet.cash_shop(CashShopRules.Action.USE_STAMP_ITEM, { "slot": slot })),
+			field.connection.send(CashShopPackets.cash_shop(CashShopRules.Action.USE_STAMP_ITEM, { "slot": slot })),
 	)
 	# The first foothold at the character's x at least y − 10 high, at any depth (items.md 10).
 	hud.item_window.has_floor_below = func() -> bool:

@@ -29,7 +29,7 @@ func after_each() -> void:
 
 
 func act(action: int, extra: Dictionary) -> Array[Dictionary]:
-	harness.send(ann, Packet.cash_shop(action, extra))
+	harness.send(ann, CashShopPackets.cash_shop(action, extra))
 	return harness.step(ann)
 
 
@@ -179,7 +179,7 @@ func test_a_refused_palette_is_kept() -> void:
 	assert_eq(
 		replies,
 		[
-			Packet.cash_shop_event(CashShopRules.Event.PALETTE_FAILED, { }),
+			CashShopPackets.cash_shop_event(CashShopRules.Event.PALETTE_FAILED, { }),
 			Packet.stat_changed({ }, true),
 		],
 	)

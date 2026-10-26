@@ -676,14 +676,6 @@ static func craft_result(action: int, code: int, extra: Dictionary = { }) -> Dic
 	return message
 
 
-static func cash_shop(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(CASH_SHOP, action, extra)
-
-
-static func cash_shop_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	return _with_action(CASH_SHOP_EVENT, action, extra)
-
-
 static func beauty_album(action: int, tab: int, slot: int) -> Dictionary:
 	return { "op": BEAUTY_ALBUM, "action": action, "tab": tab, "slot": slot }
 
