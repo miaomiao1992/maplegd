@@ -1343,10 +1343,15 @@ static func quest_records(started: Dictionary, completed: Dictionary, ex: Dictio
 	}
 
 
-static func craft(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": CRAFT, "action": action }
+## A message of [param op] with [param action], then [param extra]'s fields (the many builders of that shape).
+static func _with_action(op: int, action: int, extra: Dictionary) -> Dictionary:
+	var message: Dictionary = { "op": op, "action": action }
 	message.merge(extra)
 	return message
+
+
+static func craft(action: int, extra: Dictionary = { }) -> Dictionary:
+	return _with_action(CRAFT, action, extra)
 
 
 static func craft_result(action: int, code: int, extra: Dictionary = { }) -> Dictionary:
@@ -1356,39 +1361,27 @@ static func craft_result(action: int, code: int, extra: Dictionary = { }) -> Dic
 
 
 static func cash_shop(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": CASH_SHOP, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(CASH_SHOP, action, extra)
 
 
 static func cash_shop_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": CASH_SHOP_EVENT, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(CASH_SHOP_EVENT, action, extra)
 
 
 static func pet(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": PET, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(PET, action, extra)
 
 
 static func pet_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": PET_EVENT, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(PET_EVENT, action, extra)
 
 
 static func housing(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": HOUSING, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(HOUSING, action, extra)
 
 
 static func housing_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": HOUSING_EVENT, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(HOUSING_EVENT, action, extra)
 
 
 static func beauty_album(action: int, tab: int, slot: int) -> Dictionary:
@@ -1609,9 +1602,7 @@ static func user_hurt(character_id: int, hit_message: Dictionary) -> Dictionary:
 
 
 static func party_request(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": PARTY_REQUEST, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(PARTY_REQUEST, action, extra)
 
 
 static func party_reply(inviter_id: int, answer: int) -> Dictionary:
@@ -1810,9 +1801,7 @@ static func fame_result(
 
 
 static func maple_chat(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": MAPLE_CHAT, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(MAPLE_CHAT, action, extra)
 
 
 static func maple_chat_event(room_id: int, action: int, extra: Dictionary = { }) -> Dictionary:
@@ -1822,15 +1811,11 @@ static func maple_chat_event(room_id: int, action: int, extra: Dictionary = { })
 
 
 static func trade(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": TRADE, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(TRADE, action, extra)
 
 
 static func trade_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": TRADE_EVENT, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(TRADE_EVENT, action, extra)
 
 
 static func mail(mail_id: int, action: int) -> Dictionary:
@@ -1846,15 +1831,11 @@ static func mail_result(result: int, mail_id: int, sent_mail: Dictionary = { }) 
 
 
 static func mini_room(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": MINI_ROOM, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(MINI_ROOM, action, extra)
 
 
 static func mini_room_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": MINI_ROOM_EVENT, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(MINI_ROOM_EVENT, action, extra)
 
 
 static func mini_room_balloon(character_id: int, balloon: Dictionary) -> Dictionary:
@@ -1862,21 +1843,15 @@ static func mini_room_balloon(character_id: int, balloon: Dictionary) -> Diction
 
 
 static func player_shop(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": PLAYER_SHOP, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(PLAYER_SHOP, action, extra)
 
 
 static func player_shop_event(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": PLAYER_SHOP_EVENT, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(PLAYER_SHOP_EVENT, action, extra)
 
 
 static func buddy_request(action: int, extra: Dictionary = { }) -> Dictionary:
-	var message: Dictionary = { "op": BUDDY_REQUEST, "action": action }
-	message.merge(extra)
-	return message
+	return _with_action(BUDDY_REQUEST, action, extra)
 
 
 static func buddy_list(capacity: int, groups: Array, entries: Array, invisible: bool, blacklist: Array) -> Dictionary:
