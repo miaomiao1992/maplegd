@@ -188,7 +188,7 @@ func test_buying_puts_the_item_in_the_item_window() -> void:
 	client.step(3)
 	var buys: Array[Dictionary] = client.sent_with_op(Packet.SHOP_REQUEST)
 	assert_eq(buys.size(), 1)
-	assert_eq(int(buys[0]["type"]), Packet.SHOP_BUY)
+	assert_eq(int(buys[0]["type"]), ShopPackets.BUY)
 	assert_eq(int(buys[0]["item_id"]), item_id)
 	assert_eq(int(buys[0]["quantity"]), 1)
 	assert_eq(Helpers.count_item(client, item_id), 1)
@@ -225,7 +225,7 @@ func test_closing_the_shop_tells_the_server() -> void:
 	await wait_process_frames(1)
 	var requests: Array[Dictionary] = client.sent_with_op(Packet.SHOP_REQUEST)
 	assert_eq(requests.size(), 1)
-	assert_eq(requests[0], Packet.shop_close())
+	assert_eq(requests[0], ShopPackets.shop_close())
 	assert_false(client.field.hud.is_trade_window_open())
 
 

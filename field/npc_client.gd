@@ -245,23 +245,23 @@ func _open_shop(message: Dictionary) -> void:
 	shop.avatar_parts = field.player.avatar.parts if field.player != null else []
 	shop.buy_requested.connect(
 		func(index: int, item_id: int, quantity: int) -> void:
-			field.connection.send(Packet.shop_buy(index, item_id, quantity)),
+			field.connection.send(ShopPackets.shop_buy(index, item_id, quantity)),
 	)
 	shop.sell_requested.connect(
 		func(tab: int, slot: int, item_id: int, quantity: int) -> void:
-			field.connection.send(Packet.shop_sell(tab, slot, item_id, quantity)),
+			field.connection.send(ShopPackets.shop_sell(tab, slot, item_id, quantity)),
 	)
 	shop.recharge_requested.connect(
 		func(slot: int) -> void:
-			field.connection.send(Packet.shop_recharge(slot)),
+			field.connection.send(ShopPackets.shop_recharge(slot)),
 	)
 	shop.buy_back_requested.connect(
 		func(index: int) -> void:
-			field.connection.send(Packet.shop_buy_back(index)),
+			field.connection.send(ShopPackets.shop_buy_back(index)),
 	)
 	shop.close_requested.connect(
 		func() -> void:
-			field.connection.send(Packet.shop_close())
+			field.connection.send(ShopPackets.shop_close())
 			hud.close_trade_window(),
 	)
 	hud.show_trade_window(shop)

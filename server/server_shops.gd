@@ -63,7 +63,7 @@ static func open(session: ClientSession, npc_id: int) -> void:
 		if (not rows.is_empty() and (rows[0] as ShopItemData).citizen_grade > 0)
 		else 0
 	)
-	session.send_to_client(Packet.shop_open(npc_id, goods, buy_back, town_background))
+	session.send_to_client(ShopPackets.shop_open(npc_id, goods, buy_back, town_background))
 
 
 ## The price [param character] pays for [param row] in [param npc_id]'s shop: the citizen discount (2 × grade + 3 %,
@@ -103,22 +103,22 @@ static func handle(session: ClientSession, message: Dictionary) -> void:
 	if character.shop_npc == 0:
 		return
 	match int(message.get("type", -1)):
-		Packet.SHOP_BUY:
-			session.send_to_client(Packet.shop_result(_buy(session, message)))
-		Packet.SHOP_SELL:
+		ShopPackets.BUY:
+			session.send_to_client(ShopPackets.shop_result(_buy(session, message)))
+		ShopPackets.SELL:
 			var code: int = _sell(session, message)
-			session.send_to_client(Packet.shop_result(code))
+			session.send_to_client(ShopPackets.shop_result(code))
 			# The lists follow again (result 10): the sold stack joins the buy-back tab.
-			if code == Packet.SHOP_OK:
+			if code == ShopPackets.OK:
 				open(session, character.shop_npc)
-		Packet.SHOP_BUY_BACK:
+		ShopPackets.BUY_BACK:
 			var code: int = _buy_back(session, int(message.get("index", -1)))
-			session.send_to_client(Packet.shop_result(code))
-			if code == Packet.SHOP_OK:
+			session.send_to_client(ShopPackets.shop_result(code))
+			if code == ShopPackets.OK:
 				open(session, character.shop_npc)
-		Packet.SHOP_RECHARGE:
-			session.send_to_client(Packet.shop_result(_recharge(session, int(message.get("slot", 0)))))
-		Packet.SHOP_CLOSE:
+		ShopPackets.RECHARGE:
+			session.send_to_client(ShopPackets.shop_result(_recharge(session, int(message.get("slot", 0)))))
+		ShopPackets.CLOSE:
 			character.shop_npc = 0
 
 
@@ -142,14 +142,14 @@ static func _buy(session: ClientSession, message: Dictionary) -> int:
 	var rows: Array = _get_rows(session.character.shop_npc)
 	var index: int = int(message.get("index", -1))
 	if index < 0 or index >= rows.size():
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var row: ShopItemData = rows[index]
 	var item: ItemData = Assets.item(row.item_id)
 	if (
 		row.item_id != int(message.get("item_id", 0)) or item == null
 		or not _get_lock(session.character, session.character.shop_npc, row).is_empty()
 	):
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var rechargeable: bool = ItemData.is_rechargeable(row.item_id)
 	var quantity: int = (
 		1
@@ -161,14 +161,14 @@ static func _buy(session: ClientSession, message: Dictionary) -> int:
 	var stats: CharacterStats = session.character.stats
 	# The cost must lie in 1 .. 499,999,999,999 (npcs.md Shops 5).
 	if cost < 1 or cost > ServerCharacter.MESO_CAP:
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	if cost > stats.meso:
-		return Packet.SHOP_NO_MESOS
+		return ShopPackets.NO_MESOS
 	if GameServer.give_item(session, row.item_id, count).is_empty():
-		return Packet.SHOP_INVENTORY_FULL
+		return ShopPackets.INVENTORY_FULL
 	session.character.add_mesos(-cost)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
-	return Packet.SHOP_OK
+	return ShopPackets.OK
 
 
 ## Sells [code]quantity[/code] from a slot (a rechargeable stack goes whole) for the item's sell price.
@@ -178,10 +178,10 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	var inventory: Inventory = session.character.inventory
 	var held: Array = inventory.tabs.get(tab, { }).get(slot, [])
 	if slot <= 0 or held.is_empty() or int(held[0]) != int(message.get("item_id", 0)):
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var item: ItemData = Assets.item(int(held[0]))
 	if item == null or not ItemData.is_sellable(item.id):
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var quantity: int = (
 		int(held[1])
 		if ItemData.is_rechargeable(item.id)
@@ -190,18 +190,18 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 	var gain: int = item.get_sell_price(quantity)
 	var stats: CharacterStats = session.character.stats
 	if stats.meso + gain > ServerCharacter.MESO_CAP:
-		return Packet.SHOP_TOO_MANY_MESOS
+		return ShopPackets.TOO_MANY_MESOS
 	var sold: Array = [int(held[0]), quantity]
 	if held.size() > 2:
 		sold.append((held[2] as Dictionary).duplicate(true))
 	if GameServer.consume(session, tab, slot, quantity).is_empty():
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	# One-of-a-kind items can't be bought back (SP 1207).
 	if not ItemData.is_one_of_a_kind(int(sold[0])):
 		get_buy_back(session.character).append({ "entry": sold, "price": gain })
 	session.character.add_mesos(gain)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
-	return Packet.SHOP_OK
+	return ShopPackets.OK
 
 
 ## [param character]'s buy-back list, emptied first when its day has ended (it resets at the end of the day, UTC;
@@ -219,21 +219,21 @@ static func get_buy_back(character: ServerCharacter) -> Array[Dictionary]:
 static func _buy_back(session: ClientSession, index: int) -> int:
 	var buy_back: Array[Dictionary] = get_buy_back(session.character)
 	if index < 0 or index >= buy_back.size():
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var entry: Array = buy_back[index]["entry"]
 	var price: int = int(buy_back[index]["price"])
 	var item: ItemData = Assets.item(int(entry[0]))
 	var stats: CharacterStats = session.character.stats
 	if item == null:
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	if price > stats.meso:
-		return Packet.SHOP_NO_MESOS
+		return ShopPackets.NO_MESOS
 	if GameServer.give_item(session, item.id, int(entry[1]), entry[2] if entry.size() > 2 else { }).is_empty():
-		return Packet.SHOP_INVENTORY_FULL
+		return ShopPackets.INVENTORY_FULL
 	buy_back.remove_at(index)
 	session.character.add_mesos(-price)
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
-	return Packet.SHOP_OK
+	return ShopPackets.OK
 
 
 ## Refills the stars or bullets in Use slot [param slot] to a full stack, at ceil(missing × the item's unit price);
@@ -242,23 +242,23 @@ static func _recharge(session: ClientSession, slot: int) -> int:
 	var inventory: Inventory = session.character.inventory
 	var held: Array = inventory.tabs.get(ItemData.Tab.USE, { }).get(slot, [])
 	if held.is_empty() or not ItemData.is_rechargeable(int(held[0])):
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var listed: bool = _get_rows(session.character.shop_npc).any(
 		func(row: ShopItemData) -> bool:
 			return row.item_id == int(held[0]),
 	)
 	var item: ItemData = Assets.item(int(held[0]))
 	if not listed or item == null:
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var missing: int = item.get_slot_max() - int(held[1])
 	if missing <= 0:
-		return Packet.SHOP_UNKNOWN_ERROR
+		return ShopPackets.UNKNOWN_ERROR
 	var cost: int = ceili(missing * item.get_unit_price())
 	var stats: CharacterStats = session.character.stats
 	if cost > stats.meso:
-		return Packet.SHOP_NO_MESOS
+		return ShopPackets.NO_MESOS
 	session.character.add_mesos(-cost)
 	held[1] = item.get_slot_max()
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, { slot: held.duplicate() }))
 	session.send_to_client(Packet.stat_changed(session.character.get_stat_values(["meso"])))
-	return Packet.SHOP_OK
+	return ShopPackets.OK

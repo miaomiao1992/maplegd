@@ -43,7 +43,7 @@ func _visit(
 
 
 func _result(code: int) -> Dictionary:
-	return Packet.shop_result(code)
+	return ShopPackets.shop_result(code)
 
 
 func test_talking_to_a_shop_npc_opens_its_shop() -> void:
@@ -69,34 +69,34 @@ func test_talk_out_of_range_or_to_an_absent_npc_does_nothing() -> void:
 
 func test_buying_potions() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 1000)
-	harness.send(session, Packet.shop_buy(0, RED_POTION, 5))
+	harness.send(session, ShopPackets.shop_buy(0, RED_POTION, 5))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
 		Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 5] }),
 		Packet.stat_changed({ "meso": 750 }),
-		_result(Packet.SHOP_OK),
+		_result(ShopPackets.OK),
 	]
 	assert_eq(replies, expected)
 
 
 func test_buy_refusals() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 100)
-	harness.send(session, Packet.shop_buy(0, RED_POTION, 3))
+	harness.send(session, ShopPackets.shop_buy(0, RED_POTION, 3))
 	assert_eq(
 		harness.step(session),
-		[_result(Packet.SHOP_NO_MESOS)] as Array[Dictionary],
+		[_result(ShopPackets.NO_MESOS)] as Array[Dictionary],
 		"150 > 100",
 	)
-	harness.send(session, Packet.shop_buy(0, 2000001, 1))
+	harness.send(session, ShopPackets.shop_buy(0, 2000001, 1))
 	assert_eq(
 		harness.step(session),
-		[_result(Packet.SHOP_UNKNOWN_ERROR)] as Array[Dictionary],
+		[_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary],
 		"wrong item",
 	)
-	harness.send(session, Packet.shop_buy(99, RED_POTION, 1))
+	harness.send(session, ShopPackets.shop_buy(99, RED_POTION, 1))
 	assert_eq(
 		harness.step(session),
-		[_result(Packet.SHOP_UNKNOWN_ERROR)] as Array[Dictionary],
+		[_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary],
 		"no such row",
 	)
 	assert_eq(session.character.stats.meso, 100)
@@ -106,14 +106,14 @@ func test_buy_with_a_full_tab_keeps_the_mesos() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 1000)
 	for index: int in Inventory.SLOTS_PER_TAB:
 		Helpers.give(session, 2000001, 100)
-	harness.send(session, Packet.shop_buy(0, RED_POTION, 1))
-	assert_eq(harness.step(session), [_result(Packet.SHOP_INVENTORY_FULL)] as Array[Dictionary])
+	harness.send(session, ShopPackets.shop_buy(0, RED_POTION, 1))
+	assert_eq(harness.step(session), [_result(ShopPackets.INVENTORY_FULL)] as Array[Dictionary])
 	assert_eq(session.character.stats.meso, 1000)
 
 
 func test_stars_come_as_a_full_stack() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 1000)
-	harness.send(session, Packet.shop_buy(22, SUBI, 7))
+	harness.send(session, ShopPackets.shop_buy(22, SUBI, 7))
 	harness.step(session)
 	assert_eq(session.character.inventory.count_item(SUBI), 500)
 	assert_eq(session.character.stats.meso, 500)
@@ -121,7 +121,7 @@ func test_stars_come_as_a_full_stack() -> void:
 
 func test_equipment_is_bought_one_at_a_time() -> void:
 	var session: ClientSession = _visit(WEAPON_STORE, WEAPON_NPC, 1000)
-	harness.send(session, Packet.shop_buy(8, 1302000, 5))
+	harness.send(session, ShopPackets.shop_buy(8, 1302000, 5))
 	harness.step(session)
 	assert_eq(session.character.stats.meso, 950)
 	var bought: Array = Helpers.slots(session, ItemData.Tab.EQUIP)[1]
@@ -132,50 +132,50 @@ func test_equipment_is_bought_one_at_a_time() -> void:
 func test_selling_and_buying_back() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 0, { RED_POTION: 10 })
 	var price: int = Assets.item(RED_POTION).get_sell_price(4)
-	harness.send(session, Packet.shop_sell(ItemData.Tab.USE, 1, RED_POTION, 4))
+	harness.send(session, ShopPackets.shop_sell(ItemData.Tab.USE, 1, RED_POTION, 4))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(replies[0], Packet.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 6] }))
 	assert_eq(replies[1], Packet.stat_changed({ "meso": price }))
-	assert_eq(replies[2], _result(Packet.SHOP_OK))
+	assert_eq(replies[2], _result(ShopPackets.OK))
 	assert_eq(replies[3]["buy_back"], [{ "item_id": RED_POTION, "count": 4, "price": price }])
 	assert_eq(price, 20, "5 mesos each")
-	harness.send(session, Packet.shop_buy_back(0))
+	harness.send(session, ShopPackets.shop_buy_back(0))
 	replies = harness.step(session)
 	assert_eq(session.character.inventory.count_item(RED_POTION), 10)
 	assert_eq(session.character.stats.meso, 0)
-	assert_eq(replies[2], _result(Packet.SHOP_OK))
+	assert_eq(replies[2], _result(ShopPackets.OK))
 	assert_eq(replies[3]["buy_back"], [])
 
 
 func test_quest_items_cannot_be_sold() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 0, { 4000000: 1 })
-	harness.send(session, Packet.shop_sell(ItemData.Tab.ETC, 1, 4000000, 1))
-	assert_eq(harness.step(session), [_result(Packet.SHOP_UNKNOWN_ERROR)] as Array[Dictionary])
+	harness.send(session, ShopPackets.shop_sell(ItemData.Tab.ETC, 1, 4000000, 1))
+	assert_eq(harness.step(session), [_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary])
 
 
 func test_recharging_stars() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 1000, { SUBI: 100 })
-	harness.send(session, Packet.shop_recharge(1))
+	harness.send(session, ShopPackets.shop_recharge(1))
 	var replies: Array[Dictionary] = harness.step(session)
 	# 400 missing × 0.3 a star = 120 mesos.
 	var expected: Array[Dictionary] = [
 		Packet.inventory_operation(ItemData.Tab.USE, { 1: [SUBI, 500] }),
 		Packet.stat_changed({ "meso": 880 }),
-		_result(Packet.SHOP_OK),
+		_result(ShopPackets.OK),
 	]
 	assert_eq(replies, expected)
-	harness.send(session, Packet.shop_recharge(1))
+	harness.send(session, ShopPackets.shop_recharge(1))
 	assert_eq(
 		harness.step(session),
-		[_result(Packet.SHOP_UNKNOWN_ERROR)] as Array[Dictionary],
+		[_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary],
 		"already full",
 	)
 
 
 func test_closing_the_shop_ignores_later_requests() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 1000)
-	harness.send(session, Packet.shop_close())
-	harness.send(session, Packet.shop_buy(0, RED_POTION, 1))
+	harness.send(session, ShopPackets.shop_close())
+	harness.send(session, ShopPackets.shop_buy(0, RED_POTION, 1))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_eq(session.character.shop_npc, 0)
 	assert_eq(session.character.stats.meso, 1000)

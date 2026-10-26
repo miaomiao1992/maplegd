@@ -191,22 +191,6 @@ const SHOP_OPEN: int = CLONE_OP_BASE + 37
 const SHOP_REQUEST: int = CLONE_OP_BASE + 38
 ## Server → client: a shop request's result (npcs.md "Shops" 8, CW numbering).
 const SHOP_RESULT: int = CLONE_OP_BASE + 39
-## SHOP_REQUEST types.
-const SHOP_BUY: int = 0
-const SHOP_SELL: int = 1
-const SHOP_RECHARGE: int = 2
-const SHOP_CLOSE: int = 3
-## Buys back a stack sold to this shop (its index in the shop's buy-back list).
-const SHOP_BUY_BACK: int = 4
-## SHOP_RESULT codes the clone's server sends (CW numbering).
-const SHOP_OK: int = 0
-const SHOP_NO_STOCK: int = 1
-const SHOP_NO_MESOS: int = 2
-const SHOP_INVENTORY_FULL: int = 9
-const SHOP_TOO_MANY_MESOS: int = 13
-const SHOP_UNDER_LEVEL: int = 21
-const SHOP_OVER_LEVEL: int = 22
-const SHOP_UNKNOWN_ERROR: int = 28
 ## Server → client: storage opens, or a storage request's result with its contents (npcs.md "Storage" 2, 10).
 const STORAGE_RESULT: int = CLONE_OP_BASE + 40
 ## A storage request (npcs.md "Client and server": get, put, sort, mesos or close, by "type").
@@ -876,48 +860,6 @@ static func script_portal(portal_name: String, x: int, y: int) -> Dictionary:
 ## A refused transfer: [param reason] (TRANSFER_* constants) and, for reasons 3 and 5, [param text].
 static func transfer_ignored(reason: int, text: String = "") -> Dictionary:
 	return { "op": TRANSFER_IGNORED, "reason": reason, "text": text }
-
-
-## Shop [param npc_id] opens (or its lists change) with [param goods]: per row {"item_id", "price", "quantity" (the
-## bundle), "unit_price" (stars and bullets), "max_per_slot", "level_limit"}; and [param buy_back], the stacks sold
-## to it this session: per row {"item_id", "count", "price"} (what selling paid, and what buying back costs).
-static func shop_open(npc_id: int, goods: Array, buy_back: Array = [], town_background: int = 0) -> Dictionary:
-	return {
-		"op": SHOP_OPEN,
-		"npc_id": npc_id,
-		"goods": goods,
-		"buy_back": buy_back,
-		"town_background": town_background,
-	}
-
-
-## Buys back row [param index] of the buy-back list.
-static func shop_buy_back(index: int) -> Dictionary:
-	return { "op": SHOP_REQUEST, "type": SHOP_BUY_BACK, "index": index }
-
-
-## Buys [param quantity] of row [param index] ([param item_id]).
-static func shop_buy(index: int, item_id: int, quantity: int) -> Dictionary:
-	return { "op": SHOP_REQUEST, "type": SHOP_BUY, "index": index, "item_id": item_id, "quantity": quantity }
-
-
-## Sells [param quantity] from [param tab] slot [param slot] ([param item_id]).
-static func shop_sell(tab: int, slot: int, item_id: int, quantity: int) -> Dictionary:
-	return { "op": SHOP_REQUEST, "type": SHOP_SELL, "tab": tab, "slot": slot, "item_id": item_id, "quantity": quantity }
-
-
-## Recharges the stars or bullets in Use slot [param slot].
-static func shop_recharge(slot: int) -> Dictionary:
-	return { "op": SHOP_REQUEST, "type": SHOP_RECHARGE, "slot": slot }
-
-
-static func shop_close() -> Dictionary:
-	return { "op": SHOP_REQUEST, "type": SHOP_CLOSE }
-
-
-## A shop result [param code] ([param level] for the level-limit codes).
-static func shop_result(code: int, level: int = 0) -> Dictionary:
-	return { "op": SHOP_RESULT, "code": code, "level": level }
 
 
 ## A storage result [param code]; with [param contents] (from [method ServerStorage.get_contents]: "npc_id",
