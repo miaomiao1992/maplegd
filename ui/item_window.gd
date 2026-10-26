@@ -539,8 +539,7 @@ func _gui_input(event: InputEvent) -> void:
 						script_item_used.emit(ItemData.Tab.USE, held, _get_use_id(held))
 					elif (
 						current_tab == ItemData.Tab.USE
-						and _get_use_id(held)
-						in [ServerAurora.STAMP, ServerAurora.PALETTE_COUPON, ServerAurora.CLEANSER_COUPON]
+						and _get_use_id(held) in [Aurora.STAMP, Aurora.PALETTE_COUPON, Aurora.CLEANSER_COUPON]
 					):
 						stamp_item_used.emit(held, _get_use_id(held))
 					elif current_tab == ItemData.Tab.EQUIP or current_tab == ItemData.Tab.DECO:
@@ -839,7 +838,7 @@ func try_equip(slot: int, destination: int = 0) -> void:
 		Sfx.play(self, DRAG_END_SOUND)
 		move_requested.emit(tab, slot, worn_at, 1)
 	# A crate item still exchangeable for Aurora Stamps asks first (SP 6261, items.md 10).
-	if ServerAurora.is_exchangeable(entry):
+	if Aurora.is_exchangeable(entry):
 		question_wanted.emit(EQUIP_EXCHANGEABLE, send)
 		return
 	send.call()

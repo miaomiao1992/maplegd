@@ -260,7 +260,7 @@ func exchange_for_stamp(slot: int) -> void:
 	if not free:
 		_hud.show_notice(USE_TAB_FULL % "Use")
 		return
-	if not ServerAurora.is_exchangeable(entry):
+	if not Aurora.is_exchangeable(entry):
 		_hud.show_notice(NOT_EXCHANGEABLE)
 		return
 	_hud.ask_yes_no(

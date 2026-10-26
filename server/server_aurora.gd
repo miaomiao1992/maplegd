@@ -6,20 +6,17 @@
 class_name ServerAurora
 extends RefCounted
 
-const STAMP: int = 2430044
-const PALETTE_COUPON: int = 2430045
-const CLEANSER_COUPON: int = 2430046
+## Aliases of [Aurora] kept for the tests and files being edited elsewhere.
+const STAMP: int = Aurora.STAMP
+const PALETTE_COUPON: int = Aurora.PALETTE_COUPON
+const CLEANSER_COUPON: int = Aurora.CLEANSER_COUPON
+
 const MYSTERY_PALETTE: int = 5782002
 const PALETTE_CLEANSER: int = 5782001
 ## The coupons' palettes last this long (Nexon: "resulting item has a 30-day duration").
 const COUPON_ITEM_DAYS: int = 30
 ## Stamps per exchanged item (Nexon: one per item).
 const STAMPS_PER_ITEM: int = 1
-
-
-## Whether [param entry] (an inventory entry) can still be traded for a stamp.
-static func is_exchangeable(entry: Array) -> bool:
-	return entry.size() > 2 and bool((entry[2] as Dictionary).get(ServerCrates.EXCHANGEABLE_KEY, false))
 
 
 ## Trades the item in Deco slot [param slot] for a stamp: a cash item still exchangeable, with a free Use slot (CW
@@ -31,13 +28,13 @@ static func exchange(server: GameServer, session: ClientSession, slot: int) -> v
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	if (
 		slot < 1 or item == null or int(item.info.get("cash", 0)) == 0
-		or not is_exchangeable(entry) or inventory.get_free_slot(ItemData.Tab.USE) == 0
+		or not Aurora.is_exchangeable(entry) or inventory.get_free_slot(ItemData.Tab.USE) == 0
 	):
 		GameServer.unlock(session)
 		return
-	var stamp: ItemData = Assets.item(STAMP)
+	var stamp: ItemData = Assets.item(Aurora.STAMP)
 	var added: Dictionary = inventory.add(
-		STAMP,
+		Aurora.STAMP,
 		STAMPS_PER_ITEM,
 		stamp.get_slot_max() if stamp != null else ItemData.DEFAULT_SLOT_MAX,
 	)
@@ -56,10 +53,10 @@ static func use(server: GameServer, session: ClientSession, slot: int) -> void:
 	var entry: Array = inventory.tabs[ItemData.Tab.USE].get(slot, [])
 	var item_id: int = int(entry[0]) if not entry.is_empty() else 0
 	match item_id:
-		STAMP:
+		Aurora.STAMP:
 			ServerNpcs.run_script(server, session, AuroraStampShopScript.new(), AuroraStampShopScript.NPC)
-		PALETTE_COUPON, CLEANSER_COUPON:
-			var palette: int = MYSTERY_PALETTE if item_id == PALETTE_COUPON else PALETTE_CLEANSER
+		Aurora.PALETTE_COUPON, Aurora.CLEANSER_COUPON:
+			var palette: int = MYSTERY_PALETTE if item_id == Aurora.PALETTE_COUPON else PALETTE_CLEANSER
 			var cash_slot: int = give_expiring(session, palette, 1, COUPON_ITEM_DAYS)
 			if cash_slot == 0:
 				session.send_to_client(Packet.notice_line(AuroraStampShopScript.CASH_FULL))
@@ -83,3 +80,8 @@ static func give_expiring(session: ClientSession, item_id: int, count: int, days
 	inventory.tabs[tab][slot] = [item_id, count, { CashShopRules.EXPIRE_KEY: now + days * ServerCashShop.DAY_MS }]
 	session.send_to_client(Packet.inventory_operation(tab, { slot: inventory.tabs[tab][slot] }))
 	return slot
+
+
+## Forwards to [Aurora] for the tests and files being edited elsewhere.
+static func is_exchangeable(entry: Array) -> bool:
+	return Aurora.is_exchangeable(entry)

@@ -11,8 +11,8 @@ const AURORA_CRATE: int = 5222100
 const GOODS: Array[Array] = [
 	[AURORA_CRATE, 1, 20, 7],
 	[AURORA_CRATE, 10, 200, 7],
-	[ServerAurora.PALETTE_COUPON, 1, 5, 14],
-	[ServerAurora.CLEANSER_COUPON, 1, 10, 14],
+	[Aurora.PALETTE_COUPON, 1, 5, 14],
+	[Aurora.CLEANSER_COUPON, 1, 10, 14],
 ]
 const CASH_FULL: String = "Please make room in your Cash tab and try again."
 ## The menu's text and its rows (the stamp's icon, name and count; each good's icon, name, count and price) and the
@@ -30,7 +30,7 @@ const NOT_ENOUGH: String = (
 func talk() -> void:
 	var inventory: Inventory = session.character.inventory
 	# The live menu (2026-10-25_09-43-38, rebuilt by the RE; the source is server-side).
-	var text: String = GREETING % [ServerAurora.STAMP, ServerAurora.STAMP, ServerAurora.STAMP]
+	var text: String = GREETING % [Aurora.STAMP, Aurora.STAMP, Aurora.STAMP]
 	for index: int in GOODS.size():
 		var good: Array = GOODS[index]
 		text += "\r\n" + ROW % [index, int(good[0]), int(good[0]), int(good[1]), int(good[2])]
@@ -39,8 +39,8 @@ func talk() -> void:
 		return
 	var chosen: Array = GOODS[picked]
 	var price: int = int(chosen[2])
-	if inventory.count_item(ServerAurora.STAMP) < price:
-		await say(NOT_ENOUGH % [ServerAurora.STAMP, ServerAurora.STAMP])
+	if inventory.count_item(Aurora.STAMP) < price:
+		await say(NOT_ENOUGH % [Aurora.STAMP, Aurora.STAMP])
 		return
 	var item_id: int = int(chosen[0])
 	if inventory.get_free_slot(ItemData.get_tab(item_id)) == 0:
@@ -54,7 +54,7 @@ func talk() -> void:
 			)
 		)
 		return
-	var taken: Dictionary = inventory.take_item(ServerAurora.STAMP, price)
+	var taken: Dictionary = inventory.take_item(Aurora.STAMP, price)
 	if taken.is_empty():
 		return
 	session.send_to_client(Packet.inventory_operation(ItemData.Tab.USE, taken))
