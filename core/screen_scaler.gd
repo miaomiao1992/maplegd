@@ -3,7 +3,8 @@
 ## window itself keeps its full size, so a UI added to it later is drawn at the full resolution.
 ##
 ## In debug builds the "cycle_resolution" action steps through [constant ScreenResolution.RESOLUTIONS] when no game
-## key takes it. It also holds the game's cursor ([GameCursor]), drawn above everything.
+## key takes it. It also holds the game's cursor ([member cursor]), drawn above everything.
+class_name ScreenScalerNode
 extends Node
 
 ## The resolution (and so the world size) changed.
@@ -14,8 +15,15 @@ const VIEW_LAYER: int = -100
 
 ## Where the world is drawn, at [member ScreenResolution.world_size].
 var world_viewport: SubViewport
+## The game's cursor (null headless).
+var cursor: GameCursor
 
 var _view: TextureRect
+
+
+## The autoload, or null where it isn't loaded.
+static func of(node: Node) -> ScreenScalerNode:
+	return node.get_node_or_null(^"/root/ScreenScaler") as ScreenScalerNode
 
 
 func _ready() -> void:
@@ -25,7 +33,7 @@ func _ready() -> void:
 	if ScreenResolution.is_fullscreen_configured():
 		get_tree().root.mode = Window.MODE_FULLSCREEN
 	_fit_screen()
-	var cursor := GameCursor.new()
+	cursor = GameCursor.new()
 	cursor.name = &"Cursor"
 	add_child(cursor)
 	_take_scene.call_deferred()

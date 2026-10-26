@@ -128,7 +128,7 @@ func apply_display() -> void:
 	var mode_changed: bool = tree.root.mode != mode
 	if mode_changed:
 		tree.root.mode = mode
-	var scaler: Node = tree.root.get_node_or_null(^"ScreenScaler")
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(tree.root)
 	if (
 		scaler != null
 		and (
@@ -136,7 +136,7 @@ func apply_display() -> void:
 			or ScreenResolution.get_world_size(resolution) != ScreenResolution.world_size
 		)
 	):
-		scaler.call(&"set_resolution", resolution)
+		scaler.set_resolution(resolution)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if is_on("vsync") else DisplayServer.VSYNC_DISABLED)
 
 
