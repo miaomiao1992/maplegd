@@ -10,6 +10,10 @@ signal settings_changed(values: Dictionary)
 signal debug_info_toggled(on: bool)
 signal hitboxes_toggled(on: bool)
 signal zoom_changed(zoom: float)
+signal warp_requested(map_id: int)
+signal talk_requested(npc_id: int)
+signal spawn_requested(mob_id: int, count: int)
+signal item_requested(item_id: int, count: int, best: bool, drop: bool)
 signal close_requested
 
 const UI_NAME: String = "DevTools"
@@ -67,10 +71,11 @@ func build_extras() -> void:
 	tabs.name = "Tabs"
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(tabs)
-	for tab_name: String in ["Rates", "Cheats", "Debug"]:
+	for tab_name: String in ["Rates", "Cheats", "Warp", "Spawn", "Items", "Debug"]:
 		var page := VBoxContainer.new()
 		page.name = tab_name
 		tabs.add_child(page)
+	_build_world(tabs)
 	var rates: Control = tabs.get_node(^"Rates")
 	for row: Array in RATE_ROWS:
 		var spin := _add_spin_row(rates, row[0], row[1], 0.0, DevSettings.RATE_MAX, 0.1, 1.0)
@@ -81,6 +86,54 @@ func build_extras() -> void:
 	_add_check(debug, "debug_info", "Show debug info (position, foothold, FPS, ping…)")
 	_add_check(debug, "hitboxes", "Show hitboxes, footholds and ladders")
 	_add_spin_row(debug, "zoom", "Camera zoom", ZOOM_MIN, ZOOM_MAX, 0.05, 1.0).suffix = "x"
+
+
+## The Warp, Spawn and Items tabs: a search box each, with its amount and buttons.
+static func _build_world(tabs: Control) -> void:
+	var warp: Control = tabs.get_node(^"Warp")
+	_add_label(warp, "Teleport to a map")
+	_add_search(warp, "map", ["maps"], "Map name or id")
+	_add_button(warp, "warp", "Teleport")
+	_add_label(warp, "Talk to an NPC")
+	_add_search(warp, "npc", ["npcs"], "NPC name or id")
+	_add_button(warp, "talk", "Talk")
+	var spawn: Control = tabs.get_node(^"Spawn")
+	_add_label(spawn, "Spawn a mob at your position")
+	_add_search(spawn, "mob", ["mobs"], "Mob name or id")
+	_add_spin_row(spawn, "mob_count", "Amount", 1, 100, 1, 1)
+	_add_button(spawn, "spawn", "Spawn")
+	var items: Control = tabs.get_node(^"Items")
+	_add_label(items, "Make an item")
+	_add_search(items, "item", ["items", "equips"], "Item name or id")
+	_add_spin_row(items, "item_count", "Amount", 1, 9999, 1, 1)
+	_add_check(items, "best", "Equips get the highest stat rolls")
+	var buttons := HBoxContainer.new()
+	buttons.name = "ItemButtons"
+	items.add_child(buttons)
+	_add_button(buttons, "give", "Put in inventory")
+	_add_button(buttons, "drop", "Drop at my feet")
+
+
+static func _add_label(page: Control, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	page.add_child(label)
+
+
+static func _add_search(page: Control, box_name: String, categories: PackedStringArray, hint: String) -> void:
+	var box := DevSearchBox.new()
+	box.name = box_name
+	box.categories = categories
+	box.placeholder = hint
+	box.build()
+	page.add_child(box)
+
+
+static func _add_button(page: Control, button_name: String, text: String) -> void:
+	var button := Button.new()
+	button.name = button_name
+	button.text = text
+	page.add_child(button)
 
 
 static func _add_check(page: Control, check_name: String, text: String) -> CheckButton:
@@ -123,6 +176,23 @@ func _ready() -> void:
 	(tabs.get_node(^"Debug/hitboxes") as CheckButton).toggled.connect(hitboxes_toggled.emit)
 	(tabs.get_node(^"Debug/zoom_row/zoom") as SpinBox).value_changed.connect(zoom_changed.emit)
 	(get_node(^"Panel/Box/TitleBar/Close") as Button).pressed.connect(close_requested.emit)
+	var search: Callable = func(path: String) -> int: return (tabs.get_node(path) as DevSearchBox).get_id()
+	var amount: Callable = func(path: String) -> int: return int((tabs.get_node(path) as SpinBox).value)
+	(tabs.get_node(^"Warp/warp") as Button).pressed.connect(func() -> void:
+		if search.call("Warp/map") >= 0:
+			warp_requested.emit(search.call("Warp/map")))
+	(tabs.get_node(^"Warp/talk") as Button).pressed.connect(func() -> void:
+		if search.call("Warp/npc") >= 0:
+			talk_requested.emit(search.call("Warp/npc")))
+	(tabs.get_node(^"Spawn/spawn") as Button).pressed.connect(func() -> void:
+		if search.call("Spawn/mob") >= 0:
+			spawn_requested.emit(search.call("Spawn/mob"), amount.call("Spawn/mob_count_row/mob_count")))
+	for drop: bool in [false, true]:
+		(tabs.get_node("Items/ItemButtons/%s" % ("drop" if drop else "give")) as Button).pressed.connect(
+				func() -> void:
+					if search.call("Items/item") >= 0:
+						item_requested.emit(search.call("Items/item"), amount.call("Items/item_count_row/item_count"),
+								(tabs.get_node(^"Items/best") as CheckButton).button_pressed, drop))
 	(get_node(^"Panel/Box/TitleBar/Title") as Label).gui_input.connect(_on_title_input)
 
 

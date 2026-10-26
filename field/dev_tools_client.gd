@@ -50,6 +50,14 @@ func toggle() -> void:
 		window.debug_info_toggled.connect(set_debug_info)
 		window.hitboxes_toggled.connect(_field.set_physics_overlay)
 		window.zoom_changed.connect(func(value: float) -> void: zoom = value)
+		window.warp_requested.connect(func(map_id: int) -> void:
+			_send.call(Packet.dev(Packet.DEV_WARP, {"map_id": map_id})))
+		window.talk_requested.connect(func(npc_id: int) -> void:
+			_send.call(Packet.dev(Packet.DEV_TALK, {"npc_id": npc_id})))
+		window.spawn_requested.connect(func(mob_id: int, count: int) -> void:
+			_send.call(Packet.dev(Packet.DEV_SPAWN, {"mob_id": mob_id, "count": count})))
+		window.item_requested.connect(func(item_id: int, count: int, best: bool, drop: bool) -> void:
+			_send.call(Packet.dev(Packet.DEV_ITEM, {"item_id": item_id, "count": count, "best": best, "drop": drop})))
 		window.close_requested.connect(close)
 		_field.hud.add_dev_tools_window(window, close)
 	window.show_settings(settings)

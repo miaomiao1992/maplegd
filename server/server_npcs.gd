@@ -38,6 +38,29 @@ static func talk(server: GameServer, session: ClientSession, message: Dictionary
 	run(character, script)
 
 
+## Starts NPC [param npc_id]'s conversation with [param session] wherever the character stands, whatever map the NPC
+## is on (the dev tools): its script, or its shop or storage; false when it has none of them or another conversation
+## runs.
+static func talk_anywhere(server: GameServer, session: ClientSession, npc_id: int) -> bool:
+	var character: ServerCharacter = session.character
+	if character.conversation != null or character.shop_npc != 0 or character.storage_npc != 0:
+		return false
+	var path: String = SCRIPT_PATH % npc_id
+	if ResourceLoader.exists(path):
+		var script: NpcScript = (load(path) as GDScript).new() as NpcScript
+		if script == null:
+			return false
+		run_script(server, session, script, npc_id)
+		return true
+	if ServerShops.has_shop(npc_id):
+		ServerShops.open(session, npc_id)
+		return true
+	if ServerStorage.is_keeper(npc_id):
+		ServerStorage.open(session, npc_id)
+		return true
+	return false
+
+
 ## Runs [param script] as NPC [param npc_id]'s conversation with [param session] wherever the character stands (a
 ## window's button that opens an NPC's dialog: the housing expansions); nothing while another one runs.
 static func run_script(server: GameServer, session: ClientSession, script: NpcScript, npc_id: int) -> void:

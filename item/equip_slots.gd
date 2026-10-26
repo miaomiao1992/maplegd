@@ -125,14 +125,15 @@ static func get_bonus(tabs: Dictionary, excluded: Array) -> Dictionary:
 ## A new instance's stats from [param info] (the item's "info"): its nonzero stats, each varied by [param random]
 ## when given (a mob's drop) by up to ±10 %, at most [constant VARIANCE_CAP] (defense, HP and MP:
 ## [constant WIDE_VARIANCE_CAP]; never below 0; the classic rule, L: CW's server isn't known); its upgrade slots.
-static func make_stats(info: Dictionary, random: RandomNumberGenerator = null) -> Dictionary:
+## [param best]: every stat at the top of its variance (the dev tools' item maker).
+static func make_stats(info: Dictionary, random: RandomNumberGenerator = null, best: bool = false) -> Dictionary:
 	var stats: Dictionary = {}
 	for key: String in STAT_KEYS:
 		var value: int = int(info.get(key, 0))
-		if value != 0 and random != null:
+		if value != 0 and (random != null or best):
 			var cap: int = WIDE_VARIANCE_CAP if key in WIDE_VARIANCE_KEYS else VARIANCE_CAP
 			var reach: int = mini(ceili(value * VARIANCE_RATE), cap)
-			value = maxi(value + random.randi_range(-reach, reach), 0)
+			value = maxi(value + (reach if best else random.randi_range(-reach, reach)), 0)
 		if value != 0:
 			stats[key] = value
 	stats[UPGRADE_SLOTS] = int(info.get(UPGRADE_SLOTS, 0))

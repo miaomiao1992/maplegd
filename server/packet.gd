@@ -404,6 +404,14 @@ const REPORT_SELF: int = 72
 const DEV: int = CLONE_OP_BASE + 175
 const DEV_STATE: int = CLONE_OP_BASE + 176
 const DEV_SETTINGS: String = "settings"
+## "map_id"
+const DEV_WARP: String = "warp"
+## "npc_id"
+const DEV_TALK: String = "talk"
+## "mob_id", "count"
+const DEV_SPAWN: String = "spawn"
+## "item_id", "count", "best", "drop"
+const DEV_ITEM: String = "item"
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies]): the request ("action" BUDDY_* and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
