@@ -9,20 +9,19 @@
 class_name ServerCrafting
 extends RefCounted
 
-const START: int = 0
-const CANCEL: int = 1
-const FINISH: int = 3
-## The reply codes (ui-windows.md 84).
-const SUCCESS: int = 0
-const UNKNOWN: int = 1
-const TRY_AGAIN: int = 2
-const MATERIALS: int = 3
-const INVENTORY: int = 4
-const BUSY: int = 5
-const SKILL_LEVEL: int = 6
-const MESOS: int = 7
-const NOT_NEAR: int = 9
-const UNAVAILABLE: int = 10
+## Aliases of [Crafting] kept for the tests and files being edited elsewhere.
+const START: int = Crafting.START
+const CANCEL: int = Crafting.CANCEL
+const FINISH: int = Crafting.FINISH
+const SUCCESS: int = Crafting.SUCCESS
+const UNKNOWN: int = Crafting.UNKNOWN
+const TRY_AGAIN: int = Crafting.TRY_AGAIN
+const MATERIALS: int = Crafting.MATERIALS
+const BUSY: int = Crafting.BUSY
+const SKILL_LEVEL: int = Crafting.SKILL_LEVEL
+const MESOS: int = Crafting.MESOS
+const NOT_NEAR: int = Crafting.NOT_NEAR
+
 ## Slack on the finish request against ProcessTimeMS (the client counts on its own clock).
 const FINISH_SLACK_MS: int = 200
 
@@ -31,11 +30,11 @@ const FINISH_SLACK_MS: int = 200
 ## (−1 for all)).
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
-		START:
+		Crafting.START:
 			_start(server, session, message)
-		FINISH:
+		Crafting.FINISH:
 			_finish(server, session)
-		CANCEL:
+		Crafting.CANCEL:
 			stop(session)
 
 
@@ -46,16 +45,16 @@ static func stop(session: ClientSession) -> void:
 
 static func _start(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	if session.crafting.has("key"):
-		_reply(session, START, BUSY)
+		_reply(session, Crafting.START, Crafting.BUSY)
 		return
 	var recipe: Dictionary = Crafting.get_recipe(int(message.get("key", 0)))
 	if recipe.is_empty() or int(recipe["profession"]) != int(message.get("profession", -1)):
-		_reply(session, START, UNKNOWN)
+		_reply(session, Crafting.START, Crafting.UNKNOWN)
 		return
 	var additive: bool = bool(message.get("additive", false)) and int(recipe["additive"]) != 0
 	var code: int = _check(session, recipe, additive)
-	if code != SUCCESS:
-		_reply(session, START, code)
+	if code != Crafting.SUCCESS:
+		_reply(session, Crafting.START, code)
 		return
 	var most: int = Crafting.get_max_count(
 		recipe,
@@ -69,19 +68,19 @@ static func _start(server: GameServer, session: ClientSession, message: Dictiona
 	var cooldowns: Dictionary = session.character.social.get_or_add("craft_cooldowns", { })
 	var ready_at: int = int(cooldowns.get(str(recipe["key"]), 0))
 	if int(GameServer.get_unix_time()) < ready_at:
-		_reply(session, START, TRY_AGAIN)
+		_reply(session, Crafting.START, Crafting.TRY_AGAIN)
 		return
 	session.crafting = { "key": int(recipe["key"]), "additive": additive, "left": count, "started_ms": server.now_ms }
-	_reply(session, START, SUCCESS, { "key": int(recipe["key"]), "count": count })
+	_reply(session, Crafting.START, Crafting.SUCCESS, { "key": int(recipe["key"]), "count": count })
 
 
 ## The checks of one craft of [param recipe]: skill, tool, ingredients, additive and mesos.
 static func _check(session: ClientSession, recipe: Dictionary, additive: bool) -> int:
 	var character: ServerCharacter = session.character
 	if int(character.stats.skills.get(int(recipe["skill"]), 0)) < int(recipe["skill_level"]):
-		return SKILL_LEVEL
+		return Crafting.SKILL_LEVEL
 	if not _is_near_tool(session, int(recipe["profession"])):
-		return NOT_NEAR
+		return Crafting.NOT_NEAR
 	if Crafting.get_max_count(
 		recipe,
 		func(item_id: int) -> int:
@@ -89,8 +88,8 @@ static func _check(session: ClientSession, recipe: Dictionary, additive: bool) -
 		character.stats.meso,
 		additive,
 	) < 1:
-		return MESOS if character.stats.meso < int(recipe["meso"]) else MATERIALS
-	return SUCCESS
+		return Crafting.MESOS if character.stats.meso < int(recipe["meso"]) else Crafting.MATERIALS
+	return Crafting.SUCCESS
 
 
 static func _is_near_tool(session: ClientSession, profession: int) -> bool:
@@ -115,23 +114,23 @@ static func _is_near_tool(session: ClientSession, profession: int) -> bool:
 
 static func _finish(server: GameServer, session: ClientSession) -> void:
 	if not session.crafting.has("key"):
-		_reply(session, FINISH, UNKNOWN)
+		_reply(session, Crafting.FINISH, Crafting.UNKNOWN)
 		return
 	var recipe: Dictionary = Crafting.get_recipe(int(session.crafting["key"]))
 	if server.now_ms - int(session.crafting["started_ms"]) < int(recipe["process_ms"]) - FINISH_SLACK_MS:
-		_reply(session, FINISH, TRY_AGAIN)
+		_reply(session, Crafting.FINISH, Crafting.TRY_AGAIN)
 		stop(session)
 		return
 	var additive: bool = bool(session.crafting["additive"])
 	var code: int = _check(session, recipe, additive)
-	if code != SUCCESS:
-		_reply(session, FINISH, code)
+	if code != Crafting.SUCCESS:
+		_reply(session, Crafting.FINISH, code)
 		stop(session)
 		return
 	var character: ServerCharacter = session.character
 	var result: ItemData = Assets.item(int(recipe["result"]))
 	if result == null:
-		_reply(session, FINISH, UNKNOWN)
+		_reply(session, Crafting.FINISH, Crafting.UNKNOWN)
 		stop(session)
 		return
 	var stats: Dictionary = (
@@ -146,7 +145,7 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 		stats,
 	)
 	if added.is_empty():
-		_reply(session, FINISH, INVENTORY)
+		_reply(session, Crafting.FINISH, Crafting.INVENTORY)
 		stop(session)
 		return
 	session.send_to_client(Packet.inventory_operation(ItemData.get_tab(result.id), added))
@@ -166,8 +165,8 @@ static func _finish(server: GameServer, session: ClientSession) -> void:
 	var left: int = int(session.crafting["left"]) - 1
 	_reply(
 		session,
-		FINISH,
-		SUCCESS,
+		Crafting.FINISH,
+		Crafting.SUCCESS,
 		{
 			"key": int(recipe["key"]),
 			"item_id": result.id,

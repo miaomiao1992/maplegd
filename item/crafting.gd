@@ -33,6 +33,21 @@ const TOOL_RANGE := Vector2(90, 50)
 const MAX_COUNT: int = 9999
 ## The level cap (the client's EXP table ends at 8; 9 and 10 have recipes but no EXP).
 const MAX_LEVEL: int = 8
+## The requests ([constant Packet.CRAFT] "action").
+const START: int = 0
+const CANCEL: int = 1
+const FINISH: int = 3
+## The reply codes (ui-windows.md 84).
+const SUCCESS: int = 0
+const UNKNOWN: int = 1
+const TRY_AGAIN: int = 2
+const MATERIALS: int = 3
+const INVENTORY: int = 4
+const BUSY: int = 5
+const SKILL_LEVEL: int = 6
+const MESOS: int = 7
+const NOT_NEAR: int = 9
+const UNAVAILABLE: int = 10
 
 static var _recipes: Array = []
 static var _by_key: Dictionary[int, Dictionary] = { }

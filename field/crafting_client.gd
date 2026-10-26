@@ -108,7 +108,7 @@ func open(profession: int) -> void:
 func cancel() -> void:
 	if not is_crafting():
 		return
-	_send.call(Packet.craft(ServerCrafting.CANCEL))
+	_send.call(Packet.craft(Crafting.CANCEL))
 	_stop()
 
 
@@ -155,7 +155,7 @@ func tick(now_ms: int) -> void:
 	if not _waiting and now_ms >= _finish_at_ms and now_ms - _last_finish_ms >= FINISH_GAP_MS:
 		_last_finish_ms = now_ms
 		_waiting = true
-		_send.call(Packet.craft(ServerCrafting.FINISH))
+		_send.call(Packet.craft(Crafting.FINISH))
 
 
 func _on_craft_requested(profession: int, key: int, additive: bool, count: int) -> void:
@@ -168,17 +168,14 @@ func _on_craft_requested(profession: int, key: int, additive: bool, count: int) 
 	var notice: String = _check(recipe, additive, count)
 	if not notice.is_empty():
 		# "Not near a tool" (SP 6027) is a chat line; CheckCanCraft's other failures are notices (audit P56-12).
-		if notice == CODE_TEXTS[ServerCrafting.NOT_NEAR]:
+		if notice == CODE_TEXTS[Crafting.NOT_NEAR]:
 			_hud.chat_log.add_line(notice, ChatType.SYSTEM)
 		else:
 			_hud.show_notice(notice)
 		return
 	_last_request_ms = now
 	_send.call(
-		Packet.craft(
-			ServerCrafting.START,
-			{ "profession": profession, "key": key, "additive": additive, "count": count },
-		)
+		Packet.craft(Crafting.START, { "profession": profession, "key": key, "additive": additive, "count": count })
 	)
 
 
@@ -189,37 +186,37 @@ func _check(recipe: Dictionary, additive: bool, count: int) -> String:
 	var wanted: int = maxi(count, 1)
 	for ingredient: Array in recipe["ingredients"]:
 		if _count_item(int(ingredient[0])) < int(ingredient[1]) * wanted:
-			return CODE_TEXTS[ServerCrafting.MATERIALS]
+			return CODE_TEXTS[Crafting.MATERIALS]
 	if additive and _count_item(int(recipe["additive"])) < int(recipe["additive_count"]) * wanted:
-		return CODE_TEXTS[ServerCrafting.MATERIALS]
+		return CODE_TEXTS[Crafting.MATERIALS]
 	if stats.meso < int(recipe["meso"]) * wanted:
-		return CODE_TEXTS[ServerCrafting.MESOS]
+		return CODE_TEXTS[Crafting.MESOS]
 	if not _has_room(int(recipe["result"])):
-		return CODE_TEXTS[ServerCrafting.INVENTORY]
+		return CODE_TEXTS[Crafting.INVENTORY]
 	if int(stats.skills.get(int(recipe["skill"]), 0)) < int(recipe["skill_level"]):
-		return CODE_TEXTS[ServerCrafting.SKILL_LEVEL]
+		return CODE_TEXTS[Crafting.SKILL_LEVEL]
 	if not _is_near_tool(int(recipe["profession"])):
-		return CODE_TEXTS[ServerCrafting.NOT_NEAR]
+		return CODE_TEXTS[Crafting.NOT_NEAR]
 	return ""
 
 
 func _on_result(message: Dictionary) -> void:
-	var code: int = int(message.get("code", ServerCrafting.UNKNOWN))
-	if code != ServerCrafting.SUCCESS:
+	var code: int = int(message.get("code", Crafting.UNKNOWN))
+	if code != Crafting.SUCCESS:
 		var crafting: bool = is_crafting()
 		_stop()
 		# The server's refusals go to chat (type 11: OnCraftResult → ShowResultMessage(…, 0); audit P56-12); only
 		# the client's own pre-checks are modal.
-		_hud.chat_log.add_line(CODE_TEXTS.get(code, CODE_TEXTS[ServerCrafting.UNKNOWN]), ChatType.SYSTEM)
+		_hud.chat_log.add_line(CODE_TEXTS.get(code, CODE_TEXTS[Crafting.UNKNOWN]), ChatType.SYSTEM)
 		if crafting:
 			_set_expression(CRY)
 		return
 	match int(message.get("action", -1)):
-		ServerCrafting.START:
+		Crafting.START:
 			_recipe = Crafting.get_recipe(int(message.get("key", 0)))
 			_left = int(message.get("count", 1))
 			_begin_item()
-		ServerCrafting.FINISH:
+		Crafting.FINISH:
 			_waiting = false
 			var self_info: Dictionary = _get_self.call()
 			var player: Player = self_info.get("player")

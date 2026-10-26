@@ -554,8 +554,8 @@ const MAIL: int = CLONE_OP_BASE + 133
 const QUEST_EX: int = CLONE_OP_BASE + 141
 ## A notice line for everyone (the chat log's notice type; the Citizen of Honor announcement): "text".
 const NOTICE_LINE: int = CLONE_OP_BASE + 142
-## Crafting (ui-windows.md 84): a request ("action" ServerCrafting.START "profession" "key" "additive" "count" (-1 all),
-## FINISH, CANCEL), its reply ("action", "code" ServerCrafting.SUCCESS…, and on success "key", "count" / "item_id",
+## Crafting (ui-windows.md 84): a request ("action" Crafting.START "profession" "key" "additive" "count" (-1 all),
+## FINISH, CANCEL), its reply ("action", "code" Crafting.SUCCESS…, and on success "key", "count" / "item_id",
 ## "item_count", "exp", "left") and a profession's level and EXP ("skill_id", "level", "exp", "leveled").
 const CRAFT: int = CLONE_OP_BASE + 143
 const CRAFT_RESULT: int = CLONE_OP_BASE + 144
