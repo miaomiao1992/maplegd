@@ -1,0 +1,209 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://login/login_wait_notice.gd" id="1_5au3f"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login.png" id="2_lrrag"]
+[ext_resource type="Script" path="res://ui/ui_animation.gd" id="3_77nd1"]
+[ext_resource type="Script" path="res://core/sprite_data.gd" id="4_ffald"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/Login_1.png" id="5_1276g"]
+[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="6_3nlk2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_215"]
+atlas = ExtResource("2_lrrag")
+region = Rect2(2960, 3702, 249, 142)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_217"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3907, 89, 80, 72)
+
+[sub_resource type="Resource" id="Resource_682"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_217")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_218"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3989, 89, 80, 72)
+
+[sub_resource type="Resource" id="Resource_684"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_218")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_219"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3907, 177, 80, 72)
+
+[sub_resource type="Resource" id="Resource_686"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_219")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_220"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3989, 177, 80, 72)
+
+[sub_resource type="Resource" id="Resource_688"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_220")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_221"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3907, 265, 80, 72)
+
+[sub_resource type="Resource" id="Resource_690"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_221")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_222"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3989, 265, 80, 72)
+
+[sub_resource type="Resource" id="Resource_692"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_222")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_223"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3907, 353, 80, 72)
+
+[sub_resource type="Resource" id="Resource_694"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_223")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_224"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3989, 353, 80, 72)
+
+[sub_resource type="Resource" id="Resource_696"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_224")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_225"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3907, 441, 80, 72)
+
+[sub_resource type="Resource" id="Resource_698"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_225")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_226"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3989, 441, 80, 72)
+
+[sub_resource type="Resource" id="Resource_700"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_226")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_227"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3907, 529, 80, 72)
+
+[sub_resource type="Resource" id="Resource_702"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_227")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_228"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3989, 529, 80, 72)
+
+[sub_resource type="Resource" id="Resource_704"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_228")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_229"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3907, 617, 80, 72)
+
+[sub_resource type="Resource" id="Resource_706"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_229")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_230"]
+atlas = ExtResource("5_1276g")
+region = Rect2(3989, 617, 80, 72)
+
+[sub_resource type="Resource" id="Resource_708"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_230")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_231"]
+atlas = ExtResource("5_1276g")
+region = Rect2(876, 705, 80, 72)
+
+[sub_resource type="Resource" id="Resource_710"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_231")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_232"]
+atlas = ExtResource("5_1276g")
+region = Rect2(958, 705, 80, 72)
+
+[sub_resource type="Resource" id="Resource_712"]
+script = ExtResource("4_ffald")
+texture = SubResource("AtlasTexture_232")
+origin = Vector2i(40, 36)
+delay = 90
+
+[sub_resource type="Resource" id="Resource_713"]
+script = ExtResource("6_3nlk2")
+frames = Array[ExtResource("4_ffald")]([SubResource("Resource_682"), SubResource("Resource_684"), SubResource("Resource_686"), SubResource("Resource_688"), SubResource("Resource_690"), SubResource("Resource_692"), SubResource("Resource_694"), SubResource("Resource_696"), SubResource("Resource_698"), SubResource("Resource_700"), SubResource("Resource_702"), SubResource("Resource_704"), SubResource("Resource_706"), SubResource("Resource_708"), SubResource("Resource_710"), SubResource("Resource_712")])
+
+[node name="LoginWaitNotice" type="Control" unique_id=628965766]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_5au3f")
+
+[node name="Box" type="Control" parent="." unique_id=823637881]
+anchors_preset = 0
+offset_left = 559.0
+offset_top = 313.0
+offset_right = 559.0
+offset_bottom = 313.0
+mouse_filter = 2
+
+[node name="Background" type="TextureRect" parent="Box" unique_id=1870230389]
+layout_mode = 0
+offset_right = 249.0
+offset_bottom = 142.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_215")
+expand_mode = 1
+
+[node name="Spinner" type="Control" parent="Box" unique_id=1571096927]
+anchors_preset = 0
+offset_left = 127.0
+offset_top = 70.0
+offset_right = 127.0
+offset_bottom = 70.0
+mouse_filter = 2
+script = ExtResource("3_77nd1")
+animation = SubResource("Resource_713")

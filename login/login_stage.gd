@@ -58,6 +58,8 @@ var _channel: int = 0
 var _last_selected: int = 0
 var _entering: bool = false
 var _fade := ScreenFade.new()
+## The connecting dialog while a world click waits for the server (null otherwise).
+var _wait_notice: LoginWaitNotice
 
 
 func _ready() -> void:
@@ -165,6 +167,7 @@ func _process(delta: float) -> void:
 ## Changes to [param step]: its window is built at once, then the camera moves to the step's position over
 ## [param move_ms] (easeOutQuint), with input locked; ScrollUp plays.
 func _enter_step(step: Step, move_ms: float) -> void:
+	_close_wait()
 	_step = step
 	var step_name: String = STEP_NAMES[step]
 	if _window != null:
@@ -226,7 +229,7 @@ func _make_window(step: Step) -> Control:
 			return title
 		Step.SERVER_SELECT:
 			var servers: ServerSelectWindow = ServerSelectWindow.create()
-			servers.world_clicked.connect(func(world: int) -> void: connection.send(Packet.world_select(world)))
+			servers.world_clicked.connect(_select_world)
 			servers.channel_chosen.connect(_choose_channel)
 			return servers
 		Step.CHAR_SELECT:
@@ -266,6 +269,8 @@ func show_notice(key: String, question: bool = false, on_answer: Callable = Call
 
 
 func _handle(message: Dictionary) -> void:
+	# Every login result closes the connecting dialog first.
+	_close_wait()
 	match int(message.get("op", -1)):
 		Packet.LOGIN_RESULT:
 			var result: int = int(message["result"])
@@ -284,8 +289,13 @@ func _handle(message: Dictionary) -> void:
 				# The list stays rolled up until a world is clicked (live 2026-10-23 screenshots and recording).
 				(_window as ServerSelectWindow).set_worlds(message["worlds"])
 		Packet.CHANNEL_STATUS:
-			if _window is ServerSelectWindow and not (message["channels"] as Array).is_empty():
-				(_window as ServerSelectWindow).show_channels(int(message["world"]), message["channels"])
+			if not _window is ServerSelectWindow:
+				return
+			if (message["channels"] as Array).is_empty():
+				# The world can't be entered: the server's failure notice, and the world click works again.
+				show_notice("cannotProcessRequest")
+				return
+			(_window as ServerSelectWindow).show_channels(int(message["world"]), message["channels"])
 		Packet.CHARACTER_LIST:
 			if int(message["result"]) != LoginServer.SelectResult.OK:
 				show_notice("cannotProcessRequest")
@@ -427,6 +437,21 @@ func _on_back() -> void:
 			_on_world_select()
 		Step.NEW_CHAR:
 			_enter_step(Step.CHAR_SELECT, CREATION_MOVE_MS)
+
+
+## A world click: SelectWorld goes out and the connecting dialog shows until the server answers (login-screens.md
+## "Server select" 4).
+func _select_world(world: int) -> void:
+	connection.send(Packet.world_select(world))
+	_close_wait()
+	_wait_notice = LoginWaitNotice.create()
+	_notices.add_child(_wait_notice)
+
+
+func _close_wait() -> void:
+	if _wait_notice != null and is_instance_valid(_wait_notice):
+		_wait_notice.queue_free()
+	_wait_notice = null
 
 
 ## Choose another world: back to the server select (the world list is asked for again).
