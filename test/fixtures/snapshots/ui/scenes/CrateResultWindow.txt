@@ -1,0 +1,16 @@
+"size 410x287
+-2,-2 56x56 texture res://assets_cw/ui/UIGachapon.png@2171,1,56x56
+-2,-2 56x56 texture res://assets_cw/ui/UIGachapon.png@2171,1,56x56
+-2,-2 56x56 texture res://assets_cw/ui/UIGachapon.png@2171,1,56x56
+-2,-2 56x56 texture res://assets_cw/ui/UIGachapon.png@2171,1,56x56
+-2,-2 56x56 texture res://assets_cw/ui/UIGachapon.png@2171,1,56x56
+0,0 410x287 texture res://assets_cw/ui/UIGachapon.png@1,797,410x287
+0,0 52x52 texture res://assets_cw/ui/UIGachapon.png@2213,414,52x52
+0,0 52x52 texture res://assets_cw/ui/UIGachapon.png@2213,414,52x52
+0,0 52x52 texture res://assets_cw/ui/UIGachapon.png@2213,414,52x52
+0,0 52x52 texture res://assets_cw/ui/UIGachapon.png@2213,414,52x52
+0,0 52x52 texture res://assets_cw/ui/UIGachapon.png@2213,414,52x52
+307,244 29x17 texture res://assets_cw/ui/UIGachapon.png@2241,2053,29x17
+201,260 65x19 texture_button res://assets_cw/ui/UIGachapon.png@1877,2192,65x19 enabled
+269,260 65x19 texture_button res://assets_cw/ui/UIGachapon.png@2145,2192,65x19 enabled
+337,260 65x19 texture_button res://assets_cw/ui/UIGachapon.png@135,2213,65x19 enabled"

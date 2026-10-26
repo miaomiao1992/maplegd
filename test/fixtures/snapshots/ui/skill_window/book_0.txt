@@ -1,0 +1,32 @@
+"0,0 197x371 texture res://assets_cw/ui/Skill.png@1,1,197x371
+177,6 12x12 texture_button res://assets_cw/ui/Skill.png@351,549,12x12 enabled
+5,23 33x19 texture res://assets_cw/ui/Skill.png@375,515,33x19
+38,24 33x18 texture res://assets_cw/ui/Skill.png@141,549,33x18
+71,24 33x18 texture res://assets_cw/ui/Skill.png@176,549,33x18
+14,56 26x30 texture res://assets_cw/skill/book_000.png@1,1,26x30
+65,64 0x0 text 'Beginner's Basics' arial_12.fnt 12 #ffffff
+174,98 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+8,99 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+48,100 0x0 text 'Three Snails' arial_12.fnt 12 #000000
+10,101 32x32 texture res://assets_cw/skill/0001000.png@299,232,32x32
+174,111 15x208 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+48,118 0x0 text '0' arial_12.fnt 12 #000000
+141,120 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,120 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+8,136 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1
+8,139 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+48,140 0x0 text 'Recovery' arial_12.fnt 12 #000000
+10,141 32x32 texture res://assets_cw/skill/0001001.png@204,241,32x32
+48,158 0x0 text '0' arial_12.fnt 12 #000000
+141,160 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,160 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+8,176 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1
+8,179 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+48,180 0x0 text 'Nimble Feet' arial_12.fnt 12 #000000
+10,181 32x32 texture res://assets_cw/skill/0001002.png@1,269,32x32
+48,198 0x0 text '0' arial_12.fnt 12 #000000
+141,200 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,200 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+174,319 15x2 texture res://assets_cw/ui/Basic.png@35,403,15x2
+174,321 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+102,349 0x0 text '9' arial_12.fnt 12 #000000"

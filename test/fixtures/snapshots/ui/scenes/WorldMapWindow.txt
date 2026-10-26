@@ -1,0 +1,11 @@
+"size 0x0
+0,0 1x18 texture res://assets_cw/ui/WorldMap.png@758,1,1x18
+0,0 1x33 texture res://assets_cw/ui/WorldMap.png@520,1,1x33
+0,0 7x1 texture res://assets_cw/ui/WorldMap.png@753,571,7x1
+0,0 7x1 texture res://assets_cw/ui/WorldMap.png@753,591,7x1
+0,0 7x18 texture res://assets_cw/ui/WorldMap.png@740,1,7x18
+0,0 7x18 texture res://assets_cw/ui/WorldMap.png@749,1,7x18
+0,0 7x33 texture res://assets_cw/ui/WorldMap.png@502,1,7x33
+0,0 7x33 texture res://assets_cw/ui/WorldMap.png@511,1,7x33
+0,0 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+8,10 53x5 texture res://assets_cw/ui/WorldMap.png@703,731,53x5"

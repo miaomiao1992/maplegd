@@ -1,0 +1,37 @@
+"size 222x117
+0,0 6x29 texture res://assets_cw/ui/MiniMap.png@227,1,6x29
+6,0 210x29 texture res://assets_cw/ui/MiniMap.png@243,1,1x29
+216,0 6x29 texture res://assets_cw/ui/MiniMap.png@235,1,6x29
+153,6 12x12 texture_button res://assets_cw/ui/Basic.png@457,418,12x12 enabled
+166,6 12x12 texture_button res://assets_cw/ui/Basic.png@99,433,12x12 enabled
+180,6 36x12 texture_button res://assets_cw/ui/MiniMap.png@83,246,36x12 enabled
+8,10 40x5 texture res://assets_cw/ui/MiniMap.png@174,260,40x5
+0,29 6x74 texture res://assets_cw/ui/MiniMap.png@111,274,6x1
+6,29 0x74 color #ffffff77
+6,29 210x74 color #000000a0
+6,29 210x74 texture res://assets_cw/map/map/010001000.png@1,1,210x74
+216,29 0x74 color #ffffff77
+216,29 6x74 texture res://assets_cw/ui/MiniMap.png@119,274,6x1
+414,38 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+360,42 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+35,51 12x12 texture res://assets_cw/ui/MapHelper.png@16,932,12x12
+33,55 10x13 texture res://assets_cw/ui/MapHelper.png@959,913,10x13
+275,56 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+254,57 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+296,57 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+106,58 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+7,66 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+44,67 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+177,69 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+134,70 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+171,70 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+200,70 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+223,70 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+279,77 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+299,77 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+355,77 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+403,77 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+277,78 20x13 tiled res://assets_cw/ui/MapHelper.png@947,913,10x13
+0,103 6x14 texture res://assets_cw/ui/MiniMap.png@216,213,6x14
+6,103 210x14 texture res://assets_cw/ui/MiniMap.png@232,213,1x14
+216,103 6x14 texture res://assets_cw/ui/MiniMap.png@224,213,6x14"

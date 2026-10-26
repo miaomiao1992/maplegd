@@ -1,0 +1,2 @@
+"size 434x350
+0,0 434x46 animation 8 frames res://assets_cw/ui/Citizenship.png@1,1030,434x46"

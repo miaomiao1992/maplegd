@@ -1,0 +1,94 @@
+## The key binding windows on the Classic default key map: the Keyboard
+## Settings window (ui/key_binding_window.gd, KeyBindings.tscn) in both views,
+## the quick slot (ui/quick_slot_window.gd, QuickSlot.tscn) in two and three
+## rows, the Quick Slot Keys dialog and the Default Key Setting dialog.
+extends "res://test/fixtures/cw_test.gd"
+
+const UiHelpers: GDScript = preload("res://test/ui/ui_helpers.gd")
+const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
+
+var _character: Dictionary
+
+
+func before_all() -> void:
+	super()
+	UiFixtures.redirect_options()
+	_character = UiFixtures.make_character()
+
+
+func after_all() -> void:
+	UiFixtures.restore_options()
+
+
+func _open_bindings() -> KeyBindingWindow:
+	var window: KeyBindingWindow = KeyBindingWindow.create()
+	window.inventory = _character["inventory"]
+	window.stats = _character["stats"]
+	window.settings = KeySettingsData.classic()
+	await UiFixtures.show(self, window)
+	window.refresh()
+	await wait_process_frames(1)
+	return window
+
+
+func test_keyboard_view_look() -> void:
+	var window: KeyBindingWindow = await _open_bindings()
+	assert_eq(window.view, KeyBindingWindow.View.KEYBOARD)
+	assert_snapshot("ui/key_bindings/keyboard", UiHelpers.summarize(window))
+
+
+func test_controller_view_look() -> void:
+	var window: KeyBindingWindow = await _open_bindings()
+	window.select_view(KeyBindingWindow.View.CONTROLLER)
+	await wait_process_frames(1)
+	assert_eq(window.get_key_map(), window.settings.controller)
+	assert_snapshot("ui/key_bindings/controller", UiHelpers.summarize(window))
+
+
+func test_other_preset_shows_its_map() -> void:
+	var window: KeyBindingWindow = await _open_bindings()
+	window.show_preset(1)
+	await wait_process_frames(1)
+	assert_eq(window.get_key_map(), window.settings.presets[1])
+
+
+func _open_quick_slot(three_rows: bool) -> QuickSlotWindow:
+	var window: QuickSlotWindow = QuickSlotWindow.create()
+	window.inventory = _character["inventory"]
+	window.stats = _character["stats"]
+	window.settings = KeySettingsData.classic()
+	window.three_rows = three_rows
+	await UiFixtures.show(self, window)
+	window.refresh()
+	await wait_process_frames(1)
+	return window
+
+
+func test_quick_slot_two_rows() -> void:
+	var window: QuickSlotWindow = await _open_quick_slot(false)
+	assert_snapshot("ui/key_bindings/quick_slot_2_rows", UiHelpers.summarize(window))
+
+
+func test_quick_slot_three_rows() -> void:
+	var window: QuickSlotWindow = await _open_quick_slot(true)
+	assert_snapshot("ui/key_bindings/quick_slot_3_rows", UiHelpers.summarize(window))
+
+
+func test_quick_slot_keys_dialog() -> void:
+	var dialog: QuickSlotKeysDialog = QuickSlotKeysDialog.create()
+	dialog.visible = false
+	await UiFixtures.show(self, dialog)
+	dialog.open(KeySettingsData.classic().quick_slot_keys, false)
+	await wait_process_frames(1)
+	assert_true(dialog.visible)
+	assert_eq(dialog.position, ((UiFixtures.SCREEN - dialog.size) / 2.0).floor(), "centered")
+	assert_snapshot("ui/key_bindings/quick_slot_keys_2_rows", UiHelpers.summarize(dialog))
+	dialog.open(KeySettingsData.classic().quick_slot_keys, true)
+	await wait_process_frames(1)
+	assert_snapshot("ui/key_bindings/quick_slot_keys_3_rows", UiHelpers.summarize(dialog))
+
+
+func test_default_key_dialog() -> void:
+	var dialog: DefaultKeyDialog = DefaultKeyDialog.create()
+	await UiFixtures.show(self, dialog)
+	assert_snapshot("ui/key_bindings/default_key_dialog", UiHelpers.summarize(dialog))

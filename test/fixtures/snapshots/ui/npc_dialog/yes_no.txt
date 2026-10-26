@@ -1,0 +1,13 @@
+"size 529x216
+0,0 529x28 tiled res://assets_cw/ui/UtilDlgEx.png@1,1067,529x28
+0,28 529x130 tiled res://assets_cw/ui/UtilDlgEx.png@1,1097,529x20
+166,32 0x0 text 'Do you want to go to ' arial_12.fnt 12 #555555
+279,32 0x0 text 'Ellinia' arial_12.fnt 12 #0000ff
+313,32 0x0 text '?' arial_12.fnt 12 #555555
+54,38 52x71 texture res://assets_cw/npc/0000232.png@1,1,52x71 flip h
+20,105 121x19 texture res://assets_cw/ui/UtilDlgEx.png@608,1141,121x19
+58,109 0x0 text 'Raymond' arial_11.fnt 11 #ffffff
+0,158 529x58 tiled res://assets_cw/ui/UtilDlgEx.png@1,1007,529x58
+10,190 85x18 texture_button res://assets_cw/ui/UtilDlgEx.png@1140,1184,85x18 enabled
+421,190 46x18 texture_button res://assets_cw/ui/UtilDlgEx.png@1046,1205,46x18 enabled
+475,190 46x18 texture_button res://assets_cw/ui/UtilDlgEx.png@1238,1205,46x18 enabled"

@@ -1,0 +1,41 @@
+"size 197x371
+0,0 197x371 texture res://assets_cw/ui/Skill.png@1,1,197x371
+177,6 12x12 texture_button res://assets_cw/ui/Skill.png@351,549,12x12 enabled
+5,23 33x19 texture res://assets_cw/ui/Skill.png@375,515,33x19
+38,23 33x19 texture res://assets_cw/ui/Skill.png@410,515,33x19
+71,23 33x19 texture res://assets_cw/ui/Skill.png@1,549,33x19
+104,23 33x19 texture res://assets_cw/ui/Skill.png@36,549,33x19
+137,23 33x19 texture res://assets_cw/ui/Skill.png@71,549,33x19
+5,24 33x18 texture res://assets_cw/ui/Skill.png@106,549,33x18
+38,24 33x18 texture res://assets_cw/ui/Skill.png@141,549,33x18
+71,24 33x18 texture res://assets_cw/ui/Skill.png@176,549,33x18
+104,24 33x18 texture res://assets_cw/ui/Skill.png@211,549,33x18
+137,24 33x18 texture res://assets_cw/ui/Skill.png@246,549,33x18
+174,98 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+8,99 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+174,111 15x208 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+141,120 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,120 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+8,136 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1
+8,139 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+141,160 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,160 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+8,176 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1
+8,179 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+141,200 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,200 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+8,216 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1
+8,219 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+141,240 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,240 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+8,256 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1
+8,259 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+141,280 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,280 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+8,296 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1
+8,299 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
+174,319 15x2 texture res://assets_cw/ui/Basic.png@35,403,15x2
+141,320 12x12 texture_button res://assets_cw/ui/Skill.png@429,1,12x12 enabled
+154,320 12x12 texture_button res://assets_cw/ui/Skill.png@295,549,12x12 enabled
+174,321 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+8,336 161x1 texture res://assets_cw/ui/Skill.png@1,570,161x1"

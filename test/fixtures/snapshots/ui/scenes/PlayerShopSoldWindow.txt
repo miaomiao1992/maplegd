@@ -1,0 +1,11 @@
+"size 235x278
+0,0 235x278 texture res://assets_cw/ui/PlayerShop.png@1,471,235x278
+216,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+210,30 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+49,35 0x0 text 'Total Sales / Total Received' arial_12.fnt 12 #000000
+210,43 15x195 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+49,52 0x0 text '0 mesos' arial_12.fnt 12 #000000
+13,56 25x24 texture res://assets_cw/ui/PlayerShop.png@694,1,25x24
+49,70 0x0 text '0 mesos' arial_12.fnt 12 #000000
+210,238 15x9 texture res://assets_cw/ui/Basic.png@35,403,15x9
+210,247 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13"

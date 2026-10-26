@@ -1,0 +1,10 @@
+"size 0x0
+-33,-41 6x36 texture res://assets_cw/ui/Housing.png@728,1,6x36
+-27,-41 21x36 tiled res://assets_cw/ui/Housing.png@744,1,2x36
+-6,-41 13x41 texture res://assets_cw/ui/Housing.png@713,1,13x41
+7,-41 21x36 tiled res://assets_cw/ui/Housing.png@744,1,2x36
+28,-41 6x36 texture res://assets_cw/ui/Housing.png@736,1,6x36
+-28,-37 28x28 texture res://assets_cw/ui/Citizenship.png@969,912,28x28
+13,-36 20x15 texture_button res://assets_cw/ui/Housing.png@701,806,20x15 enabled
+27,-20 0x0 text '0' arial_11.fnt 11 #ffffff
+13,-19 11x9 texture res://assets_cw/ui/Housing.png@578,942,11x9"

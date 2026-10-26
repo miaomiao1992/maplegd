@@ -1,0 +1,16 @@
+"size 185x281
+0,0 185x281 texture res://assets_cw/ui/CharacterStat.png@190,1,185x281
+166,6 12x12 texture_button res://assets_cw/ui/CharacterStat.png@382,284,12x12 enabled
+148,99 12x12 texture_button res://assets_cw/ui/CharacterStat.png@438,284,12x12 enabled
+161,99 12x12 texture_button res://assets_cw/ui/CharacterStat.png@43,509,12x12 enabled
+148,117 12x12 texture_button res://assets_cw/ui/CharacterStat.png@99,509,12x12 enabled
+161,117 12x12 texture_button res://assets_cw/ui/CharacterStat.png@155,509,12x12 enabled
+148,177 12x12 texture_button res://assets_cw/ui/CharacterStat.png@211,509,12x12 enabled
+161,177 12x12 texture_button res://assets_cw/ui/CharacterStat.png@267,509,12x12 enabled
+148,195 12x12 texture_button res://assets_cw/ui/CharacterStat.png@323,509,12x12 enabled
+161,195 12x12 texture_button res://assets_cw/ui/CharacterStat.png@379,509,12x12 enabled
+148,213 12x12 texture_button res://assets_cw/ui/CharacterStat.png@435,509,12x12 enabled
+161,213 12x12 texture_button res://assets_cw/ui/CharacterStat.png@43,523,12x12 enabled
+148,231 12x12 texture_button res://assets_cw/ui/CharacterStat.png@99,523,12x12 enabled
+161,231 12x12 texture_button res://assets_cw/ui/CharacterStat.png@155,523,12x12 enabled
+122,256 47x18 texture_button res://assets_cw/ui/CharacterStat.png@377,1,47x18 enabled"

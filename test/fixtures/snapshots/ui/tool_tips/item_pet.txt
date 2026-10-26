@@ -1,0 +1,30 @@
+"size 290x303
+0,0 13x13 texture res://assets_cw/ui/UIToolTip.png@176,380,13x13
+13,0 264x13 texture res://assets_cw/ui/UIToolTip.png@458,270,1x13
+277,0 13x13 texture res://assets_cw/ui/UIToolTip.png@191,380,13x13
+105,10 0x0 text 'Brown Kitty' arial_14_bold.fnt 14 #ffffff
+0,13 13x277 texture res://assets_cw/ui/UIToolTip.png@306,445,13x1
+13,13 264x277 texture res://assets_cw/ui/UIToolTip.png@1,449,1x1
+277,13 13x277 texture res://assets_cw/ui/UIToolTip.png@321,445,13x1
+44,31 0x0 text 'This miraculous pet will never expire!' arial_12.fnt 12 #ffffff
+3,47 82x82 texture res://assets_cw/ui/UIToolTip.png@98,1,82x82
+90,57 0x0 text 'They are quiet and gentle in' arial_12.fnt 12 #ffffff
+11,63 64x50 texture res://assets_cw/item/05000000.png@1,31,32x25
+90,73 0x0 text 'nature, so they don't get hungry' arial_12.fnt 12 #ffffff
+90,89 0x0 text 'easily. They don't seem to be' arial_12.fnt 12 #ffffff
+90,105 0x0 text 'too obedient to their owners.' arial_12.fnt 12 #ffffff
+17,107 52x12 texture res://assets_cw/ui/Item.png@206,498,26x6
+90,121 0x0 text '[Usable Commands]' arial_12.fnt 12 #ffffff
+90,137 0x0 text 'Lv. 1+: bad, badboy, badgirl,' arial_12.fnt 12 #ffffff
+90,153 0x0 text 'dummy, ihateyou, iloveyou, no,' arial_12.fnt 12 #ffffff
+90,169 0x0 text 'poop, sit, stupid' arial_12.fnt 12 #ffffff
+90,185 0x0 text 'Lv. 10+: chat, cutie, say, talk' arial_12.fnt 12 #ffffff
+90,201 0x0 text 'Lv. 20+: rise, stand, up' arial_12.fnt 12 #ffffff
+90,217 0x0 text 'Tip: You can control what your' arial_12.fnt 12 #ffffff
+90,233 0x0 text 'pet says once it reaches Lv. 15.' arial_12.fnt 12 #ffffff
+90,249 0x0 text 'Other players cannot see what' arial_12.fnt 12 #ffffff
+90,265 0x0 text 'your pet says.' arial_12.fnt 12 #ffffff
+90,281 0x0 text 'Ex) /Pet [what to say]' arial_12.fnt 12 #ff8a18
+0,290 13x13 texture res://assets_cw/ui/UIToolTip.png@206,380,13x13
+13,290 264x13 texture res://assets_cw/ui/UIToolTip.png@456,298,1x13
+277,290 13x13 texture res://assets_cw/ui/UIToolTip.png@221,380,13x13"

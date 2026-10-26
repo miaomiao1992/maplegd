@@ -1,0 +1,30 @@
+"0,0 209x289 texture res://assets_cw/ui/Item.png@1,1,209x289
+164,6 12x12 texture_button res://assets_cw/ui/Item.png@194,480,12x12 enabled
+177,6 12x12 texture_button res://assets_cw/ui/Item.png@250,480,12x12 enabled
+190,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+38,23 33x19 texture res://assets_cw/ui/Item.png@296,377,33x19
+5,24 33x18 texture res://assets_cw/ui/Item.png@362,403,33x18
+71,24 33x18 texture res://assets_cw/ui/Item.png@36,424,33x18
+104,24 33x18 texture res://assets_cw/ui/Item.png@71,424,33x18
+137,24 33x18 texture res://assets_cw/ui/Item.png@106,424,33x18
+170,24 33x18 texture res://assets_cw/ui/Item.png@141,424,33x18
+152,50 32x32 texture res://assets_cw/item/02060000.png@1,1,32x32
+188,50 15x13 texture res://assets_cw/ui/Basic.png@355,386,15x13
+11,52 27x30 texture res://assets_cw/item/02000000.png@1,1,27x30
+47,52 27x30 texture res://assets_cw/item/02000001.png@1,1,27x30
+84,52 26x30 texture res://assets_cw/item/02010000.png@1,1,26x30
+117,53 30x29 texture res://assets_cw/item/02040801.png@1,1,30x29
+188,63 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
+188,63 15x169 tiled res://assets_cw/ui/Basic.png@457,386,15x13
+8,70 8x11 texture res://assets_cw/ui/Basic.png@391,447,8x11
+16,70 8x11 texture res://assets_cw/ui/Basic.png@351,447,8x11
+44,70 8x11 texture res://assets_cw/ui/Basic.png@361,447,8x11
+52,70 8x11 texture res://assets_cw/ui/Basic.png@351,447,8x11
+80,70 8x11 texture res://assets_cw/ui/Basic.png@391,447,8x11
+116,70 8x11 texture res://assets_cw/ui/Basic.png@361,447,8x11
+152,70 5x11 texture res://assets_cw/ui/Basic.png@441,447,5x11
+157,70 24x11 tiled res://assets_cw/ui/Basic.png@351,447,8x11
+188,232 15x7 texture res://assets_cw/ui/Basic.png@457,386,15x7
+188,239 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
+8,268 14x14 texture_button res://assets_cw/ui/Item.png@397,403,14x14 enabled
+116,268 0x0 text '1,234,567' tahoma_11.fnt 11 #000000"

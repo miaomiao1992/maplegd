@@ -1,0 +1,15 @@
+{
+"bottom": 1060002,
+"dexterity": 10,
+"face": 20002,
+"gender": 0,
+"hair": 30024,
+"intelligence": 6,
+"luck": 4,
+"name": "",
+"shoes": 1072002,
+"skin": 1,
+"strength": 5,
+"top": 1040001,
+"weapon": 1322000
+}

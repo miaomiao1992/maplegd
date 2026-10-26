@@ -1,0 +1,17 @@
+"size 0x0
+-15,-15 15x15 texture res://assets_cw/ui/Housing.png@497,924,15x15
+0,-15 15x15 texture res://assets_cw/ui/Housing.png@514,924,15x15
+0,-14 1x14 texture res://assets_cw/ui/Housing.png@748,1,1x14
+-15,0 15x15 texture res://assets_cw/ui/Housing.png@531,924,15x15
+-14,0 14x1 texture res://assets_cw/ui/Housing.png@680,942,14x1
+0,0 103x35 texture res://assets_cw/ui/Housing.png@511,479,103x35
+0,0 14x1 texture res://assets_cw/ui/Housing.png@696,942,14x1
+0,0 15x15 texture res://assets_cw/ui/Housing.png@548,924,15x15
+0,0 1x1 texture res://assets_cw/ui/Housing.png@745,806,1x1
+0,0 1x14 texture res://assets_cw/ui/Housing.png@749,774,1x14
+46,19 37x14 color #ffffff
+47,19 44x15 edit arial_12.fnt 12 #000000 max 3
+4,20 12x12 texture_button res://assets_cw/ui/Housing.png@415,942,12x12 enabled
+19,20 12x12 texture_button res://assets_cw/ui/Housing.png@303,942,12x12 enabled
+32,20 12x12 texture_button res://assets_cw/ui/Housing.png@359,942,12x12 enabled
+87,20 12x12 texture_button res://assets_cw/ui/Housing.png@471,942,12x12 enabled"

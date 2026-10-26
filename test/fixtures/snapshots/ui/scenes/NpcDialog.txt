@@ -1,0 +1,5 @@
+"size 529x86
+0,0 121x19 texture res://assets_cw/ui/UtilDlgEx.png@608,1141,121x19
+0,0 529x28 tiled res://assets_cw/ui/UtilDlgEx.png@1,1067,529x28
+0,0 529x58 tiled res://assets_cw/ui/UtilDlgEx.png@1,1007,529x58
+0,28 529x20 tiled res://assets_cw/ui/UtilDlgEx.png@1,1097,529x20"

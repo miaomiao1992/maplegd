@@ -1,0 +1,10 @@
+"size 0x0
+0,0 11x1 texture res://assets_cw/ui/UIToolTip.png@366,445,11x1
+0,0 11x1 texture res://assets_cw/ui/UIToolTip.png@379,445,11x1
+0,0 11x11 texture res://assets_cw/ui/UIToolTip.png@263,395,11x11
+0,0 11x11 texture res://assets_cw/ui/UIToolTip.png@276,395,11x11
+0,0 11x11 texture res://assets_cw/ui/UIToolTip.png@289,395,11x11
+0,0 11x11 texture res://assets_cw/ui/UIToolTip.png@302,395,11x11
+0,0 1x1 texture res://assets_cw/ui/UIToolTip.png@10,449,1x1
+0,0 1x11 texture res://assets_cw/ui/UIToolTip.png@315,395,1x11
+0,0 1x11 texture res://assets_cw/ui/UIToolTip.png@458,365,1x11"

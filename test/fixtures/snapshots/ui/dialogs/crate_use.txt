@@ -1,0 +1,8 @@
+"size 0x0
+0,0 331x17 texture res://assets_cw/ui/UIGachapon.png@403,2213,331x17
+0,0 331x49 texture res://assets_cw/ui/UIGachapon.png@641,2053,331x49
+0,0 331x20 tiled res://assets_cw/ui/UIGachapon.png@1,2170,331x20
+229,14 29x17 texture res://assets_cw/ui/UIGachapon.png@2229,1,29x17
+123,24 65x19 texture_button res://assets_cw/ui/UIGachapon.png@1735,2170,65x19 enabled
+191,24 65x19 texture_button res://assets_cw/ui/UIGachapon.png@2003,2170,65x19 enabled
+259,24 65x19 texture_button res://assets_cw/ui/UIGachapon.png@1,2192,65x19 enabled"

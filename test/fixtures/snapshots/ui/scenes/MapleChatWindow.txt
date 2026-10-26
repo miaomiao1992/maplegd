@@ -1,0 +1,19 @@
+"size 342x387
+0,0 342x387 texture res://assets_cw/ui/MapleChat.png@1,1,342x387
+297,6 12x12 texture_button res://assets_cw/ui/MapleChat.png@43,745,12x12 enabled
+310,6 12x12 texture_button res://assets_cw/ui/MapleChat.png@127,745,12x12 disabled
+323,6 12x12 texture_button res://assets_cw/ui/MapleChat.png@155,745,12x12 enabled
+9,55 11x55 texture_button res://assets_cw/ui/MapleChat.png@371,1,11x55 disabled
+322,55 11x55 texture_button res://assets_cw/ui/MapleChat.png@397,1,11x55 enabled
+36,124 89x19 texture res://assets_cw/ui/MapleChat.png@274,704,89x19
+127,124 89x19 texture res://assets_cw/ui/MapleChat.png@274,704,89x19
+218,124 89x19 texture res://assets_cw/ui/MapleChat.png@274,704,89x19
+316,125 18x18 texture_button res://assets_cw/ui/MapleChat.png@41,725,18x18 enabled
+321,149 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+321,162 15x169 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+321,331 15x8 texture res://assets_cw/ui/Basic.png@35,403,15x8
+321,339 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+6,363 267x19 texture res://assets_cw/ui/MapleChat.png@270,683,267x19
+317,363 20x19 texture_button res://assets_cw/ui/MapleChat.png@365,704,20x19 enabled
+276,364 39x17 texture_button res://assets_cw/ui/MapleChat.png@285,725,39x17 enabled
+10,365 259x15 edit arial_12.fnt 12 #000000 max 70"

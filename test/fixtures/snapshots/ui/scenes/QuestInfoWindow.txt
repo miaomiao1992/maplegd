@@ -1,0 +1,9 @@
+"size 305x397
+0,0 306x398 texture res://assets_cw/ui/Quest.png@1,1,306x398
+285,7 13x12 texture_button res://assets_cw/ui/Basic.png@341,418,13x12 enabled
+281,111 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+281,124 15x221 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+281,345 15x6 texture res://assets_cw/ui/Basic.png@35,403,15x6
+281,351 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+161,374 77x17 texture_button res://assets_cw/ui/Quest.png@653,660,77x17 enabled
+243,374 57x17 texture_button res://assets_cw/ui/Quest.png@178,699,57x17 enabled"

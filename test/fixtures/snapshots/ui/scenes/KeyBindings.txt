@@ -1,0 +1,102 @@
+"size 636x445
+0,0 636x445 texture res://assets_cw/ui/KeyBindings.png@1,1,636x445
+617,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+9,24 110x21 texture res://assets_cw/ui/KeyBindings.png@1399,1619,110x21
+119,24 110x21 texture res://assets_cw/ui/KeyBindings.png@1511,1619,110x21
+9,25 110x20 texture res://assets_cw/ui/KeyBindings.png@1623,1619,110x20
+119,25 110x20 texture res://assets_cw/ui/KeyBindings.png@1,1653,110x20
+9,53 618x237 texture res://assets_cw/ui/KeyBindings.png@671,448,618x237
+101,59 0x0 text 'L Quick Slot' arial_12.fnt 12 #ffffff
+172,59 84x16 texture_button res://assets_cw/ui/KeyBindings.png@571,1754,84x16 enabled
+473,59 0x0 text 'R Quick Slot' arial_12.fnt 12 #ffffff
+74,60 25x14 texture_button res://assets_cw/ui/KeyBindings.png@1735,1585,25x14 enabled
+103,60 25x14 texture_button res://assets_cw/ui/KeyBindings.png@951,1772,25x14 enabled
+132,60 25x14 texture_button res://assets_cw/ui/KeyBindings.png@1059,1772,25x14 enabled
+289,60 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+294,60 100x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+394,60 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+295,61 0x0 text 'Auto-Switch' arial_12.fnt 12 #000000
+228,62 0x0 text 'D-Pad Slots' arial_11.fnt 11 #ffffff
+19,84 23x11 texture res://assets_cw/ui/KeyBindings.png@1318,1772,23x11
+87,84 13x11 texture res://assets_cw/ui/KeyBindings.png@1724,1772,13x11
+121,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1580,1772,16x11
+155,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1598,1772,16x11
+189,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1616,1772,16x11
+231,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1634,1772,16x11
+265,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1652,1772,16x11
+299,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1670,1772,16x11
+333,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1688,1772,16x11
+375,84 16x11 texture res://assets_cw/ui/KeyBindings.png@1706,1772,16x11
+409,84 20x11 texture res://assets_cw/ui/KeyBindings.png@1414,1772,20x11
+443,84 17x11 texture res://assets_cw/ui/KeyBindings.png@1561,1772,17x11
+477,84 20x11 texture res://assets_cw/ui/KeyBindings.png@1436,1772,20x11
+553,84 19x11 texture res://assets_cw/ui/KeyBindings.png@1458,1772,19x11
+19,123 7x6 texture res://assets_cw/ui/KeyBindings.png@438,1803,7x6
+53,123 7x11 texture res://assets_cw/ui/KeyBindings.png@1753,1754,7x11
+87,123 10x11 texture res://assets_cw/ui/KeyBindings.png@14,1790,10x11
+121,123 10x11 texture res://assets_cw/ui/KeyBindings.png@26,1790,10x11
+155,123 10x11 texture res://assets_cw/ui/KeyBindings.png@38,1790,10x11
+189,123 10x11 texture res://assets_cw/ui/KeyBindings.png@50,1790,10x11
+223,123 10x11 texture res://assets_cw/ui/KeyBindings.png@62,1790,10x11
+257,123 10x11 texture res://assets_cw/ui/KeyBindings.png@74,1790,10x11
+291,123 10x11 texture res://assets_cw/ui/KeyBindings.png@86,1790,10x11
+325,123 10x11 texture res://assets_cw/ui/KeyBindings.png@98,1790,10x11
+359,123 10x11 texture res://assets_cw/ui/KeyBindings.png@110,1790,10x11
+393,123 10x5 texture res://assets_cw/ui/KeyBindings.png@472,1803,10x5
+427,123 10x9 texture res://assets_cw/ui/KeyBindings.png@1001,1790,10x9
+519,123 18x11 texture res://assets_cw/ui/KeyBindings.png@1541,1772,18x11
+553,123 19x11 texture res://assets_cw/ui/KeyBindings.png@1479,1772,19x11
+587,123 22x13 texture res://assets_cw/ui/KeyBindings.png@1202,1772,22x13
+69,156 10x12 texture res://assets_cw/ui/KeyBindings.png@1749,1227,10x12
+103,156 12x11 texture res://assets_cw/ui/KeyBindings.png@1739,1772,12x11
+137,156 9x11 texture res://assets_cw/ui/KeyBindings.png@1751,1373,9x11
+171,156 10x11 texture res://assets_cw/ui/KeyBindings.png@122,1790,10x11
+205,156 10x11 texture res://assets_cw/ui/KeyBindings.png@134,1790,10x11
+239,156 10x11 texture res://assets_cw/ui/KeyBindings.png@146,1790,10x11
+273,156 10x11 texture res://assets_cw/ui/KeyBindings.png@158,1790,10x11
+307,156 6x11 texture res://assets_cw/ui/KeyBindings.png@1754,1718,6x11
+341,156 10x11 texture res://assets_cw/ui/KeyBindings.png@170,1790,10x11
+375,156 10x11 texture res://assets_cw/ui/KeyBindings.png@182,1790,10x11
+409,156 7x11 texture res://assets_cw/ui/KeyBindings.png@1753,1772,7x11
+443,156 7x11 texture res://assets_cw/ui/KeyBindings.png@383,1790,7x11
+477,156 9x11 texture res://assets_cw/ui/KeyBindings.png@372,1790,9x11
+519,156 19x11 texture res://assets_cw/ui/KeyBindings.png@1500,1772,19x11
+553,156 21x11 texture res://assets_cw/ui/KeyBindings.png@1391,1772,21x11
+587,156 22x11 texture res://assets_cw/ui/KeyBindings.png@1343,1772,22x11
+86,189 10x11 texture res://assets_cw/ui/KeyBindings.png@194,1790,10x11
+120,189 10x11 texture res://assets_cw/ui/KeyBindings.png@206,1790,10x11
+154,189 10x11 texture res://assets_cw/ui/KeyBindings.png@218,1790,10x11
+188,189 9x11 texture res://assets_cw/ui/KeyBindings.png@350,1790,9x11
+222,189 10x11 texture res://assets_cw/ui/KeyBindings.png@230,1790,10x11
+256,189 10x11 texture res://assets_cw/ui/KeyBindings.png@242,1790,10x11
+290,189 10x11 texture res://assets_cw/ui/KeyBindings.png@254,1790,10x11
+324,189 10x11 texture res://assets_cw/ui/KeyBindings.png@266,1790,10x11
+358,189 9x11 texture res://assets_cw/ui/KeyBindings.png@361,1790,9x11
+392,189 7x11 texture res://assets_cw/ui/KeyBindings.png@392,1790,7x11
+426,189 7x7 texture res://assets_cw/ui/KeyBindings.png@386,1803,7x7
+44,222 28x11 texture res://assets_cw/ui/KeyBindings.png@1262,1772,28x11
+103,222 10x11 texture res://assets_cw/ui/KeyBindings.png@278,1790,10x11
+137,222 10x11 texture res://assets_cw/ui/KeyBindings.png@290,1790,10x11
+171,222 10x11 texture res://assets_cw/ui/KeyBindings.png@302,1790,10x11
+205,222 10x11 texture res://assets_cw/ui/KeyBindings.png@314,1790,10x11
+239,222 10x11 texture res://assets_cw/ui/KeyBindings.png@326,1790,10x11
+273,222 10x11 texture res://assets_cw/ui/KeyBindings.png@338,1790,10x11
+307,222 11x11 texture res://assets_cw/ui/KeyBindings.png@1,1790,11x11
+341,222 7x8 texture res://assets_cw/ui/KeyBindings.png@1439,1790,7x8
+375,222 6x6 texture res://assets_cw/ui/KeyBindings.png@456,1803,6x6
+459,222 28x11 texture res://assets_cw/ui/KeyBindings.png@1262,1772,28x11
+553,222 13x9 texture res://assets_cw/ui/KeyBindings.png@957,1790,13x9
+26,255 24x11 texture res://assets_cw/ui/KeyBindings.png@1292,1772,24x11
+127,255 18x11 texture res://assets_cw/ui/KeyBindings.png@1521,1772,18x11
+237,255 33x13 texture res://assets_cw/ui/KeyBindings.png@1167,1772,33x13
+352,255 18x11 texture res://assets_cw/ui/KeyBindings.png@1521,1772,18x11
+463,255 24x11 texture res://assets_cw/ui/KeyBindings.png@1292,1772,24x11
+519,255 9x13 texture res://assets_cw/ui/KeyBindings.png@1747,750,9x13
+553,255 13x9 texture res://assets_cw/ui/KeyBindings.png@972,1790,13x9
+587,255 9x13 texture res://assets_cw/ui/KeyBindings.png@1746,989,9x13
+278,266 0x0 text 'Move' arial_12.fnt 12 #ffffff
+329,266 0x0 text 'Cursor' arial_12.fnt 12 #ffffff
+495,419 65x19 texture_button res://assets_cw/ui/KeyBindings.png@825,1675,65x19 enabled
+564,419 65x19 texture_button res://assets_cw/ui/KeyBindings.png@1093,1675,65x19 enabled
+8,421 54x16 texture_button res://assets_cw/ui/KeyBindings.png@1361,1754,54x16 enabled
+65,421 54x16 texture_button res://assets_cw/ui/KeyBindings.png@1585,1754,54x16 enabled"

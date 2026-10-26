@@ -1,0 +1,12 @@
+"size 266x161
+0,0 266x21 texture res://assets_cw/ui/PopupWindow.png@1,548,266x21
+0,21 266x40 texture res://assets_cw/ui/PopupWindow.png@1,637,266x20
+22,22 0x0 text 'Enter the name of the character you want' arial_12.fnt 12 #ffffff
+22,37 0x0 text 'to add.' arial_12.fnt 12 #ffffff
+0,61 266x100 texture res://assets_cw/ui/PopupWindow.png@1,1,266x100
+17,64 230x19 edit 'Rude' arial_12.fnt 12 #000000 max 12 placeholder 'Please enter a character name.'
+17,64 230x19 texture res://assets_cw/ui/UserList.png@221,530,230x19
+17,86 230x19 edit arial_12.fnt 12 #000000 max 12 placeholder 'Please enter a nickname.'
+17,86 230x19 texture res://assets_cw/ui/UserList.png@221,530,230x19
+160,130 47x18 texture_button res://assets_cw/ui/Basic.png@130,325,47x18 enabled
+210,130 47x18 texture_button res://assets_cw/ui/Basic.png@326,325,47x18 enabled"

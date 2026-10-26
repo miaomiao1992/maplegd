@@ -1,0 +1,8 @@
+"size 343x211
+0,0 343x211 texture res://assets_cw/ui/CharacterInfo.png@323,1,343x211
+324,7 12x12 texture_button res://assets_cw/ui/CharacterInfo.png@637,869,12x12 enabled
+7,29 329x168 texture res://assets_cw/ui/CharacterInfo.png@323,314,329x168
+82,31 254x73 texture res://assets_cw/ui/CharacterInfo.png@305,661,254x73
+82,119 233x73 texture res://assets_cw/ui/CharacterInfo.png@1,776,233x73
+21,140 0x0 text 'You can obtain Citizenship by visiting the Town Clerk of' arial_12.fnt 12 #000000
+36,154 0x0 text 'a specific town once you reach Level 12 or higher.' arial_12.fnt 12 #000000"

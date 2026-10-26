@@ -1,0 +1,127 @@
+## The information windows: the channel window (ChannelWindow.tscn) with a
+## world's channels, Character Info (CharacterInfoWindow.tscn) for your own
+## and another character, the world map on Henesys, the Crafting Journal on
+## each profession and the Cash Shop stage on its first tabs (no avatar
+## look, so nothing animates).
+extends "res://test/fixtures/cw_test.gd"
+
+const UiHelpers: GDScript = preload("res://test/ui/ui_helpers.gd")
+const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
+
+var _character: Dictionary
+
+
+func before_all() -> void:
+	super()
+	UiFixtures.redirect_options()
+	_character = UiFixtures.make_character()
+
+
+func after_all() -> void:
+	UiFixtures.restore_options()
+
+
+func _pin(snapshot_name: String, window: Control, masks: Array[Rect2i] = []) -> void:
+	var summary: String = "size %dx%d\n" % [window.size.x, window.size.y]
+	assert_snapshot(
+		"ui/info_windows/" + snapshot_name,
+		summary + UiHelpers.summarize(window, masks),
+	)
+
+
+static func make_channels(count: int) -> Array:
+	var channels: Array = []
+	for index: int in count:
+		channels.append({ "id": index, "name": "Scania-%d" % (index + 1), "load": index * 10 })
+	return channels
+
+
+func test_channel_window() -> void:
+	var window: ChannelWindow = ChannelWindow.create()
+	await UiFixtures.show(self, window)
+	window.show_channels(0, make_channels(6), 2)
+	await wait_process_frames(1)
+	# A plain dialog: always centered (ui.md 177).
+	assert_eq(window.position, ((UiFixtures.SCREEN - window.size) / 2.0).floor())
+	assert_true(window.can_pick(0))
+	_pin("channels_6", window)
+
+
+func test_channel_window_grows_with_rows() -> void:
+	var window: ChannelWindow = ChannelWindow.create()
+	await UiFixtures.show(self, window)
+	window.show_channels(0, make_channels(6), 0)
+	var six: float = window.size.y
+	window.show_channels(0, make_channels(20), 0)
+	await wait_process_frames(1)
+	assert_gt(window.size.y, six, "more rows, a taller window")
+	_pin("channels_20", window)
+
+
+func _info(own: bool) -> Dictionary:
+	return {
+		"character_id": 1 if own else 2,
+		"name": "Tester" if own else "Friend",
+		"level": 30,
+		"job": 110,
+		"fame": 7,
+		"look": [],
+		"items": [],
+		"citizenship": "",
+		"pet": { },
+	}
+
+
+func test_character_info_own_and_other() -> void:
+	var window: CharacterInfoWindow = CharacterInfoWindow.create()
+	await UiFixtures.show(self, window)
+	window.show_info(_info(true), true)
+	await wait_process_frames(1)
+	assert_true(window.own)
+	assert_true(UiHelpers.shows_text(window, "Tester"))
+	_pin("character_info_own", window)
+	window.show_info(_info(false), false)
+	await wait_process_frames(1)
+	assert_true(UiHelpers.shows_text(window, "Friend"))
+	_pin("character_info_other", window)
+
+
+func test_world_map_on_henesys() -> void:
+	var image: String = WorldMapWindow.find_image(ServerHarness.HENESYS)
+	assert_false(image.is_empty(), "Henesys is on a world map")
+	var window: WorldMapWindow = WorldMapWindow.create()
+	await UiFixtures.show(self, window)
+	window.show_map(image, ServerHarness.HENESYS)
+	await wait_process_frames(1)
+	assert_eq(window.image_name, image)
+	# The current spot's ring and arrow animate by the clock: masked.
+	_pin("world_map_henesys", window, [Rect2i(270, 340, 60, 90)])
+
+
+func test_crafting_journal_per_profession() -> void:
+	var window: CraftingWindow = CraftingWindow.create(0)
+	window.mesos = 1234567
+	await UiFixtures.show(self, window)
+	for profession: int in Crafting.PROFESSION_NAMES.size():
+		window.show_profession(profession)
+		await wait_process_frames(1)
+		assert_eq(window.profession, profession)
+		_pin("crafting_%d" % profession, window)
+
+
+func test_cash_shop_stage() -> void:
+	var stage: CashShopStage = CashShopStage.create()
+	assert_not_null(stage, "the Cash Shop scene exists")
+	stage.get_stats = func() -> CharacterStats:
+		return _character["stats"]
+	stage.get_inventory = func() -> Dictionary:
+		return _character["inventory"]
+	await UiFixtures.show(self, stage)
+	stage.set_points(12345)
+	await wait_process_frames(1)
+	assert_true(UiHelpers.shows_text(stage, CashShopEntry.format_points(12345)), "the balance")
+	_pin("cash_shop_first_tab", stage)
+	stage.select_tab(1)
+	await wait_process_frames(1)
+	assert_eq(stage.tab, 1)
+	_pin("cash_shop_tab_1", stage)

@@ -1,0 +1,21 @@
+"size 290x137
+0,0 13x13 texture res://assets_cw/ui/UIToolTip.png@176,380,13x13
+13,0 264x13 texture res://assets_cw/ui/UIToolTip.png@458,270,1x13
+277,0 13x13 texture res://assets_cw/ui/UIToolTip.png@191,380,13x13
+18,10 0x0 text 'Roger's Apple' arial_14_bold.fnt 14 #ffffff
+0,13 13x111 texture res://assets_cw/ui/UIToolTip.png@306,445,13x1
+13,13 264x111 texture res://assets_cw/ui/UIToolTip.png@1,449,1x1
+277,13 13x111 texture res://assets_cw/ui/UIToolTip.png@321,445,13x1
+10,15 5x5 texture res://assets_cw/ui/Tooltip.png@58,217,5x5
+3,25 82x82 texture res://assets_cw/ui/UIToolTip.png@98,1,82x82
+90,35 0x0 text 'A ripe, red apple.' arial_12.fnt 12 #ffffff
+23,37 40x50 texture res://assets_cw/item/02010000.png@1,33,20x25
+90,51 0x0 text 'Restores 30 HP.' arial_12.fnt 12 #ffffff
+90,83 0x0 text 'To eat Roger's Apple, simply' arial_12.fnt 12 #ff9900
+17,85 52x12 texture res://assets_cw/ui/Item.png@206,498,26x6
+90,99 0x0 text 'double-click on it in your Use' arial_12.fnt 12 #ff9900
+90,115 0x0 text 'inventory' arial_12.fnt 12 #ff9900
+138,115 0x0 text '.' arial_12.fnt 12 #ffffff
+0,124 13x13 texture res://assets_cw/ui/UIToolTip.png@206,380,13x13
+13,124 264x13 texture res://assets_cw/ui/UIToolTip.png@456,298,1x13
+277,124 13x13 texture res://assets_cw/ui/UIToolTip.png@221,380,13x13"

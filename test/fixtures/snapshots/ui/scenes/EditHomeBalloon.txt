@@ -1,0 +1,6 @@
+"size 0x0
+-57,-20 7x20 texture res://assets_cw/ui/Housing.png@679,806,7x20
+-50,-20 101x20 tiled res://assets_cw/ui/Housing.png@696,806,3x20
+51,-20 6x20 texture res://assets_cw/ui/Housing.png@688,806,6x20
+-51,-17 0x0 text 'Editing Home...' arial_12.fnt 12 #ffffff
+37,-17 14x14 texture res://assets_cw/ui/Housing.png@565,924,14x14"

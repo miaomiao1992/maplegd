@@ -1,0 +1,72 @@
+"0,20 476x11 tiled res://assets_cw/ui/UIToolTip.png@1,395,238x11
+0,31 476x190 tiled res://assets_cw/ui/UIToolTip.png@16,445,238x1
+18,31 0x0 text 'Sword' arial_14_bold.fnt 14 #ffffff
+256,31 0x0 text 'Sword' arial_14_bold.fnt 14 #ffffff
+10,36 5x5 texture res://assets_cw/ui/Tooltip.png@58,217,5x5
+248,36 5x5 texture res://assets_cw/ui/Tooltip.png@58,217,5x5
+4,46 82x82 texture res://assets_cw/ui/UIToolTip.png@98,1,82x82
+242,46 82x82 texture res://assets_cw/ui/UIToolTip.png@98,1,82x82
+95,53 45x7 texture res://assets_cw/ui/UIToolTip.png@330,418,45x7
+149,53 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+333,53 45x7 texture res://assets_cw/ui/UIToolTip.png@330,418,45x7
+387,53 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+12,58 62x58 texture res://assets_cw/item/01302000.png@1,33,31x29
+250,58 62x58 texture res://assets_cw/item/01302000.png@1,33,31x29
+95,65 45x7 texture res://assets_cw/ui/UIToolTip.png@377,418,45x7
+149,65 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+333,65 45x7 texture res://assets_cw/ui/UIToolTip.png@377,418,45x7
+387,65 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+95,77 45x7 texture res://assets_cw/ui/UIToolTip.png@1,427,45x7
+149,77 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+333,77 45x7 texture res://assets_cw/ui/UIToolTip.png@1,427,45x7
+387,77 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+95,89 45x7 texture res://assets_cw/ui/UIToolTip.png@48,427,45x7
+149,89 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+333,89 45x7 texture res://assets_cw/ui/UIToolTip.png@48,427,45x7
+387,89 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+95,101 45x7 texture res://assets_cw/ui/UIToolTip.png@95,427,45x7
+149,101 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+333,101 45x7 texture res://assets_cw/ui/UIToolTip.png@95,427,45x7
+387,101 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+18,106 52x12 texture res://assets_cw/ui/Item.png@206,498,26x6
+256,106 52x12 texture res://assets_cw/ui/Item.png@206,498,26x6
+95,113 45x7 texture res://assets_cw/ui/UIToolTip.png@142,427,45x7
+149,113 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+333,113 45x7 texture res://assets_cw/ui/UIToolTip.png@142,427,45x7
+387,113 5x7 texture res://assets_cw/ui/UIToolTip.png@294,427,5x7
+13,130 47x13 texture res://assets_cw/ui/UIToolTip.png@326,347,47x13
+62,130 43x13 texture res://assets_cw/ui/UIToolTip.png@336,365,43x13
+107,130 45x13 texture res://assets_cw/ui/UIToolTip.png@242,365,45x13
+154,130 43x13 texture res://assets_cw/ui/UIToolTip.png@381,365,43x13
+199,130 30x13 texture res://assets_cw/ui/UIToolTip.png@426,365,30x13
+251,130 47x13 texture res://assets_cw/ui/UIToolTip.png@326,347,47x13
+300,130 43x13 texture res://assets_cw/ui/UIToolTip.png@336,365,43x13
+345,130 45x13 texture res://assets_cw/ui/UIToolTip.png@242,365,45x13
+392,130 43x13 texture res://assets_cw/ui/UIToolTip.png@381,365,43x13
+437,130 30x13 texture res://assets_cw/ui/UIToolTip.png@426,365,30x13
+0,149 476x2 tiled res://assets_cw/ui/UIToolTip.png@210,436,238x2
+17,157 0x0 text 'Type: ' arial_12.fnt 12 #ffefce
+49,157 0x0 text 'One-handed Sword' arial_12_bold_aa.fnt 12 #ffffff
+255,157 0x0 text 'Type: ' arial_12.fnt 12 #ffefce
+287,157 0x0 text 'One-handed Sword' arial_12_bold_aa.fnt 12 #ffffff
+11,163 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+249,163 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+17,173 0x0 text 'Attack Speed: ' arial_12.fnt 12 #ffefce
+94,173 0x0 text 'Fast' arial_12_bold_aa.fnt 12 #ffffff
+255,173 0x0 text 'Attack Speed: ' arial_12.fnt 12 #ffefce
+332,173 0x0 text 'Fast' arial_12_bold_aa.fnt 12 #ffffff
+11,179 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+249,179 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+17,189 0x0 text 'Weapon Attack: ' arial_12.fnt 12 #ffefce
+104,189 0x0 text '+17' arial_12_bold_aa.fnt 12 #ffffff
+255,189 0x0 text 'Weapon Attack: ' arial_12.fnt 12 #ffefce
+342,189 0x0 text '+17' arial_12_bold_aa.fnt 12 #ffffff
+11,195 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+249,195 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+17,205 0x0 text 'Remaining Enhancements: ' arial_12.fnt 12 #ffefce
+171,205 0x0 text '7' arial_12_bold_aa.fnt 12 #ffffff
+255,205 0x0 text 'Remaining Enhancements: ' arial_12.fnt 12 #ffefce
+409,205 0x0 text '7' arial_12_bold_aa.fnt 12 #ffffff
+11,211 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+249,211 3x3 texture res://assets_cw/ui/Tooltip.png@249,208,3x3
+0,221 476x8 tiled res://assets_cw/ui/UIToolTip.png@1,408,238x8"

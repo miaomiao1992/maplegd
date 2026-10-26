@@ -1,0 +1,42 @@
+"size 222x161
+0,0 6x72 texture res://assets_cw/ui/MiniMap.png@1,1,6x72
+6,0 210x72 texture res://assets_cw/ui/MiniMap.png@17,1,1x72
+216,0 6x72 texture res://assets_cw/ui/MiniMap.png@9,1,6x72
+153,6 12x12 texture_button res://assets_cw/ui/Basic.png@457,418,12x12 enabled
+166,6 12x12 texture_button res://assets_cw/ui/Basic.png@127,433,12x12 disabled
+180,6 36x12 texture_button res://assets_cw/ui/MiniMap.png@83,246,36x12 enabled
+8,10 40x5 texture res://assets_cw/ui/MiniMap.png@174,260,40x5
+7,22 38x38 texture res://assets_cw/ui/MapHelper.png@139,753,38x38
+51,27 0x0 text 'Victoria Road' arial_12_bold.fnt 12 #ffffff
+52,28 0x0 text 'Victoria Road' arial_12_bold.fnt 12 #52759c
+51,41 0x0 text 'Henesys' arial_12_bold.fnt 12 #ffffff
+52,42 0x0 text 'Henesys' arial_12_bold.fnt 12 #52759c
+0,72 6x74 texture res://assets_cw/ui/MiniMap.png@127,274,6x1
+6,72 0x74 color #ffffff77
+6,72 210x74 color #000000a0
+6,72 210x74 texture res://assets_cw/map/map/010001000.png@1,1,210x74
+216,72 0x74 color #ffffff77
+216,72 6x74 texture res://assets_cw/ui/MiniMap.png@135,274,6x1
+414,81 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+360,85 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+35,94 12x12 texture res://assets_cw/ui/MapHelper.png@16,932,12x12
+33,98 10x13 texture res://assets_cw/ui/MapHelper.png@959,913,10x13
+275,99 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+254,100 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+296,100 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+106,101 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+7,109 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+44,110 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+177,112 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+134,113 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+171,113 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+200,113 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+223,113 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+279,120 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+299,120 10x13 texture res://assets_cw/ui/MapHelper.png@947,913,10x13
+355,120 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+403,120 14x14 texture res://assets_cw/ui/MapHelper.png@826,913,14x14
+277,121 20x13 tiled res://assets_cw/ui/MapHelper.png@947,913,10x13
+0,146 6x15 texture res://assets_cw/ui/MiniMap.png@274,75,6x15
+6,146 210x15 texture res://assets_cw/ui/MiniMap.png@281,171,1x15
+216,146 6x15 texture res://assets_cw/ui/MiniMap.png@273,171,6x15"

@@ -1,0 +1,12 @@
+"size 266x155
+0,0 266x21 tiled res://assets_cw/ui/PopupWindow.png@1,479,266x21
+0,21 266x56 tiled res://assets_cw/ui/PopupWindow.png@1,593,266x20
+18,22 0x0 text 'How many will you drop? (A portion of' arial_12.fnt 12 #ffffff
+18,40 0x0 text 'the amount may be lost if picked up by' arial_12.fnt 12 #ffffff
+18,58 0x0 text 'another user.)' arial_12.fnt 12 #ffffff
+0,77 266x78 tiled res://assets_cw/ui/PopupWindow.png@1,186,266x78
+21,83 14x12 color #00007f
+21,83 0x0 text '10' arial_12.fnt 12 #ffffff
+35,83 1x12 color #000000
+162,125 47x18 texture_button res://assets_cw/ui/PopupWindow.png@435,1,47x18 enabled
+211,125 47x18 texture_button res://assets_cw/ui/PopupWindow.png@269,342,47x18 enabled"

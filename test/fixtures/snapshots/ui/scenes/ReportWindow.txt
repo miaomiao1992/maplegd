@@ -1,0 +1,17 @@
+"size 427x337
+0,0 427x337 texture res://assets_cw/ui/Report.png@1,1,427x337
+407,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+105,60 300x17 text 'False reports will result in penalties' arial_12.fnt 12 #ff6600 align 0,0
+105,80 300x27 text 'The reporter may also be penalized if his or her  / conversations reveal misconduct.' arial_12.fnt 12 #000000 align 0,0
+12,127 105x26 text 'Reason' arial_12.fnt 12 #ffffff align 2,1
+131,132 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,132 255x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+391,132 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+139,134 0x0 text 'Please select a reason' arial_11.fnt 11 #000000
+12,159 105x26 text 'Character Name' arial_12.fnt 12 #ffffff align 2,1
+131,165 5x17 texture res://assets_cw/ui/Basic.png@250,366,5x17 tiled
+136,165 255x17 texture res://assets_cw/ui/Basic.png@257,366,5x17 tiled
+391,165 18x17 texture res://assets_cw/ui/Basic.png@176,366,18x17 tiled
+12,191 105x56 text 'Details' arial_12.fnt 12 #ffffff align 2,1
+134,196 274x45 edit arial_11.fnt 11 #ffffff00
+352,310 65x19 texture_button res://assets_cw/ui/Report.png@1,340,65x19 enabled"

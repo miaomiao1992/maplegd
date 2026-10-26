@@ -1,0 +1,32 @@
+"size 421x366
+0,0 421x366 texture res://assets_cw/ui/Storage.png@1,1,421x366
+20,6 45x71 sprite res://assets_cw/npc/0000220.png@1,1,45x71
+132,11 70x18 texture_button res://assets_cw/ui/Storage.png@145,424,70x18 enabled
+340,11 70x18 texture_button res://assets_cw/ui/Storage.png@324,403,70x18 enabled
+132,31 70x18 texture_button res://assets_cw/ui/Storage.png@36,403,70x18 enabled
+132,51 70x19 texture_button res://assets_cw/ui/Storage.png@35,369,70x19 enabled
+6,98 33x19 texture res://assets_cw/ui/Storage.png@323,369,33x19
+214,98 33x19 texture res://assets_cw/ui/Storage.png@358,369,33x19
+247,99 33x18 texture res://assets_cw/ui/Storage.png@337,444,33x18
+280,99 33x18 texture res://assets_cw/ui/Storage.png@372,444,33x18
+313,99 33x18 texture res://assets_cw/ui/Storage.png@407,444,33x18
+254,126 30x33 texture res://assets_cw/item/01312004.png@1,1,30x33
+217,127 31x32 texture res://assets_cw/item/01442000.png@1,1,31x32
+398,127 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+191,128 15x13 texture res://assets_cw/ui/Basic.png@355,386,15x13
+12,129 27x30 texture res://assets_cw/item/02000000.png@1,1,27x30
+398,140 15x169 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+191,141 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
+191,141 15x169 tiled res://assets_cw/ui/Basic.png@457,386,15x13
+9,147 5x11 texture res://assets_cw/ui/Basic.png@441,447,5x11
+14,147 8x11 texture res://assets_cw/ui/Basic.png@351,447,8x11
+217,147 5x11 texture res://assets_cw/ui/Basic.png@441,447,5x11
+253,147 5x11 texture res://assets_cw/ui/Basic.png@441,447,5x11
+398,309 15x8 texture res://assets_cw/ui/Basic.png@35,403,15x8
+191,310 15x8 texture res://assets_cw/ui/Basic.png@457,386,15x8
+398,317 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+191,318 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
+8,341 36x18 texture_button res://assets_cw/ui/Storage.png@433,424,36x18 enabled
+216,341 36x18 texture_button res://assets_cw/ui/Storage.png@115,444,36x18 enabled
+146,343 0x0 text '5,000' tahoma_11.fnt 11 #000000
+332,343 0x0 text '1,234,567' tahoma_11.fnt 11 #000000"

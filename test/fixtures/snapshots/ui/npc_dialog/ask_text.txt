@@ -1,0 +1,15 @@
+"size 529x206
+0,0 529x28 tiled res://assets_cw/ui/UtilDlgEx.png@1,1067,529x28
+0,28 529x120 tiled res://assets_cw/ui/UtilDlgEx.png@1,1097,529x20
+54,38 52x71 texture res://assets_cw/npc/0000232.png@1,1,52x71 flip h
+160,70 0x0 text 'What is your name?' arial_12.fnt 12 #555555
+157,91 214x18 color #000000
+158,92 212x16 color #ffffff
+160,94 33x12 color #00007f
+160,94 0x0 text 'Maple' arial_12.fnt 12 #ffffff
+193,94 1x12 color #000000
+20,105 121x19 texture res://assets_cw/ui/UtilDlgEx.png@608,1141,121x19
+58,109 0x0 text 'Raymond' arial_11.fnt 11 #ffffff
+0,148 529x58 tiled res://assets_cw/ui/UtilDlgEx.png@1,1007,529x58
+10,180 85x18 texture_button res://assets_cw/ui/UtilDlgEx.png@1140,1184,85x18 enabled
+475,180 46x18 texture_button res://assets_cw/ui/UtilDlgEx.png@854,1205,46x18 enabled"

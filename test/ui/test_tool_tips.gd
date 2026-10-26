@@ -1,0 +1,134 @@
+## The tooltips (ui/item_tool_tip.gd, ui/skill_tool_tip.gd, ui/ui_tool_tip.gd):
+## an item tooltip per item kind as the fixture character sees it, the
+## inventory's equip comparison pair, skill tooltips at a few levels and a
+## plain text tooltip.
+extends "res://test/fixtures/cw_test.gd"
+
+const UiHelpers: GDScript = preload("res://test/ui/ui_helpers.gd")
+const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
+## Item → snapshot name: an equip in the inventory, a worn weapon, potions,
+## a scroll, arrows, etc items, a chair and a pet.
+const ITEM_CASES: Dictionary[int, String] = {
+	1442000: "polearm",
+	2000000: "red_potion",
+	2010000: "apple",
+	2040801: "scroll",
+	2060000: "arrows",
+	4000000: "etc",
+	3010000: "chair",
+	5000000: "pet",
+}
+
+var _character: Dictionary
+
+
+func before_all() -> void:
+	super()
+	UiFixtures.redirect_options()
+	_character = UiFixtures.make_character()
+
+
+func after_all() -> void:
+	UiFixtures.restore_options()
+
+
+func _show(tip: Control) -> Control:
+	var screen: Control = add_child_autofree(UiFixtures.make_screen())
+	screen.add_child(tip)
+	await wait_process_frames(2)
+	return tip
+
+
+## The inventory entry [item id, count, data] of [param item_id] in the
+## fixture character's inventory (a worn item when [param worn]).
+func _entry(item_id: int, worn: bool = false) -> Array:
+	var inventory: Dictionary = _character["inventory"]
+	for tab: int in inventory:
+		for slot: int in inventory[tab]:
+			var entry: Array = inventory[tab][slot]
+			if int(entry[0]) == item_id and (slot < 0) == worn:
+				return entry
+	return [item_id, 1, { }]
+
+
+func test_item_tool_tip_per_kind() -> void:
+	for item_id: int in ITEM_CASES:
+		var entry: Array = _entry(item_id)
+		var data: Dictionary = { }
+		if entry.size() > 2:
+			data = entry[2]
+		var tip: ItemToolTip = ItemToolTip.show_item(
+			Assets.item(item_id),
+			data,
+			_character["stats"],
+		)
+		await _show(tip)
+		assert_gt(tip.size.x, 0.0, "%d has a width" % item_id)
+		var summary: String = "size %dx%d\n" % [tip.size.x, tip.size.y]
+		assert_snapshot(
+			"ui/tool_tips/item_" + ITEM_CASES[item_id],
+			summary + UiHelpers.summarize(tip),
+		)
+
+
+func test_item_tool_tip_names_the_item() -> void:
+	var tip: ItemToolTip = ItemToolTip.show_item(Assets.item(2000000), { }, _character["stats"])
+	await _show(tip)
+	assert_true(UiHelpers.shows_text(tip, Assets.item(2000000).item_name), "the name line")
+
+
+func test_worn_weapon_tool_tip() -> void:
+	var entry: Array = _entry(1302000, true)
+	assert_gt(entry.size(), 2, "the worn sword carries its stats")
+	var tip: ItemToolTip = ItemToolTip.show_item(
+		Assets.item(1302000),
+		entry[2],
+		_character["stats"],
+	)
+	await _show(tip)
+	assert_snapshot("ui/tool_tips/item_worn_sword", UiHelpers.summarize(tip))
+
+
+func test_inventory_compare_pair() -> void:
+	# An equip hovered in the inventory shows the worn item of its slot to the
+	# right (ui-drawing.md 6); here a spare sword against the worn one.
+	var screen: Control = add_child_autofree(UiFixtures.make_screen())
+	var tips: Array[ItemToolTip] = []
+	var spare: Array = [1302000, 1, { }]
+	var key: String = ItemToolTip.update_hover(
+		screen,
+		tips,
+		"",
+		"spare",
+		spare,
+		_character["inventory"],
+		_character["stats"],
+		true,
+	)
+	await wait_process_frames(2)
+	assert_eq(key, "spare")
+	assert_eq(tips.size(), 2, "the hovered item and the worn one")
+	assert_eq(tips[1].position.x, tips[0].position.x + tips[0].size.x, "side by side")
+	assert_snapshot("ui/tool_tips/compare_pair", UiHelpers.summarize(screen))
+	ItemToolTip.update_hover(screen, tips, key, "", [], { }, null, false)
+	await wait_process_frames(1)
+	assert_eq(tips.size(), 0, "an empty entry hides them")
+
+
+func test_skill_tool_tips() -> void:
+	# Iron Body unlearned and learned, and Sword Mastery maxed.
+	for case: Array in [[1001000, 0], [1001000, 3], [1100000, 20]]:
+		var skill: SkillData = Assets.skill(case[0])
+		assert_not_null(skill, "skill %d converted" % case[0])
+		var tip: SkillToolTip = SkillToolTip.show_skill(skill, case[1])
+		await _show(tip)
+		var summary: String = "size %dx%d\n" % [tip.size.x, tip.size.y]
+		assert_snapshot("ui/tool_tips/skill_%d_level_%d" % case, summary + UiHelpers.summarize(tip))
+
+
+func test_text_tool_tip() -> void:
+	var tip: UiToolTip = UiToolTip.show_text("Consolidate Items")
+	await _show(tip)
+	assert_true(UiHelpers.shows_text(tip, "Consolidate Items"))
+	var summary: String = "size %dx%d\n" % [tip.size.x, tip.size.y]
+	assert_snapshot("ui/tool_tips/text", summary + UiHelpers.summarize(tip))

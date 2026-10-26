@@ -1,0 +1,8 @@
+"size 254x230
+0,0 254x230 texture res://assets_cw/ui/Megaphone.png@1,1,254x230
+63,14 172x37 text 'Place an item into the slot below  / to advertise it with the Megaph...' arial_11.fnt 11 #ffffff align 0,1 glow #0000331e
+64,92 174x18 edit arial_11.fnt 11 #000000 max 60
+64,145 174x18 edit arial_11.fnt 11 #000000 max 60
+15,177 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+114,203 65x19 texture_button res://assets_cw/ui/Megaphone.png@135,524,65x19 enabled
+182,203 65x19 texture_button res://assets_cw/ui/Megaphone.png@403,524,65x19 enabled"

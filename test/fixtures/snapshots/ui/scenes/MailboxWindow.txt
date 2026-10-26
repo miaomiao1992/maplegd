@@ -1,0 +1,15 @@
+"size 558x357
+0,0 558x357 texture res://assets_cw/ui/Mailbox.png@1,1,558x357
+539,6 12x12 texture_button res://assets_cw/ui/Mailbox.png@657,1,12x12 enabled
+9,32 541x310 texture res://assets_cw/ui/Mailbox.png@1,360,541x310
+224,32 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+224,45 15x273 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+535,116 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+535,129 15x169 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+220,208 0x0 text 'The mailbox is empty.' arial_12.fnt 12 #000000
+535,298 15x5 texture res://assets_cw/ui/Basic.png@35,403,15x5
+535,303 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+224,318 15x8 texture res://assets_cw/ui/Basic.png@35,403,15x8
+224,326 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+437,326 54x16 texture_button res://assets_cw/ui/Mailbox.png@600,360,54x16 disabled
+496,326 54x16 texture_button res://assets_cw/ui/Mailbox.png@593,672,54x16 disabled"

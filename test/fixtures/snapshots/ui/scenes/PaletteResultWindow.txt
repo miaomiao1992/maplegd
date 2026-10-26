@@ -1,0 +1,16 @@
+"size 454x294
+0,0 454x294 texture res://assets_cw/ui/ColoringPrism.png@859,1603,454x294
+42,63 0x0 text 'Before' arial_12.fnt 12 #ffffff
+265,63 0x0 text 'After' arial_12.fnt 12 #ffffff
+20,125 0x0 text 'Tone' arial_12.fnt 12 #cc0066
+237,125 0x0 text 'Tone' arial_12.fnt 12 #006699
+20,139 0x0 text 'Chroma' arial_12.fnt 12 #cc0066
+237,139 0x0 text 'Chroma' arial_12.fnt 12 #006699
+20,153 0x0 text 'Brightness' arial_12.fnt 12 #cc0066
+237,153 0x0 text 'Brightness' arial_12.fnt 12 #006699
+168,166 0x0 custom Avatar
+385,166 0x0 custom Avatar
+33,204 0x0 text 'Mystery Palette has been used.' arial_12.fnt 12 #bbbbbb
+33,218 0x0 text 'The item color has changed as shown above.' arial_12.fnt 12 #bbbbbb
+12,238 0x0 text 'Please equip the item to check it out.' arial_12.fnt 12 #404040
+358,268 65x19 texture_button res://assets_cw/ui/ColoringPrism.png@1,2221,65x19 enabled"

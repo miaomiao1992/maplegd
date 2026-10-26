@@ -1,0 +1,8 @@
+"size 266x156
+0,0 266x156 texture res://assets_cw/ui/Megaphone.png@1,233,266x156
+63,22 0x0 text 'What would you like to say in' arial_12.fnt 12 #ffffff
+63,37 0x0 text 'Megaphone?' arial_12.fnt 12 #ffffff
+20,56 224x18 edit arial_12.fnt 12 #000000 max 60
+21,95 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+160,126 47x18 texture_button res://assets_cw/ui/Basic.png@130,325,47x18 enabled
+210,126 47x18 texture_button res://assets_cw/ui/Basic.png@326,325,47x18 enabled"

@@ -1,0 +1,24 @@
+"size 545x409
+0,0 545x409 texture res://assets_cw/ui/Crafting.png@1,1,545x409
+526,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+449,24 88x20 texture res://assets_cw/ui/Crafting.png@361,959,88x20
+9,25 88x19 texture res://assets_cw/ui/Crafting.png@451,959,88x19
+97,25 88x19 texture res://assets_cw/ui/Crafting.png@541,959,88x19
+185,25 88x19 texture res://assets_cw/ui/Crafting.png@631,959,88x19
+273,25 88x19 texture res://assets_cw/ui/Crafting.png@1,981,88x19
+361,25 88x19 texture res://assets_cw/ui/Crafting.png@91,981,88x19
+6,52 533x344 texture res://assets_cw/ui/Crafting.png@1,412,533x344
+173,124 15x13 texture res://assets_cw/ui/Basic.png@355,386,15x13
+173,137 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
+173,137 15x234 tiled res://assets_cw/ui/Basic.png@457,386,15x13
+237,153 71x71 texture res://assets_cw/npc/0000602.png@1,1,71x71
+370,179 12x12 texture_button res://assets_cw/ui/Crafting.png@127,1002,12x12 disabled off
+74,224 0x0 text 'Chrishrama in Sleepywood is looking for an apprentice to teach Arcforge.' arial_12.fnt 12 #000000
+86,239 0x0 text 'It seems you'll need to be at least level 10 to become his apprentice.' arial_12.fnt 12 #000000
+173,371 15x9 texture res://assets_cw/ui/Basic.png@457,386,15x9
+358,372 44x15 edit '1' arial_12.fnt 12 #000000 max 4
+414,379 54x16 texture_button res://assets_cw/ui/Crafting.png@327,981,54x16 disabled
+482,379 54x16 texture_button res://assets_cw/ui/Crafting.png@551,981,54x16 disabled
+173,380 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
+339,381 12x12 texture_button res://assets_cw/ui/Crafting.png@211,1002,12x12 enabled
+394,381 12x12 texture_button res://assets_cw/ui/Crafting.png@155,1002,12x12 enabled"

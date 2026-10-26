@@ -1,0 +1,41 @@
+"size 375x495
+0,0 375x495 texture res://assets_cw/ui/Options.png@1,1,375x495
+355,7 12x12 texture_button res://assets_cw/ui/Options.png@865,498,12x12 enabled
+81,24 71x21 texture res://assets_cw/ui/Options.png@810,1,71x21
+10,25 71x20 texture res://assets_cw/ui/Options.png@793,854,71x20
+152,25 71x20 texture res://assets_cw/ui/Options.png@74,1013,71x20
+223,25 71x20 texture res://assets_cw/ui/Options.png@147,1013,71x20
+294,25 71x20 texture res://assets_cw/ui/Options.png@220,1013,71x20
+9,53 357x157 texture res://assets_cw/ui/Options.png@1,854,357x157
+12,53 105x29 text 'Master Volume' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+126,53 26x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+276,53 31x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+335,53 31x29 text 'Mute' arial_11.fnt 11 #24476b align 0,1
+251,62 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+320,62 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+12,85 105x29 text 'BGM' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+126,85 26x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+276,85 31x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+335,85 31x29 text 'Mute' arial_11.fnt 11 #24476b align 0,1
+230,93 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+320,94 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+12,117 105x29 text 'Normal SFX' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+126,117 26x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+276,117 31x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+335,117 31x29 text 'Mute' arial_11.fnt 11 #24476b align 0,1
+230,126 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+320,126 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+12,149 105x29 text 'Monster SFX' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+126,149 26x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+276,149 31x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+335,149 31x29 text 'Mute' arial_11.fnt 11 #24476b align 0,1
+230,157 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+320,158 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+12,181 105x29 text 'Skill SFX' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+126,181 26x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+276,181 31x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+335,181 31x29 text 'Mute' arial_11.fnt 11 #24476b align 0,1
+230,189 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+320,190 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+234,469 65x19 texture_button res://assets_cw/ui/Options.png@293,1013,65x19 enabled
+302,469 65x19 texture_button res://assets_cw/ui/Options.png@561,1013,65x19 enabled"

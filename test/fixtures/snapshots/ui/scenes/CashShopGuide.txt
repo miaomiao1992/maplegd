@@ -1,0 +1,31 @@
+"size 473x429
+0,0 473x43 texture res://assets_cw/ui/CashShopUI.png@901,2030,473x43
+25,40 0x0 text 'Check your NX balance. If you need more NX, click the CHARGE button next to it.' arial_12.fnt 12 runs #000000,#ff6600,#000000
+0,43 473x337 tiled res://assets_cw/ui/CashShopUI.png@1,2366,473x10
+17,44 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,66 0x0 text 'Upon clicking an item's sale price button, you can decide whether to purchase the' arial_12.fnt 12 runs #000000,#ff6600,#000000
+17,70 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,82 0x0 text 'item for yourself or gift it to another player in your world.' arial_12.fnt 12 runs #000000
+25,108 0x0 text 'Click the CART icon on the top right of an item icon to add it to your cart.' arial_12.fnt 12 runs #000000,#ff6600,#000000
+17,112 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,134 0x0 text 'Some Cash items can be traded with other players once if they were purchased' arial_12.fnt 12 runs #ff6600
+17,138 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,150 0x0 text 'with NX. Items obtained from the Mystery Fashion Crate can be traded if they have' arial_12.fnt 12 runs #ff6600
+25,166 0x0 text 'never been equipped.' arial_12.fnt 12 runs #ff6600,#000000
+25,192 0x0 text 'Be aware that some items have job or level requirements.' arial_12.fnt 12 runs #000000,#ff6600,#000000
+17,196 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,218 0x0 text 'NX and Leaf Points cannot be used together.' arial_12.fnt 12 runs #ff6600,#000000,#ff6600,#000000
+17,222 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,244 0x0 text 'View the latest items in the Cash Shop on the MapleStory homepage.' arial_12.fnt 12 runs #000000,#ff6600,#000000
+17,248 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,270 0x0 text 'Set items purchased in bundles cannot be split up.' arial_12.fnt 12 runs #000000
+17,274 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,296 0x0 text 'To delete an item in your Cash Inventory, click the DELETE icon.' arial_12.fnt 12 runs #ff6600,#000000
+17,300 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,322 0x0 text 'Purchased items cannot be refunded or resold.' arial_12.fnt 12 runs #000000
+17,326 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,348 0x0 text 'A list of obtainable items and their probability rates can be checked on the official' arial_12.fnt 12 runs #000000
+17,352 5x9 texture res://assets_cw/ui/CashShopUI.png@2034,771,5x9
+25,364 0x0 text 'website under Game > Random Box Rates.' arial_12.fnt 12 runs #000000,#ff6600,#000000
+0,380 473x49 texture res://assets_cw/ui/CashShopUI.png@1,2030,473x49
+397,402 65x19 texture_button res://assets_cw/ui/CashShopUI.png@1542,2257,65x19 enabled"

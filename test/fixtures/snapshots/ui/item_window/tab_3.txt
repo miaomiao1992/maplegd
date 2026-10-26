@@ -1,0 +1,18 @@
+"0,0 209x289 texture res://assets_cw/ui/Item.png@1,1,209x289
+164,6 12x12 texture_button res://assets_cw/ui/Item.png@194,480,12x12 enabled
+177,6 12x12 texture_button res://assets_cw/ui/Item.png@250,480,12x12 enabled
+190,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+71,23 33x19 texture res://assets_cw/ui/Item.png@331,377,33x19
+5,24 33x18 texture res://assets_cw/ui/Item.png@362,403,33x18
+38,24 33x18 texture res://assets_cw/ui/Item.png@1,424,33x18
+104,24 33x18 texture res://assets_cw/ui/Item.png@71,424,33x18
+137,24 33x18 texture res://assets_cw/ui/Item.png@106,424,33x18
+170,24 33x18 texture res://assets_cw/ui/Item.png@141,424,33x18
+188,50 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+7,52 33x28 texture res://assets_cw/item/03010000.png@1,39,33x28
+188,63 15x169 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+8,70 5x11 texture res://assets_cw/ui/Basic.png@441,447,5x11
+188,232 15x7 texture res://assets_cw/ui/Basic.png@35,403,15x7
+188,239 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+8,268 14x14 texture_button res://assets_cw/ui/Item.png@397,403,14x14 enabled
+116,268 0x0 text '1,234,567' tahoma_11.fnt 11 #000000"

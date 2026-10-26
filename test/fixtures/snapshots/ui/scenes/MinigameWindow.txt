@@ -1,0 +1,17 @@
+"size 598x419
+0,0 598x419 texture res://assets_cw/ui/Minigame.png@1,1,598x419
+456,40 17x15 texture res://assets_cw/ui/Minigame.png@1324,1316,17x15
+385,124 89x19 texture res://assets_cw/ui/Minigame.png@1,1316,89x19
+499,124 89x19 texture res://assets_cw/ui/Minigame.png@1,1316,89x19
+454,226 65x19 texture_button res://assets_cw/ui/Minigame.png@427,1316,65x19 disabled
+578,258 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+578,271 15x78 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+578,349 15x1 texture res://assets_cw/ui/Basic.png@35,403,15x1
+578,350 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+572,369 20x19 texture_button res://assets_cw/ui/Minigame.png@636,1316,20x19 enabled
+531,370 39x17 texture_button res://assets_cw/ui/Minigame.png@493,1337,39x17 enabled
+385,372 141x15 edit arial_12.fnt 12 #000000 max 70
+381,396 50x17 texture_button res://assets_cw/ui/Minigame.png@217,1337,50x17 disabled
+433,396 54x17 texture_button res://assets_cw/ui/Minigame.png@1100,1316,54x17 disabled
+489,396 54x17 texture_button res://assets_cw/ui/Minigame.png@1,1337,54x17 disabled
+552,396 41x17 texture_button res://assets_cw/ui/Minigame.png@321,1337,41x17 enabled"

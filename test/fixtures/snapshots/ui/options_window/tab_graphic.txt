@@ -1,0 +1,51 @@
+"size 375x495
+0,0 375x495 texture res://assets_cw/ui/Options.png@1,1,375x495
+355,7 12x12 texture_button res://assets_cw/ui/Options.png@865,498,12x12 enabled
+10,24 71x21 texture res://assets_cw/ui/Options.png@737,1,71x21
+81,25 71x20 texture res://assets_cw/ui/Options.png@1,1013,71x20
+152,25 71x20 texture res://assets_cw/ui/Options.png@74,1013,71x20
+223,25 71x20 texture res://assets_cw/ui/Options.png@147,1013,71x20
+294,25 71x20 texture res://assets_cw/ui/Options.png@220,1013,71x20
+9,53 357x143 texture res://assets_cw/ui/Options.png@378,1,357x143
+12,53 105x29 text 'Resolution' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+131,59 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,59 200x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+336,59 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+137,61 0x0 text '1366 x  768' arial_11.fnt 11 #000000
+12,85 105x22 text 'Windowed' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,85 217x22 text 'Enable Alt + Enter For Fullscreen' arial_11.fnt 11 #24476b align 0,1
+133,90 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,110 105x22 text 'V-Sync' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,110 217x22 text 'Enable V-Sync' arial_11.fnt 11 #24476b align 0,1
+133,115 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,143 105x29 text 'UI Size' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+131,149 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,149 200x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+336,149 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+139,151 0x0 text 'Default Ratio' arial_11.fnt 11 #000000
+12,175 105x22 text 'UI Fade' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,175 217x22 text 'UI Is Transparent During Battle' arial_11.fnt 11 #24476b align 0,1
+133,180 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+9,196 357x162 texture res://assets_cw/ui/Options.png@378,240,357x162
+12,208 105x29 text 'My Skill Opacity' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+122,208 41x29 text '20%' arial_11.fnt 11 #24476b align 2,1
+324,208 42x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+304,217 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+12,240 105x29 text 'Other Skill Opacity' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+122,240 41x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+324,240 42x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+304,248 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+12,272 105x29 text 'Damage Skin  / Effects' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+131,278 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,278 200x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+336,278 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+139,280 0x0 text 'Basic Numbers' arial_11.fnt 11 #000000
+12,304 105x29 text 'Damage Skin  / Display' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+122,304 41x29 text 'Min' arial_11.fnt 11 #24476b align 2,1
+324,304 42x29 text 'Max' arial_11.fnt 11 #24476b align 2,1
+304,312 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+12,336 105x22 text 'Pets Back' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,336 218x22 text 'Show Pets Behind Your Character' arial_11.fnt 11 #24476b align 0,1
+133,341 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+234,469 65x19 texture_button res://assets_cw/ui/Options.png@293,1013,65x19 enabled
+302,469 65x19 texture_button res://assets_cw/ui/Options.png@561,1013,65x19 enabled"

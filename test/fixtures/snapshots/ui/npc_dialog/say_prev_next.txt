@@ -1,0 +1,18 @@
+"size 529x216
+0,0 529x28 tiled res://assets_cw/ui/UtilDlgEx.png@1,1067,529x28
+0,28 529x130 tiled res://assets_cw/ui/UtilDlgEx.png@1,1097,529x20
+166,32 0x0 text 'Hello, ' arial_12.fnt 12 #555555
+201,32 0x0 text 'Tester' arial_12.fnt 12 #0000ff
+236,32 0x0 text '! Welcome to ' arial_12.fnt 12 #555555
+310,32 0x0 text 'Henesys' arial_12.fnt 12 #0000ff
+359,32 0x0 text '.' arial_12.fnt 12 #555555
+54,38 52x71 texture res://assets_cw/npc/0000232.png@1,1,52x71 flip h
+166,50 0x0 text 'I sell ' arial_12.fnt 12 #555555
+195,50 0x0 text 'potions' arial_12.fnt 12 #ff0000
+236,50 0x0 text ' and other things you need on your travels.' arial_12.fnt 12 #555555
+20,105 121x19 texture res://assets_cw/ui/UtilDlgEx.png@608,1141,121x19
+58,109 0x0 text 'Raymond' arial_11.fnt 11 #ffffff
+401,139 46x18 texture_button res://assets_cw/ui/UtilDlgEx.png@518,1205,46x18 enabled
+451,139 46x18 texture_button res://assets_cw/ui/UtilDlgEx.png@662,1205,46x18 enabled
+0,158 529x58 tiled res://assets_cw/ui/UtilDlgEx.png@1,1007,529x58
+10,190 85x18 texture_button res://assets_cw/ui/UtilDlgEx.png@1140,1184,85x18 enabled"

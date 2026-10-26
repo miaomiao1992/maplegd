@@ -1,0 +1,53 @@
+"size 421x366
+0,0 421x366 texture res://assets_cw/ui/Storage.png@1,1,421x366
+132,11 70x18 texture_button res://assets_cw/ui/Storage.png@145,424,70x18 enabled
+340,11 70x18 texture_button res://assets_cw/ui/Storage.png@324,403,70x18 enabled
+132,31 70x18 texture_button res://assets_cw/ui/Storage.png@36,403,70x18 enabled
+132,51 70x19 texture_button res://assets_cw/ui/Storage.png@35,369,70x19 enabled
+6,98 33x19 texture res://assets_cw/ui/Storage.png@323,369,33x19
+214,98 33x19 texture res://assets_cw/ui/Storage.png@358,369,33x19
+247,99 33x18 texture res://assets_cw/ui/Storage.png@337,444,33x18
+280,99 33x18 texture res://assets_cw/ui/Storage.png@372,444,33x18
+313,99 33x18 texture res://assets_cw/ui/Storage.png@407,444,33x18
+9,127 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+45,127 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+81,127 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+117,127 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+153,127 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+398,127 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+191,128 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+398,140 15x169 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+191,141 15x169 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+9,161 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+45,161 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+81,161 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+117,161 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+153,161 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+9,195 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+45,195 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+81,195 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+117,195 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+153,195 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+9,229 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+45,229 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+81,229 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+117,229 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+153,229 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+9,263 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+45,263 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+81,263 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+117,263 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+153,263 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+9,297 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+45,297 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+81,297 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+117,297 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+153,297 33x33 texture res://assets_cw/ui/Storage.png@424,1,33x33
+398,309 15x8 texture res://assets_cw/ui/Basic.png@35,403,15x8
+191,310 15x8 texture res://assets_cw/ui/Basic.png@35,403,15x8
+398,317 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+191,318 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+8,341 36x18 texture_button res://assets_cw/ui/Storage.png@433,424,36x18 enabled
+216,341 36x18 texture_button res://assets_cw/ui/Storage.png@115,444,36x18 enabled
+168,343 0x0 text '0' tahoma_11.fnt 11 #000000
+376,343 0x0 text '0' tahoma_11.fnt 11 #000000"

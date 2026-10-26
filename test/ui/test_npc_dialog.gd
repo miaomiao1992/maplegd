@@ -1,0 +1,103 @@
+## The NPC script dialog (ui/npc_dialog.gd, NpcDialog.tscn) per dialog type
+## (npcs.md "Script dialogs"): Say with Prev / Next, a last Say page (OK),
+## Yes / No, Accept, a menu, the text and number inputs, and a text long
+## enough to scroll; the text fully revealed, with the speaker's portrait and
+## name tag, the type's buttons and the dialog's height.
+extends "res://test/fixtures/cw_test.gd"
+
+const UiHelpers: GDScript = preload("res://test/ui/ui_helpers.gd")
+const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
+## Raymond (Henesys' general store): a one-frame portrait, so the look
+## doesn't depend on time.
+const NPC: int = 232
+const GREETING: String = (
+	"Hello, #b#h ##k! Welcome to #bHenesys#k.\r\n"
+	+ "I sell #rpotions#k and other things you need on your travels."
+)
+const MENU: String = (
+	"What would you like to do?\r\n"
+	+ "#L0##bBuy something#l\r\n#L1##bSell something#l\r\n#L2##bJust looking#k#l"
+)
+## Type → [snapshot name, text, extra].
+const CASES: Array[Array] = [
+	["say_next", NpcScript.SAY, GREETING, { "prev": false, "next": true }],
+	["say_prev_next", NpcScript.SAY, GREETING, { "prev": true, "next": true }],
+	["say_last", NpcScript.SAY, GREETING, { "prev": true, "next": false }],
+	["yes_no", NpcScript.YES_NO, "Do you want to go to #bEllinia#k?", { }],
+	["accept", NpcScript.ACCEPT, "Will you help me collect #r10 Snail Shells#k?", { }],
+	["menu", NpcScript.ASK_MENU, MENU, { }],
+	[
+		"ask_text",
+		NpcScript.ASK_TEXT,
+		"What is your name?",
+		{ "default": "Maple", "min": 4, "max": 12 },
+	],
+	["ask_number", NpcScript.ASK_NUMBER, "How many?", { "default": 5, "min": 1, "max": 100 }],
+]
+
+var _saved_position: Variant
+
+
+func before_all() -> void:
+	super()
+	UiFixtures.redirect_options()
+
+
+func after_all() -> void:
+	UiFixtures.restore_options()
+
+
+func before_each() -> void:
+	_saved_position = NpcDialog.saved_position
+	NpcDialog.saved_position = null
+
+
+func after_each() -> void:
+	NpcDialog.saved_position = _saved_position
+
+
+## The dialog in the tree with its text fully revealed (as a click does).
+func _open(type: int, text: String, extra: Dictionary) -> NpcDialog:
+	var dialog: NpcDialog = NpcDialog.create(NPC, type, text, extra, { "name": "Tester" })
+	await UiFixtures.show(self, dialog)
+	for view: Node in dialog.find_children("*", "DialogTextView", true, false):
+		(view as DialogTextView).reveal_all()
+	await wait_process_frames(1)
+	return dialog
+
+
+func test_portrait_has_one_frame() -> void:
+	var stand: SpriteAnimationData = Assets.npc(NPC).get_animation(&"stand")
+	assert_eq(stand.frames.size(), 1, "precondition for stable snapshots")
+
+
+func test_every_type_look() -> void:
+	for case: Array in CASES:
+		var dialog: NpcDialog = await _open(case[1], case[2], case[3])
+		assert_eq(dialog.type, case[1])
+		var summary: String = "size %dx%d\n" % [dialog.size.x, dialog.size.y]
+		assert_snapshot("ui/npc_dialog/" + case[0], summary + UiHelpers.summarize(dialog))
+		dialog.queue_free()
+
+
+func test_name_tag_shows_the_npc() -> void:
+	var dialog: NpcDialog = await _open(NpcScript.SAY, GREETING, { "next": true })
+	assert_true(UiHelpers.shows_text(dialog, "Raymond"))
+
+
+func test_long_text_scrolls() -> void:
+	var lines: PackedStringArray = []
+	for index: int in 30:
+		lines.append("Line %d of a very long story about Maple Island." % (index + 1))
+	var dialog: NpcDialog = await _open(NpcScript.SAY, "\r\n".join(lines), { "next": true })
+	var summary: String = "size %dx%d\n" % [dialog.size.x, dialog.size.y]
+	assert_snapshot("ui/npc_dialog/say_scrolled", summary + UiHelpers.summarize(dialog))
+
+
+func test_saved_place_types() -> void:
+	# CreateAndPlace_q: Say, Yes / No, Accept and menus open where the last
+	# closed; the inputs always centered.
+	for type: int in [NpcScript.SAY, NpcScript.YES_NO, NpcScript.ACCEPT, NpcScript.ASK_MENU]:
+		assert_true(NpcDialog.is_placed_by_save(type), "type %d" % type)
+	for type: int in [NpcScript.ASK_TEXT, NpcScript.ASK_NUMBER]:
+		assert_false(NpcDialog.is_placed_by_save(type), "type %d" % type)

@@ -1,0 +1,6 @@
+"size 223x20
+0,0 223x20 texture res://assets_cw/ui/Quest.png@1,638,223x20
+5,3 0x0 text 'Quest Helper (0/5)' arial_11.fnt 11 #000000
+172,4 21x12 texture_button res://assets_cw/ui/Quest.png@1,752,21x12 enabled
+194,4 12x12 texture_button res://assets_cw/ui/Basic.png@99,433,12x12 enabled
+207,4 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled"

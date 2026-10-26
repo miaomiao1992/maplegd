@@ -1,0 +1,30 @@
+"0,0 418x157 texture res://assets_cw/ui/KeyBindings.png@1241,750,418x157
+399,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+43,34 0x0 text 'Enable 3 Rows' arial_11.fnt 11 #000000
+25,35 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+12,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@595,1736,97x16 disabled
+111,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@892,1736,97x16 disabled
+210,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1189,1736,97x16 disabled
+309,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1486,1736,97x16 disabled
+57,52 0x0 text '1' arial_12.fnt 12 #9d9d9d
+156,52 0x0 text '2' arial_12.fnt 12 #9d9d9d
+255,52 0x0 text '3' arial_12.fnt 12 #9d9d9d
+354,52 0x0 text '4' arial_12.fnt 12 #9d9d9d
+12,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1559,1697,97x16 enabled
+111,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@100,1718,97x16 enabled
+210,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@397,1718,97x16 enabled
+309,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@694,1718,97x16 enabled
+48,80 0x0 text 'Shift' arial_12.fnt 12 #000000
+144,80 0x0 text 'Insert' arial_12.fnt 12 #000000
+241,80 0x0 text 'Home' arial_12.fnt 12 #000000
+333,80 0x0 text 'Page Up' arial_12.fnt 12 #000000
+12,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@991,1718,97x16 enabled
+111,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1288,1718,97x16 enabled
+210,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1585,1718,97x16 enabled
+309,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@199,1736,97x16 enabled
+51,99 0x0 text 'Ctrl' arial_12.fnt 12 #000000
+141,99 0x0 text 'Delete' arial_12.fnt 12 #000000
+247,99 0x0 text 'End' arial_12.fnt 12 #000000
+325,99 0x0 text 'Page Down' arial_12.fnt 12 #000000
+275,131 65x19 texture_button res://assets_cw/ui/KeyBindings.png@738,1697,65x19 enabled
+344,131 65x19 texture_button res://assets_cw/ui/KeyBindings.png@1006,1697,65x19 enabled"

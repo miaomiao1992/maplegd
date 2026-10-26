@@ -1,0 +1,7 @@
+"size 0x0
+0,0 572x1 texture res://assets_cw/ui/ChannelChange.png@1,170,572x1
+0,0 572x40 texture res://assets_cw/ui/ChannelChange.png@1,64,572x40
+0,0 572x61 texture res://assets_cw/ui/ChannelChange.png@1,1,572x61
+0,0 108x19 texture_button res://assets_cw/ui/ChannelChange.png@422,106,108x19 enabled
+0,0 12x12 texture_button res://assets_cw/ui/ChannelChange.png@532,106,12x12 enabled
+0,0 65x19 texture_button res://assets_cw/ui/ChannelChange.png@331,128,65x19 enabled"

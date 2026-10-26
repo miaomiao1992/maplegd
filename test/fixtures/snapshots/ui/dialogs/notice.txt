@@ -1,0 +1,6 @@
+"size 266x96
+0,0 266x21 tiled res://assets_cw/ui/PopupWindow.png@1,456,266x21
+0,21 266x20 tiled res://assets_cw/ui/PopupWindow.png@1,571,266x20
+58,24 0x0 text 'You don't have enough Mesos.' arial_11.fnt 11 #ffffff
+0,41 266x55 tiled res://assets_cw/ui/PopupWindow.png@1,342,266x55
+211,66 47x18 texture_button res://assets_cw/ui/PopupWindow.png@435,1,47x18 enabled"

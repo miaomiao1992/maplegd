@@ -1,0 +1,32 @@
+"size 179x476
+0,0 179x476 texture res://assets_cw/ui/Housing.png@1,1,179x476
+160,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+12,29 0x0 text 'STORED DECO' arial_11_bold.fnt 11 #24476b
+155,46 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+155,59 15x78 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+155,137 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+12,161 0x0 text 'PLACED DECO' arial_11_bold.fnt 11 #24476b
+128,161 0x0 text '0/14' arial_11.fnt 11 #24476b
+155,161 12x12 texture_button res://assets_cw/ui/Housing.png@738,861,12x12 enabled
+155,178 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+155,191 15x39 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+155,230 15x1 texture res://assets_cw/ui/Basic.png@35,403,15x1
+155,231 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+9,247 60x16 texture_button res://assets_cw/ui/Housing.png@125,924,60x16 disabled
+12,272 0x0 text 'PLACED FUNCTIONAL' arial_11_bold.fnt 11 #24476b
+14,292 0x0 text 'Storage' arial_11.fnt 11 #24476b
+134,292 0x0 text '0/0' arial_11.fnt 11 #24476b
+155,292 12x12 texture_button res://assets_cw/ui/Housing.png@135,942,12x12 enabled
+14,311 0x0 text 'Training' arial_11.fnt 11 #24476b
+134,311 0x0 text '0/0' arial_11.fnt 11 #24476b
+155,311 12x12 texture_button res://assets_cw/ui/Housing.png@191,942,12x12 enabled
+14,330 0x0 text 'Crafting Station' arial_11.fnt 11 #24476b
+134,330 0x0 text '0/0' arial_11.fnt 11 #24476b
+155,330 12x12 texture_button res://assets_cw/ui/Housing.png@247,942,12x12 enabled
+155,353 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+155,366 15x39 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+155,405 15x1 texture res://assets_cw/ui/Basic.png@35,403,15x1
+155,406 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+9,422 60x16 texture_button res://assets_cw/ui/Housing.png@373,924,60x16 disabled
+39,450 65x19 texture_button res://assets_cw/ui/Housing.png@403,861,65x19 enabled
+107,450 65x19 texture_button res://assets_cw/ui/Housing.png@671,861,65x19 enabled"

@@ -1,0 +1,4 @@
+"164,6 12x12 texture_button res://assets_cw/ui/Item.png@222,480,12x12 disabled
+177,6 12x12 texture_button res://assets_cw/ui/Item.png@278,480,12x12 disabled
+190,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+8,268 14x14 texture_button res://assets_cw/ui/Item.png@397,403,14x14 enabled"

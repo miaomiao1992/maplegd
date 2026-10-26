@@ -1,0 +1,23 @@
+"size 430x164
+0,0 11x11 texture res://assets_cw/ui/UIToolTip.png@263,395,11x11
+11,0 408x11 texture res://assets_cw/ui/UIToolTip.png@458,365,1x11
+419,0 11x11 texture res://assets_cw/ui/UIToolTip.png@276,395,11x11
+18,10 0x0 text 'Iron Body' arial_14_bold.fnt 14 #ffffff
+0,11 11x142 texture res://assets_cw/ui/UIToolTip.png@366,445,11x1
+11,11 408x142 texture res://assets_cw/ui/UIToolTip.png@10,449,1x1
+419,11 11x142 texture res://assets_cw/ui/UIToolTip.png@379,445,11x1
+10,15 5x5 texture res://assets_cw/ui/Tooltip.png@58,217,5x5
+13,31 72x72 texture res://assets_cw/ui/UIToolTip.png@261,88,72x72
+92,33 0x0 text '[Master Level: 20]' arial_12.fnt 12 runs #ffffff
+17,35 64x64 texture res://assets_cw/skill/1001000.png@1,1,32x32
+92,49 0x0 text 'Temporarily increases your Weapon Defense.' arial_12.fnt 12 runs #ffffff
+92,65 0x0 text 'Required Skill: At least Level 3 Max HP Increase' arial_12.fnt 12 runs #ffffff,#ffcc00
+-1,114 8x2 texture res://assets_cw/ui/UIToolTip.png@450,436,8x2
+7,114 4x2 texture res://assets_cw/ui/UIToolTip.png@10,445,4x2
+11,114 410x2 tiled res://assets_cw/ui/UIToolTip.png@9,445,5x2
+425,114 6x2 texture res://assets_cw/ui/UIToolTip.png@1,445,6x2
+13,124 0x0 text '[Next Level 1]' arial_12.fnt 12 runs #ffffff
+13,140 0x0 text 'MP -15; Weapon Def. +20% for 300 sec' arial_12.fnt 12 runs #ffffff
+0,153 11x11 texture res://assets_cw/ui/UIToolTip.png@289,395,11x11
+11,153 408x11 texture res://assets_cw/ui/UIToolTip.png@315,395,1x11
+419,153 11x11 texture res://assets_cw/ui/UIToolTip.png@302,395,11x11"

@@ -1,0 +1,7 @@
+"size 266x116
+0,0 266x21 tiled res://assets_cw/ui/PopupWindow.png@1,456,266x21
+0,21 266x40 tiled res://assets_cw/ui/PopupWindow.png@1,571,266x20
+93,27 0x0 text 'Your current job' arial_11.fnt 11 #ffffff
+57,41 0x0 text 'cannot equip the selected item.' arial_11.fnt 11 #ffffff
+0,61 266x55 tiled res://assets_cw/ui/PopupWindow.png@1,342,266x55
+211,86 47x18 texture_button res://assets_cw/ui/PopupWindow.png@435,1,47x18 enabled"

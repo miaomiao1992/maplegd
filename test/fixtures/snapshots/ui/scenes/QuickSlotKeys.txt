@@ -1,0 +1,19 @@
+"size 418x157
+0,0 418x157 texture res://assets_cw/ui/KeyBindings.png@1241,750,418x157
+399,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+43,34 0x0 text 'Enable 3 Rows' arial_11.fnt 11 #000000
+25,35 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+12,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@496,1736,97x16 enabled
+111,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@793,1736,97x16 enabled
+210,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1090,1736,97x16 enabled
+309,51 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1387,1736,97x16 enabled
+12,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1559,1697,97x16 enabled
+111,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@100,1718,97x16 enabled
+210,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@397,1718,97x16 enabled
+309,79 97x16 texture_button res://assets_cw/ui/KeyBindings.png@694,1718,97x16 enabled
+12,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@991,1718,97x16 enabled
+111,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1288,1718,97x16 enabled
+210,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@1585,1718,97x16 enabled
+309,98 97x16 texture_button res://assets_cw/ui/KeyBindings.png@199,1736,97x16 enabled
+275,131 65x19 texture_button res://assets_cw/ui/KeyBindings.png@738,1697,65x19 enabled
+344,131 65x19 texture_button res://assets_cw/ui/KeyBindings.png@1006,1697,65x19 enabled"

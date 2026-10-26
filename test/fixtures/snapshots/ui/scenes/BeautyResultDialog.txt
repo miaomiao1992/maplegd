@@ -1,0 +1,6 @@
+"size 417x296
+0,0 417x296 texture res://assets_cw/ui/UtilDlgEx.png@841,329,417x296
+31,39 46x69 texture res://assets_cw/npc/9010000.png@1,1,46x69
+108,227 0x0 custom Avatar
+314,227 0x0 custom Avatar
+344,269 65x19 texture_button res://assets_cw/ui/UtilDlgEx.png@604,1163,65x19 enabled"

@@ -1,0 +1,28 @@
+"size 314x390
+0,0 314x390 texture res://assets_cw/ui/UserList.png@1,1,314x390
+293,8 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+66,23 59x21 texture res://assets_cw/ui/UserList.png@635,1,59x21
+7,24 59x20 texture res://assets_cw/ui/UserList.png@628,449,59x20
+125,24 59x20 texture res://assets_cw/ui/UserList.png@566,478,59x20
+8,57 281x27 texture res://assets_cw/ui/UserList.png@1,449,281x27
+292,57 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+256,67 5x7 texture res://assets_cw/ui/UserList.png@702,573,5x7
+261,67 5x7 texture res://assets_cw/ui/UserList.png@705,478,5x7
+266,67 5x7 texture res://assets_cw/ui/UserList.png@691,593,5x7
+271,67 5x7 texture res://assets_cw/ui/UserList.png@705,530,5x7
+276,67 4x7 texture res://assets_cw/ui/UserList.png@708,449,4x7
+292,70 15x234 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+8,87 279x21 texture res://assets_cw/ui/UserList.png@1,507,279x21
+8,108 279x18 texture res://assets_cw/ui/UserList.png@282,573,279x18
+27,111 0x0 text 'none' arial_12.fnt 12 #a5a5a5
+8,126 279x6 texture res://assets_cw/ui/UserList.png@282,733,279x6
+292,304 15x10 texture res://assets_cw/ui/Basic.png@35,403,15x10
+292,314 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+28,342 47x18 texture_button res://assets_cw/ui/UserList.png@197,673,47x18 enabled
+87,342 47x18 texture_button res://assets_cw/ui/UserList.png@1,693,47x18 disabled
+146,342 81x18 texture_button res://assets_cw/ui/UserList.png@167,633,81x18 disabled
+239,342 47x18 texture_button res://assets_cw/ui/UserList.png@393,693,47x18 disabled
+28,363 47x18 texture_button res://assets_cw/ui/UserList.png@491,673,47x18 disabled
+87,363 47x18 texture_button res://assets_cw/ui/UserList.png@197,693,47x18 disabled
+146,363 81x18 texture_button res://assets_cw/ui/UserList.png@499,633,81x18 disabled
+239,363 47x18 texture_button res://assets_cw/ui/UserList.png@589,693,47x18 disabled"

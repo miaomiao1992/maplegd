@@ -1,0 +1,47 @@
+"size 572x170
+0,0 572x61 texture res://assets_cw/ui/ChannelChange.png@1,1,572x61
+552,7 12x12 texture_button res://assets_cw/ui/ChannelChange.png@532,106,12x12 enabled
+0,61 572x69 texture res://assets_cw/ui/ChannelChange.png@1,170,572x1
+7,66 68x20 texture res://assets_cw/ui/ChannelChange.png@282,106,68x20
+77,66 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+147,66 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+217,66 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+287,66 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+357,66 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+427,66 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+497,66 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+17,69 0x0 text 'CH.1' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+87,69 0x0 text 'CH.2' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+157,69 0x0 text 'CH.3' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+227,69 0x0 text 'CH.4' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+297,69 0x0 text 'CH.5' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+367,69 0x0 text 'CH.6' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+437,69 0x0 text 'CH.7' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+507,69 0x0 text 'CH.8' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+7,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+77,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+147,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+217,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+287,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+357,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+427,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+497,88 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+17,91 0x0 text 'CH.9' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+87,91 0x0 text 'CH.10' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+157,91 0x0 text 'CH.11' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+227,91 0x0 text 'CH.12' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+297,91 0x0 text 'CH.13' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+367,91 0x0 text 'CH.14' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+437,91 0x0 text 'CH.15' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+507,91 0x0 text 'CH.16' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+7,110 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+77,110 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+147,110 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+217,110 68x20 texture res://assets_cw/ui/ChannelChange.png@142,106,68x20
+17,113 0x0 text 'CH.17' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+87,113 0x0 text 'CH.18' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+157,113 0x0 text 'CH.19' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+227,113 0x0 text 'CH.20' arial_11_bold_aa.fnt 11 #ffffff max_width 58
+0,130 572x40 texture res://assets_cw/ui/ChannelChange.png@1,64,572x40
+387,143 108x19 texture_button res://assets_cw/ui/ChannelChange.png@422,106,108x19 enabled
+498,143 65x19 texture_button res://assets_cw/ui/ChannelChange.png@331,128,65x19 enabled"

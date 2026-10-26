@@ -1,0 +1,20 @@
+"size 0x0
+0,0 442x180 texture res://assets_cw/ui/CashShopUI.png@714,1484,442x180
+0,0 442x80 texture res://assets_cw/ui/CashShopUI.png@475,1941,442x80
+0,0 442x5 tiled res://assets_cw/ui/CashShopUI.png@476,2366,442x5
+78,18 93x20 texture res://assets_cw/ui/CashShopUI.png@1904,2187,93x20
+14,20 0x0 text 'Final Cost' arial_12.fnt 12 #ffffff
+80,21 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+105,21 0x0 text 'Maple Points' arial_12.fnt 12 #ffffff
+31,37 43x43 texture res://assets_cw/ui/CashShopUI.png@1376,2030,43x43
+8,43 0x0 text 'Attention' arial_12.fnt 12 #2b4e7a
+12,48 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+8,59 0x0 text 'Purchasing virtual currency or a digital item only grants you a license to use the currency or item within MapleStory.\\nFor the full license details, please check the Terms of Service and End User License Agreement.' arial_11.fnt 11 #8c8c8c halign 0
+95,65 35x15 color #ffffff
+109,65 0x0 text '1' arial_12.fnt 12 #000000
+81,67 12x12 texture_button res://assets_cw/ui/CashShopUI.png@1459,2350,12x12 enabled
+133,67 12x12 texture_button res://assets_cw/ui/CashShopUI.png@2029,2152,12x12 enabled
+9,127 0x0 text 'Are you sure you want to complete the purchase?' arial_12.fnt 12 #000000
+233,154 65x19 texture_button res://assets_cw/ui/CashShopUI.png@1656,2222,65x19 enabled
+301,154 65x19 texture_button res://assets_cw/ui/CashShopUI.png@68,2257,65x19 disabled
+369,154 65x19 texture_button res://assets_cw/ui/CashShopUI.png@202,2257,65x19 enabled"

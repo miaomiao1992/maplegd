@@ -1,0 +1,2 @@
+"size 800x600
+74,186 659x189 texture res://assets_cw/ui/Login.png@3051,3287,659x189"

@@ -1,0 +1,8 @@
+"size 310x120
+8,7 302x113 texture res://assets_cw/ui/CharacterInfo.png@1,661,302x113
+150,8 0x0 text 'TYPE' arial_11.fnt 11 #ffffff
+147,27 0x0 text 'LEVEL' arial_11.fnt 11 #ffffff
+132,46 0x0 text 'CLOSENESS' arial_11.fnt 11 #ffffff
+137,65 0x0 text 'FULLNESS' arial_11.fnt 11 #ffffff
+172,104 0x0 text 'ReqLv' arial_11.fnt 11 #4a6aaf
+245,133 67x16 texture_button res://assets_cw/ui/CharacterInfo.png@277,869,67x16 enabled"

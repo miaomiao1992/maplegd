@@ -1,0 +1,19 @@
+"size 465x379
+0,0 465x379 texture res://assets_cw/ui/UIShop.png@1,1,465x379
+154,14 68x16 texture_button res://assets_cw/ui/UIShop.png@141,537,68x16 enabled
+154,34 68x16 texture_button res://assets_cw/ui/UIShop.png@112,519,68x16 enabled
+384,34 68x16 texture_button res://assets_cw/ui/UIShop.png@392,519,68x16 enabled
+344,65 109x16 texture res://assets_cw/ui/UIShop.png@378,497,109x16
+7,96 57x21 texture res://assets_cw/ui/UIShop.png@443,382,57x21
+237,96 44x21 texture res://assets_cw/ui/UIShop.png@505,1,44x21
+281,97 44x20 texture res://assets_cw/ui/UIShop.png@60,497,44x20
+325,97 44x20 texture res://assets_cw/ui/UIShop.png@106,497,44x20
+369,97 44x20 texture res://assets_cw/ui/UIShop.png@152,497,44x20
+212,128 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+443,128 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+212,141 15x208 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+443,141 15x208 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+212,349 15x1 texture res://assets_cw/ui/Basic.png@35,403,15x1
+443,349 15x1 texture res://assets_cw/ui/Basic.png@35,403,15x1
+212,350 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+443,350 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13"

@@ -1,0 +1,16 @@
+"size 454x294
+0,0 454x294 texture res://assets_cw/ui/ColoringPrism.png@403,1603,454x294
+42,63 0x0 text 'Before' arial_12.fnt 12 #ffffff
+265,63 0x0 text 'After' arial_12.fnt 12 #ffffff
+20,125 0x0 text 'Tone' arial_12.fnt 12 #cc0066
+237,125 0x0 text 'Tone' arial_12.fnt 12 #006699
+20,139 0x0 text 'Chroma' arial_12.fnt 12 #cc0066
+237,139 0x0 text 'Chroma' arial_12.fnt 12 #006699
+20,153 0x0 text 'Brightness' arial_12.fnt 12 #cc0066
+237,153 0x0 text 'Brightness' arial_12.fnt 12 #006699
+168,166 0x0 custom Avatar
+385,166 0x0 custom Avatar
+33,209 0x0 text 'The item color will revert to its original color.' arial_12.fnt 12 #bbbbbb
+12,238 0x0 text 'Do you wish to proceed?' arial_12.fnt 12 #404040
+290,268 65x19 texture_button res://assets_cw/ui/ColoringPrism.png@2057,2172,65x19 enabled
+359,268 65x19 texture_button res://assets_cw/ui/ColoringPrism.png@1823,2200,65x19 enabled"

@@ -1,0 +1,34 @@
+"size 341x341
+0,0 341x341 texture res://assets_cw/ui/Housing.png@182,1,341x341
+12,28 0x0 text 'HOME INFO' arial_12_bold.fnt 12 #24476b
+38,47 0x0 text 'HOME NAME' arial_11.fnt 11 #ffffff
+301,47 28x12 texture_button res://assets_cw/ui/Housing.png@613,924,28x12 enabled
+45,70 0x0 text 'RESIDENT' arial_11.fnt 11 #ffffff
+301,71 28x12 texture_button res://assets_cw/ui/Housing.png@1,942,28x12 enabled
+37,94 0x0 text 'START DATE' arial_11.fnt 11 #ffffff
+138,94 0x0 text '01/01/1970' arial_12.fnt 12 #24476b
+11,110 0x0 text 'SETTING' arial_12_bold.fnt 12 #24476b
+137,133 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17
+142,133 166x17 texture res://assets_cw/ui/Basic.png@471,346,5x17
+308,133 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17
+145,135 0x0 text 'Open' arial_11.fnt 11 #000000
+25,146 0x0 text 'ACCESS SETTING' arial_11.fnt 11 #ffffff
+137,155 75x16 texture_button res://assets_cw/ui/Housing.png@326,903,75x16 disabled
+265,155 64x16 texture_button res://assets_cw/ui/Housing.png@480,903,64x16 enabled
+137,184 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17
+142,184 166x17 texture res://assets_cw/ui/Basic.png@471,346,5x17
+308,184 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17
+32,186 0x0 text 'PET BEHAVIOR' arial_11.fnt 11 #ffffff
+145,186 0x0 text 'Default' arial_11.fnt 11 #000000
+10,208 0x0 text 'DECORATE' arial_12_bold.fnt 12 #24476b
+277,226 54x73 texture_button res://assets_cw/ui/Housing.png@657,1,54x73 enabled
+138,228 0x0 text '0 / 14' arial_12.fnt 12 #24476b
+17,229 0x0 text 'FURNITURE & DECOR' arial_11.fnt 11 #ffffff
+44,247 0x0 text 'STORAGE' arial_11.fnt 11 #ffffff
+138,247 0x0 text '0 / 0' arial_12.fnt 12 #24476b
+45,266 0x0 text 'TRAINING' arial_11.fnt 11 #ffffff
+138,266 0x0 text '0 / 0' arial_12.fnt 12 #24476b
+16,285 0x0 text 'CRAFTING STATIONS' arial_11.fnt 11 #ffffff
+138,285 0x0 text '0 / 0' arial_12.fnt 12 #24476b
+201,315 65x19 texture_button res://assets_cw/ui/Housing.png@588,838,65x19 enabled
+269,315 65x19 texture_button res://assets_cw/ui/Housing.png@135,861,65x19 enabled"

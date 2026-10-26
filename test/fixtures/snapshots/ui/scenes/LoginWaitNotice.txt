@@ -1,0 +1,3 @@
+"size 1366x768
+559,313 249x142 texture res://assets_cw/ui/Login.png@2960,3702,249x142
+646,347 80x72 animation 16 frames res://assets_cw/ui/Login_1.png@3907,89,80x72"

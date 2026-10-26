@@ -1,0 +1,26 @@
+"size 808x73
+0,0 808x73 texture res://assets_cw/ui/StatusBar.png@1,1,808x73
+7,8 564x25 texture res://assets_cw/ui/StatusBar.png@171,254,564x25
+557,8 15x13 texture_button res://assets_cw/ui/StatusBar.png@790,151,15x13 enabled
+7,9 570x64 texture res://assets_cw/ui/StatusBar.png@1,151,570x64
+557,9 15x23 texture res://assets_cw/ui/StatusBar.png@743,151,15x23
+621,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@781,217,28x20 enabled
+651,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,290,28x20 enabled
+681,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,344,28x20 enabled
+711,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,398,28x20 enabled
+741,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@748,452,28x20 enabled
+771,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@317,479,28x20 enabled
+578,11 22x19 texture_button res://assets_cw/ui/StatusBar.png@557,479,22x19 enabled
+539,14 12x12 texture_button res://assets_cw/ui/StatusBar.png@425,562,12x12 enabled
+557,20 15x13 texture_button res://assets_cw/ui/StatusBar.png@753,526,15x13 enabled
+578,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@76,217,73x34 enabled
+652,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@301,217,73x34 enabled
+726,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@526,217,73x34 enabled
+222,41 340x13 texture res://assets_cw/ui/StatusBar.png@1,562,340x13
+223,55 338x16 texture res://assets_cw/ui/StatusBar.png@413,526,338x16
+224,56 105x14 texture res://assets_cw/ui/StatusBar.png@225,546,105x14
+224,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
+332,56 105x14 texture res://assets_cw/ui/StatusBar.png@118,546,105x14
+332,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
+445,56 115x14 texture res://assets_cw/ui/StatusBar.png@1,546,115x14
+445,56 115x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16"

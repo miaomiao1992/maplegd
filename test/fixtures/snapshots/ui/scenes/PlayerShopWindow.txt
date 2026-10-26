@@ -1,0 +1,36 @@
+"size 527x468
+0,0 527x468 texture res://assets_cw/ui/PlayerShop.png@1,1,527x468
+144,62 80x18 texture_button res://assets_cw/ui/PlayerShop.png@83,812,80x18 enabled
+144,93 80x18 texture_button res://assets_cw/ui/PlayerShop.png@247,832,80x18 disabled
+144,113 80x18 texture_button res://assets_cw/ui/PlayerShop.png@411,812,80x18 enabled
+13,134 89x19 texture res://assets_cw/ui/PlayerShop.png@585,751,89x19
+242,134 89x19 texture res://assets_cw/ui/PlayerShop.png@585,751,89x19
+334,134 89x19 texture res://assets_cw/ui/PlayerShop.png@585,751,89x19
+426,134 89x19 texture res://assets_cw/ui/PlayerShop.png@585,751,89x19
+214,136 0x0 text '0' arial_12.fnt 12 #000000
+211,157 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+503,158 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+211,170 15x208 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+503,171 15x182 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+503,353 15x7 texture res://assets_cw/ui/Basic.png@35,403,15x7
+503,360 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+211,378 15x3 texture res://assets_cw/ui/Basic.png@35,403,15x3
+211,381 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+237,385 218x19 texture res://assets_cw/ui/PlayerShop.png@1,751,218x19
+500,385 20x19 texture_button res://assets_cw/ui/PlayerShop.png@676,471,20x19 enabled
+458,386 39x17 texture_button res://assets_cw/ui/PlayerShop.png@548,852,39x17 enabled
+240,387 211x15 edit arial_12.fnt 12 #000000 max 70
+35,421 0x0 text 'Please ' arial_12.fnt 12 #2d3d4f
+77,421 0x0 text 'be ' arial_12.fnt 12 #2d3d4f
+94,421 0x0 text 'aware ' arial_12.fnt 12 #2d3d4f
+131,421 0x0 text 'that ' arial_12.fnt 12 #2d3d4f
+154,421 0x0 text 'a ' arial_12.fnt 12 #2d3d4f
+164,421 0x0 text '3% ' arial_12.fnt 12 #aa1100
+185,421 0x0 text 'fee ' arial_12.fnt 12 #aa1100
+205,421 0x0 text ' ' arial_12.fnt 12 #aa1100
+35,435 0x0 text 'will ' arial_12.fnt 12 #aa1100
+56,435 0x0 text 'be ' arial_12.fnt 12 #aa1100
+73,435 0x0 text 'deducted' arial_12.fnt 12 #aa1100
+124,435 0x0 text ' ' arial_12.fnt 12 #2d3d4f
+127,435 0x0 text 'from ' arial_12.fnt 12 #2d3d4f
+155,435 0x0 text 'sales.' arial_12.fnt 12 #2d3d4f"

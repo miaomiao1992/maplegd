@@ -1,0 +1,10 @@
+"size 218x20
+0,0 8x20 texture res://assets_cw/ui/MiniMap.png@269,1,8x20
+8,0 206x20 texture res://assets_cw/ui/MiniMap.png@279,1,1x20
+214,0 4x20 texture res://assets_cw/ui/MiniMap.png@265,75,4x20
+7,3 0x0 text 'Victoria Road' arial_12.fnt 12 #000000
+85,3 0x0 text ':' arial_12.fnt 12 #000000
+90,3 0x0 text 'Henesys' arial_12.fnt 12 #000000
+151,4 12x12 texture_button res://assets_cw/ui/Basic.png@15,433,12x12 disabled
+164,4 12x12 texture_button res://assets_cw/ui/Basic.png@99,433,12x12 enabled
+178,4 36x12 texture_button res://assets_cw/ui/MiniMap.png@83,246,36x12 enabled"

@@ -1,0 +1,59 @@
+"size 465x379
+0,0 465x379 texture res://assets_cw/ui/UIShop.png@1,1,465x379
+28,5 52x71 sprite res://assets_cw/npc/0000232.png@1,1,52x71
+8,8 219x76 texture res://assets_cw/ui/UIShop.png@1,382,219x76
+154,14 68x16 texture_button res://assets_cw/ui/UIShop.png@141,537,68x16 enabled
+154,34 68x16 texture_button res://assets_cw/ui/UIShop.png@112,519,68x16 enabled
+384,34 68x16 texture_button res://assets_cw/ui/UIShop.png@392,519,68x16 enabled
+344,65 109x16 texture res://assets_cw/ui/UIShop.png@378,497,109x16
+399,66 0x0 text '1,234,567' tahoma_11.fnt 11 #333333
+7,96 57x21 texture res://assets_cw/ui/UIShop.png@443,382,57x21
+237,96 44x21 texture res://assets_cw/ui/UIShop.png@505,1,44x21
+281,97 44x20 texture res://assets_cw/ui/UIShop.png@60,497,44x20
+325,97 44x20 texture res://assets_cw/ui/UIShop.png@106,497,44x20
+369,97 44x20 texture res://assets_cw/ui/UIShop.png@152,497,44x20
+7,128 11x12 texture res://assets_cw/ui/UIShop.png@531,537,11x12
+212,128 15x13 texture res://assets_cw/ui/Basic.png@355,386,15x13
+443,128 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+9,130 32x32 texture res://assets_cw/item/02060001.png@1,1,32x32
+50,130 0x0 text 'Bronze Arrows for Bows' arial_12.fnt 12 #333333
+239,130 31x32 texture res://assets_cw/item/01442000.png@1,1,31x32
+280,130 0x0 text 'Pole Arm' arial_12.fnt 12 #333333
+212,141 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
+212,141 15x208 tiled res://assets_cw/ui/Basic.png@457,386,15x13
+443,141 15x208 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+50,148 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+65,148 0x0 text '2 Mesos' arial_12.fnt 12 #333333
+280,148 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+295,148 0x0 text '2,500 Mesos' arial_12.fnt 12 #333333
+7,168 11x12 texture res://assets_cw/ui/UIShop.png@531,537,11x12
+240,169 30x33 texture res://assets_cw/item/01312004.png@1,1,30x33
+9,170 32x32 texture res://assets_cw/item/02061001.png@1,1,32x32
+50,170 0x0 text 'Bronze Arrows for Crossb...' arial_12.fnt 12 #333333
+280,170 0x0 text 'Mithril Axe' arial_12.fnt 12 #333333
+50,188 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+65,188 0x0 text '2 Mesos' arial_12.fnt 12 #333333
+280,188 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+295,188 0x0 text '4,500 Mesos' arial_12.fnt 12 #333333
+50,210 0x0 text 'Fried Chicken' arial_12.fnt 12 #333333
+13,217 26x25 texture res://assets_cw/item/02020001.png@1,1,26x25
+50,228 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+65,228 0x0 text '60 Mesos' arial_12.fnt 12 #333333
+50,250 0x0 text 'Hot Dog' arial_12.fnt 12 #333333
+13,256 26x26 texture res://assets_cw/item/02020005.png@1,1,26x26
+50,268 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+65,268 0x0 text '180 Mesos' arial_12.fnt 12 #333333
+7,288 11x12 texture res://assets_cw/ui/UIShop.png@531,537,11x12
+50,290 0x0 text 'Salad' arial_12.fnt 12 #333333
+10,298 30x24 texture res://assets_cw/item/02020000.png@1,1,30x24
+50,308 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+65,308 0x0 text '220 Mesos' arial_12.fnt 12 #333333
+7,328 11x12 texture res://assets_cw/ui/UIShop.png@531,537,11x12
+50,330 0x0 text 'Pizza' arial_12.fnt 12 #333333
+13,339 26x23 texture res://assets_cw/item/02020003.png@1,1,26x23
+50,348 12x12 texture res://assets_cw/ui/UIShop.png@517,537,12x12
+65,348 0x0 text '252 Mesos' arial_12.fnt 12 #333333
+212,349 15x1 texture res://assets_cw/ui/Basic.png@457,386,15x1
+443,349 15x1 texture res://assets_cw/ui/Basic.png@35,403,15x1
+212,350 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
+443,350 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13"

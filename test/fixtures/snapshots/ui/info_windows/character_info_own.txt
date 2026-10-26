@@ -1,0 +1,20 @@
+"size 320x183
+0,0 320x183 texture res://assets_cw/ui/CharacterInfo.png@1,314,320x183
+300,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+8,25 304x124 texture res://assets_cw/ui/CharacterInfo.png@249,499,304x124
+130,26 80x16 texture_button res://assets_cw/ui/CharacterInfo.png@584,851,80x16 disabled
+214,26 80x16 texture_button res://assets_cw/ui/CharacterInfo.png@92,851,80x16 enabled
+149,55 0x0 text 'LEVEL' arial_11.fnt 11 #ffffff
+208,55 0x0 text '30' arial_12.fnt 12 #000000
+155,74 0x0 text 'JOB' arial_11.fnt 11 #ffffff
+208,74 0x0 text 'Fighter' arial_12.fnt 12 #000000
+151,93 0x0 text 'FAME' arial_11.fnt 11 #ffffff
+208,93 0x0 text '7' arial_12.fnt 12 #000000
+285,94 12x12 texture_button res://assets_cw/ui/CharacterInfo.png@740,314,12x12 disabled
+298,94 12x12 texture_button res://assets_cw/ui/CharacterInfo.png@553,869,12x12 disabled
+146,112 0x0 text 'GUILD' arial_12.fnt 12 #e5a7c1
+208,112 0x0 text '-' arial_12.fnt 12 #000000
+68,119 0x0 custom Avatar
+49,129 0x0 text 'Tester' arial_12.fnt 12 #ffffff
+130,133 89x16 texture_button res://assets_cw/ui/CharacterInfo.png@561,661,89x16 disabled
+223,133 89x16 texture_button res://assets_cw/ui/CharacterInfo.png@631,776,89x16 disabled"

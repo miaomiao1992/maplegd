@@ -1,0 +1,33 @@
+"size 567x422
+0,0 567x422 texture res://assets_cw/ui/Trade.png@1,1,567x422
+543,23 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+543,36 15x182 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+116,48 60x18 texture_button res://assets_cw/ui/Trade.png@213,425,60x18 disabled
+116,70 60x18 texture_button res://assets_cw/ui/Trade.png@337,425,60x18 enabled
+67,101 0x0 custom Avatar
+229,101 0x0 custom Avatar
+543,218 15x6 texture res://assets_cw/ui/Basic.png@35,403,15x6
+543,224 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+151,243 36x18 texture_button res://assets_cw/ui/Trade.png@101,446,36x18 disabled
+94,245 0x0 text '0' arial_12.fnt 12 #000000
+273,245 0x0 text '0' arial_12.fnt 12 #000000
+298,250 197x19 edit arial_12.fnt 12 #555555 max 70
+541,250 20x19 texture_button res://assets_cw/ui/Trade.png@1,425,20x19 enabled
+500,251 39x17 texture_button res://assets_cw/ui/Trade.png@177,446,39x17 enabled
+32,295 0x0 text ' When trading mesos, beware of ' arial_12.fnt 12 #2d3d4f
+213,295 0x0 text 'fraud' arial_12.fnt 12 #aa1100
+241,295 0x0 text '.' arial_12.fnt 12 #2d3d4f
+20,298 12x12 texture res://assets_cw/ui/Trade.png@341,446,12x12
+32,315 0x0 text ' Exchanging in-game assets or services for ' arial_12.fnt 12 #2d3d4f
+20,318 12x12 texture res://assets_cw/ui/Trade.png@341,446,12x12
+20,327 0x0 text 'cash, gift cards or physical goods' arial_12.fnt 12 #aa1100
+203,327 0x0 text ' violates ' arial_12.fnt 12 #2d3d4f
+20,339 0x0 text 'the EULA and may result in a permanent ' arial_12.fnt 12 #2d3d4f
+20,351 0x0 text 'ban. Resulting losses ' arial_12.fnt 12 #2d3d4f
+144,351 0x0 text 'cannot be restored' arial_12.fnt 12 #aa1100
+247,351 0x0 text '.' arial_12.fnt 12 #2d3d4f
+32,371 0x0 text ' Please be aware that a ' arial_12.fnt 12 #2d3d4f
+164,371 0x0 text '5% fee will be ' arial_12.fnt 12 #aa1100
+20,374 12x12 texture res://assets_cw/ui/Trade.png@341,446,12x12
+20,383 0x0 text 'deducted' arial_12.fnt 12 #aa1100
+71,383 0x0 text ' from meso transactions.' arial_12.fnt 12 #2d3d4f"

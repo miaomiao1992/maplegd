@@ -1,0 +1,53 @@
+"size 375x495
+0,0 375x495 texture res://assets_cw/ui/Options.png@1,1,375x495
+355,7 12x12 texture_button res://assets_cw/ui/Options.png@865,498,12x12 enabled
+152,24 71x21 texture res://assets_cw/ui/Options.png@719,498,71x21
+10,25 71x20 texture res://assets_cw/ui/Options.png@793,854,71x20
+81,25 71x20 texture res://assets_cw/ui/Options.png@1,1013,71x20
+223,25 71x20 texture res://assets_cw/ui/Options.png@147,1013,71x20
+294,25 71x20 texture res://assets_cw/ui/Options.png@220,1013,71x20
+9,53 357x253 texture res://assets_cw/ui/Options.png@1,498,357x253
+12,53 105x29 text 'HP Warning' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+123,53 41x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+325,53 41x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+238,63 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+12,86 105x29 text 'MP Warning' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+123,86 41x29 text '0%' arial_11.fnt 11 #24476b align 2,1
+325,86 41x29 text '100%' arial_11.fnt 11 #24476b align 2,1
+238,95 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+12,119 105x29 text 'Enemy Info' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+131,124 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,124 200x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+336,124 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+139,126 0x0 text 'Show Name and HP' arial_11.fnt 11 #000000
+12,159 105x29 text 'Screenshot File  / Format' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+131,164 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,164 200x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+336,164 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+139,166 0x0 text 'JPEG' arial_11.fnt 11 #000000
+12,192 105x29 text 'Screenshot  / Location' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+131,197 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,197 200x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+336,197 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+139,199 0x0 text 'MapleStory Folder' arial_11.fnt 11 #000000
+12,225 105x43 text 'Burst Screenshot' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,230 218x12 text 'Continuous Capture' arial_11.fnt 11 #24476b align 0,1
+133,231 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+136,248 0x0 text '5' arial_12.fnt 12 #000000
+160,248 29x15 text 'Shots' arial_11.fnt 11 #24476b align 1,1
+221,248 145x15 text '2 to 10 Shots Available' arial_11.fnt 11 #24476b align 0,1
+193,250 12x12 texture_button res://assets_cw/ui/Options.png@857,1013,12x12 enabled
+206,250 12x12 texture_button res://assets_cw/ui/Options.png@29,1035,12x12 enabled
+12,272 105x22 text 'Auto Screenshot' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,272 218x22 text 'Auto-Capture Memorable Moments' arial_11.fnt 11 #24476b align 0,1
+133,278 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,305 105x43 text 'Language' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+9,306 357x42 texture res://assets_cw/ui/Options.png@1,810,357x42
+131,310 5x17 texture res://assets_cw/ui/Basic.png@473,325,5x17 tiled
+136,310 200x17 texture res://assets_cw/ui/Basic.png@471,346,5x17 tiled
+336,310 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17 tiled
+139,312 0x0 text 'English' arial_11.fnt 11 #000000
+148,331 218x12 text 'Display all item names in English' arial_11.fnt 11 #24476b align 0,1
+133,332 12x12 texture res://assets_cw/ui/Basic.png@429,418,12x12
+234,469 65x19 texture_button res://assets_cw/ui/Options.png@293,1013,65x19 enabled
+302,469 65x19 texture_button res://assets_cw/ui/Options.png@561,1013,65x19 enabled"

@@ -1,0 +1,9 @@
+"size 417x326
+0,0 417x326 texture res://assets_cw/ui/UtilDlgEx.png@1,1,417x326
+17,213 47x13 texture_button res://assets_cw/ui/UtilDlgEx.png@1016,1300,47x13 disabled
+356,213 44x14 texture_button res://assets_cw/ui/UtilDlgEx.png@826,1300,44x14 disabled
+212,256 0x0 custom Avatar
+275,299 65x19 texture_button res://assets_cw/ui/UtilDlgEx.png@835,1141,65x19 enabled
+344,299 65x19 texture_button res://assets_cw/ui/UtilDlgEx.png@1103,1141,65x19 enabled
+10,301 65x16 texture_button res://assets_cw/ui/UtilDlgEx.png@1276,1245,65x16 enabled
+79,301 65x16 texture_button res://assets_cw/ui/UtilDlgEx.png@202,1264,65x16 enabled"

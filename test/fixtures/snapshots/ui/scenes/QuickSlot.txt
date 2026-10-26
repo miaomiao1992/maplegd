@@ -1,0 +1,3 @@
+"size 209x114
+58,0 151x114 texture res://assets_cw/ui/QuickSlot.png@1,1,151x114
+58,0 151x114 texture res://assets_cw/ui/QuickSlot.png@154,1,151x114"

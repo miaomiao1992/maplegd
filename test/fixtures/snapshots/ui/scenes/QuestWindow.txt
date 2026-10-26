@@ -1,0 +1,24 @@
+"size 247x398
+0,0 247x398 texture res://assets_cw/ui/Quest.png@309,1,247x398
+227,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+6,24 72x19 texture res://assets_cw/ui/Quest.png@440,638,72x19
+78,25 72x18 texture res://assets_cw/ui/Quest.png@505,660,72x18
+150,25 72x18 texture res://assets_cw/ui/Quest.png@579,660,72x18
+225,50 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+10,54 211x18 color #9cb0c8
+27,55 0x0 text 'Maple Island (5)' arial_12.fnt 12 #ffffff
+13,57 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
+225,63 15x286 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+11,76 1x1 masked
+30,76 0x0 text 'Sera's Mirror' arial_12.fnt 12 #333333
+11,97 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,97 0x0 text 'Roger's Apple' arial_12.fnt 12 #333333
+11,118 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,118 0x0 text 'Nina and Sen's Dinner Menu' arial_12.fnt 12 #333333
+11,139 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,139 0x0 text 'Todd's How-to-Hunt' arial_12.fnt 12 #333333
+11,160 13x14 texture res://assets_cw/ui/Quest.png@91,736,13x14
+30,160 0x0 text 'Sam's Suggestion' arial_12.fnt 12 #333333
+225,349 15x2 texture res://assets_cw/ui/Basic.png@35,403,15x2
+225,351 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+183,374 57x17 texture_button res://assets_cw/ui/Quest.png@60,699,57x17 disabled"

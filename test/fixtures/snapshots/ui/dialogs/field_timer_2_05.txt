@@ -1,0 +1,4 @@
+"0,0 258x58 texture res://assets_cw/ui/MapClock.png@1,1,258x58
+124,12 26x35 texture res://assets_cw/ui/MapClock.png@57,121,26x35
+174,12 26x35 texture res://assets_cw/ui/MapClock.png@1,121,26x35
+204,12 26x35 texture res://assets_cw/ui/MapClock.png@141,121,26x35"

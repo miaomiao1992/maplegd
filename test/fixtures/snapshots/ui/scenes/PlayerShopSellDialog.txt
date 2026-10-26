@@ -1,0 +1,9 @@
+"size 235x145
+0,0 235x145 texture res://assets_cw/ui/PlayerShop.png@238,471,235x145
+123,34 101x15 edit '1' arial_12.fnt 12 #000000 max 12
+123,54 101x15 edit arial_12.fnt 12 #000000 max 12
+117,71 110x18 texture res://assets_cw/ui/PlayerShop.png@1,772,110x18
+123,74 101x15 edit '1' arial_12.fnt 12 #000000 max 12 readonly
+10,93 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+131,120 47x18 texture_button res://assets_cw/ui/PlayerShop.png@657,792,47x18 enabled
+181,120 47x18 texture_button res://assets_cw/ui/PlayerShop.png@132,852,47x18 enabled"

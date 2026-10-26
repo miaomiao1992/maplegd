@@ -1,0 +1,104 @@
+## The inventory window (ui/item_window.gd, Item.tscn) filled with the fixture
+## character: its look on every tab, the mesos, the tabs' states and the
+## Gather / Sort buttons (disabled while dead).
+extends "res://test/fixtures/cw_test.gd"
+
+const UiHelpers: GDScript = preload("res://test/ui/ui_helpers.gd")
+const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
+
+var _character: Dictionary
+var _saved_slot_counts: Dictionary[int, int] = { }
+
+
+func before_all() -> void:
+	super()
+	UiFixtures.redirect_options()
+	_character = UiFixtures.make_character()
+
+
+func after_all() -> void:
+	UiFixtures.restore_options()
+
+
+func before_each() -> void:
+	_saved_slot_counts = ItemWindow.slot_counts.duplicate()
+	ItemWindow.slot_counts.clear()
+
+
+func after_each() -> void:
+	ItemWindow.slot_counts = _saved_slot_counts
+
+
+func _open() -> ItemWindow:
+	var screen: Control = add_child_autofree(UiFixtures.make_screen())
+	var window: ItemWindow = ItemWindow.create()
+	window.inventory = _character["inventory"]
+	window.stats = _character["stats"]
+	window.tool_tip_layer = screen
+	screen.add_child(window)
+	await wait_process_frames(2)
+	return window
+
+
+func test_window_size_and_place() -> void:
+	var window: ItemWindow = await _open()
+	assert_eq(window.size, Vector2(209, 289), "Item.img backgrnd's size")
+	# ui.md 11: window id 0 opens at (30, 30).
+	assert_eq(window.position, ItemWindow.DEFAULT_POSITION)
+
+
+func test_meso_shows_grouped_digits() -> void:
+	var window: ItemWindow = await _open()
+	assert_true(UiHelpers.shows_text(window, "1,234,567"), "mesos with commas")
+
+
+func test_every_tab_look() -> void:
+	var window: ItemWindow = await _open()
+	for tab: int in [
+		ItemData.Tab.EQUIP,
+		ItemData.Tab.USE,
+		ItemData.Tab.SETUP,
+		ItemData.Tab.ETC,
+		ItemData.Tab.CASH,
+		ItemData.Tab.DECO,
+	]:
+		window.select_tab(tab)
+		await wait_process_frames(1)
+		assert_eq(window.current_tab, tab)
+		assert_snapshot("ui/item_window/tab_%d" % tab, UiHelpers.summarize(window))
+
+
+func test_stack_count_draws_item_no_digits() -> void:
+	var window: ItemWindow = await _open()
+	window.select_tab(ItemData.Tab.USE)
+	await wait_process_frames(1)
+	var summary: String = UiHelpers.summarize(window)
+	# Slot 1 (8, 50) holds 50 Red Potions: Basic's ItemNo "5" and "0" glyphs
+	# touching at the slot's (0, 20) (ui-windows.md 2).
+	assert_string_contains(summary, "8,70 8x11 texture res://assets_cw/ui/Basic.png@391,447,8x11")
+	assert_string_contains(summary, "16,70 8x11 texture res://assets_cw/ui/Basic.png@351,447,8x11")
+
+
+func test_gather_and_sort_disabled_while_dead() -> void:
+	var window: ItemWindow = await _open()
+	var alive: PackedStringArray = UiHelpers.button_states(window)
+	window.is_dead = func() -> bool:
+		return true
+	window.refresh()
+	await wait_process_frames(1)
+	var dead: PackedStringArray = UiHelpers.button_states(window)
+	assert_eq(alive.size(), dead.size(), "the same buttons show")
+	var newly_disabled: int = 0
+	for index: int in alive.size():
+		if alive[index].ends_with(" enabled") and dead[index].ends_with(" disabled"):
+			newly_disabled += 1
+	assert_eq(newly_disabled, 2, "Gather and Sort only")
+	assert_snapshot("ui/item_window/dead_buttons", "\n".join(dead))
+
+
+func test_more_slots_scroll() -> void:
+	ItemWindow.slot_counts[ItemData.Tab.USE] = 48
+	var window: ItemWindow = await _open()
+	window.select_tab(ItemData.Tab.USE)
+	await wait_process_frames(1)
+	assert_snapshot("ui/item_window/use_48_slots", UiHelpers.summarize(window))

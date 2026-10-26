@@ -1,0 +1,31 @@
+"size 529x216
+0,0 529x28 tiled res://assets_cw/ui/UtilDlgEx.png@1,1067,529x28
+0,28 529x130 tiled res://assets_cw/ui/UtilDlgEx.png@1,1097,529x20
+166,32 0x0 text 'What would you like to do?' arial_12.fnt 12 #555555
+54,38 52x71 texture res://assets_cw/npc/0000232.png@1,1,52x71 flip h
+184,60 0x0 text 'Buy something' arial_12.fnt 12 #0000ff
+176,63 6x7 texture res://assets_cw/ui/UtilDlgEx.png@1351,628,6x7
+184,74 3x1 color #919191
+190,74 3x1 color #919191
+196,74 3x1 color #919191
+202,74 3x1 color #919191
+208,74 3x1 color #919191
+214,74 3x1 color #919191
+220,74 3x1 color #919191
+226,74 3x1 color #919191
+232,74 3x1 color #919191
+238,74 3x1 color #919191
+244,74 3x1 color #919191
+250,74 3x1 color #919191
+256,74 3x1 color #919191
+262,74 3x1 color #919191
+268,74 3x1 color #919191
+184,78 0x0 text 'Sell something' arial_12.fnt 12 #0000ff
+176,81 6x7 texture res://assets_cw/ui/UtilDlgEx.png@1350,329,6x7
+184,96 0x0 text 'Just looking' arial_12.fnt 12 #0000ff
+176,99 6x7 texture res://assets_cw/ui/UtilDlgEx.png@1350,329,6x7
+20,105 121x19 texture res://assets_cw/ui/UtilDlgEx.png@608,1141,121x19
+58,109 0x0 text 'Raymond' arial_11.fnt 11 #ffffff
+451,139 46x18 texture_button res://assets_cw/ui/UtilDlgEx.png@662,1205,46x18 enabled
+0,158 529x58 tiled res://assets_cw/ui/UtilDlgEx.png@1,1007,529x58
+10,190 85x18 texture_button res://assets_cw/ui/UtilDlgEx.png@1140,1184,85x18 enabled"

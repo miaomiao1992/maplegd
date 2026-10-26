@@ -1,0 +1,10 @@
+"size 266x136
+0,0 266x21 tiled res://assets_cw/ui/PopupWindow.png@1,456,266x21
+0,21 266x60 tiled res://assets_cw/ui/PopupWindow.png@1,571,266x20
+53,23 0x0 text 'You might not get this item again' arial_11.fnt 11 #ffffff
+73,37 0x0 text 'after you throw it away.' arial_11.fnt 11 #ffffff
+47,51 0x0 text 'Are you sure you want to throw it ' arial_11.fnt 11 #ffffff
+116,65 0x0 text 'away?' arial_11.fnt 11 #ffffff
+0,81 266x55 tiled res://assets_cw/ui/PopupWindow.png@1,342,266x55
+162,106 47x18 texture_button res://assets_cw/ui/PopupWindow.png@435,1,47x18 enabled
+211,106 47x18 texture_button res://assets_cw/ui/PopupWindow.png@269,342,47x18 enabled"

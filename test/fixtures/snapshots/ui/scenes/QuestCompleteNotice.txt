@@ -1,0 +1,4 @@
+"size 173x44
+0,0 173x44 texture res://assets_cw/ui/FadeYesNo.png@1,139,173x44
+10,12 8x15 texture res://assets_cw/ui/FadeYesNo.png@193,47,8x15
+29,18 0x0 text 'Quest Complete!' arial_12.fnt 12 #ffffff"

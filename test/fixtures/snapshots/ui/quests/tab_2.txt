@@ -1,0 +1,11 @@
+"0,0 247x398 texture res://assets_cw/ui/Quest.png@309,1,247x398
+227,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+150,24 72x19 texture res://assets_cw/ui/Quest.png@588,638,72x19
+6,25 72x18 texture res://assets_cw/ui/Quest.png@662,638,72x18
+78,25 72x18 texture res://assets_cw/ui/Quest.png@505,660,72x18
+225,50 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+24,60 22x300 masked
+225,63 15x286 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+225,349 15x2 texture res://assets_cw/ui/Basic.png@35,403,15x2
+225,351 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+183,374 57x17 texture_button res://assets_cw/ui/Quest.png@60,699,57x17 disabled"

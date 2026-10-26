@@ -1,0 +1,43 @@
+"size 375x495
+0,0 375x495 texture res://assets_cw/ui/Options.png@1,1,375x495
+355,7 12x12 texture_button res://assets_cw/ui/Options.png@865,498,12x12 enabled
+223,24 71x21 texture res://assets_cw/ui/Options.png@792,498,71x21
+10,25 71x20 texture res://assets_cw/ui/Options.png@793,854,71x20
+81,25 71x20 texture res://assets_cw/ui/Options.png@1,1013,71x20
+152,25 71x20 texture res://assets_cw/ui/Options.png@74,1013,71x20
+294,25 71x20 texture res://assets_cw/ui/Options.png@220,1013,71x20
+9,53 357x245 texture res://assets_cw/ui/Options.png@360,498,357x245
+12,53 105x22 text 'Whispers' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,53 218x22 text 'Allow Whispers' arial_11.fnt 11 #24476b align 0,1
+133,59 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,78 105x22 text 'Chat Invites' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,78 218x22 text 'Allow Chat Invites' arial_11.fnt 11 #24476b align 0,1
+133,84 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,103 105x22 text 'Friend Chat' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,103 218x22 text 'Show Friend Chat' arial_11.fnt 11 #24476b align 0,1
+133,109 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,136 105x22 text 'Party Invites' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,136 218x22 text 'Allow Party Invites' arial_11.fnt 11 #24476b align 0,1
+133,142 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,161 105x22 text 'Trade Requests' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,161 218x22 text 'Allow Trade Requests' arial_11.fnt 11 #24476b align 0,1
+133,167 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,186 105x22 text 'Friend Request' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,186 218x22 text 'Allow Friend Requests' arial_11.fnt 11 #24476b align 0,1
+133,192 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,211 105x22 text 'Friend Login' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,211 218x22 text 'Show Friend Login Alerts' arial_11.fnt 11 #24476b align 0,1
+133,217 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+12,244 105x22 text 'Message Time' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,244 218x22 text 'Show Chat Timestamps' arial_11.fnt 11 #24476b align 0,1
+133,250 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+9,269 111x29 text 'Chat Box Font Size' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+122,269 40x29 text 'Small' arial_11.fnt 11 #24476b align 2,1
+323,269 43x29 text 'Large' arial_11.fnt 11 #24476b align 2,1
+163,278 22x14 texture res://assets_cw/ui/Slider.png@1,1,22x14
+9,298 357x33 texture res://assets_cw/ui/Options.png@360,678,357x33
+12,309 105x22 text 'Discord' arial_12.fnt 12 #ffffff align 2,1 glow #0000330a
+148,309 218x22 text 'Show Rich Presence' arial_11.fnt 11 #24476b align 0,1
+133,315 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+234,469 65x19 texture_button res://assets_cw/ui/Options.png@293,1013,65x19 enabled
+302,469 65x19 texture_button res://assets_cw/ui/Options.png@561,1013,65x19 enabled"

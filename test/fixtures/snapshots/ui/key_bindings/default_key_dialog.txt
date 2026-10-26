@@ -1,0 +1,17 @@
+"0,0 333x300 texture res://assets_cw/ui/KeyBindings.png@1,448,333x300
+13,31 0x0 text 'Please select the key settings you want.' arial_12.fnt 12 runs #24476b
+13,47 0x0 text 'Each type may have different shortcut keys.' arial_12.fnt 12 runs #24476b
+41,76 0x0 text 'Classic Style' arial_12_bold.fnt 12 runs #000000
+22,78 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+23,96 0x0 text 'Traditional layout using Arrow keys for movement' arial_12.fnt 12 runs #24476b
+23,112 0x0 text 'and the Ins/Del/Home cluster for Quickslots.' arial_12.fnt 12 runs #24476b
+41,138 0x0 text 'Modern Style' arial_12_bold.fnt 12 runs #000000
+22,140 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+23,158 0x0 text 'Action-game layout using WASD for movement and' arial_12.fnt 12 runs #24476b
+23,174 0x0 text 'QERT / ZXCV for Quickslots.' arial_12.fnt 12 runs #24476b
+41,200 0x0 text 'Compact Classic Style' arial_12_bold.fnt 12 runs #000000
+22,202 12x12 texture res://assets_cw/ui/Basic.png@401,418,12x12
+23,220 0x0 text 'Laptop-friendly layout using Arrow keys for movement' arial_12.fnt 12 runs #24476b
+23,236 0x0 text 'without the Ins/Del/Home cluster.' arial_12.fnt 12 runs #24476b
+189,273 65x19 texture_button res://assets_cw/ui/KeyBindings.png@1361,1675,65x19 enabled
+258,273 65x19 texture_button res://assets_cw/ui/KeyBindings.png@1629,1675,65x19 enabled"

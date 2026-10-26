@@ -1,0 +1,25 @@
+"size 0x0
+0,0 0x0 text ':' arial_12.fnt 12 #000000
+0,0 1x14 texture res://assets_cw/ui/MiniMap.png@232,213,1x14
+0,0 1x15 texture res://assets_cw/ui/MiniMap.png@281,171,1x15
+0,0 1x20 texture res://assets_cw/ui/MiniMap.png@279,1,1x20
+0,0 1x29 texture res://assets_cw/ui/MiniMap.png@243,1,1x29
+0,0 1x72 texture res://assets_cw/ui/MiniMap.png@17,1,1x72
+0,0 4x20 texture res://assets_cw/ui/MiniMap.png@265,75,4x20
+0,0 6x1 texture res://assets_cw/ui/MiniMap.png@111,274,6x1
+0,0 6x1 texture res://assets_cw/ui/MiniMap.png@119,274,6x1
+0,0 6x1 texture res://assets_cw/ui/MiniMap.png@127,274,6x1
+0,0 6x1 texture res://assets_cw/ui/MiniMap.png@135,274,6x1
+0,0 6x14 texture res://assets_cw/ui/MiniMap.png@216,213,6x14
+0,0 6x14 texture res://assets_cw/ui/MiniMap.png@224,213,6x14
+0,0 6x15 texture res://assets_cw/ui/MiniMap.png@273,171,6x15
+0,0 6x15 texture res://assets_cw/ui/MiniMap.png@274,75,6x15
+0,0 6x29 texture res://assets_cw/ui/MiniMap.png@227,1,6x29
+0,0 6x29 texture res://assets_cw/ui/MiniMap.png@235,1,6x29
+0,0 6x72 texture res://assets_cw/ui/MiniMap.png@1,1,6x72
+0,0 6x72 texture res://assets_cw/ui/MiniMap.png@9,1,6x72
+0,0 8x20 texture res://assets_cw/ui/MiniMap.png@269,1,8x20
+0,0 12x12 texture_button res://assets_cw/ui/Basic.png@457,418,12x12 enabled
+0,0 12x12 texture_button res://assets_cw/ui/Basic.png@99,433,12x12 enabled
+0,0 36x12 texture_button res://assets_cw/ui/MiniMap.png@83,246,36x12 enabled
+8,10 40x5 texture res://assets_cw/ui/MiniMap.png@174,260,40x5"

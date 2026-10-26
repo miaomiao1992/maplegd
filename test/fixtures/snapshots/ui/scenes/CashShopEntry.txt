@@ -1,0 +1,2 @@
+"size 235x87
+0,0 235x87 texture res://assets_cw/ui/CashShopUI.png@238,1941,235x87"

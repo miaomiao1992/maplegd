@@ -1,0 +1,6 @@
+"size 0x0
+0,0 188x41 texture res://assets_cw/ui/CashShopUI.png@1421,2030,188x41
+0,0 398x118 texture res://assets_cw/ui/CashShopUI.png@1007,1768,398x118
+0,0 398x17 texture res://assets_cw/ui/CashShopUI.png@1517,2278,398x17
+0,0 398x6 tiled res://assets_cw/ui/CashShopUI.png@1640,2350,398x6
+379,6 12x12 texture_button res://assets_cw/ui/CashShopUI.png@1515,2350,12x12 enabled"

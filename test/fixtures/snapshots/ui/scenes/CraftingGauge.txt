@@ -1,0 +1,2 @@
+"size 0x0
+-21,-32 42x11 texture res://assets_cw/ui/Crafting.png@267,1002,42x11"

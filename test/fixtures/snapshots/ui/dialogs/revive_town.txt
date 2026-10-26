@@ -1,0 +1,5 @@
+"size 262x108
+0,0 262x108 texture res://assets_cw/ui/Revive.png@1,1,262x108
+113,39 0x0 text 'You have died.' arial_13_bold.fnt 13 #ffffff
+73,84 103x16 texture_button res://assets_cw/ui/Revive.png@128,147,103x16 enabled
+82,85 0x0 text 'REVIVE IN TOWN' arial_10.fnt 10 #ffffff"
