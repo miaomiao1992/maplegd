@@ -66,20 +66,33 @@ static func build(builder_name: String, args: Array) -> Dictionary:
 	return _owners[builder_name].callv(builder_name, args)
 
 
-## The sub-code Packet named [param constant_name]: Packet's own, else the feature class's after the
-## split ("PARTY_INVITE" -> PartyPackets.INVITE: the feature prefix dropped).
+## The sub-code Packet named [param constant_name]: Packet's own; else a feature class's
+## constant of the same full name ("HIT_RESULT_HIT" kept whole in CombatPackets); else the
+## feature class's with its prefix dropped ("PARTY_INVITE" -> PartyPackets.INVITE). A name two
+## feature classes both have is an error: the case would read the wrong one.
 static func code(constant_name: String) -> Variant:
 	var constants: Dictionary = packet_script().get_script_constant_map()
 	if constants.has(constant_name):
 		return constants[constant_name]
 	var features: Dictionary[String, GDScript] = feature_scripts()
+	var found: Array[String] = []
+	var value: Variant = null
 	for class_id: String in features:
-		var prefix: String = class_id.trim_suffix("Packets").to_snake_case().to_upper() + "_"
 		var moved: Dictionary = features[class_id].get_script_constant_map()
-		if constant_name.begins_with(prefix) and moved.has(constant_name.trim_prefix(prefix)):
-			return moved[constant_name.trim_prefix(prefix)]
-	push_error("No packet class has a constant for %s." % constant_name)
-	return null
+		var prefix: String = class_id.trim_suffix("Packets").to_snake_case().to_upper() + "_"
+		var short: String = constant_name.trim_prefix(prefix)
+		if moved.has(constant_name):
+			found.append("%s.%s" % [class_id, constant_name])
+			value = moved[constant_name]
+		elif constant_name.begins_with(prefix) and moved.has(short):
+			found.append("%s.%s" % [class_id, short])
+			value = moved[short]
+	if found.size() > 1:
+		push_error("%s is in several packet classes: %s." % [constant_name, ", ".join(found)])
+		return null
+	if found.is_empty():
+		push_error("No packet class has a constant for %s." % constant_name)
+	return value
 
 
 ## Every group: group name -> its cases.
