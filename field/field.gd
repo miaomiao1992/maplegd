@@ -2541,7 +2541,7 @@ func _ask_stat_reset(slot: int, item_id: int) -> void:
 ## template without "%s", goes with the use; a request within 500 ms of the last says SP 246, and a sent one plays
 ## UseShopItem (field.md "Weather" 1). The chat ban's Yes / No (SP 1338) isn't there: the clone has no chat bans.
 func _ask_weather(slot: int, item_id: int) -> void:
-	if Time.get_ticks_msec() - hud.weather_started_ms < ServerWeather.START_GAP_MS:
+	if Time.get_ticks_msec() - hud.weather_started_ms < WeatherItems.START_GAP_MS:
 		hud.show_notice(WEATHER_RUNNING)
 		return
 	if hud.item_window.get_field_limit.call() & MapInfoData.FieldLimit.NO_WEATHER:
@@ -2565,7 +2565,7 @@ func _ask_weather(slot: int, item_id: int) -> void:
 		return
 	hud.ask_text(
 		WEATHER_PROMPT,
-		ServerWeather.MAX_LENGTH,
+		WeatherItems.MAX_LENGTH,
 		func(text: String) -> void:
 			if not text.is_empty():
 				send.call(text),

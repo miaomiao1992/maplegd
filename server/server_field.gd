@@ -230,16 +230,16 @@ func remove_session(session: ClientSession) -> void:
 
 
 ## Starts weather item [param item_id] with [param character_name]'s [param text] (replacing any running one) for
-## [constant ServerWeather.DURATION_S].
+## [constant WeatherItems.DURATION_S].
 func start_weather(item_id: int, character_name: String, text: String, now_ms: int) -> void:
 	weather = {
 		"item_id": item_id,
 		"name": character_name,
 		"text": text,
 		"started_ms": now_ms,
-		"end_ms": now_ms + ServerWeather.DURATION_S * 1000,
+		"end_ms": now_ms + WeatherItems.DURATION_S * 1000,
 	}
-	_broadcast(Packet.weather(item_id, character_name, text, ServerWeather.DURATION_S))
+	_broadcast(Packet.weather(item_id, character_name, text, WeatherItems.DURATION_S))
 
 
 ## Runs the field at [param now_ms]: the spawn check, due summons, mob regeneration and expired drops.

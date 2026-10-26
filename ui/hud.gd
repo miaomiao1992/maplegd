@@ -174,7 +174,7 @@ var float_notice := FloatNotice.new()
 ## The quest progress lines over the field ("Maple Leaf 2 / 30").
 var quest_notices := QuestProgressNotices.new()
 ## When the shown weather started (Time.get_ticks_msec; a new one waits 2000 ms).
-var weather_started_ms: int = -ServerWeather.START_GAP_MS
+var weather_started_ms: int = -WeatherItems.START_GAP_MS
 ## What Picture Mode hid (shown again when it ends).
 var _picture_hidden: Array[CanvasItem] = []
 ## The screen message line and the lines waiting after it.
@@ -1673,7 +1673,7 @@ func show_weather(item_id: int, character_name: String, text: String, seconds: i
 		return
 	if seconds > 0:
 		float_notice.show_text(
-			ServerWeather.get_message(item, character_name, text),
+			WeatherItems.get_message(item, character_name, text),
 			int(item.info.get("floatType", 0)),
 			seconds,
 			_root.size.x,
