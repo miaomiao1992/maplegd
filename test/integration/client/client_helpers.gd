@@ -96,9 +96,9 @@ class RecordingConnection:
 	var _log: Array[Dictionary]
 
 
-	func _init(server: GameServer, log: Array[Dictionary]) -> void:
+	func _init(server: GameServer, sent_log: Array[Dictionary]) -> void:
 		super(server)
-		_log = log
+		_log = sent_log
 
 
 	func send(message: Dictionary) -> void:

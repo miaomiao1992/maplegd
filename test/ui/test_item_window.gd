@@ -128,3 +128,37 @@ func test_non_left_press_on_a_tab_ends_the_palette_mode() -> void:
 	assert_ne(GameCursor.forced_state, -1, "a left press is the tab's own")
 	window.end_palette_mode()
 	assert_eq(GameCursor.forced_state, -1)
+
+
+## Pushes a mouse wheel step through the viewport at [param at] (window
+## coordinates of the root viewport).
+func _push_wheel(at: Vector2, down: bool) -> void:
+	for pressed: bool in [true, false]:
+		var wheel := InputEventMouseButton.new()
+		wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN if down else MOUSE_BUTTON_WHEEL_UP
+		wheel.pressed = pressed
+		wheel.position = at
+		wheel.global_position = at
+		get_viewport().push_input(wheel)
+
+
+## The wheel over a tab scrolls the window exactly once: the tab doesn't take
+## it, Godot passes it up to the window (b57f176 doesn't forward it again).
+func test_wheel_over_a_tab_scrolls_once() -> void:
+	ItemWindow.slot_counts[ItemData.Tab.USE] = 48
+	var window: ItemWindow = await _open()
+	window.select_tab(ItemData.Tab.USE)
+	await wait_process_frames(1)
+	var bar: UiScrollBar = window.get_node(ItemWindow.SCROLL_BAR)
+	assert_gt(bar.total, ItemWindow.ROWS, "the tab scrolls")
+	assert_eq(bar.first, 0)
+	var tab: Control = window.get_node(ItemWindow.TABS).get_child(1)
+	var over_tab: Vector2 = get_viewport().get_screen_transform() * tab \
+			.get_global_rect() \
+			.get_center()
+	_push_wheel(over_tab, true)
+	await wait_process_frames(1)
+	assert_eq(bar.first, 1, "one step, not two")
+	_push_wheel(over_tab, false)
+	await wait_process_frames(1)
+	assert_eq(bar.first, 0)

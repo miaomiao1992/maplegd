@@ -21,6 +21,17 @@ class CanvasProbe:
 		repaints += 1
 
 
+## A window that records the input its own _gui_input gets.
+class InputProbe:
+	extends Control
+
+	var events: Array[InputEvent] = []
+
+
+	func _gui_input(event: InputEvent) -> void:
+		events.append(event)
+
+
 func make_window() -> MapleWindow:
 	var screen: Control = add_child_autofree(Control.new())
 	screen.size = Vector2(1366, 768)
@@ -176,3 +187,40 @@ func test_node_canvas_control_repaints_once_per_frame() -> void:
 	probe.size = Vector2(50, 20)
 	await wait_process_frames(1)
 	assert_eq(probe.repaints, 3)
+
+
+## UiTab.pass_other_input (b57f176): a tab window gets its tabs' mouse motion
+## and non-left, non-wheel presses in its own coordinates; the left button and
+## the wheel stay with the tab (Godot passes an unused wheel up by itself).
+func test_tabs_pass_other_input_to_the_window() -> void:
+	var window: InputProbe = add_child_autofree(InputProbe.new())
+	window.position = Vector2(100, 50)
+	var tab := UiTab.new()
+	tab.position = Vector2(30, 20)
+	window.add_child(tab)
+	UiTab.pass_other_input(window)
+	for button: MouseButton in [
+		MOUSE_BUTTON_LEFT,
+		MOUSE_BUTTON_WHEEL_UP,
+		MOUSE_BUTTON_WHEEL_DOWN,
+		MOUSE_BUTTON_RIGHT,
+		MOUSE_BUTTON_MIDDLE,
+	]:
+		tab.gui_input.emit(click(Vector2(5, 6), true, button))
+	tab.gui_input.emit(motion(Vector2(7, 8), Vector2(1, 1)))
+	var got: Array = window.events.map(
+		func(event: InputEvent) -> Array:
+			var mouse := event as InputEventMouse
+			var index: int = 0
+			if event is InputEventMouseButton:
+				index = (event as InputEventMouseButton).button_index
+			return [event.get_class(), index, mouse.position],
+	)
+	assert_eq(
+		got,
+		[
+			["InputEventMouseButton", MOUSE_BUTTON_RIGHT, Vector2(35, 26)],
+			["InputEventMouseButton", MOUSE_BUTTON_MIDDLE, Vector2(35, 26)],
+			["InputEventMouseMotion", 0, Vector2(37, 28)],
+		],
+	)
