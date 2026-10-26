@@ -150,7 +150,9 @@ func _process(delta: float) -> void:
 		_move_elapsed_ms += delta * 1000.0
 		var t: float = minf(_move_elapsed_ms / _move_ms, 1.0)
 		var k: float = 1.0 + pow(t - 1.0, 5.0)
-		_camera.position = _move_from + ((_move_to - _move_from) * k).floor()
+		# Truncated toward zero per axis, as CW (login-screens.md "Steps, camera and sound" 2).
+		var moved: Vector2 = (_move_to - _move_from) * k
+		_camera.position = _move_from + Vector2(int(moved.x), int(moved.y))
 		if t >= 1.0:
 			_move_elapsed_ms = -1.0
 			_camera.position = _move_to

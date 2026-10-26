@@ -54,7 +54,8 @@ const PICKUP_RIGHT: float = 286.0
 const PICKUP_TOP: float = 294.0
 const SHOW_HP_RIGHT: float = 287.0
 const SHOW_HP_TOP: float = 310.0
-const SHOW_HP_BOX_AT := Vector2(208, 312)
+## Matched to live 11-59-23 (audit NET-16).
+const SHOW_HP_BOX_AT := Vector2(210, 312)
 ## SP 284 + 282 / 283, SP 2969, SP 1003.
 const PICKUP_TEXT: String = "Pick-Up Rights: "
 const SHOW_HP_TEXT: String = "Display HP"

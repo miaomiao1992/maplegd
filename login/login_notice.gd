@@ -12,6 +12,7 @@ static var open_count: int = 0
 signal answered(yes: bool)
 
 const UI_NAME: String = "LoginNotice"
+const FALLBACK_KEY: String = "cannotProcessRequest"
 const BOX: NodePath = ^"Box"
 const BACKGROUND: NodePath = ^"Box/Background"
 const TEXT: NodePath = ^"Box/Text"
@@ -68,12 +69,14 @@ func build_extras() -> void:
 func _show(key: String, question: bool) -> void:
 	_box = get_node(BOX)
 	var sprite: SpriteData = LoginArt.layout().get_canvas("Notice/text/" + key)
+	# A text the art doesn't have falls back to "cannot process the request" (login-screens.md "Notices").
+	if sprite == null:
+		push_warning("No login notice text %s." % key)
+		sprite = LoginArt.layout().get_canvas("Notice/text/" + FALLBACK_KEY)
 	var text: TextureRect = get_node(TEXT)
 	if sprite != null:
 		text.texture = sprite.texture
 		text.size = sprite.texture.get_size()
-	else:
-		push_warning("No login notice text %s." % key)
 	var height: float = (get_node(BACKGROUND) as Control).size.y
 	var width: float = (get_node(BACKGROUND) as Control).size.x
 	var buttons: Array[TextureButton] = [get_node(YES)]

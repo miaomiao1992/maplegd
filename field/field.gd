@@ -1598,7 +1598,9 @@ func _handle_message(message: Dictionary) -> void:
 			if shown_on != null:
 				match int(message["type"]):
 					Packet.REMOTE_EFFECT_LEVEL_UP:
-						shown_on.play_level_up(free_effect_layer)
+						# Skipped while the UI is hidden (Picture Mode; remote-players.md 4).
+						if not hud.picture_mode:
+							shown_on.play_level_up(free_effect_layer)
 					Packet.REMOTE_EFFECT_JOB_CHANGED:
 						shown_on.play_job_changed(int(message["job"]))
 					Packet.REMOTE_EFFECT_SKILL_USE:
@@ -2311,6 +2313,9 @@ func _request_channel_change(target: int) -> void:
 		return
 	if _forbids_migration():
 		hud.chat_log.add_line(CANNOT_ON_MAP, ChatLog.SYSTEM)
+		return
+	# Not while crafting (login-and-channels.md "Channel change" 3.5; silent, M).
+	if crafting_client != null and crafting_client.is_crafting():
 		return
 	hud.exclusive_gate.begin(player.stats.hp > 0, CHANNEL_GATE_MS)
 	connection.send(Packet.change_channel(target))

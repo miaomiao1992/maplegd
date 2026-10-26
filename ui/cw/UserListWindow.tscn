@@ -322,14 +322,14 @@ region = Rect2(638, 693, 47, 18)
 atlas = ExtResource("2_8uq3o")
 region = Rect2(589, 693, 47, 18)
 
-[node name="UserListWindow" type="Control" unique_id=861494581]
+[node name="UserListWindow" type="Control" unique_id=332239635]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 314.0
 offset_bottom = 390.0
 script = ExtResource("1_xb6fv")
 
-[node name="Background" type="TextureRect" parent="." unique_id=822412774]
+[node name="Background" type="TextureRect" parent="." unique_id=804821586]
 layout_mode = 0
 offset_right = 314.0
 offset_bottom = 390.0
@@ -337,7 +337,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_1")
 expand_mode = 1
 
-[node name="Background2" type="TextureRect" parent="." unique_id=824716150]
+[node name="Background2" type="TextureRect" parent="." unique_id=2126758033]
 layout_mode = 0
 offset_top = 336.0
 offset_right = 314.0
@@ -346,7 +346,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_2")
 expand_mode = 1
 
-[node name="Tab0Normal" type="TextureRect" parent="." unique_id=1782123128]
+[node name="Tab0Normal" type="TextureRect" parent="." unique_id=627962946]
 layout_mode = 0
 offset_left = 7.0
 offset_top = 24.0
@@ -356,7 +356,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_8")
 expand_mode = 1
 
-[node name="Tab0Selected" type="TextureRect" parent="." unique_id=825554426]
+[node name="Tab0Selected" type="TextureRect" parent="." unique_id=1121840305]
 layout_mode = 0
 offset_left = 7.0
 offset_top = 23.0
@@ -366,7 +366,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_4")
 expand_mode = 1
 
-[node name="Tab1Normal" type="TextureRect" parent="." unique_id=295908362]
+[node name="Tab1Normal" type="TextureRect" parent="." unique_id=939987093]
 layout_mode = 0
 offset_left = 66.0
 offset_top = 24.0
@@ -376,7 +376,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_9")
 expand_mode = 1
 
-[node name="Tab1Selected" type="TextureRect" parent="." unique_id=1994090782]
+[node name="Tab1Selected" type="TextureRect" parent="." unique_id=629411021]
 layout_mode = 0
 offset_left = 66.0
 offset_top = 23.0
@@ -386,7 +386,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_5")
 expand_mode = 1
 
-[node name="Tab2Normal" type="TextureRect" parent="." unique_id=1125009714]
+[node name="Tab2Normal" type="TextureRect" parent="." unique_id=4863429]
 layout_mode = 0
 offset_left = 125.0
 offset_top = 24.0
@@ -396,7 +396,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_10")
 expand_mode = 1
 
-[node name="Tab2Selected" type="TextureRect" parent="." unique_id=1887323083]
+[node name="Tab2Selected" type="TextureRect" parent="." unique_id=1103700244]
 layout_mode = 0
 offset_left = 125.0
 offset_top = 23.0
@@ -406,7 +406,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_6")
 expand_mode = 1
 
-[node name="BtClose" type="TextureButton" parent="." unique_id=939627694]
+[node name="BtClose" type="TextureButton" parent="." unique_id=362986336]
 layout_mode = 0
 offset_left = 293.0
 offset_top = 8.0
@@ -418,14 +418,14 @@ texture_pressed = SubResource("AtlasTexture_245")
 texture_hover = SubResource("AtlasTexture_247")
 texture_disabled = SubResource("AtlasTexture_246")
 
-[node name="Buddy" type="Control" parent="." unique_id=399352500]
+[node name="Buddy" type="Control" parent="." unique_id=194405013]
 anchors_preset = 0
 offset_right = 314.0
 offset_bottom = 390.0
 mouse_filter = 2
 script = ExtResource("4_triid")
 
-[node name="Rows" type="Control" parent="Buddy" unique_id=210722230]
+[node name="Rows" type="Control" parent="Buddy" unique_id=1952654466]
 clip_contents = true
 anchors_preset = 0
 offset_left = 8.0
@@ -433,7 +433,7 @@ offset_top = 57.0
 offset_right = 289.0
 offset_bottom = 315.0
 
-[node name="ScrollBar" type="Control" parent="Buddy" unique_id=1680692266]
+[node name="ScrollBar" type="Control" parent="Buddy" unique_id=377474327]
 anchors_preset = 0
 offset_left = 292.0
 offset_top = 57.0
@@ -442,7 +442,7 @@ offset_bottom = 315.0
 script = ExtResource("5_joc8d")
 pieces = "VScr4"
 
-[node name="Add" type="TextureButton" parent="Buddy" unique_id=598861940]
+[node name="Add" type="TextureButton" parent="Buddy" unique_id=359767665]
 layout_mode = 0
 offset_left = 28.0
 offset_top = 353.0
@@ -455,7 +455,7 @@ texture_hover = SubResource("AtlasTexture_28")
 texture_disabled = SubResource("AtlasTexture_27")
 metadata/id = 2001
 
-[node name="Delete" type="TextureButton" parent="Buddy" unique_id=64972226]
+[node name="Delete" type="TextureButton" parent="Buddy" unique_id=1745815449]
 layout_mode = 0
 offset_left = 87.0
 offset_top = 353.0
@@ -468,7 +468,7 @@ texture_hover = SubResource("AtlasTexture_32")
 texture_disabled = SubResource("AtlasTexture_31")
 metadata/id = 2002
 
-[node name="Mystatus" type="TextureButton" parent="Buddy" unique_id=1482355503]
+[node name="Mystatus" type="TextureButton" parent="Buddy" unique_id=1746998916]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 342.0
@@ -481,7 +481,7 @@ texture_hover = SubResource("AtlasTexture_36")
 texture_disabled = SubResource("AtlasTexture_35")
 metadata/id = 2003
 
-[node name="Creategroup" type="TextureButton" parent="Buddy" unique_id=1004194497]
+[node name="Creategroup" type="TextureButton" parent="Buddy" unique_id=425196736]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 363.0
@@ -494,7 +494,7 @@ texture_hover = SubResource("AtlasTexture_40")
 texture_disabled = SubResource("AtlasTexture_39")
 metadata/id = 2004
 
-[node name="Whisper" type="TextureButton" parent="Buddy" unique_id=1630195881]
+[node name="Whisper" type="TextureButton" parent="Buddy" unique_id=573121210]
 layout_mode = 0
 offset_left = 239.0
 offset_top = 342.0
@@ -507,7 +507,7 @@ texture_hover = SubResource("AtlasTexture_44")
 texture_disabled = SubResource("AtlasTexture_43")
 metadata/id = 2005
 
-[node name="Talk" type="TextureButton" parent="Buddy" unique_id=297124201]
+[node name="Talk" type="TextureButton" parent="Buddy" unique_id=894749391]
 layout_mode = 0
 offset_left = 239.0
 offset_top = 363.0
@@ -520,7 +520,7 @@ texture_hover = SubResource("AtlasTexture_48")
 texture_disabled = SubResource("AtlasTexture_47")
 metadata/id = 2006
 
-[node name="Status" type="Control" parent="Buddy" unique_id=6739618]
+[node name="Status" type="Control" parent="Buddy" unique_id=901567622]
 anchors_preset = 0
 offset_top = 316.0
 offset_right = 286.0
@@ -531,7 +531,7 @@ font = ExtResource("7_16wa3")
 color = Color(0, 0, 0, 1)
 align_right = true
 
-[node name="Location" type="Control" parent="Buddy" unique_id=1232209971]
+[node name="Location" type="Control" parent="Buddy" unique_id=584387670]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 316.0
@@ -542,14 +542,14 @@ script = ExtResource("6_2k5a7")
 font = ExtResource("7_16wa3")
 color = Color(0, 0, 0, 1)
 
-[node name="Blacklist" type="Control" parent="." unique_id=121802849]
+[node name="Blacklist" type="Control" parent="." unique_id=1386222180]
 anchors_preset = 0
 offset_right = 314.0
 offset_bottom = 390.0
 mouse_filter = 2
 script = ExtResource("8_548jd")
 
-[node name="Rows" type="Control" parent="Blacklist" unique_id=1628808057]
+[node name="Rows" type="Control" parent="Blacklist" unique_id=14799350]
 clip_contents = true
 anchors_preset = 0
 offset_left = 8.0
@@ -557,7 +557,7 @@ offset_top = 57.0
 offset_right = 289.0
 offset_bottom = 327.0
 
-[node name="ScrollBar" type="Control" parent="Blacklist" unique_id=399669612]
+[node name="ScrollBar" type="Control" parent="Blacklist" unique_id=1812121369]
 anchors_preset = 0
 offset_left = 292.0
 offset_top = 57.0
@@ -566,7 +566,7 @@ offset_bottom = 327.0
 script = ExtResource("5_joc8d")
 pieces = "VScr4"
 
-[node name="Add" type="TextureButton" parent="Blacklist" unique_id=414488029]
+[node name="Add" type="TextureButton" parent="Blacklist" unique_id=1637836739]
 layout_mode = 0
 offset_left = 89.0
 offset_top = 353.0
@@ -579,7 +579,7 @@ texture_hover = SubResource("AtlasTexture_112")
 texture_disabled = SubResource("AtlasTexture_111")
 metadata/id = 2001
 
-[node name="Delete" type="TextureButton" parent="Blacklist" unique_id=1577726542]
+[node name="Delete" type="TextureButton" parent="Blacklist" unique_id=996658345]
 layout_mode = 0
 offset_left = 178.0
 offset_top = 353.0
@@ -592,13 +592,13 @@ texture_hover = SubResource("AtlasTexture_116")
 texture_disabled = SubResource("AtlasTexture_115")
 metadata/id = 2002
 
-[node name="Party" type="Control" parent="." unique_id=1587045585]
+[node name="Party" type="Control" parent="." unique_id=618665840]
 anchors_preset = 0
 offset_right = 314.0
 offset_bottom = 390.0
 mouse_filter = 2
 
-[node name="Title" type="TextureRect" parent="Party" unique_id=1982241986]
+[node name="Title" type="TextureRect" parent="Party" unique_id=102253772]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 57.0
@@ -608,7 +608,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_70")
 expand_mode = 1
 
-[node name="ListHead" type="TextureRect" parent="Party" unique_id=737777620]
+[node name="ListHead" type="TextureRect" parent="Party" unique_id=1488039225]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 87.0
@@ -618,14 +618,14 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_71")
 expand_mode = 1
 
-[node name="Rows" type="Control" parent="Party" unique_id=2044391042]
+[node name="Rows" type="Control" parent="Party" unique_id=654335181]
 anchors_preset = 0
 offset_left = 8.0
 offset_top = 57.0
 offset_right = 289.0
 offset_bottom = 297.0
 
-[node name="ScrollBar" type="Control" parent="Party" unique_id=1304762215]
+[node name="ScrollBar" type="Control" parent="Party" unique_id=838979151]
 anchors_preset = 0
 offset_left = 292.0
 offset_top = 57.0
@@ -634,7 +634,7 @@ offset_bottom = 327.0
 script = ExtResource("5_joc8d")
 pieces = "VScr4"
 
-[node name="Create" type="TextureButton" parent="Party" unique_id=940957406]
+[node name="Create" type="TextureButton" parent="Party" unique_id=324380166]
 layout_mode = 0
 offset_left = 28.0
 offset_top = 342.0
@@ -647,7 +647,7 @@ texture_hover = SubResource("AtlasTexture_77")
 texture_disabled = SubResource("AtlasTexture_76")
 metadata/id = 2001
 
-[node name="Invite" type="TextureButton" parent="Party" unique_id=1896316483]
+[node name="Invite" type="TextureButton" parent="Party" unique_id=1410672451]
 layout_mode = 0
 offset_left = 28.0
 offset_top = 363.0
@@ -660,7 +660,7 @@ texture_hover = SubResource("AtlasTexture_81")
 texture_disabled = SubResource("AtlasTexture_80")
 metadata/id = 2002
 
-[node name="Expel" type="TextureButton" parent="Party" unique_id=120143178]
+[node name="Expel" type="TextureButton" parent="Party" unique_id=2111493753]
 layout_mode = 0
 offset_left = 87.0
 offset_top = 342.0
@@ -673,7 +673,7 @@ texture_hover = SubResource("AtlasTexture_85")
 texture_disabled = SubResource("AtlasTexture_84")
 metadata/id = 2003
 
-[node name="Leave" type="TextureButton" parent="Party" unique_id=329171612]
+[node name="Leave" type="TextureButton" parent="Party" unique_id=370256395]
 layout_mode = 0
 offset_left = 87.0
 offset_top = 363.0
@@ -686,7 +686,7 @@ texture_hover = SubResource("AtlasTexture_89")
 texture_disabled = SubResource("AtlasTexture_88")
 metadata/id = 2004
 
-[node name="Pickup" type="TextureButton" parent="Party" unique_id=30325245]
+[node name="Pickup" type="TextureButton" parent="Party" unique_id=1840225675]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 342.0
@@ -699,7 +699,7 @@ texture_hover = SubResource("AtlasTexture_93")
 texture_disabled = SubResource("AtlasTexture_92")
 metadata/id = 2005
 
-[node name="Leader" type="TextureButton" parent="Party" unique_id=1596903659]
+[node name="Leader" type="TextureButton" parent="Party" unique_id=1970206787]
 layout_mode = 0
 offset_left = 146.0
 offset_top = 363.0
@@ -712,7 +712,7 @@ texture_hover = SubResource("AtlasTexture_97")
 texture_disabled = SubResource("AtlasTexture_96")
 metadata/id = 2006
 
-[node name="Whisper" type="TextureButton" parent="Party" unique_id=1926969043]
+[node name="Whisper" type="TextureButton" parent="Party" unique_id=1686320052]
 layout_mode = 0
 offset_left = 239.0
 offset_top = 342.0
@@ -725,7 +725,7 @@ texture_hover = SubResource("AtlasTexture_101")
 texture_disabled = SubResource("AtlasTexture_100")
 metadata/id = 2007
 
-[node name="Talk" type="TextureButton" parent="Party" unique_id=1514340517]
+[node name="Talk" type="TextureButton" parent="Party" unique_id=914250153]
 layout_mode = 0
 offset_left = 239.0
 offset_top = 363.0
@@ -738,7 +738,7 @@ texture_hover = SubResource("AtlasTexture_105")
 texture_disabled = SubResource("AtlasTexture_104")
 metadata/id = 2008
 
-[node name="PickUpRights" type="Control" parent="Party" unique_id=788396027]
+[node name="PickUpRights" type="Control" parent="Party" unique_id=1668100259]
 anchors_preset = 0
 offset_top = 294.0
 offset_right = 286.0
@@ -749,7 +749,7 @@ font = ExtResource("7_16wa3")
 color = Color(0, 0, 0, 1)
 align_right = true
 
-[node name="DisplayHp" type="Control" parent="Party" unique_id=1559828208]
+[node name="DisplayHp" type="Control" parent="Party" unique_id=996440660]
 anchors_preset = 0
 offset_top = 310.0
 offset_right = 287.0
@@ -760,10 +760,10 @@ font = ExtResource("7_16wa3")
 color = Color(0, 0, 0, 1)
 align_right = true
 
-[node name="DisplayHpBox" type="Control" parent="Party" unique_id=1333432313]
+[node name="DisplayHpBox" type="Control" parent="Party" unique_id=569478879]
 anchors_preset = 0
-offset_left = 208.0
+offset_left = 210.0
 offset_top = 312.0
-offset_right = 220.0
+offset_right = 222.0
 offset_bottom = 324.0
 script = ExtResource("9_xv8qj")

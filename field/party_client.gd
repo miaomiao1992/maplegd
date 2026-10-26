@@ -127,9 +127,12 @@ func run_command(line: String) -> bool:
 		"/leaveparty":
 			leave()
 		"/partyinvite", "/invite":
-			# Without a name CW opens the party tab (not built yet).
+			# Without a name it opens the User List on its Party tab (social.md "Party messages", Commands).
 			if not argument.is_empty():
 				invite(argument)
+			elif not (is_instance_valid(_hud.user_list_window) and _hud.user_list_window.visible
+					and _hud.user_list_window.tab == UserListWindow.Tab.PARTY):
+				_hud.toggle_user_list(UserListWindow.Tab.PARTY)
 		"/partyexpel":
 			if not argument.is_empty():
 				expel_by_name(argument)
@@ -292,6 +295,9 @@ func _show_invite(message: Dictionary) -> void:
 		return
 	_invite_notice = _hud.show_request_notice(INVITE_FROM, INVITE_NAME % message["name"], RequestNotice.PARTY_ICON)
 	_invite_notice.answered.connect(func(accepted: bool) -> void:
+		# OK accepts only while the "accept party invites" option is still on (social.md Party 4); else nothing goes.
+		if accepted and not GameOptions.get_options().is_on("party_invite"):
+			return
 		_send.call(Packet.party_reply(inviter_id, Packet.INVITE_ACCEPTED if accepted else Packet.INVITE_DECLINED)))
 
 

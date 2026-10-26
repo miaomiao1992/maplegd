@@ -33,6 +33,7 @@ const BOARD_SIZE: int = 12
 const BOARD_COLOR := Color.BLACK
 const BOARD_FADE_MS: float = 120.0
 const JOB_WIDTH: int = 92
+const JOB_TIP_RECT := Rect2(75, 36, 95, 20)
 const BOARD_TEXTS: Array[String] = ["job", "level", "str", "dex", "int", "luk"]
 const COUNTDOWN_SIZE: int = 11
 const COUNTDOWN_COLOR := Color(0xF5F6F7FF)
@@ -179,6 +180,24 @@ func _process(delta: float) -> void:
 		(_board.get_node(^"Panel") as Control).modulate.a = minf(fade / BOARD_FADE_MS, 1.0)
 
 
+## A clipped job name shows in full in a tooltip over (75, 36)–(170, 56) of the board (login-screens.md Character
+## select 5).
+func _add_job_tip(panel: Control, job: String, label: UiText) -> void:
+	if label.font == null or label.font.get_string_size(job, HORIZONTAL_ALIGNMENT_LEFT, -1, BOARD_SIZE).x <= JOB_WIDTH:
+		return
+	var area := Control.new()
+	area.name = "JobTip"
+	area.position = JOB_TIP_RECT.position
+	area.size = JOB_TIP_RECT.size
+	area.mouse_filter = Control.MOUSE_FILTER_PASS
+	var tip := TextToolTip.new()
+	tip.name = "ToolTip"
+	area.mouse_entered.connect(func() -> void: tip.show_text(job, area.get_global_mouse_position()))
+	area.mouse_exited.connect(func() -> void: tip.visible = false)
+	panel.add_child(area)
+	add_child(tip)
+
+
 func _input(event: InputEvent) -> void:
 	if locked or not is_visible_in_tree() or LoginNotice.open_count > 0:
 		return
@@ -241,18 +260,21 @@ func _select_slot(index: int, with_sound: bool) -> void:
 		index = -1
 	if _selected >= 0 and _selected < _avatars.size() and int(_entries[_selected].get("reserved_at", 0)) == 0:
 		_avatars[_selected].show_action(_avatars[_selected].stand_action, false)
-	_close_board()
+	var closing: UiAnimation = _close_board()
 	_selected = index
-	_effect0.visible = index >= 0
+	_effect0.visible = false
 	_effect1.visible = false
 	if index >= 0:
 		if with_sound:
 			Sfx.play(self, "UI/CharSelect")
 		_avatars[index].show_action(_avatars[index].walk_action, false)
-		_effect0.position = _effect_anchor(index, _effect0, "vector:offsetSelectEffect0")
-		_effect0.restart()
-		_effect1.position = _effect_anchor(index, _effect1, "vector:offsetSelectEffect1")
-		_effect1.play_once()
+		# The new select effects wait for the old stat board's close (login-screens.md Character select 5).
+		if closing != null:
+			closing.finished.connect(func() -> void:
+				if _selected == index:
+					_start_effects(index), CONNECT_ONE_SHOT)
+		else:
+			_start_effects(index)
 		_open_board(_entries[index], _slot(index))
 	_refresh_tags()
 	_refresh_buttons()
@@ -298,14 +320,16 @@ func _open_board(entry: Dictionary, slot: Vector2) -> void:
 		LoginArt.center_text(label, at.x, at.y)
 		if key == "job":
 			label.position.x = maxf(label.position.x, at.x - JOB_WIDTH / 2.0)
+			_add_job_tip(panel, str(values[key]), label)
 		panel.add_child(label)
 	roll.finished.connect(func() -> void: if is_instance_valid(_board) and panel.get_parent() == _board:
 		_board.set_meta(&"fade_ms", 0.0))
 
 
-func _close_board() -> void:
+## Rolls the stat board up; returns its closing animation (null with no board).
+func _close_board() -> UiAnimation:
 	if _board == null:
-		return
+		return null
 	var old: Control = _board
 	_board = null
 	for child: Node in old.get_children():
@@ -315,6 +339,16 @@ func _close_board() -> void:
 	roll.play_once()
 	roll.finished.connect(old.queue_free)
 	Sfx.play(self, "UI/RollUp")
+	return roll
+
+
+## The select effects for slot [param index]: selectEffect0 looping behind the character, selectEffect1 once.
+func _start_effects(index: int) -> void:
+	_effect0.visible = true
+	_effect0.position = _effect_anchor(index, _effect0, "vector:offsetSelectEffect0")
+	_effect0.restart()
+	_effect1.position = _effect_anchor(index, _effect1, "vector:offsetSelectEffect1")
+	_effect1.play_once()
 
 
 ## The name tags: three pieces around the name, white on the selected character.
