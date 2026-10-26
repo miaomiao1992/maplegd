@@ -11,6 +11,8 @@
 class_name Hud
 extends CanvasLayer
 
+# The HUD's components (MenuActions, HudWindows) emit these.
+@warning_ignore_start("unused_signal")
 ## A Keyset key asked for key preset [param preset].
 signal preset_wanted(preset: int)
 ## The channel window's key or the Menu's Channel entry (the field decides whether it opens).
@@ -40,35 +42,17 @@ signal quit_wanted
 signal picture_mode_changed(on: bool)
 ## The quick slot's keys changed (send them).
 signal quick_slot_keys_changed(keys: Array[int])
+@warning_ignore_restore("unused_signal")
 
 ## Field effect screens play this far from the screen center.
 const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 ## An item megaphone link's tooltip closes once the mouse is this far from the press.
 const LINK_TIP_CLOSE_DISTANCE: float = 20.0
-## The chat-target keys' targets: All, Party, Buddy ([ChatInput] targets).
-const CHAT_TARGETS: Dictionary[int, int] = {
-	KeyMapData.MENU_CHAT_ALL: 0,
-	KeyMapData.MENU_CHAT_PARTY: 3,
-	KeyMapData.MENU_CHAT_BUDDY: 1,
-}
-## SP 4917 and 4918, shown one after another as screen messages when Picture Mode starts.
-const PICTURE_MODE_RULES: String = (
-	"No using quickslot items. Using certain hotkeys or skills may exit the picture mode."
-)
-const PICTURE_MODE_END: String = (
-	"You can either press the picture mode hotkey again or the Esc button to end picture mode."
-)
-## SP 5325: the master mute was turned off while every channel's stays on.
-const ALL_MUTED: String = "All sounds are muted."
-const MUTE_CHANNELS: Array[String] = ["mute_bgm", "mute_se", "mute_mob", "mute_skill"]
 ## The user list's first spot (ui.md 11: id 7's default table entry, M).
 const USER_LIST_POSITION := Vector2(240, 240)
 const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
 ## Where the citizenship window opens, from Character Info (measured).
 const CITIZENSHIP_INFO_OFFSET := Vector2(317, 0)
-## The Options window's D-Pad Slots rows.
-const DPAD_STANDARD: int = 1
-const DPAD_CROSS: int = 2
 ## The side messages' strips: their top-left is this far from the screen's bottom-right corner (decomp/spec/ui.md 61:
 ## strip 0 at (W − 346, H − 235)).
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
@@ -163,9 +147,12 @@ var _windows: Control
 var _notices: Control
 var _modal_layer: Control
 var _menus: Control
-## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows (ui-windows.md "Menu
-## functions in detail").
-var picture_mode: bool = false
+## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows ([MenuActions]).
+var picture_mode: bool:
+	get:
+		return menu_actions.picture_mode
+## The menu functions, Picture Mode, Mute, screenshots and the controller ([MenuActions]).
+var menu_actions: MenuActions
 ## An item megaphone link's tooltip(s), what they show, and where the press was.
 var _link_tips: Array[ItemToolTip] = []
 var _link_tips_key: String = ""
@@ -180,8 +167,6 @@ var float_notice := FloatNotice.new()
 var quest_notices := QuestProgressNotices.new()
 ## When the shown weather started (Time.get_ticks_msec; a new one waits 2000 ms).
 var weather_started_ms: int = -WeatherItems.START_GAP_MS
-## What Picture Mode hid (shown again when it ends).
-var _picture_hidden: Array[CanvasItem] = []
 ## The screen message lines ([ScreenMessages]).
 var screen_messages: ScreenMessages
 ## The Cash Shop stage while it shows ([method show_cash_shop]), and the field windows it hid.
@@ -223,6 +208,7 @@ func _take_layers() -> void:
 	_popups = _root.get_node(^"Popups")
 	escape_stack = EscapeStack.new(_root)
 	placement = PlacementTracker.new(_root)
+	menu_actions = MenuActions.new(self)
 	dialogs = DialogHost.new(_modal_layer, _windows, _root)
 	dialogs.key_router = key_router
 	dialogs.exclusive_gate = exclusive_gate
@@ -250,6 +236,7 @@ func add_status_bar() -> void:
 	_bar_layer.add_child(status_bar)
 	status_bar.chat_log = chat_log
 	status_bar.submenu.use_layer(_popups)
+	menu_actions.connect_status_bar(status_bar)
 	if is_inside_tree():
 		_fit()
 
@@ -268,39 +255,6 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	placement.track(item_window, WindowPlacement.Id.ITEM)
 	escape_stack.track(item_window, toggle_item_window)
 	item_window.number_wanted.connect(ask_number)
-	if status_bar != null:
-		status_bar.button_clicked.connect(
-			func(button_name: String) -> void:
-				if button_name == "Inven":
-					toggle_item_window()
-				elif button_name == "Mailbox":
-					mailbox_wanted.emit(),
-		)
-		status_bar.submenu.entry_chosen.connect(
-			func(menu: String, entry: String) -> void:
-				if menu == "shortcut" and entry == "Item":
-					toggle_item_window()
-				elif menu == "menu" and entry == "Channel":
-					channel_window_wanted.emit()
-				elif menu == "menu" and entry == "GameOpt":
-					open_options_window()
-				elif menu == "menu" and entry == "Logout":
-					logout_wanted.emit()
-				elif menu == "menu" and entry == "Quit":
-					quit_wanted.emit()
-				elif menu == "menu" and entry == "Claim":
-					report_wanted.emit()
-				elif menu == "shortcut" and entry == "Comm":
-					toggle_user_list(UserListWindow.Tab.BUDDY)
-				elif menu == "shortcut" and entry == "Party":
-					toggle_user_list(UserListWindow.Tab.PARTY)
-				elif menu == "shortcut" and entry == "Messenger":
-					maple_chat_wanted.emit()
-				elif menu == "shortcut" and entry == "Mailbox":
-					mailbox_wanted.emit()
-				elif menu == "shortcut" and entry == "Crafting":
-					crafting_wanted.emit(),
-		)
 
 
 ## Adds the equipment window (hidden), opened by the Equip key and the Shortcut menu's Equip entry; it and the
@@ -343,17 +297,6 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 		)
 		item_window.equipment_held = equipment_window.get_held
 		item_window.release_equipment_held = equipment_window.release_held
-	if status_bar != null:
-		status_bar.button_clicked.connect(
-			func(button_name: String) -> void:
-				if button_name == "Equip":
-					toggle_equipment_window(),
-		)
-		status_bar.submenu.entry_chosen.connect(
-			func(menu: String, entry: String) -> void:
-				if menu == "shortcut" and entry == "Equip":
-					toggle_equipment_window(),
-		)
 
 
 ## Shows or hides the equipment window, in front of the other windows.
@@ -379,17 +322,6 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	placement.track(stat_window, WindowPlacement.Id.STATS)
 	escape_stack.track(stat_window, toggle_stat_window)
 	stat_window.number_wanted.connect(ask_number)
-	if status_bar != null:
-		status_bar.button_clicked.connect(
-			func(button_name: String) -> void:
-				if button_name == "Stat":
-					toggle_stat_window(),
-		)
-		status_bar.submenu.entry_chosen.connect(
-			func(menu: String, entry: String) -> void:
-				if menu == "shortcut" and entry == "Stat":
-					toggle_stat_window(),
-		)
 
 
 ## Adds the skill window (hidden), opened by the bar's Skill button, the Shortcut menu's Skill entry and the
@@ -405,17 +337,6 @@ func add_skill_window(stats: CharacterStats) -> void:
 	placement.track(skill_window, WindowPlacement.Id.SKILLS)
 	escape_stack.track(skill_window, toggle_skill_window)
 	skill_window.number_wanted.connect(ask_number)
-	if status_bar != null:
-		status_bar.button_clicked.connect(
-			func(button_name: String) -> void:
-				if button_name == "Skill":
-					toggle_skill_window(),
-		)
-		status_bar.submenu.entry_chosen.connect(
-			func(menu: String, entry: String) -> void:
-				if menu == "shortcut" and entry == "Skill":
-					toggle_skill_window(),
-		)
 
 
 ## Adds the key binding window (hidden), opened by the Set Key function. It edits [member key_router]'s settings.
@@ -441,18 +362,6 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 			dialogs.show_modal(dialog),
 	)
 	key_binding_window.quick_slot_keys_wanted.connect(open_quick_slot_keys)
-	# The bar's Key button and Menu → Key Bindings open it like the Key Config function (ui.md 36).
-	if status_bar != null:
-		status_bar.button_clicked.connect(
-			func(button_name: String) -> void:
-				if button_name == "Key":
-					toggle_key_binding_window(),
-		)
-		status_bar.submenu.entry_chosen.connect(
-			func(menu: String, entry: String) -> void:
-				if menu == "menu" and entry == "KeyBindings":
-					toggle_key_binding_window(),
-		)
 
 
 ## Adds the quick slot behind the status bar, showing [member key_router]'s settings; the Quick Slot function and
@@ -922,7 +831,7 @@ func show_notice(text: String) -> void:
 func show_cash_shop(stage: CashShopStage) -> void:
 	close_cash_shop()
 	_cash_shop_hidden.clear()
-	for item: CanvasItem in _get_layer_items():
+	for item: CanvasItem in get_layer_items():
 		if item.visible:
 			_cash_shop_hidden.append(item)
 			item.visible = false
@@ -1112,7 +1021,7 @@ func _release_holds() -> void:
 
 
 ## Every child of the HUD's layers, and the Popups layer itself (what Picture Mode and the Cash Shop hide).
-func _get_layer_items(with_popups: bool = false) -> Array[CanvasItem]:
+func get_layer_items(with_popups: bool = false) -> Array[CanvasItem]:
 	var items: Array[CanvasItem] = []
 	for holder: Control in [_overlay_layer, _bar_layer, _windows, _notices, _modal_layer, _menus]:
 		for child: Node in holder.get_children():
@@ -1352,176 +1261,9 @@ func close_top_window() -> bool:
 	return escape_stack.close_top()
 
 
-## The controller (ui.md "Controller"): its buttons run through the key router; Confirm clicks over a window or
-## with an item held, else confirms the open dialog; Cancel right-clicks a filled item slot; LB / RB cycle the top
-## window's tabs.
-func _add_controller() -> void:
-	controller.name = "Controller"
-	controller.key_router = key_router
-	# A modal's full-screen blocker isn't a window: over it, Confirm confirms the dialog (audit P56-11).
-	controller.is_over_window = func() -> bool:
-		var hovered: Control = get_viewport().gui_get_hovered_control()
-		return hovered != null and not dialogs.is_blocker(hovered)
-	controller.is_holding_item = func() -> bool:
-		return (
-			KeyDrag.is_carrying() or (item_window != null and not item_window.get_held().is_empty())
-			or (equipment_window != null and not equipment_window.get_held().is_empty())
-		)
-	controller.is_over_filled_slot = func() -> bool:
-		var hovered: Control = get_viewport().gui_get_hovered_control()
-		return (
-			hovered != null and hovered.has_method(&"get_cursor_state")
-			and int(hovered.call(&"get_cursor_state", hovered.get_local_mouse_position())) == GameCursor.ITEM_SLOT
-		)
-	controller.has_dialog = func() -> bool:
-		return is_modal_open() or is_npc_dialog_open()
-	controller.get_cursor_state = func() -> int:
-		var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
-		var cursor: GameCursor = scaler.cursor if scaler != null else null
-		return cursor.state if cursor != null else GameCursor.NORMAL
-	# The top window's tabs: a modal's dialog first (the Options window opens as one; audit P56-11), else the Esc
-	# stack's.
-	controller.cycle_tab = func(step: int) -> bool:
-		var top: Node = dialogs.get_top_dialog()
-		if top == null:
-			top = escape_stack.get_top()
-		if top == null or not top.has_method(&"cycle_tab"):
-			return false
-		top.call(&"cycle_tab", step)
-		return true
-	add_child(controller)
-	controller.mode_changed.connect(
-		func(_on: bool) -> void:
-			_show_pad_style(),
-	)
-	controller.layer_changed.connect(
-		func(_layer: int) -> void:
-			_show_pad_style(),
-	)
-	# CW re-checks every update; a pad plugged in or out changes "Always Cross-Style" at once (audit OPT-10).
-	Input.joy_connection_changed.connect(
-		func(_device: int, _connected: bool) -> void:
-			_show_pad_style(),
-	)
-	GameOptions.get_options().applied.connect(_show_pad_style)
-
-
-## The quick slot's style (ui.md "Controller" 6): cross with a pad active (connected, Enable Controller Support on)
-## and D-Pad Slots Always Cross-Style, or D-Pad Slots not Always Standard in controller mode; the trigger layer's
-## bindings in it.
-func _show_pad_style() -> void:
-	if quick_slot == null:
-		return
-	var slots: int = GameOptions.get_options().get_value(GameOptions.DPAD_SLOTS)
-	var active: bool = GameOptions.get_options().is_on(GameOptions.CONTROLLER) and controller.is_pad_connected()
-	var cross: bool = active and (slots == DPAD_CROSS or (slots != DPAD_STANDARD and controller.controller_mode))
-	quick_slot.show_pad(cross, controller.layer)
-
-
-## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
-func run_menu_function(id: int) -> void:
-	if picture_mode:
-		# During Picture Mode only its own key, the Menu / Shortcut popups (they end it), Mute and screenshots act
-		# (M: CW's handler is virtualized).
-		if id not in [
-			KeyMapData.MENU_PICTURE_MODE,
-			KeyMapData.MENU_MENU,
-			KeyMapData.MENU_SHORTCUT,
-			KeyMapData.MENU_MUTE,
-			KeyMapData.MENU_SCREENSHOT,
-		]:
-			return
-		if id != KeyMapData.MENU_MUTE and id != KeyMapData.MENU_SCREENSHOT:
-			set_picture_mode(false)
-			if id == KeyMapData.MENU_PICTURE_MODE:
-				return
-	match id:
-		KeyMapData.MENU_PICTURE_MODE:
-			set_picture_mode(true)
-		KeyMapData.MENU_MUTE:
-			_toggle_mute()
-		KeyMapData.MENU_CHAT_ALL, KeyMapData.MENU_CHAT_PARTY, KeyMapData.MENU_CHAT_BUDDY:
-			# No prefix and no party or buddy check (ui-windows.md "Menu functions in detail").
-			if status_bar != null:
-				status_bar.chat_input.select_target(CHAT_TARGETS[id])
-		KeyMapData.MENU_CHAT_WHISPER:
-			whisper_wanted.emit()
-		KeyMapData.MENU_CASH_SHOP:
-			cash_shop_wanted.emit()
-		KeyMapData.MENU_SCREENSHOT:
-			screenshots.press(Time.get_ticks_msec())
-		KeyMapData.MENU_ITEM:
-			toggle_item_window()
-		KeyMapData.MENU_EQUIP:
-			toggle_equipment_window()
-		KeyMapData.MENU_ABILITY:
-			toggle_stat_window()
-		KeyMapData.MENU_SKILL:
-			toggle_skill_window()
-		KeyMapData.MENU_SET_KEY:
-			toggle_key_binding_window()
-		KeyMapData.MENU_QUEST:
-			toggle_quest_window()
-		KeyMapData.MENU_CHANNEL:
-			channel_window_wanted.emit()
-		KeyMapData.MENU_BUDDY:
-			toggle_user_list(UserListWindow.Tab.BUDDY)
-		KeyMapData.MENU_PARTY:
-			toggle_user_list(UserListWindow.Tab.PARTY)
-		KeyMapData.MENU_MAPLE_CHAT:
-			maple_chat_wanted.emit()
-		KeyMapData.MENU_MAILBOX:
-			mailbox_wanted.emit()
-		KeyMapData.MENU_CRAFTING:
-			crafting_wanted.emit()
-		KeyMapData.MENU_WORLD_MAP:
-			toggle_world_map()
-		KeyMapData.MENU_MINIMAP:
-			if minimap != null:
-				minimap.cycle_state()
-		KeyMapData.MENU_QUICK_SLOT:
-			if quick_slot != null:
-				quick_slot.toggle()
-		KeyMapData.MENU_CHAT_EXPAND:
-			if status_bar != null:
-				status_bar.set_chat_expanded(not status_bar.chat_expanded)
-		KeyMapData.MENU_KEYSET_1, KeyMapData.MENU_KEYSET_2, KeyMapData.MENU_KEYSET_3:
-			preset_wanted.emit(id - KeyMapData.MENU_KEYSET_1)
-		KeyMapData.MENU_SHORTCUT:
-			if status_bar != null:
-				status_bar.submenu.toggle("shortcut")
-		KeyMapData.MENU_MENU:
-			if status_bar != null:
-				status_bar.submenu.toggle("menu")
-
-
-## Starts or ends Picture Mode: starting it shows SP 4920 / 4921 in the chat log (M on where they show).
-## Starts or ends Picture Mode: every window and bar hides (the world overlay's effects stay, being the field's),
-## and starting it shows SP 4917 then 4918 as screen messages.
+## Starts or ends Picture Mode ([method MenuActions.set_picture_mode]).
 func set_picture_mode(on: bool) -> void:
-	if on == picture_mode:
-		return
-	picture_mode = on
-	GameCursor.hidden = on
-	if on:
-		_picture_hidden.clear()
-		for item: CanvasItem in _get_layer_items(true):
-			# The screen messages stay, quest progress notices included (they share CW's screen-message slots).
-			if (
-				item.visible and item != world_overlay and item != screen_messages.label
-				and item != weather_view and item != quest_notices
-			):
-				item.visible = false
-				_picture_hidden.append(item)
-		show_screen_messages([PICTURE_MODE_RULES, PICTURE_MODE_END])
-	else:
-		for item: CanvasItem in _picture_hidden:
-			if is_instance_valid(item):
-				item.visible = true
-		_picture_hidden.clear()
-		# The lines end with it (M).
-		screen_messages.clear()
-	picture_mode_changed.emit(on)
+	menu_actions.set_picture_mode(on)
 
 
 ## The map's weather item [param item_id] starts (replacing any) with [param character_name]'s [param text]: the
@@ -1555,21 +1297,6 @@ func clear_weather() -> void:
 ## Shows [param lines] as screen messages, one after another.
 func show_screen_messages(lines: Array[String]) -> void:
 	screen_messages.show_lines(lines)
-
-
-## The Mute key: the master mute, saved; un-muting it while every channel stays muted says so (SP 5325).
-func _toggle_mute() -> void:
-	var options: GameOptions = GameOptions.get_options()
-	var muting: bool = not options.is_on(GameOptions.MUTE_MASTER)
-	options.set_value(GameOptions.MUTE_MASTER, 1 if muting else 0)
-	options.apply()
-	options.save()
-	var all_muted: bool = MUTE_CHANNELS.all(
-		func(option: String) -> bool:
-			return options.is_on(option),
-	)
-	if not muting and all_muted:
-		chat_log.add_line(ALL_MUTED, ChatType.SYSTEM)
 
 
 ## A click anywhere but a key target ends a skill carry (the carried item ends with its inventory hold).
@@ -1630,7 +1357,7 @@ func _ready() -> void:
 	_carried_icon.visible = false
 	_popups.add_child(_carried_icon)
 	key_router.name = "KeyRouter"
-	key_router.menu_handler = run_menu_function
+	key_router.menu_handler = menu_actions.run_menu_function
 	key_router.escape_handler = func() -> bool:
 		# Esc ends Picture Mode, and nothing else happens.
 		if picture_mode:
@@ -1640,13 +1367,8 @@ func _ready() -> void:
 	key_router.quiet = func() -> bool:
 		return picture_mode
 	add_child(key_router)
-	screenshots.name = "Screenshots"
-	screenshots.refused.connect(
-		func(text: String) -> void:
-			chat_log.add_line(text, ChatType.SYSTEM),
-	)
-	add_child(screenshots)
-	_add_controller()
+	menu_actions.add_screenshots()
+	menu_actions.add_controller()
 	get_viewport().size_changed.connect(_fit)
 	# A UI Size change keeps the window's size (ui.md 14).
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
