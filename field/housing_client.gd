@@ -41,6 +41,9 @@ const STAND_DY: int = 42
 const STAND_DX_EXTRA: int = 24
 const TOGGLE_BOX := Rect2(-22, -65, 44, 65)
 const USE_GAP_MS: int = 1000
+const VISIT_GAP_MS: int = 1000
+## The hourglass cursor while a visit is pending (UI/Cursor.img 15; M which of 15-17).
+const WAIT_CURSOR: int = 15
 const SEAT_ACTIONS: Dictionary[int, StringName] = {MoveAction.PRONE: &"prone", 10: &"sit"}
 const MAILBOXES: Array[int] = [237, 433]
 
@@ -60,6 +63,11 @@ var _post_box: PostBoxBalloon
 var _edit_balloons: Dictionary[int, EditHomeBalloon] = {}
 ## The storage / crafting NPCs standing at their furniture (housing.md 13).
 var _furniture_npcs: Array[Npc] = []
+## Serials of the pieces someone sits on or that are toggled on.
+var active_serials: Dictionary[int, bool] = {}
+## A visit waits for its answer; the last one's time (the 1 s gate).
+var _visit_pending: bool = false
+var _last_visit_ms: int = -VISIT_GAP_MS
 var _management: HomeManagementWindow
 var editor: HouseEditor
 
@@ -80,6 +88,8 @@ func is_owner() -> bool:
 
 ## A map change: the house (and its furniture) goes; the new map's info comes again if it is one.
 func on_map_left() -> void:
+	_end_visit()
+	active_serials.clear()
 	house = {}
 	pieces = []
 	_furniture_npcs.clear()
@@ -118,7 +128,8 @@ func handle(message: Dictionary) -> bool:
 		ServerHousing.EVENT_SHOW_MANAGEMENT:
 			_open_management(message)
 		ServerHousing.EVENT_RESULT:
-			_show_result(int(message.get("code", 0)), str(message.get("name", "")))
+			_end_visit()
+			show_result(int(message.get("code", 0)), str(message.get("name", "")))
 	return true
 
 
@@ -270,6 +281,14 @@ func _rebuild_furniture() -> void:
 
 func _apply_furniture_state(message: Dictionary) -> void:
 	var serial: int = int(message.get("serial", 0))
+	# Which pieces are occupied or toggled (edit mode resets them when they move or go).
+	var active: bool = (int(message.get("kind", 0)) == ServerHousing.FURNITURE_TOGGLE
+			and int(message.get("state", 0)) != 0) or (int(message.get("kind", 0)) == ServerHousing.FURNITURE_SEAT
+			and (message.get("seated", []) as Array).any(func(seat: Variant) -> bool: return seat != null))
+	if active:
+		active_serials[serial] = true
+	else:
+		active_serials.erase(serial)
 	var view: FurnitureView = _views.get(serial)
 	if view == null:
 		return
@@ -358,14 +377,34 @@ func _open_neighbors() -> void:
 	_hud.show_housing_window(_neighbors)
 
 
+## A visit (housing.md 4): one pending at a time, 1 s apart, with the wait cursor until its answer (a result, or the
+## map change into the house).
 func _visit(owner: int, access: int, own: bool) -> void:
 	if access == ServerHousing.ACCESS_PASSWORD and not own:
 		var keypad := HousePasswordDialog.create(false)
 		keypad.confirmed.connect(func(password: String) -> void:
-			_send.call(Packet.housing(ServerHousing.VISIT, {"owner": owner, "password": password})))
+			_send_visit({"owner": owner, "password": password}))
 		_hud.show_dialog(keypad)
 		return
-	_send.call(Packet.housing(ServerHousing.VISIT, {"owner": owner}))
+	_send_visit({"owner": owner})
+
+
+func _send_visit(fields: Dictionary) -> void:
+	var now: int = Time.get_ticks_msec()
+	if _visit_pending or now - _last_visit_ms < VISIT_GAP_MS:
+		return
+	_visit_pending = true
+	_last_visit_ms = now
+	GameCursor.forced_state = WAIT_CURSOR
+	_send.call(Packet.housing(ServerHousing.VISIT, fields))
+
+
+## The visit's answer came (or the map changed): the gate opens and the cursor comes back.
+func _end_visit() -> void:
+	if _visit_pending:
+		_visit_pending = false
+		if GameCursor.forced_state == WAIT_CURSOR:
+			GameCursor.forced_state = -1
 
 
 func _open_management(message: Dictionary) -> void:
@@ -390,8 +429,9 @@ func _open_management(message: Dictionary) -> void:
 
 ## Starts edit mode (the owner, in the house; housing.md 15).
 func start_editing() -> void:
+	# A visitor: "You can only decorate inside your own house." (SP 6277, code 25; housing.md 15).
 	if not is_owner():
-		_show_result(ServerHousing.RESULT_ONLY_OWN_HOUSE, "")
+		show_result(ServerHousing.RESULT_DECORATE_OWN, "")
 		return
 	if editor != null and editor.active:
 		return
@@ -399,7 +439,8 @@ func start_editing() -> void:
 	editor.open(pieces)
 
 
-func _show_result(code: int, name: String) -> void:
+## Shows housing result [param code] (with [param name] in its text): a chat line, or a notice for the map ones.
+func show_result(code: int, name: String = "") -> void:
 	if code == ServerHousing.RESULT_OK:
 		if is_instance_valid(_management):
 			_management.queue_free()

@@ -94,6 +94,8 @@ var reactors: Dictionary[int, Dictionary] = {}
 var house_owner: int = 0
 var house_npcs: Array[Dictionary] = []
 var furniture_state: Dictionary = {}
+## The characters decorating this house now (their "Editing Home..." balloon shows to whoever enters).
+var house_editors: Dictionary[int, bool] = {}
 ## The running item weather: {"item_id", "name", "text", "started_ms", "end_ms"}; empty for none.
 var weather: Dictionary = {}
 var _server: GameServer

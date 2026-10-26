@@ -201,6 +201,14 @@ func _move_ghost(at: Vector2) -> void:
 func _place_ghost() -> void:
 	if _ghost == null or not is_valid(_ghost.item, _ghost.position):
 		return
+	# Past the category's limit: "You cannot place any more items of this type." (SP 6280; housing.md 12).
+	var category: int = ServerHousing.get_category(_ghost.item.id)
+	var limits: Array = ServerHousing.get_limits(_housing.house)
+	var placed: int = working.filter(func(piece: Dictionary) -> bool:
+		return ServerHousing.get_category(int(piece["item"])) == category).size()
+	if category >= 0 and category < limits.size() and placed >= int(limits[category]):
+		_housing.show_result(ServerHousing.RESULT_CATEGORY_FULL)
+		return
 	var at: Vector2 = _ghost.position
 	if ServerHousing.get_category(_ghost.item.id) != ServerHousing.CATEGORY_DECOR:
 		at.y = float(_floor_below(at))
@@ -218,6 +226,7 @@ func _clear_ghost() -> void:
 
 func _move_piece(index: int, at: Vector2) -> void:
 	var piece: Dictionary = working[index]
+	_reset_if_active(piece)
 	var item: ItemData = Assets.item(int(piece["item"]))
 	var target: Vector2 = at.round()
 	if item != null and ServerHousing.get_category(item.id) != ServerHousing.CATEGORY_DECOR:
@@ -232,6 +241,14 @@ func _move_piece(index: int, at: Vector2) -> void:
 		view.editing = true
 		view.tint = Color.WHITE if item != null and is_valid(item, target) else FurnitureView.INVALID_TINT
 	_place_panel()
+
+
+## Moving or removing a piece someone sits on (or that is toggled) tells the server to reset it (housing.md 19).
+func _reset_if_active(piece: Dictionary) -> void:
+	var serial: int = int(piece.get("serial", 0))
+	if serial != 0 and _housing.active_serials.has(serial):
+		_housing.active_serials.erase(serial)
+		_housing.send(Packet.housing(ServerHousing.RESET_FURNITURE, {"serial": serial}))
 
 
 func _piece_at(at: Vector2) -> int:
@@ -300,6 +317,7 @@ func _change(index: int, what: String, value: int = 0) -> void:
 func _delete(index: int) -> void:
 	if index < 0 or index >= working.size():
 		return
+	_reset_if_active(working[index])
 	working.remove_at(index)
 	Sfx.play(_field, REMOVE_SOUND)
 	_selected = -1
@@ -308,6 +326,9 @@ func _delete(index: int) -> void:
 
 func _remove_all(functional: bool) -> void:
 	_hud.ask_yes_no(REMOVE_FUNCTIONAL_QUESTION if functional else REMOVE_DECO_QUESTION, func() -> void:
+		for piece: Dictionary in working:
+			if (ServerHousing.get_category(int(piece["item"])) == ServerHousing.CATEGORY_DECOR) != functional:
+				_reset_if_active(piece)
 		working = working.filter(func(piece: Dictionary) -> bool:
 			return (ServerHousing.get_category(int(piece["item"])) == ServerHousing.CATEGORY_DECOR) == functional)
 		_selected = -1

@@ -14,6 +14,12 @@ const PRICE: int = 15000
 const TOWN_MAPS: Dictionary[int, int] = {Citizenship.HENESYS: 88000000, Citizenship.KERNING: 88001000}
 ## The town maps a house's out portal leads to (its map's returnMap).
 const VISITOR_LIMIT: int = 10
+## The furniture use ranges the server accepts: a seat's (the client's stand-up bounds) and a toggle's (its 44 × 65
+## box around the piece, M).
+const SEAT_RANGE_SLACK: int = 24
+const SEAT_RANGE_Y: int = 42
+const TOGGLE_REACH_X: int = 22
+const TOGGLE_REACH_Y: int = 65
 const MIN_GRADE: int = 2
 const ACCESS_LOCKED: int = 0
 const ACCESS_PASSWORD: int = 1
@@ -238,7 +244,10 @@ func visit(server: GameServer, session: ClientSession, owner: int, password: Str
 	if map_id == 0:
 		_result(session, RESULT_CANNOT_ENTER)
 		return
-	if not own and server.get_field(map_id).sessions.size() >= VISITOR_LIMIT + 1:
+	# Visitors only count against the limit (the owner's place is always kept; audit HOME-27).
+	var visitors: int = server.get_field(map_id).sessions.filter(func(other: ClientSession) -> bool:
+		return get_owner_key(other) != owner).size()
+	if not own and visitors >= VISITOR_LIMIT:
 		_result(session, RESULT_FULL)
 		return
 	server.set_field(session, map_id)
@@ -263,6 +272,19 @@ func get_instance(server: GameServer, owner: int) -> int:
 	return map_id
 
 
+## The owner's citizenship badge grade for [param house] (housing.md 7, 9: the current one): the resident's grade
+## in the house's town while it is online (kept as the house's "grade"), else the last one seen.
+func get_badge(house: Dictionary) -> int:
+	var resident: ClientSession = world.find_session_by_id(int(house.get("resident_id", 0))) if world != null \
+			else null
+	if resident != null and resident.character != null:
+		var grade: int = int(ServerCitizenship.get_town(resident.character, int(house["town"]))["grade"])
+		if grade != int(house.get("grade", MIN_GRADE)):
+			house["grade"] = grade
+			save(int(house["owner"]))
+	return int(house.get("grade", MIN_GRADE))
+
+
 ## A character entered a house field: the house info, the layout and the seat / toggle state.
 func on_enter(session: ClientSession) -> void:
 	var house: Dictionary = get_house_here(session)
@@ -270,13 +292,18 @@ func on_enter(session: ClientSession) -> void:
 		return
 	var owner: int = int(house["owner"])
 	var info: Dictionary = {"owner": owner, "home_name": house["home_name"], "resident_name": house["resident_name"],
-		"town": house["town"], "access": house["access"], "likes": house["likes"],
+		"town": house["town"], "access": house["access"], "likes": house["likes"], "badge": get_badge(house),
 		"is_owner": owner == get_owner_key(session), "limits": get_limits(house)}
 	session.send_to_client(Packet.housing_event(EVENT_HOUSE_INFO, {"house": info}))
 	session.send_to_client(Packet.housing_event(EVENT_LAYOUT, {"pieces": house["layout"]}))
 	for serial: Variant in session.field.furniture_state:
 		var state: Dictionary = session.field.furniture_state[serial]
 		session.send_to_client(Packet.housing_event(EVENT_FURNITURE_STATE, {"serial": int(serial)}.merged(state)))
+	# Someone decorating already shows "Editing Home..." to the newcomer (audit HOME-23).
+	for other: ClientSession in session.field.sessions:
+		if other != session and session.field.house_editors.has(other.character.id):
+			session.send_to_client(Packet.housing_event(EVENT_EDIT_STATE, {"character_id": other.character.id,
+				"state": true}))
 
 
 ## A character left a house field: it stands up from any seat.
@@ -315,7 +342,7 @@ func send_neighbors(session: ClientSession, list: int, name: String = "") -> voi
 	for house: Dictionary in picked.slice(0, NEIGHBOR_ROWS):
 		rows.append({"owner": house["owner"], "home_name": house["home_name"], "resident_name": house["resident_name"],
 			"town": house["town"], "access": house["access"], "likes": house["likes"],
-			"badge": int(house.get("grade", MIN_GRADE)), "own": int(house["owner"]) == get_owner_key(session)})
+			"badge": get_badge(house), "own": int(house["owner"]) == get_owner_key(session)})
 	session.send_to_client(Packet.housing_event(EVENT_NEIGHBOR_LIST, {"list": list, "rows": rows}))
 
 
@@ -373,7 +400,8 @@ func _like(session: ClientSession) -> void:
 			else:
 				other.send_to_client(Packet.housing_event(EVENT_HOUSE_INFO, {"house": {"owner": house["owner"],
 					"home_name": house["home_name"], "resident_name": house["resident_name"], "town": house["town"],
-					"access": house["access"], "likes": house["likes"], "is_owner": false,
+					"access": house["access"], "likes": house["likes"], "badge": get_badge(house),
+					"is_owner": false,
 					"limits": get_limits(house)}}))
 
 
@@ -424,6 +452,10 @@ func _edit_mode(session: ClientSession, enter: bool) -> void:
 	if not is_owner_here(session):
 		_result(session, RESULT_DECORATE_OWN)
 		return
+	if enter:
+		session.field.house_editors[session.character.id] = true
+	else:
+		session.field.house_editors.erase(session.character.id)
 	session.field.broadcast(Packet.housing_event(EVENT_EDIT_STATE, {"character_id": session.character.id,
 		"state": enter}))
 
@@ -478,15 +510,16 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 		if changes[item_id] > 0 and inventory.count_item(item_id) < changes[item_id]:
 			_result(session, RESULT_NOT_ENOUGH_ITEMS)
 			return
-	for item_id: int in changes:
-		var item: ItemData = Assets.item(item_id)
-		var changed: Dictionary = inventory.take_item(item_id, changes[item_id]) if changes[item_id] > 0 \
-				else inventory.add(item_id, -changes[item_id], item.get_slot_max()) if changes[item_id] < 0 else {}
-		if changes[item_id] < 0 and changed.is_empty():
-			_result(session, RESULT_NOT_ENOUGH_ITEMS)
-			return
-		if not changed.is_empty():
-			session.send_to_client(Packet.inventory_operation(ItemData.get_tab(item_id), changed))
+	# All or nothing (audit HOME-21): the exchange runs on a copy first, so a returned piece that doesn't fit the Set
+	# Up tab refuses the save (error 30) before anything is taken.
+	var trial := Inventory.new()
+	trial.tabs = inventory.tabs.duplicate(true)
+	trial.slot_counts = inventory.slot_counts.duplicate()
+	if not _exchange(trial, changes, func(_tab: int, _changed: Dictionary) -> void: pass):
+		_result(session, RESULT_NOT_ENOUGH_ITEMS)
+		return
+	_exchange(inventory, changes, func(tab: int, changed: Dictionary) -> void:
+		session.send_to_client(Packet.inventory_operation(tab, changed)))
 	var serial: int = int(house["next_serial"])
 	var known: Dictionary = {}
 	for piece: Dictionary in house["layout"]:
@@ -498,10 +531,33 @@ func _save_decoration(session: ClientSession, pieces: Array) -> void:
 	house["next_serial"] = serial
 	house["layout"] = cleaned
 	save(int(house["owner"]))
-	field.furniture_state.clear()
+	# Unmoved pieces keep their seats and toggles; moved or removed ones were reset by the editor (housing.md 19).
+	var kept: Dictionary = {}
+	for piece: Dictionary in cleaned:
+		kept[int(piece["serial"])] = true
+	for state_serial: Variant in field.furniture_state.keys():
+		if not kept.has(int(state_serial)):
+			field.furniture_state.erase(state_serial)
 	_place_functional(field, house)
 	field.broadcast(Packet.housing_event(EVENT_LAYOUT, {"pieces": cleaned}))
 	_result(session, RESULT_SAVED)
+
+
+## Takes the newly placed pieces from [param inventory] and returns the removed ones ([param changes]: item id →
+## count, positive taken), the takes first; [param on_change] gets each tab's changed slots. False when a return
+## doesn't fit.
+static func _exchange(inventory: Inventory, changes: Dictionary[int, int], on_change: Callable) -> bool:
+	for item_id: int in changes:
+		if changes[item_id] > 0:
+			on_change.call(ItemData.get_tab(item_id), inventory.take_item(item_id, changes[item_id]))
+	for item_id: int in changes:
+		if changes[item_id] < 0:
+			var item: ItemData = Assets.item(item_id)
+			var changed: Dictionary = inventory.add(item_id, -changes[item_id], item.get_slot_max() if item != null else 1)
+			if changed.is_empty():
+				return false
+			on_change.call(ItemData.get_tab(item_id), changed)
+	return true
 
 
 static func get_limits(house: Dictionary) -> Array:
@@ -562,7 +618,7 @@ func _use_furniture(session: ClientSession, serial: int, kind: int, value: int) 
 		if int(entry["serial"]) == serial:
 			piece = entry
 	var item: ItemData = Assets.item(int(piece.get("item", 0)))
-	if item == null or item.furniture.is_empty():
+	if item == null or item.furniture.is_empty() or not _may_use(session, item, piece, kind, value):
 		return
 	var field: ServerField = session.field
 	var state: Dictionary = field.furniture_state.get_or_add(serial, {"kind": kind})
@@ -587,6 +643,32 @@ func _use_furniture(session: ClientSession, serial: int, kind: int, value: int) 
 		state["effect"] = true
 	field.broadcast(Packet.housing_event(EVENT_FURNITURE_STATE, {"serial": serial}.merged(state)))
 	state.erase("effect")
+
+
+## Whether [param session] may use [param piece] as [param kind] (audit HOME-26; housing.md 14): the kind fits the
+## item (a seat its seats, a toggle its states), not while decorating, a sit within the seat range (2·|dx| ≤ dist +
+## 24, |dy| ≤ 42, the client's stand-up bounds), a toggle near the piece and to the next state.
+func _may_use(session: ClientSession, item: ItemData, piece: Dictionary, kind: int, value: int) -> bool:
+	if session.field.house_editors.has(session.character.id):
+		return false
+	var dx: int = absi(session.character.x - int(piece["x"]))
+	var dy: int = absi(session.character.y - int(piece["y"]))
+	match kind:
+		FURNITURE_SEAT:
+			if (item.furniture.get("seats", []) as Array).is_empty():
+				return false
+			return value == 0 or (2 * dx <= int(item.furniture.get("dist", 0)) + SEAT_RANGE_SLACK and dy <= SEAT_RANGE_Y)
+		FURNITURE_TOGGLE:
+			var states: int = (item.furniture.get("selector", []) as Array).size()
+			if states <= 1:
+				return false
+			var current: int = int((session.field.furniture_state.get(int(piece["serial"]), {}) as Dictionary).get(
+					"state", 0))
+			@warning_ignore("integer_division")
+			var reach: int = int(item.info.get("width", 0)) / 2 + TOGGLE_REACH_X
+			return value == posmod(current + 1, states) and dx <= reach \
+					and dy <= int(item.info.get("height", 0)) + TOGGLE_REACH_Y
+	return false
 
 
 static func _nearest_free_seat(item: ItemData, piece: Dictionary, seated: Array, x: int) -> int:
