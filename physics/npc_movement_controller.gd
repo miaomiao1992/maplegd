@@ -21,7 +21,8 @@ var can_move: bool = false
 var _direction: int = 0
 var _decision_updates: int = 0
 var _accumulated_ms: int = 0
-var _random := RandomNumberGenerator.new()
+## The generator the idle / stroll decisions draw from (randomly seeded; a test can seed or replace it).
+var random := RandomNumberGenerator.new()
 
 
 ## Configures the NPC: whether it walks and the horizontal range ([param range_left]..[param range_right])
@@ -82,4 +83,4 @@ func _steer(horizontal: int) -> void:
 
 
 func _rand() -> int:
-	return _random.randi_range(0, RAND_MAX)
+	return random.randi_range(0, RAND_MAX)
