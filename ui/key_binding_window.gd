@@ -77,7 +77,6 @@ const CLOSE_BUTTON: String = "BtClose"
 const CLOSE_AT := Vector2(617, 6)
 const DRAG_HEIGHT: float = 20.0
 const HELD_ALPHA: float = 0.5
-const DOUBLE_CLICK_MS: int = 500
 const PRESET_BUTTONS: Array[String] = ["button:presetPage1", "button:presetPage2", "button:presetPage3"]
 ## StringPool 1756 / 1757 / 1758.
 const ASK_SAVE: String = "Do you want to save your changes?"
@@ -257,8 +256,8 @@ var _sent_quick_slot_keys: Array[int] = []
 ## The binding on the cursor and the key it came from (−1: the palette or outside).
 var _held: Array = []
 var _held_from: int = -1
-var _last_click_ms: int = 0
-var _last_click_scan: int = -1
+## Double-clicks (CW's 500 ms, same key).
+var _clicks := DoubleClick.new()
 
 
 func _init() -> void:
@@ -561,20 +560,19 @@ func _on_left_click(at: Vector2, scan: int) -> void:
 			select_view(tab.get_index() as View)
 			return
 	var now: int = Time.get_ticks_msec()
-	var double: bool = scan >= 0 and scan == _last_click_scan and now - _last_click_ms <= DOUBLE_CLICK_MS
-	_last_click_ms = now
-	_last_click_scan = scan
+	var double: bool = scan >= 0 and _clicks.is_double(scan, now)
+	_clicks.record(scan, now)
 	# A double-click on a bound key unbinds it: its first click picked the binding up from this key, so the
 	# second leaves it off instead of putting it back. A click that dropped a binding doesn't start one.
 	var target: int = int(KeyMapData.SHARED_KEYS.get(scan, scan))
 	if double and not _held.is_empty() and _held_from == target:
 		_held = []
 		_held_from = -1
-		_last_click_scan = -1
+		_clicks.reset()
 		_after_edit()
 		return
 	if scan >= 0 and not _held.is_empty():
-		_last_click_scan = -1
+		_clicks.reset()
 	if scan >= 0:
 		_click_key(scan)
 		return

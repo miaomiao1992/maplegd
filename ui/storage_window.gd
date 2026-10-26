@@ -68,7 +68,6 @@ const CONTENT_CODES: Array[int] = [9, 13, 15, 19, 24]
 ## The most mesos a character or a storage holds.
 const MESO_CAP: int = 499_999_999_999
 const DRAG_HEIGHT: float = 85.0
-const DOUBLE_CLICK_MS: int = 500
 
 @export var layout: UiLayoutData
 ## The keeper (its "trunkPut" / "trunkGet" fees) and the storage: slot count, mesos, tab → stored entries.
@@ -92,8 +91,8 @@ var _pending: bool = false
 var _canvas := Control.new()
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
-var _last_click_ms: int = -DOUBLE_CLICK_MS
-var _last_click: String = ""
+## Double-clicks (CW's 500 ms, same row).
+var _clicks := DoubleClick.new()
 
 var _repaint_queued: bool = false
 
@@ -367,22 +366,15 @@ func _gui_input(event: InputEvent) -> void:
 	if get_cell >= 0:
 		var index: int = (get_node(^"GetScroll") as UiScrollBar).first * COLUMNS + get_cell
 		_get_selected = index if index < _get_stored_list().size() else -1
-		if _get_selected >= 0 and _is_double_click("get%d" % index, now):
+		if _get_selected >= 0 and _clicks.press("get%d" % index, now):
 			_get_item()
 	var put_cell: int = _get_cell_at("gridPut_lt", click.position)
 	if put_cell >= 0:
 		var slot: int = (get_node(^"PutScroll") as UiScrollBar).first * COLUMNS + put_cell + 1
 		_put_selected = slot if inventory.get(PUT_TABS[_put_tab], { }).has(slot) else -1
-		if _put_selected >= 0 and _is_double_click("put%d" % slot, now):
+		if _put_selected >= 0 and _clicks.press("put%d" % slot, now):
 			_put_item()
 	_queue_repaint()
-
-
-func _is_double_click(key: String, now: int) -> bool:
-	var double: bool = key == _last_click and now - _last_click_ms < DOUBLE_CLICK_MS
-	_last_click = "" if double else key
-	_last_click_ms = now
-	return double
 
 
 ## The grid cell under [param at] (0..29), or −1.

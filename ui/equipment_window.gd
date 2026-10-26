@@ -69,8 +69,6 @@ const SHADOW: String = "canvas:shadow"
 const HELD_OFFSET := Vector2(-16, 16)
 ## The dragged copy's alpha (put_color 0x80FFFFFF; ui.md "Dragging"), the inventory's too.
 const HELD_ALPHA: float = 0.5
-const DOUBLE_CLICK_MS: int = 500
-const DOUBLE_CLICK_BOX: float = 4.0
 ## Slot names → body part (the position is −part, −(100 + part) on the Deco tab).
 const PARTS: Dictionary[String, int] = {
 	"cap": 1,
@@ -121,8 +119,8 @@ var _line_text: String = ""
 
 ## The worn item picked up: its position (0 for none).
 var _held_position: int = 0
-var _last_press_ms: int = -DOUBLE_CLICK_MS
-var _last_press_at := Vector2.ZERO
+## Double-clicks (CW's 500 ms, same spot).
+var _clicks := DoubleClick.new()
 
 
 func _init() -> void:
@@ -389,10 +387,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_press(at: Vector2) -> void:
-	var now: int = Time.get_ticks_msec()
-	var double: bool = now - _last_press_ms <= DOUBLE_CLICK_MS and at.distance_to(_last_press_at) <= DOUBLE_CLICK_BOX
-	_last_press_ms = -DOUBLE_CLICK_MS if double else now
-	_last_press_at = at
+	var double: bool = _clicks.press_at(at, Time.get_ticks_msec())
 	var tab: int = _get_tab_at(at)
 	if tab >= 0:
 		select_tab(tab)

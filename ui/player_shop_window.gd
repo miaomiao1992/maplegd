@@ -43,7 +43,6 @@ const OWN_COLOR := Color8(0x21, 0x37, 0x54)
 const OTHER_COLOR := Color8(0x00, 0x66, 0x99)
 const INPUT_LIMIT: int = 70
 const DRAG_HEIGHT: float = 20.0
-const DOUBLE_CLICK_MS: int = 500
 const SCENE_NAME: String = "PlayerShopWindow"
 const BUTTONS: Array[String] = [
 	"sellerinfo",
@@ -77,8 +76,8 @@ var _avatars: Array[Avatar] = []
 var _list_scroll: UiScrollBar
 var _log: RoomChatLog
 var _input: LineEdit
-var _last_click_ms: int = 0
-var _last_click_row: int = -1
+## Double-clicks (CW's 500 ms, same row).
+var _clicks := DoubleClick.new()
 
 
 func _init() -> void:
@@ -424,10 +423,10 @@ func _gui_input(event: InputEvent) -> void:
 			var index: int = _list_scroll.first + row
 			if index < listings.size():
 				var now: int = Time.get_ticks_msec()
-				if index == _last_click_row and now - _last_click_ms < DOUBLE_CLICK_MS:
+				var double: bool = _clicks.is_double(index, now)
+				_clicks.record(index, now)
+				if double:
 					listing_activated.emit(index)
-				_last_click_row = index
-				_last_click_ms = now
 				selected = index
 				refresh()
 		else:

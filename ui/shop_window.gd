@@ -108,7 +108,6 @@ const RESULT_TEXTS: Dictionary[int, String] = {
 }
 const UNKNOWN_ERROR: String = "An unknown error prevented\r\nthe trade from completing."
 const SILENT_CODES: Array[int] = [0, 10, 16]
-const DOUBLE_CLICK_MS: int = 500
 ## The window drags by its top strip.
 const DRAG_HEIGHT: float = 64.0
 ## Where the NPC and the character stand in the top boxes; NPC 614 (the 24 Hr Mobile Store) plays "shop".
@@ -137,8 +136,8 @@ var _buy_tab: int = 0
 var _buy_selected: int = -1
 var _sell_selected: int = -1
 var _pending: bool = false
-var _last_click_ms: int = -DOUBLE_CLICK_MS
-var _last_click_row: String = ""
+## Double-clicks (CW's 500 ms, same row).
+var _clicks := DoubleClick.new()
 ## The overlay the script draws on: above the image's pieces, below the buttons and scroll bars.
 var _canvas := Control.new()
 var _tool_tips: Array[ItemToolTip] = []
@@ -521,22 +520,15 @@ func _gui_input(event: InputEvent) -> void:
 		var index: int = (get_node(^"BuyScroll") as UiScrollBar).first + row
 		if index < _get_buy_rows().size():
 			_buy_selected = index
-			if _is_double_click("buy%d" % index, now):
+			if _clicks.press("buy%d" % index, now):
 				_buy()
 	elif click.position.x >= SELL_LEFT and click.position.x < SELL_RIGHT:
 		var index: int = (get_node(^"SellScroll") as UiScrollBar).first + row
 		if index < _get_sell_items().size():
 			_sell_selected = index
-			if _is_double_click("sell%d" % index, now):
+			if _clicks.press("sell%d" % index, now):
 				_sell()
 	_queue_repaint()
-
-
-func _is_double_click(key: String, now: int) -> bool:
-	var double: bool = key == _last_click_row and now - _last_click_ms < DOUBLE_CLICK_MS
-	_last_click_row = "" if double else key
-	_last_click_ms = now
-	return double
 
 
 ## The pane row under y, or −1.

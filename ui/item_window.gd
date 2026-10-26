@@ -214,9 +214,6 @@ const CLEANSER_CURSOR: int = 22
 const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 203, 205, 210, 221, 237, 245]
 ## The meso drop's request gap, checked on OK.
 const MESO_GAP_MS: int = 200
-## A second press this soon and this close (the system double-click time and box) is a double-click.
-const DOUBLE_CLICK_MS: int = 500
-const DOUBLE_CLICK_BOX: float = 4.0
 const COOLDOWN_FRAMES: String = "cooltime"
 const COOLDOWN_TABS: Array[int] = [ItemData.Tab.USE, ItemData.Tab.CASH]
 ## Meso drops (decomp/spec/items.md 10).
@@ -280,8 +277,8 @@ var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
 ## Running cooldowns: item or group id → [end (Time ms), duration ms].
 var _cooldowns: Dictionary[int, Array] = { }
 ## The last press that could start a double-click (its time and place), cleared after one.
-var _last_press_ms: int = -DOUBLE_CLICK_MS
-var _last_press_at := Vector2.ZERO
+## Double-clicks (CW's 500 ms, same spot).
+var _clicks := DoubleClick.new()
 
 
 ## An inventory window for the current client: its saved scene, else one built from the converted image.
@@ -517,7 +514,7 @@ func _gui_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				var tab: int = _get_tab_at(button.position)
 				var slot: int = _get_slot_at(button.position)
-				if _is_double_click(button.position) and _held_slot != 0:
+				if _clicks.press_at(button.position, Time.get_ticks_msec()) and _held_slot != 0:
 					var held: int = _held_slot
 					_let_go()
 					if is_trading.call():
@@ -755,22 +752,6 @@ func _arrange(sorted: bool) -> void:
 		return
 	gate.pending = true
 	arrange_requested.emit(current_tab, sorted)
-
-
-## Whether a press at [param at] is the second of a double-click; the press is remembered otherwise, and a
-## double-click's second press can't start another.
-func _is_double_click(at: Vector2) -> bool:
-	var now: int = Time.get_ticks_msec()
-	var near: bool = (
-		at.x >= _last_press_at.x - DOUBLE_CLICK_BOX and at.x < _last_press_at.x + DOUBLE_CLICK_BOX
-		and at.y >= _last_press_at.y - DOUBLE_CLICK_BOX and at.y < _last_press_at.y + DOUBLE_CLICK_BOX
-	)
-	if now - _last_press_ms <= DOUBLE_CLICK_MS and near:
-		_last_press_ms = -DOUBLE_CLICK_MS
-		return true
-	_last_press_ms = now
-	_last_press_at = at
-	return false
 
 
 ## Item (or group) [param item_id]'s cooldown started, lasting [param duration_ms], or ended ([param removed]).

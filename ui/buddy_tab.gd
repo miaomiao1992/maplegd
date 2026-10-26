@@ -124,8 +124,6 @@ const NONE_AT := Vector2(26, 3)
 const NAME_WIDTH: float = 94.0
 const JOB_WIDTH: float = 86.0
 const FONT_SIZE: int = 12
-## Two clicks on one row this close together are a double-click.
-const DOUBLE_CLICK_MS: int = 500
 const OFFLINE_COLOR := Color8(0xA5, 0xA5, 0xA5)
 const STATUS_RIGHT: float = 286.0
 const FOOTER_TOP: float = 316.0
@@ -185,9 +183,9 @@ var _count_glyphs: Array[TextureRect] = []
 var _views: Array[ItemView] = []
 var _location: String = ""
 var _panel: BuddyGroupPanel
-var _last_click_ms: int = -1000
 var _tool_tip: TextToolTip
-var _last_click_id: int = 0
+## Double-clicks (CW's 500 ms, same buddy).
+var _clicks := DoubleClick.new()
 
 
 ## Adds the tab's nodes (saved with the window's scene).
@@ -530,15 +528,15 @@ func _on_rows_input(event: InputEvent) -> void:
 	else:
 		var entry: Dictionary = item.entry
 		var now: int = Time.get_ticks_msec()
-		if int(entry["id"]) == _last_click_id and now - _last_click_ms < DOUBLE_CLICK_MS:
+		var double: bool = _clicks.is_double(int(entry["id"]), now)
+		_clicks.record(int(entry["id"]), now)
+		if double:
 			_activate(entry)
 		elif int(entry["id"]) != selected_id:
 			selected_id = int(entry["id"])
 			_location = ""
 			if buddy_client.is_online(entry):
 				buddy_client.request(Packet.BUDDY_FIND, { "character_id": selected_id })
-		_last_click_ms = now
-		_last_click_id = int(entry["id"])
 	refresh()
 
 

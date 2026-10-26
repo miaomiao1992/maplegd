@@ -59,7 +59,6 @@ const EXPIRE_MS: int = 600000
 ## QuestAlarm_cnt and QuestAlarm_0.. (the ids in display order), QuestAlarm_autoregister, QuestAlarm_opened.
 const SAVE_PATH: String = "user://quest_helper.cfg"
 const SAVE_KEY: String = "g0_%d_%08X"
-const DOUBLE_CLICK_MS: int = 500
 const MAPLE_ISLAND_AREA: int = 1
 const VICTORIA_FIRST_MAP: int = 10000000
 ## StringPool 2540, 2819, 2820.
@@ -91,8 +90,8 @@ var added_ms: Dictionary[int, int] = { }
 ## Quests BtDelete excluded from auto adds this session.
 var excluded: Dictionary[int, bool] = { }
 
-var _last_click_ms: int = -DOUBLE_CLICK_MS
-var _last_click_quest: int = -1
+## Double-clicks (CW's 500 ms, same quest).
+var _clicks := DoubleClick.new()
 var _bt_auto: TextureButton
 var _auto_on_art: Texture2D
 var _auto_off_art: Texture2D
@@ -550,10 +549,5 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	# A click keeps an auto-added quest for good; a double-click opens its detail.
 	added_ms.erase(quest_id)
-	var now: int = Time.get_ticks_msec()
-	if quest_id == _last_click_quest and now - _last_click_ms < DOUBLE_CLICK_MS:
-		_last_click_quest = -1
+	if _clicks.press(quest_id, Time.get_ticks_msec()):
 		detail_requested.emit(quest_id)
-	else:
-		_last_click_quest = quest_id
-		_last_click_ms = now

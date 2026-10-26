@@ -14,7 +14,6 @@ signal activated(index: int)
 
 const COLUMNS: int = 6
 const PITCH := Vector2(38, 37)
-const DOUBLE_CLICK_MS: int = 500
 ## Where each panel's count starts on its slot.
 const LOCKER_COUNT_AT := Vector2(0, 19)
 const INVENTORY_COUNT_AT := Vector2(1, 19)
@@ -30,8 +29,8 @@ var selected_keys: Dictionary = { }
 var hide_single_count: bool = false
 var stats: CharacterStats
 var _scroll: UiScrollBar
-var _last_click_ms: int = -1000000
-var _last_click_index: int = -1
+## Double-clicks (CW's 500 ms, same target).
+var _clicks := DoubleClick.new()
 var _tips: Array[ItemToolTip] = []
 var _tip_key: String = ""
 var _hovered: int = -1
@@ -163,14 +162,10 @@ func _gui_input(event: InputEvent) -> void:
 	var index: int = _index_at(click.position)
 	if index < 0:
 		return
-	var now: int = Time.get_ticks_msec()
-	if index == _last_click_index and now - _last_click_ms < DOUBLE_CLICK_MS:
-		_last_click_index = -1
+	if _clicks.press(index, Time.get_ticks_msec()):
 		selected_keys[get_key(entries[index])] = true
 		activated.emit(index)
 	else:
-		_last_click_index = index
-		_last_click_ms = now
 		var key: String = get_key(entries[index])
 		if selected_keys.has(key):
 			selected_keys.erase(key)
