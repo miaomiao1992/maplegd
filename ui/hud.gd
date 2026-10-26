@@ -59,10 +59,96 @@ const SCREEN_EFFECT_SHIFT := Vector2(0, -40)
 const MESSAGES_FROM_CORNER := Vector2(346, 235)
 ## The saved scene with the HUD's layers.
 const SCENE_PATH: String = "res://ui/hud.tscn"
+## The scrolling notice's text ("" for none); kept across maps (the HUD is made again on each).
+static var ticker_text: String = ""
 
+# The HUD's own parts.
 var status_bar: StatusBar
 ## Turns key presses into actions, menus, skills and items by the character's key map.
 var key_router := KeyRouter.new()
+## The chat log, kept from map to map.
+var chat_log := ChatLog.new()
+var side_messages := SideMessages.create()
+## The buff icons (top-right, behind the windows).
+var buff_tray := BuffTray.new()
+## The map's item weather and its floating notice.
+var weather_view := WeatherView.new()
+var float_notice := FloatNotice.new()
+## The quest progress lines over the field ("Maple Leaf 2 / 30").
+var quest_notices := QuestProgressNotices.new()
+## When the shown weather started (Time.get_ticks_msec; a new one waits 2000 ms).
+var weather_started_ms: int = -WeatherItems.START_GAP_MS
+## World-coordinate effects drawn over the whole world and the buff icons, under popups and windows: your own
+## level-up (map-rendering.md 13b, raw z 0). Its transform follows [member get_world_transform].
+var world_overlay := Node2D.new()
+## The client's one exclusive request gate (the inventory and the revive window share it).
+var exclusive_gate := ExclusiveGate.new()
+## The screenshot key's shots.
+var screenshots := Screenshots.new()
+## The game controller (Options → controller).
+var controller := ControllerInput.new()
+
+# Set by the field.
+## Whether the current map forces its resolution (the Options window then refuses a new one, SP 4691).
+var is_resolution_locked: Callable = func() -> bool:
+	return false
+## The current map (for the world map), set by the field.
+var get_map_id: Callable = func() -> int:
+	return 0
+## The current map's name (set by the field; the buddy list shows it).
+var get_map_name: Callable = func() -> String:
+	return ""
+## The local character's id (set by the field).
+var get_character_id: Callable = func() -> int:
+	return 0
+## The character's look (set by the field; the equipment window's Beauty tab names it).
+var look_source: Callable = func() -> Array:
+	return []
+## Maps world canvas coordinates to window pixels (the camera and the world view's stretch); set by the field.
+var get_world_transform: Callable
+## The party, for the user list (set by the field).
+var party_client: PartyClient
+## The buddy list and blacklist, for the user list (set by the field).
+var buddy_client: BuddyClient
+## The character's items and stats the link tooltip compares with (set by the field).
+var inventory_view: Dictionary:
+	get:
+		return cursor_followers.inventory_view
+	set(value):
+		cursor_followers.inventory_view = value
+var character_stats: CharacterStats:
+	get:
+		return cursor_followers.character_stats
+	set(value):
+		cursor_followers.character_stats = value
+
+# The components (see each class).
+## The windows: adding, toggling and raising them ([HudWindows]).
+var windows: HudWindows
+## The modal dialogs (notices, Yes / No, prompts, NPC dialogs) and the revive window.
+var dialogs: DialogHost
+## Esc's stack of open windows ([EscapeStack]).
+var escape_stack: EscapeStack
+## The windows' saved positions ([PlacementTracker]).
+var placement: PlacementTracker
+## The shop and storage window, the Cash Shop, the right-click menus and the dev tools ([RoomHost]).
+var rooms: RoomHost
+## The fade notices, the ticker and the field timer ([FadeNoticeStack]).
+var fade_notices: FadeNoticeStack
+## The menu functions, Picture Mode, Mute, screenshots and the controller ([MenuActions]).
+var menu_actions: MenuActions
+## The screen message lines ([ScreenMessages]).
+var screen_messages: ScreenMessages
+## The carried skill icon and the item link tooltip at the cursor ([CursorFollowers]).
+var cursor_followers: CursorFollowers
+
+# Read-only views of the components' windows and state.
+var item_window: ItemWindow:
+	get:
+		return windows.item_window
+var equipment_window: EquipmentWindow:
+	get:
+		return windows.equipment_window
 var stat_window: StatWindow:
 	get:
 		return windows.stat_window
@@ -78,12 +164,12 @@ var quick_slot: QuickSlotWindow:
 var quick_slot_keys_dialog: QuickSlotKeysDialog:
 	get:
 		return windows.quick_slot_keys_dialog
-var item_window: ItemWindow:
-	get:
-		return windows.item_window
 var quest_window: QuestWindow:
 	get:
 		return windows.quest_window
+var quest_helper: QuestHelper:
+	get:
+		return windows.quest_helper
 var minimap: MinimapWindow:
 	get:
 		return windows.minimap
@@ -96,19 +182,6 @@ var channel_window: ChannelWindow:
 var options_window: OptionsWindow:
 	get:
 		return windows.options_window
-## The screenshot key's shots.
-var screenshots := Screenshots.new()
-## The game controller (Options → controller).
-var controller := ControllerInput.new()
-## Whether the current map forces its resolution (the Options window then refuses a new one, SP 4691).
-var is_resolution_locked: Callable = func() -> bool:
-	return false
-## The current map (for the world map), set by the field.
-var get_map_id: Callable = func() -> int:
-	return 0
-var quest_helper: QuestHelper:
-	get:
-		return windows.quest_helper
 ## The Party HP window, shown while the character is in a party and Display HP is on (the default).
 var party_hp_window: PartyHpWindow:
 	get:
@@ -129,48 +202,31 @@ var citizenship_info_window: CitizenshipInfoWindow:
 var show_party_hp_window: bool:
 	get:
 		return windows.show_party_hp_window
-## The party, for the user list (set by the field).
-var party_client: PartyClient
-## The buddy list and blacklist, for the user list (set by the field).
-var buddy_client: BuddyClient
-## The local character's id (set by the field).
-var get_character_id: Callable = func() -> int:
-	return 0
-## The current map's name (set by the field; the buddy list shows it).
-var get_map_name: Callable = func() -> String:
-	return ""
-## The field timer while one runs ([method show_field_timer]).
-var field_timer: FieldTimer:
-	get:
-		return fade_notices.field_timer
-var equipment_window: EquipmentWindow:
-	get:
-		return windows.equipment_window
-## The character's look (set by the field; the equipment window's Beauty tab names it).
-var look_source: Callable = func() -> Array:
-	return []
-## The revive window while it shows ([method show_revive]).
-var revive_window: ReviveWindow:
-	get:
-		return dialogs.revive_window
-## The client's one exclusive request gate (the inventory and the revive window share it).
-var exclusive_gate := ExclusiveGate.new()
-## The modal dialogs (notices, Yes / No, prompts, NPC dialogs) and the revive window.
-var dialogs: DialogHost
-var side_messages := SideMessages.create()
-## The buff icons (top-right, behind the windows).
-var buff_tray := BuffTray.new()
-## The chat log, kept from map to map.
-var chat_log := ChatLog.new()
-
 ## The NPC script dialog showing, if any.
 var npc_dialog: NpcDialog:
 	get:
 		return dialogs.npc_dialog
+## The revive window while it shows ([method show_revive]).
+var revive_window: ReviveWindow:
+	get:
+		return dialogs.revive_window
 ## The open NPC shop or storage window, if any (one unique dialog at a time).
 var trade_window: Control:
 	get:
 		return rooms.trade_window
+## The Cash Shop stage while it shows ([method show_cash_shop]).
+var cash_shop_stage: CashShopStage:
+	get:
+		return rooms.cash_shop_stage
+## The field timer while one runs ([method show_field_timer]).
+var field_timer: FieldTimer:
+	get:
+		return fade_notices.field_timer
+## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows ([MenuActions]).
+var picture_mode: bool:
+	get:
+		return menu_actions.picture_mode
+
 ## The HUD's root (sized to the window at the UI scale) and its layers (see the class doc).
 var _root: Control
 var _overlay_layer: Control
@@ -179,55 +235,8 @@ var _window_layer: Control
 var _notices: Control
 var _modal_layer: Control
 var _menus: Control
-## Picture Mode (key function 48): all UI and the cursor hidden, only the field shows ([MenuActions]).
-var picture_mode: bool:
-	get:
-		return menu_actions.picture_mode
-## The menu functions, Picture Mode, Mute, screenshots and the controller ([MenuActions]).
-var menu_actions: MenuActions
-## The character's items and stats the link tooltip compares with (set by the field).
-var inventory_view: Dictionary:
-	get:
-		return cursor_followers.inventory_view
-	set(value):
-		cursor_followers.inventory_view = value
-var character_stats: CharacterStats:
-	get:
-		return cursor_followers.character_stats
-	set(value):
-		cursor_followers.character_stats = value
-## The map's item weather and its floating notice.
-var weather_view := WeatherView.new()
-var float_notice := FloatNotice.new()
-## The quest progress lines over the field ("Maple Leaf 2 / 30").
-var quest_notices := QuestProgressNotices.new()
-## When the shown weather started (Time.get_ticks_msec; a new one waits 2000 ms).
-var weather_started_ms: int = -WeatherItems.START_GAP_MS
-## The screen message lines ([ScreenMessages]).
-var screen_messages: ScreenMessages
-## The Cash Shop stage while it shows ([method show_cash_shop]).
-var cash_shop_stage: CashShopStage:
-	get:
-		return rooms.cash_shop_stage
-## World-coordinate effects drawn over the whole world and the buff icons, under popups and windows: your own
-## level-up (map-rendering.md 13b, raw z 0). Its transform follows [member get_world_transform].
-var world_overlay := Node2D.new()
-## Maps world canvas coordinates to window pixels (the camera and the world view's stretch); set by the field.
-var get_world_transform: Callable
 ## The status bar's Menu / Shortcut popups and the tooltips, above every window (the Popups layer).
 var _popups: Control
-## Esc's stack of open windows ([EscapeStack]).
-var escape_stack: EscapeStack
-## The windows' saved positions ([PlacementTracker]).
-var placement: PlacementTracker
-## The windows: adding, toggling and raising them ([HudWindows]).
-var windows: HudWindows
-## The shop and storage window, the Cash Shop, the right-click menus and the dev tools ([RoomHost]).
-var rooms: RoomHost
-## The fade notices, the ticker and the field timer ([FadeNoticeStack]).
-var fade_notices: FadeNoticeStack
-## The carried skill icon and the item link tooltip at the cursor ([CursorFollowers]).
-var cursor_followers: CursorFollowers
 
 
 ## A new HUD from its saved scene.
@@ -429,10 +438,6 @@ func is_text_input_focused() -> bool:
 ## Adds the admin dev tools [param window] (hidden; Esc closes it through [param close]).
 func add_dev_tools_window(window: Control, close: Callable) -> void:
 	rooms.add_dev_tools_window(window, close)
-
-
-## The scrolling notice's text ("" for none); kept across maps (the HUD is made again on each).
-static var ticker_text: String = ""
 
 
 ## Shows the scrolling notice [param text] above the windows ("" hides it).
@@ -818,12 +823,6 @@ func _ready() -> void:
 	_fit()
 	# Every button sounds (audio.md 10); the hook stays after the login stage leaves.
 	UiSounds.watch(get_tree())
-
-
-## Gives [param node], when it's a button, the UI sounds (kept for field/house_selection_panel.gd; [UiSounds] hooks
-## every button added to the tree).
-static func add_button_sounds(node: Node) -> void:
-	UiSounds.add_to(node)
 
 
 ## The open windows' positions are saved when the game closes (the client writes them on exit).
