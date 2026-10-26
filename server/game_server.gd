@@ -867,7 +867,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	ServerDevTools.send_state(session)
 	# A GM's scrolling notice, on login.
 	if first_stage and world != null and not world.ticker.is_empty():
-		session.send_to_client(Packet.notice_ticker(world.ticker))
+		session.send_to_client(ChatPackets.notice_ticker(world.ticker))
 	# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
 	session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
 	for tab: int in session.character.inventory.tabs:

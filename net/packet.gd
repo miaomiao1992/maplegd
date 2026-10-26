@@ -524,10 +524,6 @@ const QUEST_NO_MESOS: int = 15
 const QUEST_MESO_CAP: int = 16
 const QUEST_EXPIRED: int = 20
 
-## Chat flags (decomp/notes/research_passes/social_chat.md): bit 0 logs the line, bit 1 shows the balloon. The
-## client always sends both; the server sends both for normal chat.
-const CHAT_LOG: int = 1
-const CHAT_BALLOON: int = 2
 
 ## MESSAGE types.
 const MESSAGE_DROP_PICKUP: int = 0
@@ -1150,10 +1146,6 @@ static func quest_ex(quest_id: int, value: String) -> Dictionary:
 	return { "op": QUEST_EX, "quest_id": quest_id, "value": value }
 
 
-static func notice_line(text: String) -> Dictionary:
-	return { "op": NOTICE_LINE, "text": text }
-
-
 static func citizenship_effect(type: int, town: int, amount: int) -> Dictionary:
 	return { "op": USER_EFFECT, "type": type, "town": town, "amount": amount }
 
@@ -1205,10 +1197,6 @@ static func script_item(tab: int, slot: int, item_id: int) -> Dictionary:
 
 static func notice(text: String) -> Dictionary:
 	return { "op": NOTICE, "text": text }
-
-
-static func chat_line(text: String, type: int) -> Dictionary:
-	return { "op": CHAT_LINE, "text": text, "type": type }
 
 
 static func inventory_slots(counts: Dictionary) -> Dictionary:
@@ -1347,98 +1335,8 @@ static func user_hurt(character_id: int, hit_message: Dictionary) -> Dictionary:
 	}
 
 
-static func whisper(target: String, text: String) -> Dictionary:
-	return { "op": WHISPER, "target": target, "text": text }
-
-
-## [param blocked]: the target blacklisted the sender (or blocks whispers).
-static func whisper_result(target: String, found: bool, blocked: bool = false) -> Dictionary:
-	return { "op": WHISPER_RESULT, "target": target, "found": found, "blocked": blocked }
-
-
-static func whisper_in(
-	sender_name: String,
-	channel: int,
-	channel_name: String,
-	same_channel: bool,
-	text: String,
-	from_gm: bool = false,
-) -> Dictionary:
-	return {
-		"op": WHISPER_IN,
-		"name": sender_name,
-		"channel": channel,
-		"channel_name": channel_name,
-		"same_channel": same_channel,
-		"text": text,
-		"gm": from_gm,
-	}
-
-
-static func whisper_block(sender_name: String) -> Dictionary:
-	return { "op": WHISPER_BLOCK, "name": sender_name }
-
-
-static func megaphone_sent() -> Dictionary:
-	return { "op": MEGAPHONE_SENT }
-
-
-static func command(line: String) -> Dictionary:
-	return { "op": COMMAND, "line": line }
-
-
-static func notice_ticker(text: String) -> Dictionary:
-	return { "op": NOTICE_TICKER, "text": text }
-
-
 static func shutdown() -> Dictionary:
 	return { "op": SHUTDOWN }
-
-
-static func item_megaphone(
-	slot: int,
-	item_id: int,
-	lines: PackedStringArray,
-	links: Array,
-	whisper_icon: bool,
-) -> Dictionary:
-	return {
-		"op": MEGAPHONE,
-		"slot": slot,
-		"item_id": item_id,
-		"text": lines[0] if not lines.is_empty() else "",
-		"lines": Array(lines),
-		"links": links,
-		"whisper": whisper_icon,
-	}
-
-
-static func megaphone(slot: int, item_id: int, text: String, whisper_icon: bool) -> Dictionary:
-	return { "op": MEGAPHONE, "slot": slot, "item_id": item_id, "text": text, "whisper": whisper_icon }
-
-
-## An item megaphone's line(s): "lines" of {"text" ("Name : text"), "item" ({"item_id", "data"} or empty)}.
-static func item_megaphone_line(double: bool, lines: Array[Dictionary], channel: int, whisper_icon: bool) -> Dictionary:
-	return {
-		"op": MEGAPHONE_LINE,
-		"kind": Megaphones.KIND_ITEM,
-		"double": double,
-		"lines": lines,
-		"channel": channel,
-		"whisper": whisper_icon,
-	}
-
-
-static func megaphone_line(kind: int, text: String, channel: int, whisper_icon: bool) -> Dictionary:
-	return { "op": MEGAPHONE_LINE, "kind": kind, "text": text, "channel": channel, "whisper": whisper_icon }
-
-
-static func group_chat(kind: int, recipients: Array, text: String) -> Dictionary:
-	return { "op": GROUP_CHAT, "kind": kind, "recipients": recipients, "text": text }
-
-
-static func group_chat_line(kind: int, character_id: int, sender_name: String, text: String) -> Dictionary:
-	return { "op": GROUP_CHAT_LINE, "kind": kind, "character_id": character_id, "name": sender_name, "text": text }
 
 
 static func emotion(expression: int, duration_ms: int) -> Dictionary:
@@ -1510,15 +1408,6 @@ static func attack(
 		"bullet": bullet,
 		"soul_arrow": soul_arrow,
 	}
-
-
-static func chat(text: String) -> Dictionary:
-	return { "op": CHAT, "text": text, "flags": CHAT_LOG | CHAT_BALLOON }
-
-
-## [param name] (character [param character_id]) said [param text] on the map.
-static func user_chat(character_id: int, name: String, admin: bool, text: String, flags: int) -> Dictionary:
-	return { "op": USER_CHAT, "character_id": character_id, "name": name, "admin": admin, "text": text, "flags": flags }
 
 
 ## [param result]: [constant HIT_RESULT_HIT], [constant HIT_RESULT_MISS] (avoided) or [constant HIT_RESULT_GUARD]

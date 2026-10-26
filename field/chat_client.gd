@@ -78,7 +78,7 @@ func _on_command_entered(line: String) -> void:
 		and not field.pet_client.run_command(line)
 		and not field.whisper_client.run_command(line) and not run_command(line)
 	):
-		send(Packet.command(line))
+		send(ChatPackets.command(line))
 
 
 ## A megaphone or super megaphone from Cash [param slot]: the text dialog, then the line goes out.
@@ -89,13 +89,13 @@ func _ask_megaphone(slot: int, item_id: int) -> void:
 			if field.connection != null and hud.exclusive_gate.begin(field.player_stats.hp > 0):
 				# Sending plays UseShopItem (social.md "Megaphones and notices" 1).
 				Sfx.play(field, "Game/UseShopItem")
-				field.connection.send(Packet.megaphone(slot, item_id, text, whisper)),
+				field.connection.send(ChatPackets.megaphone(slot, item_id, text, whisper)),
 	)
 
 
 ## Sends a line typed in the chat input as map chat.
 func _on_chat_submitted(text: String) -> void:
-	send(Packet.chat(text))
+	send(ChatPackets.chat(text))
 	# The line may be a command for the pet (it's still sent as chat; pets.md "Speech and actions" 1).
 	if field.pet_client != null:
 		field.pet_client.try_command(text)
@@ -150,14 +150,14 @@ func _show_user_chat(message: Dictionary) -> void:
 		return
 	var flags: int = int(message["flags"])
 	var line: String = CHAT_LINE % [message["name"], message["text"]]
-	if flags & Packet.CHAT_LOG:
+	if flags & ChatPackets.LOG:
 		hud.chat_log.add_chat_line(
 			line,
 			ChatType.ADMIN if message["admin"] else ChatType.NORMAL,
 			str(message["name"]),
 			str(message["text"]),
 		)
-	if flags & Packet.CHAT_BALLOON:
+	if flags & ChatPackets.BALLOON:
 		show_balloon(int(message["character_id"]), line)
 
 
@@ -273,7 +273,7 @@ func _open_item_megaphone(slot: int, item_id: int) -> void:
 			hud.exclusive_gate.begin(field.player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS)
 			Sfx.play(field, "Game/UseShopItem")
 			# The dialog closes when the line goes out (MEGAPHONE_SENT).
-			field.connection.send(Packet.item_megaphone(slot, item_id, lines, links, whisper)),
+			field.connection.send(ChatPackets.item_megaphone(slot, item_id, lines, links, whisper)),
 	)
 	hud.show_room(dialog, dialog.queue_free)
 	_item_megaphone = dialog

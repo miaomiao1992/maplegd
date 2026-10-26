@@ -129,7 +129,7 @@ func test_the_goto_command_changes_the_map() -> void:
 	await client.start("Hero", World.EMPTY_HOUSE)
 	var field: Field = client.field
 	var old_mobs: Array[Mob] = field.mobs.duplicate()
-	client.connection.send(Packet.command("/goto kerning"))
+	client.connection.send(ChatPackets.command("/goto kerning"))
 	assert_true(await World.wait_for_map(client, World.KERNING), "the map changed")
 	client.step(5)
 	await wait_process_frames(2)
@@ -157,7 +157,7 @@ func test_a_map_change_while_a_drop_is_leaving() -> void:
 	client.step(2)
 	assert_eq(drop.state, DropView.State.LEAVING, "flying to the client")
 	assert_true(field.drops.is_empty())
-	client.connection.send(Packet.command("/goto kerning"))
+	client.connection.send(ChatPackets.command("/goto kerning"))
 	assert_true(await World.wait_for_map(client, World.KERNING))
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(drop), "it went with the old map")
@@ -175,7 +175,7 @@ func test_a_time_limit_map_shows_the_field_timer() -> void:
 	assert_true(is_instance_valid(timer) and timer.is_inside_tree())
 	var left_ms: int = timer.end_ms - field.time_ms
 	assert_between(left_ms, 5939000, 5940000, "5940 s left")
-	client.connection.send(Packet.command("/goto kerning"))
+	client.connection.send(ChatPackets.command("/goto kerning"))
 	assert_true(await World.wait_for_map(client, World.KERNING))
 	assert_null(field.hud.field_timer, "a map change ends it")
 
@@ -217,7 +217,7 @@ func test_weather_shows_and_clears() -> void:
 	session.send_to_client(Packet.weather(WEATHER_ITEM, "Bob", "again", 10))
 	client.step(1)
 	assert_eq(field.hud.weather_view.item_id, WEATHER_ITEM)
-	client.connection.send(Packet.command("/goto kerning"))
+	client.connection.send(ChatPackets.command("/goto kerning"))
 	assert_true(await World.wait_for_map(client, World.KERNING))
 	assert_eq(field.hud.weather_view.item_id, 0, "the map change cleared it")
 

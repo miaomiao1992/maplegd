@@ -178,9 +178,9 @@ func test_megaphone_reaches_the_channel_only() -> void:
 	harness.step(shouter)
 	Harness.take(near)
 	Harness.take(far)
-	harness.send(shouter, Packet.megaphone(1, MEGAPHONE, "hello all", false))
+	harness.send(shouter, ChatPackets.megaphone(1, MEGAPHONE, "hello all", false))
 	var replies: Array[Dictionary] = harness.step(shouter)
-	var line: Dictionary = Packet.megaphone_line(
+	var line: Dictionary = ChatPackets.megaphone_line(
 		Megaphones.KIND_MEGAPHONE,
 		"Shouter : hello all",
 		0,
@@ -188,7 +188,7 @@ func test_megaphone_reaches_the_channel_only() -> void:
 	)
 	var expected: Array[Dictionary] = [
 		Packet.inventory_operation(ItemData.Tab.CASH, { 1: [MEGAPHONE, 1] }, true),
-		Packet.megaphone_sent(),
+		ChatPackets.megaphone_sent(),
 		line,
 	]
 	assert_eq(replies, expected)
@@ -200,14 +200,14 @@ func test_megaphone_refusals() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Quiet", 10)
 	var session: ClientSession = harness.join("Quiet", Helpers.HENESYS, stats, [], { MEGAPHONE: 1 })
 	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
-	harness.send(session, Packet.megaphone(1, MEGAPHONE, "   ", false))
+	harness.send(session, ChatPackets.megaphone(1, MEGAPHONE, "   ", false))
 	assert_eq(harness.step(session), refused, "empty text")
 	harness.send(
 		session,
-		Packet.megaphone(1, MEGAPHONE, "x".repeat(Megaphones.MAX_LENGTH + 1), false),
+		ChatPackets.megaphone(1, MEGAPHONE, "x".repeat(Megaphones.MAX_LENGTH + 1), false),
 	)
 	assert_eq(harness.step(session), refused, "too long")
-	harness.send(session, Packet.megaphone(2, MEGAPHONE, "hi", false))
+	harness.send(session, ChatPackets.megaphone(2, MEGAPHONE, "hi", false))
 	assert_eq(harness.step(session), refused, "an empty slot")
 	assert_eq(session.character.inventory.count_item(MEGAPHONE), 1)
 

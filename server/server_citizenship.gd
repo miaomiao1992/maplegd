@@ -122,7 +122,7 @@ static func promote(server: GameServer, session: ClientSession) -> bool:
 	set_town(session, town, { "grade": grade + 1 })
 	session.send_to_client(Packet.citizenship_effect(Packet.USER_EFFECT_CITIZENSHIP_GRADE_UP, town, 0))
 	if grade + 1 == Citizenship.MAX_GRADE and server.world != null:
-		var line: Dictionary = Packet.notice_line(
+		var line: Dictionary = ChatPackets.notice_line(
 			HONOR_ANNOUNCEMENT % [character.stats.character_name, Citizenship.TOWN_NAMES[town]]
 		)
 		for other: ClientSession in server.get_world_sessions():

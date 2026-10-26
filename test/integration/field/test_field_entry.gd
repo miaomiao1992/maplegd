@@ -257,16 +257,16 @@ func test_chat_reaches_everyone_cut_to_the_limit() -> void:
 	var second: ClientSession = harness.join("Hearer", Helpers.HENESYS)
 	harness.step(first)
 	var long_line: String = "a".repeat(80)
-	harness.send(first, Packet.chat(long_line))
-	harness.send(first, Packet.chat("   "))
-	harness.send(first, Packet.chat("café"))
+	harness.send(first, ChatPackets.chat(long_line))
+	harness.send(first, ChatPackets.chat("   "))
+	harness.send(first, ChatPackets.chat("café"))
 	harness.tick()
-	var expected: Dictionary = Packet.user_chat(
+	var expected: Dictionary = ChatPackets.user_chat(
 		first.character.id,
 		"Talker",
 		false,
 		"a".repeat(ServerField.CHAT_MAX_LENGTH),
-		Packet.CHAT_LOG | Packet.CHAT_BALLOON,
+		ChatPackets.LOG | ChatPackets.BALLOON,
 	)
 	assert_eq(Harness.take(first), [expected] as Array[Dictionary])
 	assert_eq(Harness.take(second), [expected] as Array[Dictionary])

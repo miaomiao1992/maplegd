@@ -113,7 +113,7 @@ static func choose(client: ClientFixture, item: int, ticks: int = 3) -> void:
 
 ## Sends GM command [param line] ("/mesos Hero 100") and steps.
 static func command(client: ClientFixture, line: String, ticks: int = 3) -> void:
-	client.connection.send(Packet.command(line))
+	client.connection.send(ChatPackets.command(line))
 	client.step(ticks)
 
 

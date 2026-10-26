@@ -132,7 +132,7 @@ func test_another_characters_chat_shows_in_the_log_and_a_balloon() -> void:
 	var bob: ClientSession = client.join_other("Bob", ServerHarness.HENESYS)
 	client.step(3)
 	var before: int = client.log_lines().size()
-	client.harness.send(bob, Packet.chat("hello Hero"))
+	client.harness.send(bob, ChatPackets.chat("hello Hero"))
 	client.step(3)
 	assert_eq(
 		client.log_lines_since(before),
@@ -150,7 +150,7 @@ func test_another_characters_chat_shows_in_the_log_and_a_balloon() -> void:
 		"the balloon shows the line in the plain style",
 	)
 	# A second line replaces the balloon.
-	client.harness.send(bob, Packet.chat("again"))
+	client.harness.send(bob, ChatPackets.chat("again"))
 	client.step(3)
 	await wait_process_frames(1)
 	balloons = client.balloons_over(remote_of(bob))
@@ -188,7 +188,7 @@ func test_own_map_chat_sends_the_line_and_echoes_it() -> void:
 	ServerHarness.take(bob)
 	var before: int = client.log_lines().size()
 	client.field.hud.status_bar.chat_input.submitted.emit("hi all")
-	assert_eq(client.sent_with_op(Packet.CHAT), [Packet.chat("hi all")] as Array[Dictionary])
+	assert_eq(client.sent_with_op(Packet.CHAT), [ChatPackets.chat("hi all")] as Array[Dictionary])
 	client.step(3)
 	assert_eq(
 		client.log_lines_since(before),

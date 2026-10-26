@@ -111,7 +111,7 @@ func test_a_citizen_of_honor_is_announced_to_the_world() -> void:
 	ann.character.stats.level = 57
 	Social.drain(harness, [ann, ben])
 	assert_true(ServerCitizenship.promote(harness.server, ann))
-	var line: Dictionary = Packet.notice_line(
+	var line: Dictionary = ChatPackets.notice_line(
 		"Let us all congratulate Ann for becoming a Citizen of Honor in Henesys!"
 	)
 	assert_eq(Harness.with_op(Harness.take(ben), Packet.NOTICE_LINE), [line])

@@ -15,11 +15,11 @@ func before_each() -> void:
 
 
 func _line(text: String) -> Dictionary:
-	return Packet.chat_line(text, ChatLog.SYSTEM)
+	return ChatPackets.chat_line(text, ChatLog.SYSTEM)
 
 
 func _run(session: ClientSession, line: String) -> Array[Dictionary]:
-	harness.send(session, Packet.command(line))
+	harness.send(session, ChatPackets.command(line))
 	return harness.step(session)
 
 
@@ -149,18 +149,18 @@ func test_notice_sets_the_ticker_for_everyone() -> void:
 	Harness.take(admin)
 	assert_eq(
 		_run(admin, "/notice Server maintenance soon"),
-		[Packet.notice_ticker("Server maintenance soon")],
+		[ChatPackets.notice_ticker("Server maintenance soon")],
 	)
 	assert_eq(
 		Harness.take(other),
-		[Packet.notice_ticker("Server maintenance soon")] as Array[Dictionary],
+		[ChatPackets.notice_ticker("Server maintenance soon")] as Array[Dictionary],
 	)
 	assert_eq(harness.world.ticker, "Server maintenance soon")
 	var late: ClientSession = Helpers.connect_to(harness, "Late")
 	var entry: Array[Dictionary] = Helpers.enter(harness, late, Helpers.HENESYS)
 	assert_eq(
 		Harness.first_op(entry, Packet.NOTICE_TICKER),
-		Packet.notice_ticker("Server maintenance soon"),
+		ChatPackets.notice_ticker("Server maintenance soon"),
 	)
 	_run(admin, "/notice")
 	assert_eq(harness.world.ticker, "")
@@ -378,6 +378,6 @@ func test_uptime_on_a_lone_channel() -> void:
 	lone.tick(30)
 	session.take_from_server()
 	lone.tick(65000)
-	session.send_to_server(Packet.command("/uptime"))
+	session.send_to_server(ChatPackets.command("/uptime"))
 	lone.tick(30)
 	assert_eq(Harness.take(session), [_line("Server uptime: 0d 0h 1m 5s.")] as Array[Dictionary])

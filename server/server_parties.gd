@@ -145,7 +145,7 @@ func relay_chat(session: ClientSession, message: Dictionary) -> void:
 		var recipient: ClientSession = _world.find_session_by_id(int(recipient_id))
 		if recipient != null and recipient != session and party.has_member(recipient.character.id):
 			recipient.send_to_client(
-				Packet.group_chat_line(
+				ChatPackets.group_chat_line(
 					Packet.GROUP_PARTY,
 					session.character.id,
 					session.character.stats.character_name,

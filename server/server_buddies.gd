@@ -199,7 +199,7 @@ func relay_chat(session: ClientSession, message: Dictionary) -> void:
 			and not _find_entry(get_social(other.character)["buddies"], session.character.id).is_empty()
 		):
 			other.send_to_client(
-				Packet.group_chat_line(
+				ChatPackets.group_chat_line(
 					Packet.GROUP_BUDDY,
 					session.character.id,
 					session.character.stats.character_name,

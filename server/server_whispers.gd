@@ -11,7 +11,7 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 	var text: String = TextFilter.keep_typable(str(message.get("text", ""))).left(ServerParties.CHAT_LIMIT)
 	var target: ClientSession = world.find_session_by_name(target_name) if world != null else null
 	if target == null or target == session or text.is_empty():
-		session.send_to_client(Packet.whisper_result(target_name, false))
+		session.send_to_client(ChatPackets.whisper_result(target_name, false))
 		return
 	# A target that blacklisted the sender auto-replies like the Whispers option (social.md Whispers 5): the sender
 	# gets the usual echo, then "disabled whispers" (SP 139); GMs bypass it.
@@ -19,15 +19,15 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 		ServerBuddies.is_blacklisted(target.character, session.character.stats.character_name)
 		and not session.character.stats.is_gm()
 	):
-		session.send_to_client(Packet.whisper_result(target.character.stats.character_name, true))
-		session.send_to_client(Packet.whisper_result(target.character.stats.character_name, false, true))
+		session.send_to_client(ChatPackets.whisper_result(target.character.stats.character_name, true))
+		session.send_to_client(ChatPackets.whisper_result(target.character.stats.character_name, false, true))
 		return
 	# Appearing offline hides the target from whispers.
 	if bool(ServerBuddies.get_social(target.character)["invisible"]):
-		session.send_to_client(Packet.whisper_result(target_name, false))
+		session.send_to_client(ChatPackets.whisper_result(target_name, false))
 		return
 	target.send_to_client(
-		Packet.whisper_in(
+		ChatPackets.whisper_in(
 			session.character.stats.character_name,
 			session.channel,
 			world.get_channel_name(session.channel),
@@ -36,7 +36,7 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 			session.character.stats.is_gm(),
 		)
 	)
-	session.send_to_client(Packet.whisper_result(target.character.stats.character_name, true))
+	session.send_to_client(ChatPackets.whisper_result(target.character.stats.character_name, true))
 
 
 ## [param session]'s client dropped a whisper from "name" (its Whispers option is off): the sender hears it's
@@ -44,7 +44,7 @@ static func whisper(world: WorldServer, session: ClientSession, message: Diction
 static func block(world: WorldServer, session: ClientSession, message: Dictionary) -> void:
 	var sender: ClientSession = world.find_session_by_name(str(message.get("name", ""))) if world != null else null
 	if sender != null and sender != session:
-		sender.send_to_client(Packet.whisper_result(session.character.stats.character_name, false, true))
+		sender.send_to_client(ChatPackets.whisper_result(session.character.stats.character_name, false, true))
 
 
 ## A find request ([constant Packet.FIND]: "target"): the Cash Shop (SP 135), the map when the target is on this

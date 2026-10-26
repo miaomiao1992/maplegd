@@ -176,8 +176,8 @@ func test_cw_opcodes_keep_their_numbers() -> void:
 
 ## Map chat always asks for the log line and the balloon (social_chat.md).
 func test_chat_sends_log_and_balloon_flags() -> void:
-	assert_eq(Packet.chat("x")["flags"], Packet.CHAT_LOG | Packet.CHAT_BALLOON)
-	assert_eq(Packet.CHAT_LOG | Packet.CHAT_BALLOON, 3)
+	assert_eq(ChatPackets.chat("x")["flags"], ChatPackets.LOG | ChatPackets.BALLOON)
+	assert_eq(ChatPackets.LOG | ChatPackets.BALLOON, 3)
 
 
 ## field.md "Portals and map transfer" 3-4 / "Death and revive" 2: target -1 by portal, 0 revives.
@@ -248,7 +248,7 @@ func test_quest_records_are_copies() -> void:
 
 
 func test_item_megaphone_text_is_its_first_line() -> void:
-	var message: Dictionary = Packet.item_megaphone(
+	var message: Dictionary = ChatPackets.item_megaphone(
 		1,
 		5076000,
 		PackedStringArray(["a", "b"]),
@@ -257,8 +257,8 @@ func test_item_megaphone_text_is_its_first_line() -> void:
 	)
 	assert_eq(message["text"], "a")
 	assert_eq(message["lines"], ["a", "b"])
-	assert_eq(Packet.item_megaphone(1, 5076000, PackedStringArray(), [], true)["text"], "")
-	assert_eq(Packet.item_megaphone_line(true, [], 0, false)["kind"], Megaphones.KIND_ITEM)
+	assert_eq(ChatPackets.item_megaphone(1, 5076000, PackedStringArray(), [], true)["text"], "")
+	assert_eq(ChatPackets.item_megaphone_line(true, [], 0, false)["kind"], Megaphones.KIND_ITEM)
 
 
 func test_channel_changed_unpacks_the_position() -> void:

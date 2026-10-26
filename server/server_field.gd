@@ -670,12 +670,12 @@ func handle_chat(session: ClientSession, message: Dictionary) -> void:
 		return
 	var character: ServerCharacter = session.character
 	_broadcast(
-		Packet.user_chat(
+		ChatPackets.user_chat(
 			character.id,
 			character.stats.character_name,
 			false,
 			text,
-			Packet.CHAT_LOG | Packet.CHAT_BALLOON,
+			ChatPackets.LOG | ChatPackets.BALLOON,
 		)
 	)
 

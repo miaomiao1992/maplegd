@@ -30,7 +30,7 @@ func test_a_whisper_to_the_client_is_logged_and_remembered() -> void:
 	await client.start("Hero", ServerHarness.HENESYS)
 	var bob: ClientSession = client.join_other("Bob", 10001002)
 	var before: int = client.log_lines().size()
-	client.harness.send(bob, Packet.whisper("Hero", "psst"))
+	client.harness.send(bob, ChatPackets.whisper("Hero", "psst"))
 	client.step(3)
 	assert_eq(client.log_lines_since(before), [[ChatType.WHISPER, "Bob>> psst"]] as Array[Array])
 	assert_eq(client.field.whisper_client.history, ["Bob"] as Array[String])
@@ -46,7 +46,7 @@ func test_a_whisper_from_the_client_echoes_on_the_answer() -> void:
 	client.field.hud.status_bar.chat_input.group_submitted.emit(ChatInput.WHISPER_TARGET, "hey Bob")
 	assert_eq(
 		client.sent_with_op(Packet.WHISPER),
-		[Packet.whisper("Bob", "hey Bob")] as Array[Dictionary],
+		[ChatPackets.whisper("Bob", "hey Bob")] as Array[Dictionary],
 	)
 	assert_eq(client.log_lines_since(before), [] as Array[Array], "no echo yet")
 	client.step(3)
@@ -190,7 +190,7 @@ func test_a_megaphone_from_another_character_is_logged() -> void:
 	var bob: ClientSession = join_level_ten("Bob", 10001002)
 	var slot: int = PeopleFixture.give(bob, MEGAPHONE)
 	var before: int = client.log_lines().size()
-	client.harness.send(bob, Packet.megaphone(slot, MEGAPHONE, "selling stuff", false))
+	client.harness.send(bob, ChatPackets.megaphone(slot, MEGAPHONE, "selling stuff", false))
 	client.step(3)
 	assert_eq(
 		client.log_lines_since(before),
@@ -211,7 +211,7 @@ func test_a_super_megaphone_carries_the_channel_badge() -> void:
 	var bob: ClientSession = join_level_ten("Bob", 10001002)
 	var slot: int = PeopleFixture.give(bob, SUPER_MEGAPHONE)
 	var before: int = client.log_lines().size()
-	client.harness.send(bob, Packet.megaphone(slot, SUPER_MEGAPHONE, "world hello", true))
+	client.harness.send(bob, ChatPackets.megaphone(slot, SUPER_MEGAPHONE, "world hello", true))
 	client.step(3)
 	assert_eq(
 		client.log_lines_since(before),

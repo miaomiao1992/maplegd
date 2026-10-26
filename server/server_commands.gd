@@ -111,7 +111,7 @@ static func _find(command: String) -> Array:
 
 
 static func _reply(session: ClientSession, text: String) -> void:
-	session.send_to_client(Packet.chat_line(text, ChatType.SYSTEM))
+	session.send_to_client(ChatPackets.chat_line(text, ChatType.SYSTEM))
 
 
 static func _world(server: GameServer) -> WorldServer:
@@ -269,7 +269,7 @@ static func _notice(server: GameServer, text: String) -> void:
 		return
 	world.ticker = text
 	for other: ClientSession in world.get_all_sessions():
-		other.send_to_client(Packet.notice_ticker(text))
+		other.send_to_client(ChatPackets.notice_ticker(text))
 
 
 static func _get_account(server: GameServer, session: ClientSession, target_name: String) -> void:

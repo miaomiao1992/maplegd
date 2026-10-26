@@ -54,7 +54,7 @@ static func use(server: GameServer, session: ClientSession, slot: int) -> void:
 			var palette: int = MYSTERY_PALETTE if item_id == Aurora.PALETTE_COUPON else PALETTE_CLEANSER
 			var cash_slot: int = give_expiring(session, palette, 1, COUPON_ITEM_DAYS)
 			if cash_slot == 0:
-				session.send_to_client(Packet.notice_line(AuroraStampShopScript.CASH_FULL))
+				session.send_to_client(ChatPackets.notice_line(AuroraStampShopScript.CASH_FULL))
 				GameServer.unlock(session)
 				return
 			GameServer.consume(session, ItemData.Tab.USE, slot)

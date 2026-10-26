@@ -350,7 +350,7 @@ func test_pick_up_rights_are_the_leaders_to_set() -> void:
 
 func test_party_chat_reaches_listed_members_only() -> void:
 	make_party()
-	var line: Dictionary = Packet.group_chat(
+	var line: Dictionary = ChatPackets.group_chat(
 		Packet.GROUP_PARTY,
 		[leader.character.id, member.character.id, loner.character.id],
 		"z".repeat(80),
@@ -359,13 +359,13 @@ func test_party_chat_reaches_listed_members_only() -> void:
 	assert_eq(replies[0], [] as Array[Dictionary], "no echo")
 	assert_eq(
 		replies[1],
-		[Packet.group_chat_line(Packet.GROUP_PARTY, leader.character.id, "Leader", "z".repeat(70))],
+		[ChatPackets.group_chat_line(Packet.GROUP_PARTY, leader.character.id, "Leader", "z".repeat(70))],
 	)
 	assert_eq(replies[2], [] as Array[Dictionary], "not a member")
 
 
 func test_party_chat_without_a_party_goes_nowhere() -> void:
-	var line: Dictionary = Packet.group_chat(Packet.GROUP_PARTY, [member.character.id], "hi")
+	var line: Dictionary = ChatPackets.group_chat(Packet.GROUP_PARTY, [member.character.id], "hi")
 	assert_eq(Social.exchange(harness, loner, line, everyone())[1], [] as Array[Dictionary])
 
 

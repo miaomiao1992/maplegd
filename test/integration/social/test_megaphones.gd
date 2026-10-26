@@ -35,7 +35,7 @@ func everyone() -> Array[ClientSession]:
 
 func shout(item_id: int, text: String, whisper: bool = true, count: int = 1) -> Array:
 	var slot: int = Social.give(ann, item_id, count)
-	return Social.exchange(harness, ann, Packet.megaphone(slot, item_id, text, whisper), everyone())
+	return Social.exchange(harness, ann, ChatPackets.megaphone(slot, item_id, text, whisper), everyone())
 
 
 func lines(messages: Array) -> Array[Dictionary]:
@@ -52,7 +52,7 @@ func test_megaphone_ids() -> void:
 
 func test_a_megaphone_reaches_its_channel_only() -> void:
 	var replies: Array = shout(MEGAPHONE, "  hello channel  ")
-	var line: Dictionary = Packet.megaphone_line(
+	var line: Dictionary = ChatPackets.megaphone_line(
 		Megaphones.KIND_MEGAPHONE,
 		"Ann : hello channel",
 		0,
@@ -67,7 +67,7 @@ func test_a_megaphone_reaches_its_channel_only() -> void:
 
 func test_a_super_megaphone_reaches_the_world_with_the_channel_and_icon() -> void:
 	var replies: Array = shout(SUPER, "world!", false)
-	var line: Dictionary = Packet.megaphone_line(Megaphones.KIND_SUPER, "Ann : world!", 0, false)
+	var line: Dictionary = ChatPackets.megaphone_line(Megaphones.KIND_SUPER, "Ann : world!", 0, false)
 	for index: int in 3:
 		assert_eq(lines(replies[index]), [line])
 
@@ -97,7 +97,7 @@ func test_refusals_only_free_the_client() -> void:
 	var wrong: Array = Social.exchange(
 		harness,
 		ann,
-		Packet.megaphone(29, MEGAPHONE, "hi", true),
+		ChatPackets.megaphone(29, MEGAPHONE, "hi", true),
 		everyone(),
 	)
 	assert_eq(wrong[0], refused, "empty slot")
@@ -113,7 +113,7 @@ func test_an_item_megaphone_links_an_item_with_its_data() -> void:
 	var stats: Dictionary = { "incSTR": 2 }
 	var sword: int = int(ann.character.inventory.add(Social.SWORD, 1, 1, stats).keys()[0])
 	var slot: int = Social.give(ann, ITEM_MEGAPHONE)
-	var message: Dictionary = Packet.item_megaphone(
+	var message: Dictionary = ChatPackets.item_megaphone(
 		slot,
 		ITEM_MEGAPHONE,
 		PackedStringArray(["look at this"]),
@@ -121,7 +121,7 @@ func test_an_item_megaphone_links_an_item_with_its_data() -> void:
 		true,
 	)
 	var replies: Array = Social.exchange(harness, ann, message, everyone())
-	var expected: Dictionary = Packet.item_megaphone_line(
+	var expected: Dictionary = ChatPackets.item_megaphone_line(
 		false,
 		[{ "text": "Ann : look at this", "item": { "item_id": Social.SWORD, "data": stats } }],
 		0,
@@ -132,7 +132,7 @@ func test_an_item_megaphone_links_an_item_with_its_data() -> void:
 
 func test_a_double_item_megaphone_sends_two_lines_and_skips_an_empty_second() -> void:
 	var slot: int = Social.give(ann, DOUBLE_ITEM)
-	var message: Dictionary = Packet.item_megaphone(
+	var message: Dictionary = ChatPackets.item_megaphone(
 		slot,
 		DOUBLE_ITEM,
 		PackedStringArray(["one", "two", "three"]),
@@ -141,7 +141,7 @@ func test_a_double_item_megaphone_sends_two_lines_and_skips_an_empty_second() ->
 	)
 	var shown: Array = lines(Social.exchange(harness, ann, message, everyone())[1])[0]["lines"]
 	assert_eq(shown, [{ "text": "Ann : one", "item": { } }, { "text": "Ann : two", "item": { } }])
-	message = Packet.item_megaphone(slot, DOUBLE_ITEM, PackedStringArray(["solo"]), [], true)
+	message = ChatPackets.item_megaphone(slot, DOUBLE_ITEM, PackedStringArray(["solo"]), [], true)
 	shown = lines(Social.exchange(harness, ann, message, everyone())[1])[0]["lines"]
 	assert_eq(shown, [{ "text": "Ann : solo", "item": { } }])
 	assert_true(bool(lines(Social.exchange(harness, ann, message, everyone())[1])[0]["double"]))

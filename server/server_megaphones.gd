@@ -54,12 +54,14 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 		session.send_to_client(Packet.inventory_operation(ItemData.Tab.CASH, { slot: [item_id, int(left[1])] }, true))
 	else:
 		GameServer.unlock(session)
-	session.send_to_client(Packet.megaphone_sent())
+	session.send_to_client(ChatPackets.megaphone_sent())
 	var line: String = "%s : %s" % [character.stats.character_name, text]
 	if kind == Megaphones.KIND_MEGAPHONE:
 		for other: ClientSession in server.sessions:
 			if other.character != null:
-				other.send_to_client(Packet.megaphone_line(Megaphones.KIND_MEGAPHONE, line, session.channel, false))
+				other.send_to_client(
+					ChatPackets.megaphone_line(Megaphones.KIND_MEGAPHONE, line, session.channel, false)
+				)
 		return
 	var whisper: bool = bool(message.get("whisper", true))
 	var shown: Array[Dictionary] = []
@@ -80,10 +82,10 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 			continue
 		if kind == Megaphones.KIND_ITEM:
 			other.send_to_client(
-				Packet.item_megaphone_line(item_id in Megaphones.DOUBLE_ITEM, shown, session.channel, whisper)
+				ChatPackets.item_megaphone_line(item_id in Megaphones.DOUBLE_ITEM, shown, session.channel, whisper)
 			)
 		else:
-			other.send_to_client(Packet.megaphone_line(Megaphones.KIND_SUPER, line, session.channel, whisper))
+			other.send_to_client(ChatPackets.megaphone_line(Megaphones.KIND_SUPER, line, session.channel, whisper))
 
 
 ## The item a link ([tab, slot]) names in [param character]'s inventory: {"item_id", "data"} (its own data, e.g. an
