@@ -5,7 +5,6 @@
 class_name ServerFame
 extends RefCounted
 
-const MIN_LEVEL: int = 10
 ## A month, for the once-a-month-per-target rule (30 days, assumed).
 const MONTH_SECONDS: int = 30 * 24 * 60 * 60
 
@@ -58,7 +57,7 @@ static func give(session: ClientSession, message: Dictionary) -> void:
 	if target == null or target == session:
 		session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_BAD_NAME))
 		return
-	if giver.stats.level < MIN_LEVEL:
+	if giver.stats.level < Fame.MIN_LEVEL:
 		session.send_to_client(Packet.fame_result(Packet.FAME_RESULT_LOW_LEVEL))
 		return
 	var social: Dictionary = ServerBuddies.get_social(giver)

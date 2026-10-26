@@ -2975,7 +2975,7 @@ func _show_fame_result(message: Dictionary) -> void:
 		Packet.FAME_RESULT_BAD_NAME:
 			text = FAME_BAD_NAME
 		Packet.FAME_RESULT_LOW_LEVEL:
-			text = FAME_LOW_LEVEL % ServerFame.MIN_LEVEL
+			text = FAME_LOW_LEVEL % Fame.MIN_LEVEL
 		Packet.FAME_RESULT_TODAY:
 			text = FAME_TODAY
 			_fame_blocked = true
