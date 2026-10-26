@@ -1,0 +1,3 @@
+# Snapshots are compared byte for byte, and some hold CRLF from game text:
+# git must never convert their line endings.
+*.txt -text
