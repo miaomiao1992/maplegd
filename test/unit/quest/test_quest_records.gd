@@ -64,11 +64,11 @@ func test_offered_pool_quests() -> void:
 
 
 func test_record_text_round_trip() -> void:
-	var values: Dictionary = Citizenship.parse("st1=1;gr1=4;ct1=2500;junk;x=a=b")
+	var values: Dictionary = QuestRecords.parse_ex("st1=1;gr1=4;ct1=2500;junk;x=a=b")
 	assert_eq(values, { "st1": "1", "gr1": "4", "ct1": "2500", "x": "a=b" })
-	assert_eq(Citizenship.format(values), "ct1=2500;gr1=4;st1=1;x=a=b", "keys sorted")
-	assert_eq(Citizenship.parse(""), { })
-	assert_eq(Citizenship.format({ }), "")
+	assert_eq(QuestRecords.format_ex(values), "ct1=2500;gr1=4;st1=1;x=a=b", "keys sorted")
+	assert_eq(QuestRecords.parse_ex(""), { })
+	assert_eq(QuestRecords.format_ex({ }), "")
 
 
 func test_towns_and_active_grade() -> void:

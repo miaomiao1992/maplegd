@@ -53,7 +53,7 @@ func test_megaphone_ids() -> void:
 func test_a_megaphone_reaches_its_channel_only() -> void:
 	var replies: Array = shout(MEGAPHONE, "  hello channel  ")
 	var line: Dictionary = Packet.megaphone_line(
-		ServerMegaphones.KIND_MEGAPHONE,
+		Megaphones.KIND_MEGAPHONE,
 		"Ann : hello channel",
 		0,
 		false,
@@ -67,12 +67,7 @@ func test_a_megaphone_reaches_its_channel_only() -> void:
 
 func test_a_super_megaphone_reaches_the_world_with_the_channel_and_icon() -> void:
 	var replies: Array = shout(SUPER, "world!", false)
-	var line: Dictionary = Packet.megaphone_line(
-		ServerMegaphones.KIND_SUPER,
-		"Ann : world!",
-		0,
-		false,
-	)
+	var line: Dictionary = Packet.megaphone_line(Megaphones.KIND_SUPER, "Ann : world!", 0, false)
 	for index: int in 3:
 		assert_eq(lines(replies[index]), [line])
 

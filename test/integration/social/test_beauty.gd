@@ -28,7 +28,7 @@ func before_each() -> void:
 
 func album_request(action: int, tab: int, slot: int) -> Dictionary:
 	harness.send(styler, Packet.beauty_album(action, tab, slot))
-	var replies: Array[Dictionary] = harness.step(styler, ServerBeautyAlbum.GAP_MS)
+	var replies: Array[Dictionary] = harness.step(styler, BeautyAlbum.GAP_MS)
 	return Harness.first_op(replies, Packet.BEAUTY_ALBUM_STATE)
 
 
@@ -87,63 +87,48 @@ func test_a_new_album_has_three_open_slots_per_tab() -> void:
 
 func test_saving_applying_and_deleting_a_look() -> void:
 	styler.character.appearance["hair"] = 30030
-	var state: Dictionary = album_request(ServerBeautyAlbum.SAVE, 0, 1)
-	assert_eq(int(state["result"]), ServerBeautyAlbum.OK)
+	var state: Dictionary = album_request(BeautyAlbum.SAVE, 0, 1)
+	assert_eq(int(state["result"]), BeautyAlbum.OK)
 	assert_eq(state["album"]["0"]["slots"], { "1": 30030 })
-	assert_eq(int(album_request(ServerBeautyAlbum.SAVE, 0, 1)["result"]), ServerBeautyAlbum.IN_USE)
+	assert_eq(int(album_request(BeautyAlbum.SAVE, 0, 1)["result"]), BeautyAlbum.IN_USE)
 	styler.character.appearance["hair"] = 30000
-	state = album_request(ServerBeautyAlbum.APPLY, 0, 1)
+	state = album_request(BeautyAlbum.APPLY, 0, 1)
 	assert_eq(int(styler.character.appearance["hair"]), 30030)
 	assert_eq(state["album"]["0"]["slots"], { "1": 30000 }, "the current look takes the slot")
-	state = album_request(ServerBeautyAlbum.DELETE, 0, 1)
+	state = album_request(BeautyAlbum.DELETE, 0, 1)
 	assert_eq(state["album"]["0"]["slots"], { })
-	assert_eq(int(album_request(ServerBeautyAlbum.DELETE, 0, 1)["result"]), ServerBeautyAlbum.EMPTY)
-	assert_eq(int(album_request(ServerBeautyAlbum.APPLY, 0, 1)["result"]), ServerBeautyAlbum.EMPTY)
+	assert_eq(int(album_request(BeautyAlbum.DELETE, 0, 1)["result"]), BeautyAlbum.EMPTY)
+	assert_eq(int(album_request(BeautyAlbum.APPLY, 0, 1)["result"]), BeautyAlbum.EMPTY)
 
 
 func test_a_slot_past_the_open_ones_is_not_open() -> void:
-	assert_eq(
-		int(album_request(ServerBeautyAlbum.SAVE, 0, 3)["result"]),
-		ServerBeautyAlbum.NOT_OPEN,
-	)
+	assert_eq(int(album_request(BeautyAlbum.SAVE, 0, 3)["result"]), BeautyAlbum.NOT_OPEN)
 
 
 func test_requests_three_seconds_apart() -> void:
-	harness.send(styler, Packet.beauty_album(ServerBeautyAlbum.SAVE, 0, 0))
+	harness.send(styler, Packet.beauty_album(BeautyAlbum.SAVE, 0, 0))
 	harness.tick()
-	harness.send(styler, Packet.beauty_album(ServerBeautyAlbum.SAVE, 2, 0))
+	harness.send(styler, Packet.beauty_album(BeautyAlbum.SAVE, 2, 0))
 	var replies: Array[Dictionary] = harness.step(styler)
 	var states: Array[Dictionary] = Harness.with_op(replies, Packet.BEAUTY_ALBUM_STATE)
-	assert_eq(int(states[-1]["result"]), ServerBeautyAlbum.TOO_SOON)
+	assert_eq(int(states[-1]["result"]), BeautyAlbum.TOO_SOON)
 
 
 func test_the_album_works_in_towns_only() -> void:
 	harness.server.set_field(styler, NON_TOWN)
 	harness.send(styler, Packet.enter_field(NON_TOWN))
 	harness.tick()
-	assert_eq(
-		int(album_request(ServerBeautyAlbum.SAVE, 0, 0)["result"]),
-		ServerBeautyAlbum.NOT_IN_TOWN,
-	)
+	assert_eq(int(album_request(BeautyAlbum.SAVE, 0, 0)["result"]), BeautyAlbum.NOT_IN_TOWN)
 
 
 func test_a_film_opens_a_slot_until_the_tab_is_full() -> void:
 	var slot: int = Social.give(styler, 5553000, 2)
-	assert_eq(
-		int(album_request(ServerBeautyAlbum.FILM, 0, slot)["result"]),
-		ServerBeautyAlbum.FILM_USED,
-	)
+	assert_eq(int(album_request(BeautyAlbum.FILM, 0, slot)["result"]), BeautyAlbum.FILM_USED)
 	assert_eq(int(ServerBeautyAlbum.get_album(styler.character)["0"]["open"]), 4)
 	assert_eq(styler.character.inventory.count_item(5553000), 1)
 	ServerBeautyAlbum.get_album(styler.character)["0"]["open"] = 24
-	assert_eq(
-		int(album_request(ServerBeautyAlbum.FILM, 0, slot)["result"]),
-		ServerBeautyAlbum.FILMS_FULL,
-	)
-	assert_eq(
-		int(album_request(ServerBeautyAlbum.FILM, 0, 29)["result"]),
-		ServerBeautyAlbum.NO_ITEM,
-	)
+	assert_eq(int(album_request(BeautyAlbum.FILM, 0, slot)["result"]), BeautyAlbum.FILMS_FULL)
+	assert_eq(int(album_request(BeautyAlbum.FILM, 0, 29)["result"]), BeautyAlbum.NO_ITEM)
 
 
 ## Ms. Tan: her greeting (Next), the skin choice dialog without the current
@@ -154,16 +139,16 @@ func test_the_skin_care_salon_changes_the_skin_for_a_coupon() -> void:
 	ServerNpcs.run_script(harness.server, styler, script, MS_TAN)
 	var greeting: Dictionary = Harness.first_op(Harness.take(styler), Packet.NPC_DIALOG)
 	assert_eq(int(greeting["npc_id"]), MS_TAN)
-	harness.send(styler, Packet.npc_dialog_reply(NpcScript.SAY, NpcScript.NEXT))
+	harness.send(styler, Packet.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
 	var choice: Dictionary = Harness.first_op(harness.step(styler), Packet.NPC_DIALOG)
-	assert_eq(int(choice["type"]), NpcScript.STYLE_CHOICE)
+	assert_eq(int(choice["type"]), NpcDialogs.STYLE_CHOICE)
 	assert_eq(choice["styles"], [1, 2, 3, 4, 5, 6], "skin 0 is the current one")
-	harness.send(styler, Packet.npc_dialog_reply(NpcScript.STYLE_CHOICE, 3))
+	harness.send(styler, Packet.npc_dialog_reply(NpcDialogs.STYLE_CHOICE, 3))
 	var replies: Array[Dictionary] = harness.step(styler)
 	assert_eq(int(styler.character.appearance["skin"]), 3)
 	assert_false(styler.character.inventory.has(SKIN_COUPON))
 	var result: Dictionary = Harness.first_op(replies, Packet.NPC_DIALOG)
-	assert_eq(int(result["type"]), NpcScript.STYLE_RESULT)
+	assert_eq(int(result["type"]), NpcDialogs.STYLE_RESULT)
 	assert_eq(str(result["text"]), BeautySalonScript.RESULT_TEXTS["skin"])
 
 
@@ -171,7 +156,7 @@ func test_the_salon_refuses_without_a_coupon() -> void:
 	var script: NpcScript = (load(ServerNpcs.SCRIPT_PATH % MS_TAN) as GDScript).new() as NpcScript
 	ServerNpcs.run_script(harness.server, styler, script, MS_TAN)
 	Harness.take(styler)
-	harness.send(styler, Packet.npc_dialog_reply(NpcScript.SAY, NpcScript.NEXT))
+	harness.send(styler, Packet.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
 	var refusal: Dictionary = Harness.first_op(harness.step(styler), Packet.NPC_DIALOG)
 	assert_true(str(refusal["text"]).contains(BeautySalonScript.NO_COUPON))
 	assert_eq(int(styler.character.appearance.get("skin", 0)), 0)

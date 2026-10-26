@@ -253,7 +253,7 @@ func test_item_megaphone_text_is_its_first_line() -> void:
 	assert_eq(message["text"], "a")
 	assert_eq(message["lines"], ["a", "b"])
 	assert_eq(Packet.item_megaphone(1, 5076000, PackedStringArray(), [], true)["text"], "")
-	assert_eq(Packet.item_megaphone_line(true, [], 0, false)["kind"], ServerMegaphones.KIND_ITEM)
+	assert_eq(Packet.item_megaphone_line(true, [], 0, false)["kind"], Megaphones.KIND_ITEM)
 
 
 func test_channel_changed_unpacks_the_position() -> void:

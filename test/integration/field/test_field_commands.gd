@@ -105,9 +105,9 @@ func test_goto_a_place_or_a_list() -> void:
 	assert_has(unknown, _line("Unknown place \"atlantis\". /goto alone lists them."))
 	var menu: Dictionary = Harness.first_op(_run(admin, "/goto"), Packet.NPC_DIALOG)
 	assert_eq(int(menu["npc_id"]), ServerCommands.GOTO_NPC)
-	assert_eq(int(menu["type"]), NpcScript.ASK_MENU)
+	assert_eq(int(menu["type"]), NpcDialogs.ASK_MENU)
 	assert_snapshot("field/commands_goto_menu", menu["text"])
-	harness.send(admin, Packet.npc_dialog_reply(NpcScript.ASK_MENU, 4))
+	harness.send(admin, Packet.npc_dialog_reply(NpcDialogs.ASK_MENU, 4))
 	assert_has(harness.step(admin), Packet.set_field(10003000, ""), "Kerning City")
 
 

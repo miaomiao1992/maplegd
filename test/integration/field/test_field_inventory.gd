@@ -297,7 +297,7 @@ func test_sure_scroll_adds_its_stats_and_uses_a_slot() -> void:
 	)
 	var result: Dictionary = Packet.scroll_result(
 		session.character.id,
-		ServerScrolls.Result.SUCCEEDED,
+		Scrolls.Result.SUCCEEDED,
 		HELMET_HP_SCROLL,
 		HELMET,
 	)
@@ -310,7 +310,7 @@ func test_scroll_of_another_category_cannot_be_used() -> void:
 	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
 	var expected: Array[Dictionary] = [
 		Packet.inventory_operation(ItemData.Tab.USE, { }, true),
-		Packet.scroll_result(session.character.id, ServerScrolls.Result.CANNOT_USE, 0, 0),
+		Packet.scroll_result(session.character.id, Scrolls.Result.CANNOT_USE, 0, 0),
 	]
 	assert_eq(harness.step(session), expected)
 	assert_eq(session.character.inventory.count_item(SWORD_SCROLL), 1)
@@ -323,12 +323,12 @@ func test_scroll_needs_a_worn_equip_with_slots_left() -> void:
 	stats[EquipSlots.UPGRADE_SLOTS] = 0
 	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, position))
 	var result: Dictionary = harness.step(session)[-1]
-	assert_eq(int(result["result"]), ServerScrolls.Result.CANNOT_USE, "no slots left")
+	assert_eq(int(result["result"]), Scrolls.Result.CANNOT_USE, "no slots left")
 	stats[EquipSlots.UPGRADE_SLOTS] = 7
 	Helpers.give(session, HELMET)
 	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, 1))
 	result = harness.step(session)[-1]
-	assert_eq(int(result["result"]), ServerScrolls.Result.CANNOT_USE, "not worn")
+	assert_eq(int(result["result"]), Scrolls.Result.CANNOT_USE, "not worn")
 	assert_eq(session.character.inventory.count_item(HELMET_HP_SCROLL), 1)
 
 
@@ -336,11 +336,7 @@ func test_sure_scrolls_switch_always_succeeds() -> void:
 	var session: ClientSession = _scroller([2040002])
 	session.character.dev.sure_scrolls = true
 	harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
-	assert_eq(
-		int(harness.step(session)[-1]["result"]),
-		ServerScrolls.Result.SUCCEEDED,
-		"a 10 % scroll",
-	)
+	assert_eq(int(harness.step(session)[-1]["result"]), Scrolls.Result.SUCCEEDED, "a 10 % scroll")
 
 
 func test_seeded_scroll_outcomes() -> void:
@@ -350,4 +346,4 @@ func test_seeded_scroll_outcomes() -> void:
 		harness.send(session, Packet.scroll(1, ItemData.Tab.EQUIP, EquipSlots.get_position(HELMET)))
 		outcomes.append(int(harness.step(session)[-1]["result"]))
 	assert_snapshot("field/inventory_scroll_outcomes_seeded", outcomes)
-	assert_true(ServerScrolls.Result.DESTROYED not in outcomes, "no cursed rate: never destroyed")
+	assert_true(Scrolls.Result.DESTROYED not in outcomes, "no cursed rate: never destroyed")

@@ -93,7 +93,7 @@ func test_login_registers_a_new_account() -> void:
 	var session: ClientSession = login.connect_client()
 	var replies: Array[Dictionary] = _ask(session, Packet.login("tester", "secret"))
 	assert_eq(replies.size(), 1)
-	assert_eq(int(replies[0]["result"]), LoginServer.LoginResult.OK)
+	assert_eq(int(replies[0]["result"]), LoginCodes.LoginResult.OK)
 	assert_eq(replies[0]["account"], "tester")
 	assert_false(bool(replies[0]["gm"]))
 	assert_gt(session.account_id, 0)
@@ -105,14 +105,14 @@ func test_login_refusals() -> void:
 	_logged_in("tester")
 	var other: ClientSession = login.connect_client()
 	var result: Dictionary = _ask(other, Packet.login("tester", "secret"))[0]
-	assert_eq(int(result["result"]), LoginServer.LoginResult.ALREADY_LOGGED_IN)
+	assert_eq(int(result["result"]), LoginCodes.LoginResult.ALREADY_LOGGED_IN)
 	result = _ask(other, Packet.login("tester", "wrong"))[0]
-	assert_eq(int(result["result"]), LoginServer.LoginResult.WRONG_PASSWORD)
+	assert_eq(int(result["result"]), LoginCodes.LoginResult.WRONG_PASSWORD)
 	result = _ask(other, Packet.login("", "secret"))[0]
-	assert_eq(int(result["result"]), LoginServer.LoginResult.TROUBLE)
+	assert_eq(int(result["result"]), LoginCodes.LoginResult.TROUBLE)
 	login.auto_register = false
 	result = _ask(other, Packet.login("stranger", "secret"))[0]
-	assert_eq(int(result["result"]), LoginServer.LoginResult.NOT_REGISTERED)
+	assert_eq(int(result["result"]), LoginCodes.LoginResult.NOT_REGISTERED)
 	assert_eq(other.account_id, 0)
 
 
@@ -133,8 +133,8 @@ func test_world_list_and_channel_status() -> void:
 	assert_snapshot("field/login_world_list", worlds[0])
 	var status: Array[Dictionary] = _ask(session, Packet.world_select(WORLD))
 	var channels: Array = [
-		{ "id": 0, "load": 0, "status": LoginServer.ChannelStatus.NORMAL },
-		{ "id": 1, "load": 0, "status": LoginServer.ChannelStatus.NORMAL },
+		{ "id": 0, "load": 0, "status": LoginCodes.ChannelStatus.NORMAL },
+		{ "id": 1, "load": 0, "status": LoginCodes.ChannelStatus.NORMAL },
 	]
 	assert_eq(status, [Packet.channel_status(WORLD, channels)] as Array[Dictionary])
 	assert_eq(
@@ -147,21 +147,21 @@ func test_channel_select_sends_the_character_list() -> void:
 	var session: ClientSession = login.connect_client()
 	_ask(session, Packet.login("tester", "secret"))
 	var listed: Dictionary = _ask(session, Packet.channel_select(WORLD, 1))[0]
-	assert_eq(int(listed["result"]), LoginServer.SelectResult.OK)
+	assert_eq(int(listed["result"]), LoginCodes.SelectResult.OK)
 	assert_eq(listed["characters"], [])
 	assert_eq(int(listed["slots"]), LoginServer.SLOTS)
 	assert_eq([session.world, session.channel], [WORLD, 1])
 	var failed: Dictionary = _ask(session, Packet.channel_select(WORLD, 5))[0]
-	assert_eq(int(failed["result"]), LoginServer.SelectResult.FAILED)
+	assert_eq(int(failed["result"]), LoginCodes.SelectResult.FAILED)
 
 
 func test_name_checks() -> void:
 	var session: ClientSession = _logged_in()
 	var cases: Array = [
-		["Abc", LoginServer.NameResult.CANNOT_USE],
-		["Good Name", LoginServer.NameResult.CANNOT_USE],
-		["IlIlName", LoginServer.NameResult.CANNOT_USE],
-		["Freshling", LoginServer.NameResult.AVAILABLE],
+		["Abc", LoginCodes.NameResult.CANNOT_USE],
+		["Good Name", LoginCodes.NameResult.CANNOT_USE],
+		["IlIlName", LoginCodes.NameResult.CANNOT_USE],
+		["Freshling", LoginCodes.NameResult.AVAILABLE],
 	]
 	for entry: Array in cases:
 		var expected: Dictionary = Packet.name_check_result(entry[0], entry[1])
@@ -171,14 +171,14 @@ func test_name_checks() -> void:
 			entry[0],
 		)
 	_create(session, "Freshling")
-	var taken: Dictionary = Packet.name_check_result("freshling", LoginServer.NameResult.IN_USE)
+	var taken: Dictionary = Packet.name_check_result("freshling", LoginCodes.NameResult.IN_USE)
 	assert_eq(_ask(session, Packet.name_check("freshling")), [taken] as Array[Dictionary])
 
 
 func test_creating_a_character() -> void:
 	var session: ClientSession = _logged_in()
 	var result: Dictionary = _ask(session, Packet.create_character(_choice("Newbie")))[0]
-	assert_eq(int(result["result"]), LoginServer.CreateResult.OK)
+	assert_eq(int(result["result"]), LoginCodes.CreateResult.OK)
 	var entry: Dictionary = result["character"]
 	assert_eq(entry["name"], "Newbie")
 	assert_eq(int(entry["level"]), 1)
@@ -195,20 +195,20 @@ func test_creation_refusals() -> void:
 	var bad_stats: Dictionary = _choice("Cheater")
 	bad_stats["strength"] = 13
 	var result: Dictionary = _ask(session, Packet.create_character(bad_stats))[0]
-	assert_eq(int(result["result"]), LoginServer.CreateResult.UNAVAILABLE_CLASS)
+	assert_eq(int(result["result"]), LoginCodes.CreateResult.UNAVAILABLE_CLASS)
 	result = _ask(session, Packet.create_character(_choice("x")))[0]
-	assert_eq(int(result["result"]), LoginServer.CreateResult.CANNOT_USE_NAME)
+	assert_eq(int(result["result"]), LoginCodes.CreateResult.CANNOT_USE_NAME)
 	for index: int in LoginServer.SLOTS:
 		_create(session, "Alt%d" % index)
 	result = _ask(session, Packet.create_character(_choice("Fourth")))[0]
-	assert_eq(int(result["result"]), LoginServer.CreateResult.NO_SLOTS)
+	assert_eq(int(result["result"]), LoginCodes.CreateResult.NO_SLOTS)
 
 
 func test_create_before_choosing_a_world_is_restricted() -> void:
 	var session: ClientSession = login.connect_client()
 	_ask(session, Packet.login("tester", "secret"))
 	var result: Dictionary = _ask(session, Packet.create_character(_choice("Early")))[0]
-	assert_eq(int(result["result"]), LoginServer.CreateResult.RESTRICTED)
+	assert_eq(int(result["result"]), LoginCodes.CreateResult.RESTRICTED)
 
 
 func test_deletion_needs_a_reservation_and_the_wait() -> void:
@@ -218,22 +218,22 @@ func test_deletion_needs_a_reservation_and_the_wait() -> void:
 		session,
 		Packet.delete_request(Packet.DELETE_CHARACTER, character_id),
 	)[0]
-	assert_eq(int(too_soon["result"]), LoginServer.DeleteResult.TOO_SOON, "not reserved")
+	assert_eq(int(too_soon["result"]), LoginCodes.DeleteResult.TOO_SOON, "not reserved")
 	var reserved: Dictionary = _ask(
 		session,
 		Packet.delete_request(Packet.DELETE_RESERVE, character_id),
 	)[0]
-	assert_eq(int(reserved["result"]), LoginServer.DeleteResult.RESERVED)
+	assert_eq(int(reserved["result"]), LoginCodes.DeleteResult.RESERVED)
 	assert_gt(int(reserved["reserved_at"]), 0)
 	too_soon = _ask(session, Packet.delete_request(Packet.DELETE_CHARACTER, character_id))[0]
-	assert_eq(int(too_soon["result"]), LoginServer.DeleteResult.TOO_SOON, "the 5-minute wait")
+	assert_eq(int(too_soon["result"]), LoginCodes.DeleteResult.TOO_SOON, "the 5-minute wait")
 	var blocked: Dictionary = _ask(session, Packet.select_character(character_id))[0]
-	assert_eq(int(blocked["result"]), LoginServer.SelectResult.DELETION_PENDING)
+	assert_eq(int(blocked["result"]), LoginCodes.SelectResult.DELETION_PENDING)
 	var cancelled: Dictionary = _ask(
 		session,
 		Packet.delete_request(Packet.DELETE_CANCEL, character_id),
 	)[0]
-	assert_eq(cancelled, Packet.delete_result(character_id, LoginServer.DeleteResult.CANCELLED))
+	assert_eq(cancelled, Packet.delete_result(character_id, LoginCodes.DeleteResult.CANCELED))
 	# A reservation old enough lets the deletion through.
 	var record: Dictionary = store.get_character(character_id)
 	var data: Dictionary = record["data"]
@@ -244,7 +244,7 @@ func test_deletion_needs_a_reservation_and_the_wait() -> void:
 		session,
 		Packet.delete_request(Packet.DELETE_CHARACTER, character_id),
 	)[0]
-	assert_eq(deleted, Packet.delete_result(character_id, LoginServer.DeleteResult.DELETED))
+	assert_eq(deleted, Packet.delete_result(character_id, LoginCodes.DeleteResult.DELETED))
 	assert_true(store.get_character(character_id).is_empty())
 
 
@@ -254,9 +254,9 @@ func test_cannot_touch_another_accounts_character() -> void:
 	var other: ClientSession = _logged_in("second")
 	var reserve: Dictionary = Packet.delete_request(Packet.DELETE_RESERVE, character_id)
 	var result: Dictionary = _ask(other, reserve)[0]
-	assert_eq(int(result["result"]), LoginServer.DeleteResult.FAILED)
+	assert_eq(int(result["result"]), LoginCodes.DeleteResult.FAILED)
 	result = _ask(other, Packet.select_character(character_id))[0]
-	assert_eq(result, Packet.select_result(LoginServer.SelectResult.FAILED))
+	assert_eq(result, Packet.select_result(LoginCodes.SelectResult.FAILED))
 
 
 func test_selecting_enters_the_game_on_the_chosen_channel() -> void:
@@ -265,7 +265,7 @@ func test_selecting_enters_the_game_on_the_chosen_channel() -> void:
 	var selected: Array[Dictionary] = _ask(session, Packet.select_character(character_id))
 	assert_eq(
 		selected[-1],
-		Packet.select_result(LoginServer.SelectResult.OK, character_id, LoginServer.START_MAP),
+		Packet.select_result(LoginCodes.SelectResult.OK, character_id, LoginServer.START_MAP),
 	)
 	assert_eq(session.character.id, character_id)
 	assert_true(session in harness.world.channels[1].sessions)
@@ -309,7 +309,7 @@ func test_disconnect_frees_the_account() -> void:
 	assert_false(session in login.sessions)
 	var again: ClientSession = login.connect_client()
 	var result: Dictionary = _ask(again, Packet.login("tester", "secret"))[0]
-	assert_eq(int(result["result"]), LoginServer.LoginResult.OK)
+	assert_eq(int(result["result"]), LoginCodes.LoginResult.OK)
 
 
 func test_gm_account_logs_in_as_an_admin() -> void:

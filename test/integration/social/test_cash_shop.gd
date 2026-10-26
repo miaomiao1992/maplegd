@@ -47,11 +47,11 @@ func act(action: int, extra: Dictionary = { }) -> Array[Dictionary]:
 
 func enter(points: int = 0) -> Array[Dictionary]:
 	ServerCashShop.set_points(harness.server, shopper, points)
-	return act(ServerCashShop.Action.ENTER)
+	return act(CashShopRules.Action.ENTER)
 
 
 func buy(sn: int) -> Array[Dictionary]:
-	return act(ServerCashShop.Action.BUY, { "sn": sn })
+	return act(CashShopRules.Action.BUY, { "sn": sn })
 
 
 func shop_events(messages: Array[Dictionary], action: int) -> Array[Dictionary]:
@@ -59,7 +59,7 @@ func shop_events(messages: Array[Dictionary], action: int) -> Array[Dictionary]:
 
 
 func failure(messages: Array[Dictionary]) -> int:
-	return int(Social.event(messages, EVENT, ServerCashShop.Event.BUY_FAILED).get("reason", -1))
+	return int(Social.event(messages, EVENT, CashShopRules.Event.BUY_FAILED).get("reason", -1))
 
 
 func locker() -> Array:
@@ -70,17 +70,17 @@ func test_entering_leaves_the_field_and_sends_the_stage() -> void:
 	var replies: Array[Dictionary] = enter(1000)
 	assert_true(shopper.in_cash_shop)
 	assert_false(shopper in harness.server.get_field(Harness.HENESYS).sessions)
-	var stage: Dictionary = shop_events(replies, ServerCashShop.Event.STAGE)[0]
+	var stage: Dictionary = shop_events(replies, CashShopRules.Event.STAGE)[0]
 	assert_eq(stage["stats"], shopper.character.stats.to_data())
 	assert_eq(stage["crates"], ServerCashShop.get_crate_lists())
 	assert_eq(stage["style_pools"], ServerCashShop.get_style_pools())
 	assert_eq(
-		shop_events(replies, ServerCashShop.Event.BALANCE),
-		[Packet.cash_shop_event(ServerCashShop.Event.BALANCE, { "points": 1000 })],
+		shop_events(replies, CashShopRules.Event.BALANCE),
+		[Packet.cash_shop_event(CashShopRules.Event.BALANCE, { "points": 1000 })],
 	)
 	assert_eq(
-		shop_events(replies, ServerCashShop.Event.LOCKER),
-		[Packet.cash_shop_event(ServerCashShop.Event.LOCKER, { "records": [] })],
+		shop_events(replies, CashShopRules.Event.LOCKER),
+		[Packet.cash_shop_event(CashShopRules.Event.LOCKER, { "records": [] })],
 	)
 	assert_eq(
 		Harness.with_op(Harness.take(other), Packet.USER_LEAVE),
@@ -90,16 +90,16 @@ func test_entering_leaves_the_field_and_sends_the_stage() -> void:
 
 func test_entering_is_refused_with_unspent_ap_dead_or_inside() -> void:
 	var refused: Array[Dictionary] = [
-		Packet.cash_shop_event(ServerCashShop.Event.REFUSED, { "reason": 2 })
+		Packet.cash_shop_event(CashShopRules.Event.REFUSED, { "reason": 2 })
 	]
 	shopper.character.stats.ap = 1
-	assert_eq(act(ServerCashShop.Action.ENTER), refused, "unspent AP")
+	assert_eq(act(CashShopRules.Action.ENTER), refused, "unspent AP")
 	shopper.character.stats.ap = 0
 	shopper.character.stats.hp = 0
-	assert_eq(act(ServerCashShop.Action.ENTER), refused, "dead")
+	assert_eq(act(CashShopRules.Action.ENTER), refused, "dead")
 	shopper.character.stats.hp = 50
-	act(ServerCashShop.Action.ENTER)
-	assert_eq(act(ServerCashShop.Action.ENTER), refused, "already inside")
+	act(CashShopRules.Action.ENTER)
+	assert_eq(act(CashShopRules.Action.ENTER), refused, "already inside")
 
 
 func test_entering_ends_a_trade() -> void:
@@ -119,18 +119,18 @@ func test_entering_ends_a_trade() -> void:
 
 func test_leaving_sends_the_character_back_to_its_map() -> void:
 	enter()
-	var replies: Array[Dictionary] = act(ServerCashShop.Action.LEAVE)
+	var replies: Array[Dictionary] = act(CashShopRules.Action.LEAVE)
 	assert_false(shopper.in_cash_shop)
 	assert_eq(replies, [Packet.set_field(Harness.HENESYS)])
-	assert_eq(act(ServerCashShop.Action.LEAVE), [] as Array[Dictionary], "only from inside")
+	assert_eq(act(CashShopRules.Action.LEAVE), [] as Array[Dictionary], "only from inside")
 
 
 func test_points_never_go_negative() -> void:
 	ServerCashShop.set_points(harness.server, shopper, -50)
 	assert_eq(ServerCashShop.get_points(shopper), 0)
 	assert_eq(
-		act(ServerCashShop.Action.BALANCE),
-		[Packet.cash_shop_event(ServerCashShop.Event.BALANCE, { "points": 0 })],
+		act(CashShopRules.Action.BALANCE),
+		[Packet.cash_shop_event(CashShopRules.Event.BALANCE, { "points": 0 })],
 	)
 
 
@@ -138,7 +138,7 @@ func test_buying_takes_the_price_and_fills_the_locker() -> void:
 	enter(1000)
 	var replies: Array[Dictionary] = buy(WEATHER_SN)
 	assert_eq(ServerCashShop.get_points(shopper), 700)
-	var bought: Dictionary = shop_events(replies, ServerCashShop.Event.BOUGHT)[0]
+	var bought: Dictionary = shop_events(replies, CashShopRules.Event.BOUGHT)[0]
 	assert_eq(int(bought["sn"]), WEATHER_SN)
 	var record: Dictionary = bought["records"][0]
 	assert_eq(int(record["item_id"]), WEATHER_ID)
@@ -146,15 +146,13 @@ func test_buying_takes_the_price_and_fills_the_locker() -> void:
 	assert_eq(int(record["expire"]), 0)
 	assert_eq(record["data"], { })
 	assert_eq(locker().size(), 1)
-	assert_eq(shop_events(replies, ServerCashShop.Event.BALANCE)[0]["points"], 700)
+	assert_eq(shop_events(replies, CashShopRules.Event.BALANCE)[0]["points"], 700)
 
 
 func test_a_period_sets_the_expiry_in_days() -> void:
 	enter(1000)
 	var before: int = int(Time.get_unix_time_from_system() * 1000.0)
-	var record: Dictionary = shop_events(buy(CHARM_SN), ServerCashShop.Event.BOUGHT)[0]["records"][
-		0
-	]
+	var record: Dictionary = shop_events(buy(CHARM_SN), CashShopRules.Event.BOUGHT)[0]["records"][0]
 	var days: int = 90
 	assert_between(
 		int(record["expire"]) - before,
@@ -165,7 +163,7 @@ func test_a_period_sets_the_expiry_in_days() -> void:
 
 func test_a_bought_pet_comes_with_its_record() -> void:
 	enter(5000)
-	var record: Dictionary = shop_events(buy(PET_SN), ServerCashShop.Event.BOUGHT)[0]["records"][0]
+	var record: Dictionary = shop_events(buy(PET_SN), CashShopRules.Event.BOUGHT)[0]["records"][0]
 	assert_eq(str(record["data"]["name"]), "Brown Kitty")
 	assert_eq(int(record["data"]["level"]), 1)
 
@@ -177,7 +175,7 @@ func test_buy_refusals_keep_the_points() -> void:
 	# Off sale (package contents are sold only in their package).
 	assert_eq(failure(buy(170000001)), ServerCashShop.NOT_SOLD)
 	assert_eq(ServerCashShop.get_points(shopper), 100)
-	act(ServerCashShop.Action.LEAVE)
+	act(CashShopRules.Action.LEAVE)
 	assert_eq(failure(buy(WEATHER_SN)), ServerCashShop.NOT_SOLD, "outside the shop")
 
 
@@ -200,15 +198,15 @@ func test_a_full_locker_refuses() -> void:
 func test_a_package_fills_the_locker_once_per_account() -> void:
 	enter(30000)
 	var replies: Array[Dictionary] = buy(PACKAGE_SN)
-	assert_eq((shop_events(replies, ServerCashShop.Event.BOUGHT)[0]["records"] as Array).size(), 5)
+	assert_eq((shop_events(replies, CashShopRules.Event.BOUGHT)[0]["records"] as Array).size(), 5)
 	assert_eq(locker().size(), 5)
 	assert_eq(ServerCashShop.get_points(shopper), 30000 - 9900)
 	assert_eq(failure(buy(PACKAGE_SN)), ServerCashShop.LIMIT_EXCEEDED)
 	assert_eq(
-		act(ServerCashShop.Action.BOUGHT_COUNT, { "sn": PACKAGE_SN }),
+		act(CashShopRules.Action.BOUGHT_COUNT, { "sn": PACKAGE_SN }),
 		[
 			Packet.cash_shop_event(
-				ServerCashShop.Event.BOUGHT_COUNT,
+				CashShopRules.Event.BOUGHT_COUNT,
 				{ "sn": PACKAGE_SN, "bought": 1 },
 			)
 		],
@@ -217,10 +215,10 @@ func test_a_package_fills_the_locker_once_per_account() -> void:
 
 func test_an_unlimited_commodity_has_no_count() -> void:
 	assert_eq(
-		act(ServerCashShop.Action.BOUGHT_COUNT, { "sn": WEATHER_SN }),
+		act(CashShopRules.Action.BOUGHT_COUNT, { "sn": WEATHER_SN }),
 		[
 			Packet.cash_shop_event(
-				ServerCashShop.Event.BOUGHT_COUNT,
+				CashShopRules.Event.BOUGHT_COUNT,
 				{ "sn": WEATHER_SN, "bought": 0 },
 			)
 		],
@@ -250,16 +248,16 @@ func test_a_locker_record_moves_to_a_free_inventory_slot() -> void:
 	buy(WEATHER_SN)
 	var serial: int = int(locker()[0]["serial"])
 	var replies: Array[Dictionary] = act(
-		ServerCashShop.Action.TO_INVENTORY,
+		CashShopRules.Action.TO_INVENTORY,
 		{ "serial": serial, "slot": 3 },
 	)
 	assert_eq(shopper.character.inventory.tabs[CASH][3], [WEATHER_ID, 1])
 	assert_eq(locker(), [])
 	assert_eq(
-		shop_events(replies, ServerCashShop.Event.TO_INVENTORY),
+		shop_events(replies, CashShopRules.Event.TO_INVENTORY),
 		[
 			Packet.cash_shop_event(
-				ServerCashShop.Event.TO_INVENTORY,
+				CashShopRules.Event.TO_INVENTORY,
 				{ "serial": serial, "tab": CASH, "slot": 3 },
 			)
 		],
@@ -271,11 +269,11 @@ func test_moving_to_a_taken_slot_or_outside_fails() -> void:
 	buy(WEATHER_SN)
 	var serial: int = int(locker()[0]["serial"])
 	Social.give(shopper, WEATHER_ID)
-	var failed: Array[Dictionary] = [Packet.cash_shop_event(ServerCashShop.Event.MOVE_FAILED, { })]
-	assert_eq(act(ServerCashShop.Action.TO_INVENTORY, { "serial": serial, "slot": 1 }), failed)
-	assert_eq(act(ServerCashShop.Action.TO_INVENTORY, { "serial": serial, "slot": 0 }), failed)
+	var failed: Array[Dictionary] = [Packet.cash_shop_event(CashShopRules.Event.MOVE_FAILED, { })]
+	assert_eq(act(CashShopRules.Action.TO_INVENTORY, { "serial": serial, "slot": 1 }), failed)
+	assert_eq(act(CashShopRules.Action.TO_INVENTORY, { "serial": serial, "slot": 0 }), failed)
 	assert_eq(
-		act(ServerCashShop.Action.TO_INVENTORY, { "serial": 1, "slot": 2 }),
+		act(CashShopRules.Action.TO_INVENTORY, { "serial": 1, "slot": 2 }),
 		failed,
 		"unknown serial",
 	)
@@ -286,7 +284,7 @@ func test_an_expiring_record_carries_its_expiry_into_the_inventory() -> void:
 	enter(1000)
 	buy(CHARM_SN)
 	var record: Dictionary = locker()[0]
-	act(ServerCashShop.Action.TO_INVENTORY, { "serial": int(record["serial"]), "slot": 1 })
+	act(CashShopRules.Action.TO_INVENTORY, { "serial": int(record["serial"]), "slot": 1 })
 	var entry: Array = shopper.character.inventory.tabs[CASH][1]
 	assert_eq(entry[2], { "expire": int(record["expire"]) })
 
@@ -295,11 +293,11 @@ func test_cash_items_go_back_to_the_locker() -> void:
 	var slot: int = Social.give(shopper, WEATHER_ID, 2)
 	enter()
 	var replies: Array[Dictionary] = act(
-		ServerCashShop.Action.TO_LOCKER,
+		CashShopRules.Action.TO_LOCKER,
 		{ "tab": CASH, "slot": slot },
 	)
 	assert_false(shopper.character.inventory.has(WEATHER_ID))
-	var record: Dictionary = shop_events(replies, ServerCashShop.Event.TO_LOCKER)[0]["record"]
+	var record: Dictionary = shop_events(replies, CashShopRules.Event.TO_LOCKER)[0]["record"]
 	assert_eq(int(record["item_id"]), WEATHER_ID)
 	assert_eq(int(record["count"]), 2)
 	assert_eq(int(record["sn"]), 0)
@@ -310,8 +308,8 @@ func test_only_cash_and_deco_items_go_to_the_locker() -> void:
 	var slot: int = Social.give(shopper, Social.SNAIL_SHELL)
 	enter()
 	assert_eq(
-		act(ServerCashShop.Action.TO_LOCKER, { "tab": ItemData.Tab.ETC, "slot": slot }),
-		[Packet.cash_shop_event(ServerCashShop.Event.MOVE_FAILED, { })],
+		act(CashShopRules.Action.TO_LOCKER, { "tab": ItemData.Tab.ETC, "slot": slot }),
+		[Packet.cash_shop_event(CashShopRules.Event.MOVE_FAILED, { })],
 	)
 
 
@@ -320,8 +318,8 @@ func test_the_summoned_pet_stays_out_of_the_locker() -> void:
 	shopper.character.pet_slot = slot
 	enter()
 	assert_eq(
-		act(ServerCashShop.Action.TO_LOCKER, { "tab": CASH, "slot": slot }),
-		[Packet.cash_shop_event(ServerCashShop.Event.MOVE_FAILED, { })],
+		act(CashShopRules.Action.TO_LOCKER, { "tab": CASH, "slot": slot }),
+		[Packet.cash_shop_event(CashShopRules.Event.MOVE_FAILED, { })],
 	)
 
 
@@ -330,8 +328,8 @@ func test_deleting_a_record() -> void:
 	buy(WEATHER_SN)
 	var serial: int = int(locker()[0]["serial"])
 	assert_eq(
-		act(ServerCashShop.Action.DELETE, { "serial": serial }),
-		[Packet.cash_shop_event(ServerCashShop.Event.DELETED, { "serial": serial })],
+		act(CashShopRules.Action.DELETE, { "serial": serial }),
+		[Packet.cash_shop_event(CashShopRules.Event.DELETED, { "serial": serial })],
 	)
 	assert_eq(locker(), [])
 	assert_eq(ServerCashShop.get_points(shopper), 700, "no refund")
@@ -343,10 +341,10 @@ func test_expired_inventory_items_are_deleted_on_a_tick() -> void:
 	var replies: Array[Dictionary] = Harness.take(shopper)
 	assert_false(shopper.character.inventory.tabs[CASH].has(4))
 	assert_eq(
-		shop_events(replies, ServerCashShop.Event.EXPIRED),
+		shop_events(replies, CashShopRules.Event.EXPIRED),
 		[
 			Packet.cash_shop_event(
-				ServerCashShop.Event.EXPIRED,
+				CashShopRules.Event.EXPIRED,
 				{ "item_id": WEATHER_ID, "in_shop": false },
 			)
 		],
@@ -383,7 +381,7 @@ func test_crate_lists_and_picks() -> void:
 
 func test_the_lowest_rate_items_are_the_advanced_tier() -> void:
 	# The crate's lowest rate is 1.0.
-	var entries: Array = ServerCashShop.get_crates()[CRATE]
+	var entries: Array = Crates.get_crates()[CRATE]
 	var counts: Dictionary = { 0: 0, 1: 0 }
 	var random := RandomNumberGenerator.new()
 	random.seed = 5
@@ -403,29 +401,29 @@ func test_opening_crates_in_the_field_gives_exchangeable_deco_items() -> void:
 	seed(4321)
 	var slot: int = Social.give(shopper, CRATE, 3)
 	var replies: Array[Dictionary] = act(
-		ServerCashShop.Action.OPEN_CRATE,
+		CashShopRules.Action.OPEN_CRATE,
 		{ "slot": slot, "count": 2 },
 	)
 	assert_eq(shopper.character.inventory.count_item(CRATE), 1)
-	var result: Dictionary = shop_events(replies, ServerCashShop.Event.CRATE_RESULT)[0]
+	var result: Dictionary = shop_events(replies, CashShopRules.Event.CRATE_RESULT)[0]
 	assert_eq(int(result["crate_id"]), CRATE)
 	assert_eq(int(result["left"]), 1)
 	assert_eq((result["items"] as Array).size(), 2)
 	var deco: Array = shopper.character.inventory.tabs[DECO].values()
 	assert_eq(deco.size(), 2)
 	for entry: Array in deco:
-		assert_true(bool(entry[2][ServerCrates.EXCHANGEABLE_KEY]))
+		assert_true(bool(entry[2][Crates.EXCHANGEABLE_KEY]))
 
 
 func test_draw_all_is_capped_at_five() -> void:
 	seed(4321)
 	var slot: int = Social.give(shopper, CRATE, 9)
 	var replies: Array[Dictionary] = act(
-		ServerCashShop.Action.OPEN_CRATE,
+		CashShopRules.Action.OPEN_CRATE,
 		{ "slot": slot, "count": 9 },
 	)
 	assert_eq(
-		(shop_events(replies, ServerCashShop.Event.CRATE_RESULT)[0]["items"] as Array).size(),
+		(shop_events(replies, CashShopRules.Event.CRATE_RESULT)[0]["items"] as Array).size(),
 		5,
 	)
 	assert_eq(shopper.character.inventory.count_item(CRATE), 4)
@@ -434,28 +432,25 @@ func test_draw_all_is_capped_at_five() -> void:
 func test_crate_refusals() -> void:
 	var slot: int = Social.give(shopper, CRATE, 1)
 	var not_crate: Array[Dictionary] = [
-		Packet.cash_shop_event(
-			ServerCashShop.Event.CRATE_FAILED,
-			{ "reason": ServerCrates.NOT_A_CRATE },
-		),
+		Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": Crates.NOT_A_CRATE }),
 	]
 	assert_eq(
-		act(ServerCashShop.Action.OPEN_CRATE, { "slot": slot, "count": 2 }),
+		act(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": 2 }),
 		not_crate,
 		"only one",
 	)
 	assert_eq(
-		act(ServerCashShop.Action.OPEN_CRATE, { "slot": slot + 1, "count": 1 }),
+		act(CashShopRules.Action.OPEN_CRATE, { "slot": slot + 1, "count": 1 }),
 		not_crate,
 		"empty slot",
 	)
 	Social.fill_tab(shopper, DECO, 1002000)
 	assert_eq(
-		act(ServerCashShop.Action.OPEN_CRATE, { "slot": slot, "count": 1 }),
+		act(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": 1 }),
 		[
 			Packet.cash_shop_event(
-				ServerCashShop.Event.CRATE_FAILED,
-				{ "reason": ServerCrates.NO_ROOM, "count": 1 },
+				CashShopRules.Event.CRATE_FAILED,
+				{ "reason": Crates.NO_ROOM, "count": 1 },
 			)
 		],
 	)
@@ -469,21 +464,16 @@ func test_crates_open_in_the_locker_inside_the_shop() -> void:
 		{ "serial": 11, "item_id": CRATE, "sn": 0, "count": 2, "expire": 0, "data": { } }
 	)
 	var replies: Array[Dictionary] = act(
-		ServerCashShop.Action.OPEN_CRATE,
+		CashShopRules.Action.OPEN_CRATE,
 		{ "serial": 11, "count": 1 },
 	)
-	var result: Dictionary = shop_events(replies, ServerCashShop.Event.CRATE_RESULT)[0]
+	var result: Dictionary = shop_events(replies, CashShopRules.Event.CRATE_RESULT)[0]
 	assert_eq(int(result["left"]), 1)
 	assert_eq(locker().size(), 2)
-	assert_true(bool(locker()[1]["data"][ServerCrates.EXCHANGEABLE_KEY]))
+	assert_true(bool(locker()[1]["data"][Crates.EXCHANGEABLE_KEY]))
 	# A field slot doesn't open inside the shop.
 	var slot: int = Social.give(shopper, CRATE, 1)
 	assert_eq(
-		act(ServerCashShop.Action.OPEN_CRATE, { "slot": slot, "count": 1 }),
-		[
-			Packet.cash_shop_event(
-				ServerCashShop.Event.CRATE_FAILED,
-				{ "reason": ServerCrates.NOT_A_CRATE },
-			)
-		],
+		act(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": 1 }),
+		[Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": Crates.NOT_A_CRATE })],
 	)

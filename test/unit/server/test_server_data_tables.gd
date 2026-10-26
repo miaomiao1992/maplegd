@@ -95,9 +95,9 @@ func test_shop_table_shape() -> void:
 
 
 func test_shop_table_is_what_server_shops_loads() -> void:
-	assert_eq(ServerShops.TABLE_PATH, SHOP_TABLE)
+	assert_eq(ShopTableData.PATH, SHOP_TABLE)
 	assert_eq(GameServer.DROP_TABLE_PATH, DROP_TABLE)
-	assert_eq(GameServer.EXP_TABLE_PATH, EXP_TABLE)
+	assert_eq(ExpTableData.PATH, EXP_TABLE)
 
 
 func test_exp_table() -> void:

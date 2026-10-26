@@ -481,7 +481,7 @@ func test_cancel_gives_everything_back() -> void:
 	assert_eq(alice.character.inventory.count_item(Social.SNAIL_SHELL), 10)
 	assert_eq(alice.character.stats.meso, 1000)
 	assert_eq(result_of(replies[0]), Packet.TRADE_RESULT_LEFT)
-	assert_eq(result_of(replies[1]), Packet.TRADE_RESULT_PARTNER_CANCELLED)
+	assert_eq(result_of(replies[1]), Packet.TRADE_RESULT_PARTNER_CANCELED)
 	assert_false(harness.server.trades.is_trading(alice))
 	assert_false(harness.server.trades.is_trading(bob))
 	assert_snapshot("social/trade_cancel", replies)
@@ -526,7 +526,7 @@ func test_dying_cancels_the_trade() -> void:
 	put_mesos(bob, 400)
 	harness.send(bob, Packet.user_hit(9999))
 	harness.tick()
-	assert_eq(result_of(Harness.take(alice)), Packet.TRADE_RESULT_CANCELLED)
+	assert_eq(result_of(Harness.take(alice)), Packet.TRADE_RESULT_CANCELED)
 	assert_eq(result_of(Harness.take(bob)), Packet.TRADE_RESULT_LEFT)
 	assert_eq(bob.character.stats.meso, 1000)
 
@@ -562,7 +562,7 @@ func test_a_second_one_of_a_kind_item_fails_the_trade() -> void:
 
 
 func test_passing_the_meso_cap_fails_the_trade() -> void:
-	bob.character.stats.meso = ServerShops.MESO_CAP - 100
+	bob.character.stats.meso = ServerCharacter.MESO_CAP - 100
 	open_trade()
 	put_mesos(alice, 1000)
 	confirm(alice)

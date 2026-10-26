@@ -47,7 +47,7 @@ func start(count: int = 1, key: int = RECIPE, profession: int = SMITHING) -> Arr
 	harness.send(
 		crafter,
 		Packet.craft(
-			ServerCrafting.START,
+			Crafting.START,
 			{ "profession": profession, "key": key, "additive": false, "count": count },
 		),
 	)
@@ -62,13 +62,7 @@ func test_a_ready_crafter_starts_the_most_it_can() -> void:
 	ready_to_craft()
 	assert_eq(
 		start(-1),
-		[
-			Packet.craft_result(
-				ServerCrafting.START,
-				ServerCrafting.SUCCESS,
-				{ "key": RECIPE, "count": 2 },
-			)
-		],
+		[Packet.craft_result(Crafting.START, Crafting.SUCCESS, { "key": RECIPE, "count": 2 })],
 	)
 	assert_eq(int(crafter.crafting["left"]), 2)
 
@@ -87,49 +81,43 @@ func test_mesos_limit_the_count() -> void:
 
 
 func test_start_refusals() -> void:
-	assert_eq(code_of(start(1, 1)), ServerCrafting.UNKNOWN, "no such recipe")
-	assert_eq(code_of(start(1, RECIPE, 1)), ServerCrafting.UNKNOWN, "another profession")
-	assert_eq(code_of(start()), ServerCrafting.SKILL_LEVEL)
+	assert_eq(code_of(start(1, 1)), Crafting.UNKNOWN, "no such recipe")
+	assert_eq(code_of(start(1, RECIPE, 1)), Crafting.UNKNOWN, "another profession")
+	assert_eq(code_of(start()), Crafting.SKILL_LEVEL)
 	crafter.character.stats.skills[SMITHING_SKILL] = 1
-	assert_eq(code_of(start()), ServerCrafting.NOT_NEAR)
+	assert_eq(code_of(start()), Crafting.NOT_NEAR)
 	ready_to_craft(4)
-	assert_eq(code_of(start()), ServerCrafting.MATERIALS)
+	assert_eq(code_of(start()), Crafting.MATERIALS)
 	Social.give(crafter, ORE, 1)
 	crafter.character.stats.meso = 99
-	assert_eq(code_of(start()), ServerCrafting.MESOS)
+	assert_eq(code_of(start()), Crafting.MESOS)
 	assert_eq(crafter.crafting, { })
 
 
 func test_a_second_start_is_busy() -> void:
 	ready_to_craft()
 	start()
-	assert_eq(code_of(start()), ServerCrafting.BUSY)
+	assert_eq(code_of(start()), Crafting.BUSY)
 
 
 func test_finishing_too_early_stops_the_craft() -> void:
 	ready_to_craft()
 	start()
-	harness.send(crafter, Packet.craft(ServerCrafting.FINISH))
-	assert_eq(
-		harness.step(crafter),
-		[Packet.craft_result(ServerCrafting.FINISH, ServerCrafting.TRY_AGAIN)],
-	)
+	harness.send(crafter, Packet.craft(Crafting.FINISH))
+	assert_eq(harness.step(crafter), [Packet.craft_result(Crafting.FINISH, Crafting.TRY_AGAIN)])
 	assert_eq(crafter.crafting, { })
 	assert_eq(crafter.character.inventory.count_item(ORE), 10)
 
 
 func test_finishing_without_a_craft_is_unknown() -> void:
-	harness.send(crafter, Packet.craft(ServerCrafting.FINISH))
-	assert_eq(
-		harness.step(crafter),
-		[Packet.craft_result(ServerCrafting.FINISH, ServerCrafting.UNKNOWN)],
-	)
+	harness.send(crafter, Packet.craft(Crafting.FINISH))
+	assert_eq(harness.step(crafter), [Packet.craft_result(Crafting.FINISH, Crafting.UNKNOWN)])
 
 
 func test_cancel_and_map_changes_stop_the_craft() -> void:
 	ready_to_craft()
 	start()
-	harness.send(crafter, Packet.craft(ServerCrafting.CANCEL))
+	harness.send(crafter, Packet.craft(Crafting.CANCEL))
 	assert_eq(harness.step(crafter), [] as Array[Dictionary])
 	assert_eq(crafter.crafting, { })
 	start()
@@ -195,7 +183,7 @@ func test_max_count_takes_the_scarcest_input() -> void:
 
 
 func finish() -> Array[Dictionary]:
-	harness.send(crafter, Packet.craft(ServerCrafting.FINISH))
+	harness.send(crafter, Packet.craft(Crafting.FINISH))
 	return harness.step(crafter)
 
 
@@ -211,8 +199,8 @@ func test_a_craft_finishes_in_server_time() -> void:
 	assert_eq(
 		Harness.first_op(first, Packet.CRAFT_RESULT),
 		Packet.craft_result(
-			ServerCrafting.FINISH,
-			ServerCrafting.SUCCESS,
+			Crafting.FINISH,
+			Crafting.SUCCESS,
 			{ "key": RECIPE, "item_id": 4010100, "item_count": 1, "exp": 3, "left": 1 },
 		),
 	)
@@ -220,7 +208,7 @@ func test_a_craft_finishes_in_server_time() -> void:
 	assert_eq(crafter.character.inventory.count_item(ORE), 5)
 	assert_eq(crafter.character.stats.meso, meso - 100)
 	assert_eq(int(crafter.crafting["left"]), 1, "the next one starts now")
-	assert_eq(code_of(finish()), ServerCrafting.TRY_AGAIN, "too early for the second")
+	assert_eq(code_of(finish()), Crafting.TRY_AGAIN, "too early for the second")
 	assert_eq(crafter.crafting, { })
 
 
@@ -228,7 +216,7 @@ func test_the_last_craft_ends_the_run() -> void:
 	ready_to_craft(5)
 	start(1)
 	harness.tick(3000)
-	assert_eq(code_of(finish()), ServerCrafting.SUCCESS)
+	assert_eq(code_of(finish()), Crafting.SUCCESS)
 	assert_eq(crafter.crafting, { })
 	assert_eq(crafter.character.inventory.count_item(ORE), 0)
 
@@ -239,6 +227,6 @@ func test_a_cooldown_blocks_starting_until_it_ends() -> void:
 	ready_to_craft()
 	GameServer.unix_time_override = 1000000.0
 	crafter.character.social["craft_cooldowns"] = { str(RECIPE): 1000060 }
-	assert_eq(code_of(start()), ServerCrafting.TRY_AGAIN)
+	assert_eq(code_of(start()), Crafting.TRY_AGAIN)
 	GameServer.unix_time_override = 1000060.0
-	assert_eq(code_of(start()), ServerCrafting.SUCCESS)
+	assert_eq(code_of(start()), Crafting.SUCCESS)

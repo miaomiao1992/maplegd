@@ -20,19 +20,19 @@ const MENU: String = (
 )
 ## Type → [snapshot name, text, extra].
 const CASES: Array[Array] = [
-	["say_next", NpcScript.SAY, GREETING, { "prev": false, "next": true }],
-	["say_prev_next", NpcScript.SAY, GREETING, { "prev": true, "next": true }],
-	["say_last", NpcScript.SAY, GREETING, { "prev": true, "next": false }],
-	["yes_no", NpcScript.YES_NO, "Do you want to go to #bEllinia#k?", { }],
-	["accept", NpcScript.ACCEPT, "Will you help me collect #r10 Snail Shells#k?", { }],
-	["menu", NpcScript.ASK_MENU, MENU, { }],
+	["say_next", NpcDialogs.SAY, GREETING, { "prev": false, "next": true }],
+	["say_prev_next", NpcDialogs.SAY, GREETING, { "prev": true, "next": true }],
+	["say_last", NpcDialogs.SAY, GREETING, { "prev": true, "next": false }],
+	["yes_no", NpcDialogs.YES_NO, "Do you want to go to #bEllinia#k?", { }],
+	["accept", NpcDialogs.ACCEPT, "Will you help me collect #r10 Snail Shells#k?", { }],
+	["menu", NpcDialogs.ASK_MENU, MENU, { }],
 	[
 		"ask_text",
-		NpcScript.ASK_TEXT,
+		NpcDialogs.ASK_TEXT,
 		"What is your name?",
 		{ "default": "Maple", "min": 4, "max": 12 },
 	],
-	["ask_number", NpcScript.ASK_NUMBER, "How many?", { "default": 5, "min": 1, "max": 100 }],
+	["ask_number", NpcDialogs.ASK_NUMBER, "How many?", { "default": 5, "min": 1, "max": 100 }],
 ]
 
 var _saved_position: Variant
@@ -81,7 +81,7 @@ func test_every_type_look() -> void:
 
 
 func test_name_tag_shows_the_npc() -> void:
-	var dialog: NpcDialog = await _open(NpcScript.SAY, GREETING, { "next": true })
+	var dialog: NpcDialog = await _open(NpcDialogs.SAY, GREETING, { "next": true })
 	assert_true(UiHelpers.shows_text(dialog, "Raymond"))
 
 
@@ -89,7 +89,7 @@ func test_long_text_scrolls() -> void:
 	var lines: PackedStringArray = []
 	for index: int in 30:
 		lines.append("Line %d of a very long story about Maple Island." % (index + 1))
-	var dialog: NpcDialog = await _open(NpcScript.SAY, "\r\n".join(lines), { "next": true })
+	var dialog: NpcDialog = await _open(NpcDialogs.SAY, "\r\n".join(lines), { "next": true })
 	var summary: String = "size %dx%d\n" % [dialog.size.x, dialog.size.y]
 	assert_snapshot("ui/npc_dialog/say_scrolled", summary + UiHelpers.summarize(dialog))
 
@@ -97,7 +97,7 @@ func test_long_text_scrolls() -> void:
 func test_saved_place_types() -> void:
 	# CreateAndPlace_q: Say, Yes / No, Accept and menus open where the last
 	# closed; the inputs always centered.
-	for type: int in [NpcScript.SAY, NpcScript.YES_NO, NpcScript.ACCEPT, NpcScript.ASK_MENU]:
+	for type: int in [NpcDialogs.SAY, NpcDialogs.YES_NO, NpcDialogs.ACCEPT, NpcDialogs.ASK_MENU]:
 		assert_true(NpcDialog.is_placed_by_save(type), "type %d" % type)
-	for type: int in [NpcScript.ASK_TEXT, NpcScript.ASK_NUMBER]:
+	for type: int in [NpcDialogs.ASK_TEXT, NpcDialogs.ASK_NUMBER]:
 		assert_false(NpcDialog.is_placed_by_save(type), "type %d" % type)

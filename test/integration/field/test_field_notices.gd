@@ -181,7 +181,7 @@ func test_megaphone_reaches_the_channel_only() -> void:
 	harness.send(shouter, Packet.megaphone(1, MEGAPHONE, "hello all", false))
 	var replies: Array[Dictionary] = harness.step(shouter)
 	var line: Dictionary = Packet.megaphone_line(
-		ServerMegaphones.KIND_MEGAPHONE,
+		Megaphones.KIND_MEGAPHONE,
 		"Shouter : hello all",
 		0,
 		false,
@@ -204,7 +204,7 @@ func test_megaphone_refusals() -> void:
 	assert_eq(harness.step(session), refused, "empty text")
 	harness.send(
 		session,
-		Packet.megaphone(1, MEGAPHONE, "x".repeat(ServerMegaphones.MAX_LENGTH + 1), false),
+		Packet.megaphone(1, MEGAPHONE, "x".repeat(Megaphones.MAX_LENGTH + 1), false),
 	)
 	assert_eq(harness.step(session), refused, "too long")
 	harness.send(session, Packet.megaphone(2, MEGAPHONE, "hi", false))
@@ -219,7 +219,7 @@ func test_weather_runs_on_the_map_for_30_seconds() -> void:
 	Harness.take(watcher)
 	harness.send(session, Packet.weather_use(1, SNOW, "let it snow"))
 	var replies: Array[Dictionary] = harness.step(session)
-	var shown: Dictionary = Packet.weather(SNOW, "Snowy", "let it snow", ServerWeather.DURATION_S)
+	var shown: Dictionary = Packet.weather(SNOW, "Snowy", "let it snow", WeatherItems.DURATION_S)
 	var expected: Array[Dictionary] = [
 		Packet.inventory_operation(ItemData.Tab.CASH, { 1: [SNOW, 0] }, true),
 		shown,
@@ -231,7 +231,7 @@ func test_weather_runs_on_the_map_for_30_seconds() -> void:
 	var late: ClientSession = Helpers.connect_to(harness, "Late")
 	var entry: Array[Dictionary] = Helpers.enter(harness, late, Helpers.HENESYS)
 	assert_eq(int(Harness.first_op(entry, Packet.WEATHER)["seconds"]), 19)
-	harness.tick(ServerWeather.DURATION_S * 1000)
+	harness.tick(WeatherItems.DURATION_S * 1000)
 	assert_true(Packet.weather(0) in Harness.take(watcher), "it ends for everyone")
 	assert_true(session.field.weather.is_empty())
 
@@ -241,7 +241,7 @@ func test_weather_refusals() -> void:
 	var refused: Array[Dictionary] = [Packet.stat_changed({ }, true)]
 	harness.send(session, Packet.weather_use(1, SNOW, ""))
 	assert_eq(harness.step(session), refused, "no text")
-	harness.send(session, Packet.weather_use(1, SNOW, "x".repeat(ServerWeather.MAX_LENGTH + 1)))
+	harness.send(session, Packet.weather_use(1, SNOW, "x".repeat(WeatherItems.MAX_LENGTH + 1)))
 	assert_eq(harness.step(session), refused, "too long")
 	harness.send(session, Packet.weather_use(1, MEGAPHONE, "hi"))
 	assert_eq(harness.step(session), refused, "not a weather item")

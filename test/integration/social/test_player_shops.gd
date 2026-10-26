@@ -103,7 +103,7 @@ func balloon(messages: Array) -> Dictionary:
 func test_create_opens_a_shop_in_setup_with_the_permits_listings() -> void:
 	var replies: Array = create()
 	var entered: Dictionary = Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_ENTERED)
-	assert_eq(int(entered["state"]), ServerPlayerShops.SETUP)
+	assert_eq(int(entered["state"]), PlayerShops.SETUP)
 	assert_eq(int(entered["max_listings"]), 12)
 	assert_eq(int(entered["slot"]), 0)
 	assert_eq(entered["sold"], [])
@@ -125,7 +125,7 @@ func test_create_opens_a_shop_in_setup_with_the_permits_listings() -> void:
 
 func test_permits_set_the_listing_limit() -> void:
 	assert_eq(
-		ServerPlayerShops.PERMIT_LISTINGS,
+		PlayerShops.PERMIT_LISTINGS,
 		{ 5140000: 12, 5140001: 18, 5140002: 18, 5140003: 18, 5140004: 18, 5140005: 24 },
 	)
 	var slot: int = Social.give(seller, SPECIAL_PERMIT)
@@ -190,7 +190,7 @@ func test_listing_more_than_held_or_bad_numbers_is_refused() -> void:
 	assert_eq(result_of(add(1, 0, 5)[0]), Packet.PLAYER_SHOP_RESULT_STATE, "empty bundle")
 	assert_eq(result_of(add(1, 1, 5, 29)[0]), Packet.PLAYER_SHOP_RESULT_STATE, "empty slot")
 	assert_eq(
-		result_of(add(2, 1, ServerPlayerShops.MAX_TOTAL_PRICE)[0]),
+		result_of(add(2, 1, PlayerShops.MAX_TOTAL_PRICE)[0]),
 		Packet.PLAYER_SHOP_RESULT_STATE,
 		"over the total price cap",
 	)
@@ -239,10 +239,7 @@ func test_open_needs_a_listing_and_shows_the_open_balloon() -> void:
 	var replies: Array = act(seller, Packet.PLAYER_SHOP_OPEN)
 	assert_eq(
 		Social.event(replies[0], EVENT, Packet.PLAYER_SHOP_EVENT_STATE),
-		Packet.player_shop_event(
-			Packet.PLAYER_SHOP_EVENT_STATE,
-			{ "state": ServerPlayerShops.OPEN },
-		),
+		Packet.player_shop_event(Packet.PLAYER_SHOP_EVENT_STATE, { "state": PlayerShops.OPEN }),
 	)
 	assert_true(bool(balloon(replies[2])["open"]))
 	# Listings are frozen once open.
@@ -343,7 +340,7 @@ func test_buying_without_the_mesos_is_refused() -> void:
 
 func test_the_owners_meso_cap_blocks_a_sale() -> void:
 	open_with_buyer()
-	seller.character.stats.meso = ServerShops.MESO_CAP - 100
+	seller.character.stats.meso = ServerCharacter.MESO_CAP - 100
 	assert_eq(result_of(buy(0, 1)[1]), Packet.PLAYER_SHOP_RESULT_SELLER_CAP)
 
 
@@ -442,7 +439,7 @@ func test_unsold_items_that_dont_fit_go_to_the_mailbox() -> void:
 	var replies: Array = act(seller, Packet.PLAYER_SHOP_CLOSE)
 	assert_eq(seller.character.mail.size(), 1)
 	var mail: Dictionary = seller.character.mail[0]
-	assert_eq(int(mail["type"]), ServerMail.TYPE_ITEM)
+	assert_eq(int(mail["type"]), Mail.TYPE_ITEM)
 	assert_eq(str(mail["sender"]), "Fredrick")
 	assert_eq(str(mail["title"]), "Unsold Store Items")
 	assert_eq(int(mail["item_id"]), Social.SNAIL_SHELL)

@@ -198,7 +198,7 @@ func test_opening_storage() -> void:
 	harness.send(reopened, Helpers.talk(PARK, KEEPER))
 	var expected: Dictionary = Packet.storage_result(
 		Packet.STORAGE_OPENED,
-		{ "npc_id": KEEPER, "slots": ServerStorage.DEFAULT_SLOTS, "mesos": 0, "items": { } },
+		{ "npc_id": KEEPER, "slots": StorageRules.DEFAULT_SLOTS, "mesos": 0, "items": { } },
 	)
 	assert_eq(harness.step(reopened), [expected] as Array[Dictionary])
 
@@ -214,7 +214,7 @@ func test_storing_an_item_takes_the_fee() -> void:
 			Packet.STORAGE_PUT_DONE,
 			{
 				"npc_id": KEEPER,
-				"slots": ServerStorage.DEFAULT_SLOTS,
+				"slots": StorageRules.DEFAULT_SLOTS,
 				"mesos": 0,
 				"items": { ItemData.Tab.USE: [[RED_POTION, 3]] },
 			},

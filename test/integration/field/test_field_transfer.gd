@@ -173,7 +173,7 @@ func test_channel_change_lands_at_the_nearest_spawn_point() -> void:
 func test_channel_change_refusals() -> void:
 	harness = Harness.new(2)
 	var session: ClientSession = harness.join("Stuck", Helpers.HENESYS)
-	var refused: Array[Dictionary] = [Packet.channel_change_refused(WorldServer.REFUSED)]
+	var refused: Array[Dictionary] = [Packet.channel_change_refused(Packet.CHANNEL_REFUSED)]
 	harness.send(session, Packet.change_channel(0))
 	assert_eq(harness.step(session), refused, "the same channel")
 	harness.send(session, Packet.change_channel(2))
@@ -190,7 +190,7 @@ func test_channel_change_refused_on_a_no_migrate_map() -> void:
 	harness = Harness.new(2)
 	var session: ClientSession = harness.join("Farmer", Helpers.PIG_FARM)
 	harness.send(session, Packet.change_channel(1))
-	var expected: Array[Dictionary] = [Packet.channel_change_refused(WorldServer.REFUSED_ON_MAP)]
+	var expected: Array[Dictionary] = [Packet.channel_change_refused(Packet.CHANNEL_REFUSED_ON_MAP)]
 	assert_eq(harness.step(session), expected)
 	assert_eq(session.channel, 0)
 

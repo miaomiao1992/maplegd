@@ -70,7 +70,7 @@ func test_effect_item_turns_on_and_off() -> void:
 	harness.send(session, Packet.effect_item_use(EFFECT_ITEM, 1))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.effect_item, EFFECT_ITEM)
-	assert_eq(int(replies[0]["quest_id"]), ServerEffectItems.RECORD)
+	assert_eq(int(replies[0]["quest_id"]), EffectItems.RECORD)
 	assert_snapshot("field/misc_effect_item_on", replies)
 	assert_eq(
 		Harness.take(watcher),
@@ -78,24 +78,21 @@ func test_effect_item_turns_on_and_off() -> void:
 	)
 	harness.send(session, Packet.effect_item_use(0, 0))
 	replies = harness.step(session)
-	assert_eq(replies, [Packet.quest_ex(ServerEffectItems.RECORD, "")] as Array[Dictionary])
+	assert_eq(replies, [Packet.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
 	assert_eq(session.character.effect_item, 0)
 
 
 func test_effect_item_not_held_turns_it_off() -> void:
 	var session: ClientSession = harness.join("Without", Helpers.HENESYS)
 	harness.send(session, Packet.effect_item_use(EFFECT_ITEM, 1))
-	assert_eq(
-		harness.step(session),
-		[Packet.quest_ex(ServerEffectItems.RECORD, "")] as Array[Dictionary],
-	)
+	assert_eq(harness.step(session), [Packet.quest_ex(EffectItems.RECORD, "")] as Array[Dictionary])
 	assert_eq(session.character.effect_item, 0)
 
 
 func test_saved_effect_item_comes_back_on_entry() -> void:
 	var session: ClientSession = Helpers.connect_to(harness, "Saved", null, [], { EFFECT_ITEM: 1 })
-	session.character.quests.ex[ServerEffectItems.RECORD] = Citizenship.format(
-		{ ServerEffectItems.KEY: EFFECT_ITEM }
+	session.character.quests.ex[EffectItems.RECORD] = QuestRecords.format_ex(
+		{ EffectItems.KEY: EFFECT_ITEM }
 	)
 	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.HENESYS)
 	assert_true(Packet.effect_item(session.character.id, EFFECT_ITEM) in replies)
@@ -125,7 +122,7 @@ func test_pet_potion_setting() -> void:
 
 func test_pet_pouch_needs_a_pet() -> void:
 	var session: ClientSession = harness.join("Petless", Helpers.HENESYS, null, [], { 2000000: 3 })
-	harness.send(session, Packet.pet(ServerPets.Action.POTION, { "slot": 1, "item_id": 2000000 }))
+	harness.send(session, Packet.pet(Pets.Action.POTION, { "slot": 1, "item_id": 2000000 }))
 	assert_eq(harness.step(session), [Packet.stat_changed({ }, true)] as Array[Dictionary])
 	assert_eq(session.character.inventory.count_item(2000000), 3)
 

@@ -331,7 +331,7 @@ func test_a_disconnecting_leader_hands_the_lead_to_the_next_online_member() -> v
 	var party: ServerParty = parties().get_party(member.character.id)
 	assert_eq(party.leader_id, member.character.id)
 	assert_false(party.is_online(party.member_ids[0]), "the old leader stays, offline")
-	assert_eq(int(party.members[party.member_ids[0]]["channel"]), ServerParty.OFFLINE)
+	assert_eq(int(party.members[party.member_ids[0]]["channel"]), Parties.OFFLINE)
 
 
 func test_pick_up_rights_are_the_leaders_to_set() -> void:

@@ -129,7 +129,7 @@ static func show(test: GutTest, window: Control) -> Control:
 
 ## The client's EXP table (the one the status bar and stat window read).
 static func exp_table() -> ExpTableData:
-	return load(GameServer.EXP_TABLE_PATH) as ExpTableData
+	return load(ExpTableData.PATH) as ExpTableData
 
 
 ## A screen-sized, mouse-transparent holder (like the HUD's root) to add

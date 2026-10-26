@@ -99,7 +99,7 @@ func test_adding_an_online_character_asks_it_and_lists_it_as_waiting() -> void:
 			"requested": true,
 			"job": 0,
 			"level": 10,
-			"channel": ServerBuddies.OFFLINE,
+			"channel": Buddies.OFFLINE,
 		},
 	)
 	assert_eq(last_list(replies[0])["groups"], ["Pals"])
@@ -162,7 +162,7 @@ func test_accepting_lists_both_and_shows_each_other_online() -> void:
 	var on_ben: Dictionary = entry_for(replies[1], ann.character.id)
 	assert_false(bool(on_ann["requested"]))
 	assert_eq(int(on_ann["channel"]), 0)
-	assert_eq(str(on_ben["group"]), ServerBuddies.DEFAULT_GROUP)
+	assert_eq(str(on_ben["group"]), Buddies.DEFAULT_GROUP)
 	assert_eq(int(on_ben["channel"]), 0)
 	assert_eq(social(ben)["incoming"], [])
 
@@ -203,7 +203,7 @@ func test_deleting_removes_only_your_own_entry() -> void:
 	assert_eq((social(ben)["buddies"] as Array).size(), 1)
 	# Ann no longer lists Ben, so she shows offline on his list.
 	replies = request(ben, Packet.BUDDY_MEMO, { "character_id": ann.character.id, "memo": "x" })
-	assert_eq(int(entry_for(replies[1], ann.character.id)["channel"]), ServerBuddies.OFFLINE)
+	assert_eq(int(entry_for(replies[1], ann.character.id)["channel"]), Buddies.OFFLINE)
 
 
 func test_memos_are_cut_to_200() -> void:
@@ -242,19 +242,13 @@ func test_renaming_a_group_moves_its_buddies() -> void:
 	assert_eq(str(entry_for(replies[0], ben.character.id)["group"]), "New")
 	assert_eq(last_list(replies[0])["groups"], ["New"])
 	var quiet: Array[Dictionary] = []
+	var rename: Dictionary = { "group": Buddies.DEFAULT_GROUP, "new_name": "X" }
+	assert_eq(request(ann, Packet.BUDDY_RENAME_GROUP, rename)[0], quiet)
 	assert_eq(
 		request(
 			ann,
 			Packet.BUDDY_RENAME_GROUP,
-			{ "group": ServerBuddies.DEFAULT_GROUP, "new_name": "X" },
-		)[0],
-		quiet,
-	)
-	assert_eq(
-		request(
-			ann,
-			Packet.BUDDY_RENAME_GROUP,
-			{ "group": "New", "new_name": ServerBuddies.DEFAULT_GROUP },
+			{ "group": "New", "new_name": Buddies.DEFAULT_GROUP },
 		)[0],
 		quiet,
 	)
@@ -264,7 +258,7 @@ func test_deleting_a_group_sends_its_buddies_to_the_default() -> void:
 	befriend(ann, ben)
 	request(ann, Packet.BUDDY_MOVE, { "character_ids": [ben.character.id], "group": "Temp" })
 	var replies: Array = request(ann, Packet.BUDDY_DELETE_GROUP, { "group": "Temp" })
-	assert_eq(str(entry_for(replies[0], ben.character.id)["group"]), ServerBuddies.DEFAULT_GROUP)
+	assert_eq(str(entry_for(replies[0], ben.character.id)["group"]), Buddies.DEFAULT_GROUP)
 	assert_eq(last_list(replies[0])["groups"], [])
 
 
@@ -282,7 +276,7 @@ func test_appearing_offline_hides_you_from_your_buddies() -> void:
 	befriend(ann, ben)
 	var replies: Array = request(ben, Packet.BUDDY_INVISIBLE, { "on": true })
 	assert_true(bool(last_list(replies[1])["invisible"]))
-	assert_eq(int(entry_for(replies[0], ben.character.id)["channel"]), ServerBuddies.OFFLINE)
+	assert_eq(int(entry_for(replies[0], ben.character.id)["channel"]), Buddies.OFFLINE)
 	replies = request(ben, Packet.BUDDY_INVISIBLE, { "on": false })
 	assert_eq(int(entry_for(replies[0], ben.character.id)["channel"]), 0)
 
@@ -388,7 +382,7 @@ func test_a_buddy_leaving_the_game_shows_offline() -> void:
 	var ben_id: int = ben.character.id
 	harness.server.disconnect_client(ben)
 	var entry: Dictionary = entry_for(Harness.take(ann), ben_id)
-	assert_eq(int(entry["channel"]), ServerBuddies.OFFLINE)
+	assert_eq(int(entry["channel"]), Buddies.OFFLINE)
 	assert_eq(int(entry["level"]), 1, "offline without a store: level 1")
 
 

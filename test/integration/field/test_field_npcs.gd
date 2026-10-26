@@ -35,14 +35,14 @@ func test_string_talk_npc_says_its_line() -> void:
 	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(Harness.ops(replies), [Packet.NPC_DIALOG] as Array[int])
-	assert_eq(int(replies[0]["type"]), NpcScript.SAY)
+	assert_eq(int(replies[0]["type"]), NpcDialogs.SAY)
 	assert_true(str(replies[0]["text"]).begins_with("#r[TODO_DIALOG]#k "))
 	assert_snapshot("field/npcs_peter_dialog", replies[0])
 	assert_not_null(session.character.conversation)
-	harness.send(session, Packet.npc_dialog_reply(NpcScript.ASK_MENU, 1))
+	harness.send(session, Packet.npc_dialog_reply(NpcDialogs.ASK_MENU, 1))
 	harness.step(session)
 	assert_not_null(session.character.conversation, "an answer of another type is ignored")
-	harness.send(session, Packet.npc_dialog_reply(NpcScript.SAY, NpcScript.NEXT))
+	harness.send(session, Packet.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_null(session.character.conversation)
 
@@ -51,7 +51,7 @@ func test_closing_a_dialog_ends_the_conversation() -> void:
 	var session: ClientSession = harness.join("Closer", Helpers.MUSHROOM_EAST)
 	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
 	harness.step(session)
-	harness.send(session, Packet.npc_dialog_reply(NpcScript.SAY, null))
+	harness.send(session, Packet.npc_dialog_reply(NpcDialogs.SAY, null))
 	harness.step(session)
 	assert_null(session.character.conversation)
 
@@ -87,11 +87,11 @@ func _ride_cab(meso: int) -> Array:
 	var session: ClientSession = harness.join("Rider", Helpers.HENESYS, stats)
 	harness.send(session, Helpers.talk(Helpers.HENESYS, CAB))
 	var dialogs: Array[Dictionary] = harness.step(session)
-	harness.send(session, Packet.npc_dialog_reply(NpcScript.SAY, NpcScript.NEXT))
+	harness.send(session, Packet.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
 	dialogs.append_array(harness.step(session))
-	harness.send(session, Packet.npc_dialog_reply(NpcScript.ASK_MENU, 0))
+	harness.send(session, Packet.npc_dialog_reply(NpcDialogs.ASK_MENU, 0))
 	dialogs.append_array(harness.step(session))
-	harness.send(session, Packet.npc_dialog_reply(NpcScript.YES_NO, NpcScript.YES))
+	harness.send(session, Packet.npc_dialog_reply(NpcDialogs.YES_NO, NpcDialogs.YES))
 	var last: Array[Dictionary] = harness.step(session)
 	return [session, dialogs, last]
 
@@ -143,7 +143,7 @@ func test_quest_start_refusals() -> void:
 	harness.send(session, _quest(Packet.QUEST_START, TODD_QUEST, PETER))
 	assert_eq(harness.step(session), unknown, "the wrong NPC")
 	var far: Dictionary = _quest(Packet.QUEST_START, TODD_QUEST, TODD)
-	far["x"] = int(far["x"]) + ServerQuests.NPC_RANGE
+	far["x"] = int(far["x"]) + ServerNpcs.TALK_RANGE
 	harness.send(session, far)
 	assert_eq(harness.step(session), unknown, "too far from the NPC")
 	session.character.stats.job = 100

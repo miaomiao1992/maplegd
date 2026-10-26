@@ -36,7 +36,7 @@ func mail_result(messages: Array[Dictionary]) -> int:
 
 func test_a_new_mail_record_has_every_field_and_lasts_30_days() -> void:
 	var mail: Dictionary = ServerMail.make(
-		ServerMail.TYPE_ITEM,
+		Mail.TYPE_ITEM,
 		"Sender",
 		"Title",
 		"Body",
@@ -48,7 +48,7 @@ func test_a_new_mail_record_has_every_field_and_lasts_30_days() -> void:
 	assert_eq(
 		mail,
 		{
-			"type": ServerMail.TYPE_ITEM,
+			"type": Mail.TYPE_ITEM,
 			"sender": "Sender",
 			"title": "Title",
 			"body": "Body",
@@ -61,8 +61,8 @@ func test_a_new_mail_record_has_every_field_and_lasts_30_days() -> void:
 
 
 func test_sending_numbers_the_mail_and_pushes_it() -> void:
-	ServerMail.send(ann.character, ServerMail.make(ServerMail.TYPE_LETTER, "A", "B", "C"), ann)
-	ServerMail.send(ann.character, ServerMail.make(ServerMail.TYPE_LETTER, "A", "B", "C"))
+	ServerMail.send(ann.character, ServerMail.make(Mail.TYPE_LETTER, "A", "B", "C"), ann)
+	ServerMail.send(ann.character, ServerMail.make(Mail.TYPE_LETTER, "A", "B", "C"))
 	assert_eq(int(ann.character.mail[0]["id"]), 1)
 	assert_eq(int(ann.character.mail[1]["id"]), 2)
 	var pushed: Array[Dictionary] = Harness.with_op(Harness.take(ann), Packet.MAIL_LIST)
@@ -72,10 +72,7 @@ func test_sending_numbers_the_mail_and_pushes_it() -> void:
 
 
 func test_claiming_an_item_adds_it_and_removes_the_mail() -> void:
-	var mail_id: int = send_mail(
-		ServerMail.TYPE_ITEM,
-		{ "item_id": Social.SNAIL_SHELL, "count": 25 },
-	)
+	var mail_id: int = send_mail(Mail.TYPE_ITEM, { "item_id": Social.SNAIL_SHELL, "count": 25 })
 	Harness.take(ann)
 	var replies: Array[Dictionary] = claim(mail_id)
 	assert_eq(mail_result(replies), Packet.MAIL_RESULT_ITEM)
@@ -85,7 +82,7 @@ func test_claiming_an_item_adds_it_and_removes_the_mail() -> void:
 
 
 func test_a_claimed_equip_without_stats_gets_fresh_ones() -> void:
-	var mail_id: int = send_mail(ServerMail.TYPE_ITEM, { "item_id": Social.SWORD, "count": 1 })
+	var mail_id: int = send_mail(Mail.TYPE_ITEM, { "item_id": Social.SWORD, "count": 1 })
 	claim(mail_id)
 	var held: Array = ann.character.inventory.tabs[ItemData.Tab.EQUIP].values()[0]
 	assert_eq(held.size(), 3)
@@ -93,42 +90,36 @@ func test_a_claimed_equip_without_stats_gets_fresh_ones() -> void:
 
 
 func test_claiming_mesos_is_capped() -> void:
-	var mail_id: int = send_mail(ServerMail.TYPE_MESOS, { "mesos": 500 })
+	var mail_id: int = send_mail(Mail.TYPE_MESOS, { "mesos": 500 })
 	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_MESOS)
 	assert_eq(ann.character.stats.meso, 600)
-	ann.character.stats.meso = ServerShops.MESO_CAP - 10
-	claim(send_mail(ServerMail.TYPE_MESOS, { "mesos": 500 }))
-	assert_eq(ann.character.stats.meso, ServerShops.MESO_CAP)
+	ann.character.stats.meso = ServerCharacter.MESO_CAP - 10
+	claim(send_mail(Mail.TYPE_MESOS, { "mesos": 500 }))
+	assert_eq(ann.character.stats.meso, ServerCharacter.MESO_CAP)
 
 
 func test_claiming_exp_gives_it() -> void:
-	var mail_id: int = send_mail(ServerMail.TYPE_EXP, { "exp": 5 })
+	var mail_id: int = send_mail(Mail.TYPE_EXP, { "exp": 5 })
 	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_EXP)
 	assert_eq(ann.character.stats.experience, 5)
 
 
 func test_a_full_tab_keeps_the_mail() -> void:
 	Social.fill_tab(ann, ItemData.Tab.ETC, Social.BLUE_SHELL)
-	var mail_id: int = send_mail(
-		ServerMail.TYPE_ITEM,
-		{ "item_id": Social.SNAIL_SHELL, "count": 1 },
-	)
+	var mail_id: int = send_mail(Mail.TYPE_ITEM, { "item_id": Social.SNAIL_SHELL, "count": 1 })
 	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_NO_ITEM)
 	assert_eq(ann.character.mail.size(), 1)
 
 
 func test_a_second_one_of_a_kind_item_keeps_the_mail() -> void:
 	Social.give(ann, Social.ZAKUM_HELMET)
-	var mail_id: int = send_mail(
-		ServerMail.TYPE_ITEM,
-		{ "item_id": Social.ZAKUM_HELMET, "count": 1 },
-	)
+	var mail_id: int = send_mail(Mail.TYPE_ITEM, { "item_id": Social.ZAKUM_HELMET, "count": 1 })
 	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_NO_ITEM)
 	assert_eq(ann.character.mail.size(), 1)
 
 
 func test_a_letter_cannot_be_claimed_but_can_be_deleted() -> void:
-	var letter: int = send_mail(ServerMail.TYPE_LETTER, { })
+	var letter: int = send_mail(Mail.TYPE_LETTER, { })
 	assert_eq(mail_result(claim(letter)), Packet.MAIL_RESULT_FAILED)
 	assert_eq(ann.character.mail.size(), 1)
 	assert_eq(claim(letter, Packet.MAIL_DELETE), [] as Array[Dictionary])
@@ -136,20 +127,20 @@ func test_a_letter_cannot_be_claimed_but_can_be_deleted() -> void:
 
 
 func test_only_letters_can_be_deleted() -> void:
-	var mail_id: int = send_mail(ServerMail.TYPE_MESOS, { "mesos": 1 })
+	var mail_id: int = send_mail(Mail.TYPE_MESOS, { "mesos": 1 })
 	claim(mail_id, Packet.MAIL_DELETE)
 	assert_eq(ann.character.mail.size(), 1)
 
 
 func test_unknown_mail_or_a_dead_character_fails() -> void:
 	assert_eq(claim(42), [Packet.mail_result(Packet.MAIL_RESULT_FAILED, 42)])
-	var mail_id: int = send_mail(ServerMail.TYPE_MESOS, { "mesos": 1 })
+	var mail_id: int = send_mail(Mail.TYPE_MESOS, { "mesos": 1 })
 	ann.character.stats.hp = 0
 	assert_eq(mail_result(claim(mail_id)), Packet.MAIL_RESULT_FAILED)
 
 
 func test_the_whole_list_is_sent_on_entering_the_game() -> void:
-	send_mail(ServerMail.TYPE_LETTER, { })
+	send_mail(Mail.TYPE_LETTER, { })
 	Harness.take(ann)
 	ServerMail.send_list(ann)
 	var listed: Dictionary = Harness.first_op(Harness.take(ann), Packet.MAIL_LIST)
@@ -164,6 +155,6 @@ func after_each() -> void:
 ## A mail is dated by the server clock (GameServer.get_unix_time, ac2dff2).
 func test_mail_dates_follow_the_server_clock() -> void:
 	GameServer.unix_time_override = 1793030164.0
-	var mail: Dictionary = ServerMail.make(ServerMail.TYPE_ITEM, "S", "T", "B", { }, 7)
+	var mail: Dictionary = ServerMail.make(Mail.TYPE_ITEM, "S", "T", "B", { }, 7)
 	assert_eq(int(mail["received"]), 1793030164)
 	assert_eq(int(mail["expires"]), 1793030164 + 7 * ServerMail.DAY_SECONDS)

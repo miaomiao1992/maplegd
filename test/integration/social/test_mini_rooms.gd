@@ -596,7 +596,7 @@ func test_leave_after_this_game_toggles_and_leaves_at_the_end() -> void:
 	replies = act(visitor, Packet.MINI_ROOM_LEAVE_AFTER)
 	assert_eq(
 		int(room_events(replies[0], Packet.MINI_ROOM_EVENT_LINE)[0]["line"]),
-		Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELLED,
+		Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELED,
 	)
 	act(visitor, Packet.MINI_ROOM_LEAVE_AFTER)
 	replies = act(host, Packet.MINI_ROOM_FORFEIT)

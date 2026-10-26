@@ -137,9 +137,9 @@ func test_account_citizenship_without_a_store_is_the_characters_own() -> void:
 
 
 func test_record_text_round_trips_sorted() -> void:
-	var values: Dictionary = Citizenship.parse("st2=1;ct1=5;bad;gr1=3")
+	var values: Dictionary = QuestRecords.parse_ex("st2=1;ct1=5;bad;gr1=3")
 	assert_eq(values, { "st2": "1", "ct1": "5", "gr1": "3" })
-	assert_eq(Citizenship.format(values), "ct1=5;gr1=3;st2=1")
+	assert_eq(QuestRecords.format_ex(values), "ct1=5;gr1=3;st2=1")
 
 
 func test_grade_tables() -> void:
