@@ -286,12 +286,6 @@ func _show_tip(shown: bool) -> void:
 	)
 
 
-## [param points] with thousands commas ("35,000").
-## Deprecated: use [method TextFormat.group_digits].
-static func format_points(points: int) -> String:
-	return TextFormat.group_digits(points)
-
-
 static func _make_text(text_name: String, at: Vector2) -> UiText:
 	var line := UiText.new()
 	line.name = text_name

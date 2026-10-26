@@ -51,11 +51,11 @@ static func get_town(character: ServerCharacter, town: int) -> Dictionary:
 ## Writes [param town]'s fields ([param fields]: "state", "grade", "contribution") and sends the record.
 static func set_town(session: ClientSession, town: int, fields: Dictionary) -> void:
 	var character: ServerCharacter = session.character
-	var values: Dictionary = Citizenship.parse(get_text(character))
+	var values: Dictionary = QuestRecords.parse_ex(get_text(character))
 	for entry: Array in [["state", "st"], ["grade", "gr"], ["contribution", "ct"]]:
 		if fields.has(entry[0]):
 			values["%s%d" % [entry[1], town]] = str(int(fields[entry[0]]))
-	character.quests.ex[Citizenship.RECORD] = Citizenship.format(values)
+	character.quests.ex[Citizenship.RECORD] = QuestRecords.format_ex(values)
 	session.send_to_client(Packet.quest_ex(Citizenship.RECORD, character.quests.ex[Citizenship.RECORD]))
 
 

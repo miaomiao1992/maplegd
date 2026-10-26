@@ -28,7 +28,10 @@ static func use(session: ClientSession, message: Dictionary) -> void:
 ## At a stage entry: the saved effect comes back while its item is held, else it's dropped.
 static func restore(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
-	var saved: int = int(Citizenship.parse(str(character.quests.ex.get(EffectItems.RECORD, ""))).get(EffectItems.KEY, 0))
+	var saved: int = int(QuestRecords.parse_ex(str(character.quests.ex.get(EffectItems.RECORD, ""))).get(
+			EffectItems.KEY,
+			0,
+		))
 	if saved != 0 and character.inventory.count_item(saved) == 0:
 		saved = 0
 	character.effect_item = saved
@@ -41,7 +44,7 @@ static func restore(session: ClientSession) -> void:
 static func _set_active(session: ClientSession, item_id: int) -> void:
 	var character: ServerCharacter = session.character
 	character.effect_item = item_id
-	character.quests.ex[EffectItems.RECORD] = Citizenship.format({ EffectItems.KEY: item_id }) if item_id != 0 else ""
+	character.quests.ex[EffectItems.RECORD] = QuestRecords.format_ex({ EffectItems.KEY: item_id }) if item_id != 0 else ""
 	session.send_to_client(Packet.quest_ex(EffectItems.RECORD, character.quests.ex[EffectItems.RECORD]))
 	if session.field != null:
 		session.field.broadcast_others(session, Packet.effect_item(character.id, item_id))

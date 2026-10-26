@@ -17,14 +17,14 @@ static func refresh(session: ClientSession, random: RandomNumberGenerator) -> vo
 	for group: Variant in RecurringQuests.get_groups():
 		var pool: Dictionary = group
 		var qr_id: int = int(pool["qr_id"])
-		var values: Dictionary = Citizenship.parse(character.quests.ex.get(qr_id, ""))
+		var values: Dictionary = QuestRecords.parse_ex(character.quests.ex.get(qr_id, ""))
 		var period: String = _get_period(pool, now)
 		if str(values.get(PERIOD_KEY, "")) == period and values.has(str(pool["qr_key"])):
 			continue
 		var picked: int = _pick(session, pool, random)
 		values[str(pool["qr_key"])] = str(picked) if picked != 0 else ""
 		values[PERIOD_KEY] = period
-		character.quests.ex[qr_id] = Citizenship.format(values)
+		character.quests.ex[qr_id] = QuestRecords.format_ex(values)
 		session.send_to_client(Packet.quest_ex(qr_id, character.quests.ex[qr_id]))
 
 

@@ -58,6 +58,6 @@ static func is_cooling_down(ex: Dictionary, commodity: Dictionary, now: int) -> 
 	var hours: int = int(commodity.get("cooldown", 0))
 	if hours <= 0:
 		return false
-	var values: Dictionary = Citizenship.parse(str(ex.get(int(commodity.get("cooldownQuestID", 0)), "")))
+	var values: Dictionary = QuestRecords.parse_ex(str(ex.get(int(commodity.get("cooldownQuestID", 0)), "")))
 	var last: String = str(values.get(LAST_BUY_KEY, ""))
 	return not last.is_empty() and now - int(last) < hours * 3600

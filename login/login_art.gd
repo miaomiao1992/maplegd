@@ -14,13 +14,6 @@ static func layout() -> UiLayoutData:
 	return Assets.ui_layout(UI_NAME)
 
 
-## Login window [param ui_name]'s saved scene (res://ui/<client>/<name>.tscn, made by the importer), or null when it
-## hasn't been saved (the caller builds the window itself then).
-## Deprecated: use [method UiSceneBuilder.instantiate].
-static func instantiate(ui_name: String) -> Control:
-	return UiSceneBuilder.instantiate(ui_name) as Control
-
-
 ## Keeps [param edit] to printable ASCII (the client's font has nothing else): other characters are dropped as they
 ## are typed or pasted.
 static func ascii_only(edit: LineEdit) -> void:

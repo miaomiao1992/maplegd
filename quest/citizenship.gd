@@ -41,12 +41,12 @@ const CONTRACT_GRADE_UPDATE: int = 71
 const REWARD_ICON: String = "#fUI/QuestIcon.img/39/0#"
 
 
-## The record's keys and values ([method QuestRecords.parse_ex]; kept for the server's callers).
+## The record's keys and values ([method QuestRecords.parse_ex]; kept for the tests).
 static func parse(text: String) -> Dictionary:
 	return QuestRecords.parse_ex(text)
 
 
-## [param values] as the record's text ([method QuestRecords.format_ex]; kept for the server's callers).
+## [param values] as the record's text ([method QuestRecords.format_ex]; kept for the tests).
 static func format(values: Dictionary) -> String:
 	return QuestRecords.format_ex(values)
 

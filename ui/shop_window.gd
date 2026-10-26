@@ -464,12 +464,6 @@ static func _get_item_name(item_id: int) -> String:
 	return item.item_name if item != null else str(item_id)
 
 
-## [param amount] with thousands separators ("1,234").
-## Deprecated: use [method TextFormat.group_digits].
-static func format_number(amount: int) -> String:
-	return TextFormat.group_digits(amount)
-
-
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
