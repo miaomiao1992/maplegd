@@ -12,6 +12,29 @@ const EMPTY_FIELD_KEEP_MS: int = 300000
 const SPAWN_PORTAL: int = 0
 const EXP_TABLE_PATH: String = "res://server/data/exp_table_cw.tres"
 const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
+## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
+## and Improved MP Recovery (magicians).
+const HP_RECOVERY_SKILL: int = 1000000
+const MP_RECOVERY_SKILL: int = 2000000
+## Regeneration amounts (decomp/spec/characters.md "Not settled": the client has none, these are the classic ones; the
+## MP base of 3 is live-confirmed): HP per request while standing still, MP per request (only once HP is full) plus
+## Improved MP Recovery's "x" percent of max MP, both times the map's info "recovery" rate. Requests closer than
+## [constant REGEN_MIN_GAP_MS] are ignored (the client sends after more than 10 s; some slack for timing). Death
+## (cw-systems.md §7): no EXP is lost on maps with this field-limit bit (decomp/spec/field.md "Death and revive" 7); a
+## Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town otherwise restores this
+## much HP (the classic amount; CW's isn't known). A map without a return map sends the character back to the same map.
+const SAFETY_CHARM: int = 5130000
+const REVIVE_HP: int = 50
+const NO_RETURN_MAP: int = 999999999
+const HP_REGEN_AMOUNT: int = 10
+const MP_REGEN_AMOUNT: int = 3
+const REGEN_MIN_GAP_MS: int = 9000
+## Return Scroll to My Home (housing.md 3).
+const HOME_SCROLL: int = 2030010
+## How often every connected character is saved (server ms), besides on leaving.
+const AUTOSAVE_MS: int = 300000
+## The re-login token a logout answers with (the clone keeps the connection, so any non-empty value does).
+const RELOGIN_TOKEN: String = "relogin"
 
 ## The local server, made on first use.
 static var _local: GameServer
@@ -33,30 +56,11 @@ var mini_rooms: ServerMiniRooms
 var player_shops: ServerPlayerShops
 var reports: ServerReports
 var channel_id: int = 0
-## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
-## and Improved MP Recovery (magicians).
-const HP_RECOVERY_SKILL: int = 1000000
-const MP_RECOVERY_SKILL: int = 2000000
-## Regeneration amounts (decomp/spec/characters.md "Not settled": the client has none, these are the classic ones; the
-## MP base of 3 is live-confirmed): HP per request while standing still, MP per request (only once HP is full) plus
-## Improved MP Recovery's "x" percent of max MP, both times the map's info "recovery" rate. Requests closer than
-## [constant REGEN_MIN_GAP_MS] are ignored (the client sends after more than 10 s; some slack for timing). Death
-## (cw-systems.md §7): no EXP is lost on maps with this field-limit bit (decomp/spec/field.md "Death and revive" 7); a
-## Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town otherwise restores this
-## much HP (the classic amount; CW's isn't known). A map without a return map sends the character back to the same map.
-const SAFETY_CHARM: int = 5130000
-const REVIVE_HP: int = 50
-const NO_RETURN_MAP: int = 999999999
-const HP_REGEN_AMOUNT: int = 10
-const MP_REGEN_AMOUNT: int = 3
-const REGEN_MIN_GAP_MS: int = 9000
 var fields: Dictionary[int, ServerField] = { }
 ## The timed spawn points' respawn times of unloaded fields: map id → {point index: server ms}.
 var spawn_timers: Dictionary[int, Dictionary] = { }
 ## When each empty field emptied (server ms).
 var _empty_since_ms: Dictionary[int, int] = { }
-## Return Scroll to My Home (housing.md 3).
-const HOME_SCROLL: int = 2030010
 ## House owner key → the house instance map it uses on this channel ([ServerHousing]).
 var house_instances: Dictionary = { }
 ## The houses without a world (a lone channel).
@@ -68,8 +72,6 @@ var random := RandomNumberGenerator.new()
 
 ## Where characters are kept between sessions (Phase 5 step 3); null: nothing is kept (the in-process server).
 var store: CharacterStore
-## How often every connected character is saved (server ms), besides on leaving.
-const AUTOSAVE_MS: int = 300000
 var _next_autosave_ms: int = AUTOSAVE_MS
 
 
@@ -195,12 +197,6 @@ func save_sessions() -> int:
 			store.save_account(session.account_id, session.account_data)
 		saved += 1
 	return saved
-
-
-## The spawn portal (type 0) of [param session]'s map nearest to where its character stands ("sp" when none).
-func get_nearest_spawn(session: ClientSession) -> String:
-	var nearest: PortalData = get_nearest_spawn_point(session)
-	return nearest.portal_name if nearest != null else "sp"
 
 
 ## The spawn point of [param session]'s map nearest to the character, or null.
@@ -478,10 +474,6 @@ func _end_time_limits() -> void:
 		var target: int = info.forced_return if info.forced_return != NO_RETURN_MAP else info.return_map
 		if target != NO_RETURN_MAP:
 			set_field(session, target)
-
-
-## The re-login token a logout answers with (the clone keeps the connection, so any non-empty value does).
-const RELOGIN_TOKEN: String = "relogin"
 
 
 ## Ends the item cooldowns whose time is up; the client never clears one itself (decomp/spec/items.md 6).
@@ -801,6 +793,91 @@ static func _get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
 
 
+## A client entering the map the server sent it to (or, on its first stage, the map it starts in): the character
+## leaves its old field for the new one and gets the map's clocks; the first stage also gets the whole character,
+## its key settings, buffs and quests; every entry resends its stats, inventory, pet and house state.
+func _enter_field(session: ClientSession, message: Dictionary) -> void:
+	var first_stage: bool = session.field == null
+	var map_id: int = int(message.get("map_id", -1))
+	# After the first stage a client only enters the map the server sent it to.
+	if map_id < 0 or (not first_stage and map_id != session.pending_map_id):
+		return
+	# A loaded character starts in the map it was saved in: the client is sent there first.
+	var saved_map: int = session.character.map_id
+	if first_stage and saved_map > 0 and saved_map != map_id and Assets.has_map(saved_map):
+		set_field(session, saved_map)
+		return
+	session.pending_map_id = -1
+	# A map change ends any conversation, shop, storage or craft (their windows are gone on the client).
+	leave_field(session)
+	# Where the character appears, for the others in the map.
+	var at: Dictionary = message.get("at", { }) if message.get("at") is Dictionary else { }
+	if not at.is_empty():
+		session.character.x = int(at.get("x", 0))
+		session.character.y = int(at.get("y", 0))
+		session.character.action = int(at.get("action", 0))
+		session.character.foothold = int(at.get("foothold", 0))
+	get_field(map_id).add_session(session)
+	session.character.map_id = map_id
+	_start_clocks(session)
+	# The first stage brings the whole character (a loaded one replaces what the client started with).
+	if first_stage:
+		session.send_to_client(
+			Packet.character_data(session.character.stats.to_data(), session.character.appearance, channel_id)
+		)
+		# The channel window's list (a client from the login screen keeps the login's).
+		if world != null:
+			session.send_to_client(Packet.world_list(world.get_world_list(), world.id))
+	session.send_to_client(
+		Packet.stat_changed(
+			session
+			.character
+			.get_stat_values(["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])
+		)
+	)
+	# Like CW, the key settings come once, with the first stage (not again on every map change).
+	if first_stage:
+		session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
+	# The daily report count and the open byte (social.md "Report" 7; when live sends them is M).
+	reports.send_state(session)
+	# Whether the dev tools are open to it, and its switches.
+	ServerDevTools.send_state(session)
+	# A GM's scrolling notice, on login.
+	if first_stage and world != null and not world.ticker.is_empty():
+		session.send_to_client(Packet.notice_ticker(world.ticker))
+	# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
+	session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
+	for tab: int in session.character.inventory.tabs:
+		session.send_to_client(Packet.inventory_operation(tab, session.character.inventory.tabs[tab].duplicate(true)))
+	# The saved effect item comes back while its item is held; Portable Storage's cooldown shows.
+	ServerEffectItems.restore(session)
+	var storage_wait: int = session.character.portable_storage_ready - int(Time.get_unix_time_from_system() * 1000.0)
+	if storage_wait > 0:
+		session.send_to_client(Packet.item_cooldown(ServerStorage.PORTABLE_STORAGE, false, storage_wait))
+	# A house: its info, layout and furniture state (housing.md 5).
+	get_housing().on_enter(session)
+	# The pet comes along: the owner's client makes it again by the character.
+	var pet: Dictionary = ServerPets.get_pet(session.character)
+	if not pet.is_empty() and ServerPets.is_dead(pet):
+		session.character.pet_slot = 0
+	elif not pet.is_empty():
+		var shown: Dictionary = ServerPets.get_remote_info(session.character)
+		shown.merge(
+			{
+				"character_id": session.character.id,
+				"slot": session.character.pet_slot,
+				"first": false,
+				"pet": pet.duplicate(),
+			}
+		)
+		session.send_to_client(Packet.pet_event(ServerPets.Event.SHOWN, shown))
+	# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
+	if first_stage:
+		ServerBuffs.send_all(self, session)
+		ServerQuests.send_all(session)
+		ServerBeautyAlbum.send(session)
+
+
 func _handle(session: ClientSession, message: Dictionary) -> void:
 	var op: int = int(message.get("op", -1))
 	match op:
@@ -885,89 +962,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 					-1,
 				)
 		Packet.ENTER_FIELD:
-			var first_stage: bool = session.field == null
-			var map_id: int = int(message.get("map_id", -1))
-			# After the first stage a client only enters the map the server sent it to.
-			if map_id < 0 or (not first_stage and map_id != session.pending_map_id):
-				return
-			# A loaded character starts in the map it was saved in: the client is sent there first.
-			var saved_map: int = session.character.map_id
-			if first_stage and saved_map > 0 and saved_map != map_id and Assets.has_map(saved_map):
-				set_field(session, saved_map)
-				return
-			session.pending_map_id = -1
-			# A map change ends any conversation, shop, storage or craft (their windows are gone on the client).
-			leave_field(session)
-			# Where the character appears, for the others in the map.
-			var at: Dictionary = message.get("at", { }) if message.get("at") is Dictionary else { }
-			if not at.is_empty():
-				session.character.x = int(at.get("x", 0))
-				session.character.y = int(at.get("y", 0))
-				session.character.action = int(at.get("action", 0))
-				session.character.foothold = int(at.get("foothold", 0))
-			get_field(map_id).add_session(session)
-			session.character.map_id = map_id
-			_start_clocks(session)
-			# The first stage brings the whole character (a loaded one replaces what the client started with).
-			if first_stage:
-				session.send_to_client(
-					Packet.character_data(session.character.stats.to_data(), session.character.appearance, channel_id)
-				)
-				# The channel window's list (a client from the login screen keeps the login's).
-				if world != null:
-					session.send_to_client(Packet.world_list(world.get_world_list(), world.id))
-			session.send_to_client(
-				Packet.stat_changed(
-					session
-					.character
-					.get_stat_values(["level", "job", "experience", "meso", "hp", "mp", "max_hp", "max_mp", "ap", "sp"])
-				)
-			)
-			# Like CW, the key settings come once, with the first stage (not again on every map change).
-			if first_stage:
-				session.send_to_client(Packet.key_map(session.character.key_settings.copy()))
-			# The daily report count and the open byte (social.md "Report" 7; when live sends them is M).
-			reports.send_state(session)
-			# Whether the dev tools are open to it, and its switches.
-			ServerDevTools.send_state(session)
-			# A GM's scrolling notice, on login.
-			if first_stage and world != null and not world.ticker.is_empty():
-				session.send_to_client(Packet.notice_ticker(world.ticker))
-			# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
-			session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
-			for tab: int in session.character.inventory.tabs:
-				session.send_to_client(
-					Packet.inventory_operation(tab, session.character.inventory.tabs[tab].duplicate(true))
-				)
-			# The saved effect item comes back while its item is held; Portable Storage's cooldown shows.
-			ServerEffectItems.restore(session)
-			var storage_wait: int = session.character.portable_storage_ready - int(
-				Time.get_unix_time_from_system() * 1000.0
-			)
-			if storage_wait > 0:
-				session.send_to_client(Packet.item_cooldown(ServerStorage.PORTABLE_STORAGE, false, storage_wait))
-			# A house: its info, layout and furniture state (housing.md 5).
-			get_housing().on_enter(session)
-			# The pet comes along: the owner's client makes it again by the character.
-			var pet: Dictionary = ServerPets.get_pet(session.character)
-			if not pet.is_empty() and ServerPets.is_dead(pet):
-				session.character.pet_slot = 0
-			elif not pet.is_empty():
-				var shown: Dictionary = ServerPets.get_remote_info(session.character)
-				shown.merge(
-					{
-						"character_id": session.character.id,
-						"slot": session.character.pet_slot,
-						"first": false,
-						"pet": pet.duplicate(),
-					}
-				)
-				session.send_to_client(Packet.pet_event(ServerPets.Event.SHOWN, shown))
-			# Buffs carry over ordinary map changes; only the first stage after connecting gets the whole set.
-			if first_stage:
-				ServerBuffs.send_all(self, session)
-				ServerQuests.send_all(session)
-				ServerBeautyAlbum.send(session)
+			_enter_field(session, message)
 		Packet.USER_MOVE:
 			if session.field != null:
 				session.field.handle_user_move(session, message)

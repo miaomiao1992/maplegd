@@ -46,8 +46,3 @@ func flush() -> void:
 		for message: Dictionary in _sessions[peer].take_from_server():
 			peer.send(NetworkConnection.CHANNEL, MessageCodec.encode(message), ENetPacketPeer.FLAG_RELIABLE)
 	_host.flush()
-
-
-## How many clients are connected.
-func get_session_count() -> int:
-	return _sessions.size()
