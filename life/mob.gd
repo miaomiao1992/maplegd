@@ -49,9 +49,6 @@ const DAMAGE_LINE_SPACING: int = 30
 const ANIMATION_PLAYER_NAME: StringName = &"AnimationPlayer"
 ## The property the animations key each frame's properties ("lt", "rb", "head", "a0", ...) on.
 const FRAME_PROPERTIES_PATH: NodePath = ^".:frame_properties"
-## Enemy Info's bits (ui-windows.md 73b).
-const NAME_INFO_BIT: int = 1
-const HP_INFO_BIT: int = 2
 
 ## Templates read back from mob scenes, by scene file.
 static var _templates: Dictionary = { }
@@ -94,6 +91,8 @@ var temporary := TemporaryStats.for_mob()
 static var local_character_id: int = 0
 ## The stat art, the mob skills' once-art and the running DoTs.
 var stat_effects := MobStatEffects.new(self)
+## The HP gauge and the name tag.
+var info_view := MobInfoView.new(self)
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -119,10 +118,6 @@ var _killed: bool = false
 var _held: bool = false
 ## How far a fade-in has come, in ms (negative when not fading in).
 var _fade_in_ms: int = -1
-## The over-head HP gauge, made when the mob spawns (placed mobs freed unspawned never make one).
-var _hp_gauge: MobHpGauge
-## The name tag with its level badge, built on the first HP indicator.
-var _name_tag: MobNameTag
 ## Classic World: no attack or skill starts before this field time (0 for no wait; CMob +3208), and when each
 ## attack action may start again (its cooltime; CMob +3128).
 var _attack_wait_until_ms: int = 0
@@ -222,8 +217,7 @@ func spawn(
 	sprite = SpriteAnimationPlayer.new()
 	sprite.autoplay = false
 	add_child(sprite)
-	_hp_gauge = MobHpGauge.new()
-	add_child(_hp_gauge)
+	info_view.build_gauge()
 	_facing_left = MoveAction.is_facing_left(playback.move_action)
 	_set_animation(_move_animation())
 	_track(playback)
@@ -338,35 +332,9 @@ func receive_move(sent_action: int, path: Array) -> void:
 		_start_action(sent_action, is_facing_left())
 
 
-## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR), queued behind the others; bosses ignore it
-## (mobs.md 13). The first one builds the name tag (ui-drawing.md "Mobs"), unless the mob is hideName.
+## Shows an HP indicator of [param percent] (MOB_HP_INDICATOR; [method MobInfoView.show_hp_indicator]).
 func show_hp_indicator(percent: int) -> void:
-	if _hp_gauge == null or data == null or data.is_boss():
-		return
-	_hp_gauge.add_indicator(percent, _field_time_ms)
-	if _name_tag == null and int(data.get_info("hideName", 0)) == 0:
-		# The scene's template doesn't keep the name; the mob's data does.
-		var named: MobData = Assets.mob(template_id)
-		_name_tag = MobNameTag.create(
-			named.mob_name if named != null else data.mob_name,
-			MobNameTag.get_badge_level(data, template_id),
-		)
-		_name_tag.visible = false
-		add_child(_name_tag)
-
-
-## The gauge over the body (its top center − (26, 30)) and the tag under the feet, while the indicators keep them
-## alive, each only while Enemy Info has its bit (ui-windows.md 73b: 1 Name, 2 HP, 3 both; read every frame).
-func _show_mob_info() -> void:
-	var alive: bool = _hp_gauge.is_alive()
-	var mob_info: int = GameOptions.get_options().get_value(GameOptions.MOB_INFO)
-	_hp_gauge.visible = alive and mob_info & HP_INFO_BIT != 0 and int(data.get_info("hideHP", 0)) == 0
-	if _hp_gauge.visible:
-		var body: Rect2i = get_body_area()
-		var top_center := Vector2(body.get_center().x, body.position.y) if body.has_area() else Vector2(shown_position)
-		_hp_gauge.position = (top_center + MobHpGauge.OFFSET - position).floor()
-	if _name_tag != null:
-		_name_tag.visible = alive and mob_info & NAME_INFO_BIT != 0
+	info_view.show_hp_indicator(percent, _field_time_ms)
 
 
 ## Runs one logic tick at field time [param now_ms] (CMob::Update 0x6675A8) against [param player].
@@ -379,9 +347,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 			_fade_in_ms = -1
 	if _held:
 		return
-	if _hp_gauge != null:
-		_hp_gauge.update(now_ms)
-		_show_mob_info()
+	info_view.update(now_ms)
 	if _dead:
 		_step_frame()
 		_sync_after_tick()
