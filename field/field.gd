@@ -468,12 +468,18 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# F8: the admin dev tools.
+	# F8: the admin dev tools; with them, Mouse 4 (the mob vacuum) and the player pickup's clicks.
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F8 and dev_tools != null:
 		dev_tools.toggle()
 		get_viewport().set_input_as_handled()
 		return
+	if dev_tools != null and event is InputEventMouse:
+		# The cursor in map coordinates (the field's own: the viewport's scaling taken out).
+		dev_tools.cursor = (make_input_local(event) as InputEventMouse).position
+		if event is InputEventMouseButton and dev_tools.handle_input(event):
+			get_viewport().set_input_as_handled()
+			return
 	# The house edit mode takes the map's mouse and keys (housing.md 15-17).
 	if housing_client != null and housing_client.editor != null and housing_client.editor.active \
 			and (event is InputEventMouse or event is InputEventKey):

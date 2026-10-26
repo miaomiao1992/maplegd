@@ -289,6 +289,11 @@ func _drops_chase(player: Player) -> bool:
 
 
 ## Whether a Stun or Freeze holds the mob (buffs.md 21).
+## Whether it was killed (playing its death or gone).
+func is_dead() -> bool:
+	return _dead
+
+
 func is_stunned() -> bool:
 	return temporary.has_stat(TemporaryStats.MOB_STUN) or temporary.has_stat(TemporaryStats.MOB_FREEZE)
 

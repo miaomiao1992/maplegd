@@ -14,6 +14,8 @@ signal warp_requested(map_id: int)
 signal talk_requested(npc_id: int)
 signal spawn_requested(mob_id: int, count: int)
 signal item_requested(item_id: int, count: int, best: bool, drop: bool)
+signal pickup_toggled(on: bool)
+signal vacuum_toggled(on: bool)
 signal close_requested
 
 const UI_NAME: String = "DevTools"
@@ -71,11 +73,14 @@ func build_extras() -> void:
 	tabs.name = "Tabs"
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(tabs)
-	for tab_name: String in ["Rates", "Cheats", "Warp", "Spawn", "Items", "Debug"]:
+	for tab_name: String in ["Rates", "Cheats", "Warp", "Spawn", "Items", "Control", "Debug"]:
 		var page := VBoxContainer.new()
 		page.name = tab_name
 		tabs.add_child(page)
 	_build_world(tabs)
+	var control: Control = tabs.get_node(^"Control")
+	_add_check(control, "pickup", "Player pickup: hold left click on a player to drag, let go to throw")
+	_add_check(control, "vacuum", "Mob vacuum: every mob on the map follows the cursor (Mouse 4)")
 	var rates: Control = tabs.get_node(^"Rates")
 	for row: Array in RATE_ROWS:
 		var spin := _add_spin_row(rates, row[0], row[1], 0.0, DevSettings.RATE_MAX, 0.1, 1.0)
@@ -176,6 +181,8 @@ func _ready() -> void:
 	(tabs.get_node(^"Debug/hitboxes") as CheckButton).toggled.connect(hitboxes_toggled.emit)
 	(tabs.get_node(^"Debug/zoom_row/zoom") as SpinBox).value_changed.connect(zoom_changed.emit)
 	(get_node(^"Panel/Box/TitleBar/Close") as Button).pressed.connect(close_requested.emit)
+	(tabs.get_node(^"Control/pickup") as CheckButton).toggled.connect(pickup_toggled.emit)
+	(tabs.get_node(^"Control/vacuum") as CheckButton).toggled.connect(vacuum_toggled.emit)
 	var search: Callable = func(path: String) -> int: return (tabs.get_node(path) as DevSearchBox).get_id()
 	var amount: Callable = func(path: String) -> int: return int((tabs.get_node(path) as SpinBox).value)
 	(tabs.get_node(^"Warp/warp") as Button).pressed.connect(func() -> void:
@@ -215,8 +222,10 @@ func show_settings(values: Dictionary) -> void:
 
 
 ## Shows the client's own views without reporting them.
-func show_views(debug_info: bool, hitboxes: bool, zoom: float) -> void:
+func show_views(debug_info: bool, hitboxes: bool, zoom: float, pickup: bool = false, vacuum: bool = false) -> void:
 	var tabs: Control = get_node(TABS)
+	(tabs.get_node(^"Control/pickup") as CheckButton).set_pressed_no_signal(pickup)
+	(tabs.get_node(^"Control/vacuum") as CheckButton).set_pressed_no_signal(vacuum)
 	(tabs.get_node(^"Debug/debug_info") as CheckButton).set_pressed_no_signal(debug_info)
 	(tabs.get_node(^"Debug/hitboxes") as CheckButton).set_pressed_no_signal(hitboxes)
 	(tabs.get_node(^"Debug/zoom_row/zoom") as SpinBox).set_value_no_signal(zoom)

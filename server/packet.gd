@@ -403,6 +403,8 @@ const REPORT_SELF: int = 72
 ## sends ("admin", "settings" [DevSettings]).
 const DEV: int = CLONE_OP_BASE + 175
 const DEV_STATE: int = CLONE_OP_BASE + 176
+## An admin's player pickup holds or throws this client's character ("x", "y", "vx", "vy", "held").
+const DEV_HOLD: int = CLONE_OP_BASE + 177
 const DEV_SETTINGS: String = "settings"
 ## "map_id"
 const DEV_WARP: String = "warp"
@@ -412,6 +414,12 @@ const DEV_TALK: String = "talk"
 const DEV_SPAWN: String = "spawn"
 ## "item_id", "count", "best", "drop"
 const DEV_ITEM: String = "item"
+## "character_id", "x", "y", "vx", "vy", "held"
+const DEV_DRAG: String = "drag"
+## "on": the admin takes control of every mob on the map (the client holds them at the cursor)
+const DEV_VACUUM: String = "vacuum"
+## "x", "y": the vacuum's cursor (every mob on the map snaps there)
+const DEV_VACUUM_AT: String = "vacuum_at"
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies]): the request ("action" BUDDY_* and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request
@@ -1510,6 +1518,10 @@ static func dev(action: String, fields: Dictionary = {}) -> Dictionary:
 
 static func dev_state(admin: bool, settings: Dictionary) -> Dictionary:
 	return {"op": DEV_STATE, "admin": admin, "settings": settings}
+
+
+static func dev_hold(x: float, y: float, vx: float, vy: float, held: bool) -> Dictionary:
+	return {"op": DEV_HOLD, "x": x, "y": y, "vx": vx, "vy": vy, "held": held}
 
 
 static func item_megaphone(slot: int, item_id: int, lines: PackedStringArray, links: Array,

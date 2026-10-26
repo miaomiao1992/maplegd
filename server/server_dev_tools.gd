@@ -52,6 +52,26 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			_make_item(server, session, int(message.get("item_id", 0)),
 					clampi(int(message.get("count", 1)), 1, MAX_ITEMS), bool(message.get("best", false)),
 					bool(message.get("drop", false)))
+		Packet.DEV_DRAG:
+			_drag(session, message)
+		Packet.DEV_VACUUM:
+			if session.field != null:
+				session.field.set_vacuum(session if bool(message.get("on", false)) else null)
+		Packet.DEV_VACUUM_AT:
+			if session.field != null and session.field.vacuum_session == session:
+				session.field.vacuum_to(int(message.get("x", 0)), int(message.get("y", 0)))
+
+
+## The player pickup: tells the held character's client (same map) where it is held or how it was thrown.
+static func _drag(session: ClientSession, message: Dictionary) -> void:
+	if session.field == null:
+		return
+	var target_id: int = int(message.get("character_id", 0))
+	for target: ClientSession in session.field.sessions:
+		if target.character != null and target.character.id == target_id:
+			target.send_to_client(Packet.dev_hold(float(message.get("x", 0)), float(message.get("y", 0)),
+					float(message.get("vx", 0)), float(message.get("vy", 0)), bool(message.get("held", false))))
+			return
 
 
 ## Spawns [param count] of mob [param mob_id] around the character, on the foothold below it.

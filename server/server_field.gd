@@ -77,6 +77,8 @@ const SHIP_DOCKED_MINUTES: int = 10
 var map_id: int = 0
 var data: MapData
 var space: PhysicalSpace
+## The admin whose mob vacuum holds this map's mobs, or null.
+var vacuum_session: ClientSession
 var points: Array[SpawnPoint] = []
 var mobs: Dictionary[int, ServerMob] = {}
 var drops: Dictionary[int, ServerDrop] = {}
@@ -196,6 +198,8 @@ func add_session(session: ClientSession) -> void:
 ## Takes [param session]'s character out of the field; its mobs go to another character, if any.
 func remove_session(session: ClientSession) -> void:
 	sessions.erase(session)
+	if vacuum_session == session:
+		vacuum_session = null
 	if house_owner != 0 and session.character != null:
 		_server.get_housing().on_leave(self, session.character.id)
 	_relayed_growth.erase(session)
@@ -260,6 +264,34 @@ func tick(now_ms: int) -> void:
 			_broadcast(Packet.drop_leave_field(drop.id, Packet.DROP_LEAVE_EXPIRE))
 
 
+## An admin's mob vacuum ([ServerDevTools]): [param session] takes control of every mob on the map (and of new
+## ones) and its client holds them at its cursor; null ends it (control stays where it is).
+func set_vacuum(session: ClientSession) -> void:
+	vacuum_session = session
+	if session == null:
+		return
+	for mob: ServerMob in mobs.values():
+		if mob.controller != session:
+			if mob.controller != null:
+				mob.controller.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
+			mob.controller = session
+			session.send_to_client(Packet.mob_change_controller(mob.id, Packet.CONTROL))
+
+
+## The mob vacuum's cursor: every living mob on the map snaps to ([param x], [param y]) (kept within the map), on
+## every client (a snap path element).
+func vacuum_to(x: int, y: int) -> void:
+	if space != null:
+		x = clampi(x, space.left, space.right)
+		y = clampi(y, space.top, space.bottom)
+	for mob: ServerMob in mobs.values():
+		mob.x = x
+		mob.y = y
+		mob.foothold_id = 0
+		var snap: Array = [MovePath.KIND_SNAP, x, y, 0, 0, 0, 0, 0, MovePath.PLAYBACK_STEP_MS]
+		_broadcast(Packet.mob_moved(mob.id, -1, [snap]))
+
+
 ## Spawns mob template [param template_id] at ([param x], [param y]) on [param foothold], from spawn point
 ## [param point] (-1 for none), appearing as [param appear_type] with [param option], and tells the field.
 ## Returns the mob, or null when the template isn't converted.
@@ -292,6 +324,9 @@ func spawn_mob(template_id: int, x: int, y: int, foothold: Foothold, facing_righ
 func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	var mob: ServerMob = mobs.get(int(message["id"]))
 	if mob == null or mob.controller != session:
+		return
+	# Under an admin's mob vacuum the mobs are where its cursor snaps them, not where their AI walks.
+	if vacuum_session == session:
 		return
 	mob.x = int(message["x"])
 	mob.y = int(message["y"])
@@ -679,7 +714,8 @@ func _spawn_at(point: SpawnPoint, appear_type: int = Packet.APPEAR_REGEN) -> voi
 func _assign_controller(mob: ServerMob) -> void:
 	if sessions.is_empty():
 		return
-	mob.controller = sessions[0]
+	# An admin's mob vacuum controls every mob on the map.
+	mob.controller = vacuum_session if vacuum_session != null and vacuum_session in sessions else sessions[0]
 	var level: int = Packet.CONTROL
 	if mob.attacks_first():
 		mob.aggro = true

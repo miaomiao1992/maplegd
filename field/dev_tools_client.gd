@@ -4,10 +4,28 @@
 class_name DevToolsClient
 extends RefCounted
 
+const BODY_HALF_WIDTH: float = 20.0
+const BODY_HEIGHT: float = 65.0
+const HOLD_SEND_MS: int = 50
+## The mob vacuum sends its cursor this often.
+const VACUUM_SEND_MS: int = 100
+
 var admin: bool = false
 var settings: Dictionary = {}
 var debug_info: bool = false
 var zoom: float = 1.0
+## The player pickup is armed (left click on a player grabs it), and the mob vacuum is on.
+var pickup: bool = false
+var vacuum: bool = false
+## The held character: the local player or a remote one (by id), with where the cursor was each frame.
+var _held_local: bool = false
+var _held_id: int = 0
+var _hold_velocity := Vector2.ZERO
+var _last_hold_at := Vector2.ZERO
+var _hold_send_ms: int = 0
+## The cursor in map coordinates, from the field's last mouse event.
+var cursor := Vector2.ZERO
+var _vacuum_send_ms: int = 0
 var window: DevToolsWindow
 var _field: Field
 var _send: Callable
@@ -25,6 +43,9 @@ func _init(field: Field, send: Callable) -> void:
 
 
 func handle(message: Dictionary) -> bool:
+	if int(message.get("op", -1)) == Packet.DEV_HOLD:
+		apply_hold(message)
+		return true
 	if int(message.get("op", -1)) != Packet.DEV_STATE:
 		return false
 	admin = bool(message.get("admin", false))
@@ -58,10 +79,12 @@ func toggle() -> void:
 			_send.call(Packet.dev(Packet.DEV_SPAWN, {"mob_id": mob_id, "count": count})))
 		window.item_requested.connect(func(item_id: int, count: int, best: bool, drop: bool) -> void:
 			_send.call(Packet.dev(Packet.DEV_ITEM, {"item_id": item_id, "count": count, "best": best, "drop": drop})))
+		window.pickup_toggled.connect(func(on: bool) -> void: pickup = on)
+		window.vacuum_toggled.connect(set_vacuum)
 		window.close_requested.connect(close)
 		_field.hud.add_dev_tools_window(window, close)
 	window.show_settings(settings)
-	window.show_views(debug_info, _field.show_debug, zoom)
+	window.show_views(debug_info, _field.show_debug, zoom, pickup, vacuum)
 	window.visible = true
 	_field.hud.raise_window(window)
 
@@ -86,8 +109,124 @@ func set_debug_info(on: bool) -> void:
 		_info.visible = on
 
 
+## Mouse 4 toggles the mob vacuum; with the pickup armed, a left press on a character grabs it and the release
+## throws it. True when the event was used.
+func handle_input(event: InputEvent) -> bool:
+	if not admin:
+		return false
+	var button := event as InputEventMouseButton
+	if button == null:
+		return false
+	if button.button_index == MOUSE_BUTTON_XBUTTON1 and button.pressed:
+		set_vacuum(not vacuum)
+		if window != null:
+			window.show_views(debug_info, _field.show_debug, zoom, pickup, vacuum)
+		return true
+	if button.button_index != MOUSE_BUTTON_LEFT or not pickup:
+		return false
+	if button.pressed:
+		return _grab()
+	if _held_local or _held_id != 0:
+		_let_go()
+		return true
+	return false
+
+
+## The mob vacuum on or off: the server hands every mob on the map to this client (or stops).
+func set_vacuum(on: bool) -> void:
+	vacuum = on
+	_send.call(Packet.dev(Packet.DEV_VACUUM, {"on": on}))
+
+
+## A character under the cursor: the local player first, then the others.
+func _grab() -> bool:
+	var player: Player = _field.player
+	if player != null and _is_under_cursor(player):
+		_held_local = true
+	else:
+		for remote: RemoteCharacter in _field.remote_characters.values():
+			if _is_under_cursor(remote):
+				_held_id = remote.character_id
+				break
+	if not _held_local and _held_id == 0:
+		return false
+	_last_hold_at = _get_cursor()
+	_hold_velocity = Vector2.ZERO
+	return true
+
+
+func _let_go() -> void:
+	var at: Vector2 = _get_cursor()
+	if _held_local and _field.player != null:
+		_field.player.controller.release(_hold_velocity.x, _hold_velocity.y)
+	elif _held_id != 0:
+		_send.call(Packet.dev(Packet.DEV_DRAG, {"character_id": _held_id, "x": at.x, "y": at.y,
+			"vx": _hold_velocity.x, "vy": _hold_velocity.y, "held": false}))
+	_held_local = false
+	_held_id = 0
+
+
+## A character's body box around its feet (about the avatar's size).
+func _is_under_cursor(character: Node2D) -> bool:
+	var local: Vector2 = cursor - character.position
+	return local.x >= -BODY_HALF_WIDTH and local.x <= BODY_HALF_WIDTH and local.y >= -BODY_HEIGHT and local.y <= 0
+
+
+func _get_cursor() -> Vector2:
+	return cursor
+
+
+## Holds the grabbed character at the cursor (the map's bounds keep it in), measuring the cursor's velocity for the
+## throw; a held remote character's position goes to its client every [constant HOLD_SEND_MS].
+func _hold(elapsed_ms: int) -> void:
+	var at: Vector2 = _get_cursor()
+	if elapsed_ms > 0:
+		_hold_velocity = _hold_velocity.lerp((at - _last_hold_at) * 1000.0 / elapsed_ms, 0.5)
+	_last_hold_at = at
+	if _held_local and _field.player != null:
+		_field.player.controller.hold_at(at.x, at.y)
+		return
+	_hold_send_ms += elapsed_ms
+	if _hold_send_ms >= HOLD_SEND_MS:
+		_hold_send_ms = 0
+		_send.call(Packet.dev(Packet.DEV_DRAG, {"character_id": _held_id, "x": at.x, "y": at.y, "vx": 0.0, "vy": 0.0,
+			"held": true}))
+
+
+## The mob vacuum: every mob this client controls has its AI copy kept at the cursor (within the map's bounds), and
+## every [constant VACUUM_SEND_MS] the server snaps every mob there for everyone.
+func _vacuum(elapsed_ms: int) -> void:
+	var at: Vector2 = _get_cursor()
+	for mob: Mob in _field.mobs:
+		if mob.controlled and mob.controller != null and not mob.is_dead():
+			mob.controller.place(roundi(at.x), roundi(at.y), 0.0, 0.0, mob.controller.move_action)
+			# The drawn copy too: a controlled mob's own path would otherwise play its old moves first.
+			mob.playback.path.elements.clear()
+			mob.playback.place(roundi(at.x), roundi(at.y), 0.0, 0.0, mob.playback.move_action)
+	_vacuum_send_ms += elapsed_ms
+	if _vacuum_send_ms >= VACUUM_SEND_MS:
+		_vacuum_send_ms = 0
+		_send.call(Packet.dev(Packet.DEV_VACUUM_AT, {"x": roundi(at.x), "y": roundi(at.y)}))
+
+
+## This client's character held or thrown by an admin (DEV_HOLD).
+func apply_hold(message: Dictionary) -> void:
+	var player: Player = _field.player
+	if player == null:
+		return
+	if bool(message.get("held", false)):
+		player.controller.hold_at(float(message.get("x", 0)), float(message.get("y", 0)))
+	else:
+		player.controller.hold_at(float(message.get("x", 0)), float(message.get("y", 0)))
+		player.controller.release(float(message.get("vx", 0)), float(message.get("vy", 0)))
+
+
 ## Every frame: the camera zoom and the debug readout.
 func process(elapsed_ms: int) -> void:
+	if _held_local or _held_id != 0:
+		_hold(elapsed_ms)
+	if vacuum:
+		_vacuum(elapsed_ms)
 	_tick_window_ms += elapsed_ms
 	if _tick_window_ms >= 1000:
 		_tps = GameClock.tick_count - _tick_count_then

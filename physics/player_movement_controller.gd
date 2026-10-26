@@ -39,6 +39,10 @@ const MOVE_PATH_INTERVAL_MS: int = 500
 ## Falling this fast when an update is prepared counts it toward fall damage (0x140A43890), and landing after
 ## more updates than this deals it (0x140A55500).
 const FAST_FALL_SPEED: float = 500.0
+## While an admin holds the character (the dev tools' player pickup) its path goes out this often.
+const HELD_MOVE_PATH_INTERVAL_MS: int = 60
+## The fastest an admin's throw sends it (px/s).
+const MAX_THROW_SPEED: float = 1500.0
 const FALL_DAMAGE_UPDATES: int = 44
 
 ## Standing shows the alert stance for this many more milliseconds (after taking damage).
@@ -61,6 +65,8 @@ var _time_ms: int = 0
 ## Foothold of a down-jump decided at the key press (CUserLocal 0x94C4F8); the tick after it becomes a request
 ## (0x94E692, run after the movement), so the jump starts on the second tick after the press.
 var _armed_down_jump: Foothold
+## Held by an admin's player pickup: no physics, it stays where [method hold_at] puts it.
+var held: bool = false
 var _last_paddle_ms: int = -PADDLE_INTERVAL_MS
 
 
@@ -101,6 +107,10 @@ func press_jump(action_playing: bool = false) -> void:
 
 func update(elapsed_ms: int) -> void:
 	_time_ms += elapsed_ms
+	if held:
+		previous_x = x
+		previous_y = y
+		return
 	if dead:
 		# Only the input stops: the body keeps falling and sliding to its foothold (field.md Death and revive 1).
 		input_x = 0
@@ -159,10 +169,26 @@ func work(elapsed_ms: int) -> void:
 		_armed_down_jump = null
 	move_path_elapsed_ms += elapsed_ms
 	var forced: bool = force_flush_check.is_valid() and bool(force_flush_check.call())
-	if forced or move_path_elapsed_ms >= MOVE_PATH_INTERVAL_MS:
+	if forced or move_path_elapsed_ms >= (HELD_MOVE_PATH_INTERVAL_MS if held else MOVE_PATH_INTERVAL_MS):
 		move_path_elapsed_ms = 0
 		_send_move_path()
 		move_path_sent.emit()
+
+
+## The admin's player pickup: held at ([param at_x], [param at_y]) (kept within the map's bounds), in the air.
+func hold_at(at_x: float, at_y: float) -> void:
+	held = true
+	place(roundi(at_x), roundi(at_y), 0.0, 0.0, move_action)
+
+
+## The pickup lets go: the character flies on with ([param throw_vx], [param throw_vy]) (at most
+## [constant MAX_THROW_SPEED]) and falls as usual.
+func release(throw_vx: float, throw_vy: float) -> void:
+	held = false
+	var throw := Vector2(throw_vx, throw_vy).limit_length(MAX_THROW_SPEED)
+	vx = throw.x
+	vy = throw.y
+	foothold = null
 
 
 ## Sends the movement path (v83 CVecCtrlUser 0x9CB992). The packet carries whole-number positions and
