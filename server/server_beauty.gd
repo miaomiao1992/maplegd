@@ -12,7 +12,7 @@ static func set_appearance(session: ClientSession, appearance: Dictionary) -> vo
 	character.appearance = appearance.duplicate()
 	session.send_to_client(BeautyAlbumPackets.appearance_changed(character.appearance))
 	if session.field != null:
-		session.field.broadcast_others(session, Packet.user_look(character.id, character.get_look()))
+		session.field.broadcast_others(session, UserPackets.user_look(character.id, character.get_look()))
 
 
 ## The look a cosmetic item gives [param character] ({} when it can't: no style, the wrong gender, the same style).

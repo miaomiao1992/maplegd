@@ -84,7 +84,7 @@ func test_entering_leaves_the_field_and_sends_the_stage() -> void:
 	)
 	assert_eq(
 		Harness.with_op(Harness.take(other), Packet.USER_LEAVE),
-		[Packet.user_leave(shopper.character.id)],
+		[UserPackets.user_leave(shopper.character.id)],
 	)
 
 

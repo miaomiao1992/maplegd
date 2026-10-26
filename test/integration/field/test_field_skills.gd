@@ -169,7 +169,7 @@ func test_buff_skill_spends_mp_sets_the_stat_and_cooldown() -> void:
 		RemoteEffectPackets.SKILL_USE,
 		{ "skill_id": NIMBLE_FEET, "skill_level": 1 },
 	)
-	var speed: Dictionary = Packet.user_temporary_set(
+	var speed: Dictionary = UserPackets.user_temporary_set(
 		session.character.id,
 		{ TemporaryStats.SPEED: [10, NIMBLE_FEET] },
 	)

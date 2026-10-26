@@ -194,7 +194,7 @@ func get_ring_values() -> Dictionary:
 ## The temporary stats others see (stat → [n, reason]; remote-players.md 16).
 func get_remote_temporary_stats() -> Dictionary:
 	var shown: Dictionary = { }
-	for stat: int in Packet.REMOTE_TEMPORARY_STATS:
+	for stat: int in UserPackets.REMOTE_TEMPORARY_STATS:
 		if stats.temporary.has_stat(stat):
 			shown[stat] = [stats.temporary.get_n(stat), stats.temporary.get_reason(stat)]
 	return shown

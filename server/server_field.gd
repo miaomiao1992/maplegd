@@ -175,8 +175,8 @@ func add_session(session: ClientSession) -> void:
 	# The others in the map are sent to the newcomer, and it to them (field.md "Other players entering and leaving").
 	var info: Dictionary = session.character.get_user_info()
 	for other: ClientSession in sessions:
-		session.send_to_client(Packet.user_enter(other.character.get_user_info()))
-		other.send_to_client(Packet.user_enter(info))
+		session.send_to_client(UserPackets.user_enter(other.character.get_user_info()))
+		other.send_to_client(UserPackets.user_enter(info))
 	sessions.append(session)
 	session.field = self
 	_relayed_growth[session] = [session.character.stats.level, session.character.stats.job]
@@ -223,7 +223,7 @@ func remove_session(session: ClientSession) -> void:
 	if session.field == self:
 		session.field = null
 	if session.character != null:
-		broadcast_others(session, Packet.user_leave(session.character.id))
+		broadcast_others(session, UserPackets.user_leave(session.character.id))
 	for mob: ServerMob in mobs.values():
 		if mob.controller == session:
 			mob.controller = null
@@ -451,7 +451,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 					@warning_ignore("integer_division")
 					session.send_to_client(InventoryPackets.inventory_operation(item_id / 1000000, changed))
 	# The others see the attack as the attacker sent it, with its type (remote-players.md 20).
-	broadcast_others(session, Packet.user_attack(character.id, message))
+	broadcast_others(session, UserPackets.user_attack(character.id, message))
 	var bullet: Variant = message.get("bullet", [])
 	_take_ammo(session, bullet if bullet is Array else [])
 	var used: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
@@ -575,7 +575,7 @@ func handle_item_move(session: ClientSession, message: Dictionary) -> void:
 			else:
 				broadcast_others(
 					session,
-					Packet.user_look(character.id, character.get_look(), character.get_ring_values()),
+					UserPackets.user_look(character.id, character.get_look(), character.get_ring_values()),
 				)
 		return
 	var slots: Dictionary = character.inventory.tabs.get(tab, { })
@@ -1436,7 +1436,7 @@ func handle_user_move(session: ClientSession, message: Dictionary) -> void:
 	character.y = last.y
 	character.action = last.action
 	character.foothold = last.foothold
-	broadcast_others(session, Packet.user_moved(character.id, path))
+	broadcast_others(session, UserPackets.user_moved(character.id, path))
 
 
 ## Sends [param message] to everyone in the map but [param session].
@@ -1447,18 +1447,18 @@ func relay_temporary_stats(session: ClientSession, message: Dictionary) -> void:
 	if int(message["op"]) == Packet.TEMPORARY_STAT_SET:
 		var shown: Dictionary = { }
 		for stat: int in message["regular"]:
-			if stat in Packet.REMOTE_TEMPORARY_STATS:
+			if stat in UserPackets.REMOTE_TEMPORARY_STATS:
 				var entry: Array = message["regular"][stat]
 				shown[stat] = [int(entry[0]), int(entry[1])]
 		if not shown.is_empty():
-			broadcast_others(session, Packet.user_temporary_set(session.character.id, shown))
+			broadcast_others(session, UserPackets.user_temporary_set(session.character.id, shown))
 		return
 	var gone: Array = []
 	for stat: int in message["stats"]:
-		if stat in Packet.REMOTE_TEMPORARY_STATS and not temporary.has_stat(stat):
+		if stat in UserPackets.REMOTE_TEMPORARY_STATS and not temporary.has_stat(stat):
 			gone.append(stat)
 	if not gone.is_empty():
-		broadcast_others(session, Packet.user_temporary_reset(session.character.id, gone))
+		broadcast_others(session, UserPackets.user_temporary_reset(session.character.id, gone))
 
 
 ## The others see a level up and a job change (remote-players.md 4-5), whatever raised it: each character's level

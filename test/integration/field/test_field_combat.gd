@@ -63,7 +63,7 @@ func test_attack_is_relayed_to_the_others() -> void:
 	harness.tick()
 	var seen: Array[Dictionary] = Harness.take(watcher)
 	assert_eq(Harness.ops(seen), [Packet.USER_ATTACK] as Array[int])
-	assert_eq(seen[0], Packet.user_attack(attacker.character.id, MessageCodec.round_trip(attack)))
+	assert_eq(seen[0], UserPackets.user_attack(attacker.character.id, MessageCodec.round_trip(attack)))
 
 
 func test_kill_removes_the_mob_and_gives_exp_with_a_level_up() -> void:

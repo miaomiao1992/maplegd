@@ -617,7 +617,7 @@ func _on_move_path_sent() -> void:
 		path.elements.clear()
 		path.time_ms = 0
 		if not sent.is_empty():
-			connection.send(Packet.user_move(sent))
+			connection.send(UserPackets.user_move(sent))
 		# The pet's path goes with the character's.
 		if pet_client != null:
 			pet_client.flush_path()
@@ -846,7 +846,7 @@ func _add_windows() -> void:
 		if player != null and not player.refuse_while_morphed():
 			player.avatar.set_expression(expression, -1)
 			# The others see it too (remote-players.md 15).
-			send(Packet.emotion(expression, -1))
+			send(UserPackets.emotion(expression, -1))
 	hud.key_router.message_handler = func(text: String) -> void:
 		hud.chat_log.add_line(text, ChatType.SYSTEM)
 	hud.key_router.sit_handler = func() -> void:

@@ -33,7 +33,7 @@ var name_tag: NameTag
 var rings: Dictionary = { }
 
 
-## A character from an enter message's block ([method Packet.user_enter]) in [param space].
+## A character from an enter message's block ([method UserPackets.user_enter]) in [param space].
 static func create(info: Dictionary, space: PhysicalSpace) -> RemoteCharacter:
 	var character := RemoteCharacter.new()
 	character.setup(info, space)
@@ -319,7 +319,7 @@ func set_party_member(member: bool) -> void:
 ## Another player's emote (remote-players.md 15): the face loops [param expression] for [param duration_ms] (−1:
 ## one pass). Ignored while transformed and above the last expression slot; the avatar refuses vomit while prone.
 func show_emotion(expression: int, duration_ms: int) -> void:
-	if avatar.morph != null or expression < 0 or expression > Packet.MAX_EXPRESSION:
+	if avatar.morph != null or expression < 0 or expression > UserPackets.MAX_EXPRESSION:
 		return
 	avatar.set_expression(expression, duration_ms)
 

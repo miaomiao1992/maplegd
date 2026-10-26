@@ -62,7 +62,7 @@ func test_using_a_hair_coupon_changes_the_look_for_everyone() -> void:
 	)
 	assert_eq(
 		Harness.with_op(Harness.take(viewer), Packet.USER_LOOK),
-		[Packet.user_look(styler.character.id, styler.character.get_look())],
+		[UserPackets.user_look(styler.character.id, styler.character.get_look())],
 	)
 
 

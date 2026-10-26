@@ -53,7 +53,7 @@ func test_hit_lowers_hp_and_is_shown_to_the_others() -> void:
 	var seen: Array[Dictionary] = Harness.take(watcher)
 	assert_eq(
 		seen,
-		[Packet.user_hurt(session.character.id, MessageCodec.round_trip(hit))] as Array[Dictionary],
+		[UserPackets.user_hurt(session.character.id, MessageCodec.round_trip(hit))] as Array[Dictionary],
 	)
 
 
@@ -285,14 +285,14 @@ func test_sitting_on_a_map_seat_and_standing_up() -> void:
 	assert_eq(session.character.seat_id, 3)
 	assert_eq(
 		Harness.take(watcher),
-		[Packet.user_chair(session.character.id, 3, 0)] as Array[Dictionary],
+		[UserPackets.user_chair(session.character.id, 3, 0)] as Array[Dictionary],
 	)
 	harness.send(session, Packet.sit(-1, 0))
 	assert_eq(harness.step(session), [Packet.sit_result(-1, 0)] as Array[Dictionary])
 	assert_eq(session.character.seat_id, -1)
 	assert_eq(
 		Harness.take(watcher),
-		[Packet.user_chair(session.character.id, -1, 0)] as Array[Dictionary],
+		[UserPackets.user_chair(session.character.id, -1, 0)] as Array[Dictionary],
 	)
 
 

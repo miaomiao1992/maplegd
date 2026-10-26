@@ -467,7 +467,7 @@ func _sit(session: ClientSession, seat_id: int, chair_id: int) -> void:
 	# The others see the character sit down and stand up, and its chair.
 	var changed: bool = chair_id != session.character.chair_id or seat_id != session.character.seat_id
 	if changed and session.field != null:
-		session.field.broadcast_others(session, Packet.user_chair(session.character.id, seat_id, chair_id))
+		session.field.broadcast_others(session, UserPackets.user_chair(session.character.id, seat_id, chair_id))
 	session.character.seat_id = seat_id
 	session.character.chair_id = chair_id
 	session.send_to_client(Packet.sit_result(seat_id, chair_id))
@@ -993,10 +993,10 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 				session.field.handle_user_move(session, message)
 		Packet.EMOTION:
 			var expression: int = int(message.get("expression", 0))
-			if session.field != null and expression > 0 and expression <= Packet.MAX_EXPRESSION:
+			if session.field != null and expression > 0 and expression <= UserPackets.MAX_EXPRESSION:
 				session.field.broadcast_others(
 					session,
-					Packet.user_emotion(session.character.id, expression, int(message.get("duration_ms", -1))),
+					UserPackets.user_emotion(session.character.id, expression, int(message.get("duration_ms", -1))),
 				)
 		Packet.TELEPORT_REPORT:
 			# Both portals must be in the map; the target becomes the character's position.
@@ -1030,7 +1030,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.USER_HIT:
 			# The others see the hit, its miss or guard (remote-players.md 21).
 			if session.field != null:
-				session.field.broadcast_others(session, Packet.user_hurt(session.character.id, message))
+				session.field.broadcast_others(session, UserPackets.user_hurt(session.character.id, message))
 			var result: int = int(message.get("result", Packet.HIT_RESULT_HIT))
 			if result != Packet.HIT_RESULT_HIT:
 				if result == Packet.HIT_RESULT_MISS:

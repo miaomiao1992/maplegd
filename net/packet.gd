@@ -268,22 +268,6 @@ const USER_EMOTION: int = CLONE_OP_BASE + 99
 ## remote bit.
 const USER_TEMPORARY_SET: int = CLONE_OP_BASE + 100
 const USER_TEMPORARY_RESET: int = CLONE_OP_BASE + 101
-const REMOTE_TEMPORARY_STATS: Array[int] = [
-	TemporaryStats.FINAL_ATTACK,
-	TemporaryStats.SPEED,
-	TemporaryStats.STUN,
-	TemporaryStats.DARKNESS,
-	TemporaryStats.SEAL,
-	TemporaryStats.WEAKNESS,
-	TemporaryStats.CURSE,
-	TemporaryStats.SLOW,
-	TemporaryStats.POISON,
-	TemporaryStats.DARK_SIGHT,
-	TemporaryStats.SOUL_ARROW,
-	TemporaryStats.MORPH,
-]
-## The highest expression a remote emote may set (avatar.md 23: 39 slots).
-const MAX_EXPRESSION: int = 38
 ## Another player's attack (remote-players.md 20): its melee / shoot / magic message as "type", with
 ## "character_id".
 const USER_ATTACK: int = CLONE_OP_BASE + 102
@@ -657,73 +641,8 @@ static func pickup_result(result: int, item_id: int = 0, count: int = 0) -> Dict
 	return { "op": MESSAGE, "type": MESSAGE_DROP_PICKUP, "result": result, "item_id": item_id, "count": count }
 
 
-## [param info]: {"character_id", "name", "level", "job", "gender", "look", "x", "y", "action", "foothold"}.
-static func user_enter(info: Dictionary) -> Dictionary:
-	var message: Dictionary = info.duplicate()
-	message["op"] = USER_ENTER
-	return message
-
-
-static func user_leave(character_id: int) -> Dictionary:
-	return { "op": USER_LEAVE, "character_id": character_id }
-
-
-## [param path]: the flushed elements ([method MovePath.Element.to_array]).
-static func user_move(path: Array) -> Dictionary:
-	return { "op": USER_MOVE, "path": path }
-
-
-static func user_moved(character_id: int, path: Array) -> Dictionary:
-	return { "op": USER_MOVED, "character_id": character_id, "path": path }
-
-
-static func user_temporary_set(character_id: int, stats: Dictionary) -> Dictionary:
-	return { "op": USER_TEMPORARY_SET, "character_id": character_id, "stats": stats }
-
-
-static func user_temporary_reset(character_id: int, stats: Array) -> Dictionary:
-	return { "op": USER_TEMPORARY_RESET, "character_id": character_id, "stats": stats }
-
-
-static func user_attack(character_id: int, attack_message: Dictionary) -> Dictionary:
-	var relayed: Dictionary = attack_message.duplicate(true)
-	relayed["type"] = int(attack_message["op"])
-	relayed["op"] = USER_ATTACK
-	relayed["character_id"] = character_id
-	return relayed
-
-
-static func user_hurt(character_id: int, hit_message: Dictionary) -> Dictionary:
-	return {
-		"op": USER_HURT,
-		"character_id": character_id,
-		"damage": int(hit_message.get("damage", 0)),
-		"result": int(hit_message.get("result", HIT_RESULT_HIT)),
-		"mob_id": int(hit_message.get("mob_id", 0)),
-		"attack": int(hit_message.get("attack", -1)),
-	}
-
-
 static func shutdown() -> Dictionary:
 	return { "op": SHUTDOWN }
-
-
-static func emotion(expression: int, duration_ms: int) -> Dictionary:
-	return { "op": EMOTION, "expression": expression, "duration_ms": duration_ms }
-
-
-static func user_emotion(character_id: int, expression: int, duration_ms: int) -> Dictionary:
-	return { "op": USER_EMOTION, "character_id": character_id, "expression": expression, "duration_ms": duration_ms }
-
-
-static func user_chair(character_id: int, seat_id: int, chair_id: int) -> Dictionary:
-	return { "op": USER_CHAIR, "character_id": character_id, "seat_id": seat_id, "chair_id": chair_id }
-
-
-## [param look]: [category, item id] pairs (body, head, face, hair, then the worn items).
-## [param rings]: the worn Chat / Label Rings' styles ([method ServerCharacter.get_ring_values]).
-static func user_look(character_id: int, look: Array, rings: Dictionary = { }) -> Dictionary:
-	return { "op": USER_LOOK, "character_id": character_id, "look": look, "rings": rings }
 
 
 ## A controlled mob's move: the action it carries (-1 for none), the skill entry it used (0 for none), whether

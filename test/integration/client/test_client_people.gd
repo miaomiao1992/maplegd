@@ -111,7 +111,7 @@ func test_a_moving_character_follows_the_relayed_path() -> void:
 		element.foothold = bob.character.foothold
 		element.duration = 90
 		path.append(element.to_array())
-	client.harness.send(bob, Packet.user_move(path))
+	client.harness.send(bob, UserPackets.user_move(path))
 	var target := Vector2i(start.x + 60, start.y)
 	var arrived: bool = client.step_until(
 		func() -> bool:

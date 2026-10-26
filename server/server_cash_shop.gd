@@ -374,7 +374,7 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 				)
 			)
 	if look_changed and session.field != null:
-		session.field.broadcast_others(session, Packet.user_look(character.id, character.get_look()))
+		session.field.broadcast_others(session, UserPackets.user_look(character.id, character.get_look()))
 	var locker: Array = get_locker(session)
 	for index: int in range(locker.size() - 1, -1, -1):
 		var record: Dictionary = locker[index]

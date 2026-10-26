@@ -206,7 +206,7 @@ func test_user_attack_relays_the_attack_op_as_type() -> void:
 		[{ "id": 1 }],
 		[3, 2060000, 1],
 	)
-	var relayed: Dictionary = Packet.user_attack(9, attack)
+	var relayed: Dictionary = UserPackets.user_attack(9, attack)
 	assert_eq(relayed["op"], Packet.USER_ATTACK)
 	assert_eq(relayed["type"], Packet.SHOOT_ATTACK)
 	assert_eq(relayed["character_id"], 9)
@@ -216,7 +216,7 @@ func test_user_attack_relays_the_attack_op_as_type() -> void:
 
 
 func test_user_hurt_defaults_from_a_bare_hit() -> void:
-	var hurt: Dictionary = Packet.user_hurt(4, { })
+	var hurt: Dictionary = UserPackets.user_hurt(4, { })
 	assert_eq(hurt["damage"], 0)
 	assert_eq(hurt["result"], Packet.HIT_RESULT_HIT)
 	assert_eq(hurt["mob_id"], 0)
@@ -230,7 +230,7 @@ func test_merging_builders_keep_op_and_copy_input() -> void:
 	assert_eq(created["op"], Packet.CREATE_CHARACTER)
 	assert_eq(choice["op"], 5, "the choice is copied")
 	var info: Dictionary = { "character_id": 1 }
-	Packet.user_enter(info)
+	UserPackets.user_enter(info)
 	assert_false(info.has("op"))
 	var contents: Dictionary = { "mesos": 10 }
 	var stored: Dictionary = StoragePackets.storage_result(StoragePackets.GOT, contents)

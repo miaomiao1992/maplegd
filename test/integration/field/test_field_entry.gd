@@ -227,14 +227,14 @@ func test_user_move_updates_position_and_relays_the_path() -> void:
 	element.action = 3
 	element.foothold = 7
 	var path: Array = [element.to_array()]
-	harness.send(first, Packet.user_move(path))
+	harness.send(first, UserPackets.user_move(path))
 	harness.tick()
 	assert_eq(first.character.x, 120)
 	assert_eq(first.character.y, 210)
 	assert_eq(first.character.action, 3)
 	assert_eq(first.character.foothold, 7)
 	var relayed: Array[Dictionary] = Harness.take(second)
-	assert_eq(relayed, [Packet.user_moved(first.character.id, path)] as Array[Dictionary])
+	assert_eq(relayed, [UserPackets.user_moved(first.character.id, path)] as Array[Dictionary])
 	assert_eq(Harness.take(first), [] as Array[Dictionary], "the mover gets no echo")
 
 
@@ -242,13 +242,13 @@ func test_emotion_relays_to_the_others_only_in_range() -> void:
 	var first: ClientSession = harness.join("Face", Helpers.HENESYS)
 	var second: ClientSession = harness.join("Seer", Helpers.HENESYS)
 	harness.step(first)
-	harness.send(first, Packet.emotion(3, 5000))
-	harness.send(first, Packet.emotion(0, 5000))
-	harness.send(first, Packet.emotion(Packet.MAX_EXPRESSION + 1, 5000))
+	harness.send(first, UserPackets.emotion(3, 5000))
+	harness.send(first, UserPackets.emotion(0, 5000))
+	harness.send(first, UserPackets.emotion(UserPackets.MAX_EXPRESSION + 1, 5000))
 	harness.tick()
 	assert_eq(
 		Harness.take(second),
-		[Packet.user_emotion(first.character.id, 3, 5000)] as Array[Dictionary],
+		[UserPackets.user_emotion(first.character.id, 3, 5000)] as Array[Dictionary],
 	)
 
 
