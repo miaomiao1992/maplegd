@@ -102,3 +102,29 @@ func test_more_slots_scroll() -> void:
 	window.select_tab(ItemData.Tab.USE)
 	await wait_process_frames(1)
 	assert_snapshot("ui/item_window/use_48_slots", UiHelpers.summarize(window))
+
+
+func _tab_press(button: MouseButton) -> InputEventMouseButton:
+	var press := InputEventMouseButton.new()
+	press.button_index = button
+	press.pressed = true
+	press.position = Vector2(8, 8)
+	return press
+
+
+## A right or middle press on a tab ends the palette's use mode, as a press
+## elsewhere in the window does (5b39556: the window gets the tab's non-left
+## presses); a left press on a tab only switches tabs and keeps the mode.
+func test_non_left_press_on_a_tab_ends_the_palette_mode() -> void:
+	var window: ItemWindow = await _open()
+	var tabs: Array[Node] = window.get_node(ItemWindow.TABS).get_children()
+	for button: MouseButton in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+		window.start_palette_mode(1, Palettes.MYSTERY_PALETTE)
+		assert_ne(GameCursor.forced_state, -1, "the palette cursor shows")
+		(tabs[2] as UiTab).gui_input.emit(_tab_press(button))
+		assert_eq(GameCursor.forced_state, -1, "button %d ends the use mode" % button)
+	window.start_palette_mode(1, Palettes.MYSTERY_PALETTE)
+	(tabs[2] as UiTab).gui_input.emit(_tab_press(MOUSE_BUTTON_LEFT))
+	assert_ne(GameCursor.forced_state, -1, "a left press is the tab's own")
+	window.end_palette_mode()
+	assert_eq(GameCursor.forced_state, -1)
