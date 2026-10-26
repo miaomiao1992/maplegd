@@ -49,14 +49,14 @@ region = Rect2(365, 433, 12, 12)
 atlas = ExtResource("8_8l8dv")
 region = Rect2(351, 433, 12, 12)
 
-[node name="ReportWindow" type="Control" unique_id=936715331]
+[node name="ReportWindow" type="Control" unique_id=1806651951]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 427.0
 offset_bottom = 337.0
 script = ExtResource("1_44a0n")
 
-[node name="Back" type="TextureRect" parent="." unique_id=1850267576]
+[node name="Back" type="TextureRect" parent="." unique_id=58963916]
 layout_mode = 0
 offset_right = 427.0
 offset_bottom = 337.0
@@ -64,7 +64,7 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_1")
 expand_mode = 1
 
-[node name="TextDailyReportCount" type="Control" parent="." unique_id=757911162]
+[node name="TextDailyReportCount" type="Control" parent="." unique_id=969793750]
 anchors_preset = 0
 offset_left = 118.0
 offset_top = 32.0
@@ -77,7 +77,7 @@ font_size = 13
 align_vertical = 1
 line_margin = -2
 
-[node name="TextFalseReportNoticeTitle" type="Control" parent="." unique_id=1747148486]
+[node name="TextFalseReportNoticeTitle" type="Control" parent="." unique_id=1330898935]
 anchors_preset = 0
 offset_left = 105.0
 offset_top = 60.0
@@ -90,7 +90,7 @@ font = ExtResource("5_oyj7c")
 color = Color(1, 0.4, 0, 1)
 line_margin = -2
 
-[node name="TextFalseReportNoticeBody" type="Control" parent="." unique_id=923224332]
+[node name="TextFalseReportNoticeBody" type="Control" parent="." unique_id=1063286348]
 anchors_preset = 0
 offset_left = 105.0
 offset_top = 80.0
@@ -103,7 +103,7 @@ font = ExtResource("5_oyj7c")
 color = Color(0, 0, 0, 1)
 line_margin = -2
 
-[node name="TextReason" type="Control" parent="." unique_id=629149624]
+[node name="TextReason" type="Control" parent="." unique_id=2093666276]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 127.0
@@ -117,7 +117,7 @@ align_horizontal = 2
 align_vertical = 1
 line_margin = -2
 
-[node name="TextCharacterName" type="Control" parent="." unique_id=142037826]
+[node name="TextCharacterName" type="Control" parent="." unique_id=390334841]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 159.0
@@ -131,7 +131,7 @@ align_horizontal = 2
 align_vertical = 1
 line_margin = -2
 
-[node name="TextDetails" type="Control" parent="." unique_id=1350010516]
+[node name="TextDetails" type="Control" parent="." unique_id=1163999905]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 191.0
@@ -145,7 +145,7 @@ align_horizontal = 2
 align_vertical = 1
 line_margin = -2
 
-[node name="TextReasonDetails" type="Control" parent="." unique_id=2087408273]
+[node name="TextReasonDetails" type="Control" parent="." unique_id=80395067]
 anchors_preset = 0
 offset_left = 12.0
 offset_top = 258.0
@@ -159,7 +159,7 @@ align_horizontal = 2
 align_vertical = 1
 line_margin = -2
 
-[node name="Reason" type="Control" parent="." unique_id=539842852]
+[node name="Reason" type="Control" parent="." unique_id=41275737]
 anchors_preset = 0
 offset_left = 131.0
 offset_top = 132.0
@@ -168,7 +168,7 @@ offset_bottom = 149.0
 script = ExtResource("6_incsr")
 items = PackedStringArray("Please select a reason", "Inappropriate Language", "Harassment", "Sharing Personal Information", "Spam", "Real-Money Transactions", "Inappropriate Name", "Nexon Impersonation", "Illegal Program Use")
 
-[node name="CharacterList" type="Control" parent="." unique_id=205938135]
+[node name="CharacterList" type="Control" parent="." unique_id=1100386782]
 anchors_preset = 0
 offset_left = 131.0
 offset_top = 165.0
@@ -177,8 +177,9 @@ offset_bottom = 182.0
 script = ExtResource("6_incsr")
 items = PackedStringArray()
 disabled = true
+max_rows = 9
 
-[node name="Typed" type="LineEdit" parent="." unique_id=1625261597]
+[node name="Typed" type="LineEdit" parent="." unique_id=90811348]
 visible = false
 layout_mode = 0
 offset_left = 139.0
@@ -194,7 +195,7 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_colors/caret_color = Color(0, 0, 0, 1)
 flat = true
 
-[node name="Details" type="TextEdit" parent="." unique_id=347710710]
+[node name="Details" type="TextEdit" parent="." unique_id=1530915955]
 layout_mode = 0
 offset_left = 134.0
 offset_top = 196.0
@@ -211,7 +212,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 0)
 theme_override_constants/line_spacing = -3
 wrap_mode = 1
 
-[node name="DetailsRows" type="Control" parent="." unique_id=1249314802]
+[node name="DetailsRows" type="Control" parent="." unique_id=1085061924]
 anchors_preset = 0
 offset_left = 134.0
 offset_top = 196.0
@@ -219,7 +220,7 @@ offset_right = 134.0
 offset_bottom = 196.0
 mouse_filter = 2
 
-[node name="Report" type="TextureButton" parent="." unique_id=2124111505]
+[node name="Report" type="TextureButton" parent="." unique_id=504564248]
 layout_mode = 0
 offset_left = 352.0
 offset_top = 310.0
@@ -232,7 +233,7 @@ texture_hover = SubResource("AtlasTexture_5")
 texture_disabled = SubResource("AtlasTexture_4")
 metadata/id = 1
 
-[node name="Close" type="TextureButton" parent="." unique_id=1263096494]
+[node name="Close" type="TextureButton" parent="." unique_id=1423406108]
 layout_mode = 0
 offset_left = 407.0
 offset_top = 7.0

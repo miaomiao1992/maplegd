@@ -21,6 +21,8 @@ const ART_UI: String = "Report"
 const BASIC_UI: String = "Basic"
 const COMBO_HEIGHT: float = 17.0
 const REPORT_SHIFT := Vector2(-2, 0)
+## The character list's rows before it scrolls (the reason list's height).
+const CHARACTER_ROWS: int = 9
 ## The typed name's edit in the character combo, placing its text where the live capture 2026-10-25 17-47-16 shows it.
 const TYPED_AT := Vector2(8, 1)
 ## Combo index → reason code (social.md "Report" 2).
@@ -117,6 +119,8 @@ func build_extras() -> void:
 			row += 1
 		combo.items = items if combo_name == "Reason" else PackedStringArray()
 		combo.disabled = combo_name != "Reason"
+		# A full map's names scroll (CW's list runs off the screen; the user's call).
+		combo.max_rows = CHARACTER_ROWS if combo_name == "CharacterList" else 0
 		add_child(combo)
 	# The character combo's typed name (chat reasons), over its text.
 	var typed := LineEdit.new()

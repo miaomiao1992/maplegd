@@ -25,6 +25,9 @@ const HIGHLIGHT := Color8(0xA5, 0xA1, 0x98)
 ## A row's text from its row's top-left, cut to the row (live).
 const ROW_TEXT_AT := Vector2(6, 2)
 const PRESSED_MS: int = 300
+## The scrolling list's bar ([member max_rows]).
+const SCROLL_PIECES: String = "VScr4"
+const SCROLL_WIDTH: float = 15.0
 
 @export var items: PackedStringArray = []
 @export var index: int = 0
@@ -33,11 +36,16 @@ const PRESSED_MS: int = 300
 @export var text_at := Vector2(8, 2)
 ## The text's Arial size (the Options window's 11; the Key Bindings window's D-Pad Slots combo 12).
 @export var font_size: int = FONT_SIZE
+## The rows the open list shows at most (0: all). Past it the list scrolls, with a VScr4 bar at its right: the clone's
+## choice for the Report window's character list, which CW lets run off the screen on a full map.
+@export var max_rows: int = 0
 
 var _state: String = "normal"
 var _pressed_until_ms: int = 0
 var _list: Control
 var _highlight: int = 0
+## The first row the open list shows.
+var _first: int = 0
 
 
 func _init() -> void:
@@ -119,14 +127,16 @@ func _gui_input(event: InputEvent) -> void:
 
 ## Opens the list over everything (top level).
 func _open_list() -> void:
-	_highlight = index
+	_highlight = clampi(index, 0, maxi(items.size() - 1, 0))
+	_first = 0
+	_keep_highlight_shown()
 	_list = Control.new()
 	_list.name = "ComboList"
 	_list.mouse_filter = Control.MOUSE_FILTER_STOP
 	_list.top_level = true
 	_list.z_index = 10
 	_list.global_position = global_position + LIST_OFFSET
-	_list.size = Vector2(LIST_WIDTH, ROW_PITCH * items.size() + 1)
+	_list.size = Vector2(LIST_WIDTH, ROW_PITCH * _shown_rows() + 1)
 	var border := ColorRect.new()
 	border.color = BORDER
 	border.size = _list.size
@@ -138,11 +148,12 @@ func _open_list() -> void:
 	fill.size = _list.size - Vector2(2, 2)
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_list.add_child(fill)
-	for row: int in items.size():
+	var row_width: float = LIST_WIDTH - 2 - (SCROLL_WIDTH if _is_scrolling() else 0.0)
+	for slot: int in _shown_rows():
 		var back := ColorRect.new()
-		back.name = "Row%d" % row
-		back.position = Vector2(1, ROW_PITCH * row + 1)
-		back.size = Vector2(LIST_WIDTH - 2, ROW_HEIGHT)
+		back.name = "Row%d" % slot
+		back.position = Vector2(1, ROW_PITCH * slot + 1)
+		back.size = Vector2(row_width, ROW_HEIGHT)
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		back.clip_contents = true
 		_list.add_child(back)
@@ -150,39 +161,89 @@ func _open_list() -> void:
 		text.name = "Text"
 		text.font = Assets.ui_font(font_size)
 		text.font_size = font_size
-		text.text = items[row]
 		text.position = ROW_TEXT_AT
-		text.size = Vector2(LIST_WIDTH - ROW_TEXT_AT.x, ROW_HEIGHT)
+		text.size = Vector2(row_width - ROW_TEXT_AT.x, ROW_HEIGHT)
 		back.add_child(text)
+	if _is_scrolling():
+		var bar := UiScrollBar.new()
+		bar.name = "Scroll"
+		bar.pieces = SCROLL_PIECES
+		bar.position = Vector2(LIST_WIDTH - 1 - SCROLL_WIDTH, 1)
+		bar.size = Vector2(SCROLL_WIDTH, _list.size.y - 2)
+		_list.add_child(bar)
+		bar.scrolled.connect(func(first: int) -> void:
+			_first = first
+			_show_highlight())
 	_list.gui_input.connect(_on_list_input)
 	add_child(_list)
 	_show_highlight()
 
 
+## The rows the open list has room for.
+func _shown_rows() -> int:
+	return mini(items.size(), max_rows) if max_rows > 0 else items.size()
+
+
+func _is_scrolling() -> bool:
+	return max_rows > 0 and items.size() > max_rows
+
+
+## Scrolls the open list so the highlight is in view.
+func _keep_highlight_shown() -> void:
+	var rows: int = _shown_rows()
+	if _highlight < _first:
+		_first = _highlight
+	elif _highlight >= _first + rows:
+		_first = _highlight - rows + 1
+	_first = clampi(_first, 0, maxi(items.size() - rows, 0))
+
+
 func _show_highlight() -> void:
-	for row: int in items.size():
-		var back: ColorRect = _list.get_node("Row%d" % row)
+	for slot: int in _shown_rows():
+		var row: int = _first + slot
+		var back: ColorRect = _list.get_node("Row%d" % slot)
 		back.color = HIGHLIGHT if row == _highlight else Color(0, 0, 0, 0)
-		(back.get_node(^"Text") as UiText).color = Color.WHITE if row == _highlight else Color.BLACK
+		var text: UiText = back.get_node(^"Text")
+		text.text = items[row] if row < items.size() else ""
+		text.color = Color.WHITE if row == _highlight else Color.BLACK
+	var bar: UiScrollBar = _list.get_node_or_null(^"Scroll")
+	if bar != null:
+		bar.set_range(items.size(), _shown_rows(), _first)
 
 
 func _on_list_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		var row: int = int((motion.position.y - 1) / ROW_PITCH)
-		if row >= 0 and row < items.size() and row != _highlight:
+		var row: int = _row_at(motion.position)
+		if row >= 0 and row != _highlight:
 			_highlight = row
 			_show_highlight()
 		return
 	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if _is_scrolling():
+			var step: int = -1 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1
+			_first = clampi(_first + step, 0, items.size() - _shown_rows())
+			_show_highlight()
+		return
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
-		var row: int = int((button.position.y - 1) / ROW_PITCH)
-		if row >= 0 and row < items.size():
+		var row: int = _row_at(button.position)
+		if row >= 0:
 			index = row
 			refresh()
 			selected.emit(index)
 		_close_list()
 		_list = null
+
+
+## The item under [param point] in the open list (-1 for none, or over the scroll bar).
+func _row_at(point: Vector2) -> int:
+	if _is_scrolling() and point.x >= LIST_WIDTH - 1 - SCROLL_WIDTH:
+		return -1
+	var slot: int = int((point.y - 1) / ROW_PITCH)
+	if slot < 0 or slot >= _shown_rows():
+		return -1
+	return _first + slot
 
 
 ## Whether the list is open.
@@ -203,6 +264,7 @@ func open_list(click: bool = true) -> void:
 func move_highlight(step: int) -> void:
 	if is_list_open():
 		_highlight = clampi(_highlight + step, 0, items.size() - 1)
+		_keep_highlight_shown()
 		_show_highlight()
 
 

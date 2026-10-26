@@ -80,4 +80,5 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 
 
 static func _today() -> String:
-	return Time.get_date_string_from_system()
+	# UTC, like the other daily resets (the quest pools' days).
+	return Time.get_date_string_from_system(true)
