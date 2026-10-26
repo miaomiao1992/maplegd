@@ -76,7 +76,7 @@ func handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.TRADE_CONFIRM:
 			_confirm(session)
 		Packet.TRADE_CANCEL:
-			cancel(session, Packet.TRADE_RESULT_PARTNER_CANCELLED)
+			cancel(session, Packet.TRADE_RESULT_PARTNER_CANCELED)
 
 
 ## Whether [param session]'s character is in a trade (or inviting).
@@ -85,7 +85,7 @@ func is_trading(session: ClientSession) -> bool:
 
 
 ## Ends [param session]'s trade: everything goes back; it closes its window without a notice, the partner hears
-## [param result] (cancelled by the other side, or the other side moved away).
+## [param result] (canceled by the other side, or the other side moved away).
 func cancel(session: ClientSession, result: int) -> void:
 	if session.character == null:
 		return

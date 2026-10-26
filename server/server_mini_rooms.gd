@@ -250,7 +250,7 @@ func _handle_game(room: Room, seat: int, message: Dictionary) -> void:
 					(
 						Packet.MINI_ROOM_LINE_LEAVE_AFTER
 						if room.leave_after[seat]
-						else Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELLED
+						else Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELED
 					),
 					_name_of(room, seat),
 				)

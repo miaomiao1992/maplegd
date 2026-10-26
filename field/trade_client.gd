@@ -27,8 +27,8 @@ const ARE_YOU_SURE: String = "Are you sure you want to trade?"
 ## The results (modal notices).
 const SUCCESS: String = "Trade successful.\r\nPlease check the results."
 const SUCCESS_AFTER_FEES: String = "Trade successful.\r\nReceived %d mesos after fees.\r\nPlease check the results."
-const CANCELLED: String = "Trade cancelled."
-const PARTNER_CANCELLED: String = "Trade cancelled.\r\nby the other character."
+const CANCELED: String = "Trade cancelled."
+const PARTNER_CANCELED: String = "Trade cancelled.\r\nby the other character."
 const DIFFERENT_MAP: String = "You cannot make the trade because\r\nthe other person's on a different map."
 const UNSUCCESSFUL: String = "Trade unsuccessful."
 const ONE_OF_A_KIND: String = "You cannot make the trade because\r\nthere are some items which\r\nyou cannot carry more than one."
@@ -248,10 +248,10 @@ func _show_result(message: Dictionary) -> void:
 			var offered: int = int(message.get("offered", 0))
 			var received: int = int(message.get("received", 0))
 			text = SUCCESS_AFTER_FEES % received if received < offered else SUCCESS
-		Packet.TRADE_RESULT_CANCELLED:
-			text = CANCELLED
-		Packet.TRADE_RESULT_PARTNER_CANCELLED:
-			text = PARTNER_CANCELLED
+		Packet.TRADE_RESULT_CANCELED:
+			text = CANCELED
+		Packet.TRADE_RESULT_PARTNER_CANCELED:
+			text = PARTNER_CANCELED
 		Packet.TRADE_RESULT_MOVED:
 			text = DIFFERENT_MAP
 		Packet.TRADE_RESULT_FAILED:

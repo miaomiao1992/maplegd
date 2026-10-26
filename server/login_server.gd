@@ -307,7 +307,7 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 		Packet.DELETE_CANCEL:
 			data.erase("delete_reserved_at")
 			_world.store.save_character(character_id, data)
-			session.send_to_client(Packet.delete_result(character_id, LoginCodes.DeleteResult.CANCELLED))
+			session.send_to_client(Packet.delete_result(character_id, LoginCodes.DeleteResult.CANCELED))
 		Packet.DELETE_CHARACTER:
 			var wait: int = DELETE_WAIT_HIGH_S if int(record["level"]) > DELETE_WAIT_LEVEL else DELETE_WAIT_LOW_S
 			if reserved_at == 0 or now < reserved_at + wait:
@@ -316,9 +316,9 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 				)
 				return
 			var result: LoginCodes.DeleteResult = (
-				LoginCodes.DeleteResult.DELETED if _world.store.delete_character(character_id) else LoginCodes
-				.DeleteResult
-				.FAILED
+				LoginCodes.DeleteResult.DELETED
+				if _world.store.delete_character(character_id)
+				else LoginCodes.DeleteResult.FAILED
 			)
 			session.send_to_client(Packet.delete_result(character_id, result))
 

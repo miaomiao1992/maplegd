@@ -147,7 +147,7 @@ func has_free_slot() -> bool:
 	return _entries.size() < SLOTS
 
 
-## Updates the deletion state of [param character_id] ([param reserved_at]: 0 when cancelled).
+## Updates the deletion state of [param character_id] ([param reserved_at]: 0 when canceled).
 func set_reserved(character_id: int, reserved_at: int) -> void:
 	for index: int in _entries.size():
 		var entry: Dictionary = _entries[index]

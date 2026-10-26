@@ -447,7 +447,7 @@ func _on_delete_result(character_id: int, result: int, reserved_at: int) -> void
 			_set_entry_reserved(character_id, reserved_at)
 			if characters != null:
 				characters.set_reserved(character_id, reserved_at)
-		LoginCodes.DeleteResult.CANCELLED:
+		LoginCodes.DeleteResult.CANCELED:
 			_set_entry_reserved(character_id, 0)
 			if characters != null:
 				characters.set_reserved(character_id, 0)

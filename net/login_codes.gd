@@ -33,6 +33,8 @@ enum CreateResult {
 ## HOUSE_OWNER: the account's last character in a world where it owns a house (housing.md 2; CW's result 66).
 enum DeleteResult {
 	RESERVED = 0,
+	CANCELED = 1,
+	## The old spelling of [constant CANCELED], kept until the tests use it.
 	CANCELLED = 1,
 	DELETED = 2,
 	TOO_SOON = 3,

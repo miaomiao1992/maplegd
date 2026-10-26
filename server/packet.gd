@@ -536,11 +536,14 @@ const TRADE_REFUSED_DECLINED: int = 3
 const TRADE_REFUSED_LATER: int = 5
 ## The invitee's Trade Requests option is off, or it blacklisted the inviter (SP 457).
 const TRADE_REFUSED_NOT_ACCEPTING: int = 4
-## Why a side's room closed (social.md "Trade" 10): left by itself (no notice), cancelled, cancelled by the other
+## Why a side's room closed (social.md "Trade" 10): left by itself (no notice), canceled, canceled by the other
 ## side, the other side on another map, unsuccessful, one-of-a-kind, the meso limit, success.
 const TRADE_RESULT_LEFT: int = 2
-const TRADE_RESULT_CANCELLED: int = 1
-const TRADE_RESULT_PARTNER_CANCELLED: int = 3
+const TRADE_RESULT_CANCELED: int = 1
+const TRADE_RESULT_PARTNER_CANCELED: int = 3
+## The old spellings, kept until the tests use the CANCELED names.
+const TRADE_RESULT_CANCELLED: int = TRADE_RESULT_CANCELED
+const TRADE_RESULT_PARTNER_CANCELLED: int = TRADE_RESULT_PARTNER_CANCELED
 const TRADE_RESULT_MOVED: int = 11
 const TRADE_RESULT_FAILED: int = 13
 const TRADE_RESULT_ONE_OF_A_KIND: int = 14
@@ -691,7 +694,9 @@ const MINI_ROOM_LINE_FORFEITED: int = 2
 const MINI_ROOM_LINE_HANDICAP: int = 3
 const MINI_ROOM_LINE_EXPELLED: int = 4
 const MINI_ROOM_LINE_LEAVE_AFTER: int = 5
-const MINI_ROOM_LINE_LEAVE_AFTER_CANCELLED: int = 6
+const MINI_ROOM_LINE_LEAVE_AFTER_CANCELED: int = 6
+## The old spelling, kept until the tests use the CANCELED name.
+const MINI_ROOM_LINE_LEAVE_AFTER_CANCELLED: int = MINI_ROOM_LINE_LEAVE_AFTER_CANCELED
 const MINI_ROOM_LINE_MATCHED: int = 7
 const FAME_RESULT_GIVEN: int = 0
 const FAME_RESULT_BAD_NAME: int = 1
@@ -973,7 +978,7 @@ static func delete_request(op: int, character_id: int) -> Dictionary:
 	return { "op": op, "character_id": character_id }
 
 
-## [param reserved_at]: the reservation's unix time (0 when cancelled or deleted).
+## [param reserved_at]: the reservation's unix time (0 when canceled or deleted).
 static func delete_result(character_id: int, result: int, reserved_at: int = 0) -> Dictionary:
 	return { "op": DELETE_RESULT, "character_id": character_id, "result": result, "reserved_at": reserved_at }
 

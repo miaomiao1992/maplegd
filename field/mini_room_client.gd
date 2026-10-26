@@ -30,7 +30,7 @@ const LINES: Dictionary[int, String] = {
 	Packet.MINI_ROOM_LINE_HANDICAP: "[%s] has requested a handicap.",
 	Packet.MINI_ROOM_LINE_EXPELLED: "[%s] has been expelled.",
 	Packet.MINI_ROOM_LINE_LEAVE_AFTER: "[%s] has called to leave after this game.",
-	Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELLED: "[%s] has cancelled the request to leave after this game.",
+	Packet.MINI_ROOM_LINE_LEAVE_AFTER_CANCELED: "[%s] has cancelled the request to leave after this game.",
 	Packet.MINI_ROOM_LINE_MATCHED: "[%s] has matched cards. Please continue.",
 }
 const ENTERED_LINE: String = "[%s] has entered."
