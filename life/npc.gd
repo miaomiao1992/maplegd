@@ -10,7 +10,7 @@
 ## which the NPC steps itself on logic ticks. A map places instances of it; each placement says where the NPC
 ## stands and roams (mirrored, it faces right).
 class_name Npc
-extends FieldObject
+extends LifePlacement
 
 ## The NPC says [param text] (the field shows it in a chat balloon).
 signal spoke(text: String)
@@ -32,8 +32,6 @@ const MOVE_ANIMATION: StringName = &"move"
 ## key times.
 const SEEK_LEAD_MS: float = 0.5
 
-## The NPC template (its "Npc/<id>.img").
-@export var template_id: int
 @export_group("Template")
 ## Gestures the NPC plays now and then (its other animations, in image order; CNpcTemplate 0x6DCE02), with the
 ## lines it may say during each.
@@ -49,21 +47,6 @@ const SEEK_LEAD_MS: float = 0.5
 ## The citizen line said instead of a plain line, or "" (set by the field; npcs.md 5).
 var get_citizen_line: Callable = func(_npc: Npc) -> String:
 	return ""
-@export_group("Placement")
-## Index of the placement within its map (the map's "life/<id>").
-@export var spawn_id: int
-## The placement's own height (WZ "y"), a little above the ground; the NPC stands on the ground at the node's
-## position (WZ "cy").
-@export var spawn_y: int
-## Foothold the NPC stands on (WZ "fh").
-@export var foothold_id: int
-## Left and right bounds of the roaming range (WZ "rx0", "rx1").
-@export var range_left: int
-@export var range_right: int
-## Respawn delay in seconds (WZ "mobTime").
-@export var respawn_time: int
-## Hidden NPCs aren't shown (WZ "hide").
-@export var spawn_hidden: bool
 
 var controller: NpcMovementController
 var playback: MovementController
@@ -76,8 +59,6 @@ var _animation_name: StringName = &""
 ## How far into the current animation it plays, and whether it starts over at its end.
 var _animation_ms: int = 0
 var _animation_loops: bool = true
-## Whether the placement mirrors the NPC (its node is mirrored until it spawns).
-var _placed_facing_right: bool = false
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _player: AnimationPlayer = $AnimationPlayer
@@ -169,22 +150,8 @@ func get_frame_top() -> int:
 	return roundi(-_sprite.offset.y)
 
 
-## The placement as the map's [LifeData].
-func to_life_data() -> LifeData:
-	var data := LifeData.new()
-	data.id = spawn_id
-	data.type = LifeData.Type.NPC
-	data.template_id = template_id
-	data.x = roundi(position.x)
-	data.y = spawn_y
-	data.cy = roundi(position.y)
-	data.foothold_id = foothold_id
-	data.flipped = scale.x < 0.0 or _placed_facing_right
-	data.range_left = range_left
-	data.range_right = range_right
-	data.respawn_time = respawn_time
-	data.hidden = spawn_hidden
-	return data
+func _get_life_type() -> LifeData.Type:
+	return LifeData.Type.NPC
 
 
 ## Whether a gesture is playing (0x6D21A6).

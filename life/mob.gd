@@ -10,7 +10,7 @@
 ## right). The server spawns, controls and kills mobs ([GameServer]); this client copy moves and attacks while
 ## the server lets this client control it, sending its moves as [Packet] messages.
 class_name Mob
-extends FieldObject
+extends LifePlacement
 
 ## The mob's death animation finished; it should leave the field.
 signal died
@@ -61,8 +61,6 @@ const HP_INFO_BIT: int = 2
 ## Templates read back from mob scenes, by scene file.
 static var _templates: Dictionary = { }
 
-## The mob template (its "Mob/<id>.img").
-@export var template_id: int
 @export_group("Template")
 ## The template's "info" properties (e.g. "speed", "flySpeed", "level"), keyed by WZ name.
 @export var info: Dictionary = { }
@@ -70,21 +68,6 @@ static var _templates: Dictionary = { }
 @export var attack_data: Array[MobAttackData] = []
 ## Skills the template can be asked to use ("info/skill").
 @export var skills: Array[MobSkillEntry] = []
-@export_group("Placement")
-## Index of the placement within its map (the map's "life/<id>").
-@export var spawn_id: int
-## The placement's own height (WZ "y"), a little above the ground; the mob spawns on the ground at the node's
-## position (WZ "cy").
-@export var spawn_y: int
-## Foothold the mob spawns on (WZ "fh").
-@export var foothold_id: int
-## The placement's roaming range (WZ "rx0", "rx1"; kept with the map, mobs don't use it).
-@export var range_left: int
-@export var range_right: int
-## Respawn delay in seconds (WZ "mobTime").
-@export var respawn_time: int
-## Hidden spawns aren't spawned (WZ "hide").
-@export var spawn_hidden: bool
 
 ## The frame keyed last when an animation of the AnimationPlayer plays (in the editor).
 var frame_properties: Dictionary = { }
@@ -149,7 +132,6 @@ var _hp_gauge: MobHpGauge
 var _name_tag: MobNameTag
 ## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
 var _head := Vector2i.ZERO
-var _placed_facing_right: bool = false
 ## Classic World: no attack or skill starts before this field time (0 for no wait; CMob +3208), and when each
 ## attack action may start again (its cooltime; CMob +3128).
 var _attack_wait_until_ms: int = 0
@@ -215,29 +197,6 @@ func get_template() -> MobData:
 	if not scene_file_path.is_empty():
 		_templates[scene_file_path] = template
 	return template
-
-
-## Whether the placement mirrors the mob (its node is mirrored until it spawns).
-func is_placed_facing_right() -> bool:
-	return scale.x < 0.0 or _placed_facing_right
-
-
-## The placement as the map's [LifeData].
-func to_life_data() -> LifeData:
-	var life := LifeData.new()
-	life.id = spawn_id
-	life.type = LifeData.Type.MOB
-	life.template_id = template_id
-	life.x = roundi(position.x)
-	life.y = spawn_y
-	life.cy = roundi(position.y)
-	life.foothold_id = foothold_id
-	life.flipped = is_placed_facing_right()
-	life.range_left = range_left
-	life.range_right = range_right
-	life.respawn_time = respawn_time
-	life.hidden = spawn_hidden
-	return life
 
 
 ## Spawns mob [param mob_data] on [param foothold] at [param x], [param y] (on the foothold when
