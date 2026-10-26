@@ -133,6 +133,8 @@ const SKILL_STATS: Dictionary[int, Dictionary] = {
 }
 ## What a buff item's `spec` keys set (items.md "Using items" 5): key → regular stat, with the item's −id as the
 ## reason.
+## get_expired's margin for the server's own expiry: ">" by 1 ms is "≥" (a stat lasts exactly its time).
+const SERVER_EXPIRY_MARGIN_MS: int = 1
 const ITEM_STATS: Dictionary[String, int] = {
 	"pad": PAD,
 	"mad": MAD,
@@ -313,6 +315,8 @@ func get_indie_sum(stat: int) -> int:
 
 
 ## Every [stat, reason] whose time is up at [param now_ms] (within [param margin_ms] of its end).
+## The server passes [constant SERVER_EXPIRY_MARGIN_MS]: a stat ends at its end time exactly (now − end ≥ 0), where
+## the client flags only past it (now − end > −100; buffs.md 12).
 func get_expired(now_ms: int, margin_ms: int = 0) -> Array[Array]:
 	var expired: Array[Array] = []
 	for stat: int in indie:

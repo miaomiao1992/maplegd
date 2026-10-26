@@ -269,7 +269,7 @@ func tick(now_ms: int) -> void:
 	_relay_growth()
 	for mob: ServerMob in mobs.values():
 		var removed: Dictionary = { }
-		for entry: Array in mob.temporary.get_expired(now_ms):
+		for entry: Array in mob.temporary.get_expired(now_ms, TemporaryStats.SERVER_EXPIRY_MARGIN_MS):
 			if mob.temporary.reset_stat(int(entry[0]), int(entry[1])):
 				removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
 		if not removed.is_empty():

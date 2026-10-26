@@ -196,7 +196,7 @@ static func tick(server: GameServer, session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	var temporary: TemporaryStats = character.stats.temporary
 	var removed: Dictionary = { }
-	for entry: Array in temporary.get_expired(server.now_ms):
+	for entry: Array in temporary.get_expired(server.now_ms, TemporaryStats.SERVER_EXPIRY_MARGIN_MS):
 		if temporary.reset_stat(int(entry[0]), int(entry[1])):
 			removed.get_or_add(int(entry[0]), []).append(int(entry[1]))
 	if not removed.is_empty():

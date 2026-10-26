@@ -29,6 +29,8 @@ const COMMANDS: Array[Array] = [
 	["setgm", "/setgm <account>", "Makes an account a GM.", true],
 	["addchannels", "/addchannels <count>", "Adds channels to this world.", true],
 ]
+## The commands the client runs itself (Field._run_command, WhisperClient): listed for /help only.
+const CLIENT_COMMANDS: Array[String] = ["help", "find", "trade"]
 ## /goto's places: name → [map id, shown name].
 const PLACES: Dictionary = {
 	"amherst": [1010, "Amherst"],
@@ -79,6 +81,9 @@ static func run(server: GameServer, session: ClientSession, line: String) -> voi
 	var command: String = words[0].substr(1).to_lower()
 	var gm: bool = ServerDevTools.is_admin(session)
 	var entry: Array = _find(command)
+	# The client runs these itself; one that reaches the server anyway is ignored.
+	if command in CLIENT_COMMANDS:
+		return
 	if entry.is_empty() or (bool(entry[3]) and not gm):
 		if gm:
 			_reply(session, UNKNOWN)
