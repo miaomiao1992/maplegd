@@ -73,7 +73,8 @@ static func level_up(stats: CharacterStats) -> Array[String]:
 
 ## Advances [param stats] to [param job], a 1st-job advance from Beginner or a 2nd-job one from the 1st job: the
 ## class's max HP / MP grant (500 points split by class, each advancement; a warrior's 2nd job rolls
-## [constant SECOND_JOB_ROLLS] with [param random]); from Beginner past level 10 also the
+## [constant SECOND_JOB_ROLLS] with [param random], or takes their highest values with [member
+## ServerRules.randomize_hp_mp] off); from Beginner past level 10 also the
 ## difference between the job's and the Beginner's per-level rates for those levels (CW's max HP counts job rates
 ## from level 11 whenever the job came: a level 11 Warrior has 572 HP; 2nd-job branches keep their class's rates);
 ## the advancement SP plus the new job's SP for the levels it's late by (1st job from 10, 2nd from 30;
@@ -86,10 +87,10 @@ static func advance_job(stats: CharacterStats, job: int, random: RandomNumberGen
 	var grant: Array = ADVANCEMENT_HP_MP.get(branch, [0, 0])
 	var hp_gain: int = int(grant[0])
 	var mp_gain: int = int(grant[1])
-	if get_job_grade(job) == 2 and SECOND_JOB_ROLLS.has(branch) and random != null:
+	if get_job_grade(job) == 2 and SECOND_JOB_ROLLS.has(branch):
 		var roll: Array = SECOND_JOB_ROLLS[branch]
-		hp_gain = random.randi_range(int(roll[0]), int(roll[1]))
-		mp_gain = random.randi_range(int(roll[2]), int(roll[3]))
+		hp_gain = ServerRules.roll_hp_mp(random, int(roll[0]), int(roll[1]))
+		mp_gain = ServerRules.roll_hp_mp(random, int(roll[2]), int(roll[3]))
 	if stats.job % 1000 == 0:
 		var levels_past: int = maxi(stats.level - BEGINNER_RATE_LEVEL, 0)
 		var rates: Array = HP_MP_PER_LEVEL.get(branch, HP_MP_PER_LEVEL[0])
@@ -115,7 +116,8 @@ static func get_job_grade(job: int) -> int:
 
 ## Spends [param amount] AP of [param stats] on [param stat] (one of [constant AP_STATS]). Refused (false, nothing
 ## changed) without that much AP, for an unknown stat, or past the stat's cap; a partly fitting amount is refused
-## too. [param random] picks each AP's max HP / MP gain.
+## too. [param random] picks each AP's max HP / MP gain (the range's highest with [member
+## ServerRules.randomize_hp_mp] off).
 static func spend_ap(stats: CharacterStats, stat: String, amount: int, random: RandomNumberGenerator) -> bool:
 	if stat not in AP_STATS or amount < 1 or amount > stats.ap:
 		return false
@@ -129,7 +131,7 @@ static func spend_ap(stats: CharacterStats, stat: String, amount: int, random: R
 			return false
 		var before: int = value
 		for i: int in amount:
-			value += random.randi_range(int(range_per_ap[0]), int(range_per_ap[1]))
+			value += ServerRules.roll_hp_mp(random, int(range_per_ap[0]), int(range_per_ap[1]))
 		stats.set(stat, mini(value, MAX_HP_MP))
 		# Kept for an AP Reset.
 		stats.hp_mp_ap += amount
