@@ -140,22 +140,28 @@ func build_extras() -> void:
 		# A full map's names scroll (CW's list runs off the screen; the user's call).
 		combo.max_rows = CHARACTER_ROWS if combo_name == "CharacterList" else 0
 		add_child(combo)
-	# The character combo's typed name (chat reasons), over its text.
+	# The character combo's typed name (chat reasons), over its text: a flat black Arial 11 edit with no box of its
+	# own (the art draws it).
 	var typed := LineEdit.new()
 	typed.name = "Typed"
+	UiTheme.apply(typed, UiTheme.BLACK_EDIT_SMALL)
+	typed.flat = true
 	var character: OptionsComboBox = get_node(^"CharacterList")
 	typed.position = character.position + TYPED_AT
 	typed.size = Vector2(character.size.x - OptionsComboBox.ARROW - character.text_at.x, COMBO_HEIGHT)
-	_style_edit(typed, 11)
 	typed.visible = false
 	add_child(typed)
+	# The details box's edit: wrapped at its 274 px width in Arial 11 (live) at 11 px rows; its text is transparent
+	# (the rows are [method _show_details]'s) and only its caret shows.
 	var details := TextEdit.new()
 	details.name = "Details"
+	UiTheme.apply(details, UiTheme.CARET_ONLY_TEXT_EDIT)
+	details.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	details.scroll_fit_content_height = false
 	var details_lt := Vector2(layout.get_vector("mledit:ReasonText/lt"))
 	details.position = details_lt
 	details.size = Vector2(layout.get_vector("mledit:ReasonText/rb")) - details_lt
 	add_child(details)
-	_style_details(details)
 	# The wrapped rows, drawn over the edit (its own text is transparent: a TextEdit's 11 px rows would clip the
 	# glyphs' tops); made again on every change. Live 2026-10-25 17-47-16 matches them at the mledit's lt.
 	var rows := Control.new()
@@ -186,15 +192,14 @@ func _make_text(layout: UiLayoutData, path: String, text_name: String) -> UiStat
 	var font_size: int = int(layout.get_value(path + "/fontHeight", TEXT_SIZE))
 	text.font = Assets.ui_font(font_size, bold)
 	text.font_size = font_size
-	var argb: String = str(
-		layout.get_value(
-			path + "/fontColor",
-			("FFFFFFFF"
-				if int(layout.get_value(path + "/fType", 0)) == LABEL_TYPE
-				else "FF000000"),
-		)
-	)
-	text.color = Color.from_string(argb.substr(2) + argb.substr(0, 2), Color.BLACK)
+	# Without a fontColor: the labels' fType color, else black.
+	var argb: Variant = layout.get_value(path + "/fontColor")
+	if argb != null:
+		text.color = Color.from_string(str(argb).substr(2) + str(argb).substr(0, 2), Color.BLACK)
+	elif int(layout.get_value(path + "/fType", 0)) == LABEL_TYPE:
+		text.color = UiFontTypes.get_color(LABEL_TYPE)
+	else:
+		text.color = Color.BLACK
 	text.align_horizontal = int(layout.get_value(path + "/alignHorizontal", 0))
 	text.align_vertical = int(layout.get_value(path + "/alignVertical", 0))
 	text.line_margin = int(layout.get_value(path + "/lineMargin", 0))
@@ -203,44 +208,8 @@ func _make_text(layout: UiLayoutData, path: String, text_name: String) -> UiStat
 	return text
 
 
-## A flat black Arial edit with no box of its own (the art draws it).
-static func _style_edit(edit: LineEdit, font_size: int) -> void:
-	edit.flat = true
-	edit.add_theme_font_override(&"font", Assets.ui_font(font_size))
-	edit.add_theme_font_size_override(&"font_size", font_size)
-	edit.add_theme_color_override(&"font_color", Color.BLACK)
-	edit.add_theme_color_override(&"caret_color", Color.BLACK)
-	var empty := StyleBoxEmpty.new()
-	for style: StringName in [&"normal", &"focus", &"read_only"]:
-		edit.add_theme_stylebox_override(style, empty)
-	edit.notification(Control.NOTIFICATION_THEME_CHANGED)
-
-
-## The details box's edit: wrapped at its 274 px width in Arial 11 (live) at 11 px rows; its text is transparent
-## (the rows are [method _show_details]'s) and only its caret shows.
-static func _style_details(details: TextEdit) -> void:
-	details.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	details.scroll_fit_content_height = false
-	details.add_theme_font_override(&"font", Assets.ui_font(DETAILS_SIZE))
-	details.add_theme_font_size_override(&"font_size", DETAILS_SIZE)
-	details.add_theme_color_override(&"font_color", Color.TRANSPARENT)
-	details.add_theme_color_override(&"font_selected_color", Color.TRANSPARENT)
-	details.add_theme_color_override(&"caret_color", Color.BLACK)
-	var font: Font = Assets.ui_font(DETAILS_SIZE)
-	var height: int = int(font.get_height(DETAILS_SIZE)) if font != null else DETAILS_ROW
-	details.add_theme_constant_override(&"line_spacing", DETAILS_ROW - height)
-	var empty := StyleBoxEmpty.new()
-	for style: StringName in [&"normal", &"focus", &"read_only"]:
-		details.add_theme_stylebox_override(style, empty)
-
-
 func _ready() -> void:
-	var typed: LineEdit = get_node(^"Typed")
-	_style_edit(typed, 11)
-	# A LineEdit saves taller than set (the default theme's height): back to the combo's.
-	typed.size = Vector2(typed.size.x, COMBO_HEIGHT)
 	var details: TextEdit = get_node(^"Details")
-	_style_details(details)
 	details.text_changed.connect(_on_details_changed)
 	_show_details()
 	(get_node(^"Reason") as OptionsComboBox).selected.connect(_on_reason)

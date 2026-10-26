@@ -6,16 +6,12 @@
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_13.fnt" id="4_i7kgx"]
 [ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="5_oyj7c"]
 [ext_resource type="Script" path="res://ui/options_combo_box.gd" id="6_incsr"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="7_mo8pl"]
 [ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="8_8l8dv"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="7_mo8pl"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("2_8e0se")
 region = Rect2(1, 1, 427, 337)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jhpc4"]
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tulbk"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("2_8e0se")
@@ -185,14 +181,9 @@ layout_mode = 0
 offset_left = 139.0
 offset_top = 166.0
 offset_right = 392.0
-offset_bottom = 197.0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_jhpc4")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_jhpc4")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_jhpc4")
-theme_override_fonts/font = ExtResource("7_mo8pl")
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
+offset_bottom = 183.0
+theme = ExtResource("7_mo8pl")
+theme_type_variation = &"BlackEditSmall"
 flat = true
 
 [node name="Details" type="TextEdit" parent="." unique_id=1530915955]
@@ -201,15 +192,8 @@ offset_left = 134.0
 offset_top = 196.0
 offset_right = 408.0
 offset_bottom = 241.0
-theme_override_colors/caret_color = Color(0, 0, 0, 1)
-theme_override_colors/font_selected_color = Color(1, 1, 1, 0)
-theme_override_styles/normal = SubResource("StyleBoxEmpty_tulbk")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_tulbk")
-theme_override_styles/read_only = SubResource("StyleBoxEmpty_tulbk")
-theme_override_fonts/font = ExtResource("7_mo8pl")
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(1, 1, 1, 0)
-theme_override_constants/line_spacing = -3
+theme = ExtResource("7_mo8pl")
+theme_type_variation = &"CaretOnlyTextEdit"
 wrap_mode = 1
 
 [node name="DetailsRows" type="Control" parent="." unique_id=1085061924]
