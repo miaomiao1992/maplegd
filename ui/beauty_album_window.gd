@@ -22,6 +22,10 @@ signal action_requested(action: int, tab: int, slot: int)
 signal question_wanted(text: String, on_yes: Callable)
 signal close_requested
 
+## SP 6236 / 6237: the locked slots' hints.
+const LOCKED_FILM: String = "Use a Film to unlock this slot."
+const LOCKED_FOR_GOOD: String = "This slot cannot be unlocked."
+const SKIN_TAB: int = 2
 const UI_NAME: String = "Equipment"
 const SCENE_NAME: String = "BeautyAlbumWindow"
 const ROOT: String = "beautyAlbum/"
@@ -55,6 +59,7 @@ const PAGER: NodePath = ^"Content/Pager"
 const CLOSE: NodePath = ^"BtClose"
 
 ## The album (tab → {"open", "slots"}) and the character's look and gender.
+var _tool_tip: TextToolTip
 var album: Dictionary = {}
 var look: Array = []
 var gender: int = 0
@@ -405,3 +410,22 @@ func _gui_input(event: InputEvent) -> void:
 	if motion != null and _grab != null:
 		position = WindowPlacement.drag(self, motion, _grab)
 		accept_event()
+	elif motion != null:
+		_update_locked_tip(motion.position, motion.global_position)
+
+
+## A locked slot's hint under [param at] (audit HOME-31): SP 6236 where a Film can open it (hair, face), SP 6237 on
+## the skin tab, whose film isn't sold (M which slots say which).
+func _update_locked_tip(at: Vector2, global: Vector2) -> void:
+	if _tool_tip == null:
+		_tool_tip = TextToolTip.new()
+		_tool_tip.name = "ToolTip"
+		add_child(_tool_tip)
+	var opened: int = int((album.get(str(tab), {}) as Dictionary).get("open", ServerBeautyAlbum.FREE_SLOTS))
+	for index: int in SLOTS_PER_PAGE:
+		var slot: int = page * SLOTS_PER_PAGE + index
+		var clip: Control = get_node("Clip%d" % index)
+		if slot >= opened and slot < ServerBeautyAlbum.MAX_SLOTS[tab] and Rect2(clip.position, clip.size).has_point(at):
+			_tool_tip.show_text(LOCKED_FILM if tab != SKIN_TAB else LOCKED_FOR_GOOD, global)
+			return
+	_tool_tip.visible = false

@@ -1204,6 +1204,17 @@ func _add_hud() -> void:
 			return ItemWindow.MORPH_SILENT
 		return ItemWindow.MORPH_OK
 	hud.item_window.get_map_info = func() -> MapInfoData: return player.map_info if player != null else null
+	hud.item_window.can_use_cosmetic = func(item: ItemData) -> bool:
+		var style: int = int(item.spec.get("cosmetic", 0))
+		@warning_ignore("integer_division")
+		var is_hair: bool = style / 10000 == 3
+		var gender: int = ServerBeauty.get_style_gender(style)
+		if style <= 0 or player == null or (is_hair and gender != -1 and gender != player_stats.gender):
+			return false
+		for entry: Variant in player.look:
+			if str((entry as Array)[0]) == ("Hair" if is_hair else "Face") and int((entry as Array)[1]) == style:
+				return false
+		return true
 	hud.item_window.get_citizenship_town = func() -> int:
 		return Citizenship.get_active_town(quests.records.ex.get(Citizenship.RECORD, ""))
 	hud.item_window.is_in_house = func() -> bool: return housing_client != null and housing_client.is_in_house()

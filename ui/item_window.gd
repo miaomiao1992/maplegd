@@ -237,6 +237,8 @@ var get_field_limit: Callable = func() -> int: return 0
 ## The current map's id and info, for return scrolls.
 var get_map_id: Callable = func() -> int: return 0
 var get_map_info: Callable = func() -> MapInfoData: return null
+## Whether a direct cosmetic coupon fits the character: the hair's gender and not the worn style (set by the field).
+var can_use_cosmetic: Callable = func(_item: ItemData) -> bool: return true
 ## The character's active citizenship town ([constant Citizenship.HENESYS] …), 0 for none (set by the field).
 var get_citizenship_town: Callable = func() -> int: return 0
 ## Whether the character stands in a house (set by the field).
@@ -828,8 +830,11 @@ func _try_use(slot: int) -> void:
 			return
 		_send_use(slot, item.id)
 		return
-	# A direct cosmetic coupon asks first with its before / after preview (items.md "Beauty" 4).
+	# A direct cosmetic coupon asks first with its before / after preview (items.md "Beauty" 4); a hair of the other
+	# gender or the style already worn does nothing (silent, M).
 	if ServerBeauty.is_cosmetic(item):
+		if not bool(can_use_cosmetic.call(item)):
+			return
 		if _can_request(USE_GAP_MS):
 			cosmetic_preview_wanted.emit(item.id, func() -> void: _send_use(slot, item.id))
 		return
