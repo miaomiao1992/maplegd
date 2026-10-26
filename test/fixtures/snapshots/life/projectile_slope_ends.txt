@@ -1,0 +1,4 @@
+{
+0: [Vector2i(-277, 124), Vector2i(-277, 124), Vector2i(-277, 124), Vector2i(-320, -30)],
+1: [Vector2i(-277, 124), Vector2i(-254, 157), Vector2i(-277, 124), Vector2i(-320, -30)]
+}

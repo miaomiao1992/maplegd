@@ -1,0 +1,13 @@
+Dictionary[String, int]({
+"accX": 10,
+"crdX": 0,
+"crtX": 0,
+"evaX": 10,
+"madX": 0,
+"mddX": 0,
+"mhpR": 0,
+"mhpX": 0,
+"mmpR": 0,
+"padX": 0,
+"pddX": 0
+})

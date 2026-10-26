@@ -1,0 +1,30 @@
+{
+"ap": 0,
+"ap_max_hp": 0,
+"ap_max_mp": 0,
+"character_name": "Tester",
+"dexterity": 25,
+"experience": 123,
+"fame": 2,
+"gender": 0,
+"hp": 50,
+"hp_mp_ap": 0,
+"intelligence": 4,
+"job": 110,
+"level": 21,
+"luck": 4,
+"max_hp": 50,
+"max_mp": 5,
+"meso": 4567,
+"mp": 5,
+"profession_exp": Dictionary[int, int]({
+92000000: 40
+}),
+"skills": Dictionary[int, int]({
+1001001: 5
+}),
+"sp": Dictionary[int, int]({
+110: 3
+}),
+"strength": 60
+}

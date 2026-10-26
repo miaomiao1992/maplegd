@@ -1,0 +1,209 @@
+{
+1001: [Dictionary[int, int]({
+131: 4
+}), Dictionary[int, int]({
+131: 4
+}), Dictionary[int, int]({
+131: 12
+})],
+1002: [Dictionary[int, int]({
+92: 10
+}), Dictionary[int, int]({
+92: 10
+}), Dictionary[int, int]({
+92: 10
+})],
+1001000: [Dictionary[int, int]({
+12: 20
+}), Dictionary[int, int]({
+12: 29
+}), Dictionary[int, int]({
+12: 40
+})],
+1101002: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+1101003: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+1101004: [Dictionary[int, int]({
+1: 10,
+3: -10
+}), Dictionary[int, int]({
+1: 19,
+3: -19
+}), Dictionary[int, int]({
+1: 40,
+3: -40
+})],
+1201002: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+1201003: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+1301002: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+1301003: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+1301004: [Dictionary[int, int]({
+3: 20,
+98: 1
+}), Dictionary[int, int]({
+3: 29,
+98: 10
+}), Dictionary[int, int]({
+3: 50,
+98: 30
+})],
+2001000: [Dictionary[int, int]({
+97: 30
+}), Dictionary[int, int]({
+97: 61
+}), Dictionary[int, int]({
+97: 80
+})],
+2001001: [Dictionary[int, int]({
+3: 40,
+4: 40
+}), Dictionary[int, int]({
+3: 76,
+4: 76
+}), Dictionary[int, int]({
+3: 120,
+4: 120
+})],
+2101000: [Dictionary[int, int]({
+2: 5
+}), Dictionary[int, int]({
+2: 14
+}), Dictionary[int, int]({
+2: 25
+})],
+2201000: [Dictionary[int, int]({
+2: 5
+}), Dictionary[int, int]({
+2: 14
+}), Dictionary[int, int]({
+2: 25
+})],
+2301002: [Dictionary[int, int]({
+103: 1
+}), Dictionary[int, int]({
+103: 10
+}), Dictionary[int, int]({
+103: 20
+})],
+2301003: [Dictionary[int, int]({
+115: 1
+}), Dictionary[int, int]({
+115: 10
+}), Dictionary[int, int]({
+115: 20
+})],
+3001000: [Dictionary[int, int]({
+5: 1,
+6: 5
+}), Dictionary[int, int]({
+5: 10,
+6: 14
+}), Dictionary[int, int]({
+5: 20,
+6: 25
+})],
+3101001: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+3101003: [Dictionary[int, int]({
+104: 1
+}), Dictionary[int, int]({
+104: 1
+}), Dictionary[int, int]({
+104: 1
+})],
+3201001: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+3201003: [Dictionary[int, int]({
+104: 1
+}), Dictionary[int, int]({
+104: 1
+}), Dictionary[int, int]({
+104: 1
+})],
+4001001: [Dictionary[int, int]({
+99: 1
+}), Dictionary[int, int]({
+99: 1
+}), Dictionary[int, int]({
+99: 1
+})],
+4101000: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+4101001: [Dictionary[int, int]({
+22: 1,
+23: 10
+}), Dictionary[int, int]({
+22: 5,
+23: 19
+}), Dictionary[int, int]({
+22: 10,
+23: 30
+})],
+4201000: [Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+}), Dictionary[int, int]({
+96: -2
+})],
+4201001: [Dictionary[int, int]({
+22: 1,
+23: 10
+}), Dictionary[int, int]({
+22: 5,
+23: 19
+}), Dictionary[int, int]({
+22: 10,
+23: 30
+})]
+}
