@@ -33,7 +33,8 @@ const UNSUPPORTED_MODE: String = "At %dx%d resolution, this PC cannot support %s
 const FULL_SCREEN_MODE: String = "full screen mode"
 const WINDOWED_MODE: String = "windowed mode"
 ## fType → [size, color] (280 the row labels, 283 the descriptions and end labels).
-const FONT_TYPES: Dictionary[int, Array] = { 280: [12, Color.WHITE], 283: [11, Color8(0x24, 0x47, 0x6B)] }
+## The texts' fType when the layout gives none (Arial 11 #24476B).
+const DEFAULT_FONT_TYPE: int = 283
 ## The row labels' size (their centering sits 1 px lower, live).
 const LABEL_FONT_SIZE: int = 12
 const GLOW := Color(0x00 / 255.0, 0x00 / 255.0, 0x33 / 255.0, 10.0 / 255.0)
@@ -403,11 +404,11 @@ func _make_control(path: String) -> Control:
 
 
 func _make_text(path: String, lt: Vector2, rb: Vector2) -> UiStaticText:
-	var font_type: Array = FONT_TYPES.get(int(layout.get_value(path + "/fType", 283)), FONT_TYPES[283])
+	var font_type: int = int(layout.get_value(path + "/fType", DEFAULT_FONT_TYPE))
 	var text := UiStaticText.new()
-	text.font = Assets.ui_font(int(font_type[0]))
-	text.font_size = int(font_type[0])
-	text.color = font_type[1]
+	text.font = Assets.ui_font(UiFontTypes.get_size(font_type))
+	text.font_size = UiFontTypes.get_size(font_type)
+	text.color = UiFontTypes.get_color(font_type)
 	text.position = lt
 	text.size = rb - lt
 	text.align_horizontal = int(layout.get_value(path + "/alignHorizontal", 0))

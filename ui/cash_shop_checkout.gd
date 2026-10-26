@@ -162,7 +162,7 @@ func _ready() -> void:
 
 ## Shows [param sns] (each bought once at first).
 func show_items(sns: Array[int]) -> void:
-	catalog = ServerCashShop.get_catalog()
+	catalog = CashShopData.get_catalog()
 	counts.clear()
 	for sn: int in sns:
 		counts[sn] = 1

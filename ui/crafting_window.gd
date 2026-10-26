@@ -159,6 +159,7 @@ func build_extras() -> void:
 	var additive := TextureButton.new()
 	additive.name = String(ADDITIVE_CHECK)
 	additive.toggle_mode = true
+	additive.focus_mode = Control.FOCUS_NONE
 	additive.position = Vector2(layout.get_vector("check:additive/lt")) + CHECK_OFFSET
 	for state: Array in [
 		["unchecked", &"texture_normal"],

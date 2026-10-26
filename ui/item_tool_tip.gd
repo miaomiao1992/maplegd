@@ -52,7 +52,7 @@ const ITEM_REQ_DIGITS_X: float = 140.0
 const ITEM_REQ_DESCRIPTION_Y: float = 47.0
 ## "Cooldown: %d sec" (SP 891) after the description of items with a use cooldown.
 const COOLDOWN_LINE: String = "Cooldown: %d sec"
-const COOLDOWN_COLOR := Color8(0xFF, 0x99, 0x00)
+const COOLDOWN_COLOR := UiColors.HIGHLIGHT
 ## A bought item's end (SP 887; its data's "expire", unix ms; the date format is M) and the ended one (SP 890).
 const USABLE_UNTIL: String = "Usable Until: %s UTC"
 ## A pet's lines (pets.md "The pet tooltip"; SP 957, 943, 941, 942, 944-947).
@@ -197,7 +197,7 @@ const SALE_LIMIT_KEY: String = "cash_shop_limit_left"
 const SALE_LIMIT: String = "<Purchase Limit per Nexon ID>"
 const SALE_LIMIT_LEFT: String = "Remaining within the account: %d"
 ## The description's highlight (FontType 11).
-const ITEM_HIGHLIGHT := Color8(0xFF, 0x99, 0x00)
+const ITEM_HIGHLIGHT := UiColors.HIGHLIGHT
 ## The dye line's color (tooltip font 44, Arial 12 #CCFF00; wrapped like the description, the space kept at a break:
 ## live 12312.png) and the dye preview's band below its avatar (ui-drawing.md "Icon badges, the dye line and the dye
 ## preview").

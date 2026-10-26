@@ -72,7 +72,7 @@ func build_extras() -> void:
 	edit.name = "Edit"
 	UiTheme.apply(edit, UiTheme.HINT_EDIT_NARROW)
 	edit.placeholder_text = HINT
-	edit.max_length = ServerBuddies.GROUP_NAME_MAX
+	edit.max_length = Buddies.GROUP_NAME_MAX
 	edit.position = EDIT_RECT.position
 	edit.size = EDIT_RECT.size
 	add_child(edit)

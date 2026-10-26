@@ -63,7 +63,7 @@ const PAD_SLOT_SHIFT := Vector2(0, -10)
 const TRIGGER_POINT: String = "vector:trigger"
 const TRIGGER_NAMES: Dictionary[int, String] = { KeyMapData.PAD_LT_LAYER: "LT", KeyMapData.PAD_RT_LAYER: "RT" }
 ## The trigger label (fType 11): #FF9900 Arial 12, centered on the trigger point; "-" with no layer.
-const TRIGGER_COLOR := Color8(0xFF, 0x99, 0x00)
+const TRIGGER_COLOR := UiColors.HIGHLIGHT
 const NO_TRIGGER: String = "-"
 const TRIGGER_FONT_SIZE: int = 12
 

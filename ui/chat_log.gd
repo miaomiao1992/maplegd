@@ -21,7 +21,7 @@ const SYSTEM: int = ChatType.SYSTEM
 const TEXT_COLORS: Dictionary[int, Color] = {
 	1: Color(0x00FF00FF),
 	2: Color(0xFF99CCFF),
-	3: Color(0xFF9900FF),
+	3: UiColors.HIGHLIGHT,
 	6: Color(0xBBBBBBFF),
 	20: Color(0xBBBBBBFF),
 	7: Color(0xFFFF00FF),

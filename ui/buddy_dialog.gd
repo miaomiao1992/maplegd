@@ -47,7 +47,7 @@ var kind: Kind = Kind.ADD
 ## The groups the ADD combo offers ("Default Group" first) and the name MEMO shows.
 var groups: Array = []
 var shown_name: String = ""
-var _group: String = ServerBuddies.DEFAULT_GROUP
+var _group: String = Buddies.DEFAULT_GROUP
 
 
 static func open(dialog_kind: Kind, group_names: Array = [], name_text: String = "") -> BuddyDialog:
@@ -133,9 +133,9 @@ func _ready() -> void:
 		account_friend.disabled = true
 	match kind:
 		Kind.ADD:
-			var names: Array[String] = [ServerBuddies.DEFAULT_GROUP]
+			var names: Array[String] = [Buddies.DEFAULT_GROUP]
 			for group: Variant in groups:
-				if str(group) != ServerBuddies.DEFAULT_GROUP:
+				if str(group) != Buddies.DEFAULT_GROUP:
 					names.append(str(group))
 			var combo: UiComboBox = holder.get_node(^"Combo")
 			combo.options = names

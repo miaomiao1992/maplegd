@@ -124,7 +124,7 @@ const NONE_AT := Vector2(26, 3)
 const NAME_WIDTH: float = 94.0
 const JOB_WIDTH: float = 86.0
 const FONT_SIZE: int = 12
-const OFFLINE_COLOR := Color8(0xA5, 0xA5, 0xA5)
+const OFFLINE_COLOR := UiColors.TEXT_DISABLED
 const STATUS_RIGHT: float = 286.0
 const FOOTER_TOP: float = 316.0
 const LOCATION_LEFT: float = 8.0
@@ -409,7 +409,7 @@ func _show_rows() -> void:
 					_show_canvas(view.same_channel, layout, ROOT + "Member/sameChannel", at + SAME_CHANNEL_AT)
 				var color: Color = Color.WHITE if selected else (Color.BLACK if online else OFFLINE_COLOR)
 				_show_text(view.name_text, font, str(entry["name"]), at + NAME_AT, NAME_WIDTH, color)
-				var job: String = str(StatusBar.JOB_NAMES.get(int(entry["job"]), ""))
+				var job: String = str(CharacterStats.JOB_NAMES.get(int(entry["job"]), ""))
 				_show_text(view.job, font, job, at + JOB_AT, JOB_WIDTH, color)
 				_show_text(view.level, font, str(int(entry["level"])), at + LEVEL_AT, 0.0, color)
 		if item.last_of_group:
@@ -633,18 +633,18 @@ func _open_group_menu(group: String, at: Vector2) -> void:
 
 
 func _edit_group(group: String) -> void:
-	if group == ServerBuddies.DEFAULT_GROUP:
+	if group == Buddies.DEFAULT_GROUP:
 		hud.show_notice(DEFAULT_LOCKED % group)
 		return
 	_open_panel(group)
 
 
 func _delete_group(group: String) -> void:
-	if group == ServerBuddies.DEFAULT_GROUP:
+	if group == Buddies.DEFAULT_GROUP:
 		hud.show_notice(DEFAULT_LOCKED % group)
 		return
 	hud.ask_yes_no(
-		DELETE_GROUP_QUESTION % [group, ServerBuddies.DEFAULT_GROUP],
+		DELETE_GROUP_QUESTION % [group, Buddies.DEFAULT_GROUP],
 		func() -> void:
 			buddy_client.request(Packet.BUDDY_DELETE_GROUP, { "group": group }),
 	)
@@ -652,7 +652,7 @@ func _delete_group(group: String) -> void:
 
 func _move_group(group: String, step: int) -> void:
 	var order: Array[String] = _get_groups()
-	order.erase(ServerBuddies.DEFAULT_GROUP)
+	order.erase(Buddies.DEFAULT_GROUP)
 	var index: int = order.find(group)
 	var other: int = index + step
 	if index < 0 or other < 0 or other >= order.size():

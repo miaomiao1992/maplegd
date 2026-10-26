@@ -119,7 +119,7 @@ func _show_rows() -> void:
 	if layout == null or font == null:
 		return
 	_show_canvas(_title, layout, ROOT + "title_blacklist", Vector2.ZERO)
-	_show_count(layout, buddy_client.blacklist.size(), ServerBuddies.BLACKLIST_CAPACITY)
+	_show_count(layout, buddy_client.blacklist.size(), Buddies.BLACKLIST_CAPACITY)
 	_show_canvas(_head, layout, ROOT + "list_head", Vector2(0, HEAD_TOP))
 	@warning_ignore("integer_division")
 	var row_count: int = maxi((buddy_client.blacklist.size() + 1) / 2, 1)

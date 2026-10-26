@@ -10,7 +10,7 @@ extends NodeCanvasControl
 
 const FRAME_UI: String = "UIToolTip"
 const FONT_SIZE: int = 12
-const HIGHLIGHT := Color8(0xFF, 0x99, 0x00)
+const HIGHLIGHT := UiColors.HIGHLIGHT
 const CURSOR_OFFSET := Vector2(20, 20)
 const TEXT_AT := Vector2(11, 14)
 const LINE_PITCH: float = 16.0

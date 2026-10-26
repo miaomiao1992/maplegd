@@ -25,7 +25,7 @@ const RADIO_PITCH: float = 62.0
 const FONT_SIZE: int = 12
 const LINE_HEIGHT: int = 16
 const WRAP_WIDTH: float = 290.0
-const TEXT_COLOR := Color8(0x24, 0x47, 0x6B)
+const TEXT_COLOR := UiColors.TEXT_DARK
 const NAME_COLOR := Color.BLACK
 ## SID_DEFAULTKEYSETTING_1..7, by vector, and whether each is a style name (bold black).
 const TEXT_LINES: Array[Array] = [

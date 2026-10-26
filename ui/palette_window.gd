@@ -20,16 +20,8 @@ const RESTORE_SCENE: String = "PaletteRestoreWindow"
 const RESULT_ROOT: String = "ColoringPrismRandom/ChangeCheck/"
 const RESTORE_ROOT: String = "PrismColorRestorer/ChangeCheck/"
 const FONT_SIZE: int = 12
-## fType → [color, bold].
-const FONT_TYPES: Dictionary[int, Array] = {
-	0: [Color.WHITE, false],
-	1: [Color.WHITE, true],
-	3: [Color8(0x40, 0x40, 0x40), false],
-	14: [Color8(0x00, 0x66, 0x99), false],
-	16: [Color8(0xCC, 0x00, 0x66), false],
-	21: [Color8(0xBB, 0xBB, 0xBB), false],
-	111: [Color.BLACK, true],
-}
+## fTypes drawn bold here though their style isn't (111, live).
+const BOLD_TYPES: Array[int] = [111]
 ## The StringTable texts (SID_UI_COLORING_PRISM_*).
 const STRINGS: Dictionary[String, String] = {
 	"SID_UI_COLORING_PRISM_BEFORE": "Before",
@@ -106,12 +98,12 @@ func build_extras() -> void:
 func _add_text(layout: UiLayoutData, path: String, text_name: String) -> void:
 	if layout.get_value(path + "/fType") == null:
 		return
-	var font_type: Array = FONT_TYPES.get(int(layout.get_value(path + "/fType", 0)), [Color.WHITE, false])
+	var font_type: int = int(layout.get_value(path + "/fType", 0))
 	var line := UiText.new()
 	line.name = text_name
-	line.font = Assets.ui_font(FONT_SIZE, bool(font_type[1]))
+	line.font = Assets.ui_font(FONT_SIZE, UiFontTypes.is_bold(font_type) or font_type in BOLD_TYPES)
 	line.font_size = FONT_SIZE
-	line.color = font_type[0]
+	line.color = UiFontTypes.get_color(font_type)
 	var lt := Vector2(layout.get_vector(path + "/lt"))
 	line.position = lt
 	line.size = Vector2(layout.get_vector(path + "/rb")) - lt

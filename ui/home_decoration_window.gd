@@ -23,7 +23,7 @@ signal cancel_requested
 const UI_NAME: String = "Housing"
 const SCENE_NAME: String = "HomeDecorationWindow"
 const ROOT: String = "HomeDecoration/"
-const TEXT_COLOR := Color8(0x24, 0x47, 0x6B)
+const TEXT_COLOR := UiColors.TEXT_DARK
 const SELECTED_COLOR := Color8(0xFF, 0xFF, 0x00)
 const FONT_SIZE: int = 11
 const COLUMNS: int = 4

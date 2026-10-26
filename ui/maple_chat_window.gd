@@ -39,11 +39,11 @@ const INPUT_LIMIT: int = 70
 const DRAG_HEIGHT: float = 20.0
 ## Line colors by the sender's display position (fTypes 247 / 249 / 251 / 253), system lines black.
 const POSITION_COLORS: Array[Color] = [
-	Color8(0x21, 0x37, 0x54),
-	Color8(0x00, 0x66, 0x99),
+	UiColors.CHAT_OWN,
+	UiColors.CHAT_OTHER,
 	Color8(0xCC, 0x00, 0x66),
 	Color8(0x33, 0x66, 0x00),
-	Color8(0x00, 0x66, 0x99),
+	UiColors.CHAT_OTHER,
 	Color8(0xCC, 0x00, 0x66),
 ]
 const SYSTEM_COLOR := Color.BLACK

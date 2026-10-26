@@ -18,7 +18,7 @@ signal password_wanted(on_password: Callable)
 const UI_NAME: String = "Housing"
 const SCENE_NAME: String = "HomeManagementWindow"
 const ROOT: String = "HomeManagement/"
-const TEXT_COLOR := Color8(0x24, 0x47, 0x6B)
+const TEXT_COLOR := UiColors.TEXT_DARK
 const FONT_SIZE: int = 12
 const LABEL_SIZE: int = 11
 const SECTIONS: Array[Array] = [

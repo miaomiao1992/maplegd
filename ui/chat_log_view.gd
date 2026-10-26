@@ -474,7 +474,7 @@ static func get_sender(type: int, text: String) -> String:
 		return ""
 	var head: String
 	# ">>" marks the sender only on a whisper line (a normal line may contain it; audit OPT-14).
-	var whisper: int = text.find(">>") if type == ChatLog.WHISPER else -1
+	var whisper: int = text.find(">>") if type == ChatType.WHISPER else -1
 	if whisper >= 0:
 		head = text.left(whisper)
 		if head.contains("["):
