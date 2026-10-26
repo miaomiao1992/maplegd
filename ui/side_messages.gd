@@ -21,6 +21,24 @@ var _lines: Array[Array] = []
 var _font: Font
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	size = Vector2(WIDTH, MAX_LINES * LINE_HEIGHT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -33,7 +51,7 @@ func add_line(text: String, color: Color = Color.WHITE, life_ms: float = LIFE_MS
 	_lines.append([text, color, 0.0, life_ms])
 	while _lines.size() > MAX_LINES:
 		_lines.pop_front()
-	queue_redraw()
+	_queue_repaint()
 
 
 func _process(delta: float) -> void:
@@ -42,10 +60,13 @@ func _process(delta: float) -> void:
 	for line: Array in _lines:
 		line[2] += delta * 1000.0
 	_lines = _lines.filter(func(line: Array) -> bool: return line[2] < line[3])
-	queue_redraw()
+	_queue_repaint()
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if _font == null:
 		_font = Assets.ui_font(TEXT_SIZE)
 		if _font == null:
@@ -57,6 +78,5 @@ func _draw() -> void:
 		var width: float = _font.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
 		# The newest line always takes the bottom strip; a short list sits at the bottom.
 		var at := Vector2(WIDTH - width, LINE_HEIGHT * (MAX_LINES - _lines.size() + index) + ascent)
-		draw_string(_font, at + Vector2.ONE, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE,
-				Color(SHADOW_COLOR, alpha))
-		draw_string(_font, at, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, Color(line[1], alpha))
+		UiNodeCanvas.text(_canvas, _font, at + Vector2.ONE, line[0], TEXT_SIZE, Color(SHADOW_COLOR, alpha))
+		UiNodeCanvas.text(_canvas, _font, at, line[0], TEXT_SIZE, Color(line[1], alpha))

@@ -358,7 +358,8 @@ func _add_body() -> void:
 				elif piece.kind == DialogText.Kind.TEXT:
 					var piece_font: Font = bold if piece.bold else font
 					if piece_font != null:
-						UiNodeCanvas.text(_body, piece_font, at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)), piece.text, FONT_SIZE, piece.color)
+						UiNodeCanvas.text(_body, piece_font, at + Vector2(0, GLYPH_DROP + piece_font.get_ascent(FONT_SIZE)),
+								piece.text, FONT_SIZE, piece.color)
 		y += height + SECTION_GAP
 
 

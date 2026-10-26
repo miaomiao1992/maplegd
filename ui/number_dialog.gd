@@ -132,7 +132,7 @@ func build_extras() -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	get_node(FIELD).draw.connect(_draw_field)
+	_show_field()
 	(get_node(OK) as TextureButton).pressed.connect(_confirm)
 	(get_node(CANCEL) as TextureButton).pressed.connect(_cancel)
 
@@ -182,23 +182,27 @@ static func _width(text: String, font: Font) -> float:
 
 
 func _process(delta: float) -> void:
+	var phase: int = int(_blink_ms / CARET_BLINK_MS)
 	_blink_ms += delta * 1000.0
-	(get_node(FIELD) as CanvasItem).queue_redraw()
+	if int(_blink_ms / CARET_BLINK_MS) != phase:
+		_show_field()
 
 
-func _draw_field() -> void:
+## The field's selection, number and caret (made again on each change and caret blink).
+func _show_field() -> void:
 	var field: Control = get_node(FIELD)
+	UiNodeCanvas.clear(field)
 	var font: Font = (get_node(PROMPT_LINE) as UiText).font
 	if font == null:
 		return
 	var width: float = font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	var ascent: float = font.get_ascent(FONT_SIZE)
 	if _selected and not _text.is_empty():
-		field.draw_rect(Rect2(0.0, 0.0, width, ascent), SELECTION_COLOR)
-	field.draw_string(font, Vector2(0.0, ascent), _text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+		UiNodeCanvas.rect(field, Rect2(0.0, 0.0, width, ascent), SELECTION_COLOR)
+	UiNodeCanvas.text(field, font, Vector2(0.0, ascent), _text, FONT_SIZE,
 			SELECTED_TEXT_COLOR if _selected else TEXT_COLOR)
 	if int(_blink_ms / CARET_BLINK_MS) % 2 == 0:
-		field.draw_rect(Rect2(width, 0.0, 1.0, ascent), TEXT_COLOR)
+		UiNodeCanvas.rect(field, Rect2(width, 0.0, 1.0, ascent), TEXT_COLOR)
 
 
 func _input(event: InputEvent) -> void:
@@ -207,6 +211,8 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	_blink_ms = 0.0
+	# After whatever the key changes below.
+	_show_field.call_deferred()
 	match key.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
 			if not key.echo:

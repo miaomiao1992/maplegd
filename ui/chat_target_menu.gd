@@ -21,6 +21,24 @@ var layout: UiLayoutData
 var _font: Font
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	size = Vector2(WIDTH, HEAD_HEIGHT * 2.0 + ROW_HEIGHT * ENTRIES.size())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -28,22 +46,25 @@ func _init() -> void:
 	_font = Assets.ui_font(FONT_SIZE)
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	if layout == null:
 		return
 	var head: SpriteData = layout.get_canvas(PIECES % "head")
 	var body: SpriteData = layout.get_canvas(PIECES % "body")
 	var tail: SpriteData = layout.get_canvas(PIECES % "tail")
 	if head != null:
-		draw_texture(head.texture, Vector2.ZERO)
+		UiNodeCanvas.texture(_canvas, head.texture, Vector2.ZERO)
 	for index: int in ENTRIES.size():
 		if body != null:
-			draw_texture(body.texture, Vector2(0, HEAD_HEIGHT + ROW_HEIGHT * index))
+			UiNodeCanvas.texture(_canvas, body.texture, Vector2(0, HEAD_HEIGHT + ROW_HEIGHT * index))
 		if _font != null:
-			draw_string(_font, TEXT_AT + Vector2(0, ROW_HEIGHT * index + _font.get_ascent(FONT_SIZE)), ENTRIES[index],
-					HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+			UiNodeCanvas.text(_canvas, _font, TEXT_AT + Vector2(0, ROW_HEIGHT * index + _font.get_ascent(FONT_SIZE)),
+					ENTRIES[index], FONT_SIZE, Color.WHITE)
 	if tail != null:
-		draw_texture(tail.texture, Vector2(0, HEAD_HEIGHT + ROW_HEIGHT * ENTRIES.size()))
+		UiNodeCanvas.texture(_canvas, tail.texture, Vector2(0, HEAD_HEIGHT + ROW_HEIGHT * ENTRIES.size()))
 
 
 func _input(event: InputEvent) -> void:

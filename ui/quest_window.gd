@@ -540,7 +540,8 @@ func _add_rows() -> void:
 		var quest: QuestData = Assets.quest(row.quest_id)
 		var selected: bool = index == _selected
 		if selected:
-			UiNodeCanvas.rect(_rows_layer, Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)), SELECT_COLOR)
+			UiNodeCanvas.rect(_rows_layer, Rect2(SELECT_AT + Vector2(shift, dy), Vector2(SELECT_WIDTH - shift, 18)),
+					SELECT_COLOR)
 		if _tab == Tab.IN_PROGRESS:
 			_add_helper_check(row.quest_id, dy)
 		_add_state_icon(row, dy, shift)
@@ -584,7 +585,8 @@ func _add_state_icon(row: Row, dy: float, shift: float) -> void:
 		return
 	_has_animated_icons = true
 	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
-	UiNodeCanvas.texture(_rows_layer, frame.texture, Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
+	UiNodeCanvas.texture(_rows_layer, frame.texture,
+			Vector2(ICON_X + shift, ANIMATED_ICON_Y + ANIMATED_DROP[row.state] + dy))
 
 
 ## [param animation]'s frame at [param time_ms], looping.

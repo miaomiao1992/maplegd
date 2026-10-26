@@ -68,6 +68,26 @@ var _last_send_ms: int = -SEND_GAP_MS
 var _throttle := ChatThrottle.new()
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	# The look follows the size (a drawn control redrew on a resize).
+	resized.connect(_queue_repaint)
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
@@ -89,7 +109,7 @@ func select_target(new_target: int) -> void:
 	_caret = 0
 	_scroll = 0.0
 	open()
-	queue_redraw()
+	_queue_repaint()
 
 
 ## Opens the box for typing.
@@ -100,7 +120,7 @@ func open() -> void:
 	visible = true
 	_blink_ms = 0.0
 	_history_index = _history.size()
-	queue_redraw()
+	_queue_repaint()
 	typing_changed.emit(true)
 
 
@@ -113,14 +133,16 @@ func close() -> void:
 	_caret = 0
 	_scroll = 0.0
 	visible = shown_unfocused
-	queue_redraw()
+	_queue_repaint()
 	typing_changed.emit(false)
 
 
 func _process(delta: float) -> void:
 	if typing:
+		var phase: int = int(_blink_ms / CARET_BLINK_MS)
 		_blink_ms += delta * 1000.0
-		queue_redraw()
+		if int(_blink_ms / CARET_BLINK_MS) != phase:
+			_queue_repaint()
 
 
 func _input(event: InputEvent) -> void:
@@ -210,7 +232,7 @@ func _handle_key(key: InputEventKey) -> void:
 			elif key.unicode >= 32 and not key.is_command_or_control_pressed():
 				_insert(char(key.unicode))
 	_blink_ms = 0.0
-	queue_redraw()
+	_queue_repaint()
 
 
 ## Inserts [param typed] at the caret, keeping only what can be typed ([TextFilter]).
@@ -300,7 +322,10 @@ func _get_advance(code: int) -> float:
 	return _font.get_char_size(code, FONT_SIZE).x
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	var caret_x: float = _measure(_caret)
 	# Keep the caret in view.
 	if caret_x - _scroll > size.x - 1.0:
@@ -311,7 +336,7 @@ func _draw() -> void:
 	var pen: float = -_scroll
 	for index: int in _text.length():
 		var code: int = _text.unicode_at(index)
-		draw_char(_font, Vector2(pen, ascent), char(code), FONT_SIZE, TEXT_COLOR)
+		UiNodeCanvas.text(_canvas, _font, Vector2(pen, ascent), char(code), FONT_SIZE, TEXT_COLOR)
 		pen += _get_advance(code)
 	if typing and int(_blink_ms / CARET_BLINK_MS) % 2 == 0:
-		draw_rect(Rect2(caret_x - _scroll, 0.0, 1.0, ascent), TEXT_COLOR)
+		UiNodeCanvas.rect(_canvas, Rect2(caret_x - _scroll, 0.0, 1.0, ascent), TEXT_COLOR)

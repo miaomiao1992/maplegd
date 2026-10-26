@@ -138,7 +138,8 @@ func _repaint() -> void:
 		return
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
 	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
-	UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin), GRAYED if grayed else Color.WHITE)
+	UiNodeCanvas.texture(_canvas, sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin),
+			GRAYED if grayed else Color.WHITE)
 	if count >= 0 and not grayed and not gray_copy:
 		_add_count(mini(count, MAX_COUNT))
 	# Cash items carry the "C" badge here too (KeySlotRenderer draws through the shared icon drawer).

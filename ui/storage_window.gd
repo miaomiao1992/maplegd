@@ -287,7 +287,8 @@ func _add_slot(item_id: int, count: int, at: Vector2) -> void:
 ## Draws [param text] in black ending at [param right_top]'s x, its top at its y.
 func _add_right(font: Font, text: String, right_top: Vector2) -> void:
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, MESO_FONT_SIZE).x
-	UiNodeCanvas.text(_canvas, font, Vector2(right_top.x - width, right_top.y + font.get_ascent(MESO_FONT_SIZE)), text, MESO_FONT_SIZE, Color.BLACK)
+	UiNodeCanvas.text(_canvas, font, Vector2(right_top.x - width, right_top.y + font.get_ascent(MESO_FONT_SIZE)), text,
+			MESO_FONT_SIZE, Color.BLACK)
 
 
 func _gui_input(event: InputEvent) -> void:

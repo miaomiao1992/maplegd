@@ -39,6 +39,26 @@ var _drag_from_y: float = 0.0
 var _drag_from_first: int = 0
 
 
+## The internal holder of the look's nodes ([UiNodeCanvas]); the first look is made at the end of the frame.
+var _canvas: Control = _make_canvas()
+var _repaint_queued: bool = false
+
+
+func _make_canvas() -> Control:
+	var canvas: Control = UiNodeCanvas.make_canvas(self)
+	_queue_repaint()
+	# The look follows the size (a drawn control redrew on a resize).
+	resized.connect(_queue_repaint)
+	return canvas
+
+
+## Makes the nodes again at the end of the frame (once, however many changes).
+func _queue_repaint() -> void:
+	if not _repaint_queued:
+		_repaint_queued = true
+		_repaint.call_deferred()
+
+
 func _ready() -> void:
 	if _enabled.is_empty() and not pieces.is_empty():
 		var layout: UiLayoutData = Assets.ui_layout(pieces_ui)
@@ -57,7 +77,7 @@ func set_pieces(layout: UiLayoutData, path: String) -> void:
 			size.y = base.texture.get_height()
 		else:
 			size.x = base.texture.get_width()
-	queue_redraw()
+	_queue_repaint()
 
 
 ## [param texture]'s length along the bar.
@@ -79,7 +99,7 @@ func set_range(new_total: int, new_page: int, new_first: int) -> void:
 	total = new_total
 	page = maxi(new_page, 1)
 	first = clampi(new_first, 0, get_last_first())
-	queue_redraw()
+	_queue_repaint()
 
 
 ## The first row shown when scrolled to the end.
@@ -91,7 +111,10 @@ func is_scrollable() -> bool:
 	return total > page
 
 
-func _draw() -> void:
+## The look as nodes on the internal canvas (made again after a change).
+func _repaint() -> void:
+	_repaint_queued = false
+	UiNodeCanvas.clear(_canvas)
 	var look: Dictionary = _enabled if is_scrollable() else _disabled
 	var prev: Texture2D = _get_texture(look, "prev")
 	var next: Texture2D = _get_texture(look, "next")
@@ -103,14 +126,14 @@ func _draw() -> void:
 	while y < bottom:
 		var length: float = minf(_along(base), bottom - y)
 		var piece := Vector2(length, base.get_height()) if horizontal else Vector2(base.get_width(), length)
-		draw_texture_rect_region(base, Rect2(_at(y), piece), Rect2(Vector2.ZERO, piece))
+		UiNodeCanvas.region(_canvas, base, Rect2(_at(y), piece), Rect2(Vector2.ZERO, piece))
 		y += length
-	draw_texture(prev, Vector2.ZERO)
-	draw_texture(next, _at(bottom))
+	UiNodeCanvas.texture(_canvas, prev, Vector2.ZERO)
+	UiNodeCanvas.texture(_canvas, next, _at(bottom))
 	if is_scrollable():
 		var thumb: Texture2D = _get_texture(look, "thumb")
 		if thumb != null:
-			draw_texture(thumb, _at(_get_thumb_top(thumb)))
+			UiNodeCanvas.texture(_canvas, thumb, _at(_get_thumb_top(thumb)))
 
 
 ## Piece [param piece] in its current state ("prev0", "thumb2" …; the disabled set has stateless pieces).
@@ -183,7 +206,7 @@ func _gui_input(event: InputEvent) -> void:
 		if _held == "thumb":
 			Sfx.play(self, CLICK_SOUND)
 		_held = ""
-		queue_redraw()
+		_queue_repaint()
 		return
 	var piece: String = _get_piece_at(button.position.x if horizontal else button.position.y)
 	match piece:
@@ -200,7 +223,7 @@ func _gui_input(event: InputEvent) -> void:
 	_held = piece
 	_repeat_left_ms = repeat_ms
 	set_process(repeat_ms > 0)
-	queue_redraw()
+	_queue_repaint()
 	accept_event()
 
 
@@ -242,7 +265,7 @@ func _scroll_to(row: int) -> void:
 	if clamped == first:
 		return
 	first = clamped
-	queue_redraw()
+	_queue_repaint()
 	scrolled.emit(first)
 
 
@@ -252,7 +275,7 @@ func _set_hovered(piece: String) -> void:
 		if piece == "thumb":
 			Sfx.play(self, OVER_SOUND)
 		_hovered = piece
-		queue_redraw()
+		_queue_repaint()
 
 
 func _notification(what: int) -> void:
