@@ -5,7 +5,12 @@
 384,34 68x16 texture_button res://assets_cw/ui/UIShop.png@392,519,68x16 enabled
 344,65 109x16 texture res://assets_cw/ui/UIShop.png@378,497,109x16
 7,96 57x21 texture res://assets_cw/ui/UIShop.png@443,382,57x21
+7,96 57x21 texture_button <none> enabled on
 237,96 44x21 texture res://assets_cw/ui/UIShop.png@505,1,44x21
+237,96 44x20 texture_button <none> enabled on
+281,96 44x20 texture_button <none> enabled off
+325,96 44x20 texture_button <none> enabled off
+369,96 44x20 texture_button <none> enabled off
 281,97 44x20 texture res://assets_cw/ui/UIShop.png@60,497,44x20
 325,97 44x20 texture res://assets_cw/ui/UIShop.png@106,497,44x20
 369,97 44x20 texture res://assets_cw/ui/UIShop.png@152,497,44x20

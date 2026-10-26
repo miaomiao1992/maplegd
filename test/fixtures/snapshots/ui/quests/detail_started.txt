@@ -3,7 +3,10 @@
 227,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
 527,7 13x12 texture_button res://assets_cw/ui/Basic.png@341,418,13x12 enabled
 456,14 66x85 sprite res://assets_cw/npc/0000107.png@1,1,66x85
+6,24 72x20 texture_button <none> enabled off
 78,24 72x19 texture res://assets_cw/ui/Quest.png@514,638,72x19
+78,24 72x20 texture_button <none> enabled on
+150,24 72x20 texture_button <none> enabled off
 6,25 72x18 texture res://assets_cw/ui/Quest.png@662,638,72x18
 150,25 72x18 texture res://assets_cw/ui/Quest.png@579,660,72x18
 276,40 0x0 text 'Olaf's Second Training' arial_12_bold.fnt 12 #ffffff

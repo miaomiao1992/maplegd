@@ -1,6 +1,9 @@
 "size 355x381
 0,0 355x381 texture res://assets_cw/ui/Equipment.png@1,1,355x381
 336,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+11,20 111x25 texture_button <none> enabled on
+122,20 111x25 texture_button <none> enabled off
+233,20 109x25 texture_button <none> enabled off
 11,24 111x21 texture res://assets_cw/ui/Equipment.png@112,642,111x21
 122,25 111x20 texture res://assets_cw/ui/Equipment.png@564,642,111x20
 233,25 111x20 texture res://assets_cw/ui/Equipment.png@1,671,111x20

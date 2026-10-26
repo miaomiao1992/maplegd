@@ -69,6 +69,7 @@ QuickSlotKeys
 ReportWindow
 RequestNotice
 Revive
+SideMessages
 Skill
 SkillToolTip
 StatusBar

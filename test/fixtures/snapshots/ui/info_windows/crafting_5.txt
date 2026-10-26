@@ -1,6 +1,12 @@
 "size 545x409
 0,0 545x409 texture res://assets_cw/ui/Crafting.png@1,1,545x409
 526,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+9,23 88x21 texture_button <none> enabled off
+97,23 88x21 texture_button <none> enabled off
+185,23 88x21 texture_button <none> enabled off
+273,23 88x21 texture_button <none> enabled off
+361,23 88x21 texture_button <none> enabled off
+449,23 88x21 texture_button <none> enabled on
 449,24 88x20 texture res://assets_cw/ui/Crafting.png@361,959,88x20
 9,25 88x19 texture res://assets_cw/ui/Crafting.png@451,959,88x19
 97,25 88x19 texture res://assets_cw/ui/Crafting.png@541,959,88x19

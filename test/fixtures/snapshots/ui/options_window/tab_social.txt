@@ -1,7 +1,12 @@
 "size 375x495
 0,0 375x495 texture res://assets_cw/ui/Options.png@1,1,375x495
 355,7 12x12 texture_button res://assets_cw/ui/Options.png@865,498,12x12 enabled
+10,24 71x21 texture_button <none> enabled off
+81,24 71x21 texture_button <none> enabled off
+152,24 71x21 texture_button <none> enabled off
 223,24 71x21 texture res://assets_cw/ui/Options.png@792,498,71x21
+223,24 71x21 texture_button <none> enabled on
+294,24 71x21 texture_button <none> enabled off
 10,25 71x20 texture res://assets_cw/ui/Options.png@793,854,71x20
 81,25 71x20 texture res://assets_cw/ui/Options.png@1,1013,71x20
 152,25 71x20 texture res://assets_cw/ui/Options.png@74,1013,71x20

@@ -71,7 +71,7 @@
 472,287 60x60 texture res://assets_cw/item/09100000.png@1,1,30x30
 710,287 60x60 texture res://assets_cw/item/09100002.png@1,1,30x30
 391,299 37x16 texture_button res://assets_cw/ui/CashShopUI.png@1998,2278,37x16 enabled
-184,300 199x31 edit arial_12.fnt 12 #000000 max 70
+184,300 199x15 edit arial_12.fnt 12 #000000 max 70
 623,307 0x0 text '42,000 NX' arial_12.fnt 12 #000000
 861,307 0x0 text '47,000 NX' arial_12.fnt 12 #000000
 623,313 57x1 color #000000

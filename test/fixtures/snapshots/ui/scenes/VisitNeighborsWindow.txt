@@ -1,6 +1,9 @@
 "size 340x293
 0,0 340x293 texture res://assets_cw/ui/Housing.png@1,479,340x293
 321,7 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+10,23 107x23 texture_button <none> enabled on
+117,23 107x23 texture_button <none> enabled off
+224,23 106x23 texture_button <none> enabled off
 10,25 107x21 texture res://assets_cw/ui/Housing.png@461,806,107x21
 117,26 107x20 texture res://assets_cw/ui/Housing.png@218,838,107x20
 224,26 106x20 texture res://assets_cw/ui/Housing.png@327,838,106x20

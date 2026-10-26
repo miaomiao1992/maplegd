@@ -1,7 +1,10 @@
 "size 314x390
 0,0 314x390 texture res://assets_cw/ui/UserList.png@1,1,314x390
 293,8 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+7,23 59x21 texture_button <none> enabled off
 66,23 59x21 texture res://assets_cw/ui/UserList.png@635,1,59x21
+66,23 59x21 texture_button <none> enabled on
+125,23 59x21 texture_button <none> enabled off
 7,24 59x20 texture res://assets_cw/ui/UserList.png@628,449,59x20
 125,24 59x20 texture res://assets_cw/ui/UserList.png@566,478,59x20
 8,57 281x27 texture res://assets_cw/ui/UserList.png@1,449,281x27

@@ -1,6 +1,9 @@
 "0,0 197x371 texture res://assets_cw/ui/Skill.png@1,1,197x371
 177,6 12x12 texture_button res://assets_cw/ui/Skill.png@351,549,12x12 enabled
+5,23 33x19 texture_button <none> enabled off
+38,23 33x19 texture_button <none> enabled off
 71,23 33x19 texture res://assets_cw/ui/Skill.png@1,549,33x19
+71,23 33x19 texture_button <none> enabled on
 5,24 33x18 texture res://assets_cw/ui/Skill.png@106,549,33x18
 38,24 33x18 texture res://assets_cw/ui/Skill.png@141,549,33x18
 14,56 26x30 texture res://assets_cw/skill/book_110.png@1,1,26x30

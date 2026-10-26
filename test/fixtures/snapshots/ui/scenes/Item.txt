@@ -4,6 +4,12 @@
 177,6 12x12 texture_button res://assets_cw/ui/Item.png@250,480,12x12 enabled
 190,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
 5,23 33x19 texture res://assets_cw/ui/Item.png@261,377,33x19
+5,23 33x19 texture_button <none> enabled on
+38,23 33x19 texture_button <none> enabled off
+71,23 33x19 texture_button <none> enabled off
+104,23 33x19 texture_button <none> enabled off
+137,23 33x19 texture_button <none> enabled off
+170,23 33x19 texture_button <none> enabled off
 38,24 33x18 texture res://assets_cw/ui/Item.png@1,424,33x18
 71,24 33x18 texture res://assets_cw/ui/Item.png@36,424,33x18
 104,24 33x18 texture res://assets_cw/ui/Item.png@71,424,33x18

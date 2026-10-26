@@ -7,6 +7,10 @@
 132,51 70x19 texture_button res://assets_cw/ui/Storage.png@35,369,70x19 enabled
 6,98 33x19 texture res://assets_cw/ui/Storage.png@323,369,33x19
 214,98 33x19 texture res://assets_cw/ui/Storage.png@358,369,33x19
+214,98 33x19 texture_button <none> enabled on
+247,98 33x19 texture_button <none> enabled off
+280,98 33x19 texture_button <none> enabled off
+313,98 33x19 texture_button <none> enabled off
 247,99 33x18 texture res://assets_cw/ui/Storage.png@337,444,33x18
 280,99 33x18 texture res://assets_cw/ui/Storage.png@372,444,33x18
 313,99 33x18 texture res://assets_cw/ui/Storage.png@407,444,33x18
