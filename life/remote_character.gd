@@ -5,11 +5,6 @@
 class_name RemoteCharacter
 extends CharacterView
 
-## A damage number to show over the character (another player hurt): as [signal Player.damage_shown].
-signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
-
-## Dark Sight draws another player at alpha 128 (never hidden; remote-players.md 16).
-const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
 ## The speed a remote character walks at without Speed (assumed).
 const BASE_SPEED: int = 100
 
@@ -22,9 +17,6 @@ var look: Array = []
 var _shots: Array[Array] = []
 ## The character's own clock (ms), for its projectiles.
 var _now_ms: int = 0
-## The worn weapon's afterimage and the swing sound still to play with its trail.
-var _afterimage: AfterimageData
-var _swing_sfx: String = ""
 ## The HP bar shown while it is in the local character's party, or null.
 var party_bar: PartyHpBar
 ## The tombstone under the character while it is dead, or null.
@@ -131,13 +123,7 @@ func play_level_up(free_layer: Node2D) -> void:
 	if effects != null and free_layer != null:
 		var shown: OneShotEffect = OneShotEffect.play(free_layer, effects.get_animation(LEVEL_UP_EFFECT), position)
 		if shown != null:
-			var follow := RemoteTransform2D.new()
-			follow.update_rotation = false
-			follow.update_scale = false
-			add_child(follow)
-			follow.remote_path = follow.get_path_to(shown)
-			shown.tree_exiting.connect(follow.queue_free)
-			tree_exiting.connect(shown.queue_free)
+			_attach_follower(shown)
 	Sfx.play(self, "Game/LevelUp")
 
 
@@ -177,12 +163,8 @@ func _refresh_temporary(entering: bool) -> void:
 	var shown: MorphData = Assets.morph(morph_id) if morph_id != 0 else null
 	if shown != avatar.morph:
 		avatar.set_morph(shown, not entering)
-		var effects: SpriteAnimationSetData = Assets.basic_effects()
-		if not entering and effects != null:
-			var effect: String = (
-				Player.TRANSFORM_ON_LADDER_EFFECT if playback.ladder_rope != null else Player.TRANSFORM_EFFECT
-			)
-			OneShotEffect.play(self, effects.get_animation(effect), Vector2.ZERO, not is_facing_left())
+		if not entering:
+			_play_transform_puff(playback.ladder_rope != null)
 	# The walk pace from the relayed Speed over a base of 100 (assumed: the client's remote speed base is [S]).
 	var speed: int = BASE_SPEED + (
 		int(temporary[TemporaryStats.SPEED][0]) if temporary.has(TemporaryStats.SPEED) else 0
@@ -198,12 +180,7 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 	var action_name := StringName(str(message.get("action", "")))
 	if action_name != &"":
 		avatar.play_once(action_name, left, float(message.get("speed", 1.0)))
-	var weapon: AvatarPartData = _get_weapon()
-	var sfx: String = str(weapon.info.get("sfx", "")) if weapon != null else "barehands"
-	_swing_sfx = "Weapon/%s/Attack" % sfx if not sfx.is_empty() else ""
-	if _afterimage == null and not _swing_sfx.is_empty():
-		Sfx.play(self, _swing_sfx, 0, position)
-		_swing_sfx = ""
+	_start_swing_sound(_get_weapon())
 	var skill_id: int = int(message.get("skill_id", 0))
 	var skill_level: int = int(message.get("skill_level", 0))
 	var skill: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
@@ -211,9 +188,7 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 	if skill != null:
 		_play_skill_use(skill_id, skill_level, position)
 		_play_skill_effect(skill.effect, not left)
-		var skill_hit: String = "Skill/%07d/Hit" % skill_id
-		if Assets.sound(skill_hit) != null or Assets.sound(skill_hit + "/0") != null:
-			hit_sound = skill_hit
+		hit_sound = get_skill_hit_sound(skill_id)
 	var ball: SpriteAnimationData = _get_ball(message, skill, skill_level)
 	for shot: Array in message.get("shots", []):
 		_shots.append(
@@ -273,14 +248,7 @@ func show_hurt(message: Dictionary, mob: Mob) -> void:
 		avatar.set_expression(FaceExpression.HIT, Player.HIT_EXPRESSION_MS)
 	elif guard:
 		Sfx.play(self, "Game/Guard", 0, position)
-	damage_shown.emit(
-		damage,
-		DamageNumber.Style.TAKEN,
-		shown_position - Vector2i(0, avatar.get_height()),
-		false,
-		guard,
-		0,
-	)
+	_show_damage_taken(damage, guard)
 
 
 ## The worn weapon, or null.
@@ -331,16 +299,9 @@ func _update_shots() -> void:
 			view.position = start.lerp(end, float(elapsed) / maxf(int(entry[5]), 1.0))
 
 
-## The weapon's trail on the attack frame it belongs to, with the swing sound by distance (as [Player]).
-func _on_attack_frame(once_action: StringName, index: int) -> void:
-	if _afterimage == null:
-		return
-	var trail: SpriteAnimationData = _afterimage.get_trail(0, once_action, index)
-	if trail != null:
-		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
-		if not _swing_sfx.is_empty():
-			Sfx.play(self, _swing_sfx, 0, position)
-			_swing_sfx = ""
+## Another player's sounds play by distance from it.
+func _sound_at() -> Variant:
+	return position
 
 
 ## Shows the party HP bar ([param member] true) or removes it.

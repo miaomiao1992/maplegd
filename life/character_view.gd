@@ -4,6 +4,19 @@
 class_name CharacterView
 extends FieldObject
 
+## The character took a hit: show [param value] (0 for a miss; [param guard] for a shield block) in [param style]
+## at [param at] (field coordinates), [param delay_ms] late.
+signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
+
+## Dark Sight draws the character at this alpha (buffs.md "Using a buff"; another player is never hidden either,
+## remote-players.md 16).
+const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
+## The puff on every transformation change, on a rope or ladder the other one (items.md "Special consumables" 1).
+const TRANSFORM_EFFECT: String = "Transform"
+const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
+## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
+const DAMAGE_LINE_SPACING: int = 20
+const DAMAGE_STAGGER_MS: int = 200
 ## Effect shown on the character when it gains a level (Effect/BasicEff.img).
 const LEVEL_UP_EFFECT: String = "LevelUp"
 ## Owned effects' default z relative to the character (map-rendering.md 13b), and the name tag's.
@@ -31,11 +44,92 @@ var _chair_layers: Array[Node] = []
 ## The effect item (501xxxx) shown on the character (0 for none) and its layer.
 var effect_item_id: int = 0
 var _effect_layer: EffectItemLayer
+## The worn weapon's afterimage (trails and ranges), or null.
+var _afterimage: AfterimageData
+## The swing sound waiting for its afterimage ("" when none).
+var _swing_sfx: String = ""
 
 
 ## Whether the character faces left (overridden by each kind).
 func is_facing_left() -> bool:
 	return false
+
+
+## Where the character's own sounds play from: null for full volume (the local character), else a point heard by
+## distance (another player's).
+func _sound_at() -> Variant:
+	return null
+
+
+## Where the character's damage numbers show: above the top of its current frame (0x92EC50).
+func get_damage_number_point() -> Vector2i:
+	return shown_position - Vector2i(0, avatar.get_height())
+
+
+## Shows a violet number for damage the character took ([param value] 0: "Miss", or "guard" for a shield block when
+## [param guard]); line [param line] of a multi-hit attack stands [constant DAMAGE_LINE_SPACING] px × line higher
+## and shows [constant DAMAGE_STAGGER_MS] × line late (animation-and-effects.md 16-17).
+func _show_damage_taken(value: int, guard: bool, line: int = 0) -> void:
+	damage_shown.emit(
+		value,
+		DamageNumber.Style.TAKEN,
+		get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * line),
+		false,
+		guard,
+		DAMAGE_STAGGER_MS * line,
+	)
+
+
+## Picks the swing sound of [param weapon] (its info/sfx; barehands without a weapon) and plays it now when the
+## weapon has no afterimage; otherwise it waits for the trail (audio.md 12; Phase 3 audit AUD-03).
+func _start_swing_sound(weapon: AvatarPartData) -> void:
+	var sfx: String = str(weapon.info.get("sfx", "")) if weapon != null else "barehands"
+	_swing_sfx = "Weapon/%s/Attack" % sfx if not sfx.is_empty() else ""
+	if _afterimage == null and not _swing_sfx.is_empty():
+		Sfx.play(self, _swing_sfx, 0, _sound_at())
+		_swing_sfx = ""
+
+
+## Plays the weapon's trail for [param once_action] when it reaches body frame [param index], on the
+## character and mirrored with it (mastery set 0 until skills exist), with the waiting swing sound.
+func _on_attack_frame(once_action: StringName, index: int) -> void:
+	if _afterimage == null:
+		return
+	var trail: SpriteAnimationData = _afterimage.get_trail(0, once_action, index)
+	if trail != null:
+		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
+		if not _swing_sfx.is_empty():
+			Sfx.play(self, _swing_sfx, 0, _sound_at())
+			_swing_sfx = ""
+
+
+## The sound an attack skill plays on each mob it hits: its "Hit" when the client has one, else "" (the mob's
+## Damage plays instead).
+static func get_skill_hit_sound(skill_id: int) -> String:
+	var skill_hit: String = "Skill/%07d/Hit" % skill_id
+	if Assets.sound(skill_hit) != null or Assets.sound(skill_hit + "/0") != null:
+		return skill_hit
+	return ""
+
+
+## The transformation puff (BasicEff's Transform, TransformOnLadder on a rope or ladder: [param on_ladder]), on
+## the character and flipped with it.
+func _play_transform_puff(on_ladder: bool) -> void:
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null:
+		var effect: String = TRANSFORM_ON_LADDER_EFFECT if on_ladder else TRANSFORM_EFFECT
+		OneShotEffect.play(self, effects.get_animation(effect), Vector2.ZERO, not is_facing_left())
+
+
+## Makes [param node] (outside the character) follow the character's position, and leave with it.
+func _attach_follower(node: Node2D) -> void:
+	var follow := RemoteTransform2D.new()
+	follow.update_rotation = false
+	follow.update_scale = false
+	add_child(follow)
+	follow.remote_path = follow.get_path_to(node)
+	node.tree_exiting.connect(follow.queue_free)
+	tree_exiting.connect(node.queue_free)
 
 
 ## Puts [param shown] in the avatar group (once, at spawn).
@@ -104,8 +198,6 @@ func play_scroll_result(succeeded: bool, local: bool) -> void:
 		Sfx.play(self, "Game/EnchantSuccess" if succeeded else "Game/EnchantFailure")
 
 
-## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,
-## map-rendering.md 13b) when the client has it (CW's BasicEff.img has no such node: the art is with the RE).
 ## BasicEff's [param effect_name] just behind the character with [param sound] (the citizenship effects).
 func play_basic_effect(effect_name: String, sound: String) -> void:
 	Sfx.play(self, sound)
@@ -114,6 +206,8 @@ func play_basic_effect(effect_name: String, sound: String) -> void:
 		_play_owned_effect(effects.get_animation(effect_name), false, JOB_CHANGED_Z)
 
 
+## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,
+## map-rendering.md 13b) when the client has it (CW's BasicEff.img has no such node: the art is with the RE).
 func play_quest_clear() -> void:
 	Sfx.play(self, "Game/QuestClear")
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
@@ -226,12 +320,6 @@ func _play_owned_effect(shown: SpriteAnimationData, mirrored: bool, default_z: i
 		return null
 	owned.set_meta(LifeDrawOrder.OWNER_META, self)
 	owned.set_meta(LifeDrawOrder.RELATIVE_Z_META, relative)
-	var follow := RemoteTransform2D.new()
-	follow.update_rotation = false
-	follow.update_scale = false
-	add_child(follow)
-	follow.remote_path = follow.get_path_to(owned)
-	owned.tree_exiting.connect(follow.queue_free)
-	tree_exiting.connect(owned.queue_free)
+	_attach_follower(owned)
 	LifeDrawOrder.sort(container)
 	return owned

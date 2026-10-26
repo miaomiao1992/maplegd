@@ -2,9 +2,6 @@
 class_name Player
 extends CharacterView
 
-## The character took a hit: show [param value] (0 for a miss; [param guard] for a shield block) in [param style]
-## at [param at] (field coordinates), [param delay_ms] late.
-signal damage_shown(value: int, style: DamageNumber.Style, at: Vector2i, critical: bool, guard: bool, delay_ms: int)
 ## Line [param line] of [param line_count] of a hit was reported to the server: [param hp_damage] of its HP (after
 ## Magic Guard's share, [param mp_damage]; 0 for a miss or guard; the stats fall when their change arrives). A
 ## multi-hit mob attack reports each line.
@@ -45,9 +42,6 @@ const RUSH_SLOW_STEPS: int = 6
 const RUSH_SLOWDOWN: float = 0.8
 ## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
 const TELEPORT_EFFECT: String = "Teleport"
-## The puff on every transformation change, on a rope or ladder the other one (items.md "Special consumables" 1).
-const TRANSFORM_EFFECT: String = "Transform"
-const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
 ## The held keys a Truth Booth field ignores (moving, portals with Up, attacking).
 const FROZEN_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 ## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
@@ -60,15 +54,12 @@ const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [
 	WeaponAttack.WeaponType.BOW,
 	WeaponAttack.WeaponType.CROSSBOW,
 ]
-## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
-const DAMAGE_LINE_SPACING: int = 20
 ## Item categories (id / 10000) of coats, overalls and pants, and the underwear worn without them (male).
 const COAT_CATEGORY: int = 104
 const OVERALL_CATEGORY: int = 105
 const PANTS_CATEGORY: int = 106
 const DEFAULT_COAT: int = 1040000
 const DEFAULT_PANTS: int = 1060000
-const DAMAGE_STAGGER_MS: int = 200
 ## Invincible's reflected number shows on the mob this much after the touch (combat.md 47).
 const REFLECT_DELAY_MS: int = 100
 ## Walking frames never last longer than at this speed (Classic World, speed stat + 20).
@@ -131,8 +122,6 @@ const ROPE_BUFF_ACTION: StringName = &"rope2"
 ## Body's common "x" 300; Magic Armor's length is assumed the same).
 const AFTERIMAGE_SKILLS: Dictionary[int, int] = { 1001000: 300, 2001001: 300 }
 const AFTERIMAGE_SCALE: float = 3.0
-## Dark Sight draws the character at this alpha (buffs.md "Using a buff").
-const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
 
 
 ## One of Classic World's same-spot attack counters (CUserLocal +0x48A0…, SamePosCounter::Check 0x1429B7050),
@@ -283,10 +272,6 @@ var last_attack_area := Rect2i()
 var last_attack_ms: int = -1
 ## Updates counted while flashing.
 var _flash_ticks: int = 0
-## The weapon's afterimage (trails and ranges), or null.
-var _afterimage: AfterimageData
-## The swing sound waiting for its afterimage ("" when none).
-var _swing_sfx: String = ""
 ## A Rush dash: where it lands and when (−1: none).
 var _dash_steps: Array[Vector2i] = []
 var _dashing: bool = false
@@ -1112,15 +1097,7 @@ func _update_morph() -> void:
 		return
 	if sitting:
 		stand_up()
-	var effects: SpriteAnimationSetData = Assets.basic_effects()
-	if effects != null:
-		var effect: String = TRANSFORM_ON_LADDER_EFFECT if controller.ladder_rope != null else TRANSFORM_EFFECT
-		OneShotEffect.play(
-			self,
-			effects.get_animation(effect),
-			Vector2.ZERO,
-			not MoveAction.is_facing_left(controller.move_action),
-		)
+	_play_transform_puff(controller.ladder_rope != null)
 
 
 ## Refuses an action while transformed, with SP 2464 in the chat; true when refused.
@@ -1240,11 +1217,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	avatar.play_once(swing.action_name, facing_left, swing.delay_scale)
 	# The weapon's swing sound (its info/sfx; barehands without a weapon) plays when the afterimage does (audio.md 12;
 	# Phase 3 audit AUD-03), at once for a weapon without one.
-	var sfx: String = str(weapon.info.get("sfx", "")) if weapon != null else "barehands"
-	_swing_sfx = "Weapon/%s/Attack" % sfx if not sfx.is_empty() else ""
-	if _afterimage == null and not _swing_sfx.is_empty():
-		Sfx.play(self, _swing_sfx)
-		_swing_sfx = ""
+	_start_swing_sound(weapon)
 	# Attacking puts the character in the alert stance for 5000 ms, like a hit (the v83 king slime recording: the
 	# alert timer reads 4970 the update a prone stab starts, with no hit taken).
 	controller.start_alert()
@@ -1265,9 +1238,7 @@ func _play_swing(swing: CharacterAttack.Swing, now_ms: int) -> void:
 	var hit_sound: String = ""
 	if swing.skill != null:
 		_play_skill_use(swing.skill.id, swing.skill_level)
-		var skill_hit: String = "Skill/%07d/Hit" % swing.skill.id
-		if Assets.sound(skill_hit) != null or Assets.sound(skill_hit + "/0") != null:
-			hit_sound = skill_hit
+		hit_sound = get_skill_hit_sound(swing.skill.id)
 	_resolve_targets(swing, now_ms, facing_left, pushed, hit_sound)
 	swung.emit(swing)
 
@@ -1464,24 +1435,6 @@ func _update_shots(frame_ms: int) -> void:
 			entry[2] = view
 		if view != null:
 			view.position = Vector2(shot.start).lerp(Vector2(shot.end), float(elapsed) / maxf(shot.flight_ms, 1.0))
-
-
-## Where the character's damage numbers show: above the top of its current frame (0x92EC50).
-func get_damage_number_point() -> Vector2i:
-	return shown_position - Vector2i(0, avatar.get_height())
-
-
-## Plays the weapon's trail for [param once_action] when it reaches body frame [param index], on the
-## character and mirrored with it (mastery set 0 until skills exist).
-func _on_attack_frame(once_action: StringName, index: int) -> void:
-	if _afterimage == null:
-		return
-	var trail: SpriteAnimationData = _afterimage.get_trail(0, once_action, index)
-	if trail != null:
-		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
-		if not _swing_sfx.is_empty():
-			Sfx.play(self, _swing_sfx)
-			_swing_sfx = ""
 
 
 ## Tests the map's obstacles (field.md "Obstacles" 4-7): the swept body against their boxes, last to first, the
@@ -1736,14 +1689,7 @@ func _take_damage(
 	if hit or line_count > 1:
 		var mp_damage: int = get_magic_guard_share(damage) if hit else 0
 		damage_taken.emit((damage - mp_damage) if hit else 0, mp_damage, index, line_count)
-	damage_shown.emit(
-		damage if hit else 0,
-		DamageNumber.Style.TAKEN,
-		get_damage_number_point() - Vector2i(0, DAMAGE_LINE_SPACING * index),
-		false,
-		outcome[0] == DamageFormulas.Result.GUARD,
-		DAMAGE_STAGGER_MS * index,
-	)
+	_show_damage_taken(damage if hit else 0, outcome[0] == DamageFormulas.Result.GUARD, index)
 	if hit:
 		avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
 		controller.start_alert()
