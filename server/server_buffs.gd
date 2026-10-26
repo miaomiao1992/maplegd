@@ -135,11 +135,15 @@ static func use_item(server: GameServer, session: ClientSession, item: ItemData)
 	var temporary: TemporaryStats = session.character.stats.temporary
 	var duration: int = TemporaryStats.get_item_duration(item)
 	var regular: Dictionary = {}
+	var indie: Dictionary = {}
 	var values: Dictionary[int, int] = TemporaryStats.get_item_values(item)
 	for stat: int in values:
 		temporary.set_stat(stat, values[stat], -item.id, server.now_ms + duration)
-		regular[stat] = [values[stat], -item.id, duration]
-	session.send_to_client(Packet.temporary_stat_set(regular, {}, {}))
+		if temporary.is_indie(stat):
+			indie[stat] = {-item.id: [values[stat], 0, duration]}
+		else:
+			regular[stat] = [values[stat], -item.id, duration]
+	session.send_to_client(Packet.temporary_stat_set(regular, indie, {}))
 
 
 ## Removes every stat [param skill_id] holds (a cancel request or a toggle's second use) and sends the reset;

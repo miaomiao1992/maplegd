@@ -227,9 +227,16 @@ func tick(now_ms: int) -> void:
 	if not weather.is_empty() and now_ms - int(weather["end_ms"]) >= 0:
 		weather = {}
 		_broadcast(Packet.weather(0))
+	# An admin's respawn override: empty points and the spawn check wait at most that long, from now on.
+	var override: int = get_respawn_override()
+	if override >= 0:
+		_next_wave_ms = mini(_next_wave_ms, now_ms + override)
+		for point: SpawnPoint in points:
+			if point.mob_id == 0:
+				point.ready_ms = mini(point.ready_ms, now_ms + override)
 	if not sessions.is_empty() and now_ms - _next_wave_ms >= 0:
 		_fill_points(now_ms)
-		_next_wave_ms += WAVE_MS
+		_next_wave_ms = now_ms + override if override >= 0 else _next_wave_ms + WAVE_MS
 	for mob: ServerMob in mobs.values():
 		for skill: MobSkillData in mob.take_due_effects(now_ms):
 			if skill.skill_id == MobSkillData.Kind.SUMMON:
@@ -1173,7 +1180,20 @@ func _free_point(mob: ServerMob) -> void:
 	var point: SpawnPoint = points[mob.spawn_point]
 	point.mob_id = 0
 	var cooldown: int = point.life.respawn_time * 1000 if point.is_timed() else POINT_COOLDOWN_MS
+	var override: int = get_respawn_override()
+	if override >= 0:
+		cooldown = override
 	point.ready_ms = _server.now_ms + cooldown
+
+
+## The respawn time an admin on this map set in the dev tools (ms; the shortest when several did), -1 for none.
+func get_respawn_override() -> int:
+	var shortest: int = -1
+	for session: ClientSession in sessions:
+		if session.character != null and session.character.dev.respawn_ms >= 0 \
+				and (shortest < 0 or session.character.dev.respawn_ms < shortest):
+			shortest = session.character.dev.respawn_ms
+	return shortest
 
 
 ## Deals the DoT ticks that are due (buffs.md 26): each its damage, credited to its caster; a mob it kills dies.

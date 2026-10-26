@@ -107,6 +107,9 @@ const SKILL_STATS: Dictionary[int, Dictionary] = {
 const ITEM_STATS: Dictionary[String, int] = {
 	"pad": PAD, "mad": MAD, "pdd": PDD, "mdd": MDD, "acc": ACC, "eva": EVA, "crt": CRT, "crd": CRD,
 	"speed": SPEED, "jump": JUMP, "expBuff": EXP_BUFF_RATE, "morph": MORPH,
+	# Flat indie stats, which stack with other buffs (the GM's Blessing of Wind: indieSpeed, indieJump).
+	"indiePad": INDIE_PAD, "indieMad": INDIE_MAD, "indiePdd": INDIE_PDD, "indieMdd": INDIE_MDD,
+	"indieAcc": INDIE_ACC, "indieEva": INDIE_EVA, "indieJump": INDIE_JUMP, "indieSpeed": INDIE_SPEED,
 }
 ## Mob stats (the mob's 160-bit flag; buffs.md "Mob buffs and debuffs"): the indie lists, then the regular ones.
 const MOB_INDIE_PAD: int = 0

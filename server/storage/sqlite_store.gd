@@ -90,6 +90,15 @@ func find_account(account_name: String) -> Dictionary:
 		"salt": str(row["salt"]), "data": _decode(row.get("data"))}
 
 
+func get_account(account_id: int) -> Dictionary:
+	var rows: Array = _select("SELECT * FROM accounts WHERE id = ?", [account_id])
+	if rows.is_empty():
+		return {}
+	var row: Dictionary = rows[0]
+	return {"id": int(row["id"]), "name": str(row["name"]), "password_hash": str(row["password_hash"]),
+		"salt": str(row["salt"]), "data": _decode(row.get("data"))}
+
+
 func create_account(account_name: String, password_hash: String, salt: String) -> int:
 	if not find_account(account_name).is_empty():
 		return 0

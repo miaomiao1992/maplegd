@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/notice_ticker.gd" id="1_3558k"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="2_f3ir8"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="3_bqcp8"]
+
+[node name="NoticeTicker" type="Control" unique_id=196814214]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+offset_bottom = 23.0
+mouse_filter = 2
+script = ExtResource("1_3558k")
+
+[node name="Bar" type="ColorRect" parent="." unique_id=2000496782]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5019608)
+
+[node name="Text" type="Control" parent="." unique_id=1950406107]
+anchors_preset = 0
+offset_top = 5.0
+offset_bottom = 5.0
+mouse_filter = 2
+script = ExtResource("2_f3ir8")
+font = ExtResource("3_bqcp8")
+color = Color(1, 1, 0.1254902, 1)

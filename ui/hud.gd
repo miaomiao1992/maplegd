@@ -683,6 +683,24 @@ func add_dev_tools_window(window: Control, close: Callable) -> void:
 	_raise_popups()
 
 
+## The scrolling notice's text ("" for none); kept across maps (the HUD is made again on each).
+static var ticker_text: String = ""
+var _ticker: NoticeTicker
+
+
+## Shows the scrolling notice [param text] above the windows ("" hides it).
+func show_ticker(text: String) -> void:
+	ticker_text = text
+	if _ticker == null:
+		if text.is_empty():
+			return
+		_ticker = NoticeTicker.create()
+		_root.add_child(_ticker)
+	_root.move_child(_ticker, -1)
+	_raise_popups()
+	_ticker.show_text(text)
+
+
 ## Adds [param overlay] over the HUD's windows (the dev tools' debug readout), passing the mouse through.
 func add_overlay(overlay: Control) -> void:
 	_root.add_child(overlay)

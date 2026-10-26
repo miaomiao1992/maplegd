@@ -24,6 +24,13 @@ var freeze_pet: bool = false
 var stat_overrides: Dictionary = {}
 ## The attack speed every swing uses (0-12), -1 for the weapon's own.
 var attack_speed: int = -1
+## No EXP at all (/toggleexp).
+var no_exp: bool = false
+## How long a killed mob takes to come back on the admin's map (ms; every spawn point, bosses included, and the
+## spawn check), -1 for the map's own timing.
+var respawn_ms: int = -1
+## The longest respawn override (an hour).
+const RESPAWN_MAX_MS: int = 3600000
 
 
 func to_dictionary() -> Dictionary:
@@ -32,6 +39,7 @@ func to_dictionary() -> Dictionary:
 		values[key] = get(key)
 	values["stat_overrides"] = stat_overrides.duplicate()
 	values["attack_speed"] = attack_speed
+	values["respawn_ms"] = respawn_ms
 	return values
 
 
@@ -50,3 +58,5 @@ func apply(values: Dictionary) -> void:
 				stat_overrides[str(key)] = int(values["stat_overrides"][key])
 	if values.has("attack_speed"):
 		attack_speed = clampi(int(values["attack_speed"]), -1, WeaponAttack.CLASSIC_WORLD_MAX_SPEED)
+	if values.has("respawn_ms"):
+		respawn_ms = clampi(int(values["respawn_ms"]), -1, RESPAWN_MAX_MS)

@@ -828,6 +828,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			reports.send_state(session)
 			# Whether the dev tools are open to it, and its switches.
 			ServerDevTools.send_state(session)
+			# A GM's scrolling notice, on login.
+			if first_stage and world != null and not world.ticker.is_empty():
+				session.send_to_client(Packet.notice_ticker(world.ticker))
 			# Every tab, worn equipment included (the clone has no character-data packet yet), and the tabs' sizes.
 			session.send_to_client(Packet.inventory_slots(session.character.inventory.slot_counts))
 			for tab: int in session.character.inventory.tabs:
@@ -889,6 +892,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			reports.handle(session, message)
 		Packet.DEV:
 			ServerDevTools.handle(self, session, message)
+		Packet.COMMAND:
+			ServerCommands.run(self, session, str(message.get("line", "")))
 		Packet.USER_HIT:
 			# The others see the hit, its miss or guard (remote-players.md 21).
 			if session.field != null:

@@ -24,6 +24,7 @@ const WINDOW_SCRIPTS: Dictionary = {"StatusBar": "res://ui/status_bar.gd", "Item
 		"LoginWaitNotice": "res://login/login_wait_notice.gd",
 		"ReportWindow": "res://ui/report_window.gd",
 		"DevTools": "res://ui/dev_tools_window.gd",
+		"NoticeTicker": "res://ui/notice_ticker.gd",
 		"PartyHpWindow": "res://ui/party_hp_window.gd",
 		"CharacterInfoWindow": "res://ui/character_info_window.gd",
 		"CharacterItemList": "res://ui/character_item_list.gd",

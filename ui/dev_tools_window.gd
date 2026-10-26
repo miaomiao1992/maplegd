@@ -114,6 +114,9 @@ func build_extras() -> void:
 		spin.suffix = "x"
 	for row: Array in SWITCH_ROWS:
 		_add_check(tabs.get_node(NodePath(row[1])), row[0], row[2])
+	_add_spin_row(rates, "respawn", "Mob respawn (s)", -1, DevSettings.RESPAWN_MAX_MS / 1000.0, 0.1, -1).suffix = "s"
+	_add_label(rates, "Mob respawn: how long killed mobs take to come back on your map, bosses too (-1: the map's "
+			+ "own timing).")
 	var debug: Control = tabs.get_node(^"Debug")
 	_add_check(debug, "debug_info", "Show debug info (position, foothold, FPS, ping…)")
 	_add_check(debug, "hitboxes", "Show hitboxes, footholds and ladders")
@@ -311,6 +314,8 @@ func _ready() -> void:
 	for row: Array in SWITCH_ROWS:
 		var check: CheckButton = tabs.get_node("%s/%s" % [row[1], row[0]])
 		check.toggled.connect(func(on: bool) -> void: _report(row[0], on))
+	(tabs.get_node(^"Rates/respawn_row/respawn") as SpinBox).value_changed.connect(func(seconds: float) -> void:
+		_report("respawn_ms", -1 if seconds < 0.0 else roundi(seconds * 1000.0)))
 	(tabs.get_node(^"Debug/debug_info") as CheckButton).toggled.connect(debug_info_toggled.emit)
 	(tabs.get_node(^"Debug/hitboxes") as CheckButton).toggled.connect(hitboxes_toggled.emit)
 	(tabs.get_node(^"Debug/zoom_row/zoom") as SpinBox).value_changed.connect(zoom_changed.emit)
@@ -426,6 +431,9 @@ func show_settings(values: Dictionary) -> void:
 	for row: Array in SWITCH_ROWS:
 		if values.has(row[0]):
 			(tabs.get_node("%s/%s" % [row[1], row[0]]) as CheckButton).button_pressed = bool(values[row[0]])
+	if values.has("respawn_ms"):
+		var respawn: int = int(values["respawn_ms"])
+		(tabs.get_node(^"Rates/respawn_row/respawn") as SpinBox).value = -1.0 if respawn < 0 else respawn / 1000.0
 	_quiet = false
 
 

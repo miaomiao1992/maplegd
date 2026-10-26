@@ -35,6 +35,10 @@ extends RefCounted
 @abstract func find_account(account_name: String) -> Dictionary
 
 
+## The account with id [param account_id], or an empty dictionary.
+@abstract func get_account(account_id: int) -> Dictionary
+
+
 ## Makes an account and returns its id (0 when the name is taken or the write fails).
 @abstract func create_account(account_name: String, password_hash: String, salt: String) -> int
 

@@ -198,7 +198,8 @@ func get_remote_temporary_stats() -> Dictionary:
 ## past the cap). HP and MP refill on level up (assumed). Returns the names of the stats it changed.
 func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 	var changed: Array[String] = []
-	if amount <= 0 or stats.level >= table.get_max_level():
+	# A GM's /toggleexp stops every EXP gain.
+	if amount <= 0 or stats.level >= table.get_max_level() or dev.no_exp:
 		return changed
 	stats.experience += amount
 	changed.append("experience")

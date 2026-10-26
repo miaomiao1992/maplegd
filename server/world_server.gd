@@ -20,6 +20,10 @@ const NO_MIGRATE_LIMIT: int = 0x10
 var id: int = 0
 var world_name: String = ""
 var channels: Array[GameServer] = []
+## When the world started (engine ms), for /uptime.
+var started_ms: int = Time.get_ticks_msec()
+## The GM scrolling notice everyone sees ("" for none; /notice).
+var ticker: String = ""
 ## The world's parties (members may be on different channels).
 var parties := ServerParties.new(self)
 ## The world's buddy lists and blacklists.
@@ -46,6 +50,28 @@ func _init(world_id: int, name: String, channel_count: int, first: GameServer = 
 		channel.world = self
 		channel.channel_id = index
 		channels.append(channel)
+
+
+## Adds [param count] channels (/addchannels) and tells everyone the new list. Returns how many it has now.
+func add_channels(count: int) -> int:
+	for index: int in count:
+		var channel := GameServer.new()
+		channel.world = self
+		channel.channel_id = channels.size()
+		channel.store = store
+		channels.append(channel)
+	for channel: GameServer in channels:
+		for session: ClientSession in channel.sessions:
+			session.send_to_client(Packet.world_list(get_world_list(), id))
+	return channels.size()
+
+
+## Every online session in every channel.
+func get_all_sessions() -> Array[ClientSession]:
+	var all: Array[ClientSession] = []
+	for channel: GameServer in channels:
+		all.append_array(channel.sessions)
+	return all
 
 
 ## The online session of the character named [param character_name] (any case) in any channel, or null.

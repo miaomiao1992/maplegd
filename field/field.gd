@@ -916,6 +916,8 @@ func _add_hud() -> void:
 	dev_tools = DevToolsClient.new(self, func(message: Dictionary) -> void:
 		if connection != null:
 			connection.send(message))
+	if not Hud.ticker_text.is_empty():
+		hud.show_ticker(Hud.ticker_text)
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
 	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
@@ -1028,8 +1030,10 @@ func _add_hud() -> void:
 		return true
 	chat_input.command_entered.connect(func(line: String) -> void:
 		if not party_client.run_command(line) and not maple_chat_client.run_command(line) \
-				and not pet_client.run_command(line):
-			whisper_client.run_command(line))
+				and not pet_client.run_command(line) and not whisper_client.run_command(line) \
+				and not _run_command(line) and connection != null:
+			# The rest are the server's (ServerCommands).
+			connection.send(Packet.command(line)))
 	party_client.changed.connect(_refresh_party_bars)
 	party_client.changed.connect(hud.refresh_user_list)
 	hud.party_client = party_client
@@ -1546,6 +1550,11 @@ func _handle_message(message: Dictionary) -> void:
 			# Only a non-empty re-login token goes back (an empty one does nothing).
 			if not str(message.get("token", "")).is_empty():
 				_return_to_select(int(message.get("world", 0)), int(message.get("channel", 0)))
+		Packet.NOTICE_TICKER:
+			hud.show_ticker(str(message.get("text", "")))
+		Packet.SHUTDOWN:
+			# The server is going down: the client closes.
+			get_tree().quit()
 		Packet.NOTICE:
 			hud.show_notice(str(message["text"]))
 		Packet.CHAT_LINE:
@@ -3153,6 +3162,30 @@ static func _megaphone_said(message: Dictionary) -> String:
 	var text: String = str(message["text"])
 	var cut: int = text.find(" : ")
 	return text.substr(cut + 3) if cut >= 0 else text
+
+
+## The client's own commands: /help (GM commands too for admins) and /trade <name> (a player on this map).
+func _run_command(line: String) -> bool:
+	var words: PackedStringArray = line.strip_edges().split(" ", false, 1)
+	var rest: String = words[1].strip_edges() if words.size() > 1 else ""
+	match words[0].to_lower():
+		"/help":
+			var gm: bool = dev_tools != null and dev_tools.admin
+			hud.chat_log.add_line("Commands:", ChatLog.SYSTEM)
+			for entry: Array in ServerCommands.COMMANDS:
+				if gm or not bool(entry[3]):
+					hud.chat_log.add_line("%s%s - %s" % ["[GM] " if bool(entry[3]) else "", entry[1], entry[2]],
+							ChatLog.SYSTEM)
+			return true
+		"/trade":
+			for remote: RemoteCharacter in remote_characters.values():
+				if remote.character_name.nocasecmp_to(rest) == 0:
+					trade_client.request(remote.character_id)
+					return true
+			hud.chat_log.add_line("%s isn't on this map." % rest if not rest.is_empty() else "Usage: /trade <name>",
+					ChatLog.SYSTEM)
+			return true
+	return false
 
 
 ## A user's map chat (USER_CHAT): the log line, and the balloon over the speaker for 5 s. Only the local character

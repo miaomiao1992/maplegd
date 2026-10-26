@@ -26,6 +26,8 @@ func _ready() -> void:
 	var channel_count: int = WorldServer.DEFAULT_CHANNELS
 	var auto_register: bool = false
 	ServerRules.load_file()
+	# /shutdown and /forceshutdown stop the process (the clients were told to quit first).
+	ServerCommands.on_shutdown = func(_saved: bool) -> void: get_tree().quit()
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--port="):
 			port = int(argument.trim_prefix("--port="))

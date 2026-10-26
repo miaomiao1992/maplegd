@@ -405,6 +405,12 @@ const DEV: int = CLONE_OP_BASE + 175
 const DEV_STATE: int = CLONE_OP_BASE + 176
 ## An admin's player pickup holds or throws this client's character ("x", "y", "vx", "vy", "held").
 const DEV_HOLD: int = CLONE_OP_BASE + 177
+## A slash command the client doesn't run itself ("line"; [ServerCommands]).
+const COMMAND: int = CLONE_OP_BASE + 178
+## The scrolling notice at the top of the screen ("text"; empty clears it; social.md "Server notices" 4a).
+const NOTICE_TICKER: int = CLONE_OP_BASE + 179
+## The server shuts down: the client quits.
+const SHUTDOWN: int = CLONE_OP_BASE + 180
 const DEV_SETTINGS: String = "settings"
 ## "map_id"
 const DEV_WARP: String = "warp"
@@ -1519,6 +1525,18 @@ static func report_result(code: int, limit: int = 0, used: int = 0) -> Dictionar
 
 static func report_state(limit: int, used: int, is_open: bool) -> Dictionary:
 	return {"op": REPORT_STATE, "limit": limit, "used": used, "open": is_open}
+
+
+static func command(line: String) -> Dictionary:
+	return {"op": COMMAND, "line": line}
+
+
+static func notice_ticker(text: String) -> Dictionary:
+	return {"op": NOTICE_TICKER, "text": text}
+
+
+static func shutdown() -> Dictionary:
+	return {"op": SHUTDOWN}
 
 
 ## A dev-tool request: [param action] (DEV_*) with its [param fields].

@@ -68,8 +68,8 @@ func run_command(line: String) -> bool:
 				# The whole rest is the name ("/w Name text" fails the name check).
 				choose(rest)
 		"/find":
-			# GM only: players locate buddies from the buddy list.
-			if _is_gm.call() and not rest.is_empty():
+			# Open to everyone (the user's call; CW keeps it for GMs, players use the buddy list).
+			if not rest.is_empty():
 				_send.call(Packet.find(rest))
 		_:
 			return false
