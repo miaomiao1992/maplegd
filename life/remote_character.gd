@@ -169,7 +169,7 @@ func _refresh_temporary(entering: bool) -> void:
 	var speed: int = BASE_SPEED + (
 		int(temporary[TemporaryStats.SPEED][0]) if temporary.has(TemporaryStats.SPEED) else 0
 	)
-	avatar.walk_delay_speed = maxi(speed + MovementAttributes.SPEED_BONUS, Player.WALK_DELAY_MIN_SPEED)
+	avatar.walk_delay_speed = maxi(speed + MovementAttributes.SPEED_BONUS, PlayerLook.WALK_DELAY_MIN_SPEED)
 
 
 ## Another player's attack (remote-players.md 20; [param message] is the attacker's own, relayed): the action at

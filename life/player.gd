@@ -56,8 +56,6 @@ const SOUL_ARROW_WEAPONS: Array[WeaponAttack.WeaponType] = [
 ]
 ## Invincible's reflected number shows on the mob this much after the touch (combat.md 47).
 const REFLECT_DELAY_MS: int = 100
-## Walking frames never last longer than at this speed (Classic World, speed stat + 20).
-const WALK_DELAY_MIN_SPEED: int = 70
 ## Attacks and skills are requests to the server, at least this far apart (CWvsContext::CanSendExclRequest
 ## 0x142D22790).
 const REQUEST_GAP_MS: int = 200
@@ -240,8 +238,6 @@ var _bullet_used: Array = []
 var _last_cost_message_ms: int = -COST_MESSAGE_GAP_MS
 ## The attack key asked to leave Dark Sight; no more asks until the server answers.
 var _dark_sight_cancel_sent: bool = false
-## Whether the transformation state was seen once (the first one, on map entry, shows without the puff or fade).
-var _morph_known: bool = false
 ## The touch portal the character stood in at the last update (none: null).
 var _touched_portal: PortalData
 
@@ -263,8 +259,8 @@ var body_attack := BodyAttack.new()
 ## The equipped weapon and shield, or null.
 var weapon: AvatarPartData
 var shield: AvatarPartData
-## Everything the avatar wears (the totals' stand-in without an inventory, [method _compute_stats]).
-var _equipment: Array[AvatarPartData] = []
+## The look's avatar, totals, shoe and transformation.
+var wardrobe := PlayerLook.new(self)
 ## The ammunition the current shot uses (the first fitting Use-tab stack, [method find_bullet]; Soul Arrow's
 ## stand-in, [method get_bullet]), or null.
 var bullet: BulletData
@@ -325,7 +321,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	var below: Array = space.find_foothold_below(x, y)
 	controller.place(x, below[1] if below[0] != null else y, 0.0, 0.0, 0, below[0])
 	_add_avatar(Avatar.new())
-	_dress()
+	wardrobe.dress()
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
 	controller.landed_hard.connect(_on_landed_hard)
@@ -1073,32 +1069,14 @@ func is_in_dark_sight() -> bool:
 func apply_temporary_change() -> void:
 	if not is_in_dark_sight():
 		_dark_sight_cancel_sent = false
-	apply_stat_change({ })
+	wardrobe.apply_stat_change({ })
 	_update_flash()
-	_update_morph()
+	wardrobe.update_morph()
 
 
 ## Whether a morph item's transformation is on.
 func is_morphed() -> bool:
 	return stats.temporary.has_stat(TemporaryStats.MORPH)
-
-
-## Shows the Morph stat's transformation (or the character again): on a change the character stands up, fades in
-## and plays the transformation puff (no sound); not on map entry (avatar.md "Transformed characters").
-func _update_morph() -> void:
-	var shown: MorphData = Assets.morph(stats.temporary.get_n(TemporaryStats.MORPH)) if is_morphed() else null
-	if shown == avatar.morph:
-		_morph_known = true
-		return
-	var entering: bool = not _morph_known
-	_morph_known = true
-	avatar.set_morph(shown, not entering)
-	_update_shoe()
-	if entering:
-		return
-	if seat.sitting:
-		seat.stand_up()
-	play_transform_puff(controller.ladder_rope != null)
 
 
 ## Refuses an action while transformed, with SP 2464 in the chat; true when refused.
@@ -1703,55 +1681,9 @@ func _take_damage(
 	return hit
 
 
-## Takes [param appearance] ({"skin", "face", "hair"}) over the look's body, head, face and hair; the equipment
-## stays.
+## Takes [param appearance] over the look's body, head, face and hair ([method PlayerLook.set_appearance]).
 func set_appearance(appearance: Dictionary) -> void:
-	var parts: Array = AvatarLook.get_base_parts(appearance)
-	look = parts + look.filter(
-		func(entry: Array) -> bool:
-			return EquipSlots.get_slot(int(entry[1])) != 0,
-	)
-	if avatar != null:
-		_dress()
-
-
-## Builds the avatar from [member look] (and the parts it implies, [method Avatar.implicit_parts]) and works out
-## the totals with it.
-func _dress() -> void:
-	var avatar_parts: Array[AvatarPartData] = []
-	barehanded = look.all(
-		func(entry: Array) -> bool:
-			return entry[0] != "Weapon",
-	)
-	weapon = null
-	shield = null
-	afterimage = null
-	var found_mixes: Dictionary = { }
-	for entry: Array in look + Avatar.implicit_parts(look):
-		var part: AvatarPartData = Avatar.resolve_part(entry[0], int(entry[1]), found_mixes)
-		if part != null:
-			avatar_parts.append(part)
-			if entry[0] == "Weapon":
-				weapon = part
-				afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
-			elif entry[0] == "Shield":
-				shield = part
-	_equipment = avatar_parts
-	_compute_stats()
-	_update_shoe()
-	avatar.dyes = Avatar.get_look_dyes(look)
-	avatar.mixes = found_mixes
-	avatar.set_parts(avatar_parts, Assets.avatar_layers())
-
-
-## Works out the totals from the worn Equip-tab items, as the server does ([method CharacterStats.compute_worn]):
-## a normal item under a cash cover still counts. Without an Equip tab (debug harnesses that set [member look]
-## directly, or before the server has sent the inventory) the look's parts stand in.
-func _compute_stats() -> void:
-	if not inventory.has(ItemData.Tab.EQUIP):
-		stats.compute(_equipment, weapon, shield)
-	else:
-		stats.compute_worn(inventory)
+	wardrobe.set_appearance(appearance)
 
 
 ## The Sit key ([method PlayerSeat.press_sit]).
@@ -1819,37 +1751,14 @@ func get_ring_value(key: String) -> int:
 	return AvatarLook.get_ring_value(inventory, key)
 
 
-## The worn equipment changed (the inventory's negative Equip / Deco positions): the look keeps the body, head,
-## face and hair and takes the worn items, a cash item hiding the normal one of its slot; the totals count every
-## worn normal item, hidden or not ([method _compute_stats]).
+## The worn equipment changed ([method PlayerLook.refresh_equipment]).
 func refresh_equipment() -> void:
-	var new_look: Array = look.filter(
-		func(entry: Array) -> bool:
-			return EquipSlots.get_slot(int(entry[1])) == 0,
-	)
-	new_look.append_array(AvatarLook.get_worn_parts(inventory))
-	look = new_look
-	if avatar != null:
-		_dress()
-		avatar.show_move_action(controller.move_action)
+	wardrobe.refresh_equipment()
 
 
-## Applies a stat change from the server (STAT_CHANGED, stat name → value) and works out the totals again; a
-## level gained shows the level-up effect, a new job the JobChanged one.
+## Applies a stat change from the server ([method PlayerLook.apply_stat_change]).
 func apply_stat_change(changed: Dictionary) -> void:
-	var old_level: int = stats.level
-	var old_job: int = stats.job
-	for key: String in changed:
-		stats.set(key, changed[key])
-	_compute_stats()
-	_update_shoe()
-	if stats.level > old_level:
-		var effects: SpriteAnimationSetData = Assets.basic_effects()
-		if effects != null:
-			OneShotEffect.play(_get_top_anchor(), effects.get_animation(LEVEL_UP_EFFECT), Vector2.ZERO)
-		Sfx.play(self, "Game/LevelUp")
-	if stats.job != old_job:
-		play_job_change_effect()
+	wardrobe.apply_stat_change(changed)
 
 
 ## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →
@@ -1864,35 +1773,9 @@ static func apply_inventory_change(items: Dictionary[int, Dictionary], tab: int,
 			tab_items.erase(slot)
 
 
-## Gives the character the shoe its speed and jump make in this map, and paces the walk animation (Classic World:
-## walking frames last 100 × delay / max(speed + 20, 70); on maps that ignore the stats the pace follows the shoe,
-## assumed).
-func _update_shoe() -> void:
-	var field_level: int = controller.space.speed_jump_limit
-	controller.attributes = MovementAttributes.for_character(
-		stats.total_speed,
-		stats.total_jump,
-		field_level,
-		stats.speed_penalty,
-	)
-	# A transformation's "fs" sets the walk acceleration and drag (near-instant starts and stops at 10); a
-	# limitSpeedAndJump map's fixed attributes win (Phase 3 audit FLD-06).
-	if avatar != null and avatar.morph != null and field_level == 0:
-		var force: float = float(avatar.morph.get_info("fs", 0.0))
-		if force > 0.0:
-			controller.attributes.walk_acceleration = force
-			controller.attributes.walk_drag = force
-	var pace: int = (
-		stats.get_shown_speed() + MovementAttributes.SPEED_BONUS
-		if field_level == 0
-		else roundi(controller.attributes.walk_speed * 100.0)
-	)
-	avatar.walk_delay_speed = maxi(pace, WALK_DELAY_MIN_SPEED)
-
-
 ## A node in [member top_layer] that follows the character (map-rendering.md 13b: your own level-up draws at raw z 0,
 ## above the world and the buff icons), or the character itself without one.
-func _get_top_anchor() -> Node2D:
+func get_top_anchor() -> Node2D:
 	if top_layer == null:
 		return self
 	if not is_instance_valid(_top_anchor):
