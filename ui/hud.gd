@@ -215,9 +215,8 @@ const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map
 var _popups: Control
 ## Esc's stack of open windows ([EscapeStack]).
 var escape_stack: EscapeStack
-## Windows with a saved position (WindowPlacement): window → its id; the ones restored at the current resolution.
-var _placement_ids: Dictionary[Control, int] = { }
-var _restored: Dictionary[Control, bool] = { }
+## The windows' saved positions ([PlacementTracker]).
+var placement: PlacementTracker
 
 
 ## A new HUD from its saved scene.
@@ -238,6 +237,7 @@ func _take_layers() -> void:
 	_menus = _root.get_node(^"Menus")
 	_popups = _root.get_node(^"Popups")
 	escape_stack = EscapeStack.new(_root)
+	placement = PlacementTracker.new(_root)
 	dialogs = DialogHost.new(_modal_layer, _windows, _root)
 	dialogs.key_router = key_router
 	dialogs.exclusive_gate = exclusive_gate
@@ -285,7 +285,7 @@ func add_item_window(inventory: Dictionary[int, Dictionary], stats: CharacterSta
 	item_window.visible = false
 	_windows.add_child(item_window)
 	item_window.close_requested.connect(toggle_item_window)
-	_track_placement(item_window, WindowPlacement.Id.ITEM)
+	placement.track(item_window, WindowPlacement.Id.ITEM)
 	escape_stack.track(item_window, toggle_item_window)
 	item_window.number_wanted.connect(ask_number)
 	if status_bar != null:
@@ -336,7 +336,7 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	equipment_window.visible = false
 	_windows.add_child(equipment_window)
 	equipment_window.close_requested.connect(toggle_equipment_window)
-	_track_placement(equipment_window, WindowPlacement.Id.EQUIPMENT)
+	placement.track(equipment_window, WindowPlacement.Id.EQUIPMENT)
 	escape_stack.track(equipment_window, toggle_equipment_window)
 	equipment_window.move_requested.connect(
 		func(tab: int, source: int, destination: int) -> void:
@@ -396,7 +396,7 @@ func add_stat_window(stats: CharacterStats, exp_table: ExpTableData) -> void:
 	stat_window.visible = false
 	_windows.add_child(stat_window)
 	stat_window.close_requested.connect(toggle_stat_window)
-	_track_placement(stat_window, WindowPlacement.Id.STATS)
+	placement.track(stat_window, WindowPlacement.Id.STATS)
 	escape_stack.track(stat_window, toggle_stat_window)
 	stat_window.number_wanted.connect(ask_number)
 	if status_bar != null:
@@ -422,7 +422,7 @@ func add_skill_window(stats: CharacterStats) -> void:
 	skill_window.visible = false
 	_windows.add_child(skill_window)
 	skill_window.close_requested.connect(toggle_skill_window)
-	_track_placement(skill_window, WindowPlacement.Id.SKILLS)
+	placement.track(skill_window, WindowPlacement.Id.SKILLS)
 	escape_stack.track(skill_window, toggle_skill_window)
 	skill_window.number_wanted.connect(ask_number)
 	if status_bar != null:
@@ -449,7 +449,7 @@ func add_key_binding_window(inventory: Dictionary[int, Dictionary], stats: Chara
 		func() -> void:
 			key_binding_window.visible = false,
 	)
-	_track_placement(key_binding_window, WindowPlacement.Id.KEY_BINDINGS)
+	placement.track(key_binding_window, WindowPlacement.Id.KEY_BINDINGS)
 	escape_stack.track(key_binding_window, key_binding_window.ask_close)
 	key_binding_window.question_wanted.connect(ask_yes_no)
 	key_binding_window.bindings_changed.connect(key_router.apply_actions)
@@ -1164,7 +1164,7 @@ func remove_field_timer() -> void:
 func add_quest_helper(quests: ClientQuests) -> void:
 	quest_helper = QuestHelper.create(quests)
 	_windows.add_child(quest_helper)
-	_track_placement(quest_helper, WindowPlacement.Id.QUEST_HELPER)
+	placement.track(quest_helper, WindowPlacement.Id.QUEST_HELPER)
 	quest_helper.message_posted.connect(
 		func(text: String, type: int) -> void:
 			chat_log.add_line(text, type),
@@ -1227,7 +1227,7 @@ func toggle_world_map() -> void:
 		_windows.add_child(world_map)
 		escape_stack.track(world_map, toggle_world_map)
 		world_map.close_requested.connect(toggle_world_map)
-		_track_placement(world_map, WindowPlacement.Id.WORLD_MAP)
+		placement.track(world_map, WindowPlacement.Id.WORLD_MAP)
 	world_map.show_map(image, int(get_map_id.call()))
 	# The Menu / Shortcut popups and tooltips stay above it (Phase 3 audit HLT-02): they're in a higher layer.
 	_windows.move_child(world_map, -1)
@@ -1290,7 +1290,7 @@ func toggle_user_list(tab: UserListWindow.Tab) -> void:
 				show_party_hp_window = shown
 				party_view_changed.emit(),
 		)
-		_track_placement(user_list_window, WindowPlacement.Id.USER_LIST)
+		placement.track(user_list_window, WindowPlacement.Id.USER_LIST)
 		escape_stack.track(
 			user_list_window,
 			func() -> void:
@@ -1314,7 +1314,7 @@ func refresh_user_list() -> void:
 func add_minimap() -> void:
 	minimap = MinimapWindow.create()
 	_windows.add_child(minimap)
-	_track_placement(minimap, WindowPlacement.Id.MINIMAP)
+	placement.track(minimap, WindowPlacement.Id.MINIMAP)
 
 
 ## Adds the quest list window (hidden), opened by the Quest key.
@@ -1323,7 +1323,7 @@ func add_quest_window(quests: ClientQuests) -> void:
 	quest_window.visible = false
 	_windows.add_child(quest_window)
 	quest_window.close_requested.connect(toggle_quest_window)
-	_track_placement(quest_window, WindowPlacement.Id.QUEST)
+	placement.track(quest_window, WindowPlacement.Id.QUEST)
 	escape_stack.track(quest_window, toggle_quest_window)
 
 
@@ -1726,50 +1726,6 @@ static func add_button_sounds(node: Node) -> void:
 	UiSounds.add_to(node)
 
 
-## Saves [param window]'s position as window [param id]'s for each resolution when it closes (and on exit and
-## before a resolution change), and puts it at the saved one when it is first shown at a resolution (after its own
-## first placement; ui.md 10-11). Other windows snap to it.
-func _track_placement(window: Control, id: int) -> void:
-	_placement_ids[window] = id
-	WindowPlacement.register(window)
-	window.visibility_changed.connect(
-		func() -> void:
-			if not window.visible:
-				_save_placement(window, _root.size)
-			elif not _restored.has(window):
-				_restore_placement.call_deferred(window),
-	)
-	if window.visible:
-		_restore_placement.call_deferred(window)
-
-
-## Puts [param window] at its saved position for the current resolution, if it has one (else it keeps its own).
-func _restore_placement(window: Control) -> void:
-	if not is_instance_valid(window) or _restored.has(window):
-		return
-	var saved: Variant = WindowPlacement.load_saved(_placement_ids[window], _root.size)
-	var maple_window := window as MapleWindow
-	if saved != null:
-		# The window's own first placement must not run again over it.
-		if maple_window != null:
-			maple_window.placed = true
-		window.position = saved
-	# A window's saved option (the quest helper's collapsed state, uiOpt13; the minimap's state, uiOpt4).
-	if maple_window != null:
-		maple_window.apply_saved_option(WindowPlacement.load_option(_placement_ids[window], _root.size, null))
-	_restored[window] = true
-
-
-## Saves [param window]'s position for the [param screen] resolution as it closes (ui.md 10): every window shown at
-## this resolution, except one still at its cascade default (rule 11's table).
-func _save_placement(window: Control, screen: Vector2) -> void:
-	if not is_instance_valid(window) or not _restored.has(window):
-		return
-	var id: int = _placement_ids[window]
-	if window.position != WindowPlacement.get_cascade_default(id, screen):
-		WindowPlacement.save(id, window.position, screen)
-
-
 ## The open windows' positions are saved when the game closes (the client writes them on exit).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SCENE_INSTANTIATED:
@@ -1778,9 +1734,7 @@ func _notification(what: int) -> void:
 		# Logging out writes the quest helper once more, without its unfinished automatic entries.
 		if is_instance_valid(quest_helper):
 			quest_helper.save(true)
-		for window: Control in _restored.keys():
-			if is_instance_valid(window) and window.visible:
-				_save_placement(window, _root.size)
+		placement.save_shown(_root.size)
 
 
 ## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.
@@ -1798,9 +1752,7 @@ func _fit() -> void:
 	var old_screen: Vector2 = _root.size
 	# Open windows are saved for the old resolution before it changes (ui.md 10).
 	if old_screen != window_size / ui_scale and old_screen != Vector2.ZERO:
-		for window: Control in _restored.keys():
-			if is_instance_valid(window) and window.visible:
-				_save_placement(window, old_screen)
+		placement.save_shown(old_screen)
 	_root.size = window_size / ui_scale
 	buff_tray.size = _root.size
 	weather_view.size = _root.size
@@ -1815,10 +1767,5 @@ func _fit() -> void:
 	_place_screen_message()
 	_place_cash_shop()
 	# A new resolution has positions of its own: shown windows take theirs now, hidden ones when next shown.
-	if old_screen == _root.size:
-		return
-	var old_restored: Array[Control] = _restored.keys()
-	_restored.clear()
-	for window: Control in old_restored:
-		if is_instance_valid(window) and window.visible:
-			_restore_placement.call_deferred(window)
+	if old_screen != _root.size:
+		placement.restore_for_new_resolution()
