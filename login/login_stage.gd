@@ -56,6 +56,8 @@ var _worlds: Array = []
 var _world: int = 0
 var _channel: int = 0
 var _last_selected: int = 0
+## The server's clock minus this one (seconds), set by each character list.
+var _server_offset_s: int = 0
 var _entering: bool = false
 var _fade := ScreenFade.new()
 ## The connecting dialog while a world click waits for the server (null otherwise).
@@ -234,6 +236,7 @@ func _make_window(step: Step) -> Control:
 			return servers
 		Step.CHAR_SELECT:
 			var characters: CharSelectWindow = CharSelectWindow.create()
+			characters.server_offset_s = _server_offset_s
 			characters.set_characters(_entries, _last_selected)
 			characters.select_pressed.connect(func(character_id: int) -> void:
 				connection.send(Packet.select_character(character_id)))
@@ -301,6 +304,8 @@ func _handle(message: Dictionary) -> void:
 				show_notice("cannotProcessRequest")
 				return
 			_entries = message["characters"]
+			if message.has("server_time"):
+				_server_offset_s = int(message["server_time"]) - int(Time.get_unix_time_from_system())
 			# After a logout no slot is preselected.
 			_last_selected = -1 if relogin_world >= 0 else int(message["last_selected"])
 			_enter_step(Step.CHAR_SELECT, MOVE_MS[Step.CHAR_SELECT])

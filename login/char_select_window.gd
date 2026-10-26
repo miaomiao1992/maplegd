@@ -46,6 +46,8 @@ const DEAD_ACTION: StringName = &"dead"
 var _art: UiLayoutData
 var _entries: Array = []
 var _last_selected: int = 0
+## The server's clock minus this one (seconds), from the character list: the countdowns use server time.
+var server_offset_s: int = 0
 var _selected: int = -1
 var _avatars: Array[Avatar] = []
 var _tags: Array[Control] = []
@@ -163,7 +165,7 @@ func set_reserved(character_id: int, reserved_at: int) -> void:
 func _process(delta: float) -> void:
 	for avatar: Avatar in _avatars:
 		avatar.advance(delta * 1000.0)
-	var now: int = int(Time.get_unix_time_from_system())
+	var now: int = int(Time.get_unix_time_from_system()) + server_offset_s
 	for index: int in _countdowns:
 		var entry: Dictionary = _entries[index]
 		var wait: int = DELETE_WAIT_HIGH_S if int(entry["level"]) > DELETE_WAIT_LEVEL else DELETE_WAIT_LOW_S

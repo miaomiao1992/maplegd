@@ -832,9 +832,11 @@ static func channel_select(world: int, channel: int) -> Dictionary:
 
 
 ## [param characters]: the list entries ([method LoginServer.make_entry]), in display order.
+## The character list; "server_time" is the server's clock (Unix seconds) when sent, which the deletion countdowns
+## count against.
 static func character_list(result: int, characters: Array, last_selected: int, slots: int) -> Dictionary:
 	return {"op": CHARACTER_LIST, "result": result, "characters": characters, "last_selected": last_selected,
-		"slots": slots}
+		"slots": slots, "server_time": int(Time.get_unix_time_from_system())}
 
 
 static func name_check(character_name: String) -> Dictionary:
