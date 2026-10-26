@@ -136,3 +136,40 @@ func test_a_kill_removes_the_mob_and_the_respawn_comes_back() -> void:
 	assert_eq(World.mob_pairs(field), World.server_mob_pairs(server))
 	assert_eq(World.mob_pairs(field).back(), [6, 9], "a new object id (5 was its drop)")
 	assert_true(World.find_mob(field, 6).controlled, "the client controls the new mob")
+
+
+static func name_tags(mob: Mob) -> Array[Node]:
+	return mob.find_children("*", "MobNameTag", true, false)
+
+
+## ui-drawing.md "Mobs": a mob's name tag is built with its gauge on the first
+## HP indicator, which only the attacker gets (live-confirmed CW behavior). So
+## no mob shows a name before an indicator, and a mob only someone else hit
+## shows neither name nor gauge to the client.
+func test_name_tag_appears_only_with_the_first_indicator() -> void:
+	await client.start("Hero", World.EMPTY_HOUSE)
+	var field: Field = client.field
+	for mob: Mob in field.mobs:
+		assert_eq(name_tags(mob), [] as Array[Node], "no name before an indicator")
+	var bob: ClientSession = client.join_other("Bob", World.EMPTY_HOUSE)
+	client.step(2)
+	client.harness.send(bob, World.melee(2, 50))
+	client.step(3)
+	var bobs_target: Mob = World.find_mob(field, 2)
+	assert_eq(name_tags(bobs_target), [] as Array[Node], "someone else's hit builds no name")
+	assert_false(World.hp_gauge(bobs_target).visible)
+	var target: Mob = World.find_mob(field, 1)
+	client.connection.send(World.melee(1, 10))
+	client.step(3)
+	var tags: Array[Node] = name_tags(target)
+	assert_eq(tags.size(), 1, "the first indicator builds the tag")
+	var tag := tags[0] as MobNameTag
+	assert_true(tag.visible, "shown with the gauge")
+	assert_true(World.hp_gauge(target).visible)
+	var texts: PackedStringArray = []
+	for text: Node in tag.find_children("*", "UiText", true, false):
+		texts.append((text as UiText).text)
+	assert_has(texts, Assets.mob(target.template_id).mob_name)
+	client.connection.send(World.melee(1, 10))
+	client.step(3)
+	assert_eq(name_tags(target).size(), 1, "built once")
