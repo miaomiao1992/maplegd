@@ -166,15 +166,14 @@ when the fix lands.
   `unit/core/test_crand32.gd`.
 - `server/inventory.gd`: Sort uses `sort_custom`, which isn't stable, so equal item ids come out in
   any order.
-- `life/mob_attacks.gd` `choose()`: `"facing_left": reached or not can_turn`, so a mob facing right
-  that can't turn attacks facing left.
 - `server/server_trades.gd`: a character with a pending invite isn't busy and can get more invites.
 - `server/server_mini_rooms.gd`: the `room.in_game` check in `_enter` can't be reached.
-- `server/server_commands.gd`: `/help`, `/find` and `/trade` reach the server as "Unknown
-  command": they're listed as player commands but have no handler.
-- Buffs end one tick after their end time (`TemporaryStats.get_expired` uses `>`), while item and
-  skill cooldowns end at it (`>=`).
 - `GameServer._next_character_id` is static and shared across servers, so character ids depend
   on test order. Snapshots replace ids with `<P0>`, `<P1>`... or leave them out.
 - Cash Shop commodities with `termEnd` 2026102808 expire on 2026-10-28, so tests use items with no
   sale window.
+
+Already resolved, with the tests flipped to match: pets now stop at ledges while braking (B15,
+4beaf04); the server ends buffs at their end time and ignores the client-run `/help`, `/find` and
+`/trade` (20116d6). A mob that can't turn always attacking facing left is intended CW behavior
+(only noFlip templates can't turn; B14).

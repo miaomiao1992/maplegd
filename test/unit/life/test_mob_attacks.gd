@@ -93,11 +93,17 @@ func test_range_attack_turns_when_allowed() -> void:
 	var behind := Rect2i(40, -40, 20, 40)
 	assert_eq(_choose([attack], true, true, behind)["facing_left"], false)
 	assert_eq(_choose([attack], true, false, behind), { })
-	# A mob that can't turn reports facing_left = (reached or not can_turn): true even while facing
-	# right.
-	assert_eq(_choose([attack], false, false, behind)["facing_left"], true)
 	assert_eq(_choose([attack], false, true, Rect2i(-60, -40, 20, 40))["facing_left"], true)
 	assert_eq(_choose([attack], true, true, Rect2i(500, -40, 20, 40)), { })
+
+
+## CW: only noFlip templates can't turn, and they always face left, so their
+## attacks are always chosen facing left, whatever facing they're given
+## (intended behavior, code review B14).
+func test_no_flip_mob_always_attacks_facing_left() -> void:
+	var attack: MobAttackData = _range_attack()
+	var right_side := Rect2i(40, -40, 20, 40)
+	assert_eq(_choose([attack], false, false, right_side)["facing_left"], true)
 
 
 func test_skipped_attacks() -> void:

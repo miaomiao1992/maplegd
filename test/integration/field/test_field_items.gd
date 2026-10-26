@@ -180,9 +180,10 @@ func test_buff_item_sets_its_stat_and_expires() -> void:
 	var temporary: TemporaryStats = session.character.stats.temporary
 	assert_eq(temporary.get_reason(TemporaryStats.PAD), -ATTACK_PILL, "an item's reason is −its id")
 	assert_eq(temporary.get_n(TemporaryStats.PAD), 10)
-	# A stat ends on the first update past its end.
-	harness.tick(600000)
-	assert_true(temporary.has_stat(TemporaryStats.PAD), "still on at its end time")
+	# A stat ends on the update at its end time (20116d6; it used to be one
+	# tick late).
+	harness.tick(600000 - Harness.TICK_MS)
+	assert_true(temporary.has_stat(TemporaryStats.PAD), "still on one tick before its end")
 	var expired: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		expired,

@@ -17,11 +17,11 @@ const SETTLE_SECONDS: Dictionary[String, float] = {
 }
 ## Items masked out of the snapshots (by their top-left corner): the title's
 ## saved login ID and its "Save login ID" check, read from user://login.cfg;
-## the quest window's animated tab icon, whose frame follows the clock
-## (ui/quest_window.gd draws it at Time.get_ticks_msec()).
+## the quest window's animated row icons (x 11), whose frames follow the clock
+## (ui/quest_window.gd draws them at Time.get_ticks_msec()).
 const MASKS: Dictionary[String, Array] = {
 	"LoginTitle": [Rect2i(446, 239, 1, 1), Rect2i(420, 325, 1, 1)],
-	"QuestWindow": [Rect2i(11, 76, 1, 1)],
+	"QuestWindow": [Rect2i(11, 60, 1, 400)],
 }
 
 

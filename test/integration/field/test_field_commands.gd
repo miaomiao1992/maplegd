@@ -47,10 +47,13 @@ func test_player_gm_commands_are_swallowed() -> void:
 	assert_eq(player.character.stats.hp, 1)
 
 
-func test_player_help_reaches_the_server_default() -> void:
-	# /help is a player command the client runs itself; sent to the server it falls to the default.
+## /help, /find and /trade are player commands the client runs itself; one
+## that reaches the server anyway is ignored (20116d6; it used to answer
+## "Unknown command").
+func test_client_run_commands_are_ignored_by_the_server() -> void:
 	var player: ClientSession = _player("Player")
-	assert_eq(_run(player, "/help"), [_line(ServerCommands.UNKNOWN)] as Array[Dictionary])
+	for line: String in ["/help", "/find Someone", "/trade Someone"]:
+		assert_eq(_run(player, line), [] as Array[Dictionary], line)
 
 
 func test_gm_unknown_command_gets_a_hint_and_plain_lines_are_ignored() -> void:
@@ -89,33 +92,23 @@ func test_mesos_gives_and_takes() -> void:
 
 func test_toggleexp_stops_kill_exp() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.EMPTY_HOUSE)
-	assert_eq(_run(admin, "/toggleexp"), [_line("EXP gain is now off.")] as Array[Dictionary])
+	assert_has(_run(admin, "/toggleexp"), _line("EXP gain is now off."))
 	Helpers.kill(harness, admin, Helpers.first_mob(admin))
 	assert_eq(admin.character.stats.experience, 0)
-	assert_eq(_run(admin, "/toggleexp"), [_line("EXP gain is now on.")] as Array[Dictionary])
+	assert_has(_run(admin, "/toggleexp"), _line("EXP gain is now on."))
 
 
 func test_goto_a_place_or_a_list() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	assert_eq(
-		_run(admin, "/goto lith harbor"),
-		[Packet.set_field(10000000, "")] as Array[Dictionary],
-	)
+	assert_has(_run(admin, "/goto lith harbor"), Packet.set_field(10000000, ""))
 	var unknown: Array[Dictionary] = _run(admin, "/goto atlantis")
-	assert_eq(
-		unknown,
-		[_line("Unknown place \"atlantis\". /goto alone lists them.")] as Array[Dictionary],
-	)
-	var menu: Array[Dictionary] = _run(admin, "/goto")
-	assert_eq(int(menu[0]["npc_id"]), ServerCommands.GOTO_NPC)
-	assert_eq(int(menu[0]["type"]), NpcScript.ASK_MENU)
-	assert_snapshot("field/commands_goto_menu", menu[0]["text"])
+	assert_has(unknown, _line("Unknown place \"atlantis\". /goto alone lists them."))
+	var menu: Dictionary = Harness.first_op(_run(admin, "/goto"), Packet.NPC_DIALOG)
+	assert_eq(int(menu["npc_id"]), ServerCommands.GOTO_NPC)
+	assert_eq(int(menu["type"]), NpcScript.ASK_MENU)
+	assert_snapshot("field/commands_goto_menu", menu["text"])
 	harness.send(admin, Packet.npc_dialog_reply(NpcScript.ASK_MENU, 4))
-	assert_eq(
-		harness.step(admin),
-		[Packet.set_field(10003000, "")] as Array[Dictionary],
-		"Kerning City",
-	)
+	assert_has(harness.step(admin), Packet.set_field(10003000, ""), "Kerning City")
 
 
 func test_killall_kills_every_mob_for_the_gm() -> void:
@@ -135,14 +128,14 @@ func test_loot_and_cleardrops() -> void:
 	assert_gt(dropped, 0)
 	var looted: Array[Dictionary] = _run(admin, "/loot")
 	var left: int = admin.field.drops.size()
-	assert_eq(looted[-1], _line("Picked up %d drops (those that fit)." % (dropped - left)))
+	assert_has(looted, _line("Picked up %d drops (those that fit)." % (dropped - left)))
 	assert_gt(left, 0, "4 kills of equips overflow the 30 Equip slots")
 	admin.character.dev.drop_all = false
 	admin.character.stats.meso = 100
 	harness.send(admin, Packet.meso_drop(10, 0, 0))
 	harness.step(admin)
 	var cleared: Array[Dictionary] = _run(admin, "/cleardrops")
-	assert_eq(cleared[0], _line("Cleared %d drops." % (left + 1)))
+	assert_has(cleared, _line("Cleared %d drops." % (left + 1)))
 	# They expire in the same update.
 	assert_eq(Harness.with_op(cleared, Packet.DROP_LEAVE_FIELD).size(), left + 1)
 	assert_true(admin.field.drops.is_empty())

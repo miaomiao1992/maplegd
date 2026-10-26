@@ -180,14 +180,15 @@ func test_buff_expires_and_the_cooldown_ends() -> void:
 	var session: ClientSession = _caster("Expiring", { NIMBLE_FEET: 1 })
 	harness.send(session, Packet.skill_use(NIMBLE_FEET, 1, 0, 0))
 	harness.step(session)
-	harness.tick(10000)
+	# The buff ends on the update at its end time (20116d6).
+	harness.tick(10000 - Harness.TICK_MS)
 	assert_true(session.character.stats.temporary.has_stat(TemporaryStats.SPEED))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		replies,
 		[Packet.temporary_stat_reset({ TemporaryStats.SPEED: [NIMBLE_FEET] })] as Array[Dictionary],
 	)
-	harness.tick(180000 - 10000 - 2 * Harness.TICK_MS)
+	harness.tick(180000 - 10000 - Harness.TICK_MS)
 	assert_true(session.character.skill_cooldowns.has(NIMBLE_FEET))
 	assert_eq(harness.step(session), [Packet.skill_cooldown(NIMBLE_FEET, 0)] as Array[Dictionary])
 	assert_false(session.character.skill_cooldowns.has(NIMBLE_FEET))
