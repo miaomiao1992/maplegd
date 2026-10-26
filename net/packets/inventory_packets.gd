@@ -25,7 +25,7 @@ static func item_cooldown(item_id: int, removed: bool, duration_ms: int = 0) -> 
 	return { "op": Packet.ITEM_COOLDOWN, "item_id": item_id, "removed": removed, "duration_ms": duration_ms }
 
 
-## Gathers ([param op] [constant GATHER_ITEMS]) or sorts ([constant SORT_ITEMS]) inventory [param tab].
+## Gathers ([param op] [constant Packet.GATHER_ITEMS]) or sorts ([constant Packet.SORT_ITEMS]) inventory [param tab].
 static func arrange_items(op: int, tab: int) -> Dictionary:
 	return { "op": op, "tab": tab }
 

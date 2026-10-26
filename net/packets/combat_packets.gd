@@ -26,8 +26,8 @@ static func attack(
 	}
 
 
-## [param result]: [constant HIT_RESULT_HIT], [constant HIT_RESULT_MISS] (avoided) or [constant HIT_RESULT_GUARD]
-## (damage 0 for the last two).
+## [param result]: [constant Packet.HIT_RESULT_HIT], [constant Packet.HIT_RESULT_MISS] (avoided) or
+## [constant Packet.HIT_RESULT_GUARD] (damage 0 for the last two).
 ## [param mob_id] / [param attack_index]: the mob object and its attack index (−1 for a touch), so the server can apply
 ## the attack's disease (buffs.md 9).
 ## [param reflect]: Invincible's reflected damage on the touching mob (combat.md 47; 0 without it).

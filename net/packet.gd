@@ -3,6 +3,10 @@
 ## fields keep CW's meaning, not its byte layout, since the server runs in-process for now and networking will
 ## be a transport change. Ops CW doesn't have, or whose CW opcode isn't identified, use clone ids from
 ## [constant CLONE_OP_BASE] up.
+##
+## Packet is the op registry: every op number lives here. Each feature's sub-codes and builders live in its class under
+## res://net/packets/ ([PartyPackets], [TradePackets], [InventoryPackets]...); the sub-codes still listed last here
+## are shared or read by their Packet names.
 class_name Packet
 extends PacketBuilder
 
@@ -10,7 +14,7 @@ extends PacketBuilder
 const CLONE_OP_BASE: int = 100000
 
 # Server → client (CW recv opcodes).
-## CWvsContext::OnStatChanged: changed character stats ([method stat_changed]).
+## CWvsContext::OnStatChanged: changed character stats ([method CharacterPackets.stat_changed]).
 const STAT_CHANGED: int = 126
 ## CWvsContext::OnMessage: "type" 0 is a pickup result, 3 an EXP gain.
 const MESSAGE: int = 139
@@ -138,8 +142,8 @@ const SKILL_USE: int = CLONE_OP_BASE + 23
 const SKILL_CANCEL: int = CLONE_OP_BASE + 24
 ## The client's empty "a buff has expired" request (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED: int = CLONE_OP_BASE + 25
-## Server → client: temporary stats set ([method temporary_stat_set]) and reset ([method temporary_stat_reset])
-## (buffs.md "Packets").
+## Server → client: temporary stats set ([method SkillPackets.temporary_stat_set]) and reset
+## ([method SkillPackets.temporary_stat_reset]) (buffs.md "Packets").
 const TEMPORARY_STAT_SET: int = CLONE_OP_BASE + 26
 const TEMPORARY_STAT_RESET: int = CLONE_OP_BASE + 27
 ## A skill's server cooldown started (its length) or ended (0) (skills.md 11).

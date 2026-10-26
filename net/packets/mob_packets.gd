@@ -108,7 +108,7 @@ static func mob_moved(mob_id: int, action: int, path: Array) -> Dictionary:
 	return { "op": Packet.MOB_MOVED, "id": mob_id, "action": action, "path": path }
 
 
-## Mob [param mob_id]'s stats set: as [method temporary_stat_set] (durations in ms).
+## Mob [param mob_id]'s stats set: as [method SkillPackets.temporary_stat_set] (durations in ms).
 ## [param dots]: the DoT entries set ({"caster_id", "skill_id", "damage", "interval_ms", "ticks"}; buffs.md 26).
 static func mob_stat_set(
 	mob_id: int,
