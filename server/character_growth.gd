@@ -72,7 +72,7 @@ static func level_up(stats: CharacterStats) -> Array[String]:
 ## difference between the job's and the Beginner's per-level rates for those levels (CW's max HP counts job rates
 ## from level 11 whenever the job came: a level 11 Warrior has 572 HP; 2nd-job branches keep their class's rates);
 ## the advancement SP plus the new job's SP for the levels it's late by (1st job from 10, 2nd from 30;
-## cw-systems.md §3). HP / MP don't refill. Returns the changed stat names.
+## cw-systems.md §3). The NPC script's change_job then refills HP / MP. Returns the changed stat names.
 ## Assumed (not traced): the catch-up for late advances, which follows the community formulas; v83 servers did the
 ## same for SP.
 static func advance_job(stats: CharacterStats, job: int) -> Array[String]:
