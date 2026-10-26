@@ -39,7 +39,7 @@ static func talk_anywhere(server: GameServer, session: ClientSession, npc_id: in
 			return false
 		run_script(server, session, script, npc_id)
 		return true
-	if ServerShops.has_shop(npc_id):
+	if ShopTableData.is_shop(npc_id):
 		ServerShops.open(session, npc_id)
 		return true
 	if ServerStorage.is_keeper(npc_id):

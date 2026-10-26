@@ -744,6 +744,9 @@ const PARTY_RESULT_LOOT_CHANGED: int = 17
 const PARTY_RESULT_CANNOT_CHANGE_LEADER: int = 18
 const PARTY_RESULT_ALREADY_INVITED: int = 19
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
+## Its reasons (login-and-channels.md "Channel change" 5): 1 can't move there, 15 not on this map.
+const CHANNEL_REFUSED: int = 1
+const CHANNEL_REFUSED_ON_MAP: int = 15
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 const FIELD_EFFECT_SUMMON: int = 0
 const FIELD_EFFECT_TREMBLE: int = 1

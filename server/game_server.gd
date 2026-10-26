@@ -10,7 +10,8 @@ extends RefCounted
 const EMPTY_FIELD_KEEP_MS: int = 300000
 ## Portal type 0: a spawn point.
 const SPAWN_PORTAL: int = 0
-const EXP_TABLE_PATH: String = "res://server/data/exp_table_cw.tres"
+## The EXP table ([constant ExpTableData.PATH]; kept for the tests).
+const EXP_TABLE_PATH: String = ExpTableData.PATH
 const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).
@@ -83,7 +84,7 @@ func _init() -> void:
 	mini_rooms = ServerMiniRooms.new(self)
 	player_shops = ServerPlayerShops.new(self)
 	reports = ServerReports.new(self)
-	exp_table = load(EXP_TABLE_PATH) as ExpTableData
+	exp_table = load(ExpTableData.PATH) as ExpTableData
 	drop_table = load(DROP_TABLE_PATH) as DropTableData
 	random.randomize()
 
@@ -969,7 +970,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			if world != null:
 				world.change_channel(session, int(message.get("channel", -1)))
 			else:
-				session.send_to_client(Packet.channel_change_refused(WorldServer.REFUSED))
+				session.send_to_client(Packet.channel_change_refused(Packet.CHANNEL_REFUSED))
 		Packet.LOGOUT:
 			_logout(session)
 		Packet.DEBUG_SPAWN_MOB:

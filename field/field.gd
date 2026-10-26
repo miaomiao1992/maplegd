@@ -996,7 +996,7 @@ func _add_hud() -> void:
 		hud.show_ticker(Hud.ticker_text)
 	hud.add_status_bar()
 	hud.status_bar.stats = player_stats
-	hud.status_bar.exp_table = load(GameServer.EXP_TABLE_PATH) as ExpTableData
+	hud.status_bar.exp_table = load(ExpTableData.PATH) as ExpTableData
 	hud.status_bar.chat_input.submitted.connect(_on_chat_submitted)
 	party_client = PartyClient.new(
 		hud,
@@ -2744,13 +2744,13 @@ func _request_channel_change(target: int) -> void:
 
 
 func _forbids_migration() -> bool:
-	return data != null and data.info != null and data.info.field_limit & WorldServer.NO_MIGRATE_LIMIT != 0
+	return data != null and data.info != null and data.info.field_limit & MapInfoData.FieldLimit.NO_MIGRATE != 0
 
 
 ## The server's refusal of a channel change (login-and-channels.md "Channel change" 5).
 func _show_channel_refusal(reason: int) -> void:
 	match reason:
-		WorldServer.REFUSED_ON_MAP:
+		Packet.CHANNEL_REFUSED_ON_MAP:
 			hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		_:
 			hud.chat_log.add_line(CANNOT_CHANGE_CHANNEL, ChatType.SYSTEM)
@@ -3045,7 +3045,7 @@ func _talk_to(npc: Npc) -> bool:
 	_refresh_quest_context()
 	if not quest_dialogs.talk(npc.template_id):
 		# A shop waits for the general battle lock (login-and-channels.md "Channel change"; audit P56-09).
-		if ServerShops.has_shop(npc.template_id) and is_battle_locked():
+		if ShopTableData.is_shop(npc.template_id) and is_battle_locked():
 			return true
 		connection.send(Packet.npc_talk(npc.template_id, int(player.controller.x), int(player.controller.y)))
 	return true

@@ -154,7 +154,7 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 	var info: MapInfoData = session.field.data.info if session.field != null else null
 	if (
 		session.in_cash_shop or character.stats.hp <= 0 or character.stats.ap > 0
-		or (info != null and info.field_limit & WorldServer.NO_MIGRATE_LIMIT)
+		or (info != null and info.field_limit & MapInfoData.FieldLimit.NO_MIGRATE)
 	):
 		session.send_to_client(Packet.cash_shop_event(CashShopRules.Event.REFUSED, { "reason": 2 }))
 		return

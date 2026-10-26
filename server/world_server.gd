@@ -11,11 +11,9 @@ const DEFAULT_ID: int = 80
 const DEFAULT_NAME: String = "Windia"
 const DEFAULT_CHANNELS: int = 40
 const LOCAL_CHANNELS: int = 4
-## Channel change refusals (login-and-channels.md "Channel change" 5): 1 can't move there, 15 not on this map.
-const REFUSED: int = 1
-const REFUSED_ON_MAP: int = 15
-## fieldLimit bit 4: no channel change or Cash Shop on the map (field.md "Field limits").
-const NO_MIGRATE_LIMIT: int = 0x10
+## The channel change refusals ([constant Packet.CHANNEL_REFUSED]; kept for the tests).
+const REFUSED: int = Packet.CHANNEL_REFUSED
+const REFUSED_ON_MAP: int = Packet.CHANNEL_REFUSED_ON_MAP
 
 var id: int = 0
 var world_name: String = ""
@@ -172,11 +170,11 @@ func change_channel(session: ClientSession, target: int) -> void:
 		from == null or target < 0 or target >= channels.size() or target == session.channel
 		or session.character == null or session.character.stats.hp <= 0
 	):
-		session.send_to_client(Packet.channel_change_refused(REFUSED))
+		session.send_to_client(Packet.channel_change_refused(Packet.CHANNEL_REFUSED))
 		return
 	var data: MapData = session.field.data if session.field != null else null
-	if data != null and data.info != null and data.info.field_limit & NO_MIGRATE_LIMIT:
-		session.send_to_client(Packet.channel_change_refused(REFUSED_ON_MAP))
+	if data != null and data.info != null and data.info.field_limit & MapInfoData.FieldLimit.NO_MIGRATE:
+		session.send_to_client(Packet.channel_change_refused(Packet.CHANNEL_REFUSED_ON_MAP))
 		return
 	var character: ServerCharacter = session.character
 	var map_id: int = session.field.map_id if session.field != null else character.map_id

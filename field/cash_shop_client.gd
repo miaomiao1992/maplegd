@@ -128,7 +128,7 @@ func enter() -> void:
 		_hud.show_notice(AP_LEFT)
 		return
 	var info: MapInfoData = _field.data.info if _field.data != null else null
-	if info != null and info.field_limit & WorldServer.NO_MIGRATE_LIMIT:
+	if info != null and info.field_limit & MapInfoData.FieldLimit.NO_MIGRATE:
 		_hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
 		return
 	if not _hud.exclusive_gate.can_send(true, 500):

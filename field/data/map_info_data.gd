@@ -21,6 +21,8 @@ enum FieldLimit {
 	NO_SUMMON_SACK = 1 << 2,
 	## No Mystic Door (and no Return Scroll to My Home; housing.md 3).
 	NO_MYSTIC_DOOR = 1 << 3,
+	## No channel change or Cash Shop on the map (field.md "Field limits").
+	NO_MIGRATE = 1 << 4,
 	## No return scrolls at all (items.md "Return scrolls" 1).
 	NO_RETURN_SCROLL = 1 << 5,
 	## No return scrolls to a named town (moveTo other than the nearest town; items.md "Return scrolls" 2).

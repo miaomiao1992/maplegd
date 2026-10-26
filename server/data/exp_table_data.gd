@@ -3,6 +3,9 @@
 class_name ExpTableData
 extends Resource
 
+## Classic World's table, built by the data tools.
+const PATH: String = "res://server/data/exp_table_cw.tres"
+
 ## EXP to the next level, from level 1; the last level has none (the cap).
 @export var exp_to_next: PackedInt64Array = PackedInt64Array()
 

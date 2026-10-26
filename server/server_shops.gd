@@ -6,17 +6,15 @@ class_name ServerShops
 extends RefCounted
 
 const SECONDS_PER_DAY: int = 86400
-const TABLE_PATH: String = "res://server/data/shop_table_cw.tres"
+## The shop lists ([constant ShopTableData.PATH]; kept for the tests).
+const TABLE_PATH: String = ShopTableData.PATH
 ## The most mesos a character may carry ([constant ServerCharacter.MESO_CAP]).
 const MESO_CAP: int = ServerCharacter.MESO_CAP
 
-static var _table: ShopTableData
 
-
+## The shop lists ([method ShopTableData.get_table]).
 static func get_table() -> ShopTableData:
-	if _table == null:
-		_table = load(TABLE_PATH) as ShopTableData
-	return _table
+	return ShopTableData.get_table()
 
 
 ## The citizenship towns' shops (cw-systems.md §25): their grade-gated rows need active citizenship there. Raymond
@@ -36,11 +34,6 @@ const DISCOUNT_SHOPS: Dictionary[int, int] = {
 	428: Citizenship.KERNING,
 	410: Citizenship.KERNING,
 }
-
-
-## Whether NPC [param npc_id] runs a shop.
-static func has_shop(npc_id: int) -> bool:
-	return get_table() != null and get_table().has_shop(npc_id)
 
 
 ## Opens [param npc_id]'s shop for the character: every row with its bundle, unit price, stack size and the
