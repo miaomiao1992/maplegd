@@ -27,17 +27,17 @@ func _init(world: WorldServer) -> void:
 ## A MapleChat request from [param session] ([constant Packet.MAPLE_CHAT]).
 func handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
-		Packet.MAPLE_CHAT_CREATE:
+		MapleChatPackets.CREATE:
 			_create(session, str(message.get("name", "")))
-		Packet.MAPLE_CHAT_LEAVE:
+		MapleChatPackets.LEAVE:
 			leave(session)
-		Packet.MAPLE_CHAT_CHAT:
+		MapleChatPackets.CHAT:
 			_chat(session, str(message.get("text", "")))
-		Packet.MAPLE_CHAT_INVITE:
+		MapleChatPackets.INVITE:
 			_invite(session, str(message.get("name", "")))
-		Packet.MAPLE_CHAT_ACCEPT:
+		MapleChatPackets.ACCEPT:
 			_accept(session, int(message.get("room_id", 0)))
-		Packet.MAPLE_CHAT_DECLINE:
+		MapleChatPackets.DECLINE:
 			_decline(session, int(message.get("room_id", 0)), str(message.get("name", "")))
 
 
@@ -64,7 +64,7 @@ func leave(session: ClientSession) -> void:
 	_room_of.erase(character_id)
 	var slots: Array = _rooms[room_id]
 	slots[slots.find(character_id)] = 0
-	session.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_CLOSED))
+	session.send_to_client(MapleChatPackets.maple_chat_event(room_id, MapleChatPackets.EVENT_CLOSED))
 	if slots.all(
 		func(member: Variant) -> bool:
 			return int(member) == 0,
@@ -77,7 +77,7 @@ func leave(session: ClientSession) -> void:
 func _create(session: ClientSession, target_name: String) -> void:
 	var character_id: int = session.character.id
 	if _room_of.has(character_id):
-		_send_result(session, Packet.MAPLE_CHAT_EVENT_OPENED, _room_of[character_id], Packet.MAPLE_CHAT_ALREADY_IN)
+		_send_result(session, MapleChatPackets.EVENT_OPENED, _room_of[character_id], MapleChatPackets.ALREADY_IN)
 		return
 	var room_id: int = _next_room_id
 	_next_room_id += 1
@@ -87,7 +87,7 @@ func _create(session: ClientSession, target_name: String) -> void:
 	slots[0] = character_id
 	_rooms[room_id] = slots
 	_room_of[character_id] = room_id
-	_send_result(session, Packet.MAPLE_CHAT_EVENT_OPENED, room_id, Packet.MAPLE_CHAT_OK)
+	_send_result(session, MapleChatPackets.EVENT_OPENED, room_id, MapleChatPackets.OK)
 	_send_members(room_id)
 	if not target_name.is_empty():
 		_invite(session, target_name)
@@ -98,20 +98,20 @@ func _accept(session: ClientSession, room_id: int) -> void:
 	var character_id: int = session.character.id
 	var invited: Array = _invites.get(character_id, [])
 	if _room_of.has(character_id):
-		_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_ALREADY_IN)
+		_send_result(session, MapleChatPackets.EVENT_JOIN_RESULT, room_id, MapleChatPackets.ALREADY_IN)
 		return
 	if not _rooms.has(room_id) or not room_id in invited:
-		_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_NOT_FOUND)
+		_send_result(session, MapleChatPackets.EVENT_JOIN_RESULT, room_id, MapleChatPackets.NOT_FOUND)
 		return
 	var slots: Array = _rooms[room_id]
 	var slot: int = slots.find(0)
 	if slot < 0:
-		_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_FULL)
+		_send_result(session, MapleChatPackets.EVENT_JOIN_RESULT, room_id, MapleChatPackets.FULL)
 		return
 	invited.erase(room_id)
 	slots[slot] = character_id
 	_room_of[character_id] = room_id
-	_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_OK)
+	_send_result(session, MapleChatPackets.EVENT_JOIN_RESULT, room_id, MapleChatPackets.OK)
 	_send_members(room_id)
 
 
@@ -122,9 +122,9 @@ func _chat(session: ClientSession, raw_text: String) -> void:
 		return
 	for member: ClientSession in _get_members(room_id):
 		member.send_to_client(
-			Packet.maple_chat_event(
+			MapleChatPackets.maple_chat_event(
 				room_id,
-				Packet.MAPLE_CHAT_EVENT_LINE,
+				MapleChatPackets.EVENT_LINE,
 				{ "name": session.character.stats.character_name, "text": text },
 			)
 		)
@@ -138,21 +138,21 @@ func _invite(session: ClientSession, name_text: String) -> void:
 		return
 	var target: ClientSession = _world.find_session_by_name(name_text)
 	if target == null or target == session:
-		_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_NO_USER)
+		_send_result(session, MapleChatPackets.EVENT_JOIN_RESULT, room_id, MapleChatPackets.NO_USER)
 		return
 	if _room_of.get(target.character.id, 0) == room_id:
-		_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_ALREADY_IN)
+		_send_result(session, MapleChatPackets.EVENT_JOIN_RESULT, room_id, MapleChatPackets.ALREADY_IN)
 		return
 	if not (_rooms[room_id] as Array).has(0):
-		_send_result(session, Packet.MAPLE_CHAT_EVENT_JOIN_RESULT, room_id, Packet.MAPLE_CHAT_FULL)
+		_send_result(session, MapleChatPackets.EVENT_JOIN_RESULT, room_id, MapleChatPackets.FULL)
 		return
 	var invited: Array = _invites.get_or_add(target.character.id, [])
 	if not room_id in invited:
 		invited.append(room_id)
 	target.send_to_client(
-		Packet.maple_chat_event(
+		MapleChatPackets.maple_chat_event(
 			room_id,
-			Packet.MAPLE_CHAT_EVENT_INVITE,
+			MapleChatPackets.EVENT_INVITE,
 			{ "name": session.character.stats.character_name },
 		)
 	)
@@ -167,16 +167,16 @@ func _decline(session: ClientSession, room_id: int, inviter_name: String) -> voi
 	var inviter: ClientSession = _world.find_session_by_name(inviter_name)
 	if inviter != null and _room_of.get(inviter.character.id, 0) == room_id:
 		inviter.send_to_client(
-			Packet.maple_chat_event(
+			MapleChatPackets.maple_chat_event(
 				room_id,
-				Packet.MAPLE_CHAT_EVENT_DECLINED,
+				MapleChatPackets.EVENT_DECLINED,
 				{ "name": session.character.stats.character_name },
 			)
 		)
 
 
 func _send_result(session: ClientSession, action: int, room_id: int, result: int) -> void:
-	session.send_to_client(Packet.maple_chat_event(room_id, action, { "result": result }))
+	session.send_to_client(MapleChatPackets.maple_chat_event(room_id, action, { "result": result }))
 
 
 ## The online members of room [param room_id].
@@ -207,4 +207,6 @@ func _send_members(room_id: int) -> void:
 		else:
 			records.append({ "slot": slot, "character_id": 0 })
 	for member: ClientSession in _get_members(room_id):
-		member.send_to_client(Packet.maple_chat_event(room_id, Packet.MAPLE_CHAT_EVENT_MEMBERS, { "members": records }))
+		member.send_to_client(
+			MapleChatPackets.maple_chat_event(room_id, MapleChatPackets.EVENT_MEMBERS, { "members": records })
+		)
