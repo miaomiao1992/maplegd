@@ -25,11 +25,6 @@ enum MoveState {
 	ATTACK_ALLOWED = 4,
 }
 
-## A mob skill's stat reason is its id | level << 16 with ids below this (100-299 live); player skill ids are larger.
-const MOB_SKILL_ID_LIMIT: int = 1000
-## Cold Beam: its slow tints the mob ice-blue (#0AA8FF; buffs.md 20, how it blends is assumed).
-const COLD_BEAM: int = 2201003
-const ICE_TINT := Color8(10, 168, 255)
 ## A move asks to be allowed to attack next this often (in percent) while chasing (0x66B6FC).
 const ATTACK_REQUEST_CHANCE: int = 70
 
@@ -73,6 +68,8 @@ static var _templates: Dictionary = { }
 var frame_properties: Dictionary = { }
 
 var data: MobData
+## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
+var head_point := Vector2i.ZERO
 var controller: MobMovementController
 var playback: MovementController
 var sprite: SpriteAnimationPlayer
@@ -95,12 +92,8 @@ var attacks := MobAttacks.new()
 var temporary := TemporaryStats.for_mob()
 ## The local character's id (Disorder by it stops this client's mobs chasing it; set by the field).
 static var local_character_id: int = 0
-## Each stat reason's looping skill "mob" effect, on the sprite (decomp/spec/buffs.md "Mob stat effects").
-var _stat_effects: Dictionary[int, SpriteAnimationPlayer] = { }
-## Mob skill once-art still playing ([method play_mob_skill_once]).
-var _once_effects: Array[SpriteAnimationPlayer] = []
-## Running DoTs, one per caster and skill: Vector2i(caster id, skill id) → its [Dot].
-var _dots: Dictionary[Vector2i, Dot] = { }
+## The stat art, the mob skills' once-art and the running DoTs.
+var stat_effects := MobStatEffects.new(self)
 
 var _facing_left: bool = false
 ## Skill entry of the skill action being sent, and the field time.
@@ -130,21 +123,10 @@ var _fade_in_ms: int = -1
 var _hp_gauge: MobHpGauge
 ## The name tag with its level badge, built on the first HP indicator.
 var _name_tag: MobNameTag
-## The shown frame's "head" point relative to the mob, facing left (frames without one keep the last).
-var _head := Vector2i.ZERO
 ## Classic World: no attack or skill starts before this field time (0 for no wait; CMob +3208), and when each
 ## attack action may start again (its cooltime; CMob +3128).
 var _attack_wait_until_ms: int = 0
 var _cooltimes: Dictionary = { }
-
-
-## A running DoT (buffs.md 26): its next number at [member next_ms], then every [member interval_ms], for
-## [member ticks_left] more numbers of [member damage].
-class Dot:
-	var next_ms: int = 0
-	var interval_ms: int = 0
-	var ticks_left: int = 0
-	var damage: int = 0
 
 
 ## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
@@ -289,141 +271,24 @@ func get_speed_change() -> int:
 	return mini(change, -slow)
 
 
-## Takes the DoT entries the server set ([param entries]: {"caster_id", "skill_id", "damage", "interval_ms",
-## "ticks"}; buffs.md 26): each replaces that caster's DoT of that skill, its first number one interval after
-## [param now_ms].
+## Takes the DoT entries the server set ([method MobStatEffects.add_dots]).
 func add_dots(entries: Array, now_ms: int) -> void:
-	for entry: Dictionary in entries:
-		var dot := Dot.new()
-		dot.next_ms = now_ms + int(entry["interval_ms"])
-		dot.interval_ms = int(entry["interval_ms"])
-		dot.ticks_left = int(entry["ticks"])
-		dot.damage = int(entry["damage"])
-		_dots[Vector2i(int(entry.get("caster_id", 0)), int(entry["skill_id"]))] = dot
-	refresh_stat_effects()
+	stat_effects.add_dots(entries, now_ms)
 
 
-## Drops the DoTs the server ended early ([param pairs]: [caster id, skill id] each).
+## Drops the DoTs the server ended early ([method MobStatEffects.remove_dots]).
 func remove_dots(pairs: Array) -> void:
-	for pair: Array in pairs:
-		_dots.erase(Vector2i(int(pair[0]), int(pair[1])))
+	stat_effects.remove_dots(pairs)
 
 
-## Shows each due DoT tick's damage as a number, counting its ticks down; at 0 the entry and its art go.
-func _tick_dots(now_ms: int) -> void:
-	if _dots.is_empty():
-		return
-	var ended: bool = false
-	for key: Vector2i in _dots.keys():
-		var dot: Dot = _dots[key]
-		if now_ms < dot.next_ms:
-			continue
-		damage_shown.emit(dot.damage, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
-		dot.next_ms += dot.interval_ms
-		dot.ticks_left -= 1
-		if dot.ticks_left <= 0:
-			_dots.erase(key)
-			ended = true
-	if ended:
-		refresh_stat_effects()
-
-
-## Shows a looping effect for each stat reason (and running DoT) whose skill has "mob" art and drops the ones that
-## ended. Several overlap without offsets; each follows the mob's frame by its "pos" (1 position, 2 head, 3 body
-## center). The slows set the walk speed, and Cold Beam's slow tints the mob ice-blue (buffs.md 20).
+## Shows the stat art for the mob's stats and DoTs ([method MobStatEffects.refresh]).
 func refresh_stat_effects() -> void:
-	# The once-art playing (the heal's sparkle) ends at the next stat set or reset (buffs.md "Mob stat effects").
-	for once: SpriteAnimationPlayer in _once_effects:
-		once.queue_free()
-	_once_effects.clear()
-	var reasons: Dictionary[int, int] = _get_art_reasons()
-	for key: Vector2i in _dots:
-		reasons[key.y] = 0
-	if controller != null:
-		var attributes: MovementAttributes = data.create_movement_attributes(get_speed_change())
-		controller.attributes.walk_speed = attributes.walk_speed
-		controller.attributes.fly_speed = attributes.fly_speed
-	# Cold Beam's IndieSlow entry tints the mob only with a value above 0 (buffs.md 20).
-	var slows: Dictionary = temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, { })
-	var iced: bool = slows.has(COLD_BEAM) and int((slows[COLD_BEAM] as Array)[0]) > 0
-	if sprite != null:
-		# Only the mob's own frame takes the tint, not the stat art drawn as its children (P4-09).
-		sprite.self_modulate = ICE_TINT if iced else Color.WHITE
-	for reason: int in _stat_effects.keys():
-		if not reasons.has(reason):
-			_stat_effects[reason].queue_free()
-			_stat_effects.erase(reason)
-	for reason: int in reasons:
-		if reason <= 0 or _stat_effects.has(reason):
-			continue
-		# A mob skill's stat (reason id | level << 16: the buffs 160-167, Weapon Immunity) loops its "mob" art and
-		# plays its "mob0"… once (buffs.md 19).
-		if is_mob_skill_reason(reason):
-			var mob_skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
-			if mob_skill != null and mob_skill.mob_effect != null:
-				var looped := SpriteAnimationPlayer.new()
-				looped.animation = mob_skill.mob_effect
-				looped.set_meta(&"pos", mob_skill.mob_effect_pos)
-				sprite.add_child(looped)
-				_stat_effects[reason] = looped
-			play_mob_skill_once(reason)
-			continue
-		var skill: SkillData = Assets.skill(reason)
-		if skill == null or skill.mob_effect == null:
-			continue
-		var effect := SpriteAnimationPlayer.new()
-		effect.animation = skill.mob_effect
-		# A "pre" part plays once first, then the loop (P4-08).
-		if skill.mob_effect_pre != null:
-			effect.animation = skill.mob_effect_pre
-			effect.looping = false
-			effect.finished.connect(
-				func() -> void:
-					effect.looping = true
-					effect.animation = skill.mob_effect
-					effect.restart(),
-				CONNECT_ONE_SHOT,
-			)
-		effect.set_meta(&"pos", skill.mob_effect_pos)
-		sprite.add_child(effect)
-		_stat_effects[reason] = effect
-	_place_stat_effects()
+	stat_effects.refresh()
 
 
-## The reasons whose art the mob shows: its regular stats' and IndieSlow's (the other indie lists draw none;
-## buffs.md 19).
-func _get_art_reasons() -> Dictionary[int, int]:
-	var reasons: Dictionary[int, int] = { }
-	for stat: int in temporary.regular:
-		reasons[int(temporary.regular[stat][1])] = 0
-	for reason: int in (temporary.indie.get(TemporaryStats.MOB_INDIE_SLOW, { }) as Dictionary):
-		reasons[reason] = 0
-	return reasons
-
-
-## Whether stat reason [param reason] is a mob skill's (id | level << 16) rather than a player skill's id.
-static func is_mob_skill_reason(reason: int) -> bool:
-	return reason >> 16 > 0 and reason & 0xFFFF < MOB_SKILL_ID_LIMIT
-
-
-## Plays mob skill [param reason]'s once-art ("mob0", "mob1" …; reason id | level << 16) on the mob, each at its
-## pos (the heal's sparkles, the area buffs' burst; mobs.md 12).
+## Plays mob skill [param reason]'s once-art ([method MobStatEffects.play_mob_skill_once]).
 func play_mob_skill_once(reason: int) -> void:
-	var mob_skill: MobSkillData = Assets.mob_skill(reason & 0xFFFF, reason >> 16)
-	if mob_skill == null or sprite == null:
-		return
-	for index: int in mob_skill.mob_effects_once.size():
-		var once := SpriteAnimationPlayer.new()
-		once.animation = mob_skill.mob_effects_once[index]
-		once.looping = false
-		once.finished.connect(
-			func() -> void:
-				_once_effects.erase(once)
-				once.queue_free(),
-		)
-		once.position = Vector2(_get_pos_point(mob_skill.mob_effects_once_pos[index]))
-		sprite.add_child(once)
-		_once_effects.append(once)
+	stat_effects.play_mob_skill_once(reason)
 
 
 ## The server's damage on the mob (MOB_DAMAGED): a negative one is a heal, its amount in blue; 0 shows "Miss".
@@ -432,26 +297,6 @@ func show_server_damage(damage: int) -> void:
 		damage_shown.emit(-damage, DamageNumber.Style.HEALED, get_damage_number_point(0), false)
 	else:
 		damage_shown.emit(damage, DamageNumber.Style.DEALT, get_damage_number_point(0), false)
-
-
-## Puts each stat effect on the current frame (in the sprite's space, so it flips with the mob).
-func _place_stat_effects() -> void:
-	for effect: SpriteAnimationPlayer in _stat_effects.values():
-		effect.position = Vector2(_get_pos_point(int(effect.get_meta(&"pos", 0))))
-
-
-## Where art of [param pos] sits on the current frame: 0 / 1 the mob's position, 2 its head, 3 its body center.
-func _get_pos_point(pos: int) -> Vector2i:
-	var frame: SpriteData = sprite.get_current_frame() if sprite != null else null
-	match pos:
-		2:
-			return _head
-		3:
-			if frame != null and BodyAttack.has_frame_bounds(frame):
-				var bounds: Rect2i = BodyAttack.get_frame_bounds(frame)
-				@warning_ignore("integer_division")
-				return (bounds.position + bounds.end) / 2
-	return Vector2i.ZERO
 
 
 ## The server killed the mob (MOB_LEAVE_FIELD, dead type 1): it dies once the hits still waiting to land have
@@ -548,7 +393,7 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	controller.stunned = is_stunned()
 	if player != null and controlled and not controller.stunned:
 		_try_action(now_ms, player)
-	_tick_dots(now_ms)
+	stat_effects.tick_dots(now_ms)
 	var played: bool = playback.play_path()
 	if action < 0:
 		_follow_movement()
@@ -931,7 +776,7 @@ func queue_remote_hit(
 
 ## Where line [param line] of a hit's damage numbers shows: above the shown frame's head (0x6691D3).
 func get_damage_number_point(line: int) -> Vector2i:
-	var head: Vector2i = _head if is_facing_left() else Vector2i(-_head.x, _head.y)
+	var head: Vector2i = head_point if is_facing_left() else Vector2i(-head_point.x, head_point.y)
 	# Blade draws every line at one spot (animation-and-effects.md 18).
 	var step: int = 0 if DamageNumber.is_blade() else line * DAMAGE_LINE_SPACING
 	return shown_position + head - Vector2i(0, DAMAGE_NUMBER_RAISE + step)
@@ -1156,9 +1001,9 @@ func _show_frame() -> void:
 	if _animation != null and _frame < _animation.frames.size():
 		var head: Variant = _animation.frames[_frame].get_property("head")
 		if head is Vector2i:
-			_head = head
+			head_point = head
 	sprite.scale.x = 1.0 if is_facing_left() else -1.0
-	_place_stat_effects()
+	stat_effects.place()
 
 
 func _move_animation() -> SpriteAnimationData:
