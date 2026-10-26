@@ -473,7 +473,8 @@ func test_crates_open_in_the_locker_inside_the_shop() -> void:
 	assert_true(bool(locker()[1]["data"][Crates.EXCHANGEABLE_KEY]))
 	# A field slot doesn't open inside the shop.
 	var slot: int = Social.give(shopper, CRATE, 1)
+	var failed: Dictionary = { "reason": Crates.NOT_A_CRATE }
 	assert_eq(
 		act(CashShopRules.Action.OPEN_CRATE, { "slot": slot, "count": 1 }),
-		[Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, { "reason": Crates.NOT_A_CRATE })],
+		[Packet.cash_shop_event(CashShopRules.Event.CRATE_FAILED, failed)],
 	)

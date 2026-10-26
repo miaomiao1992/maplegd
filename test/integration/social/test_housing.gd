@@ -193,11 +193,9 @@ func test_liking_outside_a_house_finds_none() -> void:
 func test_home_management_saves_the_settings() -> void:
 	buy_house()
 	go_in(owner_session, owner_key())
-	var replies: Array[Dictionary] = request(
-		owner_session,
-		Housing.MANAGE_SAVE,
-		{ "home_name": "  Cozy  ", "access": Housing.ACCESS_PASSWORD, "password": "0000", "pet": 5 },
-	)
+	var settings: Dictionary = { "home_name": "  Cozy  ", "password": "0000", "pet": 5 }
+	settings["access"] = Housing.ACCESS_PASSWORD
+	var replies: Array[Dictionary] = request(owner_session, Housing.MANAGE_SAVE, settings)
 	assert_eq(result_code(replies), Housing.RESULT_OK)
 	var house: Dictionary = housing().get_house(owner_key())
 	assert_eq(str(house["home_name"]), "Cozy")
