@@ -292,7 +292,7 @@ func _get_groups() -> Array[String]:
 
 ## A group's buddies: same channel, other channel, offline, then by name.
 func _get_members(group: String) -> Array:
-	var own_channel: int = int(buddy_client._get_channel.call())
+	var own_channel: int = buddy_client.get_own_channel()
 	var members: Array = buddy_client.entries.filter(
 		func(entry: Dictionary) -> bool:
 			return entry["group"] == group,
@@ -359,7 +359,7 @@ func _show_rows() -> void:
 	_show_canvas(_title, layout, ROOT + "title_buddy", Vector2.ZERO)
 	_show_count(layout, _listed, buddy_client.capacity)
 	var ascent: float = font.get_ascent(FONT_SIZE)
-	var own_channel: int = int(buddy_client._get_channel.call())
+	var own_channel: int = buddy_client.get_own_channel()
 	var used: int = 0
 	for item: ListItem in _layout_items:
 		var at := Vector2(0, item.top) + offset
@@ -490,7 +490,7 @@ func _update_tool_tip(local: Vector2, global: Vector2) -> void:
 func get_row_tip(entry: Dictionary) -> String:
 	var text: String = TIP_OFFLINE
 	if buddy_client.is_online(entry):
-		var same: bool = int(entry["channel"]) == int(buddy_client._get_channel.call())
+		var same: bool = int(entry["channel"]) == buddy_client.get_own_channel()
 		text = TIP_SAME_CHANNEL if same else TIP_OTHER_CHANNEL
 	text += TIP_OPTIONS
 	var memo: String = str(entry.get("memo", ""))

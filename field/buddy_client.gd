@@ -45,14 +45,11 @@ var entries: Array = []
 var invisible: bool = false
 ## [{"name", "memo"}].
 var blacklist: Array = []
-## The character's channel (ui/buddy_tab.gd reads it).
-var _get_channel: Callable
 
 
-func _init(owner: Field) -> void:
-	super(owner)
-	_get_channel = func() -> int:
-		return field.channel
+## The character's channel (0-based; the buddy list compares its entries' channels with it).
+func get_own_channel() -> int:
+	return field.channel
 
 
 func is_online(entry: Dictionary) -> bool:

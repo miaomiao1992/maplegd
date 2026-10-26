@@ -110,7 +110,6 @@ func _ready() -> void:
 	var emitted: Array[Signal] = [flip_pressed, front_pressed, back_pressed, delete_pressed]
 	for index: int in BUTTON_NAMES.size():
 		var button: TextureButton = get_node(BAR).get_node(BUTTON_NAMES[index])
-		Hud.add_button_sounds(button)
 		var pressed_signal: Signal = emitted[index]
 		button.pressed.connect(
 			func() -> void:
