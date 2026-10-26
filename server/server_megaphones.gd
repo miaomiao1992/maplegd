@@ -7,23 +7,11 @@
 class_name ServerMegaphones
 extends RefCounted
 
-## itemId % 10: 0 megaphone, 1 super megaphone, 6 item megaphone.
-const KIND_MEGAPHONE: int = 0
-const KIND_SUPER: int = 1
-const KIND_ITEM: int = 6
-## The Double Item Megaphones: two lines, two links.
-const DOUBLE_ITEM: Array[int] = [5070016, 5070116]
-const MAX_LENGTH: int = 60
-## Super and item megaphones are silently refused here for non-GMs.
-const EVENT_MAP_FIRST: int = 90000000
-const EVENT_MAP_LAST: int = 99999999
-const MEGAPHONE_FAMILY: int = 507
-
-
-## Whether [param item_id] is a megaphone the clone handles.
-static func is_megaphone(item_id: int) -> bool:
-	@warning_ignore("integer_division")
-	return item_id / 10000 == MEGAPHONE_FAMILY and item_id % 10 in [KIND_MEGAPHONE, KIND_SUPER, KIND_ITEM]
+## Aliases of [Megaphones] kept for the tests and files being edited elsewhere.
+const KIND_MEGAPHONE: int = Megaphones.KIND_MEGAPHONE
+const KIND_SUPER: int = Megaphones.KIND_SUPER
+const KIND_ITEM: int = Megaphones.KIND_ITEM
+const MAX_LENGTH: int = Megaphones.MAX_LENGTH
 
 
 ## A megaphone request from [param session] ([constant Packet.MEGAPHONE]: "slot", "item_id", "text", "whisper"; an
@@ -39,7 +27,7 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 	var kind: int = item_id % 10
 	var map_id: int = session.field.map_id if session.field != null else 0
 	var lines: PackedStringArray = PackedStringArray([text])
-	if kind == KIND_ITEM:
+	if kind == Megaphones.KIND_ITEM:
 		lines = PackedStringArray(
 			(
 				message.get("lines", []) as Array
@@ -48,18 +36,19 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 					return TextFilter.keep_typable(str(entered)).strip_edges(),
 			)
 		)
-		lines.resize(2 if item_id in DOUBLE_ITEM else 1)
+		lines.resize(2 if item_id in Megaphones.DOUBLE_ITEM else 1)
 		text = lines[0]
 	var refused: bool = (
-		entry.is_empty() or int(entry[0]) != item_id or item == null or not is_megaphone(item_id) or text.is_empty()
+		entry.is_empty() or int(entry[0]) != item_id or item == null or not Megaphones.is_megaphone(item_id)
+		or text.is_empty()
 		or Array(lines).any(
 			func(entered: String) -> bool:
-				return entered.length() > MAX_LENGTH,
+				return entered.length() > Megaphones.MAX_LENGTH,
 		)
 		or character.stats.level < int(item.info.get("reqLevel", 0)) or character.stats.hp <= 0
 		or (
-			kind != KIND_MEGAPHONE and not character.stats.is_gm()
-			and map_id >= EVENT_MAP_FIRST and map_id <= EVENT_MAP_LAST
+			kind != Megaphones.KIND_MEGAPHONE and not character.stats.is_gm()
+			and map_id >= Megaphones.EVENT_MAP_FIRST and map_id <= Megaphones.EVENT_MAP_LAST
 		)
 	)
 	if refused:
@@ -73,14 +62,14 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 		GameServer.unlock(session)
 	session.send_to_client(Packet.megaphone_sent())
 	var line: String = "%s : %s" % [character.stats.character_name, text]
-	if kind == KIND_MEGAPHONE:
+	if kind == Megaphones.KIND_MEGAPHONE:
 		for other: ClientSession in server.sessions:
 			if other.character != null:
-				other.send_to_client(Packet.megaphone_line(KIND_MEGAPHONE, line, session.channel, false))
+				other.send_to_client(Packet.megaphone_line(Megaphones.KIND_MEGAPHONE, line, session.channel, false))
 		return
 	var whisper: bool = bool(message.get("whisper", true))
 	var shown: Array[Dictionary] = []
-	if kind == KIND_ITEM:
+	if kind == Megaphones.KIND_ITEM:
 		var links: Array = message.get("links", [])
 		for index: int in lines.size():
 			# A second line left empty isn't sent.
@@ -95,10 +84,12 @@ static func use(server: GameServer, session: ClientSession, message: Dictionary)
 	for other: ClientSession in server.get_world_sessions():
 		if other.character == null:
 			continue
-		if kind == KIND_ITEM:
-			other.send_to_client(Packet.item_megaphone_line(item_id in DOUBLE_ITEM, shown, session.channel, whisper))
+		if kind == Megaphones.KIND_ITEM:
+			other.send_to_client(
+				Packet.item_megaphone_line(item_id in Megaphones.DOUBLE_ITEM, shown, session.channel, whisper)
+			)
 		else:
-			other.send_to_client(Packet.megaphone_line(KIND_SUPER, line, session.channel, whisper))
+			other.send_to_client(Packet.megaphone_line(Megaphones.KIND_SUPER, line, session.channel, whisper))
 
 
 ## The item a link ([tab, slot]) names in [param character]'s inventory: {"item_id", "data"} (its own data, e.g. an
@@ -110,3 +101,8 @@ static func _get_link(character: ServerCharacter, link: Variant) -> Dictionary:
 	if entry.is_empty():
 		return { }
 	return { "item_id": int(entry[0]), "data": (entry[2] as Dictionary).duplicate(true) if entry.size() > 2 else { } }
+
+
+## Forwards to [Megaphones] for the tests and files being edited elsewhere.
+static func is_megaphone(item_id: int) -> bool:
+	return Megaphones.is_megaphone(item_id)

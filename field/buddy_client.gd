@@ -206,7 +206,7 @@ func _describe_location(message: Dictionary) -> String:
 	match int(message["kind"]):
 		Packet.FIND_MAP:
 			var map_id: int = int(message["map_id"])
-			if map_id >= ServerMegaphones.EVENT_MAP_FIRST and map_id <= ServerMegaphones.EVENT_MAP_LAST:
+			if map_id >= Megaphones.EVENT_MAP_FIRST and map_id <= Megaphones.EVENT_MAP_LAST:
 				return EVENT_MAP
 			var data: MapData = Assets.map_data(map_id) if Assets.has_map(map_id) else null
 			return data.map_name if data != null else str(map_id)

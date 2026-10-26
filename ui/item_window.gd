@@ -1048,12 +1048,12 @@ func _try_cash_item(slot: int) -> void:
 	if ServerScriptItems.is_script_item(item):
 		script_item_used.emit(ItemData.Tab.CASH, slot, item_id)
 		return
-	if item == null or not ServerMegaphones.is_megaphone(item_id):
+	if item == null or not Megaphones.is_megaphone(item_id):
 		return
 	if stats != null and stats.level < int(item.info.get("reqLevel", 0)):
 		message_wanted.emit(LEVEL_TOO_LOW)
 		return
-	if item_id % 10 == ServerMegaphones.KIND_ITEM:
+	if item_id % 10 == Megaphones.KIND_ITEM:
 		item_megaphone_requested.emit(slot, item_id)
 	else:
 		megaphone_requested.emit(slot, item_id)

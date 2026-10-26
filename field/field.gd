@@ -1262,7 +1262,7 @@ func _add_hud() -> void:
 	hud.item_window.megaphone_requested.connect(
 		func(slot: int, item_id: int) -> void:
 			hud.ask_megaphone(
-				item_id % 10 == ServerMegaphones.KIND_SUPER,
+				item_id % 10 == Megaphones.KIND_SUPER,
 				func(text: String, whisper: bool) -> void:
 					if connection != null and hud.exclusive_gate.begin(player_stats.hp > 0):
 						# Sending plays UseShopItem (social.md "Megaphones and notices" 1).
@@ -1964,16 +1964,16 @@ func _handle_message(message: Dictionary) -> void:
 			# Item megaphones check each line's sender themselves. None reaches a non-GM on an event map
 			# (090000000-099999999; social.md "Megaphones and notices" 3).
 			if (
-				map_id >= ServerMegaphones.EVENT_MAP_FIRST and map_id <= ServerMegaphones.EVENT_MAP_LAST
+				map_id >= Megaphones.EVENT_MAP_FIRST and map_id <= Megaphones.EVENT_MAP_LAST
 				and (player_stats == null or not player_stats.is_gm())
 			):
 				return
-			if int(message["kind"]) == ServerMegaphones.KIND_ITEM:
+			if int(message["kind"]) == Megaphones.KIND_ITEM:
 				_show_item_megaphone(message)
 				return
 			if buddy_client.is_blacklisted(str(message["text"]).get_slice(" : ", 0)):
 				return
-			if int(message["kind"]) == ServerMegaphones.KIND_SUPER:
+			if int(message["kind"]) == Megaphones.KIND_SUPER:
 				hud.chat_log.add_chat_line(
 					str(message["text"]),
 					ChatType.SUPER_MEGAPHONE,
@@ -2482,7 +2482,7 @@ func _show_item_megaphone(message: Dictionary) -> void:
 func _open_item_megaphone(slot: int, item_id: int) -> void:
 	if is_instance_valid(_item_megaphone):
 		_item_megaphone.queue_free()
-	var dialog := ItemMegaphoneDialog.create(item_id in ServerMegaphones.DOUBLE_ITEM)
+	var dialog := ItemMegaphoneDialog.create(item_id in Megaphones.DOUBLE_ITEM)
 	dialog.inventory = inventory
 	dialog.stats = player_stats
 	# Inventory items (any tab) and worn equipment drop in.

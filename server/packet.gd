@@ -1731,7 +1731,7 @@ static func megaphone(slot: int, item_id: int, text: String, whisper_icon: bool)
 static func item_megaphone_line(double: bool, lines: Array[Dictionary], channel: int, whisper_icon: bool) -> Dictionary:
 	return {
 		"op": MEGAPHONE_LINE,
-		"kind": ServerMegaphones.KIND_ITEM,
+		"kind": Megaphones.KIND_ITEM,
 		"double": double,
 		"lines": lines,
 		"channel": channel,
