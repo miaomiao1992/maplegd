@@ -1,0 +1,31 @@
+[[{
+"damage": 47,
+"interval_ms": 1000,
+"skill_id": 2101003,
+"ticks": 3
+}], [{
+"damage": 47,
+"interval_ms": 1000,
+"skill_id": 2101003,
+"ticks": 3
+}], [{
+"damage": 47,
+"interval_ms": 1000,
+"skill_id": 2101003,
+"ticks": 3
+}], [{
+"damage": 47,
+"interval_ms": 1000,
+"skill_id": 2101003,
+"ticks": 3
+}], [{
+"damage": 47,
+"interval_ms": 1000,
+"skill_id": 2101003,
+"ticks": 3
+}], [{
+"damage": 47,
+"interval_ms": 1000,
+"skill_id": 2101003,
+"ticks": 3
+}]]

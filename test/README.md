@@ -2,7 +2,7 @@
 
 A GUT 9.7.1 suite (`res://addons/gut/`) that pins how the clone behaves and looks today, so the
 code-quality refactor (`../docs/code-quality.md`, beside the project folder) can't change either by
-accident. About 1,400 tests in 101 scripts, plus about 375 snapshot files; a full run takes about 40 s.
+accident. About 1,415 tests in 102 scripts, plus about 375 snapshot files; a full run takes about 40 s.
 
 ## Running
 
@@ -142,7 +142,7 @@ admins. Tests of player-only behavior set `session.local = false`.
 |---|---|---|
 | `life/player.gd`, `mob.gd`, `npc.gd`, `remote_character.gd`, views and gauges; most of `CharacterAttack` (`start`, `shoot`, `cast`, `rush` take Mob nodes) | Need a running `Field` with live nodes | Split the rules out of the nodes into functions that take plain values |
 | `field/field.gd` and the `field/*_client.gd` scripts | Need a running `Field` and a connection | Same: a field that can run on a stub connection |
-| Random mob debuffs (prop rolls, DoT, Steal), Final Attack and disease rolls, `Dye.random()` | Global `randi()` / `randf()`; tests `seed()` the global generator where they can. Spawn shuffles, scroll rolls, crate picks, serials, beauty coupons, recurring quests and script-item pools use `server.random` since ac2dff2 | Pass `GameServer.random` (or another injected generator) through (B19) |
+| Final Attack and disease rolls, `Dye.random()` | Global `randi()` / `randf()`; tests `seed()` the global generator where they can. Spawn shuffles, scroll rolls, crate picks, serials, beauty coupons, recurring quests and script-item pools use `server.random` (ac2dff2); `MobDebuffs.apply` takes a generator (d0e0758) and is tested with one | Pass `GameServer.random` (or another injected generator) through (B19) |
 | Fame per day, report limit, shop buy-back day, cash shop cooldowns and expiry, pet and storage timers, Aurora, quest time windows (`server_quests.gd` context), Water of Life | Read `Time.get_unix_time_from_system()` directly. Crafting, house likes, mail dates and recurring quest periods use `GameServer.get_unix_time()` / `server.now_ms` since ac2dff2 and are tested | Read `GameServer.get_unix_time()` (B20) |
 | `ServerRules.load_file()` | Reads once behind a private flag the harness has already set | A public reset, or a parse function that takes a path |
 | `login/login_stage.tscn`, `ui/hud.gd` | `_ready()` calls `LocalConnection.open_login()` (the real `user://local.db`); the HUD restores and saves window placement | A connection that can be injected; configurable paths for `WindowPlacement.CONFIG_PATH`, `QuestHelper.SAVE_PATH` and `TitleWindow.SETTINGS_PATH` (like `GameOptions.config_path`) |

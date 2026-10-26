@@ -378,3 +378,37 @@ func test_seeded_snail_loot_snapshot() -> void:
 		loot.append([drop.item_id, drop.meso, drop.count])
 	assert_snapshot("field/drops_snail_ground_seeded", loot)
 	assert_gt(loot.size(), 0)
+
+
+## The meso cap (499,999,999,999; drops.md 25, 28; d3f83f5): a pickup that
+## would pass it is refused with result 5 (SP 4791) and the exclusive request
+## freed; the drop stays for others. A pet's refusal is silent.
+func test_meso_pickup_past_the_cap_is_refused_and_the_drop_stays() -> void:
+	var dropper: ClientSession = harness.join(
+		"Rich",
+		Helpers.HENESYS,
+		Helpers.make_stats("Rich", 1, 0, 500),
+	)
+	var capped: ClientSession = harness.join("Capped", Helpers.HENESYS)
+	harness.send(dropper, Packet.meso_drop(100, 50, 0))
+	harness.step(dropper)
+	var drop: ServerDrop = _only_drop(dropper)
+	capped.character.stats.meso = ServerCharacter.MESO_CAP - 99
+	harness.tick(1000)
+	Harness.take(capped)
+	harness.send(capped, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	assert_eq(
+		harness.step(capped),
+		[Packet.pickup_result(Packet.PICKUP_MESO_CAP), Packet.stat_changed({ }, true)]
+		as Array[Dictionary],
+	)
+	assert_eq(capped.character.stats.meso, ServerCharacter.MESO_CAP - 99)
+	assert_true(capped.field.drops.has(drop.id), "the drop stays")
+	capped.field.pick_up_for(capped, drop, true)
+	assert_eq(Harness.take(capped), [] as Array[Dictionary], "a pet's refusal is silent")
+	assert_true(capped.field.drops.has(drop.id))
+	capped.character.stats.meso = ServerCharacter.MESO_CAP - 100
+	harness.send(capped, Packet.drop_pickup(drop.id, drop.x, drop.y))
+	harness.step(capped)
+	assert_eq(capped.character.stats.meso, ServerCharacter.MESO_CAP, "exactly to the cap is fine")
+	assert_false(capped.field.drops.has(drop.id))

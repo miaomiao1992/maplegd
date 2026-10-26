@@ -1,6 +1,6 @@
 ## MobDebuffs (server/mob_debuffs.gd; skills.md 50, buffs.md 17-27): the mob stats a skill sets and
 ## their values, element resistance blocking the debuff, Slow not landing twice, bosses ignoring
-## stuns and slows. Only skills without a prop roll or a DoT are driven here (no global RNG).
+## stuns and slows, and (with the optional generator, d0e0758) the prop rolls and DoTs.
 extends "res://test/fixtures/cw_test.gd"
 
 const SNAIL: int = 2
@@ -107,3 +107,44 @@ func test_skills_without_a_debuff_do_nothing() -> void:
 		MobDebuffs.apply(make_mob(SNAIL), 1000000, 1, ClientSession.new(), NOW_MS),
 		[{ }, { }, { }, []],
 	)
+
+
+## The prop rolls draw from the generator passed in: the same seed lands the
+## same way, and over seeds both outcomes happen (Arrow Bomb's stun).
+func test_prop_rolls_follow_the_given_generator() -> void:
+	var arrow_bomb: int = 3101005
+	var landed: Array[bool] = []
+	for seed_value: int in 24:
+		var mob: ServerMob = make_mob(SNAIL)
+		var random := RandomNumberGenerator.new()
+		random.seed = seed_value
+		MobDebuffs.apply(mob, arrow_bomb, 1, ClientSession.new(), NOW_MS, random)
+		landed.append(mob.temporary.has_stat(TemporaryStats.MOB_STUN))
+	assert_has(landed, true)
+	assert_has(landed, false)
+	assert_snapshot("server/mob_debuffs_arrow_bomb_seeds", landed)
+
+
+## Fire Arrow's DoT: with a seeded generator the roll and the damage are
+## repeatable.
+func test_dot_is_repeatable_with_a_seeded_generator() -> void:
+	var harness = ServerHarness.new()
+	var stats: CharacterStats = ServerHarness.make_stats("Mage", 30, 210)
+	stats.intelligence = 150
+	stats.luck = 20
+	var mage: ClientSession = harness.join("Mage", ServerHarness.HENESYS, stats)
+	var results: Array = []
+	for run: int in 2:
+		var random := RandomNumberGenerator.new()
+		random.seed = 9
+		var picked: Array = []
+		for hit: int in 6:
+			var result: Array = MobDebuffs.apply(make_mob(SNAIL), 2101003, 10, mage, NOW_MS, random)
+			for dot: Dictionary in result[3]:
+				# Character ids come from a shared counter, so they depend on test order.
+				assert_eq(dot["caster_id"], mage.character.id)
+				dot.erase("caster_id")
+			picked.append(result[3])
+		results.append(picked)
+	assert_eq(results[1], results[0])
+	assert_snapshot("server/mob_debuffs_fire_arrow_seed_9", results[0])

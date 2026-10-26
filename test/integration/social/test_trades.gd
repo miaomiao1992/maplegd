@@ -625,3 +625,13 @@ func test_a_pending_invitee_can_be_invited_again() -> void:
 	var replies: Array = invite()
 	assert_eq(trade_events(replies[0], Packet.TRADE_EVENT_REFUSED), [] as Array[Dictionary])
 	assert_eq(int(trade_events(replies[1], Packet.TRADE_EVENT_INVITED)[0]["trade_id"]), 2)
+
+
+## A returned offer goes straight back to its owner, past the meso cap if need
+## be, so it is never lost (d3f83f5).
+func test_a_returned_meso_offer_comes_back_in_full_past_the_cap() -> void:
+	open_trade()
+	put_mesos(alice, 250)
+	alice.character.stats.meso = ServerCharacter.MESO_CAP
+	Social.exchange(harness, alice, Packet.trade(Packet.TRADE_CANCEL), [alice, bob])
+	assert_eq(alice.character.stats.meso, ServerCharacter.MESO_CAP + 250)

@@ -352,3 +352,30 @@ func test_dev_talk_opens_a_shop_anywhere() -> void:
 		"NPC 205 has no script, shop or storage, or a talk is already open."
 	)
 	assert_eq(harness.step(admin), [refused] as Array[Dictionary])
+
+
+## /loot goes through the same pickup: at the meso cap a meso drop stays.
+func test_loot_at_the_meso_cap_leaves_meso_drops() -> void:
+	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
+	admin.character.stats.meso = 1000
+	harness.send(admin, Packet.meso_drop(100, 0, 0))
+	harness.step(admin)
+	harness.tick(1000)
+	admin.character.stats.meso = ServerCharacter.MESO_CAP
+	assert_has(_run(admin, "/loot"), _line("Picked up 0 drops (those that fit)."))
+	assert_eq(admin.field.drops.size(), 1)
+	assert_eq(admin.character.stats.meso, ServerCharacter.MESO_CAP)
+
+
+## /uptime on a channel without a world counts the channel's own server time.
+func test_uptime_on_a_lone_channel() -> void:
+	var lone := GameServer.new()
+	var session: ClientSession = lone.connect_client(Harness.make_stats("Lone"))
+	session.local = true
+	session.send_to_server(Packet.enter_field(Helpers.HENESYS, { }))
+	lone.tick(30)
+	session.take_from_server()
+	lone.tick(65000)
+	session.send_to_server(Packet.command("/uptime"))
+	lone.tick(30)
+	assert_eq(Harness.take(session), [_line("Server uptime: 0d 0h 1m 5s.")] as Array[Dictionary])
