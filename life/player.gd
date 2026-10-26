@@ -10,6 +10,7 @@ signal damage_taken(hp_damage: int, mp_damage: int, line: int, line_count: int)
 ## A skill's HP / MP cost was taken locally.
 signal cost_paid(hp_cost: int, mp_cost: int)
 ## The character entered [param portal], by pressing up or by touching it ([param touched]).
+@warning_ignore("unused_signal")
 signal portal_entered(portal: PortalData, touched: bool)
 ## An attack played (the field tests reactors with it).
 signal swung(swing: CharacterAttack.Swing)
@@ -22,27 +23,6 @@ signal furniture_stood
 
 ## How long attacking, a skill or a hit holds the battle locks (login-and-channels.md "Channel change").
 const BATTLE_LOCK_MS: int = 5000
-## A portal teleport lands this far above the target portal, and another can't start until this long after
-## it (field.md Portals 6).
-const TELEPORT_DROP: int = 10
-const TELEPORT_COOLDOWN_MS: int = 120
-## Teleport's search reach above / below, its foothold-end margin and nudge, and how much each walk-back step grows
-## (skills.md 46).
-const TELEPORT_SEARCH: int = 80
-const TELEPORT_EDGE: int = 5
-const TELEPORT_NUDGE: int = 10
-const TELEPORT_STEP: int = 2
-## The process Teleport's lockout blocks (none live; skills.md 5.4).
-const TELEPORT_LOCKOUT_PROCESS: int = 8
-## Rush's dash (skills.md 25): vx = range / this, px per tick; this many full-speed steps, each finding the floor
-## within this band; then this many steps slowing by this factor (each band |vx|).
-const RUSH_SPEED_DIVISOR: int = 6
-const RUSH_FIRST_STEPS: int = 3
-const RUSH_FIRST_BAND: int = 30
-const RUSH_SLOW_STEPS: int = 6
-const RUSH_SLOWDOWN: float = 0.8
-## Effect shown on the character when a portal teleports it (Effect/BasicEff.img).
-const TELEPORT_EFFECT: String = "Teleport"
 ## SP 2464: what a transformed character can't do.
 const MORPH_BLOCKED: String = "Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
 ## The weapons Soul Arrow shoots for (bows and crossbows).
@@ -232,8 +212,6 @@ var _bullet_used: Array = []
 var _last_cost_message_ms: int = -COST_MESSAGE_GAP_MS
 ## The attack key asked to leave Dark Sight; no more asks until the server answers.
 var _dark_sight_cancel_sent: bool = false
-## The touch portal the character stood in at the last update (none: null).
-var _touched_portal: PortalData
 
 var controller: PlayerMovementController
 ## Sends a message to the server (set by the field); without one the character plays offline.
@@ -263,11 +241,6 @@ var bullet: BulletData
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
 var last_attack_ms: int = -1
-## A Rush dash: where it lands and when (−1: none).
-var _dash_steps: Array[Vector2i] = []
-var _dashing: bool = false
-## The map's obstacles, as the field last passed them ([method check_obstacles]); a Rush dash stops on one.
-var _obstacles: Array[MapObject] = []
 ## Sub-skills waiting to fire.
 var _sub_skills: Array[SubSkill] = []
 ## Shots in flight or about to leave: each [CharacterAttack.Shot] with when it leaves and its view (once
@@ -275,6 +248,8 @@ var _sub_skills: Array[SubSkill] = []
 var _shots: Array[ShotFlight] = []
 ## The map's portals, set by the field.
 var portals: PortalList
+## Teleports, Rush's dash and the portals.
+var mobility := PlayerMobility.new(self)
 ## Field time of the latest tick.
 var field_time_ms: int = 0
 ## When the last attack or skill started (-1 before the first).
@@ -301,11 +276,6 @@ var frozen_field: bool:
 		return input.frozen_field
 	set(value):
 		input.frozen_field = value
-## A portal teleport waiting for the next update (CUserLocal +0x2B18), where it lands, and until when another
-## can't start (+0x2B2C).
-var _teleport_pending: bool = false
-var _teleport_target := Vector2i.ZERO
-var _teleport_cooldown_until_ms: int = 0
 
 
 ## Creates the controller in [param space] and stands the character at ([param x], [param y]), dropping it
@@ -337,7 +307,8 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	controller.dead = stats.hp <= 0
 	if not _sub_skills.is_empty():
 		_fire_sub_skills(now_ms, mobs)
-	_step_dash()
+	if mobility.step_dash():
+		_track(controller)
 	var attack: bool = input.take_attack_request()
 	var skill: int = input.take_skill_request()
 	if attack and not is_stunned():
@@ -366,9 +337,10 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 		controller.set_input(int(input.is_held(&"move_right")) - int(input.is_held(&"move_left")), vertical)
 	controller.work(elapsed_ms)
 	if not controller.dead and not is_stunned():
-		_enter_touched_portal()
-		_enter_key_portal()
-	_land_teleport()
+		mobility.enter_touched_portal()
+		mobility.enter_key_portal()
+	if mobility.land_teleport():
+		_track(controller)
 	avatar.show_move_action(controller.move_action)
 	avatar.advance(elapsed_ms, controller.input_y != 0)
 	_place_quest_bulb()
@@ -464,7 +436,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		_try_buff(skill_id, now_ms)
 		return
 	if skill_id in SkillData.TELEPORT_SKILLS:
-		_try_teleport_skill(skill_id, now_ms)
+		mobility.try_teleport_skill(skill_id, now_ms)
 		return
 	if skill_id == SkillData.HEAL:
 		_try_heal(now_ms, mobs)
@@ -473,7 +445,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
 	# Attack skills may cut a playing attack short; Three Snails can't (skills.md 5.7 table; Phase 3 audit LIF-07).
 	var during_action: bool = skill != null and skill.id != SkillData.THREE_SNAILS
-	if skill == null or not _passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true, during_action):
+	if skill == null or not passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true, during_action):
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
@@ -491,10 +463,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		_show_refusal(COOLDOWN_MESSAGE, now_ms)
 		return
 	# Teleport's 120 ms lockout blocks only process-8 skills (skills.md 5.4; none live).
-	if (
-		TELEPORT_LOCKOUT_PROCESS in skill.get_process_types()
-		and (field_time_ms - _teleport_cooldown_until_ms < 0 or _teleport_pending)
-	):
+	if (PlayerMobility.TELEPORT_LOCKOUT_PROCESS in skill.get_process_types() and mobility.is_teleport_locked()):
 		return
 	if not _fits_skill_weapon(skill, now_ms):
 		return
@@ -510,7 +479,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	if not legacy and not _can_count_same_spot(skill):
 		return
-	if not _can_pay(skill, skill_level, now_ms):
+	if not can_pay(skill, skill_level, now_ms):
 		return
 	# A Final Attack goes only while CTS 101 names it: by hand it fails silently (skills.md 5.10, 43).
 	if skill.is_final_attack() and stats.temporary.get_n(TemporaryStats.FINAL_ATTACK) != skill_id:
@@ -618,7 +587,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 					stats.job,
 				)
 				if swing != null:
-					_start_rush_dash(skill.get_value(skill_level, "range"), facing_left)
+					mobility.start_rush_dash(skill.get_value(skill_level, "range"), facing_left)
 			else:
 				swing = CharacterAttack.start(
 					weapon,
@@ -637,7 +606,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 	if swing == null:
 		return
 	if swing.skill != null:
-		_pay(hp_cost, mp_cost)
+		pay(hp_cost, mp_cost)
 		# Each Final Attack cast clears CTS 101; the server sets it again for the next proc (skills.md 42).
 		if skill.is_final_attack():
 			stats.temporary.reset_stat(TemporaryStats.FINAL_ATTACK, skill_id)
@@ -669,7 +638,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	if skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD:
 		return
 	# Before the toggle step: a banned Dark Sight can't be recast off here either.
-	if not _passes_field_gate(skill, now_ms):
+	if not passes_field_gate(skill, now_ms):
 		return
 	if now_ms < _buff_request_until_ms or now_ms < int(_skill_reuse_until_ms.get(skill_id, now_ms)):
 		return
@@ -686,7 +655,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	if skill_id in TemporaryStats.TOGGLES and not stats.temporary.get_stats_of(skill_id).is_empty():
 		send_request(Packet.skill_cancel(skill_id))
 		return
-	if not _can_pay(skill, skill_level, now_ms):
+	if not can_pay(skill, skill_level, now_ms):
 		return
 	var hp_cost: int = skill.get_value(skill_level, "hpCon")
 	var mp_cost: int = skill.get_value(skill_level, "mpCon")
@@ -701,7 +670,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	if action != &"":
 		avatar.play_once(action, facing_left)
 	play_skill_effect(skill.effect, not facing_left)
-	_pay(hp_cost, mp_cost)
+	pay(hp_cost, mp_cost)
 	var at: Vector2i = controller.get_position()
 	_check_same_spot(skill, skill_level)
 	play_skill_use_sound(skill_id, skill_level)
@@ -717,8 +686,8 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	var skill_level: int = stats.get_skill_level(SkillData.HEAL)
 	var skill: SkillData = Assets.skill(SkillData.HEAL) if skill_level > 0 else null
 	if (
-		skill == null or not _can_attack(now_ms) or not _passes_field_gate(skill, now_ms)
-		or not _fits_skill_weapon(skill, now_ms) or not _can_pay(skill, skill_level, now_ms)
+		skill == null or not _can_attack(now_ms) or not passes_field_gate(skill, now_ms)
+		or not _fits_skill_weapon(skill, now_ms) or not can_pay(skill, skill_level, now_ms)
 	):
 		return
 	var facing_left: bool = MoveAction.is_facing_left(controller.move_action)
@@ -736,111 +705,11 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	)
 	if swing == null:
 		return
-	_pay(0, skill.get_value(skill_level, "mpCon"))
+	pay(0, skill.get_value(skill_level, "mpCon"))
 	play_skill_effect(skill.effect, not facing_left)
 	_play_swing(swing, now_ms)
 	var at: Vector2i = controller.get_position()
 	send_request(Packet.skill_use(SkillData.HEAL, skill_level, at.x, at.y, get_party_mask.call(skill, skill_level)))
-
-
-## Teleport (skills.md 44-49): the arrow keys give the direction (none: it fails); the target is found by
-## [method _find_teleport_target]; then the Teleport effect plays at the origin, the skill-use request goes out with
-## the position before the jump, a 120 ms lockout starts, and the character moves there on the next frame. No
-## exclusive-request gap and no reuse delay.
-func _try_teleport_skill(skill_id: int, now_ms: int) -> void:
-	var skill_level: int = stats.get_skill_level(skill_id)
-	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	if (
-		skill == null or MoveAction.get_action(controller.move_action) == MoveAction.DEAD or _teleport_pending
-		or field_time_ms - _teleport_cooldown_until_ms < 0 or not _passes_field_gate(skill, now_ms)
-	):
-		return
-	var dx: int = int(input.is_held(&"move_right")) - int(input.is_held(&"move_left"))
-	var dy: int = int(input.is_held(&"move_down")) - int(input.is_held(&"move_up"))
-	if controller.reversed_controls:
-		dx = -dx
-		dy = -dy
-	if dx == 0 and dy == 0:
-		return
-	if not _can_pay(skill, skill_level, now_ms):
-		return
-	var at: Vector2i = controller.get_position()
-	var distance: int = skill.get_value(skill_level, "range")
-	var target: Variant = null
-	# With a horizontal and a vertical key held, up / down wins when it has a landing (the user's choice; CW always
-	# goes horizontally, skills.md 45); a vertical move that would land in place doesn't count.
-	if dx != 0 and dy != 0:
-		target = _find_teleport_target(distance, 0, dy)
-		if target != null and (target as Vector2i).y == at.y - 1:
-			target = null
-	if target == null:
-		target = _find_teleport_target(distance, dx, dy)
-	if target == null:
-		return
-	_pay(0, skill.get_value(skill_level, "mpCon"))
-	var effects: SpriteAnimationSetData = Assets.basic_effects()
-	if effects != null:
-		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
-	play_skill_use_sound(skill_id, skill_level)
-	send_request(Packet.skill_use(skill_id, skill_level, at.x, at.y))
-	_teleport_cooldown_until_ms = now_ms + TELEPORT_COOLDOWN_MS
-	_teleport_pending = true
-	_teleport_target = target
-
-
-## Where Teleport lands (skills.md 46-48), or null: horizontally range px along [param dx] on the nearer foothold
-## within 80 px below or above (ties below); when neither is there it walks back toward the character in growing
-## steps (2, 4, 6 … px) for one below (failing past the character), nudged 10 px in when within 5 px of that
-## foothold's far end (Phase 4 audit P4-11); up, the foothold below (x, y − range), different from the current one
-## and above it; down, the floor at or above (x, y + range), different and not above it. The landing is the
-## foothold's height − 1.
-func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
-	var space: PhysicalSpace = controller.space
-	var x: int = int(controller.x)
-	var y: int = int(controller.y)
-	var current: Foothold = controller.foothold
-	if dx != 0:
-		var tx: int = x + distance * dx
-		var below: Array = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
-		var above: Array = space.find_floor_at_or_above(tx, y, y - TELEPORT_SEARCH)
-		if below[0] != null and (above[0] == null or int(below[1]) - y <= y - int(above[1])):
-			return Vector2i(tx, int(below[1]) - 1)
-		if above[0] != null:
-			return Vector2i(tx, int(above[1]) - 1)
-		var step: int = TELEPORT_STEP
-		while true:
-			tx -= step * dx
-			step += TELEPORT_STEP
-			if (tx - x) * dx < 0:
-				return null
-			below = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
-			if below[0] == null:
-				continue
-			var foothold: Foothold = below[0]
-			if dx > 0 and foothold.x2 - tx <= TELEPORT_EDGE:
-				tx -= TELEPORT_NUDGE
-			elif dx < 0 and tx - foothold.x1 <= TELEPORT_EDGE:
-				tx += TELEPORT_NUDGE
-			else:
-				return Vector2i(tx, int(below[1]) - 1)
-			# The nudged x searches again for the foothold below it (P4-14).
-			below = space.find_foothold_below(tx, y, y + TELEPORT_SEARCH)
-			if below[0] == null:
-				return null
-			return Vector2i(tx, int(below[1]) - 1)
-	if dy < 0:
-		var up: Array = space.find_foothold_below(x, y - distance)
-		if up[0] != null and up[0] != current and int(up[1]) < y:
-			# CW cancels the vertical move when nothing blocks the line from the landing down to the character
-			# (IsLineClear; skills.md 47): it lands where it stands.
-			if space.find_line_block(x, int(up[1]) - 1, x, y - 1, controller.group).is_empty():
-				return Vector2i(x, y - 1)
-			return Vector2i(x, int(up[1]) - 1)
-		return null
-	var down: Array = space.find_floor_at_or_above(x, y + distance)
-	if down[0] != null and down[0] != current and int(down[1]) >= y:
-		return Vector2i(x, int(down[1]) - 1)
-	return null
 
 
 ## A snapshot of the character in its current pose that grows to [constant AFTERIMAGE_SCALE] times its size and
@@ -955,7 +824,7 @@ func _show_notice(text: String, now_ms: int) -> void:
 ## The map's skill gate (skills.md 5.2): movement skills on a "Limit Skill" map, skills the map's "noSkill" bans
 ## (by id or the skill's job level) and, on an "only movement skills" map, every other skill are refused with
 ## a chat error line.
-func _passes_field_gate(skill: SkillData, now_ms: int) -> bool:
+func passes_field_gate(skill: SkillData, now_ms: int) -> bool:
 	var limit: int = map_info.field_limit if map_info != null else 0
 	var moving: bool = is_movement_skill(skill)
 	if moving and limit & MapInfoData.FieldLimit.LIMIT_MOVE_SKILLS:
@@ -1004,7 +873,7 @@ func _show_refusal(text: String, now_ms: int) -> void:
 
 
 ## Takes a skill's cost locally (the server's stat change follows) and tells the pet's pouches.
-func _pay(hp_cost: int, mp_cost: int) -> void:
+func pay(hp_cost: int, mp_cost: int) -> void:
 	stats.hp -= hp_cost
 	stats.mp -= mp_cost
 	cost_paid.emit(hp_cost, mp_cost)
@@ -1012,7 +881,7 @@ func _pay(hp_cost: int, mp_cost: int) -> void:
 
 ## Whether the character can pay [param skill]'s cost at [param skill_level] (skills.md 8): HP above "hpCon", MP at
 ## least "mpCon", the item cost held; otherwise the matching message (at most every 2 s).
-func _can_pay(skill: SkillData, skill_level: int, now_ms: int) -> bool:
+func can_pay(skill: SkillData, skill_level: int, now_ms: int) -> bool:
 	var hp_cost: int = skill.get_value(skill_level, "hpCon")
 	var text: String = ""
 	if hp_cost > 0 and hp_cost >= stats.hp:
@@ -1069,6 +938,16 @@ func refuse_while_morphed() -> bool:
 		return false
 	show_message.call(MORPH_BLOCKED)
 	return true
+
+
+## Starts a teleport to portal [param target] ([method PlayerMobility.teleport_to]); true when it started.
+func teleport_to(target: PortalData) -> bool:
+	return mobility.teleport_to(target)
+
+
+## Whether a Rush dash runs ([method PlayerMobility.is_dashing]): hits are ignored meanwhile.
+func is_dashing() -> bool:
+	return mobility.is_dashing()
 
 
 ## The server ended skill [param skill_id]'s cooldown, which also ends its reuse delay.
@@ -1409,7 +1288,7 @@ func _update_shots(frame_ms: int) -> void:
 
 ## Tests the map's obstacles ([method PlayerHits.check_obstacles]); a Rush dash stops on them.
 func check_obstacles(obstacles: Array[MapObject]) -> void:
-	_obstacles = obstacles
+	mobility.obstacles = obstacles
 	hits.check_obstacles(obstacles)
 
 
@@ -1541,23 +1420,6 @@ func send_request(message: Dictionary) -> void:
 		send_message.call(message)
 
 
-## Starts a teleport to [param target] (a portal of this map), landing on the next update unless one is
-## already waiting or the last ended under [constant TELEPORT_COOLDOWN_MS] ago, or nothing lies below it
-## (CUserLocal 0x957B74). Returns true when it started.
-func teleport_to(target: PortalData) -> bool:
-	if target == null or _teleport_pending or field_time_ms - _teleport_cooldown_until_ms < 0:
-		return false
-	var landing := Vector2i(target.x, target.y - TELEPORT_DROP)
-	if controller.space.find_foothold_below(landing.x, landing.y)[0] == null:
-		return false
-	_teleport_pending = true
-	_teleport_target = landing
-	var effects: SpriteAnimationSetData = Assets.basic_effects()
-	if effects != null:
-		OneShotEffect.play(self, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
-	return true
-
-
 ## A Booster's x (−2) while its weapon list holds the worn weapon, else 0 (combat.md 7).
 func _get_booster_bonus() -> int:
 	if not stats.temporary.has_stat(TemporaryStats.BOOSTER):
@@ -1565,111 +1427,6 @@ func _get_booster_bonus() -> int:
 	var booster: SkillData = Assets.skill(stats.temporary.get_reason(TemporaryStats.BOOSTER))
 	var weapon_type: int = WeaponAttack.get_weapon_type(weapon.id) if weapon != null else 0
 	return stats.temporary.get_n(TemporaryStats.BOOSTER) if booster != null and booster.fits_weapon(weapon_type) else 0
-
-
-## Rush's dash (skills.md 25): a dash queue played one step per 30 ms tick. vx = ±trunc(range / 6) px per tick:
-## three steps of vx (a floor band of 30 px), then six of vx = trunc(vx × 0.8) (a band of |vx|): ±116 px at range 130,
-## ±144 at 150. Every hit is ignored while it runs ([method is_dashing]).
-func _start_rush_dash(distance: int, facing_left: bool) -> void:
-	@warning_ignore("integer_division")
-	var vx: int = (-1 if facing_left else 1) * (distance / RUSH_SPEED_DIVISOR)
-	_dash_steps.clear()
-	for index: int in RUSH_FIRST_STEPS:
-		_dash_steps.append(Vector2i(vx, RUSH_FIRST_BAND))
-	for index: int in RUSH_SLOW_STEPS:
-		vx = int(vx * RUSH_SLOWDOWN)
-		_dash_steps.append(Vector2i(vx, absi(vx)))
-	_dashing = true
-
-
-## Whether a Rush dash runs (its steps, and the tick after the last): hits are ignored meanwhile (SetDamaged's
-## exit; skills.md 25).
-func is_dashing() -> bool:
-	return _dashing
-
-
-## Plays one step of a running Rush dash (skills.md 25): x moves by the step's vx and y follows the nearer floor below
-## or above within the step's band (a tie goes below), 1 px over it, x exactly on a foothold chain's end nudged 1 px
-## inward; without a floor there (an edge, a gap, a step higher than the band), on an obstacle's rect (the new point,
-## M) or at a collision portal the dash ends without moving. Walls aren't tested. The tick after the last step ends
-## it. The character is attached to the floor it found (M: CW's foothold resync after the dash isn't traced).
-func _step_dash() -> void:
-	if not _dashing:
-		return
-	if _dash_steps.is_empty():
-		_dashing = false
-		return
-	var step: Vector2i = _dash_steps.pop_front()
-	var space: PhysicalSpace = controller.space
-	var x: int = int(controller.x) + step.x
-	var y: int = int(controller.y)
-	var below: Array = space.find_foothold_below(x, y, y + step.y)
-	var above: Array = space.find_floor_at_or_above(x, y, y - step.y)
-	var chosen: Array = []
-	if below[0] != null and (above[0] == null or int(below[1]) - y <= y - int(above[1])):
-		chosen = below
-	elif above[0] != null:
-		chosen = above
-	if chosen.is_empty() or _blocks_dash(x, int(chosen[1])):
-		_dash_steps.clear()
-		return
-	var landing: Foothold = chosen[0]
-	if landing.prev == null and x == mini(landing.x1, landing.x2):
-		x += 1
-	elif landing.next == null and x == maxi(landing.x1, landing.x2):
-		x -= 1
-	controller.place(x, int(chosen[1]), 0.0, 0.0, controller.move_action, landing)
-	_track(controller)
-
-
-## Whether a Rush dash step to ([param x], [param y]) stops: on a field obstacle's rect or a collision (touch)
-## portal (skills.md 25).
-func _blocks_dash(x: int, y: int) -> bool:
-	if portals != null and portals.find_touch_portal(x, y) != null:
-		return true
-	for obstacle: MapObject in _obstacles:
-		if is_instance_valid(obstacle) and obstacle.get_obstacle_box().has_point(Vector2i(x, y - 1)):
-			return true
-	return false
-
-
-## Whether pressing up may enter a portal: alive and no attack or skill animation playing (field.md Portals 1-2;
-## the old "on a ladder or rope" check was a misnamed one-time-action check); no foothold is needed.
-func can_enter_portal() -> bool:
-	return not (avatar.is_playing_once() or MoveAction.get_action(controller.move_action) == MoveAction.DEAD)
-
-
-## Uses the portal the character stands on while Up is held, checked every update: key-down events alone miss
-## it, since holding left or right stops the OS from repeating Up (live CW enters a portal walked into with Up
-## held).
-func _enter_key_portal() -> void:
-	if portals == null or not input.is_held(&"move_up") or not can_enter_portal():
-		return
-	var portal: PortalData = portals.find_key_portal(int(controller.x), int(controller.y))
-	if portal != null:
-		portal_entered.emit(portal, false)
-
-
-## Enters the touch portal the character stands in, if any (0x94DAC6, every update).
-func _enter_touched_portal() -> void:
-	var portal: PortalData = (
-		portals.find_touch_portal(int(controller.x), int(controller.y)) if portals != null else null
-	)
-	# One request per touch: standing on it doesn't ask again (Phase 3 audit FLD-01).
-	if portal != null and portal != _touched_portal:
-		portal_entered.emit(portal, true)
-	_touched_portal = portal
-
-
-## Lands a pending teleport: the character moves there, stops and falls onto the ground below, shown there
-## at once (0x94E5E5).
-func _land_teleport() -> void:
-	if not _teleport_pending:
-		return
-	_teleport_pending = false
-	_teleport_cooldown_until_ms = field_time_ms + TELEPORT_COOLDOWN_MS
-	controller.move_to(_teleport_target.x, _teleport_target.y)
-	_track(controller)
 
 
 ## Ignores [param action] while held for a while ([method PlayerInput.hold_off]).
