@@ -477,13 +477,18 @@ func load_map(id: int) -> void:
 
 ## Asks the server to transfer the character through [param portal] (field.md "Portals and map transfer" 3-4,
 ## 9): the client is locked until the server sends it on (SET_FIELD) or refuses (TRANSFER_IGNORED).
-func request_transfer(portal: PortalData) -> void:
+## [param with_sound] false: a reserved transfer, whose sound played as Up was pressed.
+func request_transfer(portal: PortalData, with_sound: bool = true) -> void:
 	if not _send_exclusive(
 		TransferPackets.transfer_field(portal.portal_name, int(player.controller.x), int(player.controller.y))
 	):
 		return
-	# The "Portal" sound follows a sent request, except for changeable portals (field.md Portals 8; Phase 3 audit
-	# FLD-01).
+	if with_sound:
+		_play_portal_sound(portal)
+
+
+## The "Portal" sound, except for changeable portals (field.md Portals 8; Phase 3 audit FLD-01).
+func _play_portal_sound(portal: PortalData) -> void:
 	if portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES and portal.type != PortalList.Type.SCRIPT_NEXT_STAGE:
 		Sfx.play(self, "Game/Portal")
 
@@ -586,7 +591,10 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 		request_transfer(portal)
 	else:
 		# Checked on the next update (field.md Portals 4), so a character walking through with Up held is still on
-		# the portal (live CW enters it; the 510 ms flush alone would miss it: accuracy.md P3-07).
+		# the portal (live CW enters it; the 510 ms flush alone would miss it: accuracy.md P3-07). The sound plays now,
+		# as Up is pressed, not when the request goes out (the user, live 2026-10-27).
+		if _reserved_portal != portal:
+			_play_portal_sound(portal)
 		_reserved_portal = portal
 
 
@@ -631,7 +639,7 @@ func _on_move_path_sent() -> void:
 	var reserved: PortalData = _reserved_portal
 	_reserved_portal = null
 	if transfer_ready:
-		request_transfer(reserved)
+		request_transfer(reserved, false)
 
 
 ## Replaces the current map with the transfer's target, the character arriving at the target portal (or the
