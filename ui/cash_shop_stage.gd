@@ -755,8 +755,8 @@ func _show_inventory() -> void:
 ## The panel's "No items found." cover (the icon and its text at noResultText), the slot art hidden: only for a
 ## search that matches nothing. An empty panel still shows its slots (the user, live 2026-10-27).
 func _show_no_result(group: Control, empty: bool) -> void:
-	var search: LineEdit = group.get_node_or_null(^"Search") as LineEdit
-	empty = empty and search != null and not search.text.strip_edges().is_empty()
+	var filter: LineEdit = group.get_node_or_null(^"Search") as LineEdit
+	empty = empty and filter != null and not filter.text.strip_edges().is_empty()
 	(group.get_node(^"canvas_itemSlot") as CanvasItem).visible = not empty
 	(group.get_node(^"canvas_noResult") as CanvasItem).visible = empty
 	(group.get_node(^"NoResultText") as CanvasItem).visible = empty
