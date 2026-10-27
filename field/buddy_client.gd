@@ -154,7 +154,7 @@ func send_chat(text: String) -> void:
 	if recipients.is_empty():
 		hud.chat_log.add_line(NO_BUDDIES, ChatType.BUDDY)
 		return
-	send(ChatPackets.group_chat(Packet.GROUP_BUDDY, recipients, text))
+	send(ChatPackets.group_chat(ChatPackets.GROUP_BUDDY, recipients, text))
 	hud.chat_log.add_chat_line(
 		CHAT_LINE % [field.player_stats.character_name, text],
 		ChatType.BUDDY,

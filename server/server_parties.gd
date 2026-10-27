@@ -146,7 +146,7 @@ func relay_chat(session: ClientSession, message: Dictionary) -> void:
 		if recipient != null and recipient != session and party.has_member(recipient.character.id):
 			recipient.send_to_client(
 				ChatPackets.group_chat_line(
-					Packet.GROUP_PARTY,
+					ChatPackets.GROUP_PARTY,
 					session.character.id,
 					session.character.stats.character_name,
 					text,

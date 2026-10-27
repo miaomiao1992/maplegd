@@ -288,8 +288,6 @@ const PARTY_HP: int = CLONE_OP_BASE + 109
 ## to each recipient ("kind", "character_id", "name", "text"); the sender logs its own line, so it isn't echoed.
 const GROUP_CHAT: int = CLONE_OP_BASE + 110
 const GROUP_CHAT_LINE: int = CLONE_OP_BASE + 111
-const GROUP_BUDDY: int = 0
-const GROUP_PARTY: int = 1
 ## Whispers and find (social.md "Whispers and find"): the request ("target", "text"), its result ("target", "found"),
 ## an arriving whisper ("name", "channel", "channel_name", "same_channel", "text"), a find request ("target") and its
 ## answer ("target", "kind" [FindPackets], "map_id", "channel").

@@ -324,7 +324,7 @@ func test_buddy_chat_reaches_buddies_who_list_you_back() -> void:
 	befriend(ann, ben)
 	add(ann, "Cid")
 	var line: Dictionary = ChatPackets.group_chat(
-		Packet.GROUP_BUDDY,
+		ChatPackets.GROUP_BUDDY,
 		[ann.character.id, ben.character.id, cid.character.id],
 		"hello there",
 	)
@@ -332,7 +332,7 @@ func test_buddy_chat_reaches_buddies_who_list_you_back() -> void:
 	assert_eq(replies[0], [] as Array[Dictionary])
 	assert_eq(
 		replies[1],
-		[ChatPackets.group_chat_line(Packet.GROUP_BUDDY, ann.character.id, "Ann", "hello there")],
+		[ChatPackets.group_chat_line(ChatPackets.GROUP_BUDDY, ann.character.id, "Ann", "hello there")],
 	)
 	assert_eq(replies[2], [] as Array[Dictionary], "Cid hasn't accepted")
 

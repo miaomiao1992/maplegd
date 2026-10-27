@@ -200,7 +200,7 @@ func relay_chat(session: ClientSession, message: Dictionary) -> void:
 		):
 			other.send_to_client(
 				ChatPackets.group_chat_line(
-					Packet.GROUP_BUDDY,
+					ChatPackets.GROUP_BUDDY,
 					session.character.id,
 					session.character.stats.character_name,
 					text,

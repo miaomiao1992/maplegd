@@ -323,14 +323,14 @@ func _on_group_chat_line(message: Dictionary) -> void:
 	if field.buddy_client.is_blacklisted(str(message["name"])):
 		return
 	# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
-	if int(message["kind"]) == Packet.GROUP_BUDDY and GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT):
+	if int(message["kind"]) == ChatPackets.GROUP_BUDDY and GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT):
 		hud.chat_log.add_chat_line(
 			BuddyClient.CHAT_LINE % [message["name"], message["text"]],
 			ChatType.BUDDY,
 			str(message["name"]),
 			str(message["text"]),
 		)
-	if int(message["kind"]) == Packet.GROUP_PARTY:
+	if int(message["kind"]) == ChatPackets.GROUP_PARTY:
 		var line: String = PartyClient.CHAT_LINE % [message["name"], message["text"]]
 		hud.chat_log.add_chat_line(line, ChatType.PARTY, str(message["name"]), str(message["text"]))
 		show_balloon(int(message["character_id"]), line)

@@ -230,7 +230,7 @@ func send_chat(text: String) -> bool:
 	if recipients.is_empty():
 		_system_line(NO_MEMBER_ONLINE)
 		return false
-	send(ChatPackets.group_chat(Packet.GROUP_PARTY, recipients, text))
+	send(ChatPackets.group_chat(ChatPackets.GROUP_PARTY, recipients, text))
 	hud.chat_log.add_chat_line(
 		CHAT_LINE % [field.player_stats.character_name, text],
 		ChatType.PARTY,

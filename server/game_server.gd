@@ -931,9 +931,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.FIND:
 			ServerWhispers.find(world, session, message)
 		Packet.GROUP_CHAT:
-			if world != null and int(message.get("kind", -1)) == Packet.GROUP_PARTY:
+			if world != null and int(message.get("kind", -1)) == ChatPackets.GROUP_PARTY:
 				world.parties.relay_chat(session, message)
-			elif world != null and int(message.get("kind", -1)) == Packet.GROUP_BUDDY:
+			elif world != null and int(message.get("kind", -1)) == ChatPackets.GROUP_BUDDY:
 				world.buddies.relay_chat(session, message)
 		Packet.CHARACTER_INFO_REQUEST:
 			ServerFame.request_info(self, session, message)
