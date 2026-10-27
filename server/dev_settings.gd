@@ -23,7 +23,9 @@ var freeze_pet: bool = false
 ## Final stat values that replace the computed ones ([member CharacterStats.overrides]): name → value.
 var stat_overrides: Dictionary = { }
 ## The attack speed every swing uses (0-12), -1 for the weapon's own.
-var attack_speed: int = -1
+## The swings' speed override ([constant WeaponAttack.SPEED_OVERRIDE_OFF] for none; saved as
+## "attack_speed_override", so the old "attack_speed" key, where -1 meant none, is left behind).
+var attack_speed: int = WeaponAttack.SPEED_OVERRIDE_OFF
 ## No EXP at all (/toggleexp).
 var no_exp: bool = false
 ## How long a killed mob takes to come back on the admin's map (ms; every spawn point, bosses included, and the
@@ -38,7 +40,7 @@ func to_dictionary() -> Dictionary:
 	for key: String in RATES + FLAGS:
 		values[key] = get(key)
 	values["stat_overrides"] = stat_overrides.duplicate()
-	values["attack_speed"] = attack_speed
+	values["attack_speed_override"] = attack_speed
 	values["respawn_ms"] = respawn_ms
 	return values
 
@@ -56,7 +58,12 @@ func apply(values: Dictionary) -> void:
 		for key: Variant in values["stat_overrides"]:
 			if str(key) in CharacterStats.OVERRIDABLE:
 				stat_overrides[str(key)] = int(values["stat_overrides"][key])
-	if values.has("attack_speed"):
-		attack_speed = clampi(int(values["attack_speed"]), -1, WeaponAttack.CLASSIC_WORLD_MAX_SPEED)
+	if values.has("attack_speed_override"):
+		var speed: int = int(values["attack_speed_override"])
+		attack_speed = (
+			WeaponAttack.SPEED_OVERRIDE_OFF
+			if speed < WeaponAttack.MIN_OVERRIDE_SPEED
+			else mini(speed, WeaponAttack.MAX_OVERRIDE_SPEED)
+		)
 	if values.has("respawn_ms"):
 		respawn_ms = clampi(int(values["respawn_ms"]), -1, RESPAWN_MAX_MS)

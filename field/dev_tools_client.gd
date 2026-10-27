@@ -63,7 +63,11 @@ func _on_dev_state(message: Dictionary) -> void:
 ## The server's stat overrides and attack speed, applied to this client's own stats and swings.
 func _apply_overrides() -> void:
 	var overrides: Dictionary = settings.get("stat_overrides", { }) if admin else { }
-	WeaponAttack.override_speed = int(settings.get("attack_speed", -1)) if admin else -1
+	WeaponAttack.override_speed = (
+		int(settings.get("attack_speed_override", WeaponAttack.SPEED_OVERRIDE_OFF))
+		if admin
+		else WeaponAttack.SPEED_OVERRIDE_OFF
+	)
 	if field.player_stats != null:
 		field.player_stats.overrides = overrides.duplicate()
 	if field.player != null:

@@ -748,13 +748,23 @@ func _can_count_same_spot(skill: SkillData) -> bool:
 ## [constant REQUEST_GAP_MS] ago, and it isn't dead or climbing ([param rope_allowed]: skills test the rope later,
 ## after the air test).
 func _can_attack(now_ms: int, rope_allowed: bool = false, during_action: bool = false) -> bool:
-	if _last_request_ms >= 0 and now_ms - _last_request_ms < REQUEST_GAP_MS:
+	if _last_request_ms >= 0 and now_ms - _last_request_ms < _get_request_gap_ms():
 		return false
 	return not (
 		(_player.avatar.is_playing_once() and not during_action)
 		or (_player.controller.ladder_rope != null and not rope_allowed)
 		or MoveAction.get_action(_player.controller.move_action) == MoveAction.DEAD
 	)
+
+
+## [constant REQUEST_GAP_MS], shortened (or lengthened) like the swings under an admin's attack speed override, so a
+## quick override attacks quickly too (the dev tools; the user, 2026-10-28).
+func _get_request_gap_ms() -> float:
+	if WeaponAttack.override_speed == WeaponAttack.SPEED_OVERRIDE_OFF:
+		return REQUEST_GAP_MS
+	# The override's scale (whatever speed is passed) over the default speed's own.
+	var default_scale: float = (WeaponAttack.DEFAULT_SPEED + WeaponAttack.SPEED_OFFSET) / WeaponAttack.SPEED_DIVISOR
+	return REQUEST_GAP_MS * WeaponAttack.get_speed_scale(WeaponAttack.DEFAULT_SPEED) / default_scale
 
 
 ## A ranged weapon's basic attack: a melee try reaching at most 65 px when [param melee_first] (kept without a

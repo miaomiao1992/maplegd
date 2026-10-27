@@ -67,28 +67,19 @@ func test_heal_restores_hp_and_mp() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	admin.character.stats.hp = 1
 	admin.character.stats.mp = 0
-	assert_eq(
-		_run(admin, "/HEAL"),
-		[CharacterPackets.stat_changed({ "hp": 50, "mp": 5 })] as Array[Dictionary],
-	)
+	assert_eq(_run(admin, "/HEAL"), [CharacterPackets.stat_changed({ "hp": 50, "mp": 5 })] as Array[Dictionary])
 
 
 func test_mesos_gives_and_takes() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	var target: ClientSession = harness.join("Target", Helpers.EMPTY_HOUSE, null, [], { }, 1)
-	assert_eq(
-		_run(admin, "/mesos target 500"),
-		[_line("Target now has 500 mesos.")] as Array[Dictionary],
-	)
+	assert_eq(_run(admin, "/mesos target 500"), [_line("Target now has 500 mesos.")] as Array[Dictionary])
 	assert_eq(Harness.take(target), [CharacterPackets.stat_changed({ "meso": 500 })] as Array[Dictionary])
 	_run(admin, "/mesos Target -900")
 	assert_eq(target.character.stats.meso, 0, "never below 0")
 	_run(admin, "/mesos Target 999999999999999")
 	assert_eq(target.character.stats.meso, ServerCharacter.MESO_CAP, "never past the meso cap")
-	assert_eq(
-		_run(admin, "/mesos Target lots"),
-		[_line("Usage: /mesos <name> <amount>")] as Array[Dictionary],
-	)
+	assert_eq(_run(admin, "/mesos Target lots"), [_line("Usage: /mesos <name> <amount>")] as Array[Dictionary])
 	assert_eq(_run(admin, "/mesos Nobody 5"), [_line("Nobody isn't online.")] as Array[Dictionary])
 
 
@@ -147,21 +138,12 @@ func test_notice_sets_the_ticker_for_everyone() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	var other: ClientSession = harness.join("Other", Helpers.EMPTY_HOUSE, null, [], { }, 1)
 	Harness.take(admin)
-	assert_eq(
-		_run(admin, "/notice Server maintenance soon"),
-		[ChatPackets.notice_ticker("Server maintenance soon")],
-	)
-	assert_eq(
-		Harness.take(other),
-		[ChatPackets.notice_ticker("Server maintenance soon")] as Array[Dictionary],
-	)
+	assert_eq(_run(admin, "/notice Server maintenance soon"), [ChatPackets.notice_ticker("Server maintenance soon")])
+	assert_eq(Harness.take(other), [ChatPackets.notice_ticker("Server maintenance soon")] as Array[Dictionary])
 	assert_eq(harness.world.ticker, "Server maintenance soon")
 	var late: ClientSession = Helpers.connect_to(harness, "Late")
 	var entry: Array[Dictionary] = Helpers.enter(harness, late, Helpers.HENESYS)
-	assert_eq(
-		Harness.first_op(entry, Packet.NOTICE_TICKER),
-		ChatPackets.notice_ticker("Server maintenance soon"),
-	)
+	assert_eq(Harness.first_op(entry, Packet.NOTICE_TICKER), ChatPackets.notice_ticker("Server maintenance soon"))
 	_run(admin, "/notice")
 	assert_eq(harness.world.ticker, "")
 
@@ -170,11 +152,7 @@ func test_online_lists_each_channel() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	harness.join("Other", Helpers.HENESYS, null, [], { }, 1)
 	Harness.take(admin)
-	var expected: Array[Dictionary] = [
-		_line("Windia-1: Admin"),
-		_line("Windia-2: Other"),
-		_line("2 online in Windia."),
-	]
+	var expected: Array[Dictionary] = [_line("Windia-1: Admin"), _line("Windia-2: Other"), _line("2 online in Windia.")]
 	assert_eq(_run(admin, "/online"), expected)
 
 
@@ -182,15 +160,9 @@ func test_getacc_saveall_and_setgm_without_a_database() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	var direct: Array[Dictionary] = [_line("Admin: account (none: a direct join).")]
 	assert_eq(_run(admin, "/getacc admin"), direct)
-	assert_eq(
-		_run(admin, "/getacc Nobody"),
-		[_line("No character named Nobody.")] as Array[Dictionary],
-	)
+	assert_eq(_run(admin, "/getacc Nobody"), [_line("No character named Nobody.")] as Array[Dictionary])
 	assert_eq(_run(admin, "/saveall"), [_line("Saved 1 characters.")] as Array[Dictionary])
-	assert_eq(
-		_run(admin, "/setgm someone"),
-		[_line("No account named someone.")] as Array[Dictionary],
-	)
+	assert_eq(_run(admin, "/setgm someone"), [_line("No account named someone.")] as Array[Dictionary])
 
 
 func test_addchannels_grows_the_world() -> void:
@@ -199,10 +171,7 @@ func test_addchannels_grows_the_world() -> void:
 	assert_eq(harness.world.channels.size(), 4)
 	assert_eq(replies[-1], _line("The world has 4 channels now."))
 	assert_eq(int(replies[0]["op"]), Packet.WORLD_LIST, "everyone gets the new list")
-	assert_eq(
-		_run(admin, "/addchannels 0"),
-		[_line("Usage: /addchannels <count>")] as Array[Dictionary],
-	)
+	assert_eq(_run(admin, "/addchannels 0"), [_line("Usage: /addchannels <count>")] as Array[Dictionary])
 
 
 func test_buffme_gives_the_party_buffs() -> void:
@@ -241,12 +210,7 @@ func test_dev_state_on_entry_hides_settings_from_players() -> void:
 
 func test_dev_settings_are_clamped_and_echoed() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	var settings: Dictionary = {
-		"exp_rate": 5000,
-		"god_mode": true,
-		"respawn_ms": -50,
-		"attack_speed": 99,
-	}
+	var settings: Dictionary = { "exp_rate": 5000, "god_mode": true, "respawn_ms": -50, "attack_speed_override": -50 }
 	harness.send(admin, DevPackets.dev(DevPackets.SETTINGS, { "settings": settings }))
 	var replies: Array[Dictionary] = harness.step(admin)
 	var dev: DevSettings = admin.character.dev
@@ -259,10 +223,7 @@ func test_dev_settings_are_clamped_and_echoed() -> void:
 
 func test_dev_stats_sets_base_stats_within_limits() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	harness.send(
-		admin,
-		DevPackets.dev(DevPackets.STATS, { "values": { "level": 500, "strength": 40, "job": 777 } }),
-	)
+	harness.send(admin, DevPackets.dev(DevPackets.STATS, { "values": { "level": 500, "strength": 40, "job": 777 } }))
 	var replies: Array[Dictionary] = harness.step(admin)
 	assert_eq(admin.character.stats.level, 200)
 	assert_eq(admin.character.stats.strength, 40)
@@ -281,46 +242,27 @@ func test_dev_warp_and_bad_map() -> void:
 
 func test_dev_spawn_and_item() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	harness.send(
-		admin,
-		DevPackets.dev(DevPackets.SPAWN, { "mob_id": Helpers.MOB_TUTORIAL, "count": 3 }),
-	)
+	harness.send(admin, DevPackets.dev(DevPackets.SPAWN, { "mob_id": Helpers.MOB_TUTORIAL, "count": 3 }))
 	var spawned: Array[Dictionary] = harness.step(admin)
 	assert_eq(admin.field.mobs.size(), 3)
 	assert_eq(Harness.with_op(spawned, Packet.MOB_ENTER_FIELD).size(), 3)
 	harness.send(admin, DevPackets.dev(DevPackets.SPAWN, { "mob_id": 123456, "count": 1 }))
-	assert_eq(
-		harness.step(admin),
-		[CharacterPackets.notice("Mob 123456 doesn't exist.")] as Array[Dictionary],
-	)
+	assert_eq(harness.step(admin), [CharacterPackets.notice("Mob 123456 doesn't exist.")] as Array[Dictionary])
 	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 2000000, "count": 250 }))
 	harness.step(admin)
 	assert_eq(admin.character.inventory.count_item(2000000), 250)
-	harness.send(
-		admin,
-		DevPackets.dev(DevPackets.ITEM, { "item_id": 1302000, "count": 2, "drop": true }),
-	)
+	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 1302000, "count": 2, "drop": true }))
 	harness.step(admin)
 	assert_eq(admin.field.drops.size(), 2, "equips one per piece, dropped")
 
 
 func test_dev_quest_and_slots() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
-	var fields: Dictionary = {
-		"quest_id": 1005,
-		"state": QuestRecords.State.STARTED,
-		"value": "002",
-	}
+	var fields: Dictionary = { "quest_id": 1005, "state": QuestRecords.State.STARTED, "value": "002" }
 	harness.send(admin, DevPackets.dev(DevPackets.QUEST, fields))
 	var replies: Array[Dictionary] = harness.step(admin)
-	assert_eq(
-		replies,
-		[QuestPackets.quest_record(1005, QuestRecords.State.STARTED, "002")] as Array[Dictionary],
-	)
-	harness.send(
-		admin,
-		DevPackets.dev(DevPackets.SLOTS, { "slots": { ItemData.Tab.USE: 999 }, "storage": 0 }),
-	)
+	assert_eq(replies, [QuestPackets.quest_record(1005, QuestRecords.State.STARTED, "002")] as Array[Dictionary])
+	harness.send(admin, DevPackets.dev(DevPackets.SLOTS, { "slots": { ItemData.Tab.USE: 999 }, "storage": 0 }))
 	replies = harness.step(admin)
 	assert_eq(admin.character.inventory.get_slot_count(ItemData.Tab.USE), Inventory.MAX_SLOTS)
 	assert_eq(int(admin.character.storage["slots"]), 1)

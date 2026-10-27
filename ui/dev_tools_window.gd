@@ -194,7 +194,7 @@ static func _build_character(page: Control) -> void:
 	_add_button(stats, "apply_stats", "Apply stats")
 	var overrides: Control = tabs.get_node(^"Overrides/List")
 	_add_label(overrides, "Checked stats replace the computed ones (after equipment, skills and buffs).")
-	for row: Array in OVERRIDE_ROWS + [["attack_speed", "Attack speed (0-12)"]]:
+	for row: Array in OVERRIDE_ROWS + [["attack_speed", "Attack speed (CW 0-12; -9 fastest, up to 999)"]]:
 		var line := HBoxContainer.new()
 		line.name = row[0] + "_row"
 		overrides.add_child(line)
@@ -205,8 +205,8 @@ static func _build_character(page: Control) -> void:
 		line.add_child(check)
 		var spin := SpinBox.new()
 		spin.name = "value"
-		spin.min_value = 0 if row[0] == "attack_speed" else -32768
-		spin.max_value = WeaponAttack.CLASSIC_WORLD_MAX_SPEED if row[0] == "attack_speed" else 500000
+		spin.min_value = WeaponAttack.MIN_OVERRIDE_SPEED if row[0] == "attack_speed" else -32768
+		spin.max_value = WeaponAttack.MAX_OVERRIDE_SPEED if row[0] == "attack_speed" else 500000
 		spin.custom_minimum_size = Vector2(120, 0)
 		line.add_child(spin)
 	_add_button(overrides, "apply_overrides", "Apply overrides")
@@ -431,7 +431,9 @@ func _connect_character() -> void:
 			settings_changed.emit(
 				{
 					"stat_overrides": overrides,
-					"attack_speed": spin.call("Overrides/List/attack_speed_row/value") if speed_on else -1,
+					"attack_speed_override": (
+						spin.call("Overrides/List/attack_speed_row/value") if speed_on else WeaponAttack.SPEED_OVERRIDE_OFF
+					),
 				}
 			),
 	)
@@ -501,9 +503,10 @@ func show_character(
 	for row: Array in OVERRIDE_ROWS:
 		(tabs.get_node("Overrides/List/%s_row/on" % row[0]) as CheckButton).set_pressed_no_signal(overrides.has(row[0]))
 		set_spin.call("Overrides/List/%s_row/value" % row[0], int(overrides.get(row[0], stats.get(row[0]))))
-	var speed: int = int(settings.get("attack_speed", -1))
-	(tabs.get_node(^"Overrides/List/attack_speed_row/on") as CheckButton).set_pressed_no_signal(speed >= 0)
-	set_spin.call("Overrides/List/attack_speed_row/value", maxi(speed, WeaponAttack.DEFAULT_SPEED if speed < 0 else 0))
+	var speed: int = int(settings.get("attack_speed_override", WeaponAttack.SPEED_OVERRIDE_OFF))
+	var speed_on: bool = speed != WeaponAttack.SPEED_OVERRIDE_OFF
+	(tabs.get_node(^"Overrides/List/attack_speed_row/on") as CheckButton).set_pressed_no_signal(speed_on)
+	set_spin.call("Overrides/List/attack_speed_row/value", speed if speed_on else WeaponAttack.DEFAULT_SPEED)
 	var skin: OptionButton = tabs.get_node(^"Look/List/skin_row/skin")
 	skin.select(skin.get_item_index(int(look.get("skin", 0))))
 	for row: Array in SLOT_ROWS:

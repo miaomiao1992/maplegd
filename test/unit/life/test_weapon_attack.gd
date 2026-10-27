@@ -14,7 +14,7 @@ const TWO_HANDED_SWORD: int = 1402000
 
 func after_each() -> void:
 	ClientRules.client = ClientRules.Client.CLASSIC_WORLD
-	WeaponAttack.override_speed = -1
+	WeaponAttack.override_speed = WeaponAttack.SPEED_OVERRIDE_OFF
 
 
 func _weapon(item_id: int) -> AvatarPartData:
@@ -126,6 +126,11 @@ func test_speed_override() -> void:
 	WeaponAttack.override_speed = 0
 	assert_eq(WeaponAttack.get_speed_scale(9), 0.625)
 	assert_eq(WeaponAttack.get_delay_scale(_weapon(SWORD)), 0.625)
+	# Past CW's range both ways, uncapped: -9 is the quickest (1/16 of the frames), 22 twice as slow as 6.
+	WeaponAttack.override_speed = WeaponAttack.MIN_OVERRIDE_SPEED
+	assert_eq(WeaponAttack.get_speed_scale(9), 0.0625)
+	WeaponAttack.override_speed = 22
+	assert_eq(WeaponAttack.get_speed_scale(9), 2.0)
 
 
 func test_hit_effect_names() -> void:

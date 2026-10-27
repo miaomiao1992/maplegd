@@ -2,7 +2,7 @@
 "admin": true,
 "op": 100176,
 "settings": {
-"attack_speed": 12,
+"attack_speed_override": -1000,
 "drop_all": false,
 "drop_rate": 1.0,
 "exp_rate": 1000.0,
