@@ -177,8 +177,10 @@ func _enter(session: ClientSession, room_id: int, password: String) -> void:
 	if not room.password.is_empty() and password != room.password:
 		_refuse(session, MiniRoomPackets.WRONG_PASSWORD)
 		return
+	# Rooms hold 2 players (social.md mini games 4) and a game needs both seats, so a room in game is always full;
+	# the spec names no in-game enter error or spectators, so there's no separate in-game check.
 	var seat: int = room.seats.find(null)
-	if seat < 0 or room.in_game:
+	if seat < 0:
 		_refuse(session, MiniRoomPackets.FULL)
 		return
 	room.seats[seat] = session
