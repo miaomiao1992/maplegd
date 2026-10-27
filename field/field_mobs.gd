@@ -70,10 +70,10 @@ func _on_mob_entered(message: Dictionary) -> void:
 	field.add_mob(mob)
 	by_id[mob.object_id] = mob
 	var parent_id: int = int(message.get("option", 0))
-	if int(message["appear_type"]) == Packet.APPEAR_REGEN:
+	if int(message["appear_type"]) == MobPackets.APPEAR_REGEN:
 		# No live mob has a "regen" object, so a regenerating mob just fades in (mobs.md 3); −1 shows at once.
 		mob.fade_in()
-	elif int(message["appear_type"]) == Packet.APPEAR_REVIVED and by_id.has(parent_id):
+	elif int(message["appear_type"]) == MobPackets.APPEAR_REVIVED and by_id.has(parent_id):
 		mob.hold()
 		(_revive_waiting.get_or_add(parent_id, []) as Array).append(mob)
 	elif int(message["appear_type"]) >= 0:
@@ -119,7 +119,7 @@ func _on_mob_leave_field(message: Dictionary) -> void:
 	by_id.erase(int(message["id"]))
 	if mob == null:
 		return
-	if int(message["dead_type"]) == Packet.DEAD_KILLED:
+	if int(message["dead_type"]) == MobPackets.DEAD_KILLED:
 		dying[mob.object_id] = mob
 		mob.kill()
 	else:
@@ -142,9 +142,9 @@ func _on_mob_change_controller(message: Dictionary) -> void:
 	var mob: Mob = by_id.get(int(message["id"]))
 	if mob == null:
 		return
-	mob.set_controlled(int(message["level"]) != Packet.CONTROL_RELEASE)
+	mob.set_controlled(int(message["level"]) != MobPackets.CONTROL_RELEASE)
 	# Control level 2 makes the mob chase the character at once (it attacks on sight).
-	if field.player != null and int(message["level"]) == Packet.CONTROL_CHASE:
+	if field.player != null and int(message["level"]) == MobPackets.CONTROL_CHASE:
 		mob.provoke(field.player)
 
 

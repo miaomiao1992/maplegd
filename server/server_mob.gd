@@ -25,8 +25,8 @@ var y: int = 0
 var foothold_id: int = 0
 ## Whether it spawned facing right.
 var facing_right: bool = false
-## How it appeared ([constant Packet.APPEAR_NORMAL] …) and the appear option (a revived mob's parent id).
-var appear_type: int = Packet.APPEAR_NORMAL
+## How it appeared ([constant MobPackets.APPEAR_NORMAL] …) and the appear option (a revived mob's parent id).
+var appear_type: int = MobPackets.APPEAR_NORMAL
 var appear_option: int = 0
 var hp: int = 0
 var max_hp: int = 1

@@ -79,7 +79,7 @@ func test_kill_removes_the_mob_and_gives_exp_with_a_level_up() -> void:
 	assert_eq(stats.mp, session.character.get_max_mp())
 	assert_eq(
 		Harness.first_op(replies, Packet.MOB_LEAVE_FIELD),
-		MobPackets.mob_leave_field(mob.id, Packet.DEAD_KILLED),
+		MobPackets.mob_leave_field(mob.id, MobPackets.DEAD_KILLED),
 	)
 	assert_eq(Harness.first_op(replies, Packet.MESSAGE), MessagePackets.inc_exp(15, true, false, 0))
 	var changes: Array[Dictionary] = Harness.with_op(replies, Packet.STAT_CHANGED)
@@ -289,7 +289,7 @@ func test_killed_mob_respawns_on_the_next_wave() -> void:
 	var replies: Array[Dictionary] = Harness.take(session)
 	var spawned: Array[Dictionary] = Harness.with_op(replies, Packet.MOB_ENTER_FIELD)
 	assert_eq(spawned.size(), 1)
-	assert_eq(int(spawned[0]["appear_type"]), Packet.APPEAR_REGEN)
+	assert_eq(int(spawned[0]["appear_type"]), MobPackets.APPEAR_REGEN)
 	assert_eq(session.field.mobs.size(), before)
 	assert_eq(Harness.with_op(replies, Packet.MOB_CHANGE_CONTROLLER).size(), 1)
 

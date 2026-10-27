@@ -199,7 +199,7 @@ func add_session(session: ClientSession) -> void:
 		if reactor["alive"]:
 			session.send_to_client(_reactor_enter_packet(reactor))
 	for mob: ServerMob in mobs.values():
-		session.send_to_client(_enter_packet(mob, Packet.APPEAR_NORMAL))
+		session.send_to_client(_enter_packet(mob, MobPackets.APPEAR_NORMAL))
 		# Its running debuffs too: the enter packet carries none (BUF-06; audit P56-09).
 		var current: Dictionary = _current_mob_stats(mob)
 		if not current.is_empty():
@@ -208,7 +208,7 @@ func add_session(session: ClientSession) -> void:
 			_assign_controller(mob)
 	# The first character's arrival fills the points at once: the map was running all along (P4-19).
 	if sessions.size() == 1:
-		_fill_points(_server.now_ms, Packet.APPEAR_NORMAL)
+		_fill_points(_server.now_ms, MobPackets.APPEAR_NORMAL)
 		_next_wave_ms = _server.now_ms + WAVE_MS
 
 
@@ -302,9 +302,9 @@ func set_vacuum(session: ClientSession) -> void:
 	for mob: ServerMob in mobs.values():
 		if mob.controller != session:
 			if mob.controller != null:
-				mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
+				mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL_RELEASE))
 			mob.controller = session
-			session.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL))
+			session.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL))
 
 
 ## The mob vacuum's cursor: every living mob on the map snaps to ([param x], [param y]) (kept within the map), on
@@ -331,7 +331,7 @@ func spawn_mob(
 	foothold: Foothold,
 	facing_right: bool,
 	point: int,
-	appear_type: int = Packet.APPEAR_NORMAL,
+	appear_type: int = MobPackets.APPEAR_NORMAL,
 	option: int = 0,
 ) -> ServerMob:
 	var template: MobData = Assets.mob(template_id)
@@ -785,7 +785,7 @@ func _refuse_pickup(session: ClientSession, result: int) -> void:
 
 ## Fills empty spawn points: once-only ones the first time, timed ones once their delay is over, ordinary ones (in
 ## random order, once their cooldown is over) up to the capacity for the characters in the field.
-func _fill_points(now_ms: int, appear_type: int = Packet.APPEAR_REGEN) -> void:
+func _fill_points(now_ms: int, appear_type: int = MobPackets.APPEAR_REGEN) -> void:
 	var ordinary: Array[SpawnPoint] = []
 	var alive: int = 0
 	for point: SpawnPoint in points:
@@ -821,7 +821,7 @@ func _count_ordinary_points() -> int:
 
 ## Spawns [param point]'s mob with [param appear_type]: a refill regenerates (fades in); the fill on a character's
 ## arrival shows at once.
-func _spawn_at(point: SpawnPoint, appear_type: int = Packet.APPEAR_REGEN) -> void:
+func _spawn_at(point: SpawnPoint, appear_type: int = MobPackets.APPEAR_REGEN) -> void:
 	var foothold: Foothold = space.get_foothold(point.life.foothold_id)
 	var mob: ServerMob = spawn_mob(
 		point.life.template_id,
@@ -846,10 +846,10 @@ func _assign_controller(mob: ServerMob) -> void:
 		return
 	# An admin's mob vacuum controls every mob on the map.
 	mob.controller = vacuum_session if vacuum_session != null and vacuum_session in sessions else sessions[0]
-	var level: int = Packet.CONTROL
+	var level: int = MobPackets.CONTROL
 	if mob.attacks_first():
 		mob.aggro = true
-		level = Packet.CONTROL_CHASE
+		level = MobPackets.CONTROL_CHASE
 	mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, level))
 
 
@@ -869,11 +869,11 @@ func kill(mob: ServerMob, killer: ClientSession, delay_ms: int) -> void:
 					space.get_foothold(mob.foothold_id),
 					mob.facing_right,
 					-1,
-					Packet.APPEAR_REVIVED,
+					MobPackets.APPEAR_REVIVED,
 					mob.id,
 				)
 	mobs.erase(mob.id)
-	_broadcast(MobPackets.mob_leave_field(mob.id, Packet.DEAD_KILLED))
+	_broadcast(MobPackets.mob_leave_field(mob.id, MobPackets.DEAD_KILLED))
 	_free_point(mob)
 	_give_exp(mob)
 	# The killer's quests count the kill (assumed: CW's rule for who gets the credit isn't specified).
@@ -1355,8 +1355,8 @@ func remove_mob(mob: ServerMob) -> void:
 		return
 	mobs.erase(mob.id)
 	if mob.controller != null:
-		mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
-	_broadcast(MobPackets.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
+		mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL_RELEASE))
+	_broadcast(MobPackets.mob_leave_field(mob.id, MobPackets.DEAD_REMOVED))
 
 
 ## Removes the mobs whose "removeAfter" ran out (mobs.md Data: Orange Slime's 180 s): they leave with the removal
@@ -1368,8 +1368,8 @@ func _remove_timed_out(now_ms: int) -> void:
 		mobs.erase(mob.id)
 		# A quiet removal keeps a controlled mob until its control is released (mobs.md 25): release it first.
 		if mob.controller != null:
-			mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, Packet.CONTROL_RELEASE))
-		_broadcast(MobPackets.mob_leave_field(mob.id, Packet.DEAD_REMOVED))
+			mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL_RELEASE))
+		_broadcast(MobPackets.mob_leave_field(mob.id, MobPackets.DEAD_REMOVED))
 		_free_point(mob)
 
 

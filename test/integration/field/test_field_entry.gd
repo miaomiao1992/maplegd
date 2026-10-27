@@ -106,9 +106,9 @@ func test_entering_a_mob_map_spawns_and_assigns_its_mobs() -> void:
 	for message: Dictionary in mobs:
 		assert_eq(int(message["template_id"]), Helpers.MOB_EMPTY_HOUSE)
 		assert_eq(int(message["hp"]), 142)
-		assert_eq(int(message["appear_type"]), Packet.APPEAR_NORMAL)
+		assert_eq(int(message["appear_type"]), MobPackets.APPEAR_NORMAL)
 	for message: Dictionary in controls:
-		assert_eq(int(message["level"]), Packet.CONTROL)
+		assert_eq(int(message["level"]), MobPackets.CONTROL)
 	for mob: ServerMob in session.field.mobs.values():
 		assert_eq(mob.controller, session)
 	assert_snapshot("field/entry_mob_messages", mobs + controls)

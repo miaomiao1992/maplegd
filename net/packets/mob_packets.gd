@@ -1,8 +1,22 @@
 ## Mobs' messages (mob-lifecycle-cw.md): entering, leaving, control, movement, damage, HP, mob stats and the
-## debug spawn. The appear, dead and control types stay in [Packet].
+## debug spawn, and the appear, dead and control types.
 ## The ops stay in [Packet], the op registry.
 class_name MobPackets
 extends RefCounted
+
+## [constant Packet.MOB_ENTER_FIELD] appear types: placed or respawned normally, or summoned by a mob
+## skill (its effect number, ≥ 0, is sent instead).
+const APPEAR_NORMAL: int = -1
+const APPEAR_REGEN: int = -2
+const APPEAR_REVIVED: int = -3
+## [constant Packet.MOB_LEAVE_FIELD] dead types: removed quietly, or killed (the death animation plays).
+const DEAD_REMOVED: int = 0
+const DEAD_KILLED: int = 1
+## [constant Packet.MOB_CHANGE_CONTROLLER] levels: released, controlled, controlled and chasing the
+## controller.
+const CONTROL_RELEASE: int = 0
+const CONTROL: int = 1
+const CONTROL_CHASE: int = 2
 
 
 ## A mob enters the field: object [param mob_id] of template [param template_id] at ([param x], [param y]) on

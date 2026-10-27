@@ -404,21 +404,6 @@ const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 
 
-## MOB_ENTER_FIELD appear types: placed or respawned normally, or summoned by a mob skill (its effect number,
-## ≥ 0, is sent instead).
-const APPEAR_NORMAL: int = -1
-const APPEAR_REGEN: int = -2
-const APPEAR_REVIVED: int = -3
-
-## MOB_LEAVE_FIELD dead types: removed quietly, or killed (the death animation plays).
-const DEAD_REMOVED: int = 0
-const DEAD_KILLED: int = 1
-
-## MOB_CHANGE_CONTROLLER levels: released, controlled, controlled and chasing the controller.
-const CONTROL_RELEASE: int = 0
-const CONTROL: int = 1
-const CONTROL_CHASE: int = 2
-
 ## Drop owner types: the owner only, the party, anyone.
 const OWN_OWNER: int = 0
 const OWN_PARTY: int = 1
