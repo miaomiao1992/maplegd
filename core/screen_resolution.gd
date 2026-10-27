@@ -54,14 +54,11 @@ static func get_ui_scale(window_size: Vector2) -> float:
 	return window_size.y / maxf(logical.y, 1.0)
 
 
-## The world view [param for_resolution] shows. Default Ratio: the resolution itself up to
-## [constant MAX_WORLD_SIZE]; beyond it the largest size of the same shape within it (16:9 resolutions show
-## 1366x768, 16:10 ones 1229x768). Ideal Ratio: the resolution over the UI scale (ui.md 14: a bigger window shows
-## more of the world). Classic World's choice for shapes other than 16:9 isn't verified.
+## The world view [param for_resolution] shows: the resolution itself up to [constant MAX_WORLD_SIZE]; beyond it the
+## largest size of the same shape within it (16:9 resolutions show 1366x768, 16:10 ones 1229x768), whatever the UI
+## Size. Live, Ideal Ratio only rescales the UI and leaves the camera alone (the user, 2026-10-27; ui.md 14 read it
+## as showing more of the world). Classic World's choice for shapes other than 16:9 isn't verified.
 static func get_world_size(for_resolution: Vector2i) -> Vector2i:
-	if ui_size == UiSize.IDEAL:
-		@warning_ignore("integer_division")
-		return for_resolution / (2 if for_resolution.y >= IDEAL_DOUBLE_HEIGHT else 1)
 	return _fit_within(for_resolution, MAX_WORLD_SIZE)
 
 
