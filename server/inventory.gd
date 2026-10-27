@@ -123,10 +123,18 @@ func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
 		if count > 0:
 			stacks.append([item_id, count])
 	if sorted:
-		stacks.sort_custom(
-			func(a: Array, b: Array) -> bool:
-				return a[0] < b[0],
+		# sort_custom isn't stable: ties (same item id) keep their slot order through the original index.
+		var indices: Array = range(stacks.size())
+		indices.sort_custom(
+			func(a: int, b: int) -> bool:
+				if stacks[a][0] != stacks[b][0]:
+					return stacks[a][0] < stacks[b][0]
+				return a < b,
 		)
+		var by_id: Array[Array] = []
+		for index: int in indices:
+			by_id.append(stacks[index])
+		stacks = by_id
 	var changed: Dictionary = { }
 	for slot: int in order:
 		changed[slot] = [int(slots[slot][0]), 0]
