@@ -1,7 +1,7 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://b4etbibmdg2y6"]
 
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="arial_11"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="arial_12"]
+[ext_resource type="FontFile" uid="uid://djg8twyuaarbu" path="res://assets_cw/ui/fonts/arial_11.fnt" id="arial_11"]
+[ext_resource type="FontFile" uid="uid://c5uvhtqflb2s4" path="res://assets_cw/ui/fonts/arial_12.fnt" id="arial_12"]
 
 [sub_resource type="StyleBoxEmpty" id="BlackEdit"]
 content_margin_left = 0.0
