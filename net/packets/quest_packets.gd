@@ -57,12 +57,19 @@ static func quest_result(code: int, quest_id: int = 0, npc_id: int = 0, next_que
 
 
 ## Every quest record: started (id → progress) and completed (id → time).
-static func quest_records(started: Dictionary, completed: Dictionary, ex: Dictionary = { }) -> Dictionary:
+static func quest_records(
+	started: Dictionary,
+	completed: Dictionary,
+	ex: Dictionary = { },
+	journal_open: bool = false,
+) -> Dictionary:
 	return {
 		"op": Packet.QUEST_RECORDS,
 		"started": started.duplicate(),
 		"completed": completed.duplicate(),
 		"ex": ex.duplicate(),
+		# The clone's own field: whether The Marks We Leave Behind is open to the character (beta accounts only).
+		"journal_open": journal_open,
 	}
 
 

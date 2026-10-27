@@ -59,13 +59,7 @@ func test_create_and_find_accounts() -> void:
 	var account: Dictionary = store.find_account("ALICE")
 	assert_eq(
 		account,
-		{
-			"id": 1,
-			"name": "Alice",
-			"password_hash": "hash",
-			"salt": "salt",
-			"data": { "gm": false },
-		},
+		{ "id": 1, "name": "Alice", "password_hash": "hash", "salt": "salt", "data": { "gm": false, "beta": false } },
 	)
 	assert_eq(store.get_account(account_id), account)
 	assert_eq(store.get_account(99), { })
@@ -75,14 +69,11 @@ func test_create_and_find_accounts() -> void:
 
 func test_account_data_round_trip() -> void:
 	var account_id: int = store.create_account("Alice", "hash", "salt")
-	var data: Dictionary = {
-		"maple_points": 500,
-		"last_selected": { 0: 3 },
-		"storage": { "slots": 8 },
-	}
+	var data: Dictionary = { "maple_points": 500, "last_selected": { 0: 3 }, "storage": { "slots": 8 } }
 	assert_true(store.save_account(account_id, data))
 	var expected: Dictionary = data.duplicate(true)
 	expected["gm"] = false
+	expected["beta"] = false
 	assert_eq(store.get_account(account_id)["data"], expected)
 
 

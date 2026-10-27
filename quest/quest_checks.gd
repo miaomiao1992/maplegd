@@ -33,6 +33,10 @@ const START_NOT_OFFERED: int = 81
 const PERMANENT_EVENTS: Array[int] = [500000, 500001, 500002, 500008]
 const JOURNAL_FIRST: int = 600004
 const JOURNAL_LAST: int = 600010
+## Event quests held back until their content is in the clone (the user, 2026-10-27), never offered or startable:
+## Arwen's chain until Forgotten Hollow (A Strange and Familiar Wood 500000, and after it Beyond the Unknown 500001 and
+## The One Who Sealed the Darkness 500002), and A New Adventure Awaits (500008, also after 500001) until Ossyria.
+const HELD_BACK: Array[int] = [500000, 500001, 500002, 500008]
 const FIRST_MONDAY: int = 4 * 86400
 const WEEK_SECONDS: int = 7 * 86400
 ## Complete codes.
@@ -69,6 +73,9 @@ class Context:
 	var citizenship_grade: int = 0
 	## The map the character is on (the quest window hides Maple Island quests elsewhere).
 	var map_id: int = 0
+	## Whether The Marks We Leave Behind is open to this character: a beta account, and no other character of the
+	## account has taken it ([method is_journal]).
+	var journal_open: bool = false
 
 
 ## Whether [param quest_id] is one of the event quests the clone keeps as permanent content (the user, 2026-10-19;
@@ -77,9 +84,15 @@ static func is_permanent_event(quest_id: int) -> bool:
 	return quest_id in PERMANENT_EVENTS or (quest_id >= JOURNAL_FIRST and quest_id <= JOURNAL_LAST)
 
 
-## Whether [param quest_id] is never offered or completable (1200–1399).
+## Whether [param quest_id] is never offered or completable (1200–1399, and the held-back event quests).
 static func is_excluded(quest_id: int) -> bool:
-	return quest_id >= EXCLUDED_FROM and quest_id <= EXCLUDED_TO
+	return (quest_id >= EXCLUDED_FROM and quest_id <= EXCLUDED_TO) or quest_id in HELD_BACK
+
+
+## Whether [param quest_id] is one of The Marks We Leave Behind's quests (600004-600010): beta accounts only, one
+## character per account (the user, 2026-10-27).
+static func is_journal(quest_id: int) -> bool:
+	return quest_id >= JOURNAL_FIRST and quest_id <= JOURNAL_LAST
 
 
 ## The start check of [param quest] talking to [param npc_id] ([constant ANY_NPC] to skip that condition).
@@ -87,7 +100,9 @@ static func is_excluded(quest_id: int) -> bool:
 static func check_start(quest: QuestData, context: Context, npc_id: int, ignore_pool: bool = false) -> int:
 	if quest == null:
 		return START_NO_DATA
-	if int(quest.info.get("blocked", 0)) != 0:
+	if int(quest.info.get("blocked", 0)) != 0 or is_excluded(quest.id):
+		return START_BLOCKED
+	if is_journal(quest.id) and not context.journal_open:
 		return START_BLOCKED
 	if not ignore_pool and not RecurringQuests.is_offered(quest.id, context.records.ex):
 		return START_NOT_OFFERED
@@ -151,7 +166,7 @@ static func _holds(context: Context, entry: Dictionary) -> bool:
 
 ## The complete check of [param quest] talking to [param npc_id] ([constant ANY_NPC] to skip that condition).
 static func check_complete(quest: QuestData, context: Context, npc_id: int) -> int:
-	if quest == null or is_excluded(quest.id):
+	if quest == null or is_excluded(quest.id) or (is_journal(quest.id) and not context.journal_open):
 		return START_NO_DATA
 	if context.records.get_state(quest.id) != QuestRecords.State.STARTED:
 		return COMPLETE_NOT_STARTED

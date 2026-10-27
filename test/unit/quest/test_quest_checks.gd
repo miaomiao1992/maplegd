@@ -114,16 +114,38 @@ func test_end_minute_is_inclusive() -> void:
 
 
 func test_permanent_events_ignore_their_window() -> void:
-	# 500000 ran 2026-08-04..08-12; the clone keeps it.
+	# 600004 runs 2026-10-21..11-19; the clone keeps it.
 	assert_true(QuestChecks.is_permanent_event(500000))
 	assert_true(QuestChecks.is_permanent_event(600007))
 	assert_false(QuestChecks.is_permanent_event(500005))
-	assert_eq(QuestChecks.check_start(Assets.quest(500000), _context(10), 304), QuestChecks.OK)
+	var context: QuestChecks.Context = _context(25)
+	context.journal_open = true
+	context.now = _unix("2026-12-01T00:00:00")
+	assert_eq(QuestChecks.check_start(Assets.quest(600004), context, 205), QuestChecks.OK)
 	# 500005 Gathering Leaves is not permanent: its window is over.
-	assert_eq(
-		QuestChecks.check_start(Assets.quest(500005), _context(10), 9010000),
-		QuestChecks.START_TIME_WINDOW,
-	)
+	assert_eq(QuestChecks.check_start(Assets.quest(500005), _context(10), 9010000), QuestChecks.START_TIME_WINDOW)
+
+
+## A Strange and Familiar Wood (until Forgotten Hollow) and A New Adventure Awaits (until Ossyria) are held back.
+func test_held_back_events_are_never_offered() -> void:
+	for quest_id: int in [500000, 500001, 500002, 500008]:
+		assert_true(QuestChecks.is_excluded(quest_id))
+		assert_eq(
+			QuestChecks.check_start(Assets.quest(quest_id), _context(30), QuestChecks.ANY_NPC),
+			QuestChecks.START_BLOCKED,
+		)
+
+
+## The Marks We Leave Behind starts only where the context says it's open (a beta account's one character).
+func test_journal_needs_it_open() -> void:
+	var quest: QuestData = Assets.quest(600004)
+	var context: QuestChecks.Context = _context(30)
+	assert_eq(QuestChecks.check_start(quest, context, 205), QuestChecks.START_BLOCKED)
+	context.journal_open = true
+	assert_eq(QuestChecks.check_start(quest, context, 205), QuestChecks.OK)
+	context.records.apply(600004, QuestRecords.State.STARTED, "")
+	context.journal_open = false
+	assert_eq(QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC), QuestChecks.START_NO_DATA)
 
 
 func test_day_by_day_repeats_from_the_next_date() -> void:
@@ -191,9 +213,7 @@ func test_negative_item_count_caps_holding() -> void:
 
 
 func test_skill_levels() -> void:
-	var exact: QuestData = _quest(
-		{ "skill": { "0": { "id": 92000000, "level": 3, "acquire": 1 } } }
-	)
+	var exact: QuestData = _quest({ "skill": { "0": { "id": 92000000, "level": 3, "acquire": 1 } } })
 	var context: QuestChecks.Context = _context()
 	var levels: Array[int] = [0]
 	context.get_skill_level = func(_skill_id: int) -> int:

@@ -45,6 +45,7 @@
 "ex": {
 510000: "town=1"
 },
+"journal_open": false,
 "op": 100045,
 "started": {
 1021: "001"

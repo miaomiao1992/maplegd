@@ -345,6 +345,7 @@ func _on_quest_ex(message: Dictionary) -> void:
 
 
 func _on_quest_records(message: Dictionary) -> void:
+	field.quests.context.journal_open = bool(message.get("journal_open", false))
 	for quest_id: Variant in message.get("ex", { }):
 		field.quests.records.ex[int(quest_id)] = str(message["ex"][quest_id])
 	for quest_id: int in message["started"]:

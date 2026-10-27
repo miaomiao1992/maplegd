@@ -312,6 +312,13 @@ func _delete(session: ClientSession, op: int, character_id: int) -> void:
 				if _world.store.delete_character(character_id)
 				else LoginCodes.DeleteResult.FAILED
 			)
+			# A deleted journal character frees The Marks We Leave Behind for another of the account's characters.
+			if (
+				result == LoginCodes.DeleteResult.DELETED
+				and int(session.account_data.get(ServerQuests.JOURNAL_CHARACTER_KEY, 0)) == character_id
+			):
+				session.account_data.erase(ServerQuests.JOURNAL_CHARACTER_KEY)
+				_world.store.save_account(session.account_id, session.account_data)
 			session.send_to_client(LoginPackets.delete_result(character_id, result))
 
 

@@ -47,7 +47,8 @@ extends RefCounted
 @abstract func set_account_gm(account_id: int, gm: bool) -> bool
 
 
-## Saves account [param account_id]'s own [param data] (its "gm" flag isn't part of it: [method set_account_gm]).
+## Saves account [param account_id]'s own [param data] (its "gm" and "beta" flags aren't part of it: they are
+## columns, [method set_account_gm]; beta is set only in the database).
 @abstract func save_account(account_id: int, data: Dictionary) -> bool
 
 

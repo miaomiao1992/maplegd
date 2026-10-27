@@ -239,12 +239,14 @@ func get_nearest_spawn_point(session: ClientSession) -> PortalData:
 	return best
 
 
-## Takes [param session]'s character out of the game (logout to character select, or a disconnect): it is saved
-## and leaves its field; the connection stays for the login server.
+## Takes [param session]'s character out of the game (logout to character select, or a disconnect): it and its
+## account are saved and it leaves its field; the connection stays for the login server.
 func leave_game(session: ClientSession) -> void:
 	if session.character == null:
 		return
 	save_character(session)
+	if session.account_id > 0 and store != null:
+		store.save_account(session.account_id, session.account_data)
 	leave_field(session)
 	sessions.erase(session)
 	if world != null:

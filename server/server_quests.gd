@@ -8,6 +8,8 @@ extends RefCounted
 
 ## How far (each axis) the character may stand from the quest's NPC: the click talk range.
 const NPC_RANGE: int = ServerNpcs.TALK_RANGE
+## The account data key naming the one character that took The Marks We Leave Behind (0 or absent: none yet).
+const JOURNAL_CHARACTER_KEY: String = "journal_character"
 
 
 ## The checks' view of [param session]'s character.
@@ -27,13 +29,42 @@ static func make_context(session: ClientSession) -> QuestChecks.Context:
 	var citizenship: String = ServerCitizenship.get_text(character)
 	context.citizenship_town = Citizenship.get_active_town(citizenship)
 	context.citizenship_grade = Citizenship.get_active_grade(citizenship)
+	context.journal_open = is_journal_open(session)
 	return context
+
+
+## Whether The Marks We Leave Behind is open to [param session]'s character (the user, 2026-10-27): its account's
+## beta column is set, and no other character of the account has taken it. A character that already holds one of
+## its records takes it for the account when no one has.
+static func is_journal_open(session: ClientSession) -> bool:
+	if not bool(session.account_data.get("beta", false)) or session.character == null:
+		return false
+	var taken_by: int = int(session.account_data.get(JOURNAL_CHARACTER_KEY, 0))
+	if taken_by == 0 and _holds_journal(session.character.quests):
+		_take_journal(session)
+		taken_by = session.character.id
+	return taken_by == 0 or taken_by == session.character.id
+
+
+## Whether [param records] has any of the journal's quests started or completed.
+static func _holds_journal(records: QuestRecords) -> bool:
+	for quest_id: int in range(QuestChecks.JOURNAL_FIRST, QuestChecks.JOURNAL_LAST + 1):
+		if records.get_state(quest_id) != QuestRecords.State.NOT_STARTED:
+			return true
+	return false
+
+
+## Marks [param session]'s character as the account's one journal character.
+static func _take_journal(session: ClientSession) -> void:
+	session.account_data[JOURNAL_CHARACTER_KEY] = session.character.id
 
 
 ## Sends every record (the first stage after connecting).
 static func send_all(session: ClientSession) -> void:
 	var records: QuestRecords = session.character.quests
-	session.send_to_client(QuestPackets.quest_records(records.started, records.completed, records.ex))
+	session.send_to_client(
+		QuestPackets.quest_records(records.started, records.completed, records.ex, is_journal_open(session))
+	)
 
 
 ## A quest request.
@@ -217,6 +248,8 @@ static func start(
 	var mobs: int = QuestData.get_entries(quest.complete_check, "mob").size()
 	var progress: String = "000".repeat(mobs)
 	session.character.quests.apply(quest.id, QuestRecords.State.STARTED, progress)
+	if QuestChecks.is_journal(quest.id) and int(session.account_data.get(JOURNAL_CHARACTER_KEY, 0)) == 0:
+		_take_journal(session)
 	session.send_to_client(QuestPackets.quest_record(quest.id, QuestRecords.State.STARTED, progress))
 	session.send_to_client(QuestPackets.quest_result(QuestPackets.SUCCESS, quest.id, npc_id, 0))
 	return true

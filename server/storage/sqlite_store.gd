@@ -9,7 +9,7 @@ const SCHEMA: Array[String] = [
 	"CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value INTEGER)",
 	"CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE"
 	+ " NOCASE, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at INTEGER NOT NULL, data BLOB,"
-	+ " gm INTEGER NOT NULL DEFAULT 0)",
+	+ " gm INTEGER NOT NULL DEFAULT 0, beta INTEGER NOT NULL DEFAULT 0)",
 	"CREATE TABLE IF NOT EXISTS characters (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL,"
 	+ " world INTEGER NOT NULL, name TEXT NOT NULL UNIQUE COLLATE NOCASE, level INTEGER NOT NULL DEFAULT 1,"
 	+ " job INTEGER NOT NULL DEFAULT 0, map_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, data BLOB)",
@@ -39,6 +39,7 @@ func open(path: String) -> bool:
 			push_error("Couldn't set up the database: %s" % _db.get("error_message"))
 			return false
 	_add_gm_column()
+	_add_beta_column()
 	_query("INSERT OR IGNORE INTO meta (key, value) VALUES ('schema_version', ?)", [SCHEMA_VERSION])
 	return true
 
@@ -103,13 +104,14 @@ func find_account(account_name: String) -> Dictionary:
 	return _account_row(_select("SELECT * FROM accounts WHERE name = ? COLLATE NOCASE", [account_name]))
 
 
-## An account record from the first of [param rows]: its data carries the gm column as "gm".
+## An account record from the first of [param rows]: its data carries the gm and beta columns as "gm" and "beta".
 func _account_row(rows: Array) -> Dictionary:
 	if rows.is_empty():
 		return { }
 	var row: Dictionary = rows[0]
 	var data: Dictionary = _decode(row.get("data"))
 	data["gm"] = int(row.get("gm", 0)) != 0
+	data["beta"] = int(row.get("beta", 0)) != 0
 	return {
 		"id": int(row["id"]),
 		"name": str(row["name"]),
@@ -135,9 +137,10 @@ func create_account(account_name: String, password_hash: String, salt: String) -
 
 
 func save_account(account_id: int, data: Dictionary) -> bool:
-	# The GM flag is its own column, so editing it in the database isn't undone by the next save.
+	# The GM and beta flags are their own columns, so editing them in the database isn't undone by the next save.
 	var kept: Dictionary = data.duplicate()
 	kept.erase("gm")
+	kept.erase("beta")
 	return _query("UPDATE accounts SET data = ? WHERE id = ?", [MessageCodec.encode(kept), account_id])
 
 
@@ -154,6 +157,14 @@ func _add_gm_column() -> void:
 	for row: Dictionary in _select("SELECT id, data FROM accounts"):
 		if bool(_decode(row.get("data")).get("gm", false)):
 			set_account_gm(int(row["id"]), true)
+
+
+## Older files: the accounts table gets its beta column (set by hand in the database; the user, 2026-10-27).
+func _add_beta_column() -> void:
+	for column: Dictionary in _select("PRAGMA table_info(accounts)"):
+		if str(column.get("name", "")) == "beta":
+			return
+	_query("ALTER TABLE accounts ADD COLUMN beta INTEGER NOT NULL DEFAULT 0")
 
 
 func list_houses(world: int) -> Array[Dictionary]:
