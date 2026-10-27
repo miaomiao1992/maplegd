@@ -116,7 +116,7 @@ func _ready() -> void:
 				pressed_signal.emit(),
 		)
 	_z_edit = get_node(Z_INPUT)
-	LoginArt.ascii_only(_z_edit)
+	TextFilter.guard(_z_edit, true)
 	_z_edit.text_submitted.connect(
 		func(typed: String) -> void:
 			if typed.is_valid_int():

@@ -214,10 +214,12 @@ func _make_text(layout: UiLayoutData, path: String, text_name: String) -> UiStat
 
 func _ready() -> void:
 	var details: TextEdit = get_node(^"Details")
+	TextFilter.guard(details)
 	details.text_changed.connect(_on_details_changed)
 	_show_details()
 	(get_node(^"Reason") as OptionsComboBox).selected.connect(_on_reason)
 	(get_node(^"CharacterList") as OptionsComboBox).selected.connect(_on_character)
+	TextFilter.guard(get_node(^"Typed"))
 	(get_node(^"Typed") as LineEdit).text_changed.connect(_on_typed)
 	(get_node(^"Report") as TextureButton).pressed.connect(_confirm)
 	(get_node(^"Close") as TextureButton).pressed.connect(_cancel)

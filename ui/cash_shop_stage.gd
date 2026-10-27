@@ -519,6 +519,7 @@ func _ready() -> void:
 	# CW's Coupon button is disabled; Charge and the rates open web pages (out of scope).
 	(context.get_node(^"button_coupon") as TextureButton).disabled = true
 	var search_box: LineEdit = context.get_node(^"Search")
+	TextFilter.guard(search_box)
 	search_box.text_changed.connect(
 		func(typed: String) -> void:
 			search = typed.strip_edges()
@@ -597,6 +598,8 @@ func _connect_panels(context: Control) -> void:
 			if not slots.is_empty():
 				to_locker_requested.emit(slots),
 	)
+	TextFilter.guard(locker_group.get_node(^"Search"))
+	TextFilter.guard(inventory_group.get_node(^"Search"))
 	(locker_group.get_node(^"Search") as LineEdit).text_changed.connect(
 		func(_typed: String) -> void:
 			_show_locker(),
@@ -1028,6 +1031,7 @@ func _connect_preview() -> void:
 			background = index
 			preview.set_meta(&"picking", false)
 	var box: LineEdit = preview.get_node(^"ChatInput")
+	TextFilter.guard(box)
 	box.text_submitted.connect(
 		func(_line: String) -> void:
 			_send_chat(),

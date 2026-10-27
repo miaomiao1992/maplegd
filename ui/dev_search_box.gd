@@ -38,6 +38,7 @@ func build() -> void:
 
 func _ready() -> void:
 	var edit: LineEdit = get_node(^"Edit")
+	TextFilter.guard(edit)
 	edit.text_changed.connect(_on_text_changed)
 	edit.text_submitted.connect(
 		func(_text: String) -> void:

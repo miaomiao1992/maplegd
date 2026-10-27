@@ -408,6 +408,9 @@ func _connect_character() -> void:
 	var tabs: Control = get_node(CHARACTER)
 	var spin: Callable = func(path: String) -> int:
 		return int((tabs.get_node(path) as SpinBox).value)
+	# The record value is a number kept as typed (leading zeros like "003" stay).
+	TextFilter.guard(tabs.get_node(^"Quests/List/value"), true)
+	TextFilter.guard(tabs.get_node(^"Pet/List/pet_name"))
 	(get_node(^"Panel/Box/Tabs/Character/Refresh") as Button).pressed.connect(refresh_requested.emit)
 	(tabs.get_node(^"Stats/List/apply_stats") as Button).pressed.connect(
 		func() -> void:

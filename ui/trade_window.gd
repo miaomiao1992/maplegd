@@ -159,7 +159,7 @@ func build_extras() -> void:
 	scroll.position = Vector2(layout.get_vector(ROOT + "vector:scrollBar_lt"))
 	scroll.size = Vector2(15, int(layout.get_value(ROOT + "scrollBarLength", 214)))
 	add_child(scroll)
-	var input: LineEdit = RoomChatLog.make_input(INPUT_LIMIT)
+	var input: LineEdit = RoomChatLog.make_plain_input(INPUT_LIMIT)
 	input.name = String(INPUT)
 	UiTheme.apply(input, UiTheme.GRAY_EDIT)
 	var edit_lt := Vector2(layout.get_vector(ROOT + "vector:editChat_lt"))
@@ -199,6 +199,7 @@ func _ready() -> void:
 	_log.resize_to(_log.size)
 	_log.attach_scroll(get_node(^"Scroll"))
 	_input = get_node(INPUT)
+	TextFilter.guard(_input)
 	_input.text_submitted.connect(_on_submitted)
 	_input.gui_input.connect(
 		func(event: InputEvent) -> void:

@@ -235,8 +235,8 @@ func _ready() -> void:
 		_buttons[button_name] = button
 	_count_edit = get_node(COUNT_EDIT)
 	_count_edit.text = "1"
+	TextFilter.guard(_count_edit, true)
 	_count_edit.text_changed.connect(_on_count_typed)
-	LoginArt.ascii_only(_count_edit)
 	var close: TextureButton = get_node_or_null(CLOSE)
 	if close != null:
 		close.pressed.connect(
@@ -471,15 +471,11 @@ func _on_button(button_name: String) -> void:
 			cancel_requested.emit()
 
 
-## Keeps the count box to digits within 1 … the most craftable (an empty box stays empty while typing).
-func _on_count_typed(typed: String) -> void:
-	var digits: String = ""
-	for character: String in typed:
-		if character >= "0" and character <= "9":
-			digits += character
+## Keeps the count box within 1 … the most craftable (an empty box stays empty while typing). [TextFilter] keeps it
+## to digits, so the box's own text is read (the signal's may still hold a pasted non-digit it then removes).
+func _on_count_typed(_typed: String) -> void:
+	var digits: String = _count_edit.text
 	if digits.is_empty():
-		if typed != digits:
-			_count_edit.text = ""
 		return
 	var recipe: Dictionary = get_selected()
 	var most: int = (
@@ -488,7 +484,7 @@ func _on_count_typed(typed: String) -> void:
 		else 1
 	)
 	var clamped: String = str(clampi(int(digits), 1, mini(most, Crafting.MAX_COUNT)))
-	if clamped != typed:
+	if clamped != digits:
 		_count_edit.text = clamped
 		_count_edit.caret_column = clamped.length()
 
