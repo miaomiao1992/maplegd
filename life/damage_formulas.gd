@@ -311,8 +311,9 @@ static func roll_hit_taken(
 		attack_value = attack.magic_damage if magic else attack.physical_damage
 	# The mob's attack-up / -down lists (buffs.md 17): × (1 + IndiePADR / 100) + IndiePAD (physical only).
 	if mob_stats != null and not magic:
-		attack_value = int(attack_value * (1.0 + mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PADR) / 100.0)) + mob_stats.get_indie_sum(
-			TemporaryStats.MOB_INDIE_PAD
+		attack_value = (
+			int(attack_value * (1.0 + mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PADR) / 100.0))
+			+ mob_stats.get_indie_sum(TemporaryStats.MOB_INDIE_PAD)
 		)
 	var defense: int = stats.magic_defense if magic else stats.physical_defense
 	# Raw = attack × (1.2 + 0.2u) in CW since the 2026-10-21 patch (decomp/spec/combat.md "Damage"); v83 and CW

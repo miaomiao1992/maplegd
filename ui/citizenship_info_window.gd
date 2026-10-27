@@ -194,7 +194,9 @@ static func _make_row(layout: UiLayoutData, row: int) -> Control:
 	for index: int in LABELS.size():
 		var at := Vector2(layout.get_vector(ROOT + group + "vector:" + VALUE_KEYS[index]))
 		var width: float = (
-			label_font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x if label_font != null else 0.0
+			label_font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
+			if label_font != null
+			else 0.0
 		)
 		row_node.add_child(
 			_make_text(

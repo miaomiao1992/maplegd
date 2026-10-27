@@ -455,7 +455,9 @@ func _rebuild() -> void:
 				continue
 			var mix_sprite: AvatarSpriteData = mix_sprites.get([sprite.part_name, sprite.layer])
 			var blended: Texture2D = (
-				ColorMix.blend(sprite.texture, mix_sprite.texture, int(mixes[part.id][1])) if mix_sprite != null else null
+				ColorMix.blend(sprite.texture, mix_sprite.texture, int(mixes[part.id][1]))
+				if mix_sprite != null
+				else null
 			)
 			_place(sprite, anchors, part, blended)
 	# Back to front; a sprite loaded later draws over one on the same layer.
@@ -606,9 +608,9 @@ func _is_weapon(part: AvatarPartData) -> bool:
 
 ## [param wanted] when the body has that action, else [param fallback].
 func _body_action(wanted: String, fallback: StringName) -> StringName:
-	return (
-		StringName(wanted) if not parts.is_empty() and not parts[0].get_frames(StringName(wanted)).is_empty() else fallback
-	)
+	if not parts.is_empty() and not parts[0].get_frames(StringName(wanted)).is_empty():
+		return StringName(wanted)
+	return fallback
 
 
 func _place(

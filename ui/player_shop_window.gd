@@ -294,7 +294,9 @@ func _add_fee() -> void:
 		var words: PackedStringArray = str(run[0]).split(" ")
 		for index: int in words.size():
 			var word: String = words[index] + (" " if index < words.size() - 1 else "")
-			var word_width: float = font.get_string_size(word.strip_edges(false, true), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+			var word_width: float = (
+				font.get_string_size(word.strip_edges(false, true), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+			)
 			if x > 0.0 and x + word_width > width:
 				row += 1
 				x = 0.0

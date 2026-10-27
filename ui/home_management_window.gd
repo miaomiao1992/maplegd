@@ -114,7 +114,9 @@ func build_extras() -> void:
 	for index: int in LABELS.size():
 		var at := Vector2(layout.get_vector(ROOT + str(LABELS[index][1])))
 		var width: float = (
-			small.get_string_size(str(LABELS[index][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x if small != null else 0.0
+			small.get_string_size(str(LABELS[index][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
+			if small != null
+			else 0.0
 		)
 		content.add_child(
 			_make_text(

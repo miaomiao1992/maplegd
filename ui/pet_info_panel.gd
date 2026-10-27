@@ -64,7 +64,9 @@ func build_extras() -> void:
 		var at := Vector2(layout.get_vector(ROOT + "vector:" + ROWS[index]))
 		var label: UiText = _make_text("Label%d" % index, LABEL_SIZE, Color.WHITE, LABELS[index])
 		var width: float = (
-			label.font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x if label.font != null else 0.0
+			label.font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
+			if label.font != null
+			else 0.0
 		)
 		label.position = Vector2(floorf(at.x + label_offset - width / 2.0), at.y)
 		add_child(label)

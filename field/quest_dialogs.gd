@@ -259,7 +259,10 @@ func _send_action(action: int, quest: QuestData, npc_id: int, selection: int) ->
 func _is_start_item_lost(quest: QuestData) -> bool:
 	for entry: Dictionary in QuestData.get_entries(quest.start_act, "item"):
 		var need: int = int(entry.get("count", 1))
-		if need > 0 and int(entry.get("prop", 0)) == 0 and quests.context.count_item.call(int(entry.get("id", 0))) < need:
+		if (
+			need > 0 and int(entry.get("prop", 0)) == 0
+			and quests.context.count_item.call(int(entry.get("id", 0))) < need
+		):
 			return true
 	return false
 

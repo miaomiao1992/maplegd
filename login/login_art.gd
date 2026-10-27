@@ -96,7 +96,9 @@ static func text(value: String, font_size: int, bold: bool, color: Color, antial
 ## How wide [param value] is in [param label]'s font.
 static func text_width(label: UiText, value: String) -> float:
 	return (
-		label.font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x if label.font != null else 0.0
+		label.font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+		if label.font != null
+		else 0.0
 	)
 
 

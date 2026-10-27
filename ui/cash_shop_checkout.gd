@@ -203,8 +203,9 @@ func _fill_row(row: Control, sn: int) -> void:
 	icon.texture = art.texture if art != null else null
 	if art != null:
 		icon.size = art.texture.get_size()
-		icon.position = Vector2(Assets.ui_layout(UI_NAME).get_vector(ROOT + "entity/posIcon")) + ItemSlot.ICON_BASE - Vector2(
-			art.origin
+		icon.position = (
+			Vector2(Assets.ui_layout(UI_NAME).get_vector(ROOT + "entity/posIcon")) + ItemSlot.ICON_BASE
+			- Vector2(art.origin)
 		)
 	var minus: TextureButton = row.get_node(^"Minus")
 	var plus: TextureButton = row.get_node(^"Plus")

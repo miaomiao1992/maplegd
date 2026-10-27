@@ -291,7 +291,9 @@ func refresh() -> void:
 	# CRAFT turns gray only for materials or the skill level (CheckCanCraft 3 / 6); short mesos leave it live and the
 	# click shows SP 6026 (audit CIV-6).
 	var most: int = (
-		Crafting.get_max_count(recipe, count_of, MESOS_IGNORED, _additive.button_pressed) if not recipe.is_empty() else 0
+		Crafting.get_max_count(recipe, count_of, MESOS_IGNORED, _additive.button_pressed)
+		if not recipe.is_empty()
+		else 0
 	)
 	var can_craft: bool = learned and not recipe.is_empty() and get_level() >= int(recipe["skill_level"]) and most >= 1
 	_buttons["craft"].visible = not crafting
@@ -453,7 +455,9 @@ func _on_button(button_name: String) -> void:
 	match button_name:
 		"plus", "minus":
 			var most: int = (
-				maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1) if not recipe.is_empty() else 1
+				maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1)
+				if not recipe.is_empty()
+				else 1
 			)
 			var step: int = 1 if button_name == "plus" else -1
 			_count_edit.text = str(clampi(get_count() + step, 1, mini(most, Crafting.MAX_COUNT)))
@@ -479,7 +483,9 @@ func _on_count_typed(typed: String) -> void:
 		return
 	var recipe: Dictionary = get_selected()
 	var most: int = (
-		maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1) if not recipe.is_empty() else 1
+		maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1)
+		if not recipe.is_empty()
+		else 1
 	)
 	var clamped: String = str(clampi(int(digits), 1, mini(most, Crafting.MAX_COUNT)))
 	if clamped != typed:

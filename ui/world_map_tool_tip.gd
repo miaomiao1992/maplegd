@@ -44,7 +44,9 @@ func show_text(shown_title: String, description: String, cursor: Vector2) -> voi
 	var title_size: int = TITLE_SIZE if _bold_title else PLAIN_TITLE_SIZE
 	var title_font: Font = Assets.ui_font(title_size, _bold_title)
 	_title_width = (
-		roundi(title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x) if title_font != null else 0
+		roundi(title_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x)
+		if title_font != null
+		else 0
 	)
 	var width: int = maxi(WIDE if _bold_title else NARROW, _title_width + TITLE_ROOM)
 	var title_height: int = TITLE_HEIGHT if _bold_title else PLAIN_TITLE_HEIGHT

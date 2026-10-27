@@ -101,7 +101,10 @@ func npc_at(point: Vector2) -> Npc:
 ## not during an attack or skill, at most every [constant NPC_CLICK_GAP_MS] (counted from the last click that
 ## talked). Out of reach nothing shows.
 func click_npc(npc: Npc) -> void:
-	if field.player == null or field.player.avatar.is_playing_once() or field.time_ms - _npc_click_ms < NPC_CLICK_GAP_MS:
+	if (
+		field.player == null or field.player.avatar.is_playing_once()
+		or field.time_ms - _npc_click_ms < NPC_CLICK_GAP_MS
+	):
 		return
 	var at := Vector2(field.player.controller.x, field.player.controller.y)
 	if int(at.distance_to(npc.position)) >= NPC_CLICK_RANGE:

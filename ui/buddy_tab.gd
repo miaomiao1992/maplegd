@@ -283,8 +283,9 @@ func refresh() -> void:
 		location.text = MY_LOCATION % get_map_name.call()
 	else:
 		location.text = LOCATION % [selected["name"], _location if not _location.is_empty() else CHECKING]
+	var status_text: String = (get_node(STATUS_LABEL) as UiText).text
 	var status_width: float = (
-		location.font.get_string_size((get_node(STATUS_LABEL) as UiText).text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		location.font.get_string_size(status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 		if location.font != null
 		else 0.0
 	)

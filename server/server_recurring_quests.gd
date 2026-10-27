@@ -55,7 +55,9 @@ static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumber
 	var context: QuestChecks.Context = ServerQuests.make_context(session)
 	var startable: Array[int] = candidates.filter(
 		func(quest_id: int) -> bool:
-			return QuestChecks.check_start(Assets.quest(quest_id), context, QuestChecks.ANY_NPC, true) == QuestChecks.OK,
+			return (
+				QuestChecks.check_start(Assets.quest(quest_id), context, QuestChecks.ANY_NPC, true) == QuestChecks.OK
+			),
 	)
 	var from: Array[int] = startable if not startable.is_empty() else candidates
 	return from[random.randi() % from.size()]

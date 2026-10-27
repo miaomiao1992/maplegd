@@ -392,7 +392,9 @@ func _refresh_pad() -> void:
 	# Centered on the trigger point's x (live), its top at the point.
 	var center: Vector2 = _get_trigger_point()
 	var width: float = (
-		text.font.get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TRIGGER_FONT_SIZE).x if text.font != null else 0.0
+		text.font.get_string_size(text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TRIGGER_FONT_SIZE).x
+		if text.font != null
+		else 0.0
 	)
 	text.position = Vector2(center.x - floorf(width / 2.0), center.y)
 

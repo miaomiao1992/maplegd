@@ -816,7 +816,8 @@ func _show_preview() -> void:
 	var data: PetData = Assets.pet(pet_id) if pet_id != 0 else null
 	var pet: SpriteAnimationPlayer = preview.get_node(^"View/Pet")
 	pet.animation = data.animations.get(&"stand0") if data != null else null
-	(preview.get_node(^"View/PetTag") as NameTag).lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] if data != null else []
+	var pet_tag: NameTag = preview.get_node(^"View/PetTag")
+	pet_tag.lines = [[data.pet_name, NameTag.CHARACTER_NAME_STYLE]] if data != null else []
 	_wanted_pet_id = pet_id
 	var pet_on: TextureButton = preview.get_node(^"button_petOn")
 	var pet_off: TextureButton = preview.get_node(^"button_petOff")

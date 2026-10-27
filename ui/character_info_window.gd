@@ -141,8 +141,9 @@ func build_extras() -> void:
 			Vector2(0, ROW_TOPS[index]),
 		)
 		label.text = LABELS[index]
-		if label.font != null:
-			var label_width: float = label.font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x
+		var font: Font = label.font
+		if font != null:
+			var label_width: float = font.get_string_size(LABELS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, label_size).x
 			label.position.x = floorf(LABEL_X - label_width / 2.0)
 		add_child(label)
 		add_child(_make_text("Value%d" % index, 12, Color.BLACK, Vector2(VALUE_X, ROW_TOPS[index])))

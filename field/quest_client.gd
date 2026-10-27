@@ -76,17 +76,25 @@ func flush_if_due() -> void:
 ## Hooks the quest dialogs up to the HUD's NPC dialog and the server.
 func set_up_dialogs() -> void:
 	field.quest_dialogs.quests = field.quests
-	field.quest_dialogs.show_dialog = func(npc_id: int, type: int, text: String, extra: Dictionary, on_answer: Callable) -> void:
-		var dialog := NpcDialog.create(npc_id, type, text, extra, get_dialog_context())
-		hud.show_npc_dialog(dialog, on_answer)
+	field.quest_dialogs.show_dialog = _show_quest_dialog
 	field.quest_dialogs.send = send
 	field.quest_dialogs.get_position = func() -> Vector2i:
-		return Vector2i(int(field.player.controller.x), int(field.player.controller.y)) if field.player != null else Vector2i.ZERO
+		return (
+			Vector2i(int(field.player.controller.x), int(field.player.controller.y))
+			if field.player != null
+			else Vector2i.ZERO
+		)
 	field.quest_dialogs.talk_to_script = func(npc_id: int) -> void:
 		if field.connection != null and field.player != null:
 			field.connection.send(
 				NpcPackets.npc_talk(npc_id, int(field.player.controller.x), int(field.player.controller.y))
 			)
+
+
+## Opens the quest dialogs' NPC dialog on the HUD; [param on_answer] gets the answer.
+func _show_quest_dialog(npc_id: int, type: int, text: String, extra: Dictionary, on_answer: Callable) -> void:
+	var dialog := NpcDialog.create(npc_id, type, text, extra, get_dialog_context())
+	hud.show_npc_dialog(dialog, on_answer)
 
 
 ## The dialog text's substitutions: the character's name, item counts and quest progress ("#a").
@@ -222,7 +230,9 @@ func _run_auto_start() -> void:
 		if field.connection != null and field.player != null:
 			var quest: QuestData = Assets.quest(quest_id)
 			var action: int = (
-				QuestPackets.START_SCRIPT if quest != null and quest.start_check.has("startscript") else QuestPackets.START
+				QuestPackets.START_SCRIPT
+				if quest != null and quest.start_check.has("startscript")
+				else QuestPackets.START
 			)
 			field.connection.send(
 				QuestPackets.quest_action(

@@ -278,9 +278,8 @@ func refresh() -> void:
 		"talk": false,
 	}
 	for button_name: String in BUTTONS:
-		(get_node(PARTY.get_concatenated_names() + "/" + button_name.capitalize()) as TextureButton).disabled = not enabled[
-			button_name
-		]
+		var button: TextureButton = get_node(PARTY.get_concatenated_names() + "/" + button_name.capitalize())
+		button.disabled = not enabled[button_name]
 	var pickup: UiText = get_node(PICKUP_LABEL)
 	pickup.text = (
 		PICKUP_TEXT
