@@ -196,6 +196,17 @@ func save_report(report: Dictionary) -> bool:
 	)
 
 
+## Every row of [param table] as stored, its data decoded ([StoreCopy] moves them to another store).
+func dump_table(table: String) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for row: Dictionary in _select("SELECT * FROM %s" % table):
+		var copied: Dictionary = row.duplicate()
+		if copied.has("data"):
+			copied["data"] = _decode(copied["data"])
+		rows.append(copied)
+	return rows
+
+
 func close() -> void:
 	if _db != null:
 		_db.call("close_db")

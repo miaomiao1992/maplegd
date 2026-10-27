@@ -2,15 +2,18 @@
 ## [NetworkHost], run every 30 ms tick of real time, keeping its characters in a SQLite file. Start it with:
 ## Godot --headless --path . res://net/server_main.tscn -- --port=8484 --db=user://maplestory.db --channels=40
 ##     --auto-register
-## (--channels: how many channels the world has, live CW's 40 by default; --auto-register: an unknown account name
-## logging in makes a new account, for development). The rules (e.g. HP / MP randomization) are in server_rules.cfg
-## ([ServerRules]).
+## (--db: a SQLite file, or a postgres://user:password@host:port/database URL for [PostgresStore]; the
+## MAPLE_DATABASE_URL environment variable wins over it, so a container's password stays out of its command line;
+## --channels: how many channels the world has, live CW's 40 by default; --auto-register: an unknown account name
+## logging in makes a new account). The rules (e.g. HP / MP randomization) are in server_rules.cfg ([ServerRules]).
 extends Node
 
 ## The game data the server reads.
 const ASSET_ROOT: String = "res://assets_cw"
 ## The database file when --db isn't given.
 const DEFAULT_DATABASE: String = "user://maplestory.db"
+## The environment variable naming the database (a postgres:// URL or a SQLite path), over --db.
+const DATABASE_URL_VARIABLE: String = "MAPLE_DATABASE_URL"
 ## The most ticks one frame runs to catch up; a longer stall's backlog is dropped (the world runs late rather than
 ## spiraling into ever longer frames).
 const MAX_CATCH_UP_TICKS: int = 10
@@ -41,15 +44,17 @@ func _ready() -> void:
 			channel_count = int(argument.trim_prefix("--channels="))
 		elif argument == "--auto-register":
 			auto_register = true
-	var store := SqliteStore.new()
-	if not store.open(database):
+	if not OS.get_environment(DATABASE_URL_VARIABLE).is_empty():
+		database = OS.get_environment(DATABASE_URL_VARIABLE)
+	var store: CharacterStore = _open_store(database)
+	if store == null:
 		get_tree().quit(1)
 		return
 	_world = WorldServer.new(WorldServer.DEFAULT_ID, WorldServer.DEFAULT_NAME, channel_count)
 	_world.store = store
 	_login = LoginServer.new(_world)
 	_login.auto_register = auto_register
-	print("Database: %s" % ProjectSettings.globalize_path(database))
+	print("Database: %s" % _describe(database))
 	print("World %s: %d channels." % [_world.world_name, _world.channels.size()])
 	_host = NetworkHost.new(_login)
 	if not _host.start(port):
@@ -85,3 +90,21 @@ func _notification(what: int) -> void:
 		_world.save_all()
 		if _world.store != null:
 			_world.store.close()
+
+
+## The store [param database] names: a [PostgresStore] for a postgres:// URL, else a [SqliteStore] file; null
+## (after an error) when it can't be opened.
+static func _open_store(database: String) -> CharacterStore:
+	if not PostgresStore.parse_url(database).is_empty():
+		var postgres := PostgresStore.new()
+		return postgres if postgres.open(database) else null
+	var sqlite := SqliteStore.new()
+	return sqlite if sqlite.open(database) else null
+
+
+## [param database] for the log, without a URL's password.
+static func _describe(database: String) -> String:
+	var parts: Dictionary = PostgresStore.parse_url(database)
+	if parts.is_empty():
+		return ProjectSettings.globalize_path(database)
+	return "postgres://%s@%s:%d/%s" % [parts["user"], parts["host"], parts["port"], parts["database"]]
