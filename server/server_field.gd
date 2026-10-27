@@ -922,9 +922,8 @@ func _give_exp(mob: ServerMob) -> void:
 		for session: ClientSession in eligible:
 			levels += session.character.stats.level
 		var pool: float = float(mob_exp) * party_damage / maxi(mob.max_hp, 1)
-		var bonus_rate: float = minf(PARTY_BONUS_CAP, PARTY_BONUS_PER_MEMBER * (eligible.size() - 1)) + PARTY_BONUS_PER_ATTACKER * (
-			(groups[key] as Array).size() - 1
-		)
+		var member_bonus: float = minf(PARTY_BONUS_CAP, PARTY_BONUS_PER_MEMBER * (eligible.size() - 1))
+		var bonus_rate: float = member_bonus + PARTY_BONUS_PER_ATTACKER * ((groups[key] as Array).size() - 1)
 		for session: ClientSession in eligible:
 			var character: ServerCharacter = session.character
 			var dealt: int = mob.damage_by.get(character.id, 0)
@@ -1030,8 +1029,8 @@ func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter) -> void:
 		(quest if item != null and int(item.info.get("quest", 0)) != 0 else plain).append([entry.item_id, 0])
 	while plain.size() + quest.size() < table.min_items:
 		plain.append([0, _server.random.randi_range(table.meso_min, table.meso_max)])
-	plain.shuffle()
-	quest.shuffle()
+	GameServer.shuffle(plain, _server.random)
+	GameServer.shuffle(quest, _server.random)
 	var ordered: Array[Array] = plain + quest
 	# Every other drop, the even ones reversed, then the odd ones: the first picks land in the middle.
 	var evens: Array[Array] = []
