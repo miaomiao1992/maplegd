@@ -307,7 +307,7 @@ func _on_search(typed: String) -> void:
 	var wanted: String = typed.strip_edges(false, true)
 	var now: int = Time.get_ticks_msec()
 	# The name check (housing.md 9: 4-12 letters or digits) and 1 s between searches.
-	if not WhisperClient._is_valid_name(wanted) or now - _last_search_ms < SEARCH_GAP_MS:
+	if not WhisperClient.is_valid_name(wanted) or now - _last_search_ms < SEARCH_GAP_MS:
 		return
 	_last_search_ms = now
 	list_requested.emit(Housing.LIST_SEARCH, wanted)

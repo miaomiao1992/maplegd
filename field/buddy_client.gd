@@ -130,7 +130,7 @@ func _on_buddy_location(message: Dictionary) -> void:
 ## Asks to add [param name_text] to [param group] after the client's checks (social.md Buddy 7a, in order).
 func add(name_text: String, group: String) -> void:
 	name_text = name_text.strip_edges()
-	if not WhisperClient._is_valid_name(name_text):
+	if not WhisperClient.is_valid_name(name_text):
 		hud.show_notice(INVALID_NAME)
 	elif find_entry(name_text).get("requested", false):
 		hud.show_notice(ALREADY_WAITING)

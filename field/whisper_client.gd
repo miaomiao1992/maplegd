@@ -77,7 +77,7 @@ func ask_for(name_text: String) -> void:
 ## Makes [param name_text] the partner after the name checks, puts it first in the history and switches the target.
 func choose(name_text: String) -> void:
 	name_text = name_text.strip_edges()
-	if not _is_valid_name(name_text):
+	if not is_valid_name(name_text):
 		hud.show_notice(INCORRECT_ID)
 		return
 	if name_text.nocasecmp_to(field.player_stats.character_name) == 0:
@@ -190,7 +190,7 @@ func _remember(name_text: String) -> void:
 
 
 ## 4-12 letters or digits (ui.md 8a).
-static func _is_valid_name(name_text: String) -> bool:
+static func is_valid_name(name_text: String) -> bool:
 	if name_text.length() < NAME_MIN or name_text.length() > NAME_MAX:
 		return false
 	for character: String in name_text:
