@@ -411,7 +411,16 @@ func _take_ammo(session: ClientSession, bullet: Array) -> void:
 	var slots: Dictionary = session.character.inventory.tabs.get(ItemData.Tab.USE, { })
 	if not slots.has(slot) or int(slots[slot][0]) != int(bullet[1]):
 		return
+	# Claw Mastery's retrieve gives the stars back: none are taken.
+	if ServerPassives.retrieves_stars(_server, session.character.stats, _get_weapon_type(session), int(bullet[1])):
+		return
 	GameServer.consume(session, ItemData.Tab.USE, slot, maxi(int(bullet[2]), 1))
+
+
+## The weapon type [param session]'s character wears (0 with none).
+func _get_weapon_type(session: ClientSession) -> int:
+	var worn: Array = session.character.inventory.tabs.get(ItemData.Tab.EQUIP, { }).get(-EquipSlots.WEAPON, [])
+	return WeaponAttack.get_weapon_type(int(worn[0])) if not worn.is_empty() else 0
 
 
 ## An attack by [param session]'s character: its skill's cost is spent, every mob it reaches is provoked and
@@ -456,6 +465,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	_take_ammo(session, bullet if bullet is Array else [])
 	var used: SkillData = Assets.skill(skill_id) if skill_id > 0 else null
 	var no_damage: bool = used != null and SkillData.CLEARED_DAMAGE_PROCESS in used.get_process_types()
+	var magic: bool = int(message.get("op", 0)) == Packet.MAGIC_ATTACK
+	var weapon_type: int = _get_weapon_type(session)
 	var critical: bool = false
 	var targets: Variant = message.get("targets", [])
 	for entry: Variant in targets if targets is Array else []:
@@ -469,13 +480,16 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			mob.aggro = true
 		var killed: bool = false
 		var last_delay: int = 0
+		var dealt: int = 0
 		var damages: Array = target.get("damage", [])
 		var delays: Array = target.get("delays", [])
 		for index: int in damages.size():
 			last_delay = maxi(last_delay, int(delays[index]) if index < delays.size() else 0)
+			dealt += maxi(int(damages[index]), 0)
 			killed = mob.damage(int(damages[index]), character.id) or killed
 		if true in target.get("critical", []):
 			critical = true
+		_on_hit_passives(session, mob, skill_id, dealt, magic)
 		if killed:
 			kill(mob, session, last_delay)
 			continue
@@ -491,12 +505,40 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			for passive: int in MobDebuffs.ON_HIT_PASSIVES:
 				if character.stats.get_skill_level(passive) > 0:
 					_debuff(mob, passive, character.stats.get_skill_level(passive), session)
+		# Axe Mastery's bleed on a weapon hit that left the mob alive.
+		if landed and not magic:
+			var bleed: Array = MobDebuffs.apply_bleed(mob, session, weapon_type, _server.now_ms, _server.random)
+			if not bleed.is_empty():
+				_broadcast(MobPackets.mob_stat_set(mob.id, { }, { }, { }, bleed))
 		if not damages.is_empty() and not mob.data.is_boss():
 			session.send_to_client(MobPackets.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
 	if critical:
 		ServerPassives.on_critical(_server, session)
 	_roll_final_attack(session, message, skill_id)
+
+
+## The passives a hit of [param dealt] damage on [param mob] triggers (CW's skill text; skills.md 18): Drain's HP
+## absorb, and MP Eater on a [param magic] attack, its effect shown to the others too.
+func _on_hit_passives(session: ClientSession, mob: ServerMob, skill_id: int, dealt: int, magic: bool) -> void:
+	if dealt <= 0:
+		return
+	if skill_id == ServerPassives.DRAIN:
+		var level: int = session.character.stats.get_skill_level(ServerPassives.DRAIN)
+		ServerPassives.on_drain(_server, session, level, dealt, mob.max_hp)
+	if magic and ServerPassives.on_magic_hit(_server, session, mob):
+		for eater: int in ServerPassives.MP_EATERS:
+			var level: int = session.character.stats.get_skill_level(eater)
+			if level > 0:
+				broadcast_others(
+					session,
+					RemoteEffectPackets.user_effect_remote(
+						session.character.id,
+						RemoteEffectPackets.SKILL_USE,
+						{ "skill_id": eater, "skill_level": level },
+					),
+				)
+				break
 
 
 ## The server's Final Attack proc (skills.md 40-41): after a melee or shot attack skill that reached a mob (never a
@@ -511,8 +553,7 @@ func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: i
 	if used == null or used.is_final_attack():
 		return
 	var character: ServerCharacter = session.character
-	var worn: Array = character.inventory.tabs.get(ItemData.Tab.EQUIP, { }).get(-EquipSlots.WEAPON, [])
-	var weapon_type: int = WeaponAttack.get_weapon_type(int(worn[0])) if not worn.is_empty() else 0
+	var weapon_type: int = _get_weapon_type(session)
 	var learned: Array = character.stats.skills.keys()
 	learned.sort()
 	for learned_id: int in learned:
@@ -987,25 +1028,53 @@ func drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 	for index: int in loot.size():
 		@warning_ignore("integer_division")
 		var offset: int = DROP_SPACING * ((index + 1) / 2) * (1 if index % 2 == 1 else -1)
-		var drop := ServerDrop.new()
-		drop.id = _next_object_id
-		_next_object_id += 1
-		drop.item_id = loot[index][0]
-		drop.meso = loot[index][1]
-		# A new equip gets its own stats, varied.
-		var equip: ItemData = Assets.item(drop.item_id) if EquipSlots.get_slot(drop.item_id) != 0 else null
-		if equip != null:
-			drop.stats = EquipSlots.make_stats(equip.info, _server.random)
-		drop.count = maxi(loot[index][2], 1)
-		_set_owner(drop, owner)
-		drop.source_id = mob.id
-		drop.x = mob.x + offset
-		var below: Array = space.find_foothold_below(drop.x, mob.y - DROP_SPACING)
-		drop.y = int(below[1]) if below[0] != null else mob.y
-		drop.ready_ms = _server.now_ms + delay_ms
-		drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
-		drops[drop.id] = drop
-		_broadcast(_drop_packet(drop, DropPackets.ENTER_NEW, mob.x, mob.y, delay_ms))
+		_drop_from_mob(mob, owner, loot[index], offset, delay_ms)
+
+
+## Lets one drop ([item id, mesos, count]) fall from [param mob] for [param owner], [param offset] px from it, landing
+## on the floor below, after [param delay_ms]. A new equip gets its own stats, varied.
+func _drop_from_mob(mob: ServerMob, owner: ServerCharacter, loot: Array, offset: int, delay_ms: int) -> void:
+	var drop := ServerDrop.new()
+	drop.id = _next_object_id
+	_next_object_id += 1
+	drop.item_id = loot[0]
+	drop.meso = loot[1]
+	var equip: ItemData = Assets.item(drop.item_id) if EquipSlots.get_slot(drop.item_id) != 0 else null
+	if equip != null:
+		drop.stats = EquipSlots.make_stats(equip.info, _server.random)
+	drop.count = maxi(loot[2], 1)
+	_set_owner(drop, owner)
+	drop.source_id = mob.id
+	drop.x = mob.x + offset
+	var below: Array = space.find_foothold_below(drop.x, mob.y - DROP_SPACING)
+	drop.y = int(below[1]) if below[0] != null else mob.y
+	drop.ready_ms = _server.now_ms + delay_ms
+	drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
+	drops[drop.id] = drop
+	_broadcast(_drop_packet(drop, DropPackets.ENTER_NEW, mob.x, mob.y, delay_ms))
+
+
+## A successful Steal (CW's skill text: "attempts to steal an item"): one item from [param mob]'s drop table falls for
+## the thief, picked by the rows' chances (quest items only while needed). Assumed (M, Cosmic's rule): one of the
+## item rows, never mesos, a count of 1; nothing when the table has none.
+func _drop_stolen(mob: ServerMob, thief: ServerCharacter) -> void:
+	var table: MobDropsData = _server.drop_table.get_drops(mob.data.id) if _server.drop_table != null else null
+	if table == null:
+		return
+	var pool: Array[DropEntryData] = []
+	var total: float = 0.0
+	for entry: DropEntryData in table.items:
+		if entry.chance > 0.0 and _can_drop_for(entry.item_id, thief):
+			pool.append(entry)
+			total += entry.chance
+	if pool.is_empty():
+		return
+	var pick: float = _server.random.randf() * total
+	for entry: DropEntryData in pool:
+		pick -= entry.chance
+		if pick < 0.0 or entry == pool[-1]:
+			_drop_from_mob(mob, thief, [entry.item_id, 0, 1], 0, 0)
+			return
 
 
 ## Drops a broken reactor's loot for [param owner] (the drop table's reactor rows: NiaMeowDB's lists with Cosmic's
@@ -1316,7 +1385,10 @@ func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, d
 ## A skill hit [param mob]: sets the stats the skill puts on the mobs it hits for its "time" (Disorder's extra is
 ## the caster's character id) and tells the field (skills.md 24, 50).
 func _debuff(mob: ServerMob, skill_id: int, skill_level: int, session: ClientSession) -> void:
+	var stolen: bool = mob.stolen
 	var landed: Array = MobDebuffs.apply(mob, skill_id, skill_level, session, _server.now_ms)
+	if mob.stolen and not stolen:
+		_drop_stolen(mob, session.character)
 	if (
 		not (landed[0] as Dictionary).is_empty() or not (landed[1] as Dictionary).is_empty()
 		or not (landed[3] as Array).is_empty()

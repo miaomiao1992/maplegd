@@ -368,6 +368,34 @@ static func roll_dot(
 	return [clampi(int(damage), 1, MAX_DAMAGE), critical]
 
 
+## One bleed tick of [param skill] at [param level] on [param mob] (combat.md "DoT and bleed"): dot/100 × (1 + (2 ·
+## STR + DEX) / 100 + AP / 50) × WATK × element rate, ÷ (1 + 0.05 · gap) for a higher mob, critical on
+## [param crit_draw] < the crit rate; no mastery, roll or defense. Returns [damage, critical].
+static func roll_bleed(
+	stats: CharacterStats,
+	skill: SkillData,
+	level: int,
+	mob: MobData,
+	mob_stats: TemporaryStats,
+	crit_draw: int,
+) -> Array:
+	var rate: float = get_element_rate(skill, mob, mob_stats)
+	if rate <= 0.0:
+		return [0, false]
+	var damage: float = (
+		skill.get_value(level, "dot") / 100.0
+		* (1.0 + (2.0 * stats.total_strength + stats.total_dexterity) / 100.0 + stats.attack_power / 50.0)
+		* stats.weapon_attack * rate
+	)
+	var gap: int = int(mob.get_info("level", 0)) - stats.level
+	if gap > 0:
+		damage /= 1.0 + DOT_GAP_RATE * gap
+	var critical: bool = stats.critical_rate > 0 and crit_draw < stats.critical_rate
+	if critical:
+		damage *= (stats.critical_damage + 100.0) / 100.0
+	return [clampi(int(damage), 1, MAX_DAMAGE), critical]
+
+
 ## What Bless absorbs of [param damage] (combat.md 46.1): trunc(damage × y / 100) of its level, when the stat's
 ## reason is Bless itself; 0 otherwise.
 static func get_bless_absorbed(stats: CharacterStats, damage: int) -> int:

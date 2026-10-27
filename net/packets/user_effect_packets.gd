@@ -11,6 +11,9 @@ const QUEST_ITEMS: int = 8
 ## The quest-clear user effect (CW type 15, no payload; quests.md 1c): Game/QuestClear and BasicEff's QuestClear art
 ## (none live).
 const QUEST_CLEAR: int = 15
+## A skill's effect on the character ("skill_id", "skill_level"): its "effect" art once, for a passive's proc (MP
+## Eater; CW type 1, the skill-use effect).
+const SKILL_USE: int = 1
 ## A party buff or Heal reached the character ("skill_id"): the skill's "affected" once (buffs.md; CW type 4).
 const AFFECTED: int = 4
 ## Citizenship (characters.md "Citizenship" 4): a contribution gain or joining (83; "town", "amount", the chat line
@@ -39,6 +42,10 @@ static func quest_clear_effect() -> Dictionary:
 
 static func user_effect_affected(skill_id: int) -> Dictionary:
 	return { "op": Packet.USER_EFFECT, "type": AFFECTED, "skill_id": skill_id }
+
+
+static func user_effect_skill_use(skill_id: int, skill_level: int) -> Dictionary:
+	return { "op": Packet.USER_EFFECT, "type": SKILL_USE, "skill_id": skill_id, "skill_level": skill_level }
 
 
 static func user_effect_heal(amount: int) -> Dictionary:

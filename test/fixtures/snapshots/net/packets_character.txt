@@ -428,5 +428,11 @@
 "amount": 120,
 "op": 100029,
 "type": 16
+}, 100029],
+"user_effect_skill_use": [{
+"op": 100029,
+"skill_id": 2100000,
+"skill_level": 20,
+"type": 1
 }, 100029]
 }

@@ -28,6 +28,9 @@ const ON_HIT_PASSIVES: Array[int] = [3100001, 3200001]
 ## Steal's IndiePAD on the thief, for this long (buffs.md 27).
 const STEAL: int = 4201002
 const STEAL_BUFF_MS: int = 60000
+## Axe Mastery (Fighter): its bleed, only with an axe.
+const AXE_MASTERY: int = 1100001
+const AXES: Array[int] = [WeaponAttack.WeaponType.ONE_HANDED_AXE, WeaponAttack.WeaponType.TWO_HANDED_AXE]
 ## The stats bosses ignore (assumed).
 const BOSS_IGNORED: Array[int] = [TemporaryStats.MOB_STUN, TemporaryStats.MOB_INDIE_SLOW]
 ## The Slow skills: one doesn't land again on a mob either holds (CW's skill text).
@@ -93,6 +96,44 @@ static func apply(
 				}
 			)
 	return [regular, indie, extras, dots]
+
+
+## Axe Mastery's bleed (skills.md 18; buffs.md 26): on a hit with a one- or two-handed axe, its level's "prop" % sets
+## a DoT of "dot" % per the bleed formula, every "dotInterval" s for "dotTime" s. Bosses take none (assumed, as for
+## the other DoTs). Returns the DoT entries for the mob stat-set message (empty when nothing landed).
+static func apply_bleed(
+	mob: ServerMob,
+	session: ClientSession,
+	weapon_type: int,
+	now_ms: int,
+	random: RandomNumberGenerator = null,
+) -> Array:
+	var stats: CharacterStats = session.character.stats
+	var level: int = stats.get_skill_level(AXE_MASTERY)
+	var skill: SkillData = Assets.skill(AXE_MASTERY) if level > 0 else null
+	if skill == null or weapon_type not in AXES or mob.data.is_boss():
+		return []
+	if _roll_percent(random) >= skill.get_value(level, "prop"):
+		return []
+	var interval: int = maxi(skill.get_value(level, "dotInterval", 1), 1)
+	@warning_ignore("integer_division")
+	var ticks: int = skill.get_value(level, "dotTime") / interval
+	var damage: int = int(
+		DamageFormulas.roll_bleed(stats, skill, level, mob.data, mob.temporary, _roll_percent(random))[0]
+	)
+	if damage <= 0 or ticks <= 0:
+		return []
+	var dot: Dictionary = { "damage": damage, "interval_ms": interval * 1000, "ticks": ticks }
+	mob.set_dot(AXE_MASTERY, session, dot, now_ms)
+	return [
+		{
+			"caster_id": session.character.id,
+			"skill_id": AXE_MASTERY,
+			"damage": damage,
+			"interval_ms": dot["interval_ms"],
+			"ticks": ticks,
+		},
+	]
 
 
 ## A DoT entry for [param skill] at [param level] on [param mob] (buffs.md 26): the damage per tick by
