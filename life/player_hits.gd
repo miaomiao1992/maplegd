@@ -257,16 +257,18 @@ func _take_damage(
 		# The server takes the HP (Magic Guard's share from MP) and sends the stat change, which alone moves HP and
 		# turns the character dead (combat.md; field.md "Death and revive" 1).
 		_player.send_request(
-			CombatPackets.user_hit(damage, Packet.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect)
+			CombatPackets.user_hit(damage, CombatPackets.HIT_RESULT_HIT, int(source[0]), int(source[1]), reflect)
 		)
 	else:
 		# Misses and guards are reported too (the server's Nimble Recovery reads them).
 		_player.send_request(
 			CombatPackets.user_hit(
 				0,
-				(Packet.HIT_RESULT_GUARD
+				(
+					CombatPackets.HIT_RESULT_GUARD
 					if outcome[0] == DamageFormulas.Result.GUARD
-					else Packet.HIT_RESULT_MISS),
+					else CombatPackets.HIT_RESULT_MISS
+				),
 			)
 		)
 		# A shield block plays Game/Guard (audio.md 12; Phase 3 audit AUD-04).

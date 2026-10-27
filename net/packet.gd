@@ -68,10 +68,6 @@ const HP_REGEN: int = 749
 const MP_REGEN: int = 750
 ## The character took damage (CP_UserHit).
 const USER_HIT: int = 229
-## UserHit's result (decomp/spec/combat.md): a hit, an avoided attack, a guarded one.
-const HIT_RESULT_HIT: int = 1
-const HIT_RESULT_MISS: int = 2
-const HIT_RESULT_GUARD: int = 3
 ## Pick up a drop (CW's request is virtualized; v83 CP 202).
 const DROP_PICKUP: int = CLONE_OP_BASE + 2
 ## The client entered a map (stands in for the login and field-transfer flow).

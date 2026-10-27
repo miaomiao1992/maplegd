@@ -218,7 +218,7 @@ func test_user_attack_relays_the_attack_op_as_type() -> void:
 func test_user_hurt_defaults_from_a_bare_hit() -> void:
 	var hurt: Dictionary = UserPackets.user_hurt(4, { })
 	assert_eq(hurt["damage"], 0)
-	assert_eq(hurt["result"], Packet.HIT_RESULT_HIT)
+	assert_eq(hurt["result"], CombatPackets.HIT_RESULT_HIT)
 	assert_eq(hurt["mob_id"], 0)
 	assert_eq(hurt["attack"], -1)
 	assert_false(hurt.has("reflect"), "reflect stays with the hitter")

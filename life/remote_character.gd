@@ -243,7 +243,7 @@ func show_hurt(message: Dictionary, mob: Mob) -> void:
 			Sfx.play(self, "Mob/%07d/CharDam%d" % [mob.data.id, attack_index + 1], 0, position)
 		OneShotEffect.play(self, attack.hit, Vector2.ZERO, mob.position.x < position.x)
 	var damage: int = int(message.get("damage", 0))
-	var guard: bool = int(message.get("result", 0)) == Packet.HIT_RESULT_GUARD
+	var guard: bool = int(message.get("result", 0)) == CombatPackets.HIT_RESULT_GUARD
 	if damage > 0:
 		avatar.set_expression(FaceExpression.HIT, PlayerHits.HIT_EXPRESSION_MS)
 	elif guard:

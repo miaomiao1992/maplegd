@@ -1031,9 +1031,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			# The others see the hit, its miss or guard (remote-players.md 21).
 			if session.field != null:
 				session.field.broadcast_others(session, UserPackets.user_hurt(session.character.id, message))
-			var result: int = int(message.get("result", Packet.HIT_RESULT_HIT))
-			if result != Packet.HIT_RESULT_HIT:
-				if result == Packet.HIT_RESULT_MISS:
+			var result: int = int(message.get("result", CombatPackets.HIT_RESULT_HIT))
+			if result != CombatPackets.HIT_RESULT_HIT:
+				if result == CombatPackets.HIT_RESULT_MISS:
 					ServerPassives.on_avoid(self, session)
 				return
 			session.character.last_active_ms = now_ms

@@ -64,7 +64,7 @@ static func user_hurt(character_id: int, hit_message: Dictionary) -> Dictionary:
 		"op": Packet.USER_HURT,
 		"character_id": character_id,
 		"damage": int(hit_message.get("damage", 0)),
-		"result": int(hit_message.get("result", Packet.HIT_RESULT_HIT)),
+		"result": int(hit_message.get("result", CombatPackets.HIT_RESULT_HIT)),
 		"mob_id": int(hit_message.get("mob_id", 0)),
 		"attack": int(hit_message.get("attack", -1)),
 	}

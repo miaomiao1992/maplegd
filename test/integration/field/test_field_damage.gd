@@ -46,7 +46,7 @@ func test_hit_lowers_hp_and_is_shown_to_the_others() -> void:
 	var session: ClientSession = harness.join("Target", Helpers.EMPTY_HOUSE)
 	var watcher: ClientSession = harness.join("Watcher", Helpers.EMPTY_HOUSE)
 	harness.step(session)
-	var hit: Dictionary = CombatPackets.user_hit(12, Packet.HIT_RESULT_HIT, 1, -1)
+	var hit: Dictionary = CombatPackets.user_hit(12, CombatPackets.HIT_RESULT_HIT, 1, -1)
 	harness.send(session, hit)
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "hp": 38 })] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 38)
@@ -59,8 +59,8 @@ func test_hit_lowers_hp_and_is_shown_to_the_others() -> void:
 
 func test_missed_and_guarded_hits_take_nothing() -> void:
 	var session: ClientSession = harness.join("Dodger", Helpers.EMPTY_HOUSE)
-	harness.send(session, CombatPackets.user_hit(0, Packet.HIT_RESULT_MISS))
-	harness.send(session, CombatPackets.user_hit(0, Packet.HIT_RESULT_GUARD))
+	harness.send(session, CombatPackets.user_hit(0, CombatPackets.HIT_RESULT_MISS))
+	harness.send(session, CombatPackets.user_hit(0, CombatPackets.HIT_RESULT_GUARD))
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 50)
 
