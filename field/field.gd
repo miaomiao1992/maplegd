@@ -732,7 +732,8 @@ func _on_tick() -> void:
 		player.keys_blocked = (
 			hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0
 			or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
-			or hud.is_text_input_focused() or crafting_client != null and crafting_client.is_crafting()
+			or dev_tools != null and dev_tools.is_open() or hud.is_text_input_focused()
+			or crafting_client != null and crafting_client.is_crafting()
 			or housing_client != null and housing_client.editor != null and housing_client.editor.active
 		)
 		player.tick(elapsed_ms, time_ms, mobs)
@@ -887,8 +888,8 @@ func _add_windows() -> void:
 		return player == null or player.keys_blocked
 	hud.key_router.menus_blocked = func() -> bool:
 		return (
-			hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open()
-			or hud.is_trade_window_open() or hud.is_modal_open()
+			hud.status_bar.is_capturing_keys() or hud.is_npc_dialog_open() or hud.is_trade_window_open()
+			or hud.is_modal_open() or dev_tools != null and dev_tools.is_open()
 		)
 	hud.key_router.item_handler = hud.item_window.use_item_id
 	hud.key_router.action_handler = _on_action_key

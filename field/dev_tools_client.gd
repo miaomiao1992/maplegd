@@ -71,6 +71,11 @@ func _apply_overrides() -> void:
 
 
 ## F8: opens or closes the window (admins only, in the game).
+## Whether the dev tools window shows: gameplay keys are off meanwhile (the user, 2026-10-27; F8 still closes it).
+func is_open() -> bool:
+	return window != null and window.visible
+
+
 func toggle() -> void:
 	if not admin:
 		return
