@@ -307,7 +307,8 @@ func _show_invite(message: Dictionary) -> void:
 	_invite_notice = hud.show_request_notice(INVITE_FROM, INVITE_NAME % message["name"], RequestNotice.PARTY_ICON)
 	_invite_notice.answered.connect(
 		func(accepted: bool) -> void:
-			# OK accepts only while the "accept party invites" option is still on (social.md Party 4); else nothing goes.
+			# OK accepts only while the "accept party invites" option is still on (social.md Party 4);
+			# else nothing goes.
 			if accepted and not GameOptions.get_options().is_on(GameOptions.PARTY_INVITE):
 				return
 			send(

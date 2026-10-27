@@ -1,7 +1,7 @@
 ## The cloud overlay of maps with info "cloud" = 1 (decomp/spec/field.md "Weather" 6; Perion's maps): at entry,
-## 10–29 + 30 · min(1, area of the bounds ± 200 / 9,000,000) Map/MapHelper.img "weather/cloud/<0..6>" sprites at random over the map
-## bounds ± 200, alpha 140–219, each drifting by (500 + 10r, (r − 60) / 4) px every 30 s (r random 0–99), wrapping
-## inside the bounds. Assumed: drawn over the map, linear drift.
+## 10–29 + 30 · min(1, area of the bounds ± 200 / 9,000,000) Map/MapHelper.img "weather/cloud/<0..6>" sprites at random
+## over the map bounds ± 200, alpha 140–219, each drifting by (500 + 10r, (r − 60) / 4) px every 30 s (r random 0–99),
+## wrapping inside the bounds. Assumed: drawn over the map, linear drift.
 class_name CloudOverlay
 extends Node2D
 
