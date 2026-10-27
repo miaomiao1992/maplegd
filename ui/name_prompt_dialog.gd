@@ -118,7 +118,7 @@ func _ready() -> void:
 		func(_text: String) -> void:
 			_confirm(),
 	)
-	LoginArt.ascii_only(edit)
+	TextFilter.guard(edit)
 	edit.grab_focus.call_deferred()
 	(get_node(OK) as Control).position = Vector2(WIDTH, height) - OK_FROM_CORNER
 	(get_node(CANCEL) as Control).position = Vector2(WIDTH, height) - CANCEL_FROM_CORNER

@@ -102,20 +102,10 @@ func _ready() -> void:
 	_refresh()
 
 
-## Edit [param edit_name], filtered to ASCII digits.
+## Edit [param edit_name], filtered to the digits 0-9.
 func _wire_edit(edit_name: String) -> LineEdit:
 	var edit: LineEdit = get_node(edit_name)
-	LoginArt.ascii_only(edit)
-	edit.text_changed.connect(
-		func(text: String) -> void:
-			var digits: String = ""
-			for character: String in text:
-				if character >= "0" and character <= "9":
-					digits += character
-			if digits != text:
-				edit.text = digits
-				edit.caret_column = digits.length(),
-	)
+	TextFilter.guard(edit, true)
 	return edit
 
 

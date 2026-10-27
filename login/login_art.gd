@@ -4,31 +4,11 @@ class_name LoginArt
 extends RefCounted
 
 const UI_NAME: String = "Login"
-## Printable ASCII, all the edits accept.
-const ASCII_FIRST: int = 0x20
-const ASCII_LAST: int = 0x7E
 
 
 ## The converted Login.img (null when it isn't converted).
 static func layout() -> UiLayoutData:
 	return Assets.ui_layout(UI_NAME)
-
-
-## Keeps [param edit] to printable ASCII (the client's font has nothing else): other characters are dropped as they
-## are typed or pasted.
-static func ascii_only(edit: LineEdit) -> void:
-	edit.text_changed.connect(
-		func(typed: String) -> void:
-			var kept: String = ""
-			for character: String in typed:
-				var code: int = character.unicode_at(0)
-				if code >= ASCII_FIRST and code <= ASCII_LAST:
-					kept += character
-			if kept != typed:
-				var caret: int = edit.caret_column - (typed.length() - kept.length())
-				edit.text = kept
-				edit.caret_column = clampi(caret, 0, kept.length()),
-	)
 
 
 ## Canvas [param path] drawn with its origin at [param at] (null when missing).

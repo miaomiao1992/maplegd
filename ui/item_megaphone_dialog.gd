@@ -139,7 +139,7 @@ func _ready() -> void:
 			func(_text: String) -> void:
 				_confirm(),
 		)
-		LoginArt.ascii_only(edit)
+		TextFilter.guard(edit)
 		var slot: ItemSlot = group.get_node(NodePath("Slot%d" % index))
 		slot.gui_input.connect(_on_slot_input.bind(index))
 		slot.mouse_filter = Control.MOUSE_FILTER_STOP

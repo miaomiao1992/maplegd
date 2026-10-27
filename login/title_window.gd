@@ -101,7 +101,7 @@ func _ready() -> void:
 	_password = get_node(PASSWORD)
 	_check = get_node(CHECK)
 	for edit: LineEdit in [_account, _password]:
-		LoginArt.ascii_only(edit)
+		TextFilter.guard(edit)
 		edit.text_submitted.connect(
 			func(_text: String) -> void:
 				_on_login(),

@@ -26,15 +26,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 
 
-## A room's chat edit: Arial 12 black on the art's own box, [param limit] characters, ASCII only.
-static func make_input(limit: int) -> LineEdit:
-	var input: LineEdit = make_plain_input(limit)
-	LoginArt.ascii_only(input)
-	return input
-
-
-## [method make_input]'s edit without the ASCII filter, for a saved scene (its window calls
-## [method LoginArt.ascii_only] once loaded, since a connection made before saving isn't kept).
+## A room's chat edit: Arial 12 black on the art's own box, [param limit] characters. Unfiltered: its window calls
+## [method TextFilter.guard] once loaded, since a connection made before saving isn't kept.
 static func make_plain_input(limit: int) -> LineEdit:
 	var input := LineEdit.new()
 	input.name = "Input"

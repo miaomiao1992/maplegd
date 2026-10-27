@@ -126,7 +126,7 @@ func _ready() -> void:
 	var second: LineEdit = holder.get_node_or_null(^"Second")
 	for edit: Node in holder.get_children():
 		if edit is LineEdit:
-			LoginArt.ascii_only(edit)
+			TextFilter.guard(edit)
 	var account_friend: UiCheckBox = holder.get_node_or_null(^"AccountFriend")
 	if account_friend != null:
 		# Not saved with the scene: the box stays off (character buddies only).

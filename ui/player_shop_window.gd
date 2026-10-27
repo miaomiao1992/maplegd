@@ -218,7 +218,7 @@ func _ready() -> void:
 	_log.resize_to(_log.size)
 	_log.attach_scroll(get_node(^"ChatScroll"))
 	_input = get_node(INPUT)
-	LoginArt.ascii_only(_input)
+	TextFilter.guard(_input)
 	_input.text_submitted.connect(_on_submitted)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = get_node(button_name)

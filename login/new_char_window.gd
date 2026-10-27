@@ -168,7 +168,7 @@ func _ready() -> void:
 	_avatar_spot = get_node(AVATAR_SPOT)
 	_name_edit = get_node(NAME)
 	_size_name_edit()
-	LoginArt.ascii_only(_name_edit)
+	TextFilter.guard(_name_edit)
 	_name_edit.text_submitted.connect(
 		func(_text: String) -> void:
 			_on_ok(),

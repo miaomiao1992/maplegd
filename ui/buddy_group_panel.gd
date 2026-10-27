@@ -101,7 +101,7 @@ func _ready() -> void:
 		return
 	_edit = get_node(^"Edit")
 	_edit.text = old_name
-	LoginArt.ascii_only(_edit)
+	TextFilter.guard(_edit)
 	_edit.text_changed.connect(
 		func(_text: String) -> void:
 			_ok.disabled = _edit.text.strip_edges().is_empty(),

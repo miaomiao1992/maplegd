@@ -144,8 +144,8 @@ func _ready() -> void:
 			get_node(KIND_NODES[each_kind]).queue_free()
 	_title = holder.get_node(^"Title")
 	_password = holder.get_node(^"Password")
-	LoginArt.ascii_only(_title)
-	LoginArt.ascii_only(_password)
+	TextFilter.guard(_title)
+	TextFilter.guard(_password)
 	_title.text_changed.connect(
 		func(_text: String) -> void:
 			_refresh_ok(),

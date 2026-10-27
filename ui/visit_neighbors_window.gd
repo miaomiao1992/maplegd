@@ -144,7 +144,7 @@ func _ready() -> void:
 		button.pressed.connect(_on_visit.bind(row))
 		_visit_buttons.append(button)
 	_search = get_node(SEARCH)
-	LoginArt.ascii_only(_search)
+	TextFilter.guard(_search)
 	_search.text_submitted.connect(_on_search)
 	var close: TextureButton = get_node(CLOSE)
 	close.pressed.connect(

@@ -174,7 +174,7 @@ func _ready() -> void:
 	if not has_node(NAME_EDIT):
 		return
 	_name_edit = get_node(NAME_EDIT)
-	LoginArt.ascii_only(_name_edit)
+	TextFilter.guard(_name_edit)
 	_name_edit.text = str(data.get("home_name", ""))
 	_characters = data.get("characters", [])
 	var names: Array[String] = []

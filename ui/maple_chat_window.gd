@@ -168,7 +168,7 @@ func _ready() -> void:
 	if _layout == null or not has_node(LOG):
 		return
 	_input = get_node(INPUT)
-	LoginArt.ascii_only(_input)
+	TextFilter.guard(_input)
 	_input.text_submitted.connect(_on_submitted)
 	_input.gui_input.connect(_on_input_key)
 	_log = get_node(LOG)
