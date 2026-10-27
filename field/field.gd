@@ -866,6 +866,15 @@ func _add_windows() -> void:
 	hud.get_map_id = func() -> int:
 		return map_id
 	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
+	# An NPC hidden in the map's scene (the user hides unreleased ones in the editor) has no minimap marker.
+	hud.minimap.is_npc_hidden = func(template_id: int) -> bool:
+		var found: bool = false
+		for npc: Npc in npcs:
+			if is_instance_valid(npc) and npc.template_id == template_id:
+				if npc.visible:
+					return false
+				found = true
+		return found
 	hud.get_world_transform = get_world_transform
 	hud.add_quest_helper(quests)
 	# The first map connects before the HUD exists: the helper's saved list loads here then.

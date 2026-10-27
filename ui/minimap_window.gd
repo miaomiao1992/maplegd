@@ -135,6 +135,9 @@ var _user := Vector2i.ZERO
 var _ticks: int = 0
 ## The NPC markers: [marker name, world position, template id], plain ones first.
 var _npc_markers: Array = []
+## Whether NPC template id → hidden in the map (a node hidden in the map's scene): it gets no marker.
+var is_npc_hidden: Callable = func(_template_id: int) -> bool:
+	return false
 var _view: Control
 ## The view's nodes: the backdrop, the margins beside the canvas, the canvas (its part of the minimap in
 ## [member _canvas_part]) and the markers (only the first ones a refresh needs show).
@@ -311,7 +314,7 @@ func refresh_npc_markers() -> void:
 		return
 	var marked: Array = []
 	for life: LifeData in map_data.life:
-		if life.type != LifeData.Type.NPC or life.hidden:
+		if life.type != LifeData.Type.NPC or life.hidden or bool(is_npc_hidden.call(life.template_id)):
 			continue
 		var marker: String = _get_quest_marker(life.template_id)
 		if marker.is_empty():
