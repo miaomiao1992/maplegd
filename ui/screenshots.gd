@@ -56,9 +56,15 @@ func press(now_ms: int) -> void:
 	_bursting = false
 
 
-## Saves what the screen shows as [param file_name] (no extension) in the chosen folder and format.
+## Saves what the screen shows as [param file_name] (no extension) in the chosen folder and format; nothing without
+## a real display (headless: no rendering to read back).
 func _save(file_name: String) -> void:
-	var image: Image = get_viewport().get_texture().get_image()
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var texture: ViewportTexture = get_viewport().get_texture()
+	if texture == null:
+		return
+	var image: Image = texture.get_image()
 	if image == null:
 		return
 	var options: GameOptions = GameOptions.get_options()
