@@ -494,7 +494,7 @@ func _input(event: InputEvent) -> void:
 	var holding: bool = _held_position != 0 or _held_pet_potion >= 0
 	if not holding or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if get_global_rect().has_point(get_global_mouse_position()):
+	if UiRects.has_mouse(self):
 		return
 	# A pet potion's icon let go on empty space (no window under it) clears the slot.
 	if _held_pet_potion >= 0 and get_viewport().gui_get_hovered_control() == null:

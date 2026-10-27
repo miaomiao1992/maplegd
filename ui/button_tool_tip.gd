@@ -40,7 +40,7 @@ static func attach(button: BaseButton, description: String, layer: Callable, too
 			var tip := ButtonToolTip.new()
 			tip.set_text(description, tool_title)
 			parent.add_child(tip)
-			var corner: Vector2 = button.get_global_rect().position + Vector2(button.size.x, 0)
+			var corner: Vector2 = button.get_global_transform() * Vector2(button.size.x, 0)
 			var at: Vector2 = parent.get_global_transform().affine_inverse() * corner
 			at.x = clampf(at.x, 0.0, maxf(parent.size.x - tip.size.x, 0.0))
 			at.y = clampf(at.y, 0.0, maxf(parent.size.y - tip.size.y, 0.0))

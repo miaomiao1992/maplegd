@@ -94,8 +94,8 @@ _data = {
 script = ExtResource("1_sgcin")
 template_id = 800019
 actions = Array[StringName]([&"say"])
-action_speeches = [PackedStringArray("On days when it becomes a full moon, like today, that\'s when we bunnies start hammering away...", "No one comes close to Moon Bunny when it comes to making rice cakes.")]
-speeches = PackedStringArray()
+action_speeches = [["On days when it becomes a full moon, like today, that\'s when we bunnies start hammering away...", "No one comes close to Moon Bunny when it comes to making rice cakes."]]
+speeches = Array[String]([])
 info = {
 "script": {
 "0": {

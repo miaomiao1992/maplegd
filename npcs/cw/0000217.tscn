@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000217" type="Node2D" unique_id=404071202]
 script = ExtResource("1_6i7dr")
 template_id = 217
-speeches = PackedStringArray("These days, everyone wants to tan their skin.", "There\'s nothing as healthy-looking as well-tanned skin. What do you think? Do you want to tan it like me?", "Every once in a while, someone comes along that wants pale, light skin. That\'s okay, too.")
+speeches = Array[String](["These days, everyone wants to tan their skin.", "There\'s nothing as healthy-looking as well-tanned skin. What do you think? Do you want to tan it like me?", "Every once in a while, someone comes along that wants pale, light skin. That\'s okay, too."])
 info = {
 "script": {
 "0": {

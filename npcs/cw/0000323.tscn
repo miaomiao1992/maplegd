@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000323" type="Node2D" unique_id=47703198]
 script = ExtResource("1_wm2ea")
 template_id = 323
-speeches = PackedStringArray("If you want to get on board the ship that heads to Orbis Station, please give me the ticket.", "There\'s a limited capacity for this ship, so please get on right now...it\'ll be leaving shortly.", "The ship is about to leave, so please wait~")
+speeches = Array[String](["If you want to get on board the ship that heads to Orbis Station, please give me the ticket.", "There\'s a limited capacity for this ship, so please get on right now...it\'ll be leaving shortly.", "The ship is about to leave, so please wait~"])
 info = {
 "script": {
 "0": {

@@ -114,8 +114,8 @@ _data = {
 script = ExtResource("1_bschn")
 template_id = 101
 actions = Array[StringName]([&"finger", &"wink"])
-action_speeches = [PackedStringArray(), PackedStringArray()]
-speeches = PackedStringArray("Open your Item Inventory and you\'ll find your Equip, Use, Set Up, Etc, and Cash tabs.", "Items you pick up will be automatically stored in the appropriate tab. Cool, huh?", "Double-click on an item in your Item Inventory and you\'ll be able to use it.")
+action_speeches = [[], []]
+speeches = Array[String](["Open your Item Inventory and you\'ll find your Equip, Use, Set Up, Etc, and Cash tabs.", "Items you pick up will be automatically stored in the appropriate tab. Cool, huh?", "Double-click on an item in your Item Inventory and you\'ll be able to use it."])
 info = {
 "dcMark": 1,
 "script": {

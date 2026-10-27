@@ -307,8 +307,8 @@ _data = {
 script = ExtResource("1_7xvd2")
 template_id = 201
 actions = Array[StringName]([&"blink", &"angry", &"smile", &"image", &"alert", &"hair"])
-action_speeches = [PackedStringArray(), PackedStringArray(), PackedStringArray(), PackedStringArray(), PackedStringArray(), PackedStringArray()]
-speeches = PackedStringArray("Have you talked to Athena Pierce? She watches over and takes care of our town.", "If you want to become a bowman, go see Athena Pierce, who resides in the inner part of the park.", "I wonder how Ronnie\'s doing. I can\'t seem to find him. I was thinking of fixing him a nice plate of Unagi.")
+action_speeches = [[], [], [], [], [], []]
+speeches = Array[String](["Have you talked to Athena Pierce? She watches over and takes care of our town.", "If you want to become a bowman, go see Athena Pierce, who resides in the inner part of the park.", "I wonder how Ronnie\'s doing. I can\'t seem to find him. I was thinking of fixing him a nice plate of Unagi."])
 info = {
 "speak": {
 "0": "n0",

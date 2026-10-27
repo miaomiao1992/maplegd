@@ -101,8 +101,8 @@ _data = {
 script = ExtResource("1_m2q6f")
 template_id = 800008
 actions = Array[StringName]([&"say0"])
-action_speeches = [PackedStringArray("Everyone whose employee\'s contract has expired, come to me to reclaim your items and mesos!")]
-speeches = PackedStringArray()
+action_speeches = [["Everyone whose employee\'s contract has expired, come to me to reclaim your items and mesos!"]]
+speeches = Array[String]([])
 info = {
 "dcBottom": 0,
 "dcLeft": -38,

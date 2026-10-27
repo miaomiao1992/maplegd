@@ -7,7 +7,7 @@
 [node name="Npc0800016" type="Node2D" unique_id=27088147]
 script = ExtResource("1_cor3n")
 template_id = 800016
-speeches = PackedStringArray()
+speeches = Array[String]([])
 info = {
 "dcMark": 1,
 "link": "0900001",

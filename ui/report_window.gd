@@ -139,7 +139,7 @@ func build_extras() -> void:
 		while layout.values.has("%s/contents/%s/%d/string" % [path, combo_name, row]):
 			items.append(str(layout.get_value("%s/contents/%s/%d/string" % [path, combo_name, row])))
 			row += 1
-		combo.items = items if combo_name == "Reason" else PackedStringArray()
+		combo.items.assign(items if combo_name == "Reason" else PackedStringArray())
 		combo.disabled = combo_name != "Reason"
 		# A full map's names scroll (CW's list runs off the screen; the user's call).
 		combo.max_rows = CHARACTER_ROWS if combo_name == "CharacterList" else 0
@@ -329,7 +329,7 @@ func _on_reason(index: int) -> void:
 func _show_rows(rows: Array[String], names: Array[String]) -> void:
 	_row_names = names
 	var character: OptionsComboBox = get_node(^"CharacterList")
-	character.items = PackedStringArray(rows)
+	character.items.assign(rows)
 
 
 func _on_character(index: int) -> void:

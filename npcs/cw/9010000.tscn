@@ -167,9 +167,9 @@ _data = {
 script = ExtResource("1_jr0fw")
 template_id = 9010000
 actions = Array[StringName]([&"say0", &"say1", &"qBlue"])
-action_speeches = [PackedStringArray("Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help."), PackedStringArray("Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help."), PackedStringArray()]
+action_speeches = [["Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help."], ["Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help."], []]
 special_action_count = 1
-speeches = PackedStringArray("Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help.")
+speeches = Array[String](["Are you enjoying the sights in Maple World?", "Feel free to talk to me anytime you need my help."])
 info = {
 "speak": {
 "0": "n0",

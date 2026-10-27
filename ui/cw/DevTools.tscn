@@ -145,7 +145,7 @@ autowrap_mode = 3
 [node name="map" type="VBoxContainer" parent="Panel/Box/Tabs/Warp" unique_id=1966503036]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("maps")
+categories = Array[String](["maps"])
 placeholder = "Map name or id"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Warp/map" unique_id=1124214137]
@@ -171,7 +171,7 @@ autowrap_mode = 3
 [node name="npc" type="VBoxContainer" parent="Panel/Box/Tabs/Warp" unique_id=340424794]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("npcs")
+categories = Array[String](["npcs"])
 placeholder = "NPC name or id"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Warp/npc" unique_id=378078866]
@@ -202,7 +202,7 @@ autowrap_mode = 3
 [node name="mob" type="VBoxContainer" parent="Panel/Box/Tabs/Spawn" unique_id=548982724]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("mobs")
+categories = Array[String](["mobs"])
 placeholder = "Mob name or id"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Spawn/mob" unique_id=1943827863]
@@ -247,7 +247,7 @@ autowrap_mode = 3
 [node name="item" type="VBoxContainer" parent="Panel/Box/Tabs/Items" unique_id=1740551667]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("items", "equips")
+categories = Array[String](["items", "equips"])
 placeholder = "Item name or id"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Items/item" unique_id=2064047603]
@@ -851,7 +851,7 @@ autowrap_mode = 3
 [node name="face" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=821978001]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("faces")
+categories = Array[String](["faces"])
 placeholder = "Face name or id (empty: keep)"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Look/List/face" unique_id=1793617534]
@@ -873,7 +873,7 @@ autowrap_mode = 3
 [node name="hair" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Look/List" unique_id=1969662524]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("hair")
+categories = Array[String](["hair"])
 placeholder = "Hair name or id (empty: keep)"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Look/List/hair" unique_id=426599241]
@@ -909,7 +909,7 @@ autowrap_mode = 3
 [node name="buff" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List" unique_id=1240342026]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("skills")
+categories = Array[String](["skills"])
 placeholder = "Skill name or id"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Buffs/List/buff" unique_id=2108456135]
@@ -955,7 +955,7 @@ size_flags_horizontal = 3
 [node name="quest" type="VBoxContainer" parent="Panel/Box/Tabs/Character/Tabs/Quests/List" unique_id=2048080327]
 layout_mode = 2
 script = ExtResource("2_nkcfa")
-categories = PackedStringArray("quests")
+categories = Array[String](["quests"])
 placeholder = "Quest name or id"
 
 [node name="Edit" type="LineEdit" parent="Panel/Box/Tabs/Character/Tabs/Quests/List/quest" unique_id=206263652]

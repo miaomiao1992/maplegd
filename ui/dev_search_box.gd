@@ -11,7 +11,9 @@ const MAX_MATCHES: int = 12
 const LIST_HEIGHT: float = 160.0
 
 ## The index files searched ("maps", "mobs", "npcs", "items", "equips", …), in order.
-@export var categories: PackedStringArray = []
+## An Array[String], not a PackedStringArray: Godot 4.8-beta1's export drops PackedStringArray properties saved on
+## scene nodes.
+@export var categories: Array[String] = []
 @export var placeholder: String = ""
 ## The picked entry's id, -1 for none (the typed text may also be a bare id).
 var selected_id: int = -1

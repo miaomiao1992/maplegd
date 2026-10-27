@@ -190,8 +190,8 @@ _data = {
 script = ExtResource("1_ctbie")
 template_id = 308
 actions = Array[StringName]([&"eye", &"say"])
-action_speeches = [PackedStringArray(), PackedStringArray("Lots to do, not enough help...")]
-speeches = PackedStringArray()
+action_speeches = [[], ["Lots to do, not enough help..."]]
+speeches = Array[String]([])
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=133612236]
 texture = SubResource("AtlasTexture_1")

@@ -51,7 +51,7 @@ _data = {
 [node name="Npc0000326" type="Node2D" unique_id=602728765]
 script = ExtResource("1_y0j5s")
 template_id = 326
-speeches = PackedStringArray("Every adventurer gets a page. Nobody gets a last line. Library rules.", "I\'m keeping a jar by the window for the next fairy that steals a page. It\'s a very nice jar.")
+speeches = Array[String](["Every adventurer gets a page. Nobody gets a last line. Library rules.", "I\'m keeping a jar by the window for the next fairy that steals a page. It\'s a very nice jar."])
 info = {
 "speak": {
 "0": "n0",

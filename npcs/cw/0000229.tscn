@@ -137,8 +137,8 @@ _data = {
 script = ExtResource("1_slsdp")
 template_id = 229
 actions = Array[StringName]([&"talk", &"eye"])
-action_speeches = [PackedStringArray("Welcome! This is the Henesys Town Hall. ", "Henesys really is a wonderful place to live. ", "We welcome everyone here, whether you’re a traveler just passing through or a local resident.", "If you’ve ever thought about settling down here, you’ve definitely come to the right place!"), PackedStringArray()]
-speeches = PackedStringArray("Welcome! This is the Henesys Town Hall. ")
+action_speeches = [["Welcome! This is the Henesys Town Hall. ", "Henesys really is a wonderful place to live. ", "We welcome everyone here, whether you’re a traveler just passing through or a local resident.", "If you’ve ever thought about settling down here, you’ve definitely come to the right place!"], []]
+speeches = Array[String](["Welcome! This is the Henesys Town Hall. "])
 info = {
 "dcMark": 1,
 "script": {

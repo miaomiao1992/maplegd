@@ -246,8 +246,8 @@ _data = {
 script = ExtResource("1_i8odm")
 template_id = 605
 actions = Array[StringName]([&"magic", &"say"])
-action_speeches = [PackedStringArray("Hmm..."), PackedStringArray("With a few materials, you can make summoning rocks and magic rocks.")]
-speeches = PackedStringArray()
+action_speeches = [["Hmm..."], ["With a few materials, you can make summoning rocks and magic rocks."]]
+speeches = Array[String]([])
 info = {
 "script": {
 "0": {

@@ -137,8 +137,8 @@ _data = {
 script = ExtResource("1_3qen5")
 template_id = 425
 actions = Array[StringName]([&"talk", &"eye"])
-action_speeches = [PackedStringArray("This is the Kerning City Community Center. We handle things here.", "This town has its own unique charm... for better or worse.", "Follow the rules, and nobody gets hurt.", "If you\'re thinking of settling down here, you\'ve come to the right place."), PackedStringArray()]
-speeches = PackedStringArray("This is the Kerning City Community Center. We handle things here.")
+action_speeches = [["This is the Kerning City Community Center. We handle things here.", "This town has its own unique charm... for better or worse.", "Follow the rules, and nobody gets hurt.", "If you\'re thinking of settling down here, you\'ve come to the right place."], []]
+speeches = Array[String](["This is the Kerning City Community Center. We handle things here."])
 info = {
 "dcMark": 1,
 "script": {

@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0900014" type="Node2D" unique_id=435252601]
 script = ExtResource("1_enlur")
 template_id = 900014
-speeches = PackedStringArray("Don\'t talk to me...", "Leave now, before you get hurt.", "Are you telling me I\'m worse than Manji?")
+speeches = Array[String](["Don\'t talk to me...", "Leave now, before you get hurt.", "Are you telling me I\'m worse than Manji?"])
 info = {
 "script": {
 "0": {

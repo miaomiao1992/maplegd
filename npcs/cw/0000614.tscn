@@ -77,9 +77,9 @@ _data = {
 script = ExtResource("1_ie7yv")
 template_id = 614
 actions = Array[StringName]([&"shop"])
-action_speeches = [PackedStringArray()]
+action_speeches = [[]]
 shop_action = 0
-speeches = PackedStringArray("We have everything! Except what we don\'t have!", "All right, everyone come check out our goods!")
+speeches = Array[String](["We have everything! Except what we don\'t have!", "All right, everyone come check out our goods!"])
 info = {
 "dcBottom": -60,
 "dcLeft": -60,

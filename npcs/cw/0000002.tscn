@@ -327,8 +327,8 @@ _data = {
 script = ExtResource("1_hxlqe")
 template_id = 2
 actions = Array[StringName]([&"blink", &"angry", &"smile", &"image", &"alert", &"hair"])
-action_speeches = [PackedStringArray(), PackedStringArray("Why isn\'t Heena helping me hang all this laundry?"), PackedStringArray("You\'re on your first journey, right?"), PackedStringArray("What should I make for dinner?"), PackedStringArray("Oh my gosh, so much laundry still left to do."), PackedStringArray("Haven\'t washed my hair in days...")]
-speeches = PackedStringArray("It\'s a never-ending pile of laundry. I\'ll be here awhile.", "Have you met my sister Heena yet?", "Just press the Up arrow to climb a ladder or rope.", "Click on me to start a chat!")
+action_speeches = [[], ["Why isn\'t Heena helping me hang all this laundry?"], ["You\'re on your first journey, right?"], ["What should I make for dinner?"], ["Oh my gosh, so much laundry still left to do."], ["Haven\'t washed my hair in days..."]]
+speeches = Array[String](["It\'s a never-ending pile of laundry. I\'ll be here awhile.", "Have you met my sister Heena yet?", "Just press the Up arrow to climb a ladder or rope.", "Click on me to start a chat!"])
 info = {
 "speak": {
 "0": "n0",

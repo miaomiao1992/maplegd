@@ -190,8 +190,8 @@ _data = {
 script = ExtResource("1_yswm4")
 template_id = 7
 actions = Array[StringName]([&"finger", &"wink", &"heart"])
-action_speeches = [PackedStringArray("Use the right timing to attack monsters.", "That was Mushroom Town. Amherst and Southperry are also on this island.", "Try heading northeast."), PackedStringArray("If you head there, you might find Robin.", "Good luck!"), PackedStringArray("Heh.")]
-speeches = PackedStringArray("Watch out for monsters.", "Press Ctrl to attack monsters.", "Press Z to pick up items.", "If the monsters are too strong, why not form a party with other players?")
+action_speeches = [["Use the right timing to attack monsters.", "That was Mushroom Town. Amherst and Southperry are also on this island.", "Try heading northeast."], ["If you head there, you might find Robin.", "Good luck!"], ["Heh."]]
+speeches = Array[String](["Watch out for monsters.", "Press Ctrl to attack monsters.", "Press Z to pick up items.", "If the monsters are too strong, why not form a party with other players?"])
 info = {
 "link": "0000008",
 "speak": {

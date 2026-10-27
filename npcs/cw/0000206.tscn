@@ -122,8 +122,8 @@ _data = {
 script = ExtResource("1_3cpjb")
 template_id = 206
 actions = Array[StringName]([&"say"])
-action_speeches = [PackedStringArray("Sometimes you can make amazing discoveries if you study monsters.", "I\'m a scholar who studies animals and monsters.")]
-speeches = PackedStringArray("I\'m a scholar who studies animals and monsters.")
+action_speeches = [["Sometimes you can make amazing discoveries if you study monsters.", "I\'m a scholar who studies animals and monsters."]]
+speeches = Array[String](["I\'m a scholar who studies animals and monsters."])
 info = {
 "speak": {
 "0": "s1",

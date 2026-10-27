@@ -113,8 +113,8 @@ _data = {
 script = ExtResource("1_mqbm6")
 template_id = 107
 actions = Array[StringName]([&"say"])
-action_speeches = [PackedStringArray("It\'s about time to choose your job!", "If you want to be a strong warrior, Dances with Balrog will help you.", "If you want to become a bowman, go and meet Athena Pierce in Henesys.", "If you choose to become a magician, go and meet Grendel the Really Old in Ellinia.", "You want to be a thief like the Dark Lord? You know where to go.")]
-speeches = PackedStringArray("Hey you, come here!", "Look at me! Do you want to be strong like me?")
+action_speeches = [["It\'s about time to choose your job!", "If you want to be a strong warrior, Dances with Balrog will help you.", "If you want to become a bowman, go and meet Athena Pierce in Henesys.", "If you choose to become a magician, go and meet Grendel the Really Old in Ellinia.", "You want to be a thief like the Dark Lord? You know where to go."]]
+speeches = Array[String](["Hey you, come here!", "Look at me! Do you want to be strong like me?"])
 info = {
 "speak": {
 "0": "n0",

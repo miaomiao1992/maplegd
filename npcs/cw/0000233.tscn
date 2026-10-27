@@ -135,8 +135,8 @@ _data = {
 script = ExtResource("1_cu5yj")
 template_id = 233
 actions = Array[StringName]([&"talk", &"eye"])
-action_speeches = [PackedStringArray("If you\'ve got a place in this town, you’ve got to stop by and take a look!", "I\'ve got plenty of essentials here to make your house truly feel like home."), PackedStringArray()]
-speeches = PackedStringArray()
+action_speeches = [["If you\'ve got a place in this town, you’ve got to stop by and take a look!", "I\'ve got plenty of essentials here to make your house truly feel like home."], []]
+speeches = Array[String]([])
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1261177534]
 texture = SubResource("AtlasTexture_1")

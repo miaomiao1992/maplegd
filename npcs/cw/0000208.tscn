@@ -162,8 +162,8 @@ _data = {
 script = ExtResource("1_t2qeo")
 template_id = 208
 actions = Array[StringName]([&"say0", &"smile"])
-action_speeches = [PackedStringArray("You need something?"), PackedStringArray("You need something?")]
-speeches = PackedStringArray("You need something?")
+action_speeches = [["You need something?"], ["You need something?"]]
+speeches = Array[String](["You need something?"])
 info = {
 "dcBottom": 0,
 "dcLeft": -38,

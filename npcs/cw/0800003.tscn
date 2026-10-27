@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0800003" type="Node2D" unique_id=1949975426]
 script = ExtResource("1_4b6s6")
 template_id = 800003
-speeches = PackedStringArray("Do you want to undergo your 2nd job advancement as a bowman? Then go see Athena Pierce in Henesys.", "Only those who pass my test can undergo the 2nd job advancement as a bowman.")
+speeches = Array[String](["Do you want to undergo your 2nd job advancement as a bowman? Then go see Athena Pierce in Henesys.", "Only those who pass my test can undergo the 2nd job advancement as a bowman."])
 info = {
 "link": "0000227",
 "script": {

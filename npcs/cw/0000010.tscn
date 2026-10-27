@@ -319,8 +319,8 @@ _data = {
 script = ExtResource("1_plgs8")
 template_id = 10
 actions = Array[StringName]([&"blink", &"angry", &"smile", &"image", &"alert", &"hair"])
-action_speeches = [PackedStringArray(), PackedStringArray("Why is no one passing by?!"), PackedStringArray(), PackedStringArray(), PackedStringArray("Just look at the time. I hope it\'s not too late..."), PackedStringArray("Ah, what should I do...?")]
-speeches = PackedStringArray("Ahh... I need to get this letter delivered...")
+action_speeches = [[], ["Why is no one passing by?!"], [], [], ["Just look at the time. I hope it\'s not too late..."], ["Ah, what should I do...?"]]
+speeches = Array[String](["Ahh... I need to get this letter delivered..."])
 info = {
 "speak": {
 "0": "n0"

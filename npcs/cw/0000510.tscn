@@ -159,8 +159,8 @@ _data = {
 script = ExtResource("1_7s5xl")
 template_id = 510
 actions = Array[StringName]([&"smile", &"hand"])
-action_speeches = [PackedStringArray("Not a bad day at work today!", "Please don\'t bargain with me too much~", "Doesn\'t everything look good today? I put a lot of effort toward today\'s stock."), PackedStringArray("Hey, you\'re back!", "Please don\'t try to bargain too much...!", "Isn\'t it just gorgeous out here today?")]
-speeches = PackedStringArray("Okay, I\'m ready to do business.", "It\'s so boring around here...", "Is Maya getting better from her sickness?")
+action_speeches = [["Not a bad day at work today!", "Please don\'t bargain with me too much~", "Doesn\'t everything look good today? I put a lot of effort toward today\'s stock."], ["Hey, you\'re back!", "Please don\'t try to bargain too much...!", "Isn\'t it just gorgeous out here today?"]]
+speeches = Array[String](["Okay, I\'m ready to do business.", "It\'s so boring around here...", "Is Maya getting better from her sickness?"])
 info = {
 "speak": {
 "0": "n0",

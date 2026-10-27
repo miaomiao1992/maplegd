@@ -162,7 +162,7 @@ offset_top = 132.0
 offset_right = 410.0
 offset_bottom = 149.0
 script = ExtResource("6_incsr")
-items = PackedStringArray("Please select a reason", "Inappropriate Language", "Harassment", "Sharing Personal Information", "Spam", "Real-Money Transactions", "Inappropriate Name", "Nexon Impersonation", "Illegal Program Use")
+items = Array[String](["Please select a reason", "Inappropriate Language", "Harassment", "Sharing Personal Information", "Spam", "Real-Money Transactions", "Inappropriate Name", "Nexon Impersonation", "Illegal Program Use"])
 
 [node name="CharacterList" type="Control" parent="." unique_id=1100386782]
 anchors_preset = 0
@@ -171,7 +171,7 @@ offset_top = 165.0
 offset_right = 410.0
 offset_bottom = 182.0
 script = ExtResource("6_incsr")
-items = PackedStringArray()
+items = Array[String]([])
 disabled = true
 max_rows = 9
 

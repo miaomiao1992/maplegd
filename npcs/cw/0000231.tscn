@@ -135,8 +135,8 @@ _data = {
 script = ExtResource("1_j4k2g")
 template_id = 231
 actions = Array[StringName]([&"talk", &"eye"])
-action_speeches = [PackedStringArray("Are you looking into this house? Then let\'s go over the specifics together.", "If you ever need help managing your home, you know where to find me."), PackedStringArray()]
-speeches = PackedStringArray()
+action_speeches = [["Are you looking into this house? Then let\'s go over the specifics together.", "If you ever need help managing your home, you know where to find me."], []]
+speeches = Array[String]([])
 info = {
 "script": {
 "0": {

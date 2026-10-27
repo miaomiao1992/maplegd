@@ -132,8 +132,8 @@ _data = {
 script = ExtResource("1_jiuji")
 template_id = 800000
 actions = Array[StringName]([&"say0", &"say1"])
-action_speeches = [PackedStringArray("Do you want to combine the powers of your party members to solve this quest?", "There are lots of obstacles here that require you to join forces with your party members."), PackedStringArray("Do you want to combine the powers of your party members to solve this quest?", "There are lots of obstacles here that require you to join forces with your party members.")]
-speeches = PackedStringArray("Do you want to combine the powers of your party members to solve this quest?", "There are lots of obstacles here that require you to join forces with your party members.")
+action_speeches = [["Do you want to combine the powers of your party members to solve this quest?", "There are lots of obstacles here that require you to join forces with your party members."], ["Do you want to combine the powers of your party members to solve this quest?", "There are lots of obstacles here that require you to join forces with your party members."]]
+speeches = Array[String](["Do you want to combine the powers of your party members to solve this quest?", "There are lots of obstacles here that require you to join forces with your party members."])
 info = {
 "script": {
 "0": {

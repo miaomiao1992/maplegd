@@ -175,8 +175,8 @@ _data = {
 script = ExtResource("1_njw8d")
 template_id = 106
 actions = Array[StringName]([&"finger", &"wink", &"heart"])
-action_speeches = [PackedStringArray(), PackedStringArray(), PackedStringArray()]
-speeches = PackedStringArray("Who am I? Who knows...? Who might I be, indeed?", "If you happen to have a secret scroll, would you mind showing it to me?")
+action_speeches = [[], [], []]
+speeches = Array[String](["Who am I? Who knows...? Who might I be, indeed?", "If you happen to have a secret scroll, would you mind showing it to me?"])
 info = {
 "quest": "bookPrize",
 "speak": {

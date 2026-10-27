@@ -84,7 +84,7 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if click != null and click.pressed and not get_global_rect().has_point(click.global_position):
+	if click != null and click.pressed and not UiRects.has_event(self, click):
 		queue_free()
 	elif event.is_action_pressed(&"ui_cancel"):
 		queue_free()

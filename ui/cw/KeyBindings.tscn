@@ -5264,7 +5264,7 @@ offset_top = 60.0
 offset_right = 414.0
 offset_bottom = 77.0
 script = ExtResource("11_bmgtk")
-items = PackedStringArray("Auto-Switch", "Always Standard", "Always Cross-Style")
+items = Array[String](["Auto-Switch", "Always Standard", "Always Cross-Style"])
 text_at = Vector2(6, 1)
 font_size = 12
 

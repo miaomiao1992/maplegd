@@ -175,8 +175,8 @@ _data = {
 script = ExtResource("1_a5usf")
 template_id = 17
 actions = Array[StringName]([&"swing", &"cough"])
-action_speeches = [PackedStringArray(), PackedStringArray()]
-speeches = PackedStringArray("Stranger. What brings you here?", "I\'m not fond of strangers disturbing the peace of this town.", "You... If you\'re strong and powerful, can you take care of the monsters around town?")
+action_speeches = [[], []]
+speeches = Array[String](["Stranger. What brings you here?", "I\'m not fond of strangers disturbing the peace of this town.", "You... If you\'re strong and powerful, can you take care of the monsters around town?"])
 info = {
 "speak": {
 "0": "n0",

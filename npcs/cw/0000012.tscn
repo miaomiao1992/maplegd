@@ -130,8 +130,8 @@ _data = {
 script = ExtResource("1_vatg3")
 template_id = 12
 actions = Array[StringName]([&"proud", &"blink"])
-action_speeches = [PackedStringArray(), PackedStringArray()]
-speeches = PackedStringArray("Heh, looks like I\'m still the best looking man in this town.", "Hey you! What are you looking at? If you\'re admiring my good looks, just go ahead and say it!", "One of these days, I\'ll be the one operating that huge ship and setting off for bigger, better lands...")
+action_speeches = [[], []]
+speeches = Array[String](["Heh, looks like I\'m still the best looking man in this town.", "Hey you! What are you looking at? If you\'re admiring my good looks, just go ahead and say it!", "One of these days, I\'ll be the one operating that huge ship and setting off for bigger, better lands..."])
 info = {
 "speak": {
 "0": "n0",

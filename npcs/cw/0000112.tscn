@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000112" type="Node2D" unique_id=1564883921]
 script = ExtResource("1_0jqd0")
 template_id = 112
-speeches = PackedStringArray("Want to head over to Florina Beach?", "There\'s a gorgeous beach called Florina Beach near Victoria Island.")
+speeches = Array[String](["Want to head over to Florina Beach?", "There\'s a gorgeous beach called Florina Beach near Victoria Island."])
 info = {
 "script": {
 "0": {

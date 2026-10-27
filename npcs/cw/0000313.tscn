@@ -51,7 +51,7 @@ _data = {
 [node name="Npc0000313" type="Node2D" unique_id=834231266]
 script = ExtResource("1_ymqsg")
 template_id = 313
-speeches = PackedStringArray("All who desire to become a magician, talk to me...")
+speeches = Array[String](["All who desire to become a magician, talk to me..."])
 info = {
 "dcBottom": 0,
 "dcLeft": -37,

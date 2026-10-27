@@ -112,8 +112,7 @@ func _ready() -> void:
 ## Back from the game: black on the title, then server select and character select pass unseen.
 func _start_relogin() -> void:
 	_enter_step(Step.TITLE, 0.0)
-	_fade.name = &"Fade"
-	add_child(_fade)
+	_show_fade()
 	_fade.set_brightness(0)
 	_world = relogin_world
 	_channel = relogin_channel
@@ -358,7 +357,23 @@ func _fade_in_after(delay_ms: float) -> void:
 		float(ScreenFade.MAX_BRIGHTNESS),
 		ENTER_FADE_MS / 1000.0,
 	)
-	tween.tween_callback(_fade.queue_free)
+	tween.tween_callback(_remove_fade)
+
+
+## Puts the black fade over the stage (a new one after a relogin's fade-in let the last one go).
+func _show_fade() -> void:
+	if not is_instance_valid(_fade):
+		_fade = ScreenFade.new()
+	if _fade.get_parent() == null:
+		_fade.name = &"Fade"
+		add_child(_fade)
+
+
+## Takes the fade off once the stage has faded in.
+func _remove_fade() -> void:
+	if is_instance_valid(_fade):
+		_fade.queue_free()
+	_fade = null
 
 
 func _login_notice(result: int) -> String:
@@ -531,8 +546,7 @@ func _enter_game(character_id: int, map_id: int) -> void:
 	_bgm.reparent(get_tree().root)
 	_bgm.play("", BGM_FADE_OUT_MS)
 	get_tree().create_timer(BGM_FADE_OUT_MS / 1000.0).timeout.connect(_bgm.queue_free)
-	_fade.name = &"Fade"
-	add_child(_fade)
+	_show_fade()
 	var tween: Tween = create_tween()
 	tween.tween_method(
 		func(brightness: float) -> void:

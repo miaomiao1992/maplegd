@@ -15,10 +15,13 @@ static func build(data: NpcData) -> Npc:
 	npc.name = &"Npc%07d" % data.id
 	npc.template_id = data.id
 	npc.actions = data.actions.duplicate()
-	npc.action_speeches = data.action_speeches.duplicate(true)
+	npc.action_speeches = data.action_speeches.map(
+		func(lines: Variant) -> Array:
+			return Array(lines),
+	)
 	npc.special_action_count = data.special_action_count
 	npc.shop_action = data.shop_action
-	npc.speeches = data.speeches.duplicate()
+	npc.speeches.assign(data.speeches)
 	npc.info = data.info.duplicate(true)
 	var sprite := Sprite2D.new()
 	sprite.name = &"Sprite"

@@ -36,12 +36,15 @@ const SEEK_LEAD_MS: float = 0.5
 ## Gestures the NPC plays now and then (its other animations, in image order; CNpcTemplate 0x6DCE02), with the
 ## lines it may say during each.
 @export var actions: Array[StringName] = []
+## Lists of lines (plain arrays, for the same export reason as [member speeches]).
 @export var action_speeches: Array = []
 ## How many gestures are "special" (left out of the random picks), and the "shop" gesture's index (-1 if none).
 @export var special_action_count: int = 0
 @export var shop_action: int = -1
 ## Lines the NPC says without a gesture ("info/speak").
-@export var speeches: PackedStringArray = []
+## An Array[String], not a PackedStringArray: Godot 4.8-beta1's export drops PackedStringArray properties saved on
+## scene nodes.
+@export var speeches: Array[String] = []
 ## The template's other "info" properties, keyed by WZ name.
 @export var info: Dictionary = { }
 ## The citizen line said instead of a plain line, or "" (set by the field; npcs.md 5).
@@ -173,7 +176,7 @@ func _pick_gesture() -> Vector2i:
 	var shop: int = shop_action if shop_action > 0 else -1
 	if roll >= gestures or roll + FIRST_GESTURE_ACTION == shop:
 		return Vector2i(-1, roll - gestures)
-	var lines: PackedStringArray = action_speeches[roll] if roll < action_speeches.size() else []
+	var lines: Array = action_speeches[roll] if roll < action_speeches.size() else []
 	var line: int = ClientRandom.attacks.next() % PICK_MODULO % lines.size() if not lines.is_empty() else -1
 	return Vector2i(roll + FIRST_GESTURE_ACTION, line)
 
@@ -208,7 +211,7 @@ func _receive_answer() -> void:
 		return
 	action = _sent_action
 	_animation_name = &""
-	var lines: PackedStringArray = action_speeches[gesture] if gesture < action_speeches.size() else []
+	var lines: Array = action_speeches[gesture] if gesture < action_speeches.size() else []
 	if _sent_speech >= 0 and _sent_speech < lines.size():
 		spoke.emit(lines[_sent_speech])
 

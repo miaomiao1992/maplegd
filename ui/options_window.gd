@@ -388,7 +388,7 @@ func _make_control(path: String) -> Control:
 			while layout.values.has(contents + "%d/string" % row):
 				items.append(str(layout.get_value(contents + "%d/string" % row)).replace("\\\\", "\\"))
 				row += 1
-			combo.items = get_resolution_names() if path == "graphic/combo:resolution" else items
+			combo.items.assign(get_resolution_names() if path == "graphic/combo:resolution" else items)
 			return combo
 		"edit":
 			var edit := UiText.new()
@@ -602,7 +602,7 @@ func _show_value(path: String, control: Control) -> void:
 			var names := PackedStringArray()
 			for row: Vector2i in _resolution_rows:
 				names.append(get_resolution_name(row.x, row.y != 0))
-			(control as OptionsComboBox).items = names
+			(control as OptionsComboBox).items.assign(names)
 			index = _resolution_rows.find(Vector2i(_get_value("resolution"), _get_value("fullscreen")))
 		(control as OptionsComboBox).set_index(index)
 	elif control is UiText:
@@ -663,7 +663,7 @@ func _bind_burst_buttons() -> void:
 		button.mouse_entered.connect(
 			func() -> void:
 				if not button.disabled:
-					_show_tool_tip(tip, button.get_global_rect()),
+					_show_tool_tip(tip, UiRects.global_rect(button)),
 		)
 		button.mouse_exited.connect(
 			func() -> void:

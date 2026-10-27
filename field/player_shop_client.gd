@@ -90,7 +90,7 @@ func enter(balloon: Dictionary) -> void:
 func offer_item(tab: int, slot: int, at: Vector2) -> void:
 	if not is_setting_up():
 		return
-	if at.is_finite() and not _window.get_global_rect().has_point(at):
+	if at.is_finite() and not UiRects.has_global_point(_window, at):
 		return
 	var entry: Array = field.inventory.get(tab, { }).get(slot, [])
 	if entry.is_empty():

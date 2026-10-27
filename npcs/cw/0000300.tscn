@@ -145,8 +145,8 @@ _data = {
 script = ExtResource("1_bpg87")
 template_id = 300
 actions = Array[StringName]([&"sigh"])
-action_speeches = [PackedStringArray("Man...")]
-speeches = PackedStringArray("It\'s not easy to come up with a delicious new sauce.", "No, this isn\'t it! I need a distinctive flavor.")
+action_speeches = [["Man..."]]
+speeches = Array[String](["It\'s not easy to come up with a delicious new sauce.", "No, this isn\'t it! I need a distinctive flavor."])
 info = {
 "link": "0000224",
 "script": {

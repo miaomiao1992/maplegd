@@ -130,8 +130,8 @@ _data = {
 script = ExtResource("1_7wljb")
 template_id = 415
 actions = Array[StringName]([&"hair"])
-action_speeches = [PackedStringArray()]
-speeches = PackedStringArray("Do you have the raw ore of a mineral or a jewel? If so, allow me to do the rest for you...", "Phew, I\'m tired. I\'ll rest a little bit for now.")
+action_speeches = [[]]
+speeches = Array[String](["Do you have the raw ore of a mineral or a jewel? If so, allow me to do the rest for you...", "Phew, I\'m tired. I\'ll rest a little bit for now."])
 info = {
 "quest": "refine_kerning2",
 "speak": {

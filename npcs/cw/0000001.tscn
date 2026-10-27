@@ -233,8 +233,8 @@ _data = {
 script = ExtResource("1_8cidh")
 template_id = 1
 actions = Array[StringName]([&"smile0", &"smile1", &"bewildered", &"cry"])
-action_speeches = [PackedStringArray("Ha!"), PackedStringArray("Hehe...", "How go your travels?"), PackedStringArray("Whoa. You look brand new."), PackedStringArray("Arrghh, my flawless skin...")]
-speeches = PackedStringArray("Beautiful day today!", "Press the left Alt key to jump.", "Press the arrow keys to move left and right.")
+action_speeches = [["Ha!"], ["Hehe...", "How go your travels?"], ["Whoa. You look brand new."], ["Arrghh, my flawless skin..."]]
+speeches = Array[String](["Beautiful day today!", "Press the left Alt key to jump.", "Press the arrow keys to move left and right."])
 info = {
 "speak": {
 "0": "n0",

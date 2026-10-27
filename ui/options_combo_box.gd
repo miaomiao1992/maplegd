@@ -29,7 +29,9 @@ const PRESSED_MS: int = 300
 const SCROLL_PIECES: String = "VScr4"
 const SCROLL_WIDTH: float = 15.0
 
-@export var items: PackedStringArray = []
+## An Array[String], not a PackedStringArray: Godot 4.8-beta1's export drops PackedStringArray properties saved on
+## scene nodes.
+@export var items: Array[String] = []
 @export var index: int = 0
 @export var disabled: bool = false
 ## The selected item's offset (the layout's textLeft / textTop).
@@ -123,7 +125,7 @@ func _gui_input(event: InputEvent) -> void:
 	get_tree().create_timer(PRESSED_MS / 1000.0).timeout.connect(
 		func() -> void:
 			if is_instance_valid(self):
-				_state = "mouseOver" if get_global_rect().has_point(get_global_mouse_position()) else "normal"
+				_state = "mouseOver" if UiRects.has_mouse(self) else "normal"
 				refresh(),
 	)
 	Sfx.play(self, "UI/BtMouseClick")
@@ -304,7 +306,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var button := event as InputEventMouseButton
 	if (
-		button != null and button.pressed and not _list.get_global_rect().has_point(button.global_position)
-		and not get_global_rect().has_point(button.global_position)
+		button != null and button.pressed and not UiRects.has_event(_list, button)
+		and not UiRects.has_event(self, button)
 	):
 		_close_list()

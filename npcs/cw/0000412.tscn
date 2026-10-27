@@ -114,8 +114,8 @@ _data = {
 script = ExtResource("1_488ym")
 template_id = 412
 actions = Array[StringName]([&"say"])
-action_speeches = [PackedStringArray("I need to get these bandages off, but where\'s Dr. Niora?", "Something\'s not right... Hey, you. You know anything?")]
-speeches = PackedStringArray("I need to get these bandages off, but where\'s Dr. Niora?")
+action_speeches = [["I need to get these bandages off, but where\'s Dr. Niora?", "Something\'s not right... Hey, you. You know anything?"]]
+speeches = Array[String](["I need to get these bandages off, but where\'s Dr. Niora?"])
 info = {
 "speak": {
 "0": "s0",

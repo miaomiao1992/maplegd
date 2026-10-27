@@ -118,8 +118,8 @@ _data = {
 script = ExtResource("1_q2lb0")
 template_id = 508
 actions = Array[StringName]([&"side", &"arm"])
-action_speeches = [PackedStringArray(), PackedStringArray()]
-speeches = PackedStringArray("Let\'s see, I\'m ready for some work here!", "Hey, everyone! Have I got some fiiine goods for ya!", "I will never let thieves who steal my goods get away with it.")
+action_speeches = [[], []]
+speeches = Array[String](["Let\'s see, I\'m ready for some work here!", "Hey, everyone! Have I got some fiiine goods for ya!", "I will never let thieves who steal my goods get away with it."])
 info = {
 "speak": {
 "0": "n0",

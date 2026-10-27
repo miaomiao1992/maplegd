@@ -51,7 +51,7 @@ _data = {
 [node name="Npc0800007" type="Node2D" unique_id=239285284]
 script = ExtResource("1_rgdmn")
 template_id = 800007
-speeches = PackedStringArray()
+speeches = Array[String]([])
 info = {
 "MapleTV": 1,
 "MapleTVadX": -237,

@@ -327,8 +327,8 @@ _data = {
 script = ExtResource("1_kt614")
 template_id = 606
 actions = Array[StringName]([&"blink", &"angry", &"smile", &"image", &"alert", &"hair"])
-action_speeches = [PackedStringArray(), PackedStringArray("Ah, a lot of work to do today, as usual."), PackedStringArray("How\'s the traveling going?"), PackedStringArray("I wonder what types of people will stop by today."), PackedStringArray("Whoa!"), PackedStringArray("My hair isn\'t messed up, is it?")]
-speeches = PackedStringArray("Hello. Welcome to the Sleepywood Hotel.", "Stay at our hotel if you\'d like to regain your health.")
+action_speeches = [[], ["Ah, a lot of work to do today, as usual."], ["How\'s the traveling going?"], ["I wonder what types of people will stop by today."], ["Whoa!"], ["My hair isn\'t messed up, is it?"]]
+speeches = Array[String](["Hello. Welcome to the Sleepywood Hotel.", "Stay at our hotel if you\'d like to regain your health."])
 info = {
 "script": {
 "0": {

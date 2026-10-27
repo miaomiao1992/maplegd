@@ -132,8 +132,8 @@ _data = {
 script = ExtResource("1_n5cxc")
 template_id = 800001
 actions = Array[StringName]([&"say0", &"say1"])
-action_speeches = [PackedStringArray("You need to answer my question to move to the next level.", "The difficulty of this problem depends on how well you relate to one another."), PackedStringArray("You need to answer my question to move to the next level.", "The difficulty of this problem depends on how well you relate to one another.")]
-speeches = PackedStringArray("You need to answer my question to move to the next level.", "The difficulty of this problem depends on how well you relate to one another.")
+action_speeches = [["You need to answer my question to move to the next level.", "The difficulty of this problem depends on how well you relate to one another."], ["You need to answer my question to move to the next level.", "The difficulty of this problem depends on how well you relate to one another."]]
+speeches = Array[String](["You need to answer my question to move to the next level.", "The difficulty of this problem depends on how well you relate to one another."])
 info = {
 "script": {
 "0": {

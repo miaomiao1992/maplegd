@@ -207,8 +207,8 @@ _data = {
 script = ExtResource("1_pcmia")
 template_id = 100
 actions = Array[StringName]([&"shake", &"what", &"fish"])
-action_speeches = [PackedStringArray(), PackedStringArray(), PackedStringArray()]
-speeches = PackedStringArray("How about buying a fish?", "I used to be an adventurer, but now I don\'t mind living a normal life.", "You don\'t need to be that scared. I walked away from that life long ago.")
+action_speeches = [[], [], []]
+speeches = Array[String](["How about buying a fish?", "I used to be an adventurer, but now I don\'t mind living a normal life.", "You don\'t need to be that scared. I walked away from that life long ago."])
 info = {
 "speak": {
 "0": "n0",

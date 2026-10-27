@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000501" type="Node2D" unique_id=1731706664]
 script = ExtResource("1_e3b4p")
 template_id = 501
-speeches = PackedStringArray("Haven\'t seen you before. Better be careful around here.", "I wouldn\'t worry too much... As long as you stay on our good side.", "Do you like my hair? It\'s very popular around town.")
+speeches = Array[String](["Haven\'t seen you before. Better be careful around here.", "I wouldn\'t worry too much... As long as you stay on our good side.", "Do you like my hair? It\'s very popular around town."])
 info = {
 "speak": {
 "0": "n0",

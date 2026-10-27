@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000509" type="Node2D" unique_id=248918753]
 script = ExtResource("1_eolx6")
 template_id = 509
-speeches = PackedStringArray("I made this potion myself!", "Hey! Don\'t even think of stealing anything!")
+speeches = Array[String](["I made this potion myself!", "Hey! Don\'t even think of stealing anything!"])
 info = {
 "dcBottom": -40,
 "dcLeft": -30,

@@ -51,7 +51,7 @@ _data = {
 [node name="Npc0000328" type="Node2D" unique_id=1565598438]
 script = ExtResource("1_1tfju")
 template_id = 328
-speeches = PackedStringArray("Justicar of the Circulation Desk. I judge overdue books. Harshly.", "Lyn won\'t let me close a single page. Do you know how hard that is for a Justicar?", "Overdue by a day: a warning. Overdue by a year: you end up in Sabrina\'s next chapter.")
+speeches = Array[String](["Justicar of the Circulation Desk. I judge overdue books. Harshly.", "Lyn won\'t let me close a single page. Do you know how hard that is for a Justicar?", "Overdue by a day: a warning. Overdue by a year: you end up in Sabrina\'s next chapter."])
 info = {
 "speak": {
 "0": "n0",

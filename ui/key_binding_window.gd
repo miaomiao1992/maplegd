@@ -341,7 +341,7 @@ func build_extras() -> void:
 		texts.add_child(text)
 	var combo := OptionsComboBox.new()
 	combo.name = String(DPAD_COMBO)
-	combo.items = DPAD_ITEMS
+	combo.items.assign(DPAD_ITEMS)
 	combo.position = DPAD_COMBO_AT
 	combo.size = Vector2(DPAD_COMBO_WIDTH, OptionsComboBox.HEIGHT)
 	combo.font_size = DPAD_COMBO_FONT_SIZE
@@ -562,7 +562,7 @@ func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if _held.is_empty() or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if get_global_rect().has_point(get_global_mouse_position()):
+	if UiRects.has_mouse(self):
 		return
 	get_viewport().set_input_as_handled()
 	_drop_held_outside()

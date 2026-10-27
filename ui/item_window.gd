@@ -638,7 +638,7 @@ func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if _held_slot == 0 or button == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if get_global_rect().has_point(get_global_mouse_position()):
+	if UiRects.has_mouse(self):
 		return
 	# On another window the item is handed to it (a key takes it); only the world gets a drop.
 	var hovered: Control = get_viewport().gui_get_hovered_control()

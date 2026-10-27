@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000015" type="Node2D" unique_id=558651200]
 script = ExtResource("1_lfbdf")
 template_id = 15
-speeches = PackedStringArray("I\'m the captain, dang it! Don\'t look down on me!", "I\'ll take you anywhere you want to go.")
+speeches = Array[String](["I\'m the captain, dang it! Don\'t look down on me!", "I\'ll take you anywhere you want to go."])
 info = {
 "quest": "begin7",
 "script": {

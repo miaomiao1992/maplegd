@@ -71,7 +71,7 @@ _data = {
 [node name="Npc0800012" type="Node2D" unique_id=284384512]
 script = ExtResource("1_xp00e")
 template_id = 800012
-speeches = PackedStringArray()
+speeches = Array[String]([])
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=459741341]
 texture = SubResource("AtlasTexture_1")

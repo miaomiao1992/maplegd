@@ -217,7 +217,7 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	var outside := event as InputEventMouseButton
-	if outside != null and not get_global_rect().has_point(outside.position):
+	if outside != null and not UiRects.has_event(self, outside):
 		get_viewport().set_input_as_handled()
 		return
 	var key := event as InputEventKey
@@ -278,10 +278,7 @@ func _select_cell(index: int) -> void:
 
 ## The hover clears when the mouse leaves the window.
 func _notification(what: int) -> void:
-	if (
-		what == NOTIFICATION_MOUSE_EXIT and _hovered >= 0
-		and not get_global_rect().has_point(get_global_mouse_position())
-	):
+	if (what == NOTIFICATION_MOUSE_EXIT and _hovered >= 0 and not UiRects.has_mouse(self)):
 		_hovered = -1
 		_refresh()
 

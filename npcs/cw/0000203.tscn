@@ -217,8 +217,8 @@ _data = {
 script = ExtResource("1_e4b7k")
 template_id = 203
 actions = Array[StringName]([&"eye", &"say"])
-action_speeches = [PackedStringArray(), PackedStringArray("With my cooking, I can definitely win the trophy at the festival.", "Hmmm. Now... I need more ingredients.", "It will be great. I guarantee it.")]
-speeches = PackedStringArray("With my cooking, I can definitely win the trophy at the festival.")
+action_speeches = [[], ["With my cooking, I can definitely win the trophy at the festival.", "Hmmm. Now... I need more ingredients.", "It will be great. I guarantee it."]]
+speeches = Array[String](["With my cooking, I can definitely win the trophy at the festival."])
 info = {
 "speak": {
 "0": "s0",

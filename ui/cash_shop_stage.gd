@@ -499,6 +499,9 @@ func _build_preview(layout: UiLayoutData) -> void:
 func _ready() -> void:
 	if not has_node(CONTEXT):
 		return
+	# The tabs, sub-tabs and page numbers are hit-tested in _gui_input, and the stage covers the field: it takes the
+	# clicks its children leave (the built scene saves its root mouse-transparent).
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	catalog = CashShopData.get_catalog()
 	var context: Control = get_node(CONTEXT)
 	var exit: TextureButton = context.get_node(^"button_exit")

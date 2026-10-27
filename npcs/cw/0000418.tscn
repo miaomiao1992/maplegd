@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000418" type="Node2D" unique_id=588333593]
 script = ExtResource("1_dmd4j")
 template_id = 418
-speeches = PackedStringArray()
+speeches = Array[String]([])
 info = {
 "dcBottom": 0,
 "dcLeft": -54,

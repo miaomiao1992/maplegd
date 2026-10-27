@@ -163,8 +163,8 @@ _data = {
 script = ExtResource("1_pl6od")
 template_id = 800009
 actions = Array[StringName]([&"say", &"eye"])
-action_speeches = [PackedStringArray("Shhh... the items in this safe have never, ever been stolen.", "It\'s a little expensive, but think of it as a fool-proof way to protect your items."), PackedStringArray()]
-speeches = PackedStringArray()
+action_speeches = [["Shhh... the items in this safe have never, ever been stolen.", "It\'s a little expensive, but think of it as a fool-proof way to protect your items."], []]
+speeches = Array[String]([])
 info = {
 "dcBottom": 0,
 "dcLeft": -38,

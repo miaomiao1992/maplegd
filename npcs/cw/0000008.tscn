@@ -190,8 +190,8 @@ _data = {
 script = ExtResource("1_68rmk")
 template_id = 8
 actions = Array[StringName]([&"finger", &"wink", &"heart"])
-action_speeches = [PackedStringArray("You need to time your attacks right to take down monsters easily.", "The town you just left is called Mushroom Town. You\'ll also find Southperry and Amherst on this island.", "If you want to head over to a bigger area, try heading northeast."), PackedStringArray("You\'ve met my brothers Roger and Peter, right?", "Best of luck to you!"), PackedStringArray("Yoohoo!")]
-speeches = PackedStringArray("Be careful! There are monsters around here.", "Press Ctrl to attack monsters.", "Press Z to pick up items that monsters drop.", "When facing powerful monsters, why not team up with someone else?")
+action_speeches = [["You need to time your attacks right to take down monsters easily.", "The town you just left is called Mushroom Town. You\'ll also find Southperry and Amherst on this island.", "If you want to head over to a bigger area, try heading northeast."], ["You\'ve met my brothers Roger and Peter, right?", "Best of luck to you!"], ["Yoohoo!"]]
+speeches = Array[String](["Be careful! There are monsters around here.", "Press Ctrl to attack monsters.", "Press Z to pick up items that monsters drop.", "When facing powerful monsters, why not team up with someone else?"])
 info = {
 "dcMark": 1,
 "script": {

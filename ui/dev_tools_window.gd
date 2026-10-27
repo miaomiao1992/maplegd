@@ -298,7 +298,7 @@ static func _add_label(page: Control, text: String) -> void:
 static func _add_search(page: Control, box_name: String, categories: PackedStringArray, hint: String) -> void:
 	var box := DevSearchBox.new()
 	box.name = box_name
-	box.categories = categories
+	box.categories.assign(categories)
 	box.placeholder = hint
 	box.build()
 	page.add_child(box)

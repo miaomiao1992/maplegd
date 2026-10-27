@@ -43,7 +43,7 @@ _data = {
 [node name="Npc0000502" type="Node2D" unique_id=2012884546]
 script = ExtResource("1_csvhb")
 template_id = 502
-speeches = PackedStringArray("...", "Don\'t talk to me.", "Leave now... or you\'ll get hurt.")
+speeches = Array[String](["...", "Don\'t talk to me.", "Leave now... or you\'ll get hurt."])
 info = {
 "speak": {
 "0": "n0",
