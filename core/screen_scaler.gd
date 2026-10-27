@@ -211,10 +211,22 @@ func _fit_screen() -> void:
 	window.content_scale_size = ScreenResolution.resolution
 
 
-## Sizes a windowed game to the resolution, as far as the screen allows, and centers it.
+## Sizes a windowed game to the resolution, as far as the screen allows, and centers it. A resolution the size of
+## the screen (or larger) takes the whole screen in a borderless window, over the taskbar (the user, 2026-10-27).
 func _fit_window() -> void:
 	var window: Window = get_tree().root
 	if window.mode != Window.MODE_WINDOWED:
+		return
+	var screen := Rect2i(
+		DisplayServer.screen_get_position(window.current_screen), DisplayServer.screen_get_size(window.current_screen)
+	)
+	var covers: bool = (
+		ScreenResolution.resolution.x >= screen.size.x and ScreenResolution.resolution.y >= screen.size.y
+	)
+	window.borderless = covers
+	if covers:
+		window.size = screen.size
+		window.position = screen.position
 		return
 	var usable: Rect2i = DisplayServer.screen_get_usable_rect(window.current_screen)
 	var size := Vector2i(
