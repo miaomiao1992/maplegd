@@ -688,7 +688,7 @@ func handle_pickup(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	# Every answer clears the client's exclusive request (drops.md 26), refusals with an empty stat change.
 	if drop == null or _server.now_ms - drop.ready_ms < 0 or not _may_pick_up(drop, character):
-		_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
+		_refuse_pickup(session, MessagePackets.PICKUP_UNAVAILABLE)
 		return
 	var at := Vector2i(int(message.get("x", character.x)), int(message.get("y", character.y)))
 	if (at - Vector2i(drop.x, drop.y)).length() > PICKUP_REACH:
@@ -710,10 +710,10 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 		# a message would repeat in chat; a pet's request isn't exclusive, so nothing needs clearing).
 		if not character.add_mesos(drop.meso):
 			if not by_pet:
-				_refuse_pickup(session, Packet.PICKUP_MESO_CAP)
+				_refuse_pickup(session, MessagePackets.PICKUP_MESO_CAP)
 			return
 		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"]), not by_pet))
-		session.send_to_client(MessagePackets.pickup_result(Packet.PICKUP_MESOS, 0, drop.meso))
+		session.send_to_client(MessagePackets.pickup_result(MessagePackets.PICKUP_MESOS, 0, drop.meso))
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
 		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
@@ -729,18 +729,18 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 			)
 		):
 			if not by_pet:
-				_refuse_pickup(session, Packet.PICKUP_UNAVAILABLE)
+				_refuse_pickup(session, MessagePackets.PICKUP_UNAVAILABLE)
 			return
 		var slot_max: int = item.get_slot_max() if item != null else ItemData.DEFAULT_SLOT_MAX
 		var changed: Dictionary = character.inventory.add(drop.item_id, drop.count, slot_max, drop.stats)
 		if changed.is_empty():
 			if not by_pet:
-				_refuse_pickup(session, Packet.PICKUP_INVENTORY_FULL)
+				_refuse_pickup(session, MessagePackets.PICKUP_INVENTORY_FULL)
 			return
 		session.send_to_client(
 			InventoryPackets.inventory_operation(ItemData.get_tab(drop.item_id), changed, not by_pet)
 		)
-		session.send_to_client(MessagePackets.pickup_result(Packet.PICKUP_ITEM, drop.item_id, drop.count))
+		session.send_to_client(MessagePackets.pickup_result(MessagePackets.PICKUP_ITEM, drop.item_id, drop.count))
 	drops.erase(drop.id)
 	_broadcast(
 		DropPackets.drop_leave_field(

@@ -1,5 +1,5 @@
 ## Drops' messages (drops.md): the enter, leave and owner types and the builders. The pickup results
-## stay in [Packet].
+## are in [MessagePackets].
 ## The ops stay in [Packet], the op registry.
 class_name DropPackets
 extends RefCounted

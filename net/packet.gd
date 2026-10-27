@@ -5,8 +5,8 @@
 ## [constant CLONE_OP_BASE] up.
 ##
 ## Packet is the op registry: every op number lives here. Each feature's sub-codes and builders live in its class under
-## res://net/packets/ ([PartyPackets], [TradePackets], [InventoryPackets]...); the sub-codes still listed last here
-## are shared or read by their Packet names.
+## res://net/packets/ ([PartyPackets], [TradePackets], [InventoryPackets]...); Packet itself keeps only the ops,
+## [constant CLONE_OP_BASE] and [method shutdown].
 class_name Packet
 extends PacketBuilder
 
@@ -402,15 +402,6 @@ const PLAYER_SHOP: int = CLONE_OP_BASE + 139
 const PLAYER_SHOP_EVENT: int = CLONE_OP_BASE + 140
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
-
-
-## Pickup result types ([constant MessagePackets.DROP_PICKUP]; drops.md 25): mesos, an item, "can't get any more
-## items", "can't pick up", and mesos refused at the meso cap (SP 4791).
-const PICKUP_MESOS: int = 1
-const PICKUP_ITEM: int = 0
-const PICKUP_INVENTORY_FULL: int = -1
-const PICKUP_UNAVAILABLE: int = -2
-const PICKUP_MESO_CAP: int = 5
 
 
 static func shutdown() -> Dictionary:

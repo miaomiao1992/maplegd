@@ -1,4 +1,5 @@
-## CWvsContext::OnMessage's messages: the types (pickups, EXP, SP, fame and mesos gained) and the builders.
+## CWvsContext::OnMessage's messages: the types (pickups, EXP, SP, fame and mesos gained), the pickup
+## results and the builders.
 ## The ops stay in [Packet], the op registry.
 class_name MessagePackets
 extends RefCounted
@@ -11,6 +12,13 @@ const INC_SP: int = 4
 ## Fame and mesos gained or lost (quest rewards and costs; the chat log, gray).
 const INC_FAME: int = 5
 const INC_MESO: int = 6
+## Pickup result types ([constant DROP_PICKUP]; drops.md 25): mesos, an item, "can't get any more items",
+## "can't pick up", and mesos refused at the meso cap (SP 4791).
+const PICKUP_MESOS: int = 1
+const PICKUP_ITEM: int = 0
+const PICKUP_INVENTORY_FULL: int = -1
+const PICKUP_UNAVAILABLE: int = -2
+const PICKUP_MESO_CAP: int = 5
 
 
 ## [param in_chat]: the base line goes to the chat log instead of the side messages (quest rewards; exp.md 4).

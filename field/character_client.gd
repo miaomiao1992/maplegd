@@ -284,19 +284,19 @@ func _show_system_message(message: Dictionary) -> void:
 			hud.chat_log.add_line((FAME_GAINED % fame) if fame > 0 else (FAME_LOST % fame), ChatType.GRAY)
 		MessagePackets.DROP_PICKUP:
 			match int(message["result"]):
-				Packet.PICKUP_MESOS:
+				MessagePackets.PICKUP_MESOS:
 					text = MESO_MESSAGE % int(message["count"])
-				Packet.PICKUP_ITEM:
+				MessagePackets.PICKUP_ITEM:
 					var item: ItemData = Assets.item(int(message["item_id"]))
 					text = ITEM_MESSAGE % [
 						item.item_name if item != null else str(message["item_id"]),
 						int(message["count"]),
 					]
-				Packet.PICKUP_INVENTORY_FULL:
+				MessagePackets.PICKUP_INVENTORY_FULL:
 					text = INVENTORY_FULL_MESSAGE
-				Packet.PICKUP_UNAVAILABLE:
+				MessagePackets.PICKUP_UNAVAILABLE:
 					text = UNAVAILABLE_MESSAGE
-				Packet.PICKUP_MESO_CAP:
+				MessagePackets.PICKUP_MESO_CAP:
 					text = MESO_CAP_MESSAGE
 		MessagePackets.INC_SP:
 			# The chat log, gray; the level is the job's grade (exp.md 16).
