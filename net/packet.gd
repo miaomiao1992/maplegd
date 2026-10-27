@@ -284,8 +284,6 @@ const PARTY_DATA: int = CLONE_OP_BASE + 106
 const PARTY_RESULT: int = CLONE_OP_BASE + 107
 const PARTY_INVITE: int = CLONE_OP_BASE + 108
 const PARTY_HP: int = CLONE_OP_BASE + 109
-## A party skill's mask without a party, and the slot bits (skills.md 19).
-const NO_PARTY_MASK: int = 0x80
 ## Group chat (social.md "Group chat"): the sender's line ("kind", "recipients" character ids, "text") and its delivery
 ## to each recipient ("kind", "character_id", "name", "text"); the sender logs its own line, so it isn't echoed.
 const GROUP_CHAT: int = CLONE_OP_BASE + 110
@@ -404,12 +402,6 @@ const MINI_ROOM_BALLOON: int = CLONE_OP_BASE + 138
 ## "listings", STATE "state", SOLD "sold" "total_sales" "total_received", RESULT "result").
 const PLAYER_SHOP: int = CLONE_OP_BASE + 139
 const PLAYER_SHOP_EVENT: int = CLONE_OP_BASE + 140
-const INVITE_DECLINED: int = 0
-const INVITE_ACCEPTED: int = 1
-## The invitee's client refused on its own: a dialog was open or the same invite is pending.
-const INVITE_BUSY: int = 2
-## The invitee's client refused on its own: its "accept party invites" option is off (or the inviter is blacklisted).
-const INVITE_BLOCKED: int = 3
 const CHANNEL_CHANGE_REFUSED: int = CLONE_OP_BASE + 89
 const CHANNEL_CHANGED: int = CLONE_OP_BASE + 90
 

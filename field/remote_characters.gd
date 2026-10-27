@@ -383,7 +383,7 @@ func _get_minimap_others() -> Array:
 func get_party_mask(skill: SkillData, skill_level: int) -> int:
 	var members: Array = field.party_client.get_members()
 	if members.is_empty() or field.player == null:
-		return Packet.NO_PARTY_MASK
+		return PartyPackets.NO_PARTY_MASK
 	var level: Dictionary = (
 		skill.levels[clampi(skill_level, 1, skill.levels.size()) - 1] if not skill.levels.is_empty() else { }
 	)

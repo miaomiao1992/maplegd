@@ -33,7 +33,7 @@ func _party(count: int, level: int = KerningPartyQuest.MIN_LEVEL) -> Array[Clien
 		harness.tick()
 		harness.send(
 			members[index],
-			PartyPackets.party_reply(members[0].character.id, Packet.INVITE_ACCEPTED),
+			PartyPackets.party_reply(members[0].character.id, PartyPackets.INVITE_ACCEPTED),
 		)
 		harness.tick()
 	for member: ClientSession in members:

@@ -1,11 +1,13 @@
-## Parties' messages (social.md "Party"): the request actions, the result lines, the slot bits and their
-## builders.
+## Parties' messages (social.md "Party"): the request actions, the result lines, the invite answers, a party
+## skill's mask bits and their builders.
 ## The ops stay in [Packet], the op registry.
 class_name PartyPackets
 extends PacketBuilder
 
 ## The slot bits of a party skill's mask (skills.md 19).
 const SLOT_BITS: int = 6
+## A party skill's mask without a party (skills.md 19).
+const NO_PARTY_MASK: int = 0x80
 ## A request's "action".
 const CREATE: int = 0
 const INVITE_PLAYER: int = 1
@@ -34,6 +36,14 @@ const RESULT_LEADER_CHANGED: int = 16
 const RESULT_LOOT_CHANGED: int = 17
 const RESULT_CANNOT_CHANGE_LEADER: int = 18
 const RESULT_ALREADY_INVITED: int = 19
+## The invitee's answer to an invite ([constant Packet.PARTY_REPLY]'s "answer").
+const INVITE_DECLINED: int = 0
+const INVITE_ACCEPTED: int = 1
+## The invitee's client refused on its own: a dialog was open or the same invite is pending.
+const INVITE_BUSY: int = 2
+## The invitee's client refused on its own: its "accept party invites" option is off (or the inviter is
+## blacklisted).
+const INVITE_BLOCKED: int = 3
 
 
 static func party_request(action: int, extra: Dictionary = { }) -> Dictionary:

@@ -100,12 +100,12 @@ func handle_reply(session: ClientSession, message: Dictionary) -> void:
 	if waiting.is_empty():
 		_invites.erase(character.id)
 	var inviter: ClientSession = _world.find_session_by_id(int(invite["inviter_id"]))
-	var answer: int = int(message.get("answer", Packet.INVITE_DECLINED))
-	if answer != Packet.INVITE_ACCEPTED:
+	var answer: int = int(message.get("answer", PartyPackets.INVITE_DECLINED))
+	if answer != PartyPackets.INVITE_ACCEPTED:
 		if inviter != null:
 			var result: int = {
-				Packet.INVITE_BUSY: PartyPackets.RESULT_BUSY,
-				Packet.INVITE_BLOCKED: PartyPackets.RESULT_BLOCKED,
+				PartyPackets.INVITE_BUSY: PartyPackets.RESULT_BUSY,
+				PartyPackets.INVITE_BLOCKED: PartyPackets.RESULT_BLOCKED,
 			}.get(answer, PartyPackets.RESULT_DECLINED)
 			inviter.send_to_client(PartyPackets.party_result(result, character.stats.character_name))
 		return

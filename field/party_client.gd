@@ -297,10 +297,10 @@ func _show_result(message: Dictionary) -> void:
 func _show_invite(message: Dictionary) -> void:
 	var inviter_id: int = int(message["inviter_id"])
 	if is_blacklisted(str(message["name"])) or not GameOptions.get_options().is_on(GameOptions.PARTY_INVITE):
-		send(PartyPackets.party_reply(inviter_id, Packet.INVITE_BLOCKED))
+		send(PartyPackets.party_reply(inviter_id, PartyPackets.INVITE_BLOCKED))
 		return
 	if is_instance_valid(_invite_notice):
-		send(PartyPackets.party_reply(inviter_id, Packet.INVITE_BUSY))
+		send(PartyPackets.party_reply(inviter_id, PartyPackets.INVITE_BUSY))
 		return
 	_invite_notice = hud.show_request_notice(INVITE_FROM, INVITE_NAME % message["name"], RequestNotice.PARTY_ICON)
 	_invite_notice.answered.connect(
@@ -308,7 +308,12 @@ func _show_invite(message: Dictionary) -> void:
 			# OK accepts only while the "accept party invites" option is still on (social.md Party 4); else nothing goes.
 			if accepted and not GameOptions.get_options().is_on(GameOptions.PARTY_INVITE):
 				return
-			send(PartyPackets.party_reply(inviter_id, Packet.INVITE_ACCEPTED if accepted else Packet.INVITE_DECLINED)),
+			send(
+				PartyPackets.party_reply(
+					inviter_id,
+					PartyPackets.INVITE_ACCEPTED if accepted else PartyPackets.INVITE_DECLINED,
+				)
+			),
 	)
 
 

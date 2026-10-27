@@ -65,7 +65,7 @@ var seats: Array[Vector2i]:
 		seat.seats = value
 ## The party members a party skill reaches, as its request's mask (set by the field; skills.md 19).
 var get_party_mask: Callable = func(_skill: SkillData, _level: int) -> int:
-	return Packet.NO_PARTY_MASK
+	return PartyPackets.NO_PARTY_MASK
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms] (the field's, from the
 ## server's SKILL_COOLDOWN).
 var skill_cooldowns: Dictionary[int, Array] = { }

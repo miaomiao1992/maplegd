@@ -58,7 +58,7 @@ static func _heal(caster: ClientSession, session: ClientSession, skill: SkillDat
 
 
 ## A party skill's mask without a party, and the number of slot bits (skills.md 19).
-const NO_PARTY_MASK: int = Packet.NO_PARTY_MASK
+const NO_PARTY_MASK: int = PartyPackets.NO_PARTY_MASK
 const PARTY_SLOT_BITS: int = PartyPackets.SLOT_BITS
 
 

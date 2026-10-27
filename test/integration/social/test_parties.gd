@@ -47,7 +47,7 @@ func reply(from: ClientSession, inviter: ClientSession, answer: int) -> Array:
 ## Leader invites Member, who accepts; replies drained.
 func make_party() -> void:
 	invite(leader, "Member")
-	reply(member, leader, Packet.INVITE_ACCEPTED)
+	reply(member, leader, PartyPackets.INVITE_ACCEPTED)
 
 
 func results(messages: Array) -> Array[int]:
@@ -130,7 +130,7 @@ func test_a_full_party_cannot_invite() -> void:
 			PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": names[index] }),
 		)
 		harness.tick()
-		harness.send(extra[index], PartyPackets.party_reply(leader.character.id, Packet.INVITE_ACCEPTED))
+		harness.send(extra[index], PartyPackets.party_reply(leader.character.id, PartyPackets.INVITE_ACCEPTED))
 		harness.tick()
 	assert_true(parties().get_party(leader.character.id).is_full())
 	harness.send(leader, PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "P7" }))
@@ -140,7 +140,7 @@ func test_a_full_party_cannot_invite() -> void:
 
 func test_accepting_joins_and_everyone_gets_the_new_data_and_hp() -> void:
 	invite(leader, "Member")
-	var replies: Array = reply(member, leader, Packet.INVITE_ACCEPTED)
+	var replies: Array = reply(member, leader, PartyPackets.INVITE_ACCEPTED)
 	var joined: Dictionary = Harness.first_op(replies[0], Packet.PARTY_RESULT)
 	assert_eq(
 		joined,
@@ -173,9 +173,9 @@ func test_accepting_joins_and_everyone_gets_the_new_data_and_hp() -> void:
 
 func test_declines_tell_the_inviter_why() -> void:
 	var answers: Dictionary = {
-		Packet.INVITE_DECLINED: PartyPackets.RESULT_DECLINED,
-		Packet.INVITE_BUSY: PartyPackets.RESULT_BUSY,
-		Packet.INVITE_BLOCKED: PartyPackets.RESULT_BLOCKED,
+		PartyPackets.INVITE_DECLINED: PartyPackets.RESULT_DECLINED,
+		PartyPackets.INVITE_BUSY: PartyPackets.RESULT_BUSY,
+		PartyPackets.INVITE_BLOCKED: PartyPackets.RESULT_BLOCKED,
 		99: PartyPackets.RESULT_DECLINED,
 	}
 	for answer: int in answers:
@@ -187,7 +187,7 @@ func test_declines_tell_the_inviter_why() -> void:
 
 func test_a_reply_without_an_invite_does_nothing() -> void:
 	request(leader, PartyPackets.CREATE)
-	var replies: Array = reply(loner, leader, Packet.INVITE_ACCEPTED)
+	var replies: Array = reply(loner, leader, PartyPackets.INVITE_ACCEPTED)
 	assert_eq(replies, [[] as Array[Dictionary], [] as Array[Dictionary], [] as Array[Dictionary]])
 	assert_null(parties().get_party(loner.character.id))
 
@@ -196,24 +196,24 @@ func test_an_invite_lapses_after_180_seconds() -> void:
 	invite(leader, "Member")
 	harness.tick(ServerParties.INVITE_TIMEOUT_MS - 60)
 	harness.tick(60)
-	reply(member, leader, Packet.INVITE_ACCEPTED)
+	reply(member, leader, PartyPackets.INVITE_ACCEPTED)
 	assert_null(parties().get_party(member.character.id))
 
 
 func test_an_invite_is_still_good_just_before_the_timeout() -> void:
 	invite(leader, "Member")
 	harness.tick(ServerParties.INVITE_TIMEOUT_MS - 100)
-	reply(member, leader, Packet.INVITE_ACCEPTED)
+	reply(member, leader, PartyPackets.INVITE_ACCEPTED)
 	assert_not_null(parties().get_party(member.character.id))
 
 
 func test_accepting_an_invite_to_a_disbanded_party_finds_nothing() -> void:
 	invite(leader, "Member")
 	invite(leader, "Loner")
-	reply(member, leader, Packet.INVITE_ACCEPTED)
+	reply(member, leader, PartyPackets.INVITE_ACCEPTED)
 	request(leader, PartyPackets.LEAVE)
 	# Disbanding withdrew the pending invite too.
-	assert_eq(reply(loner, leader, Packet.INVITE_ACCEPTED)[2], [] as Array[Dictionary])
+	assert_eq(reply(loner, leader, PartyPackets.INVITE_ACCEPTED)[2], [] as Array[Dictionary])
 
 
 func test_a_member_leaving_tells_everyone_and_clears_its_data() -> void:

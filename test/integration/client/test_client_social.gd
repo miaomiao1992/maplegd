@@ -79,7 +79,7 @@ func test_a_party_invite_shows_a_notice_and_ok_joins_the_party() -> void:
 	client.answer_notice(notice, true)
 	assert_eq(
 		client.sent_with_op(Packet.PARTY_REPLY),
-		[PartyPackets.party_reply(bob.character.id, Packet.INVITE_ACCEPTED)] as Array[Dictionary],
+		[PartyPackets.party_reply(bob.character.id, PartyPackets.INVITE_ACCEPTED)] as Array[Dictionary],
 	)
 	client.step(3)
 	await wait_process_frames(1)
@@ -135,7 +135,7 @@ func test_cancel_on_a_party_invite_declines_it() -> void:
 	client.answer_notice(notices[0], false)
 	assert_eq(
 		client.sent_with_op(Packet.PARTY_REPLY),
-		[PartyPackets.party_reply(bob.character.id, Packet.INVITE_DECLINED)] as Array[Dictionary],
+		[PartyPackets.party_reply(bob.character.id, PartyPackets.INVITE_DECLINED)] as Array[Dictionary],
 	)
 	client.step(3)
 	assert_false(client.field.party_client.is_in_party())
