@@ -31,7 +31,9 @@ const CANCELED: String = "Trade cancelled."
 const PARTNER_CANCELED: String = "Trade cancelled.\r\nby the other character."
 const DIFFERENT_MAP: String = "You cannot make the trade because\r\nthe other person's on a different map."
 const UNSUCCESSFUL: String = "Trade unsuccessful."
-const ONE_OF_A_KIND: String = "You cannot make the trade because\r\nthere are some items which\r\nyou cannot carry more than one."
+const ONE_OF_A_KIND: String = (
+	"You cannot make the trade because\r\nthere are some items which\r\nyou cannot carry more than one."
+)
 const MESO_LIMIT: String = "You have exceeded the Meso limit and cannot trade."
 const QUANTITY_DIGITS: int = 10
 const MESO_DIGITS: int = 12

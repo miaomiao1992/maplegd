@@ -15,7 +15,9 @@ const FLOOR_SNAP: int = 12
 const SAVE_QUESTION: String = "Save the current decoration?"
 const DISCARD_QUESTION: String = "Discard all changes and leave the edit mode?"
 const REMOVE_DECO_QUESTION: String = "Remove all placed furniture and decor? They will be returned to the Set Up tab."
-const REMOVE_FUNCTIONAL_QUESTION: String = "Remove all placed functional items? They will be returned to the Set Up tab."
+const REMOVE_FUNCTIONAL_QUESTION: String = (
+	"Remove all placed functional items? They will be returned to the Set Up tab."
+)
 const SCROLL_TIP: String = "You can scroll the screen by right clicking and moving the cursor."
 const PLACE_SOUND: String = "Game/HousingEditPlace"
 const FLIP_SOUND: String = "Game/HousingEditFlip"

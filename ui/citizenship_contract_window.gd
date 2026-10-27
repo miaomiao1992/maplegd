@@ -22,13 +22,33 @@ const HEADLINES: Dictionary[int, String] = {
 	Citizenship.CONTRACT_TRANSFER: "Welcome to %s! Would you like to start your new citizenship here?",
 	Citizenship.CONTRACT_REACTIVATION: "Welcome back! Would you like to resume your citizenship in %s?",
 	Citizenship.CONTRACT_RENUNCIATION: "Are you sure you want to renounce your citizenship in %s?",
-	Citizenship.CONTRACT_GRADE_UPDATE: "Under the protection and authority of #e%s#n, your Citizenship grade has been officially upgraded.\r\nThis promotion recognizes your outstanding service and commitment to our community.\r\nYour influence in #e%s#n continues to grow alongside its prosperity.",
+	Citizenship.CONTRACT_GRADE_UPDATE: (
+		"Under the protection and authority of #e%s#n, your Citizenship grade has been officially "
+		+ "upgraded.\r\nThis promotion recognizes your outstanding service and commitment to our community.\r\n"
+		+ "Your influence in #e%s#n continues to grow alongside its prosperity."
+	),
 }
 const TERMS: Dictionary[int, String] = {
-	Citizenship.CONTRACT_OATH: "#e[Terms & Conditions]#n\r\n- You may only contribute to one town at a time.\r\n- Your activity in this town begins now as a registered citizen.\r\n- You may renounce your citizenship at any time.",
-	Citizenship.CONTRACT_TRANSFER: "#e[Warning & Conditions]#n\r\n- Your journey in %s starts today!\r\n- Citizenship in %s (Grade, Home, and Perks) will be frozen.\r\n- A Meso fee will be charged if you choose to return to %s later.",
-	Citizenship.CONTRACT_REACTIVATION: "#e[Notice]#n\r\n- Reactivation Fee: %s Mesos\r\n- Your previous Grade and Perks will be fully restored.\r\n- If you have an active citizenship elsewhere, it will be frozen.",
-	Citizenship.CONTRACT_RENUNCIATION: "#e[Warning & Conditions]#n\r\n- Grade and Contribution will be locked until you return.\r\n- Home entry and Specialty Shop access will be suspended.\r\n- A Meso fee will be charged to return to %s later.",
+	Citizenship.CONTRACT_OATH: (
+		"#e[Terms & Conditions]#n\r\n- You may only contribute to one town at a time.\r\n"
+		+ "- Your activity in this town begins now as a registered citizen.\r\n"
+		+ "- You may renounce your citizenship at any time."
+	),
+	Citizenship.CONTRACT_TRANSFER: (
+		"#e[Warning & Conditions]#n\r\n- Your journey in %s starts today!\r\n"
+		+ "- Citizenship in %s (Grade, Home, and Perks) will be frozen.\r\n"
+		+ "- A Meso fee will be charged if you choose to return to %s later."
+	),
+	Citizenship.CONTRACT_REACTIVATION: (
+		"#e[Notice]#n\r\n- Reactivation Fee: %s Mesos\r\n"
+		+ "- Your previous Grade and Perks will be fully restored.\r\n"
+		+ "- If you have an active citizenship elsewhere, it will be frozen."
+	),
+	Citizenship.CONTRACT_RENUNCIATION: (
+		"#e[Warning & Conditions]#n\r\n- Grade and Contribution will be locked until you return.\r\n"
+		+ "- Home entry and Specialty Shop access will be suspended.\r\n"
+		+ "- A Meso fee will be charged to return to %s later."
+	),
 }
 const CITIZEN: String = "Citizen"
 const APPOINTED_BY: String = "Appointed by"

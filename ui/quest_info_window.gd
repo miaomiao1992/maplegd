@@ -76,7 +76,9 @@ const PORTRAIT_HOVER_BOTTOM := Vector2(231, 110)
 const TALK_TO_NPC: String = "#e#b! Talk to NPC %s#k#n"
 const FORFEIT_QUESTION: String = "Are you sure you want to quit?"
 ## The helper button's tooltip (String/ToolTipHelp.img Game/Button/QuestAlarm/Desc).
-const HELPER_TIP: String = "Click the Quest Helper button to track the currently selected quest. Up to 5 quests can be tracked at once."
+const HELPER_TIP: String = (
+	"Click the Quest Helper button to track the currently selected quest. Up to 5 quests can be tracked at " + "once."
+)
 const LEVEL_TEXT: String = "Level %d+"
 const NO_LIMIT: String = "No limit"
 const COMPLETED_ON: String = "Completed on %s"

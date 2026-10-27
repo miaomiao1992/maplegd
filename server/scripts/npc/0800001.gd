@@ -83,9 +83,9 @@ func _stage_one_leader() -> void:
 	await say(
 		todo(
 			(
-				"You gathered up #b%d passes#k! Congratulations on clearing the stage! I'll make the portal that "
-				+ "sends you to the next stage. There's a time limit on getting there, so please hurry. Best of luck to "
-				+ "you all!"
+				"You gathered up #b%d passes#k! Congratulations on clearing the stage! I'll make the portal "
+				+ "that sends you to the next stage. There's a time limit on getting there, so please hurry. "
+				+ "Best of luck to you all!"
 			)
 			% needed
 		)
@@ -157,13 +157,14 @@ func _spot_stage(leader: bool) -> void:
 		await say(
 			todo(
 				(
-					"Hi. Welcome to the {stage} stage. Next to me, you'll see a number of {spots}. Out of these "
-					+ "{spots}, #b3 are connected to the portal that sends you to the next stage#k. All you need to do is "
-					+ "have #b3 party members find the correct {spots} and {verb} on them.#k\r\nBUT, it doesn't count as "
-					+ "an answer if you {dont}; please be near the middle of the {spots} to be counted as a correct "
-					+ "answer. Also, only 3 members of your party are allowed on the {spots}. Once they are {verb}ing on "
-					+ "them, the leader of the party must #bdouble-click me to check and see if the answer's correct or "
-					+ "not#k. Now, find the right {spots} to {verb} on!"
+					"Hi. Welcome to the {stage} stage. Next to me, you'll see a number of {spots}. Out of "
+					+ "these {spots}, #b3 are connected to the portal that sends you to the next stage#k. All "
+					+ "you need to do is have #b3 party members find the correct {spots} and {verb} on "
+					+ "them.#k\r\nBUT, it doesn't count as an answer if you {dont}; please be near the middle "
+					+ "of the {spots} to be counted as a correct answer. Also, only 3 members of your party "
+					+ "are allowed on the {spots}. Once they are {verb}ing on them, the leader of the party "
+					+ "must #bdouble-click me to check and see if the answer's correct or not#k. Now, find the "
+					+ "right {spots} to {verb} on!"
 				).format({ "stage": STAGE_NAMES[index], "spots": spots, "verb": verb, "dont": DONTS[index] })
 			)
 		)
@@ -178,8 +179,8 @@ func _spot_stage(leader: bool) -> void:
 				todo(
 					(
 						"It looks like you haven't found the 3 {spots} just yet. Please think of a different "
-						+ "combination of {spots}. Only 3 are allowed to {verb} on {spots}, and if you {dont} it may not "
-						+ "count as an answer, so please keep that in mind. Keep going!"
+						+ "combination of {spots}. Only 3 are allowed to {verb} on {spots}, and if you {dont} "
+						+ "it may not count as an answer, so please keep that in mind. Keep going!"
 					).format({ "spots": SPOTS[index], "verb": VERBS[index], "dont": DONTS[index] })
 				)
 			)

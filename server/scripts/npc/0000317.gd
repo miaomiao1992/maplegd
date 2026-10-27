@@ -19,6 +19,6 @@ func talk() -> void:
 	) != NEXT:
 		return
 	await say(
-		todo("If your pet has turned back into a doll, pour a #b#t5180000##k on it and it will come back to " + "life."),
+		todo("If your pet has turned back into a doll, pour a #b#t5180000##k on it and it will come back to life."),
 		true,
 	)

@@ -13,13 +13,17 @@ enum Role {
 	MAILBOX,
 }
 
-const AGENT_OFFER: String = "Looking for a place of your own? A house in %s costs #b%d mesos#k. Would you like to buy it?"
+const AGENT_OFFER: String = (
+	"Looking for a place of your own? A house in %s costs #b%d mesos#k. Would you like to buy it?"
+)
 const AGENT_RULES: String = (
 	"Only a citizen of %s of the #bVisitor#k grade or higher can buy a house here. You may own only one house."
 )
 const AGENT_DONE: String = "Congratulations! The house is yours. Ring the doorbell to visit your new home."
 const NO_MESOS: String = "You don't have enough mesos."
-const REGISTRAR_MENU: String = "I keep the town's house records. What can I do for you?\r\n#L0#I want to give up my house.#l"
+const REGISTRAR_MENU: String = (
+	"I keep the town's house records. What can I do for you?\r\n#L0#I want to give up my house.#l"
+)
 const REGISTRAR_CONFIRM: String = "Are you sure you want to give up your house? This can't be undone."
 const REGISTRAR_DONE: String = "Your house has been returned to the town."
 const REMOVE_ITEMS: String = "Remove all placed items before removing the house."

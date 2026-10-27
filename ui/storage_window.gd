@@ -49,7 +49,10 @@ const PUT_COUNT: String = "How many will you store?"
 const PUT_CONFIRM: String = "Are you sure you want to store the item(s)?"
 const PUT_FEE_CONFIRM: String = "It costs %d mesos to store the item(s). Are you sure you want to store the items(s)?"
 ## A citizen of the keeper's town (SP 1219).
-const PUT_DISCOUNT_CONFIRM: String = "It costs %d mesos (%d%% Citizen Rank Discount applied) to store the item(s). Are you sure you want to store the item(s)?"
+const PUT_DISCOUNT_CONFIRM: String = (
+	"It costs %d mesos (%d%% Citizen Rank Discount applied) to store the item(s). Are you sure you want to "
+	+ "store the item(s)?"
+)
 const UNSTORABLE: String = "You cannot store this item."
 const MESOS_OUT: String = "How many do you want to take out?"
 const MESOS_IN: String = "How many do you want to store?"

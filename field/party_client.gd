@@ -23,7 +23,9 @@ const SOMEONE_LEFT: String = "'%s' have left the party."
 const LEADER_DISBANDED: String = "You have quit as the leader of the party. The party has been disbanded."
 const DISBANDED: String = "You have left the party since the party leader quit."
 const LEADER_CHANGED: String = "%s has become the leader of the party."
-const LEADER_BY_DISCONNECT: String = "Due to the party leader disconnecting from the game, %s has been assigned as the new leader."
+const LEADER_BY_DISCONNECT: String = (
+	"Due to the party leader disconnecting from the game, %s has been assigned as the new leader."
+)
 const LOOT_CHANGED: String = "The party's item pick-up rights changed to %s."
 ## A modal notice.
 const INVITE_SENT: String = "You have invited '%s' to your party."

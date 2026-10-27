@@ -7,7 +7,10 @@ class_name CitizenClerkScript
 extends NpcScript
 
 const MIN_LEVEL_LINE: String = "You must be at least level %d to become a citizen of %s."
-const MENU: String = "What can I do for you, citizen?\r\n#L0#I'd like to have my citizenship grade updated.#l\r\n#L1#I want to renounce my citizenship.#l"
+const MENU: String = (
+	"What can I do for you, citizen?\r\n#L0#I'd like to have my citizenship grade updated.#l\r\n"
+	+ "#L1#I want to renounce my citizenship.#l"
+)
 const NOT_YET: String = "You aren't ready for the next grade yet. Grade %s needs level %d and %s contribution."
 const TOP_GRADE: String = "You already hold the highest grade. Thank you for everything you do for %s!"
 const NO_FEE: String = "You need %s mesos to reactivate your citizenship."

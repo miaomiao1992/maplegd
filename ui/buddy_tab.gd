@@ -155,7 +155,9 @@ const LOCATION: String = "%s - %s"
 const CHECKING: String = "Checking location"
 const DELETE_QUESTION: String = "Would you really like to delete '%s' from your buddy list?"
 const DEFAULT_LOCKED: String = "%s cannot be modified or deleted."
-const DELETE_GROUP_QUESTION: String = "The '%s' group will be deleted.\r\nBuddies in that group\r\nwill be moved to the %s group."
+const DELETE_GROUP_QUESTION: String = (
+	"The '%s' group will be deleted.\r\nBuddies in that group\r\nwill be moved to the %s group."
+)
 ## SP 3553 / 3554 / 3555, 4687 and 3551.
 const TIP_SAME_CHANNEL: String = "(Same Channel) Double-click to send a whisper."
 const TIP_OTHER_CHANNEL: String = "Double-click to send whispers."

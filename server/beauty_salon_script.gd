@@ -10,22 +10,50 @@ extends NpcScript
 
 ## SID_BEAUTY_CHOICE_* (items.md 10): the two %s of the hair texts are "the" / the coupon's name (M).
 const CHOICE_TEXTS: Dictionary[String, String] = {
-	Beauty.HAIR: "I can give you a fresh new hairstyle.\r\n %s%s can give you your choice of one of a wide variety of hairstyles.",
-	Beauty.HAIR_COLOR: "I'll put a pop of color in your hair! %s%s has many different colors to choice from. Take your time and select one.",
-	Beauty.FACE: "I can give you a fresh new look.\r\nUsing %s can give you your choice of one of a wide variety of faces.",
-	Beauty.EYE_COLOR: "I can give you a fresh new look.\r\nUsing %s can give you your choice of one of a wide variety of faces.",
+	Beauty.HAIR: (
+		"I can give you a fresh new hairstyle.\r\n"
+		+ " %s%s can give you your choice of one of a wide variety of hairstyles."
+	),
+	Beauty.HAIR_COLOR: (
+		"I'll put a pop of color in your hair! %s%s has many different colors to choice from. Take your time "
+		+ "and select one."
+	),
+	Beauty.FACE: (
+		"I can give you a fresh new look.\r\n" + "Using %s can give you your choice of one of a wide variety of faces."
+	),
+	Beauty.EYE_COLOR: (
+		"I can give you a fresh new look.\r\n" + "Using %s can give you your choice of one of a wide variety of faces."
+	),
 	Beauty.SKIN: "Welcome. Would you like to change your skin color? Take your time to select the color you like!",
 }
 const ONE_CHOICE_TEXT: String = "Would you like to use %s?"
 ## SID_BEAUTY_RESULT_* (items.md 10).
 const RESULT_TEXTS: Dictionary[String, String] = {
-	"choice_hair": "The operation went perfectly.\r\nWhat do you think? Don't you like it? Come by whenever you want a change. Hehe.",
-	"choice_haircolor": "Ta-da! The dye turned out perfect! Changing your hair color has given you a whole new look. Come by whenever you're ready for a new color.",
+	"choice_hair": (
+		"The operation went perfectly.\r\n"
+		+ "What do you think? Don't you like it? Come by whenever you want a change. Hehe."
+	),
+	"choice_haircolor": (
+		"Ta-da! The dye turned out perfect! Changing your hair color has given you a whole new look. Come by "
+		+ "whenever you're ready for a new color."
+	),
 	"choice_face": "The surgery was a success! What do you think? Do you like your new look? See you next time!",
-	"random_hair": "What do you think? This #Cblue#%s#k is super trendy!\r\nThis hairstyle will become a legend! Come again whenever you need me. Haha.",
-	"random_haircolor": "The dye has been applied. What do you think? Did it turn out well?\r\nCome by whenever you're ready for a new color. Haha.",
-	"random_face": "The surgery was a success! That trendy and sophisticated look is a work of art! Come by whenever you feel like you need a change!",
-	"skin": "Here, take a look in the mirror. What do you think? Another satisfied customer, I presume. Come by whenever you want to change your skin!",
+	"random_hair": (
+		"What do you think? This #Cblue#%s#k is super trendy!\r\n"
+		+ "This hairstyle will become a legend! Come again whenever you need me. Haha."
+	),
+	"random_haircolor": (
+		"The dye has been applied. What do you think? Did it turn out well?\r\n"
+		+ "Come by whenever you're ready for a new color. Haha."
+	),
+	"random_face": (
+		"The surgery was a success! That trendy and sophisticated look is a work of art! Come by whenever "
+		+ "you feel like you need a change!"
+	),
+	"skin": (
+		"Here, take a look in the mirror. What do you think? Another satisfied customer, I presume. Come by "
+		+ "whenever you want to change your skin!"
+	),
 	"color_lens": "The eye color has been changed as you selected.",
 }
 const ALREADY_TEXT: String = "You already have that %s, so the item was not used."
@@ -36,7 +64,10 @@ const ALREADY_NAMES: Dictionary[String, String] = {
 	Beauty.EYE_COLOR: "eye color",
 	Beauty.SKIN: "skin color",
 }
-const NO_COUPON: String = "Hmmm...it looks like you don't have our designated coupon...I'm afraid I can't do that without it. I'm sorry..."
+const NO_COUPON: String = (
+	"Hmmm...it looks like you don't have our designated coupon...I'm afraid I can't do that without it. I'm "
+	+ "sorry..."
+)
 const RANDOM_QUESTION: String = (
 	"If you use a regular coupon your look will change RANDOMLY. Do you still want to use #b#t%d##k and change it up?"
 )

@@ -163,8 +163,12 @@ enum {
 	MORPH_BUSY,
 	MORPH_SILENT,
 }
-const SUMMON_QUESTION: String = "Opening this item may hinder \r\nyour process of gaining EXP. \r\n\r\nWill you summon the monster?"
-const EXP_COUPON_QUESTION: String = "Want to use the new EXP Buff Coupon?\r\nIt will not stack with the EXP buff \r\nyou are currently using."
+const SUMMON_QUESTION: String = (
+	"Opening this item may hinder \r\nyour process of gaining EXP. \r\n\r\nWill you summon the monster?"
+)
+const EXP_COUPON_QUESTION: String = (
+	"Want to use the new EXP Buff Coupon?\r\nIt will not stack with the EXP buff \r\nyou are currently using."
+)
 const LEVEL_TOO_HIGH: String = "Your level is too high to use the selected item."
 ## Return scroll refusals, in a notice box (SP 2119; SP 182 is [constant NOT_ON_THIS_MAP]).
 const CANNOT_GO_THERE: String = "You cannot go to that place."
@@ -190,8 +194,13 @@ const SCROLL_LEVEL_REFUSED: String = "Equipment level does not meet scroll requi
 const CANNOT_DROP_HERE: String = "You cannot drop the item here."
 const CANNOT_DROP_ITEM: String = "You can't drop this item."
 const NOT_ENOUGH_MESOS: String = "You don't have enough Mesos."
-const QUEST_ITEM_QUESTION: String = "This item can't be taken back once thrown away, \r\nand the quest cannot be completed. \r\nWill you still drop it?"
-const SETUP_ITEM_QUESTION: String = "You might not get this item again\r\nafter you throw it away.\r\nAre you sure you want to throw it away?"
+const QUEST_ITEM_QUESTION: String = (
+	"This item can't be taken back once thrown away, \r\nand the quest cannot be completed. \r\n"
+	+ "Will you still drop it?"
+)
+const SETUP_ITEM_QUESTION: String = (
+	"You might not get this item again\r\nafter you throw it away.\r\nAre you sure you want to throw it away?"
+)
 const TRADE_BLOCK_QUESTION: String = "This item can't be taken back once thrown away. \r\nWill you still drop it?"
 ## Items the client never lets drop, whatever their data says.
 const UNDROPPABLE_ITEMS: Array[int] = [4032832, 4032833, 4032834, 2430559]

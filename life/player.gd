@@ -26,7 +26,10 @@ signal furniture_stood
 ## How long attacking, a skill or a hit holds the battle locks (login-and-channels.md "Channel change").
 const BATTLE_LOCK_MS: int = 5000
 ## SP 2464: what a transformed character can't do.
-const MORPH_BLOCKED: String = "Unavailable while transforming. Please right-click the icon at the top right corner to cancel the transformation."
+const MORPH_BLOCKED: String = (
+	"Unavailable while transforming. Please right-click the icon at the top right corner to cancel the "
+	+ "transformation."
+)
 ## The body and head ids of skin 0 ([constant AvatarLook.BODY_ID]; kept for the character creation window and the
 ## tests).
 const BODY_ID: int = AvatarLook.BODY_ID

@@ -47,10 +47,14 @@ const SOUND_VOLUME: int = 100
 const QUESTIONS: Array[String] = [
 	"Collect the same number of coupons as the minimum level required to make the first job advancement as warrior.",
 	"Collect the same number of coupons as the minimum level required to make the first job advancement as a magician.",
-	"Collect the same number of coupons as the minimum amount of STR needed to make the first job advancement as a warrior.",
-	"Collect the same number of coupons as the minimum amount of INT needed to make the first job advancement as a magician.",
-	"Collect the same number of coupons as the minimum amount of DEX needed to make the first job advancement as a bowman.",
-	"Collect the same number of coupons as the minimum amount of DEX needed to make the first job advancement as a thief.",
+	"Collect the same number of coupons as the minimum amount of STR needed to make the first job "
+	+ "advancement as a warrior.",
+	"Collect the same number of coupons as the minimum amount of INT needed to make the first job "
+	+ "advancement as a magician.",
+	"Collect the same number of coupons as the minimum amount of DEX needed to make the first job "
+	+ "advancement as a bowman.",
+	"Collect the same number of coupons as the minimum amount of DEX needed to make the first job "
+	+ "advancement as a thief.",
 	"Collect the same number of coupons as the amount of EXP needed to advance from level 1 to level 2.",
 ]
 const ANSWERS: Array[int] = [10, 10, 35, 20, 25, 25, 15]

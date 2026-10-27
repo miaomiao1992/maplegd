@@ -11,8 +11,12 @@ const COSMETIC_QUESTION: String = "Would you like to use #b%s#k?"
 const AP_RESET_LEVEL_LOW: String = "Your level is too low to use the selected item."
 const AP_RESET_NOTHING: String = "The scroll cannot be used because\nyou don't have any AP that can be reset."
 const SP_RESET_NOTHING: String = "Unable to use scroll.\nYou have no SP to reset."
-const AP_RESET_ASK: String = "Do you wish to use the AP Reset Scroll to\nreset all of your AP?\n(Your default 4 AP will not be reset.)"
-const SP_RESET_ASK: String = "Would you like to use the SP Reset Scroll\nto reset all your SP?\n(Beginner skills will not be reset.)"
+const AP_RESET_ASK: String = (
+	"Do you wish to use the AP Reset Scroll to\nreset all of your AP?\n(Your default 4 AP will not be reset.)"
+)
+const SP_RESET_ASK: String = (
+	"Would you like to use the SP Reset Scroll\nto reset all your SP?\n(Beginner skills will not be reset.)"
+)
 const AP_RESET_DONE: String = "You've used the AP Reset Scroll to\nreset all of your AP."
 const AP_RESET_FAILED: String = "Failed to use AP Reset Scroll."
 const SP_RESET_DONE: String = "The SP Reset Scroll has reset your SP!"

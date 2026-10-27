@@ -66,7 +66,10 @@ const LOCKED_TIP: String = "%s Level %d or higher is required to craft."
 ## SP 6035 / 6034 and the per-profession table behind them (ui-windows.md 84: the towns, the master and the
 ## master's map).
 const NEAR_TOOL_TEXT: String = "You can craft them near the %s in %s."
-const APPRENTICE_TEXT: String = "%s in %s is looking for an apprentice to teach %s.\r\nIt seems you'll need to be at least level 10 to become his apprentice."
+const APPRENTICE_TEXT: String = (
+	"%s in %s is looking for an apprentice to teach %s.\r\n"
+	+ "It seems you'll need to be at least level 10 to become his apprentice."
+)
 const TOWNS: Array[String] = [
 	"Perion",
 	"Kerning City and Perion",

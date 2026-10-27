@@ -45,7 +45,9 @@ const MAP_REASONS: Array[int] = [9, 13]
 const RECENT_REASON: int = 9
 const STRINGS: Dictionary[String, String] = {
 	"SID_CLAIM_MSG_FALSEREPORT_TITLE": "False reports will result in penalties",
-	"SID_CLAIM_MSG_FALSEREPORT_BODY": "The reporter may also be penalized if his or her conversations reveal misconduct.",
+	"SID_CLAIM_MSG_FALSEREPORT_BODY": (
+		"The reporter may also be penalized if his or her conversations reveal misconduct."
+	),
 	"SID_CLAIM_REASON": "Reason",
 	"SID_CLAIM_CHARACTER_NAME": "Character Name",
 	"SID_CLAIM_DETAILS": "Details",

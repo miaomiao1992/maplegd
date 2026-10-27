@@ -9,7 +9,9 @@ const PALETTE_CLEANSER: int = 5782001
 const RING_FAMILY: int = 111
 ## SP 6187 / 6181: the refusals.
 const NOT_LABEL: String = "The Mystery Palette can only be used on untradable Label items."
-const NOT_DYED: String = "The Palette Cleanser can be used only on items that have had their colors change with a Palette."
+const NOT_DYED: String = (
+	"The Palette Cleanser can be used only on items that have had their colors change with a Palette."
+)
 
 
 static func is_palette(item_id: int) -> bool:

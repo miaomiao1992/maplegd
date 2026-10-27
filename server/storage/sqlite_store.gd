@@ -12,7 +12,7 @@ const SCHEMA: Array[String] = [
 	+ " gm INTEGER NOT NULL DEFAULT 0)",
 	"CREATE TABLE IF NOT EXISTS characters (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL,"
 	+ " world INTEGER NOT NULL, name TEXT NOT NULL UNIQUE COLLATE NOCASE, level INTEGER NOT NULL DEFAULT 1,"
-	+ " job INTEGER NOT NULL DEFAULT 0, map_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL," + " data BLOB)",
+	+ " job INTEGER NOT NULL DEFAULT 0, map_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, data BLOB)",
 	"CREATE INDEX IF NOT EXISTS characters_account ON characters (account_id, world)",
 	"CREATE TABLE IF NOT EXISTS houses (account_id INTEGER NOT NULL, world INTEGER NOT NULL, data BLOB,"
 	+ " PRIMARY KEY (account_id, world))",
