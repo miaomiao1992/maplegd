@@ -348,6 +348,10 @@ static func _add_spin_row(
 
 func _ready() -> void:
 	var tabs: Control = get_node(TABS)
+	# The attack speed's range, set here too: the saved scene keeps whatever range it was built with.
+	var speed_spin: SpinBox = tabs.get_node(^"Character/Tabs/Overrides/List/attack_speed_row/value")
+	speed_spin.min_value = WeaponAttack.MIN_OVERRIDE_SPEED
+	speed_spin.max_value = WeaponAttack.MAX_OVERRIDE_SPEED
 	for row: Array in RATE_ROWS:
 		var spin: SpinBox = tabs.get_node("Rates/%s_row/%s" % [row[0], row[0]])
 		spin.value_changed.connect(
