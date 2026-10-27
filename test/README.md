@@ -2,7 +2,7 @@
 
 A GUT 9.7.1 suite (`res://addons/gut/`) that pins how the clone behaves and looks today, so the
 code-quality refactor (`../docs/code-quality.md`, beside the project folder) can't change either by
-accident. About 1,480 tests in 112 scripts, plus about 375 snapshot files; a full run takes about 40 s.
+accident. About 1,540 tests in 119 scripts, plus about 390 snapshot files; a full run takes about 70 s.
 
 ## Running
 
@@ -86,9 +86,10 @@ Each area folder may have its own helper script (`life_helpers.gd`, `physics_hel
     are never called, and `ServerHarness` runs with no store.
   - Temporary databases and files go under `user://gut_tmp/<area>/` and are deleted afterwards.
   - `GameOptions.config_path` is redirected before any options code runs.
-- **The player's settings files are guarded.** `ui/window_placement.gd` (`user://ui_windows.cfg`),
-  `ui/quest_helper.gd` (`user://quest_helper.cfg`) and `login/title_window.gd` (`user://login.cfg`)
-  write fixed paths when their windows enter the tree, and tests can't redirect a constant.
+- **The player's settings files are guarded.** `ui/window_placement.gd` (`user://ui_windows.cfg`)
+  and `login/title_window.gd` (`user://login.cfg`) write fixed paths when their windows enter the
+  tree, and tests can't redirect a constant. `QuestHelper.save_path` can be redirected (B25):
+  `UiFixtures.redirect_options()` points it at `user://gut_tmp/ui/quest_helper.cfg`.
   - GUT's pre-run hook backs those files (and `user://options.cfg`) up; the post-run hook restores
     them byte for byte.
   - A run that crashed (or didn't compile) leaves its backup under
@@ -117,9 +118,17 @@ folder, junction `assets_cw` and `addons/godot-sqlite` into it, copy `.godot` (n
 run `test/run_tests.sh -gdir=res://test/integration/client` in both folders.
 
 Known limits: the client's `ExclusiveGate` (500 ms between requests) and some fades use wall-clock time, so a few
-tests wait real time; `QuestHelper` reads and saves the real `user://quest_helper.cfg` (restored by the guard, but its
-saved entries can show up while a test runs); a remote's drawn position is blended per frame, so tests check its
-playback position.
+tests wait real time (`ExclusiveGate.clock` can be swapped since B26, but the client tests still use the wall clock);
+a remote's drawn position is blended per frame, so tests check its playback position.
+
+## Text inputs (ASCII 32-126, digits for numbers)
+
+By design every text input accepts only printable ASCII (32-126, `TextFilter`), and number inputs only digits, for
+typing and pasting (the user's rule, 2026-10-27). `ui/test_input_*.gd` has one test per input: it types real key
+events (`ui/typing_helpers.gd`) and pastes (through the clipboard, or headless with the insertion a paste does).
+Unlike the rest of the suite these pin the intended rule, not today's behavior: an input that doesn't filter yet
+fails, and its failure message names the window, the field and where it's made. Run them with
+`test/run_tests.sh -gdir=res://test/ui -gselect=test_input_`.
 
 ## Snapshots
 
@@ -153,7 +162,7 @@ shows the first line that differs.
 | `integration/field` | 256 | Map entry and transfers; channel change; combat, EXP split, level up and respawns; drops and pickup; damage, death, revive and regen; potions, buffs and cooldowns; inventory, equipment and scrolls; AP and SP; shops, storage, NPC scripts and quests; fame, reports and notices; GM commands; the Kerning party quest; the login server. |
 | `integration/social` | 361 | Trades; Omok and Match Cards rooms; player shops; parties and the EXP split; buddies across channels; whispers; MapleChat; mail; housing; pets; the cash shop and crates; crafting starts; beauty; citizenship; megaphones; Aurora and palettes. |
 | `integration/client` | 58 | The client Field: entering Henesys; other people entering, moving, chatting and leaving; whispers, own chat, party and trade invites, megaphones, the channel window and a channel change; mobs (lists, control, moves, kills, respawns, the HP gauge), drops (appear, picked up by the real pick-up action, leaving drops' flight), reactors, map changes by portal and `/goto`, clocks, weather and field effects; NPC dialogs through the NPC Chat key, shops, storage, quests from start to rewards, stat / meso / item / AP / SP changes in the HUD, the notice ticker, death and revive. |
-| `ui` | 101 | All 81 `ui/cw` scenes load, enter the tree with no errors, free cleanly, and have their empty look pinned. About 20 key windows are filled with fixture data: item, equipment, stat, skill, status bar, tooltips, options, key bindings, NPC dialog, shop, storage, quests, minimap, info windows, dialogs, login windows. Also the fType table (`UiFontTypes`), `UiColors`, the client theme's 13 variations (built vs the saved `ui/cw/theme/theme.tres`) and `UiTheme.apply`, `UiNodeCanvas`'s pooled nodes, and the chat input's typing and Enter. |
+| `ui` | 164 | All 81 `ui/cw` scenes load, enter the tree with no errors, free cleanly, and have their empty look pinned. About 20 key windows are filled with fixture data: item, equipment, stat, skill, status bar, tooltips, options, key bindings, NPC dialog, shop, storage, quests, minimap, info windows, dialogs, login windows. Also the fType table (`UiFontTypes`), `UiColors`, the client theme's 13 variations (built vs the saved `ui/cw/theme/theme.tres`) and `UiTheme.apply`, `UiNodeCanvas`'s pooled nodes, and the chat input's typing and Enter.. The text-input tests (45; see "Text inputs"). |
 
 Note: `ServerHarness.join()` sessions are local with no account, so the server treats them as
 admins. Tests of player-only behavior set `session.local = false`.
@@ -167,7 +176,7 @@ admins. Tests of player-only behavior set `session.local = false`.
 | Final Attack and disease rolls, `Dye.random()` | Global `randi()` / `randf()`; tests `seed()` the global generator where they can. Spawn shuffles, scroll rolls, crate picks, serials, beauty coupons, recurring quests and script-item pools use `server.random` (ac2dff2); `MobDebuffs.apply` takes a generator (d0e0758) and is tested with one | Pass `GameServer.random` (or another injected generator) through (B19) |
 | Fame per day, report limit, shop buy-back day, cash shop cooldowns and expiry, pet and storage timers, Aurora, quest time windows (`server_quests.gd` context), Water of Life | Read `Time.get_unix_time_from_system()` directly. Crafting, house likes, mail dates and recurring quest periods use `GameServer.get_unix_time()` / `server.now_ms` since ac2dff2 and are tested | Read `GameServer.get_unix_time()` (B20) |
 | `ServerRules.load_file()` | Reads once behind a private flag the harness has already set | A public reset, or a parse function that takes a path |
-| `login/login_stage.tscn`, `ui/hud.gd` | `_ready()` calls `LocalConnection.open_login()` (the real `user://local.db`); the HUD restores and saves window placement | A connection that can be injected; configurable paths for `WindowPlacement.CONFIG_PATH`, `QuestHelper.SAVE_PATH` and `TitleWindow.SETTINGS_PATH` (like `GameOptions.config_path`) |
+| `login/login_stage.tscn`, `ui/hud.gd` | `_ready()` calls `LocalConnection.open_login()` (the real `user://local.db`); the HUD restores and saves window placement | A connection that can be injected; configurable paths for `WindowPlacement.CONFIG_PATH` and `TitleWindow.SETTINGS_PATH` (like `GameOptions.config_path`) |
 | Offline buddy requests, re-login with a saved character | Need a store; the harness has none | A `ServerHarness` variant with a temporary `SqliteStore` |
 | Avatars' looks | Drawn with `_draw`; only their rect and class are pinned | None (pin with screenshots if needed) |
 | Swimming and flying characters, conveyor footholds | No CW map has water or `force` footholds | None |
