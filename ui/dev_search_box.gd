@@ -51,9 +51,12 @@ func _ready() -> void:
 		func() -> void:
 			_hide_list.call_deferred(),
 	)
+	# Only a left click picks: item_clicked fires for the wheel too, which should scroll the list (the user,
+	# 2026-10-27).
 	(get_node(^"Matches") as ItemList).item_clicked.connect(
-		func(index: int, _at: Vector2, _button: int) -> void:
-			_pick(index),
+		func(index: int, _at: Vector2, button: int) -> void:
+			if button == MOUSE_BUTTON_LEFT:
+				_pick(index),
 	)
 
 
