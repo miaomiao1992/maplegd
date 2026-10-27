@@ -74,6 +74,9 @@ const DEFAULT_SPOTS: Dictionary[Vector2i, Vector2i] = {
 	Vector2i(800, 600): Vector2i(600, 35),
 }
 
+## Where the per-character saves are kept ([constant SAVE_PATH]; tests point it elsewhere).
+static var save_path: String = SAVE_PATH
+
 var quests: ClientQuests
 var layout: UiLayoutData
 ## AUTO (default on).
@@ -291,7 +294,7 @@ func restore(world_id: int, character_id: int) -> void:
 		return
 	save_key = SAVE_KEY % [world_id, character_id]
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
+	if config.load(save_path) != OK:
 		return
 	listed.clear()
 	added_ms.clear()
@@ -318,7 +321,7 @@ func save(logging_out: bool = false) -> void:
 		if not logging_out or not added_ms.has(quest_id) or _is_done(Assets.quest(quest_id)):
 			kept.append(quest_id)
 	var config := ConfigFile.new()
-	config.load(SAVE_PATH)
+	config.load(save_path)
 	if config.has_section(save_key):
 		config.erase_section(save_key)
 	config.set_value(save_key, "QuestAlarm_cnt", kept.size())
@@ -326,7 +329,7 @@ func save(logging_out: bool = false) -> void:
 		config.set_value(save_key, "QuestAlarm_%d" % index, kept[index])
 	config.set_value(save_key, "QuestAlarm_autoregister", int(auto))
 	config.set_value(save_key, "QuestAlarm_opened", int(opened))
-	config.save(SAVE_PATH)
+	config.save(save_path)
 
 
 func _is_done(quest: QuestData) -> bool:
