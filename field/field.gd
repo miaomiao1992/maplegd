@@ -200,6 +200,8 @@ var _changed_map: bool = false
 var _fade_in_ms: float = -1.0
 ## How long the fade-in has waited for FIELD_READY (−1 when it isn't waiting).
 var _ready_wait_ms: float = -1.0
+## Runs at black instead of a map change when the fade-out isn't a transfer ([method fade_through]).
+var _fade_action: Callable
 ## How long the running fade-in lasts.
 var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered.
@@ -314,7 +316,16 @@ func _process(delta: float) -> void:
 		if _fade_out_ms >= FADE_OUT_MS:
 			_fade_out_ms = -1.0
 			_screen_fade.set_brightness(0)
-			_change_map()
+			if _fade_action.is_valid():
+				var action: Callable = _fade_action
+				_fade_action = Callable()
+				content.process_mode = Node.PROCESS_MODE_INHERIT
+				action.call()
+				_screen_fade.unfreeze()
+				_screen_fade.set_brightness(0)
+				_fade_in_ms = 0.0
+			else:
+				_change_map()
 	elif _ready_wait_ms >= 0.0:
 		_ready_wait_ms += delta * 1000.0
 		if _ready_wait_ms >= FIELD_READY_WAIT_MS:
@@ -519,6 +530,20 @@ func transfer_to(target_map: int, portal_name: String, chase: Variant = null) ->
 	_fade_out_ms = 0.0
 	_fade_in_ms = -1.0
 	# The client only redraws the last frame while fading out: nothing on the map moves or animates.
+	var headless: bool = DisplayServer.get_name() == "headless"
+	var shown: Viewport = get_tree().root if _fade_in_window else get_viewport()
+	_screen_fade.freeze(null if headless else shown.get_texture().get_image())
+	content.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Fades the frozen frame to black like a map change ([constant FADE_OUT_MS]), runs [param at_black] there, and
+## fades back in ([constant FADE_IN_MS]): entering the Cash Shop (live 2026-10-27). Nothing when a fade runs.
+func fade_through(at_black: Callable) -> void:
+	if _fade_out_ms >= 0.0 or _fade_in_ms >= 0.0 or _ready_wait_ms >= 0.0:
+		at_black.call()
+		return
+	_fade_action = at_black
+	_fade_out_ms = 0.0
 	var headless: bool = DisplayServer.get_name() == "headless"
 	var shown: Viewport = get_tree().root if _fade_in_window else get_viewport()
 	_screen_fade.freeze(null if headless else shown.get_texture().get_image())

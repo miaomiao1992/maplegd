@@ -70,6 +70,8 @@ const INVENTORY_FULL: String = "Your inventory is full."
 const CANNOT_MOVE: String = "This item cannot be moved."
 const PET_EQUIPPED: String = "This pet cannot be moved to the locker while equipped."
 const BGM_BACK_MS: int = 500
+## The Cash Shop's music (Sound/BgmUI.img/ShopBgm; the user, 2026-10-27). Leaving, the map change plays the map's.
+const SHOP_BGM: String = "BgmUI/ShopBgm"
 
 var stage: CashShopStage
 var locker: Array = []
@@ -151,8 +153,13 @@ func register(router: MessageRouter) -> void:
 	router.on(Packet.CASH_SHOP_EVENT, _on_cash_shop_event)
 
 
-## Leaving: the server's set-field takes the client back to its map (the field handles it next).
+## Leaving: the server's set-field takes the client back to its map. The stage stays up while the field fades the
+## frame out and closes as the map is swapped ([method on_map_left]; live 2026-10-27).
 func _on_set_field(_message: Dictionary) -> void:
+	pass
+
+
+func on_map_left() -> void:
 	if is_open():
 		_close()
 
@@ -160,10 +167,15 @@ func _on_set_field(_message: Dictionary) -> void:
 func _on_cash_shop_event(message: Dictionary) -> void:
 	match int(message.get("action", -1)):
 		CashShopRules.Event.STAGE:
-			_open()
-			if stage != null:
-				stage.set_crates(message.get("crates", { }))
-				stage.style_pools = message.get("style_pools", { })
+			# The field fades out, the stage opens at black with its music, and it fades in (live 2026-10-27).
+			field.fade_through(
+				func() -> void:
+					_open()
+					if stage != null:
+						stage.set_crates(message.get("crates", { }))
+						stage.style_pools = message.get("style_pools", { })
+						field.bgm.play(SHOP_BGM),
+			)
 		CashShopRules.Event.REFUSED:
 			hud.exclusive_gate.clear()
 			hud.chat_log.add_line(CANNOT_ON_MAP, ChatType.SYSTEM)
