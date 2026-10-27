@@ -43,7 +43,7 @@ const FAST_FALL_SPEED: float = 500.0
 ## While an admin holds the character (the dev tools' player pickup) its path goes out this often.
 const HELD_MOVE_PATH_INTERVAL_MS: int = 60
 ## The fastest an admin's throw sends it (px/s).
-const MAX_THROW_SPEED: float = 1500.0
+const MAX_THROW_SPEED: float = 5000.0
 const FALL_DAMAGE_UPDATES: int = 44
 
 ## Standing shows the alert stance for this many more milliseconds (after taking damage).
@@ -133,6 +133,11 @@ func update(elapsed_ms: int) -> void:
 		_climb()
 		return
 	super.update(elapsed_ms)
+	# Below the map's bottom edge the character is put back at its top, at the same x, to fall back in (the user,
+	# live 2026-10-27; the exact spot is assumed).
+	if foothold == null and ladder_rope == null and y > bottom:
+		place(round_half_up(x), top, 0.0, 0.0, move_action)
+		return
 	if foothold == null:
 		if vy > 0.0 and ladder_rope == null and input_y < 0:
 			var ladder: LadderRopeData = space.find_ladder_rope(

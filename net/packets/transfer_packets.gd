@@ -16,6 +16,10 @@ const TEXT_2: int = 5
 
 
 ## Moves the character to map [param map_id] (at [param portal_name], "" for the spawn point).
+static func field_ready() -> Dictionary:
+	return { "op": Packet.FIELD_READY }
+
+
 static func set_field(map_id: int, portal_name: String = "") -> Dictionary:
 	return { "op": Packet.SET_FIELD, "map_id": map_id, "portal_name": portal_name }
 

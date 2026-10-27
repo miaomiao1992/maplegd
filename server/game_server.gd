@@ -903,6 +903,8 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 		ServerBuffs.send_all(self, session)
 		ServerQuests.send_all(session)
 		ServerBeautyAlbum.send(session)
+	# Everything about the map and the character is out: the client's fade-in can start.
+	session.send_to_client(TransferPackets.field_ready())
 
 
 func _handle(session: ClientSession, message: Dictionary) -> void:

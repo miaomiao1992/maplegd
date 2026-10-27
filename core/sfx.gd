@@ -45,6 +45,9 @@ static var general_setting: int = DEFAULT_SETTING
 static var skill_setting: int = DEFAULT_SETTING
 static var mob_setting: int = DEFAULT_SETTING
 static var muted: Dictionary[String, bool] = { }
+## The Options window's clone-only "Mute while unfocused", and whether the game's window has the focus now.
+static var mute_unfocused: bool = true
+static var window_focused: bool = true
 ## The local character's world position, for distance volume (null without one).
 static var get_listener: Callable = Callable()
 
@@ -75,6 +78,8 @@ static func apply_buses() -> void:
 		var volume: float = volumes[bus] / 100.0
 		AudioServer.set_bus_mute(index, volume <= 0.0)
 		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, MIN_LINEAR)))
+	# The Master bus carries everything: silent while the window is in the background, when the option asks.
+	AudioServer.set_bus_mute(0, mute_unfocused and not window_focused)
 
 
 ## Plays [param sound_name] from [param node]'s tree, unless it played less than [param gap_ms] ago. With a world

@@ -139,6 +139,7 @@ const CONTROL_KEYS: Dictionary[String, String] = {
 	"sound/check:muteMSE": "mute_mob",
 	"sound/slider:volSSE": "volume_skill",
 	"sound/check:muteSSE": "mute_skill",
+	"sound/check:muteUnfocused": "mute_unfocused",
 	"game/slider:flashHP": "hp_warning",
 	"game/slider:flashMP": "mp_warning",
 	"game/combo:monster": "mob_info",

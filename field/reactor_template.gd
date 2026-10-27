@@ -14,6 +14,8 @@ const TYPE_ALSO_HIT: int = 13
 const MAX_STATES: int = 64
 ## A reactor fades in over this long on entering and can't be hit before it ends (field.md "Reactors").
 const ENTER_FADE_MS: int = 800
+## The server's removal plays the old state's hit this long after it arrives (field.md "Reactors").
+const LEAVE_HIT_MS: int = 400
 
 var id: int
 var layout: UiLayoutData
@@ -85,6 +87,16 @@ func get_idle(state: int) -> Array[SpriteData]:
 			break
 		frames.append(canvas)
 	return frames
+
+
+## How long after its removal a reactor broken out of [param state] finishes its hit animation (its drops wait
+## for it: the user, live 2026-10-27).
+func get_leave_ms(state: int) -> int:
+	var hit: SpriteAnimationData = get_hit(state, 0)
+	var total: int = LEAVE_HIT_MS
+	for frame: SpriteData in (hit.frames if hit != null else []):
+		total += maxi(frame.delay, 1)
+	return total
 
 
 ## The hit animation of [param state] for event [param event]: "<state>/event/<i>/hit", else "<state>/hit", else

@@ -530,7 +530,11 @@ func _ask_quit() -> void:
 		true,
 		func(yes: bool) -> void:
 			if yes:
-				get_tree().quit(),
+				var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
+				if scaler != null:
+					scaler.quit_game()
+				else:
+					get_tree().quit(),
 	)
 
 

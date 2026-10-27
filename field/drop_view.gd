@@ -40,6 +40,9 @@ const MESO_ICON: int = 9000000
 const MESO_ICON_LIMITS: Array[int] = [50, 100, 1000]
 ## The drop sound plays at most this often, for every drop (drops.md 6).
 const DROP_SOUND_GAP_MS: int = 300
+## An item turns about its icon's center while it flies and falls, and lies upright once down; mesos (animated
+## icons) and noRotateIcon items don't (drops.md Data; the user, live 2026-10-27). The rate is assumed.
+const SPIN_TURNS_PER_SECOND: float = 2.0
 
 var id: int = 0
 var item_id: int = 0
@@ -61,6 +64,11 @@ var _elapsed_ms: int = 0
 var _phase: float = 0.0
 var _icon_height: int = 0
 var _sprite := SpriteAnimationPlayer.new()
+## The icon's pivot (its center), turned while the item spins.
+var _spin := Node2D.new()
+var _spins: bool = false
+## How long it has been in the air (the spin's clock).
+var _flight_ms: int = 0
 ## Where a leaving drop flies to, or null.
 var _leave_target: Node2D
 ## Where a picked-up drop started its flight.
@@ -78,16 +86,21 @@ func setup(message: Dictionary) -> void:
 	source_id = int(message.get("source_id", 0))
 	landing = Vector2i(int(message["x"]), int(message["y"]))
 	var item: ItemData = Assets.item(_get_meso_icon(meso) if meso > 0 else item_id)
+	_spins = meso == 0 and item != null and int(item.info.get("noRotateIcon", 0)) == 0
 	if item != null and item.icon_raw != null:
 		_sprite.animation = item.icon_raw
 		var first: SpriteData = item.icon_raw.frames[0] if not item.icon_raw.frames.is_empty() else null
 		if first != null and first.texture != null:
 			var size: Vector2i = first.texture.get_size()
 			_icon_height = size.y
-			# The icon stands centered on its point.
+			# The icon stands centered on its point; it turns about its center.
 			@warning_ignore("integer_division")
-			_sprite.position = Vector2(first.origin - Vector2i(size.x / 2, size.y))
-	add_child(_sprite)
+			_spin.position = Vector2(0, -size.y / 2)
+			@warning_ignore("integer_division")
+			_sprite.position = Vector2(first.origin - Vector2i(size.x / 2, size.y)) - _spin.position
+	_spin.name = &"Spin"
+	add_child(_spin)
+	_spin.add_child(_sprite)
 	if int(message["enter_type"]) == DropPackets.ENTER_NEW:
 		_from = Vector2(int(message["from_x"]), int(message["from_y"]))
 		_point = _from
@@ -142,6 +155,7 @@ func tick(elapsed_ms: int) -> void:
 					Sfx.play(self, "Game/DropItem", DROP_SOUND_GAP_MS, position)
 		State.ARC:
 			_elapsed_ms += elapsed_ms
+			_flight_ms += elapsed_ms
 			var arc_ms: int = mini(_elapsed_ms, _arc_ms)
 			var t: float = arc_ms / 1000.0
 			var across: float = (
@@ -156,6 +170,7 @@ func tick(elapsed_ms: int) -> void:
 				else:
 					_land()
 		State.FALL:
+			_flight_ms += elapsed_ms
 			_point.y += FALL_SPEED * elapsed_ms / 1000.0
 			if _point.y >= landing.y:
 				_land()
@@ -187,9 +202,12 @@ func _fly_to_picker() -> void:
 func _land() -> void:
 	state = State.GROUND
 	_point = Vector2(landing)
+	_spin.rotation = 0.0
 
 
 func _show() -> void:
+	if _spins and (state == State.ARC or state == State.FALL):
+		_spin.rotation = fposmod(TAU * SPIN_TURNS_PER_SECOND * _flight_ms / 1000.0, TAU)
 	var bob: float = BOB_HEIGHT * sin(_phase) if state == State.GROUND else 0.0
 	position = Vector2(roundi(_point.x), roundi(_point.y + bob))
 

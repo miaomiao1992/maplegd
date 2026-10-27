@@ -9,6 +9,8 @@ const BODY_HEIGHT: float = 65.0
 const HOLD_SEND_MS: int = 50
 ## The mob vacuum sends its cursor this often.
 const VACUUM_SEND_MS: int = 100
+## The throw is the cursor's average speed over this last stretch of the hold.
+const THROW_WINDOW_MS: int = 100
 
 var admin: bool = false
 var settings: Dictionary = { }
@@ -23,6 +25,9 @@ var _held_id: int = 0
 var _hold_velocity := Vector2.ZERO
 var _last_hold_at := Vector2.ZERO
 var _hold_send_ms: int = 0
+## The held character's recent cursor positions, [time ms, map position] for the last [constant THROW_WINDOW_MS]:
+## the throw is their average speed, so a release after a still moment barely throws.
+var _hold_samples: Array[Array] = []
 ## The cursor in map coordinates, from the field's last mouse event.
 var cursor := Vector2.ZERO
 var _vacuum_send_ms: int = 0
@@ -200,7 +205,27 @@ func handle_input(event: InputEvent) -> bool:
 ## The mob vacuum on or off: the server hands every mob on the map to this client (or stops).
 func set_vacuum(on: bool) -> void:
 	vacuum = on
+	if not on:
+		_drop_vacuumed()
 	send(DevPackets.dev(DevPackets.VACUUM, { "on": on }))
+
+
+## The vacuum lets go: every mob it held lands on the floor below the cursor, so walkers walk again (the user,
+## 2026-10-27); a flyer stays where it is.
+func _drop_vacuumed() -> void:
+	for mob: Mob in field.mobs:
+		if not mob.controlled or mob.controller == null or mob.is_dead() or mob.controller.foothold != null:
+			continue
+		if mob.controller.move_ability == MobMovementController.MoveAbility.FLY:
+			continue
+		var below: Array = field.space.find_foothold_below(roundi(mob.controller.x), roundi(mob.controller.y))
+		if below[0] == null:
+			continue
+		var floor_at := Vector2i(roundi(mob.controller.x), int(below[1]))
+		mob.controller.place(floor_at.x, floor_at.y, 0.0, 0.0, mob.controller.move_action, below[0])
+		mob.controller.begin_path(floor_at.x, floor_at.y)
+		mob.playback.path.elements.clear()
+		mob.playback.place(floor_at.x, floor_at.y, 0.0, 0.0, mob.playback.move_action, below[0])
 
 
 ## A character under the cursor: the local player first, then the others.
@@ -217,6 +242,7 @@ func _grab() -> bool:
 		return false
 	_last_hold_at = _get_cursor()
 	_hold_velocity = Vector2.ZERO
+	_hold_samples.clear()
 	return true
 
 
@@ -248,7 +274,11 @@ func _is_under_cursor(character: Node2D) -> bool:
 	return local.x >= -BODY_HALF_WIDTH and local.x <= BODY_HALF_WIDTH and local.y >= -BODY_HEIGHT and local.y <= 0
 
 
+## The cursor in map coordinates now: the mouse through this frame's camera, so a held character follows it while
+## the camera moves and the mouse doesn't (the field's last event otherwise).
 func _get_cursor() -> Vector2:
+	if field.is_inside_tree() and DisplayServer.get_name() != "headless":
+		return field.get_global_mouse_position()
 	return cursor
 
 
@@ -256,8 +286,12 @@ func _get_cursor() -> Vector2:
 ## throw; a held remote character's position goes to its client every [constant HOLD_SEND_MS].
 func _hold(elapsed_ms: int) -> void:
 	var at: Vector2 = _get_cursor()
-	if elapsed_ms > 0:
-		_hold_velocity = _hold_velocity.lerp((at - _last_hold_at) * 1000.0 / elapsed_ms, 0.5)
+	var now: int = Time.get_ticks_msec()
+	_hold_samples.append([now, at])
+	while _hold_samples.size() > 2 and now - int(_hold_samples[0][0]) > THROW_WINDOW_MS:
+		_hold_samples.pop_front()
+	var span: int = now - int(_hold_samples[0][0])
+	_hold_velocity = (at - (_hold_samples[0][1] as Vector2)) * 1000.0 / span if span > 0 else Vector2.ZERO
 	_last_hold_at = at
 	if _held_local and field.player != null:
 		field.player.controller.hold_at(at.x, at.y)

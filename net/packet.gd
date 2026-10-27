@@ -323,6 +323,9 @@ const COMMAND: int = CLONE_OP_BASE + 178
 const NOTICE_TICKER: int = CLONE_OP_BASE + 179
 ## The server shuts down: the client quits.
 const SHUTDOWN: int = CLONE_OP_BASE + 180
+## The clone's own: the server has sent everything already in the map the character entered (mobs, drops, reactors,
+## the others), so the client's fade-in shows them from its first frame.
+const FIELD_READY: int = CLONE_OP_BASE + 181
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies], [BuddyPackets]): the request ("action" and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request

@@ -969,6 +969,10 @@ func _resolve_targets(
 				"effect": target.hit_effect,
 				"hit": hit_index,
 				"offset": [target.hit_offset.x, target.hit_offset.y],
+				# Where the mob is drawn (v83's attack packet carries each target's position): a kill's drops start
+				# there.
+				"x": roundi(target.mob.shown_position.x),
+				"y": roundi(target.mob.shown_position.y),
 			}
 		)
 	var op: int = Packet.MELEE_ATTACK

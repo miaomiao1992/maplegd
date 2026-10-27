@@ -294,6 +294,7 @@ func show_server_damage(damage: int) -> void:
 ## landed, right away when none are.
 func kill() -> void:
 	_killed = true
+	info_view.dismiss()
 	if _hits.is_empty() and not _dead:
 		_die()
 

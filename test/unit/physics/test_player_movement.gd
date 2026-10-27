@@ -370,7 +370,7 @@ func test_held_player_does_not_move_and_release_throws() -> void:
 	Helpers.run_player(player, 5)
 	assert_eq(player.x, 300.0)
 	assert_eq(player.y, 101.0)
-	player.release(3000.0, 0.0)
+	player.release(PlayerMovementController.MAX_THROW_SPEED * 2.0, 0.0)
 	assert_false(player.held)
 	assert_almost_eq(player.vx, PlayerMovementController.MAX_THROW_SPEED, 0.001)
 	assert_null(player.foothold)

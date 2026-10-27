@@ -491,6 +491,11 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			critical = true
 		_on_hit_passives(session, mob, skill_id, dealt, magic)
 		if killed:
+			# The drops start where the attacker saw the mob (its path reaches the server only every flush), so a
+			# lone drop lands straight below it (the user, live 2026-10-27).
+			if target.has("x") and target.has("y"):
+				mob.x = int(target["x"])
+				mob.y = int(target["y"])
 			kill(mob, session, last_delay)
 			continue
 		var landed: bool = damages.any(
@@ -1085,7 +1090,7 @@ func _drop_stolen(mob: ServerMob, thief: ServerCharacter) -> void:
 ## v83 rates; ReactorActionManager.dropItems): each item on its own chance (quest items only while needed), mesos
 ## on theirs, and mesos up to the minimum count. Ordinary items come first, then quest items, each group shuffled,
 ## spread out from the middle; they land 25 px apart from x − 12 × count, 200 ms after each other.
-func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter) -> void:
+func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter, start_ms: int = 0) -> void:
 	var template: ReactorTemplate = reactor["template"]
 	var table: MobDropsData = _server.drop_table.get_reactor_drops(template.id) if _server.drop_table != null else null
 	if table == null:
@@ -1113,7 +1118,8 @@ func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter) -> void:
 	evens.reverse()
 	var loot: Array[Array] = evens + odds
 	var x: int = int(reactor["x"]) - REACTOR_DROP_SPACING_HALF * loot.size()
-	var delay_ms: int = 0
+	# The first drop waits for the break animation ([param start_ms]).
+	var delay_ms: int = start_ms
 	for entry: Array in loot:
 		var drop := ServerDrop.new()
 		drop.id = _next_object_id
@@ -1304,7 +1310,7 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 		var time: int = int(reactor["time"])
 		reactor["respawn_ms"] = now + time * 1000 if time > 0 else 0
 		_broadcast(ReactorPackets.reactor_leave(reactor["object_id"], next, reactor["x"], reactor["y"]))
-		_drop_reactor_loot(reactor, session.character)
+		_drop_reactor_loot(reactor, session.character, template.get_leave_ms(old_state))
 		return
 	reactor["next_hit_ms"] = now + delay
 	_broadcast(

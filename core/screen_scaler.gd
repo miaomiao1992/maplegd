@@ -12,6 +12,9 @@ signal resolution_changed
 
 ## Drawn below anything else added to the window.
 const VIEW_LAYER: int = -100
+## Closing the game freezes the last frame and fades it to black over this long, then exits (the user, 2026-10-27;
+## the map change's fade-out length).
+const QUIT_FADE_MS: float = 300.0
 
 ## Where the world is drawn, at [member ScreenResolution.world_size].
 var world_viewport: SubViewport
@@ -19,6 +22,7 @@ var world_viewport: SubViewport
 var cursor: GameCursor
 
 var _view: TextureRect
+var _quitting: bool = false
 
 
 ## The autoload, or null where it isn't loaded.
@@ -27,16 +31,57 @@ static func of(node: Node) -> ScreenScalerNode:
 
 
 func _ready() -> void:
+	# The window's close button fades out first too ([method quit_game]); the nodes still get the close request.
+	get_tree().auto_accept_quit = false
 	ScreenResolution.use(ScreenResolution.get_configured())
+	# The options load at launch: the volumes before the login music, the saved display below.
+	var options: GameOptions = GameOptions.get_options()
 	if DisplayServer.get_name() == "headless":
 		return
 	if ScreenResolution.is_fullscreen_configured():
-		get_tree().root.mode = Window.MODE_FULLSCREEN
+		get_tree().root.mode = Window.MODE_EXCLUSIVE_FULLSCREEN
 	_fit_screen()
+	# The saved resolution, window mode and V-Sync, once the world view exists.
+	options.apply_display.call_deferred()
 	cursor = GameCursor.new()
 	cursor.name = &"Cursor"
 	add_child(cursor)
 	_take_scene.call_deferred()
+
+
+## Ends the game: the last frame freezes and fades to black over [constant QUIT_FADE_MS], then the process quits
+## (headless at once).
+func quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	var tree: SceneTree = get_tree()
+	if DisplayServer.get_name() == "headless":
+		tree.quit()
+		return
+	var fade := ScreenFade.new()
+	fade.name = &"QuitFade"
+	tree.root.add_child(fade)
+	fade.freeze(tree.root.get_texture().get_image())
+	var tween: Tween = fade.create_tween()
+	tween.tween_method(
+		func(brightness: float) -> void:
+			fade.set_brightness(int(brightness)),
+		float(ScreenFade.MAX_BRIGHTNESS),
+		0.0,
+		QUIT_FADE_MS / 1000.0,
+	)
+	tween.tween_callback(tree.quit)
+
+
+## Focus in and out of the game's window: the "Mute while unfocused" option follows it; the close button ends the
+## game through [method quit_game].
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		Sfx.window_focused = what == NOTIFICATION_APPLICATION_FOCUS_IN
+		Sfx.apply_buses()
 
 
 func _input(event: InputEvent) -> void:

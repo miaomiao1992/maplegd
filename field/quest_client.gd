@@ -358,11 +358,9 @@ func _on_quest_records(message: Dictionary) -> void:
 
 
 func _on_quest_record(message: Dictionary) -> void:
-	# Outside towns updates wait for the next 1000 ms flush or quest result (quests.md 6).
-	if field.data.info != null and field.data.info.town:
-		_apply_quest_record(message)
-	else:
-		_deferred_records.append(message)
+	# Applied at once everywhere: live, a kill's progress notice (and the quest-done notice) shows as the last hit is
+	# queued (the user, 2026-10-27), not at the next 1000 ms flush quests.md 6 reads outside towns.
+	_apply_quest_record(message)
 
 
 func _on_quest_result(message: Dictionary) -> void:

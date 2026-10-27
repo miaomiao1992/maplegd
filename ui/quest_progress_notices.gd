@@ -33,16 +33,21 @@ func _ready() -> void:
 		slot.name = "Slot%d" % index
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.visible = false
+		# The icon, the text and its outline fade as one picture (live: the outline fades with the text; separate
+		# alphas let the black stamps show through the letters).
+		var group := CanvasGroup.new()
+		group.name = "Group"
+		slot.add_child(group)
 		var icon := TextureRect.new()
 		icon.name = "Icon"
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		slot.add_child(icon)
+		group.add_child(icon)
 		var text := UiText.new()
 		text.name = "Text"
 		text.font_size = FONT_SIZE
 		text.color = COLOR
 		text.outline_color = Color.BLACK
-		slot.add_child(text)
+		group.add_child(text)
 		add_child(slot)
 		_keys.append("")
 		_mob.append(false)
@@ -84,8 +89,8 @@ func _show(key: String, is_mob: bool, line: String, icon_texture: Texture2D) -> 
 	_mob[chosen] = is_mob
 	_shown_ms[chosen] = _now_ms
 	var slot: Control = get_node("Slot%d" % chosen)
-	var icon: TextureRect = slot.get_node(^"Icon")
-	var text: UiText = slot.get_node(^"Text")
+	var icon: TextureRect = slot.get_node(^"Group/Icon")
+	var text: UiText = slot.get_node(^"Group/Text")
 	# Loaded here: the HUD is made before the field picks its asset root.
 	text.font = Assets.ui_font(FONT_SIZE, true)
 	text.text = line
@@ -103,7 +108,7 @@ func _show(key: String, is_mob: bool, line: String, icon_texture: Texture2D) -> 
 	icon.size = icon_size
 	icon.position = Vector2(0, floorf((block.y - icon_size.y) / 2.0))
 	text.position = Vector2(icon_size.x, floorf((block.y - text_height) / 2.0))
-	slot.modulate.a = 1.0
+	(slot.get_node(^"Group") as CanvasGroup).self_modulate.a = 1.0
 	slot.visible = true
 
 
@@ -118,4 +123,4 @@ func _process(delta: float) -> void:
 			slot.visible = false
 			_keys[index] = ""
 		else:
-			slot.modulate.a = left
+			(slot.get_node(^"Group") as CanvasGroup).self_modulate.a = left

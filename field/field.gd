@@ -23,6 +23,8 @@ const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
 ## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms).
 const LOGIN_FADE_IN_MS: float = 150.0
+## The fade-in waits for the server's FIELD_READY (the map's mobs and drops are in by then), at most this long.
+const FIELD_READY_WAIT_MS: float = 1000.0
 ## The Up key does nothing this long after entering a map, nor within [constant EXCLUSIVE_GAP_MS] of the last
 ## exclusive request (a transfer); a reserved transfer goes out at the movement flush only
 ## [constant RESERVED_TRANSFER_GAP_MS] after the last one (field.md Entering 6, Portals 2 and 4).
@@ -196,6 +198,8 @@ var _fade_out_ms: float = -1.0
 ## Set while a map change loads the next map: the messages still waiting are handled, not dropped.
 var _changed_map: bool = false
 var _fade_in_ms: float = -1.0
+## How long the fade-in has waited for FIELD_READY (−1 when it isn't waiting).
+var _ready_wait_ms: float = -1.0
 ## How long the running fade-in lasts.
 var _fade_in_length_ms: float = FADE_IN_MS
 ## When the current map was entered.
@@ -242,7 +246,7 @@ func _ready() -> void:
 			Sfx.play(self, "Game/GameIn")
 		else:
 			_screen_fade.set_brightness(0)
-			_fade_in_ms = 0.0
+			_ready_wait_ms = 0.0
 			_fade_in_length_ms = LOGIN_FADE_IN_MS
 	GameClock.ticked.connect(_on_tick)
 	_add_hud()
@@ -311,6 +315,10 @@ func _process(delta: float) -> void:
 			_fade_out_ms = -1.0
 			_screen_fade.set_brightness(0)
 			_change_map()
+	elif _ready_wait_ms >= 0.0:
+		_ready_wait_ms += delta * 1000.0
+		if _ready_wait_ms >= FIELD_READY_WAIT_MS:
+			start_fade_in()
 	elif _fade_in_ms >= 0.0:
 		_fade_in_ms += delta * 1000.0
 		_screen_fade.set_brightness(
@@ -649,7 +657,17 @@ func _change_map() -> void:
 	spawn_portal = _transfer_portal_name if next.find_portal(_transfer_portal_name) != null else "sp"
 	_changed_map = true
 	load_map(_transfer_map_id)
+	# Black (not the frozen frame) until the map's contents are in, then the fade-in.
 	_screen_fade.unfreeze()
+	_screen_fade.set_brightness(0)
+	_ready_wait_ms = 0.0
+
+
+## The map's contents are in (FIELD_READY, or the wait ran out): the fade-in starts.
+func start_fade_in() -> void:
+	if _ready_wait_ms < 0.0:
+		return
+	_ready_wait_ms = -1.0
 	_fade_in_ms = 0.0
 
 
@@ -685,6 +703,13 @@ func _on_tick() -> void:
 			or housing_client != null and housing_client.editor != null and housing_client.editor.active
 		)
 		player.tick(elapsed_ms, time_ms, mobs)
+		# A held pick-up key tries every update (the gate keeps it 30 ms apart and one request at a time), not at
+		# the key repeat's 500 ms then 33 ms: live CW sweeps a pile much faster (the user, 2026-10-27).
+		if (
+			player.input.is_held(&"pick_up") and not player.controller.dead
+			and not player.keys_blocked and not player.is_stunned() and not player.frozen_field
+		):
+			field_drops.try_pick_up()
 		if housing_client != null:
 			housing_client.tick()
 		if crafting_client != null:

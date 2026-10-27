@@ -22,6 +22,12 @@ func register(router: MessageRouter) -> void:
 	router.on(Packet.CHANNEL_CHANGED, _on_channel_changed)
 	router.on(Packet.GO_TO_SELECT, _on_go_to_select)
 	router.on(Packet.SHUTDOWN, _on_shutdown)
+	# The map's contents are in: the fade-in can show them.
+	router.on(
+		Packet.FIELD_READY,
+		func(_message: Dictionary) -> void:
+			field.start_fade_in(),
+	)
 
 
 ## The channel window's key, Logout and Quit.
@@ -36,7 +42,7 @@ func bind_hud() -> void:
 					if field.connection != null:
 						field.connection.close()
 						field.connection = null
-					field.get_tree().quit(),
+					_quit(),
 			),
 	)
 	hud.logout_wanted.connect(
@@ -153,4 +159,13 @@ func _on_go_to_select(message: Dictionary) -> void:
 
 func _on_shutdown(_message: Dictionary) -> void:
 	# The server is going down: the client closes.
-	field.get_tree().quit()
+	_quit()
+
+
+## Closes the game with its fade to black ([method ScreenScalerNode.quit_game]).
+func _quit() -> void:
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(field)
+	if scaler != null:
+		scaler.quit_game()
+	else:
+		field.get_tree().quit()

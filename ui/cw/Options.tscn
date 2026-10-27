@@ -1157,6 +1157,52 @@ color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 align_horizontal = 2
 align_vertical = 1
 
+[node name="Backgrnd1" type="TextureRect" parent="Sound" unique_id=771204511]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 210.0
+offset_right = 366.0
+offset_bottom = 243.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_discord")
+
+[node name="check_muteUnfocused" type="Control" parent="Sound" unique_id=771204512]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 227.0
+offset_right = 145.0
+offset_bottom = 239.0
+script = ExtResource("5_pq6bp")
+
+[node name="staticText_UnfocusedLabel" type="Control" parent="Sound" unique_id=771204513]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 221.0
+offset_right = 117.0
+offset_bottom = 243.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Background"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_UnfocusedDesc" type="Control" parent="Sound" unique_id=771204514]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 221.0
+offset_right = 366.0
+offset_bottom = 243.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Mute while not focused"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
+align_vertical = 1
+
 [node name="Game" type="Control" parent="." unique_id=2109470532]
 anchors_preset = 0
 offset_right = 375.0

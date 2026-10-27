@@ -41,6 +41,8 @@ const MUTE_BGM: StringName = &"mute_bgm"
 const MUTE_SE: StringName = &"mute_se"
 const MUTE_MOB: StringName = &"mute_mob"
 const MUTE_SKILL: StringName = &"mute_skill"
+## Clone-only: the game is silent while its window isn't focused (the user, 2026-10-27; Options' Sound tab).
+const MUTE_UNFOCUSED: StringName = &"mute_unfocused"
 # Game.
 const MOB_INFO: StringName = &"mob_info"
 const SHOT_FORMAT: StringName = &"shot_format"
@@ -96,6 +98,7 @@ const DEFAULTS: Dictionary[String, Array] = {
 	MUTE_SE: [0, 0, 1],
 	MUTE_MOB: [0, 0, 1],
 	MUTE_SKILL: [0, 0, 1],
+	MUTE_UNFOCUSED: [1, 0, 1],
 	# Game.
 	MOB_INFO: [3, 0, 3],
 	SHOT_FORMAT: [1, 1, 2],
@@ -189,7 +192,8 @@ func apply_display() -> void:
 	var ui_size_changed: bool = ui_size != ScreenResolution.ui_size
 	ScreenResolution.ui_size = ui_size
 	# The window mode first: the scaler fits the window (or the screen) to the mode it finds.
-	var mode: Window.Mode = Window.MODE_FULLSCREEN if is_on(FULLSCREEN) else Window.MODE_WINDOWED
+	# Exclusive: Windows' multi-window full screen can leave the taskbar over the game (the user, 2026-10-27).
+	var mode: Window.Mode = Window.MODE_EXCLUSIVE_FULLSCREEN if is_on(FULLSCREEN) else Window.MODE_WINDOWED
 	var mode_changed: bool = tree.root.mode != mode
 	if mode_changed:
 		tree.root.mode = mode
@@ -203,6 +207,9 @@ func apply_display() -> void:
 	):
 		scaler.set_resolution(resolution)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if is_on(VSYNC) else DisplayServer.VSYNC_DISABLED)
+	# A driver can ignore V-Sync (the user saw ~1800 FPS with it on): the monitor's refresh rate caps the frames too.
+	var refresh: float = DisplayServer.screen_get_refresh_rate()
+	Engine.max_fps = roundi(refresh) if is_on(VSYNC) and refresh > 0.0 else 0
 
 
 ## Loads [param name]'s social options (its own section).
@@ -269,6 +276,7 @@ func apply() -> void:
 	Sfx.general_setting = get_value(VOLUME_SE)
 	Sfx.mob_setting = get_value(VOLUME_MOB)
 	Sfx.skill_setting = get_value(VOLUME_SKILL)
+	Sfx.mute_unfocused = is_on(MUTE_UNFOCUSED)
 	Sfx.muted = {
 		"master": is_on(MUTE_MASTER),
 		"bgm": is_on(MUTE_BGM),

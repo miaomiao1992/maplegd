@@ -6,8 +6,6 @@
 class_name ReactorView
 extends Node2D
 
-const LEAVE_HIT_MS: int = 400
-
 var object_id: int
 var template: ReactorTemplate
 var state: int = 0
@@ -86,7 +84,7 @@ func leave(last_state: int, now_ms: int) -> void:
 	if hit == null:
 		queue_free()
 		return
-	_pending = [now_ms + LEAVE_HIT_MS, hit.frames, last_state, true]
+	_pending = [now_ms + ReactorTemplate.LEAVE_HIT_MS, hit.frames, last_state, true]
 
 
 func _queue_hit(event: int, next: int, start_ms: int, then_leave: bool) -> void:

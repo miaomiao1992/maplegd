@@ -282,6 +282,7 @@ static func get_field_cases() -> Dictionary:
 			Packet.ENTER_FIELD,
 		],
 		"set_field": [build("set_field", [10001000, "east00"]), Packet.SET_FIELD],
+		"field_ready": [build("field_ready", []), Packet.FIELD_READY],
 		"revive_in_town": [build("revive_in_town", []), Packet.TRANSFER_FIELD],
 		"transfer_field": [build("transfer_field", ["east00", 120, -40]), Packet.TRANSFER_FIELD],
 		"script_portal": [build("script_portal", ["in00", 120, -40]), Packet.SCRIPT_PORTAL],

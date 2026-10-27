@@ -90,6 +90,9 @@ const ITEM_HEIGHT: float = 116.0
 ## y 31, then the life line, 16 px apart; the icon block and the description move down below them.
 const PET_ROWS_TOP: float = 31.0
 const PET_ROW_PITCH: float = 16.0
+## A non-equip item's flag lines (ui-drawing.md "Non-equip item tooltip"): centered from y 31, 19 px apart, in
+## #FF8A18; each pushes the icon block, the REQ LEV row and the description down by its pitch.
+const FLAG_ROW_PITCH: float = 19.0
 const ITEM_DESCRIPTION_ROOM: float = 75.0
 
 ## Tooltips show at the cursor + this.
@@ -235,6 +238,8 @@ var _dots: UiLayoutData
 var _name_lines: Array[String] = []
 ## A pet's centered title rows: [text, color] each (empty for other items).
 var _pet_rows: Array[Array] = []
+## A non-equip item's flag lines (not a pet's: its rows above take them).
+var _flag_rows: Array[String] = []
 var _flags: String = ""
 var _lines: Array[Array] = []
 var _description: Array[Array] = []
@@ -536,6 +541,11 @@ func _lay_out_item(name_text: String) -> void:
 	if not until.is_empty():
 		_description.append_array(_wrap_item(until, WHITE, _font, 12, wrap_width))
 	_pet_rows.clear()
+	_flag_rows.clear()
+	if pet == null:
+		for flag: Array in FLAGS:
+			if int(item.info.get(flag[0], 0)) != 0:
+				_flag_rows.append(flag[1])
 	if pet != null:
 		if _is_untradable():
 			_pet_rows.append([UNTRADABLE, PET_ORANGE])
@@ -733,22 +743,37 @@ func _add_item() -> void:
 				12,
 				_pet_rows[index][1],
 			)
+	for index: int in _flag_rows.size():
+		var row_width: float = _font.get_string_size(_flag_rows[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		_add_text(
+			_flag_rows[index],
+			Vector2(floorf((size.x - row_width) / 2.0), PET_ROWS_TOP + FLAG_ROW_PITCH * index),
+			_font,
+			12,
+			PET_ORANGE,
+		)
 	_add_icon_base(ITEM_ICON_BASE + shift)
 	var required: int = int(item.info.get("reqLevel", 0))
 	var description_at: Vector2 = ITEM_DESCRIPTION + shift
 	if required > 0:
 		# Red when the character's level is short.
 		var glyph_set: String = "Cannot" if required > _get_have("reqLEV") else "Can"
-		_add_glyph(glyph_set, "reqLEV", ITEM_REQ_AT)
+		_add_glyph(glyph_set, "reqLEV", ITEM_REQ_AT + Vector2(0, FLAG_ROW_PITCH * _flag_rows.size()))
 		var x: float = ITEM_REQ_DIGITS_X
 		for digit: String in str(required):
-			x += _add_glyph(glyph_set, digit, Vector2(x, ITEM_REQ_AT.y)) + REQ_DIGIT_GAP
+			x += (
+				_add_glyph(glyph_set, digit, Vector2(x, ITEM_REQ_AT.y + FLAG_ROW_PITCH * _flag_rows.size()))
+				+ REQ_DIGIT_GAP
+			)
 		description_at.y = ITEM_REQ_DESCRIPTION_Y + shift.y
 	_add_description(description_at)
 
 
-## How far a pet's title rows push the icon block and the description down (0 without them).
+## How far a pet's title rows, or another item's flag lines, push the icon block and the description down (0
+## without them).
 func _get_pet_shift() -> float:
+	if not _flag_rows.is_empty():
+		return FLAG_ROW_PITCH * _flag_rows.size()
 	if _pet_rows.is_empty():
 		return 0.0
 	return PET_ROWS_TOP + PET_ROW_PITCH * _pet_rows.size() - ITEM_ICON_BASE.y

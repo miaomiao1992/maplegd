@@ -110,6 +110,9 @@
 "subtype": 7,
 "volume": 100
 }, 100058],
+"field_ready": [{
+"op": 100181
+}, 100181],
 "hp_regen": [{
 "action": -1,
 "op": 749,

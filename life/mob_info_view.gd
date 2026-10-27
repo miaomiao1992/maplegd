@@ -13,10 +13,22 @@ var _mob: Mob
 var _hp_gauge: MobHpGauge
 ## The name tag with its level badge, built on the first HP indicator.
 var _name_tag: MobNameTag
+## The mob is dying: the gauge and the tag are gone for good.
+var _dismissed: bool = false
 
 
 func _init(mob: Mob) -> void:
 	_mob = mob
+
+
+## Takes the gauge and the tag away for good: the mob was killed (its last hit is queued; the user, live
+## 2026-10-27), even while that hit and the death are still to come.
+func dismiss() -> void:
+	_dismissed = true
+	if _hp_gauge != null:
+		_hp_gauge.visible = false
+	if _name_tag != null:
+		_name_tag.visible = false
 
 
 ## Makes the HP gauge (once, as the mob spawns).
@@ -56,7 +68,7 @@ func update(now_ms: int) -> void:
 ## The gauge over the body (its top center − (26, 30)) and the tag under the feet, while the indicators keep them
 ## alive, each only while Enemy Info has its bit (ui-windows.md 73b: 1 Name, 2 HP, 3 both; read every frame).
 func _show_mob_info() -> void:
-	var alive: bool = _hp_gauge.is_alive()
+	var alive: bool = _hp_gauge.is_alive() and not _dismissed
 	var mob_info: int = GameOptions.get_options().get_value(GameOptions.MOB_INFO)
 	_hp_gauge.visible = alive and mob_info & HP_INFO_BIT != 0 and int(_mob.data.get_info("hideHP", 0)) == 0
 	if _hp_gauge.visible:

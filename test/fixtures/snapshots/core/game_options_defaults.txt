@@ -12,6 +12,7 @@
 "mute_mob": [0, 0, 1],
 "mute_se": [0, 0, 1],
 "mute_skill": [0, 0, 1],
+"mute_unfocused": [1, 0, 1],
 "pet_back": [1, 0, 1],
 "resolution": [3, 0, 9],
 "shot_auto": [1, 0, 1],
