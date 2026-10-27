@@ -737,7 +737,9 @@ func _land_attacks(now_ms: int, player: Player) -> void:
 		player.avatar.get_morph_box(),
 	)
 	for hit: MobAttacks.Hit in attacks.process(now_ms, body, player.controller.foothold != null):
-		player.take_mob_attack(self, hit)
+		# A projectile stops on a hit that lands; one the character can't take flies on (combat.md 41-42).
+		if player.take_mob_attack(self, hit) and hit.bullet != null:
+			attacks.bullets.erase(hit.bullet)
 
 
 ## Switches to [param new_action] facing [param facing_left] and restarts its animation.

@@ -80,6 +80,8 @@ class Choice:
 class Hit:
 	var attack: MobAttackData
 	var direction: int = 1
+	## The projectile that hit (null for other attacks): it stops when the hit lands (combat.md 41).
+	var bullet: Bullet
 
 
 var pending: Array[Pending] = []
@@ -241,7 +243,9 @@ func process(now_ms: int, body: Rect2i, on_foothold: bool, drawn_ms: int = -1) -
 			bullet.shown_ms = now_ms
 		var point: Array[float] = bullet.position_at(drawn_ms if drawn_ms >= 0 else now_ms)
 		if body.has_point(Vector2i(int(point[0]), int(point[1]))):
-			hits.append(_hit(bullet.attack, bullet.facing_left))
+			var hit: Hit = _hit(bullet.attack, bullet.facing_left)
+			hit.bullet = bullet
+			hits.append(hit)
 	for entry: Pending in pending.duplicate():
 		if now_ms - entry.time_ms < 0:
 			continue

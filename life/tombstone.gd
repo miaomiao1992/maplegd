@@ -1,7 +1,7 @@
 ## The tombstone dropped on a dead character (decomp/spec/field.md "Death and revive"; Effect/Tomb.img): it falls
 ## straight down from [constant FALL_HEIGHT] px above its landing point in [constant FALL_MS], playing "fall" once,
-## then shows "land". A character already dead when shown gets "land" at once. It lands on a foothold below the
-## character's (x, y − 20) within [constant SEARCH_DEPTH] px, else at x + 15, then x − 15, else at the character's y.
+## then shows "land". A character already dead when shown gets "land" at once. Where it lands is
+## [method find_landing]'s search chain; a tomb that would fall out of sight isn't shown.
 ## The field puts it just behind the character and removes it when the character revives or the map changes; whoever
 ## drops it plays the Tombstone sound (Sound/Game.img/Tombstone).
 class_name Tombstone
@@ -14,10 +14,12 @@ const FALL_HEIGHT: float = 600.0
 const FALL_MS: float = 880.0
 const SEARCH_RAISE: int = 20
 const SEARCH_DEPTH: int = 80
-const SEARCH_SIDES: Array[int] = [0, 15, -15]
+const SEARCH_SIDE: int = 15
 
 ## Where it lands.
 var landing := Vector2.ZERO
+## False when the search found no floor where it has to land: CW sends it to y 2147483647, out of sight.
+var shown: bool = true
 
 var _fall: SpriteAnimationData
 var _land: SpriteAnimationData
@@ -38,16 +40,37 @@ func setup(space: PhysicalSpace, x: int, y: int, landed: bool) -> void:
 	if effects != null:
 		_fall = effects.get_animation(FALL)
 		_land = effects.get_animation(LAND)
-	landing = Vector2(x, y)
-	for side: int in SEARCH_SIDES:
-		var below: Array = space.find_foothold_below(x + side, y - SEARCH_RAISE)
-		if below[0] != null and int(below[1]) - (y - SEARCH_RAISE) <= SEARCH_DEPTH:
-			landing = Vector2(x + side, int(below[1]))
-			break
+	var found: Array = find_landing(space, x, y)
+	landing = found[0]
+	shown = found[1]
+	visible = shown
 	_elapsed_ms = FALL_MS if landed else 0.0
 	_sprite.centered = false
 	add_child(_sprite)
 	_show()
+
+
+## Where a tomb for a character at ([param x], [param y]) lands (field.md "Death and revive" 1): the first floor
+## below x searched from y − 20 at any depth; none → (x, y); within [constant SEARCH_DEPTH] px of the feet → there;
+## else x + 15 the same way (none → out of sight), then x − 15 at any depth (none → out of sight). Fly (swim) maps
+## don't search. Returns [landing, shown].
+static func find_landing(space: PhysicalSpace, x: int, y: int) -> Array:
+	if space.default_field_attributes.fly < 0.0:
+		return [Vector2(x, y), true]
+	var below: Array = space.find_foothold_below(x, y - SEARCH_RAISE)
+	if below[0] == null:
+		return [Vector2(x, y), true]
+	if int(below[1]) <= y + SEARCH_DEPTH:
+		return [Vector2(x, int(below[1])), true]
+	below = space.find_foothold_below(x + SEARCH_SIDE, y - SEARCH_RAISE)
+	if below[0] == null:
+		return [Vector2(x, y), false]
+	if int(below[1]) <= y + SEARCH_DEPTH:
+		return [Vector2(x + SEARCH_SIDE, int(below[1])), true]
+	below = space.find_foothold_below(x - SEARCH_SIDE, y - SEARCH_RAISE)
+	if below[0] == null:
+		return [Vector2(x + SEARCH_SIDE, y), false]
+	return [Vector2(x - SEARCH_SIDE, int(below[1])), true]
 
 
 func _process(delta: float) -> void:

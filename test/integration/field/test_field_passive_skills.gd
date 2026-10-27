@@ -93,8 +93,10 @@ func test_drain_heals_a_share_of_the_damage() -> void:
 		if character.stats.hp > 1:
 			healed.append(character.stats.hp - 1)
 	assert_false(healed.is_empty(), "a 12 % roll lands sometimes")
+	@warning_ignore("integer_division")
+	var quarter: int = character.get_max_hp() / ServerPassives.DRAIN_MAX_HP_DIVISOR
 	# 15 % of 100.
-	assert_eq(healed[0], mini(15, character.get_max_hp() / ServerPassives.DRAIN_MAX_HP_DIVISOR))
+	assert_eq(healed[0], mini(15, quarter))
 	# Capped at a quarter of max HP.
 	character.stats.hp = 1
 	var capped: int = 0
@@ -102,7 +104,7 @@ func test_drain_heals_a_share_of_the_damage() -> void:
 		character.stats.hp = 1
 		ServerPassives.on_drain(harness.server, session, 30, 999999, 999999)
 		capped = maxi(capped, character.stats.hp - 1)
-	assert_eq(capped, character.get_max_hp() / ServerPassives.DRAIN_MAX_HP_DIVISOR)
+	assert_eq(capped, quarter)
 
 
 func test_mp_eater_takes_mob_mp_then_waits() -> void:

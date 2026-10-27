@@ -69,10 +69,11 @@ func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
 		slots[destination] = moving
 		slots.erase(source)
 		changed[source] = [int(moving[0]), 0]
-	# Stacks merge only when neither carries data of its own (a bought item's expiry, an equip's stats).
+	# Stacks merge only when neither carries data of its own (a bought item's expiry, an equip's stats); stars never
+	# merge (each stack is recharged on its own; classic servers).
 	elif (
-		int(slots[destination][0]) == int(moving[0]) and slot_max > 1
-		and moving.size() == 2 and (slots[destination] as Array).size() == 2
+		int(slots[destination][0]) == int(moving[0]) and slot_max > 1 and moving.size() == 2
+		and (slots[destination] as Array).size() == 2 and not ItemData.is_rechargeable(int(moving[0]))
 	):
 		var room: int = maxi(slot_max - int(slots[destination][1]), 0)
 		var added: int = mini(room, int(moving[1]))
@@ -109,7 +110,7 @@ func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
 	for slot: int in order:
 		var item_id: int = int(slots[slot][0])
 		var count: int = int(slots[slot][1])
-		if slots[slot].size() > 2:
+		if slots[slot].size() > 2 or ItemData.is_rechargeable(item_id):
 			stacks.append(slots[slot])
 			continue
 		var slot_max: int = get_slot_max.call(item_id)
@@ -222,11 +223,13 @@ func add(item_id: int, count: int, slot_max: int, stats: Dictionary = { }) -> Di
 		stats = ServerPets.make_pet(item_id)
 	if not stats.is_empty():
 		slot_max = 1
+	# Stars go into free slots only, never onto another stack.
+	var merges: bool = not ItemData.is_rechargeable(item_id)
 	var room: int = 0
 	for slot: int in range(1, slot_count + 1):
 		if not slots.has(slot):
 			room += slot_max
-		elif int(slots[slot][0]) == item_id:
+		elif merges and int(slots[slot][0]) == item_id:
 			room += maxi(slot_max - int(slots[slot][1]), 0)
 	if room < count:
 		return { }
@@ -235,7 +238,7 @@ func add(item_id: int, count: int, slot_max: int, stats: Dictionary = { }) -> Di
 	for slot: int in range(1, slot_count + 1):
 		if left <= 0:
 			break
-		if slots.has(slot) and int(slots[slot][0]) == item_id and int(slots[slot][1]) < slot_max:
+		if merges and slots.has(slot) and int(slots[slot][0]) == item_id and int(slots[slot][1]) < slot_max:
 			var added: int = mini(slot_max - int(slots[slot][1]), left)
 			slots[slot] = [item_id, int(slots[slot][1]) + added]
 			changed[slot] = slots[slot]

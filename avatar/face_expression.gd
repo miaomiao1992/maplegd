@@ -8,7 +8,7 @@
 class_name FaceExpression
 extends RefCounted
 
-## Face actions by expression number.
+## Face actions by expression number: CW's 39 slots (avatar.md 23), 23-37 repeating 8-22's names.
 const NAMES: Array[StringName] = [
 	&"blink",
 	&"hit",
@@ -32,6 +32,23 @@ const NAMES: Array[StringName] = [
 	&"hum",
 	&"bowing",
 	&"hot",
+	&"dam",
+	&"vomit",
+	&"oops",
+	&"cheers",
+	&"chu",
+	&"wink",
+	&"pain",
+	&"glitter",
+	&"blaze",
+	&"shine",
+	&"love",
+	&"despair",
+	&"hum",
+	&"bowing",
+	&"hot",
+	&"dam",
+	&"qBlue",
 ]
 const REST: int = 0
 const HIT: int = 1

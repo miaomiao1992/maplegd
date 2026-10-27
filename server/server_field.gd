@@ -649,6 +649,10 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 	if item_id / 10000 == RECHARGEABLE_PREFIX:
 		count = int(character.inventory.tabs[tab][slot][1])
 	var entry: Array = character.inventory.tabs[tab][slot]
+	# A count outside 1 .. the stack is refused, not clamped (items.md "Server checks": quantities).
+	if count < 1 or count > int(entry[1]):
+		session.send_to_client(InventoryPackets.inventory_operation(tab, { }, true))
+		return
 	var stats: Dictionary = entry[2] if entry.size() > 2 else { }
 	var taken: Array = GameServer.consume(session, tab, slot, count, true)
 	drop_from_character(character, int(taken[0]), int(taken[1]), 0, x, y, stats)

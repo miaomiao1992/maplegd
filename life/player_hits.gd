@@ -3,8 +3,6 @@
 class_name PlayerHits
 extends RefCounted
 
-## A hit that deals damage shows the "hit" face this long (CUserLocal::SetDamaged 0x9581A9).
-const HIT_EXPRESSION_MS: int = 1500
 ## An obstacle's knockback without a "dir", and its hit report index (field.md "Obstacles" 6-7).
 const OBSTACLE_SPEED: int = 270
 const OBSTACLE_ATTACK_INDEX: int = -3
@@ -184,23 +182,26 @@ func on_landed_hard(fast_falling_updates: int) -> void:
 ## invulnerable for a while; physical attacks can miss or be guarded ([method DamageFormulas.roll_hit_taken]).
 ##
 ## Rect and targeted attacks land while the hit timer is at or below zero, so a miss's timer doesn't protect, and
-## deal each of the attack's hits, clearing the timer before each one (CMob 0x141CC8390 / 0x141CC7410).
-func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
+## deal each of the attack's hits, clearing the timer before each one (CMob 0x141CC8390 / 0x141CC7410). Returns
+## whether it landed (a miss or guard counts).
+func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> bool:
 	if MoveAction.get_action(_player.controller.move_action) == MoveAction.DEAD or _player.is_dashing():
-		return
+		return false
 	# In Dark Sight only magic attacks land (combat.md 44; no live attack has "ignoreDarkSight").
 	if _player.is_in_dark_sight() and not hit.attack.magic:
-		return
+		return false
 	var counted: bool = hit.attack.type in [MobAttackData.Type.RANGE, MobAttackData.Type.TARGETED]
 	if not counted:
-		if _player.body_attack.is_vulnerable():
-			_land_mob_attack(mob, hit)
-		return
+		if not _player.body_attack.is_vulnerable():
+			return false
+		_land_mob_attack(mob, hit)
+		return true
 	if _player.body_attack.timer_ms > 0:
-		return
+		return false
 	for hit_index: int in hit.attack.attack_count:
 		_player.body_attack.timer_ms = 0
 		_land_mob_attack(mob, hit, hit_index, hit.attack.attack_count)
+	return true
 
 
 ## Lands hit [param index] of [param line_count] of a mob attack: damage, the hit effect, and the knockback (none on
@@ -281,7 +282,8 @@ func _take_damage(
 		_player.damage_taken.emit((damage - mp_damage) if hit else 0, mp_damage, index, line_count)
 	_player.show_damage_taken(damage if hit else 0, outcome[0] == DamageFormulas.Result.GUARD, index)
 	if hit:
-		_player.avatar.set_expression(FaceExpression.HIT, HIT_EXPRESSION_MS)
+		# The "hit" face lasts the hit's invulnerability (CUserLocal::SetDamaged 0x9581A9; avatar.md 23-26).
+		_player.avatar.set_expression(FaceExpression.HIT, _player.body_attack.invulnerable_ms)
 		_player.controller.start_alert()
 	return hit
 

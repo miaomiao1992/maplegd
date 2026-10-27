@@ -80,6 +80,12 @@ func set_input(horizontal: int, vertical: int) -> void:
 	input_y = vertical
 
 
+## Sets only the held vertical direction (-1, 0 or 1), as the keys are now: the jump key reads Down at the key
+## press, not from the last tick (movement.md "The down-jump").
+func set_vertical_input(vertical: int) -> void:
+	input_y = -vertical if reversed_controls else vertical
+
+
 ## Handles the jump key: a down-jump when holding down on a foothold, otherwise a jump (or a paddle while
 ## swimming). Maps with [constant MapInfoData.FieldLimit.LIMIT_FALL_DOWN] forbid the down-jump and maps with
 ## [constant MapInfoData.FieldLimit.LIMIT_JUMP] the rest (Classic World 0x141891C60 / 0x141891A60; v83 checks

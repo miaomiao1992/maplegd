@@ -436,12 +436,15 @@ func _rebuild() -> void:
 			continue
 		if _is_face(part) and not show_face:
 			continue
-		var sprites: Array[AvatarSpriteData] = frame.sprites.duplicate()
-		# The body sprite defines the character's anchor points, so it must be placed first.
-		sprites.sort_custom(
-			func(a: AvatarSpriteData, b: AvatarSpriteData) -> bool:
-				return a.part_name == &"body" and b.part_name != &"body",
-		)
+		# The body sprite defines the character's anchor points, so it must be placed first; the others keep the
+		# frame's (WZ child) order, which breaks ties between equal z (avatar.md 9).
+		var sprites: Array[AvatarSpriteData] = []
+		for sprite: AvatarSpriteData in frame.sprites:
+			if sprite.part_name == &"body":
+				sprites.append(sprite)
+		for sprite: AvatarSpriteData in frame.sprites:
+			if sprite.part_name != &"body":
+				sprites.append(sprite)
 		# A mixed color: each sprite blended with the mix variant's same sprite.
 		var mix_sprites: Dictionary = { }
 		if mixes.has(part.id):
@@ -560,9 +563,15 @@ func _in_load_order() -> Array[AvatarPartData]:
 	for part: AvatarPartData in parts:
 		if part.id not in NEVER_DRAWN:
 			ordered.append(part)
+	# Stable: parts in the same slot keep their order in [member parts].
+	var index_of: Dictionary[AvatarPartData, int] = { }
+	for index: int in ordered.size():
+		index_of[ordered[index]] = index
 	ordered.sort_custom(
 		func(a: AvatarPartData, b: AvatarPartData) -> bool:
-			return _get_load_slot(a) < _get_load_slot(b),
+			var slot_a: int = _get_load_slot(a)
+			var slot_b: int = _get_load_slot(b)
+			return slot_a < slot_b or (slot_a == slot_b and index_of[a] < index_of[b]),
 	)
 	return ordered
 

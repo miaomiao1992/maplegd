@@ -288,6 +288,8 @@ var _cooldowns: Dictionary[int, Array] = { }
 ## The last press that could start a double-click (its time and place), cleared after one.
 ## Double-clicks (CW's 500 ms, same spot).
 var _clicks := DoubleClick.new()
+## Whether Gather and Sort were last shown disabled.
+var _tools_disabled: bool = false
 
 
 ## An inventory window for the current client: its saved scene, else one built from the converted image.
@@ -420,10 +422,7 @@ func refresh() -> void:
 	scroll_bar.set_range(ceili(float(_get_slot_count()) / COLUMNS), ROWS, scroll_bar.first)
 	_show_tabs()
 	(get_node(MESO) as UiText).text = TextFormat.group_digits(stats.meso) if stats != null else ""
-	for path: String in [GATHER_BUTTON, SORT_BUTTON]:
-		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
-		if button != null:
-			button.disabled = is_dead.call()
+	_show_tool_buttons(bool(is_dead.call()))
 	_show_slots()
 
 
@@ -529,10 +528,23 @@ func _show_held() -> void:
 
 func _process(_delta: float) -> void:
 	_update_tool_tip()
+	# Gather and Sort follow the dead state every update, as CW re-evaluates them (items.md 5).
+	var dead: bool = is_dead.call()
+	if dead != _tools_disabled:
+		_show_tool_buttons(dead)
 	if _held_slot != 0:
 		_show_held()
 	if not _cooldowns.is_empty() and visible:
 		_show_slots()
+
+
+## Gather and Sort are disabled while [param dead].
+func _show_tool_buttons(dead: bool) -> void:
+	_tools_disabled = dead
+	for path: String in [GATHER_BUTTON, SORT_BUTTON]:
+		var button: TextureButton = get_node_or_null(UiSceneBuilder.get_node_path(path)) as TextureButton
+		if button != null:
+			button.disabled = dead
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -544,7 +556,11 @@ func _gui_input(event: InputEvent) -> void:
 		match button.button_index:
 			MOUSE_BUTTON_LEFT:
 				var slot: int = _get_slot_at(button.position)
-				if _clicks.press_at(button.position, Time.get_ticks_msec()) and _held_slot != 0:
+				var double_click: bool = _clicks.press_at(button.position, Time.get_ticks_msec())
+				if double_click and _held_slot == 0:
+					# A double-click with nothing held does nothing (items.md 2.8).
+					pass
+				elif double_click:
 					var held: int = _held_slot
 					_let_go()
 					if is_trading.call():
@@ -848,14 +864,15 @@ func _try_use(slot: int) -> void:
 	if entry.is_empty():
 		return
 	var item: ItemData = Assets.item(int(entry[0]))
-	if item == null or stats == null or stats.hp <= 0:
+	if item == null or stats == null:
+		return
+	# The client's order (items.md "Using items" 2): the map's potion ban (field limit bit 10; no live map has
+	# allowedItem lists), the item's level, the cooldown, then the exclusive gate, whose HP > 0 test comes last.
+	if item.restores_hp_or_mp() and get_field_limit.call() & MapInfoData.FieldLimit.NO_POTIONS:
+		message_wanted.emit(NOT_USABLE_HERE)
 		return
 	if stats.level < int(item.info.get("reqLevel", 0)):
 		message_wanted.emit(LEVEL_TOO_LOW)
-		return
-	# A map's potion ban (field limit bit 10; no live map has allowedItem lists).
-	if item.restores_hp_or_mp() and get_field_limit.call() & MapInfoData.FieldLimit.NO_POTIONS:
-		message_wanted.emit(NOT_USABLE_HERE)
 		return
 	# Return Scroll to My Home: its own checks; the cooldown refusal is the server's (code 15).
 	if item.id == HOME_SCROLL:

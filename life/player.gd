@@ -287,8 +287,8 @@ func check_mob_touch(mobs: Array[Mob]) -> void:
 
 
 ## Takes a mob attack that landed ([method PlayerHits.take_mob_attack]).
-func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> void:
-	hits.take_mob_attack(mob, hit)
+func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> bool:
+	return hits.take_mob_attack(mob, hit)
 
 
 ## Takes [param appearance] over the look's body, head, face and hair ([method PlayerLook.set_appearance]).
@@ -419,7 +419,9 @@ func press_jump() -> void:
 		if seat.can_request_sit():
 			seat.stand_up()
 	elif not is_stunned() and not stats.temporary.has_stat(TemporaryStats.WEAKNESS):
-		# Weakness: no jump or down-jump (buffs.md 9).
+		# Weakness: no jump or down-jump (buffs.md 9). Down is read at the key press, like CW's key state.
+		if not avatar.is_playing_once():
+			controller.set_vertical_input(int(input.is_held(&"move_down")) - int(input.is_held(&"move_up")))
 		controller.press_jump(avatar.is_playing_once())
 
 

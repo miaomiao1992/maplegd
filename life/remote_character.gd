@@ -245,7 +245,7 @@ func show_hurt(message: Dictionary, mob: Mob) -> void:
 	var damage: int = int(message.get("damage", 0))
 	var guard: bool = int(message.get("result", 0)) == CombatPackets.HIT_RESULT_GUARD
 	if damage > 0:
-		avatar.set_expression(FaceExpression.HIT, PlayerHits.HIT_EXPRESSION_MS)
+		avatar.set_expression(FaceExpression.HIT, BodyAttack.INVULNERABLE_MS)
 	elif guard:
 		Sfx.play(self, "Game/Guard", 0, position)
 	show_damage_taken(damage, guard)
