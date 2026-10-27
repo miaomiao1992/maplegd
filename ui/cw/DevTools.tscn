@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b260gfmsy231v"]
 
-[ext_resource type="Script" path="res://ui/dev_tools_window.gd" id="1_67ryy"]
-[ext_resource type="Script" path="res://ui/dev_search_box.gd" id="2_nkcfa"]
+[ext_resource type="Script" uid="uid://dt5h1yhxvud4l" path="res://ui/dev_tools_window.gd" id="1_67ryy"]
+[ext_resource type="Script" uid="uid://f54mimwylp17" path="res://ui/dev_search_box.gd" id="2_nkcfa"]
 
 [node name="DevTools" type="Control" unique_id=682968056]
 layout_mode = 3
@@ -12,7 +12,7 @@ script = ExtResource("1_67ryy")
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=611805792]
 layout_mode = 0
-offset_right = 540.0
+offset_right = 590.0
 offset_bottom = 470.0
 
 [node name="Box" type="VBoxContainer" parent="Panel" unique_id=1277242620]
@@ -37,7 +37,6 @@ size_flags_vertical = 3
 current_tab = 0
 
 [node name="Rates" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=360511306]
-visible = false
 layout_mode = 2
 metadata/_tab_index = 0
 
@@ -319,7 +318,6 @@ size_flags_vertical = 3
 current_tab = 0
 
 [node name="Stats" type="ScrollContainer" parent="Panel/Box/Tabs/Character/Tabs" unique_id=235639030]
-visible = false
 layout_mode = 2
 horizontal_scroll_mode = 0
 metadata/_tab_index = 0

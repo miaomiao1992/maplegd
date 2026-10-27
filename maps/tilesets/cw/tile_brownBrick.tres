@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://cdteurqp476g0"]
 
-[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_brownBrick.png" id="1_rq6wc"]
+[ext_resource type="Texture2D" uid="uid://kutxxgbq524q" path="res://assets_cw/map/tile/tile_brownBrick.png" id="1_rq6wc"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_brownBrick/tile_map/enV0_1.res" id="2_dym84"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_brownBrick/tile_map/slLD_0.res" id="3_qpv0r"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_brownBrick/tile_map/edD_0.res" id="4_vpi64"]

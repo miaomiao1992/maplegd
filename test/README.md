@@ -29,8 +29,8 @@ Environment variables: `GODOT` (the executable; defaults to the Godot 4.8-beta1 
 
 The runner calls GUT's command-line entry point directly:
 
-    Godot_v4.8-beta1_win64_console.exe --headless --path . -s res://addons/gut/gut_cmdln.gd
-        -gconfig=res://.gutconfig.json -gexit
+	Godot_v4.8-beta1_win64_console.exe --headless --path . -s res://addons/gut/gut_cmdln.gd
+		-gconfig=res://.gutconfig.json -gexit
 
 You can run that command yourself too. Autoloads (`GameClock`, `ScreenScaler`, ...) work under
 GUT's CLI runner, because it loads the tests after the main loop has started, so no runner scene
@@ -78,12 +78,12 @@ Each area folder may have its own helper script (`life_helpers.gd`, `physics_hel
   breaks tests.
 - **Deterministic.**
   - Every generator is seeded (`CRand32`, `RandomNumberGenerator`, `ClientRandom.*`), and statics
-    a test changes are restored afterwards.
+	a test changes are restored afterwards.
   - Code that still uses the global `randi()` / `randf()` gets `seed()` in `before_each`.
   - Wall-clock fields (the time-of-day clock, `server_time`) are left out of snapshots.
 - **No real user data.**
   - Nothing opens `user://local.db`: `LocalConnection.open_login()` and `GameServer.get_local()`
-    are never called, and `ServerHarness` runs with no store.
+	are never called, and `ServerHarness` runs with no store.
   - Temporary databases and files go under `user://gut_tmp/<area>/` and are deleted afterwards.
   - `GameOptions.config_path` is redirected before any options code runs.
 - **The player's settings files are guarded.** `ui/window_placement.gd` (`user://ui_windows.cfg`)
@@ -93,9 +93,9 @@ Each area folder may have its own helper script (`life_helpers.gd`, `physics_hel
   - GUT's pre-run hook backs those files (and `user://options.cfg`) up; the post-run hook restores
     them byte for byte.
   - A run that crashed (or didn't compile) leaves its backup under
-    `user://gut_tmp/user_files_backup`. The next run restores it first if the backup is less than
-    10 minutes old; otherwise it drops the backup with a warning, since the player may have
-    changed their settings since then.
+	`user://gut_tmp/user_files_backup`. The next run restores it first if the backup is less than
+	10 minutes old; otherwise it drops the backup with a warning, since the player may have
+	changed their settings since then.
   - Don't play the game while the suite runs: its own saves to those files would be undone.
 - **Style.** The GDQuest formatter and linter, tabs, up to 100 columns, US spelling:
 
@@ -142,12 +142,12 @@ shows the first line that differs.
   CRLF from game text and git must not convert them.
 - **UI snapshots pin what is visible, not how the tree is built.**
   - What's captured: each visible text, texture, button, edit and color rect, with its rect in
-    the window's coordinates, sorted by position. Node names and nesting are left out.
+	the window's coordinates, sorted by position. Node names and nesting are left out.
   - Identical textures touching in a row are merged, so a loop of `TextureRect`s and a
-    `TiledTextureRect` summarize the same.
+	`TiledTextureRect` summarize the same.
   - So moving code-built UI into saved nodes stays green as long as the window looks the same.
   - Clock-driven parts are masked: the quest window's animated icons and the world map's ring.
-    So is anything read from the player's own files: the saved login ID.
+	So is anything read from the player's own files: the saved login ID.
 
 ## Coverage
 
