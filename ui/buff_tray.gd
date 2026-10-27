@@ -123,7 +123,9 @@ func _process(delta: float) -> void:
 
 ## The reasons shown, oldest first (the ones the stats still hold).
 func _get_shown() -> Array[int]:
-	var held: Dictionary[int, int] = temporary.get_reasons() if temporary != null else { }
+	var held: Dictionary[int, int] = { }
+	if temporary != null:
+		held = temporary.get_reasons()
 	for reason: int in _order.duplicate():
 		if not held.has(reason):
 			_order.erase(reason)
