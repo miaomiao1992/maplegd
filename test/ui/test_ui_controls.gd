@@ -4,6 +4,8 @@
 ## UiSounds), UiSounds' button hook, and NodeCanvasControl's batched repaint.
 extends "res://test/fixtures/cw_test.gd"
 
+const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
+
 
 ## A NodeCanvasControl that counts its repaints.
 class CanvasProbe:
@@ -224,3 +226,44 @@ func test_tabs_pass_other_input_to_the_window() -> void:
 			["InputEventMouseMotion", 0, Vector2(37, 28)],
 		],
 	)
+
+
+## ExclusiveGate (B26): one request at a time, the next one 500 ms after the
+## last request or answer; its time source is swappable (ExclusiveGate.clock).
+func test_exclusive_gate_with_a_fake_clock() -> void:
+	var saved: Callable = ExclusiveGate.clock
+	var now: Array[int] = [10000]
+	ExclusiveGate.clock = func() -> int:
+		return now[0]
+	var gate := ExclusiveGate.new()
+	assert_true(gate.begin(true))
+	assert_false(gate.can_send(true), "one request at a time")
+	gate.clear()
+	assert_false(gate.can_send(true), "500 ms after the answer")
+	now[0] += 499
+	assert_false(gate.can_send(true))
+	now[0] += 1
+	assert_true(gate.can_send(true), "at exactly 500 ms")
+	assert_false(gate.can_send(false), "never while dead")
+	ExclusiveGate.clock = saved
+
+
+## Screenshots skip quietly with no display to read back (B24's headless
+## errors): a key press and an auto shot save nothing and raise no error.
+func test_screenshots_skip_quietly_when_headless() -> void:
+	UiFixtures.redirect_options()
+	GameOptions.get_options().set_value("shot_auto", 1)
+	var shots: Screenshots = add_child_autofree(Screenshots.new())
+	var folder: String = ProjectSettings.globalize_path(Screenshots.GAME_FOLDER)
+	var before: int = count_files(folder)
+	watch_signals(shots)
+	shots.press(100000)
+	shots.take_auto(0)
+	await wait_process_frames(2)
+	assert_signal_not_emitted(shots, "refused")
+	assert_eq(count_files(folder), before, "nothing saved")
+	UiFixtures.restore_options()
+
+
+static func count_files(folder: String) -> int:
+	return DirAccess.get_files_at(folder).size() if DirAccess.dir_exists_absolute(folder) else 0

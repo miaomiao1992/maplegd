@@ -80,8 +80,8 @@ func test_hitting_a_reactor_changes_its_state_until_it_breaks() -> void:
 		assert_eq(drop.source_id, 1, "dropped by the reactor")
 		loot.append([drop.item_id, drop.meso])
 	assert_eq(field.drops.keys(), server.drops.keys())
-	# The order varies between runs (the server's shuffle); the loot itself doesn't.
-	loot.sort()
+	# In drop order: the server shuffles with its seeded random (B23 fixed the
+	# global generator it used to draw from).
 	assert_snapshot("client/world/reactor_break_loot", loot)
 	var freed: bool = false
 	for tick: int in 100:

@@ -244,3 +244,19 @@ func test_arrange_keeps_worn_equipment() -> void:
 		inventory.tabs[EQUIP],
 		{ -11: [SWORD, 1, { "incPAD": 17 }], 1: [SHIRT, 1, { }], 2: [SWORD, 1, { "incPAD": 16 }] },
 	)
+
+
+## Sort is stable (B11): stacks of the same item that can't merge (equips with
+## their own stats) keep their slot order.
+func test_sort_keeps_equal_items_in_slot_order() -> void:
+	var inventory := Inventory.new()
+	inventory.tabs[EQUIP][6] = [SWORD, 1, { "incPAD": 18 }]
+	inventory.tabs[EQUIP][2] = [SHIRT, 1, { }]
+	inventory.tabs[EQUIP][4] = [SWORD, 1, { "incPAD": 16 }]
+	inventory.tabs[EQUIP][9] = [SWORD, 1, { "incPAD": 17 }]
+	inventory.arrange(EQUIP, true, slot_max_of)
+	var pads: Array = []
+	for slot: int in [2, 3, 4]:
+		pads.append(int(inventory.tabs[EQUIP][slot][2]["incPAD"]))
+	assert_eq(inventory.tabs[EQUIP][1][0], SHIRT, "by item id: the shirt first")
+	assert_eq(pads, [16, 18, 17], "the swords in their old slot order (4, 6, 9)")

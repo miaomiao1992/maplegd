@@ -6,6 +6,7 @@ extends RefCounted
 const ServerHarness: GDScript = preload("res://test/fixtures/server_harness.gd")
 const TMP_DIR: String = "user://gut_tmp/ui"
 const OPTIONS_PATH: String = "user://gut_tmp/ui/options.cfg"
+const QUEST_HELPER_PATH: String = "user://gut_tmp/ui/quest_helper.cfg"
 ## The project's window (project.godot's viewport size).
 const SCREEN := Vector2(1366, 768)
 
@@ -14,20 +15,24 @@ const SCREEN := Vector2(1366, 768)
 const RESOLUTION := Vector2i(1366, 768)
 
 static var _saved_options_path: String = ""
+static var _saved_quest_helper_path: String = ""
 static var _saved_options: GameOptions
 static var _saved_resolution: Vector2i
 static var _saved_ui_size: ScreenResolution.UiSize
 
 
-## Points [GameOptions] at a temporary file (never the user's options.cfg) and
-## drops the loaded options, so the windows read the defaults; pins the
-## resolution to [constant RESOLUTION] at the default UI size.
+## Points [GameOptions] and the quest helper's saves at temporary files (never
+## the user's options.cfg or quest_helper.cfg) and drops the loaded options, so
+## the windows read the defaults; pins the resolution to [constant RESOLUTION]
+## at the default UI size.
 static func redirect_options() -> void:
 	DirAccess.make_dir_recursive_absolute(TMP_DIR)
 	_saved_options_path = GameOptions.config_path
 	_saved_options = GameOptions.instance
 	GameOptions.config_path = OPTIONS_PATH
 	GameOptions.instance = null
+	_saved_quest_helper_path = QuestHelper.save_path
+	QuestHelper.save_path = QUEST_HELPER_PATH
 	_saved_resolution = ScreenResolution.resolution
 	_saved_ui_size = ScreenResolution.ui_size
 	ScreenResolution.ui_size = ScreenResolution.UiSize.DEFAULT
@@ -39,6 +44,7 @@ static func redirect_options() -> void:
 static func restore_options() -> void:
 	GameOptions.config_path = _saved_options_path
 	GameOptions.instance = _saved_options
+	QuestHelper.save_path = _saved_quest_helper_path
 	ScreenResolution.ui_size = _saved_ui_size
 	ScreenResolution.use(_saved_resolution)
 	remove_tmp()
