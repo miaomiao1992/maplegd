@@ -38,8 +38,6 @@ const CANNOT_TELEPORT: String = "You cannot teleport from here."
 const IN_BATTLE: String = "You can't do that during battle. Please try again in %d sec."
 ## The character arrives this far above its portal and drops onto the ground below (CUserLocal 0x949513).
 const SPAWN_RAISE: int = 10
-## The pick-up key while dead (decomp/spec/field.md "Death and revive"; death.md): its text (StringPool, chat log).
-const CANT_PICK_UP_DEAD: String = "You can't pick up that item while you are incapacitated."
 ## The client asks the server about expired buffs at most this often, for stats this close to their end
 ## (decomp/spec/buffs.md 12).
 const BUFF_EXPIRED_GAP_MS: int = 200
@@ -975,8 +973,8 @@ func _ask_buff_expired() -> void:
 	connection.send(SkillPackets.buff_expired())
 
 
-## The jump, attack or pick-up key [param id] was pressed or repeated ([param repeat]).
-func _on_action_key(id: int, repeat: bool) -> void:
+## The jump, attack or pick-up key [param id] was pressed or repeated (each repeat acts again).
+func _on_action_key(id: int, _repeat: bool) -> void:
 	if player == null:
 		return
 	match id:
@@ -985,11 +983,11 @@ func _on_action_key(id: int, repeat: bool) -> void:
 		KeyMapData.ACTION_ATTACK:
 			player.request_attack()
 		KeyMapData.ACTION_PICK_UP:
-			if player.controller.dead:
-				# Once per press (M: CW's repeats would print it every 33 ms).
-				if not repeat:
-					hud.chat_log.add_line(CANT_PICK_UP_DEAD, ChatType.SYSTEM)
-			elif not player.keys_blocked and not player.is_stunned() and not player.frozen_field:
+			# Dead, the key does nothing: SP 4794 sits behind HP > 0 in CW's per-drop path (live, the user 2026-10-27).
+			if (
+				not player.controller.dead and not player.keys_blocked
+				and not player.is_stunned() and not player.frozen_field
+			):
 				field_drops.try_pick_up()
 
 
