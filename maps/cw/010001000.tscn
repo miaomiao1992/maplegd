@@ -1,15 +1,15 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://w4l36wuh3yra"]
 
-[ext_resource type="Script" path="res://field/map/map_scene.gd" id="1_lcnms"]
-[ext_resource type="Script" path="res://field/data/map_info_data.gd" id="2_i3yx0"]
-[ext_resource type="Script" path="res://core/sprite_data.gd" id="3_hxe6f"]
-[ext_resource type="Texture2D" path="res://assets_cw/map/map/010001000.png" id="4_abuq2"]
-[ext_resource type="Script" path="res://field/data/minimap_data.gd" id="5_x503c"]
-[ext_resource type="Script" path="res://field/map_background.gd" id="6_ib6bu"]
-[ext_resource type="Script" path="res://field/data/background_data.gd" id="7_i0vtf"]
-[ext_resource type="Script" path="res://field/map/map_layer.gd" id="8_4v46a"]
-[ext_resource type="Script" path="res://field/map/map_object.gd" id="9_ytjpo"]
-[ext_resource type="TileSet" path="res://maps/tilesets/cw/tile_woodMarble.tres" id="10_x6e0r"]
+[ext_resource type="Script" uid="uid://b5dqncw3ayqu0" path="res://field/map/map_scene.gd" id="1_lcnms"]
+[ext_resource type="Script" uid="uid://dvuki6gluphkl" path="res://field/data/map_info_data.gd" id="2_i3yx0"]
+[ext_resource type="Script" uid="uid://bamruj57toxrp" path="res://core/sprite_data.gd" id="3_hxe6f"]
+[ext_resource type="Texture2D" uid="uid://bcuwa30s101pt" path="res://assets_cw/map/map/010001000.png" id="4_abuq2"]
+[ext_resource type="Script" uid="uid://dwd0iinhe3o4j" path="res://field/data/minimap_data.gd" id="5_x503c"]
+[ext_resource type="Script" uid="uid://d14w7tiem748m" path="res://field/map_background.gd" id="6_ib6bu"]
+[ext_resource type="Script" uid="uid://j2r2yw3yelj6" path="res://field/data/background_data.gd" id="7_i0vtf"]
+[ext_resource type="Script" uid="uid://iyoucl1b6e4f" path="res://field/map/map_layer.gd" id="8_4v46a"]
+[ext_resource type="Script" uid="uid://doc7osylbhof8" path="res://field/map/map_object.gd" id="9_ytjpo"]
+[ext_resource type="TileSet" uid="uid://bdm4hw5mdualy" path="res://maps/tilesets/cw/tile_woodMarble.tres" id="10_x6e0r"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000202.tscn" id="11_tjlfc"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000203.tscn" id="12_fxdoh"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000204.tscn" id="13_4eeau"]
@@ -22,9 +22,9 @@
 [ext_resource type="PackedScene" path="res://npcs/cw/9010000.tscn" id="20_5kq5u"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000236.tscn" id="21_knghw"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0900026.tscn" id="22_badqd"]
-[ext_resource type="Script" path="res://field/map/map_portal.gd" id="23_j64k5"]
-[ext_resource type="Script" path="res://field/map/map_foothold.gd" id="24_38t3j"]
-[ext_resource type="Script" path="res://field/map/map_ladder_rope.gd" id="25_wtgby"]
+[ext_resource type="Script" uid="uid://c8psyvn1e3qqe" path="res://field/map/map_portal.gd" id="23_j64k5"]
+[ext_resource type="Script" uid="uid://3uol2aryc6wt" path="res://field/map/map_foothold.gd" id="24_38t3j"]
+[ext_resource type="Script" uid="uid://rrmngmiohup8" path="res://field/map/map_ladder_rope.gd" id="25_wtgby"]
 
 [sub_resource type="Resource" id="Resource_ecgao"]
 script = ExtResource("2_i3yx0")
@@ -155,6 +155,9 @@ y = 198
 rx = -40
 ry = -5
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_lcnms"]
+blend_mode = 1
+
 [node name="Map010001000" type="Node2D" unique_id=1630180534]
 script = ExtResource("1_lcnms")
 map_id = 10001000
@@ -204,13 +207,26 @@ tile_set_name = "tile_woodMarble"
 
 [node name="Objects" type="Node2D" parent="Layer0" unique_id=96661989]
 
-[node name="Object0" type="Sprite2D" parent="Layer0/Objects" unique_id=967008227]
-position = Vector2(5791, 177)
+[node name="Object26" type="Sprite2D" parent="Layer0/Objects" unique_id=250981987]
+position = Vector2(4557, 275)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_houseGS"
-animation_path = "house9/basic/1"
-z = 3
+animation_path = "house3/basic/0"
 z_m = 5
+
+[node name="Object49" type="Sprite2D" parent="Layer0/Objects" unique_id=1858778025]
+position = Vector2(3604, 87)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/15"
+z_m = 4
+
+[node name="Object92" type="Sprite2D" parent="Layer0/Objects" unique_id=622569909]
+position = Vector2(3769, 75)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/6"
+z_m = 4
 
 [node name="Object1" type="Sprite2D" parent="Layer0/Objects" unique_id=1265435015]
 position = Vector2(5697, 390)
@@ -220,21 +236,93 @@ animation_path = "grassySoil/nature/13"
 z = 1
 z_m = 5
 
-[node name="Object2" type="Sprite2D" parent="Layer0/Objects" unique_id=1679123506]
-position = Vector2(5553, 410)
+[node name="Object9" type="Sprite2D" parent="Layer0/Objects" unique_id=1214613500]
+position = Vector2(1499, 309)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/3"
+z = 1
+z_m = 14
+
+[node name="Object25" type="Sprite2D" parent="Layer0/Objects" unique_id=16412804]
+position = Vector2(4551, 154)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house3/basic/2"
+z = 1
+z_m = 5
+
+[node name="Object30" type="Sprite2D" parent="Layer0/Objects" unique_id=1640429978]
+position = Vector2(2857, 191)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/15"
+z = 1
+z_m = 11
+
+[node name="Object36" type="Sprite2D" parent="Layer0/Objects" unique_id=137611175]
+position = Vector2(5986, 315)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/11"
+z = 1
+z_m = 5
+
+[node name="Object38" type="Sprite2D" parent="Layer0/Objects" unique_id=1356001977]
+position = Vector2(5409, 425)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/22"
+z = 1
+z_m = 5
+
+[node name="Object43" type="Sprite2D" parent="Layer0/Objects" unique_id=1948451654]
+position = Vector2(576, 229)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/13"
-z = 3
-z_m = 5
+z = 1
+z_m = 17
 
-[node name="Object3" type="Sprite2D" parent="Layer0/Objects" unique_id=363311435]
-position = Vector2(6111, 318)
+[node name="Object50" type="Sprite2D" parent="Layer0/Objects" unique_id=1531094412]
+position = Vector2(5818, -196)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "darkWood/nature/20"
+z = 1
+z_m = 34
+
+[node name="Object62" type="Sprite2D" parent="Layer0/Objects" unique_id=844797186]
+position = Vector2(4881, -226)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/15"
+z = 1
+z_m = 34
+
+[node name="Object72" type="Sprite2D" parent="Layer0/Objects" unique_id=644708260]
+position = Vector2(3704, 76)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 1
+z_m = 4
+
+[node name="Object73" type="Sprite2D" parent="Layer0/Objects" unique_id=1240072915]
+position = Vector2(4006, 77)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 1
+z_m = 4
+
+[node name="Object98" type="Sprite2D" parent="Layer0/Objects" unique_id=1476381364]
+position = Vector2(317, -192)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_houseGS"
-animation_path = "house9/deco/0"
-z = 5
-z_m = 5
+animation_path = "house18/basic/0"
+z = 1
+z_m = 17
 
 [node name="Object4" type="Sprite2D" parent="Layer0/Objects" unique_id=1514777318]
 position = Vector2(5603, 291)
@@ -252,22 +340,6 @@ animation_path = "grassySoil/nature/25"
 z = 2
 z_m = 5
 
-[node name="Object6" type="Sprite2D" parent="Layer0/Objects" unique_id=1988833795]
-position = Vector2(6165, 442)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "darkWood/nature/20"
-z = 6
-z_m = 5
-
-[node name="Object7" type="Sprite2D" parent="Layer0/Objects" unique_id=2015041209]
-position = Vector2(6014, 399)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 3
-z_m = 5
-
 [node name="Object8" type="Sprite2D" parent="Layer0/Objects" unique_id=2134387023]
 position = Vector2(2882, 328)
 script = ExtResource("9_ytjpo")
@@ -276,52 +348,12 @@ animation_path = "darkWood/nature/20"
 z = 2
 z_m = 11
 
-[node name="Object9" type="Sprite2D" parent="Layer0/Objects" unique_id=1214613500]
-position = Vector2(1499, 309)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/3"
-z = 1
-z_m = 14
-
-[node name="Object10" type="Sprite2D" parent="Layer0/Objects" unique_id=165377351]
-position = Vector2(1028, 280)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/20"
-z = 3
-z_m = 13
-
-[node name="Object11" type="Sprite2D" parent="Layer0/Objects" unique_id=1942300459]
-position = Vector2(5792, 152)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house9/deco/1"
-z = 4
-z_m = 5
-
 [node name="Object12" type="Sprite2D" parent="Layer0/Objects" unique_id=1714753048]
 position = Vector2(5772, 324)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_houseGS"
 animation_path = "house9/basic/0"
 z = 2
-z_m = 5
-
-[node name="Object13" type="Sprite2D" parent="Layer0/Objects" unique_id=816622334]
-position = Vector2(4743, 242)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house6/basic/1"
-z = 3
-z_m = 5
-
-[node name="Object14" type="Sprite2D" parent="Layer0/Objects" unique_id=1485991168]
-position = Vector2(4750, 241)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house6/deco/0"
-z = 4
 z_m = 5
 
 [node name="Object15" type="Sprite2D" parent="Layer0/Objects" unique_id=700281137]
@@ -332,91 +364,148 @@ animation_path = "house6/basic/0"
 z = 2
 z_m = 5
 
-[node name="Object16" type="Sprite2D" parent="Layer0/Objects" unique_id=739558853]
-position = Vector2(4869, 395)
+[node name="Object28" type="Sprite2D" parent="Layer0/Objects" unique_id=419221263]
+position = Vector2(3264, 245)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/4"
+z = 2
+z_m = 11
+
+[node name="Object39" type="Sprite2D" parent="Layer0/Objects" unique_id=2012430035]
+position = Vector2(5332, 425)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/22"
+z = 2
+z_m = 5
+
+[node name="Object51" type="Sprite2D" parent="Layer0/Objects" unique_id=957366212]
+position = Vector2(5672, -207)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "midForest/artificiality/1"
+z = 2
+z_m = 34
+
+[node name="Object63" type="Sprite2D" parent="Layer0/Objects" unique_id=291843279]
+position = Vector2(5005, -151)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 2
+z_m = 34
+
+[node name="Object64" type="Sprite2D" parent="Layer0/Objects" unique_id=344300000]
+position = Vector2(4809, -105)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/0"
+z = 2
+z_m = 34
+
+[node name="Object69" type="Sprite2D" parent="Layer0/Objects" unique_id=506676937]
+position = Vector2(4362, 52)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/4"
+z = 2
+z_m = 32
+
+[node name="Object70" type="Sprite2D" parent="Layer0/Objects" unique_id=1127407672]
+position = Vector2(4398, 52)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/4"
+z = 2
+z_m = 32
+
+[node name="Object71" type="Sprite2D" parent="Layer0/Objects" unique_id=752450969]
+position = Vector2(3840, 14)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/20"
+z = 2
+z_m = 4
+
+[node name="Object74" type="Sprite2D" parent="Layer0/Objects" unique_id=430658355]
+position = Vector2(4111, 108)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 2
+z_m = 4
+
+[node name="Object90" type="Sprite2D" parent="Layer0/Objects" unique_id=1127791264]
+position = Vector2(3650, 49)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/21"
+z = 2
+z_m = 4
+
+[node name="Object94" type="Sprite2D" parent="Layer0/Objects" unique_id=1156307216]
+position = Vector2(6178, -219)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 2
+z_m = 34
+
+[node name="Object99" type="Sprite2D" parent="Layer0/Objects" unique_id=877477999]
+position = Vector2(718, -232)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house18/basic/1"
+z = 2
+z_m = 17
+
+[node name="Object0" type="Sprite2D" parent="Layer0/Objects" unique_id=967008227]
+position = Vector2(5791, 177)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house9/basic/1"
+z = 3
+z_m = 5
+
+[node name="Object2" type="Sprite2D" parent="Layer0/Objects" unique_id=1679123506]
+position = Vector2(5553, 410)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/13"
 z = 3
 z_m = 5
 
-[node name="Object17" type="Sprite2D" parent="Layer0/Objects" unique_id=2110620239]
-position = Vector2(5078, 379)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house7/basic/0"
-z = 4
-z_m = 5
-
-[node name="Object18" type="Sprite2D" parent="Layer0/Objects" unique_id=1062134456]
-position = Vector2(5063, 321)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house7/deco/0"
-z = 5
-z_m = 5
-
-[node name="Object19" type="Sprite2D" parent="Layer0/Objects" unique_id=1308771313]
-position = Vector2(5057, 266)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house7/basic/1"
-z = 6
-z_m = 5
-
-[node name="Object20" type="Sprite2D" parent="Layer0/Objects" unique_id=302659380]
-position = Vector2(5115, 225)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_door"
-animation_path = "grassySoil/window/16"
-z = 7
-z_m = 5
-
-[node name="Object21" type="Sprite2D" parent="Layer0/Objects" unique_id=1463164890]
-position = Vector2(5136, 389)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_door"
-animation_path = "grassySoil/door/19"
-z = 6
-z_m = 5
-
-[node name="Object22" type="Sprite2D" parent="Layer0/Objects" unique_id=948894079]
-position = Vector2(5131, 413)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_door"
-animation_path = "grassySoil/door/18"
-z = 5
-z_m = 5
-
-[node name="Object23" type="Sprite2D" parent="Layer0/Objects" unique_id=224620422]
-position = Vector2(4905, 319)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_house"
-animation_path = "grassySoil/chimney/6"
-z = 7
-z_m = 5
-
-[node name="Object24" type="Sprite2D" parent="Layer0/Objects" unique_id=446987502]
-position = Vector2(4709, 409)
+[node name="Object7" type="Sprite2D" parent="Layer0/Objects" unique_id=2015041209]
+position = Vector2(6014, 399)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/13"
-z = 4
+z = 3
 z_m = 5
 
-[node name="Object25" type="Sprite2D" parent="Layer0/Objects" unique_id=16412804]
-position = Vector2(4551, 154)
+[node name="Object10" type="Sprite2D" parent="Layer0/Objects" unique_id=165377351]
+position = Vector2(1028, 280)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/20"
+z = 3
+z_m = 13
+
+[node name="Object13" type="Sprite2D" parent="Layer0/Objects" unique_id=816622334]
+position = Vector2(4743, 242)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_houseGS"
-animation_path = "house3/basic/2"
-z = 1
+animation_path = "house6/basic/1"
+z = 3
 z_m = 5
 
-[node name="Object26" type="Sprite2D" parent="Layer0/Objects" unique_id=250981987]
-position = Vector2(4557, 275)
+[node name="Object16" type="Sprite2D" parent="Layer0/Objects" unique_id=739558853]
+position = Vector2(4869, 395)
 script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house3/basic/0"
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 3
 z_m = 5
 
 [node name="Object27" type="Sprite2D" parent="Layer0/Objects" unique_id=873465061]
@@ -427,46 +516,6 @@ animation_path = "grassySoil/market/51"
 z = 3
 z_m = 11
 
-[node name="Object28" type="Sprite2D" parent="Layer0/Objects" unique_id=419221263]
-position = Vector2(3264, 245)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/4"
-z = 2
-z_m = 11
-
-[node name="Object29" type="Sprite2D" parent="Layer0/Objects" unique_id=1568058058]
-position = Vector2(3197, 281)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 4
-z_m = 11
-
-[node name="Object30" type="Sprite2D" parent="Layer0/Objects" unique_id=1640429978]
-position = Vector2(2857, 191)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/15"
-z = 1
-z_m = 11
-
-[node name="Object31" type="Sprite2D" parent="Layer0/Objects" unique_id=440353630]
-position = Vector2(6116, 333)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house10/basic/0"
-z = 4
-z_m = 5
-
-[node name="Object32" type="Sprite2D" parent="Layer0/Objects" unique_id=1122362397]
-position = Vector2(6137, 184)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house10/basic/1"
-z = 5
-z_m = 5
-
 [node name="Object33" type="Sprite2D" parent="Layer0/Objects" unique_id=1726940993]
 position = Vector2(5766, 311)
 script = ExtResource("9_ytjpo")
@@ -475,52 +524,12 @@ animation_path = "house9/deco/0"
 z = 3
 z_m = 5
 
-[node name="Object34" type="Sprite2D" parent="Layer0/Objects" unique_id=118864509]
-position = Vector2(6082, 249)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_door"
-animation_path = "grassySoil/window/14"
-z = 5
-z_m = 5
-
-[node name="Object35" type="Sprite2D" parent="Layer0/Objects" unique_id=180949293]
-position = Vector2(6179, 213)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_house"
-animation_path = "grassySoil/chimney/5"
-z = 6
-z_m = 5
-
-[node name="Object36" type="Sprite2D" parent="Layer0/Objects" unique_id=137611175]
-position = Vector2(5986, 315)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/11"
-z = 1
-z_m = 5
-
 [node name="Object37" type="Sprite2D" parent="Layer0/Objects" unique_id=395331312]
 position = Vector2(5986, 260)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/25"
 z = 3
-z_m = 5
-
-[node name="Object38" type="Sprite2D" parent="Layer0/Objects" unique_id=1356001977]
-position = Vector2(5409, 425)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/22"
-z = 1
-z_m = 5
-
-[node name="Object39" type="Sprite2D" parent="Layer0/Objects" unique_id=2012430035]
-position = Vector2(5332, 425)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/22"
-z = 2
 z_m = 5
 
 [node name="Object40" type="Sprite2D" parent="Layer0/Objects" unique_id=1112397639]
@@ -539,44 +548,12 @@ animation_path = "grassySoil/nature/8"
 z = 3
 z_m = 31
 
-[node name="Object42" type="Sprite2D" parent="Layer0/Objects" unique_id=430301449]
-position = Vector2(-14, 93)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/8"
-z = 4
-z_m = 31
-
-[node name="Object43" type="Sprite2D" parent="Layer0/Objects" unique_id=1948451654]
-position = Vector2(576, 229)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 1
-z_m = 17
-
-[node name="Object44" type="Sprite2D" parent="Layer0/Objects" unique_id=832577708]
-position = Vector2(5020, 376)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_door"
-animation_path = "grassySoil/window/4"
-z = 5
-z_m = 5
-
 [node name="Object45" type="Sprite2D" parent="Layer0/Objects" unique_id=818729159]
 position = Vector2(5899, -327)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "midForest/nature/4"
 z = 3
-z_m = 34
-
-[node name="Object46" type="Sprite2D" parent="Layer0/Objects" unique_id=186049969]
-position = Vector2(5759, -330)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "midForest/nature/3"
-z = 4
 z_m = 34
 
 [node name="Object47" type="Sprite2D" parent="Layer0/Objects" unique_id=1853619452]
@@ -586,45 +563,6 @@ object_set_name = "obj_acc1"
 animation_path = "midForest/nature/0"
 z = 3
 z_m = 34
-
-[node name="Object48" type="Sprite2D" parent="Layer0/Objects" unique_id=568247781]
-position = Vector2(5770, -283)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "midForest/artificiality/2"
-z = 6
-z_m = 34
-
-[node name="Object49" type="Sprite2D" parent="Layer0/Objects" unique_id=1858778025]
-position = Vector2(3604, 87)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/15"
-z_m = 4
-
-[node name="Object50" type="Sprite2D" parent="Layer0/Objects" unique_id=1531094412]
-position = Vector2(5818, -196)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "darkWood/nature/20"
-z = 1
-z_m = 34
-
-[node name="Object51" type="Sprite2D" parent="Layer0/Objects" unique_id=957366212]
-position = Vector2(5672, -207)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "midForest/artificiality/1"
-z = 2
-z_m = 34
-
-[node name="Object52" type="Sprite2D" parent="Layer0/Objects" unique_id=1425012912]
-position = Vector2(4664, -129)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/19"
-z = 5
-z_m = 41
 
 [node name="Object53" type="Sprite2D" parent="Layer0/Objects" unique_id=1276373963]
 position = Vector2(5547, -198)
@@ -651,22 +589,6 @@ animation_path = "grassySoil/nature/10"
 z = 3
 z_m = 34
 
-[node name="Object56" type="Sprite2D" parent="Layer0/Objects" unique_id=1582588625]
-position = Vector2(4375, -13)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/21"
-z = 5
-z_m = 38
-
-[node name="Object57" type="Sprite2D" parent="Layer0/Objects" unique_id=140296069]
-position = Vector2(5551, -253)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/21"
-z = 5
-z_m = 43
-
 [node name="Object58" type="Sprite2D" parent="Layer0/Objects" unique_id=247944836]
 position = Vector2(5175, -131)
 script = ExtResource("9_ytjpo")
@@ -691,52 +613,12 @@ animation_path = "grassySoil/artificiality/6"
 z = 3
 z_m = 34
 
-[node name="Object61" type="Sprite2D" parent="Layer0/Objects" unique_id=1986203204]
-position = Vector2(4959, -147)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/7"
-z = 4
-z_m = 34
-
-[node name="Object62" type="Sprite2D" parent="Layer0/Objects" unique_id=844797186]
-position = Vector2(4881, -226)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/15"
-z = 1
-z_m = 34
-
-[node name="Object63" type="Sprite2D" parent="Layer0/Objects" unique_id=291843279]
-position = Vector2(5005, -151)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 2
-z_m = 34
-
-[node name="Object64" type="Sprite2D" parent="Layer0/Objects" unique_id=344300000]
-position = Vector2(4809, -105)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/0"
-z = 2
-z_m = 34
-
 [node name="Object65" type="Sprite2D" parent="Layer0/Objects" unique_id=1932974497]
 position = Vector2(4616, -72)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/3"
 z = 3
-z_m = 39
-
-[node name="Object66" type="Sprite2D" parent="Layer0/Objects" unique_id=826619760]
-position = Vector2(4634, -76)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/4"
-z = 4
 z_m = 39
 
 [node name="Object67" type="Sprite2D" parent="Layer0/Objects" unique_id=2136765552]
@@ -755,54 +637,6 @@ animation_path = "grassySoil/nature/3"
 z = 3
 z_m = 32
 
-[node name="Object69" type="Sprite2D" parent="Layer0/Objects" unique_id=506676937]
-position = Vector2(4362, 52)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/4"
-z = 2
-z_m = 32
-
-[node name="Object70" type="Sprite2D" parent="Layer0/Objects" unique_id=1127407672]
-position = Vector2(4398, 52)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/4"
-z = 2
-z_m = 32
-
-[node name="Object71" type="Sprite2D" parent="Layer0/Objects" unique_id=752450969]
-position = Vector2(3840, 14)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/20"
-z = 2
-z_m = 4
-
-[node name="Object72" type="Sprite2D" parent="Layer0/Objects" unique_id=644708260]
-position = Vector2(3704, 76)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 1
-z_m = 4
-
-[node name="Object73" type="Sprite2D" parent="Layer0/Objects" unique_id=1240072915]
-position = Vector2(4006, 77)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 1
-z_m = 4
-
-[node name="Object74" type="Sprite2D" parent="Layer0/Objects" unique_id=430658355]
-position = Vector2(4111, 108)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 2
-z_m = 4
-
 [node name="Object75" type="Sprite2D" parent="Layer0/Objects" unique_id=292848919]
 position = Vector2(3616, 117)
 script = ExtResource("9_ytjpo")
@@ -810,6 +644,119 @@ object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/13"
 z = 3
 z_m = 4
+
+[node name="Object91" type="Sprite2D" parent="Layer0/Objects" unique_id=1170072807]
+position = Vector2(4029, 49)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/21"
+z = 3
+z_m = 4
+
+[node name="Object95" type="Sprite2D" parent="Layer0/Objects" unique_id=420696779]
+material = SubResource("CanvasItemMaterial_lcnms")
+position = Vector2(3650, 49)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/22"
+z = 3
+z_m = 4
+
+[node name="Object97" type="Sprite2D" parent="Layer0/Objects" unique_id=1924729503]
+position = Vector2(403, 142)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house18/basic/2"
+z = 3
+z_m = 17
+
+[node name="Object100" type="Sprite2D" parent="Layer0/Objects" unique_id=640589785]
+position = Vector2(5717, 439)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/35"
+z = 3
+z_m = 5
+
+[node name="Object11" type="Sprite2D" parent="Layer0/Objects" unique_id=1942300459]
+position = Vector2(5792, 152)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house9/deco/1"
+z = 4
+z_m = 5
+
+[node name="Object14" type="Sprite2D" parent="Layer0/Objects" unique_id=1485991168]
+position = Vector2(4750, 241)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house6/deco/0"
+z = 4
+z_m = 5
+
+[node name="Object17" type="Sprite2D" parent="Layer0/Objects" unique_id=2110620239]
+position = Vector2(5078, 379)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house7/basic/0"
+z = 4
+z_m = 5
+
+[node name="Object24" type="Sprite2D" parent="Layer0/Objects" unique_id=446987502]
+position = Vector2(4709, 409)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 4
+z_m = 5
+
+[node name="Object29" type="Sprite2D" parent="Layer0/Objects" unique_id=1568058058]
+position = Vector2(3197, 281)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 4
+z_m = 11
+
+[node name="Object31" type="Sprite2D" parent="Layer0/Objects" unique_id=440353630]
+position = Vector2(6116, 333)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house10/basic/0"
+z = 4
+z_m = 5
+
+[node name="Object42" type="Sprite2D" parent="Layer0/Objects" unique_id=430301449]
+position = Vector2(-14, 93)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/8"
+z = 4
+z_m = 31
+
+[node name="Object46" type="Sprite2D" parent="Layer0/Objects" unique_id=186049969]
+position = Vector2(5759, -330)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "midForest/nature/3"
+z = 4
+z_m = 34
+
+[node name="Object61" type="Sprite2D" parent="Layer0/Objects" unique_id=1986203204]
+position = Vector2(4959, -147)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/7"
+z = 4
+z_m = 34
+
+[node name="Object66" type="Sprite2D" parent="Layer0/Objects" unique_id=826619760]
+position = Vector2(4634, -76)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/4"
+z = 4
+z_m = 39
 
 [node name="Object76" type="Sprite2D" parent="Layer0/Objects" unique_id=781063043]
 position = Vector2(4080, 109)
@@ -841,30 +788,6 @@ script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/1"
 z = 4
-z_m = 4
-
-[node name="Object80" type="Sprite2D" parent="Layer0/Objects" unique_id=392083655]
-position = Vector2(4036, 109)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/1"
-z = 5
-z_m = 4
-
-[node name="Object81" type="Sprite2D" parent="Layer0/Objects" unique_id=597163143]
-position = Vector2(4069, 118)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/14"
-z = 6
-z_m = 4
-
-[node name="Object82" type="Sprite2D" parent="Layer0/Objects" unique_id=94311991]
-position = Vector2(4182, 118)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/14"
-z = 5
 z_m = 4
 
 [node name="Object83" type="Sprite2D" parent="Layer0/Objects" unique_id=919782869]
@@ -907,45 +830,6 @@ animation_path = "grassySoil/nature/1"
 z = 4
 z_m = 4
 
-[node name="Object88" type="Sprite2D" parent="Layer0/Objects" unique_id=478617883]
-position = Vector2(3499, 119)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/15"
-z = 6
-z_m = 4
-
-[node name="Object89" type="Sprite2D" parent="Layer0/Objects" unique_id=1025223892]
-position = Vector2(3611, 119)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/15"
-z = 5
-z_m = 4
-
-[node name="Object90" type="Sprite2D" parent="Layer0/Objects" unique_id=1127791264]
-position = Vector2(3650, 49)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/21"
-z = 2
-z_m = 4
-
-[node name="Object91" type="Sprite2D" parent="Layer0/Objects" unique_id=1170072807]
-position = Vector2(4029, 49)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/21"
-z = 3
-z_m = 4
-
-[node name="Object92" type="Sprite2D" parent="Layer0/Objects" unique_id=622569909]
-position = Vector2(3769, 75)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/6"
-z_m = 4
-
 [node name="Object93" type="Sprite2D" parent="Layer0/Objects" unique_id=1179796409]
 position = Vector2(6171, -182)
 script = ExtResource("9_ytjpo")
@@ -954,61 +838,14 @@ animation_path = "darkWood/nature/20"
 z = 4
 z_m = 34
 
-[node name="Object94" type="Sprite2D" parent="Layer0/Objects" unique_id=1156307216]
-position = Vector2(6178, -219)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 2
-z_m = 34
-
-[node name="Object95" type="Sprite2D" parent="Layer0/Objects" unique_id=420696779]
-position = Vector2(3650, 49)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/space/22"
-z = 3
-z_m = 4
-
 [node name="Object96" type="Sprite2D" parent="Layer0/Objects" unique_id=1599405015]
+material = SubResource("CanvasItemMaterial_lcnms")
 position = Vector2(4029, 49)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/space/22"
 z = 4
 z_m = 4
-
-[node name="Object97" type="Sprite2D" parent="Layer0/Objects" unique_id=1924729503]
-position = Vector2(403, 142)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house18/basic/2"
-z = 3
-z_m = 17
-
-[node name="Object98" type="Sprite2D" parent="Layer0/Objects" unique_id=1476381364]
-position = Vector2(317, -192)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house18/basic/0"
-z = 1
-z_m = 17
-
-[node name="Object99" type="Sprite2D" parent="Layer0/Objects" unique_id=877477999]
-position = Vector2(718, -232)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house18/basic/1"
-z = 2
-z_m = 17
-
-[node name="Object100" type="Sprite2D" parent="Layer0/Objects" unique_id=640589785]
-position = Vector2(5717, 439)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/35"
-z = 3
-z_m = 5
 
 [node name="Object101" type="Sprite2D" parent="Layer0/Objects" unique_id=241072002]
 position = Vector2(5627, 439)
@@ -1026,6 +863,166 @@ animation_path = "grassySoil/artificiality/35"
 z = 4
 z_m = 5
 
+[node name="Object104" type="Sprite2D" parent="Layer0/Objects" unique_id=1249513646]
+position = Vector2(5917, -191)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/35"
+z = 4
+z_m = 34
+
+[node name="Object3" type="Sprite2D" parent="Layer0/Objects" unique_id=363311435]
+position = Vector2(6111, 318)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house9/deco/0"
+z = 5
+z_m = 5
+
+[node name="Object18" type="Sprite2D" parent="Layer0/Objects" unique_id=1062134456]
+position = Vector2(5063, 321)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house7/deco/0"
+z = 5
+z_m = 5
+
+[node name="Object22" type="Sprite2D" parent="Layer0/Objects" unique_id=948894079]
+position = Vector2(5131, 413)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_door"
+animation_path = "grassySoil/door/18"
+z = 5
+z_m = 5
+
+[node name="Object32" type="Sprite2D" parent="Layer0/Objects" unique_id=1122362397]
+position = Vector2(6137, 184)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house10/basic/1"
+z = 5
+z_m = 5
+
+[node name="Object34" type="Sprite2D" parent="Layer0/Objects" unique_id=118864509]
+position = Vector2(6082, 249)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_door"
+animation_path = "grassySoil/window/14"
+z = 5
+z_m = 5
+
+[node name="Object44" type="Sprite2D" parent="Layer0/Objects" unique_id=832577708]
+position = Vector2(5020, 376)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_door"
+animation_path = "grassySoil/window/4"
+z = 5
+z_m = 5
+
+[node name="Object52" type="Sprite2D" parent="Layer0/Objects" unique_id=1425012912]
+position = Vector2(4664, -129)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/19"
+z = 5
+z_m = 41
+
+[node name="Object56" type="Sprite2D" parent="Layer0/Objects" unique_id=1582588625]
+position = Vector2(4375, -13)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/21"
+z = 5
+z_m = 38
+
+[node name="Object57" type="Sprite2D" parent="Layer0/Objects" unique_id=140296069]
+position = Vector2(5551, -253)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/21"
+z = 5
+z_m = 43
+
+[node name="Object80" type="Sprite2D" parent="Layer0/Objects" unique_id=392083655]
+position = Vector2(4036, 109)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/1"
+z = 5
+z_m = 4
+
+[node name="Object82" type="Sprite2D" parent="Layer0/Objects" unique_id=94311991]
+position = Vector2(4182, 118)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/14"
+z = 5
+z_m = 4
+
+[node name="Object89" type="Sprite2D" parent="Layer0/Objects" unique_id=1025223892]
+position = Vector2(3611, 119)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/15"
+z = 5
+z_m = 4
+
+[node name="Object6" type="Sprite2D" parent="Layer0/Objects" unique_id=1988833795]
+position = Vector2(6165, 442)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "darkWood/nature/20"
+z = 6
+z_m = 5
+
+[node name="Object19" type="Sprite2D" parent="Layer0/Objects" unique_id=1308771313]
+position = Vector2(5057, 266)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house7/basic/1"
+z = 6
+z_m = 5
+
+[node name="Object21" type="Sprite2D" parent="Layer0/Objects" unique_id=1463164890]
+position = Vector2(5136, 389)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_door"
+animation_path = "grassySoil/door/19"
+z = 6
+z_m = 5
+
+[node name="Object35" type="Sprite2D" parent="Layer0/Objects" unique_id=180949293]
+position = Vector2(6179, 213)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_house"
+animation_path = "grassySoil/chimney/5"
+z = 6
+z_m = 5
+
+[node name="Object48" type="Sprite2D" parent="Layer0/Objects" unique_id=568247781]
+position = Vector2(5770, -283)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "midForest/artificiality/2"
+z = 6
+z_m = 34
+
+[node name="Object81" type="Sprite2D" parent="Layer0/Objects" unique_id=597163143]
+position = Vector2(4069, 118)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/14"
+z = 6
+z_m = 4
+
+[node name="Object88" type="Sprite2D" parent="Layer0/Objects" unique_id=478617883]
+position = Vector2(3499, 119)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/space/15"
+z = 6
+z_m = 4
+
 [node name="Object103" type="Sprite2D" parent="Layer0/Objects" unique_id=2104033826]
 position = Vector2(5830, -191)
 script = ExtResource("9_ytjpo")
@@ -1034,13 +1031,21 @@ animation_path = "grassySoil/artificiality/35"
 z = 6
 z_m = 34
 
-[node name="Object104" type="Sprite2D" parent="Layer0/Objects" unique_id=1249513646]
-position = Vector2(5917, -191)
+[node name="Object20" type="Sprite2D" parent="Layer0/Objects" unique_id=302659380]
+position = Vector2(5115, 225)
 script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/35"
-z = 4
-z_m = 34
+object_set_name = "obj_door"
+animation_path = "grassySoil/window/16"
+z = 7
+z_m = 5
+
+[node name="Object23" type="Sprite2D" parent="Layer0/Objects" unique_id=224620422]
+position = Vector2(4905, 319)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_house"
+animation_path = "grassySoil/chimney/6"
+z = 7
+z_m = 5
 
 [node name="Object105" type="Sprite2D" parent="Layer0/Objects" unique_id=1536316916]
 position = Vector2(4033, 109)
@@ -1088,6 +1093,7 @@ rendering_quadrant_size = 1
 
 [node name="Npc2" parent="Layer0/Life" unique_id=1436365982 instance=ExtResource("11_tjlfc")]
 position = Vector2(3486, 124)
+speeches = Array[String]([])
 spawn_id = 2
 spawn_y = 123
 foothold_id = 28
@@ -1096,6 +1102,7 @@ range_right = 3536
 
 [node name="Npc3" parent="Layer0/Life" unique_id=284445623 instance=ExtResource("12_fxdoh")]
 position = Vector2(4160, 124)
+speeches = Array[String]([])
 spawn_id = 3
 spawn_y = 114
 foothold_id = 35
@@ -1104,6 +1111,7 @@ range_right = 4210
 
 [node name="Npc4" parent="Layer0/Life" unique_id=712048226 instance=ExtResource("13_4eeau")]
 position = Vector2(5176, -116)
+speeches = Array[String]([])
 spawn_id = 4
 spawn_y = -129
 foothold_id = 55
@@ -1116,19 +1124,65 @@ tile_set_name = "tile_woodMarble"
 
 [node name="Objects" type="Node2D" parent="Layer1" unique_id=1032091303]
 
-[node name="Object0" type="Sprite2D" parent="Layer1/Objects" unique_id=1684491642]
-position = Vector2(4397, 393)
+[node name="Object20" type="Sprite2D" parent="Layer1/Objects" unique_id=2075343829]
+position = Vector2(4001, 412)
 script = ExtResource("9_ytjpo")
-object_set_name = "obj_door"
-animation_path = "grassySoil/window/1"
-z = 4
+object_set_name = "obj_acc1"
+animation_path = "darkWood/nature/9"
 
-[node name="Object1" type="Sprite2D" parent="Layer1/Objects" unique_id=2041464655]
-position = Vector2(3878, 283)
+[node name="Object30" type="Sprite2D" parent="Layer1/Objects" unique_id=421735323]
+position = Vector2(4253, 419)
 script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house17/basic/1"
-z = 3
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+
+[node name="Object31" type="Sprite2D" parent="Layer1/Objects" unique_id=284341711]
+position = Vector2(3777, 431)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+
+[node name="Object75" type="Sprite2D" parent="Layer1/Objects" unique_id=1407902906]
+position = Vector2(2362, 129)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/32"
+
+[node name="Object13" type="Sprite2D" parent="Layer1/Objects" unique_id=1835160841]
+position = Vector2(1381, 290)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/20"
+z = 1
+
+[node name="Object55" type="Sprite2D" parent="Layer1/Objects" unique_id=1562842921]
+position = Vector2(931, 66)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/4"
+z = 1
+z_m = 26
+
+[node name="Object60" type="Sprite2D" parent="Layer1/Objects" unique_id=766476881]
+position = Vector2(2817, 309)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/22"
+z = 1
+
+[node name="Object61" type="Sprite2D" parent="Layer1/Objects" unique_id=1640702368]
+position = Vector2(2885, 309)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/21"
+z = 1
+
+[node name="Object63" type="Sprite2D" parent="Layer1/Objects" unique_id=524923006]
+position = Vector2(2643, 309)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/23"
+z = 1
 
 [node name="Object2" type="Sprite2D" parent="Layer1/Objects" unique_id=947678459]
 position = Vector2(3879, 378)
@@ -1137,33 +1191,171 @@ object_set_name = "obj_houseGS"
 animation_path = "house17/basic/0"
 z = 2
 
-[node name="Object3" type="Sprite2D" parent="Layer1/Objects" unique_id=1351841928]
-position = Vector2(2772, 319)
+[node name="Object54" type="Sprite2D" parent="Layer1/Objects" unique_id=1133574287]
+position = Vector2(946, 88)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/10"
-z = 6
+animation_path = "grassySoil/nature/4"
+z = 2
+z_m = 26
 
-[node name="Object4" type="Sprite2D" parent="Layer1/Objects" unique_id=1693396897]
-position = Vector2(4478, 386)
+[node name="Object58" type="Sprite2D" parent="Layer1/Objects" unique_id=1973663263]
+position = Vector2(4503, 410)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/13"
+z = 2
+
+[node name="Object59" type="Sprite2D" parent="Layer1/Objects" unique_id=623228457]
+position = Vector2(2715, 279)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/20"
+z = 2
+
+[node name="Object73" type="Sprite2D" parent="Layer1/Objects" unique_id=293476504]
+position = Vector2(2838, 248)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/31"
+z = 2
+
+[node name="Object1" type="Sprite2D" parent="Layer1/Objects" unique_id=2041464655]
+position = Vector2(3878, 283)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house17/basic/1"
+z = 3
+
+[node name="Object9" type="Sprite2D" parent="Layer1/Objects" unique_id=1482870477]
+position = Vector2(4345, 376)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house8/basic/0"
+z = 3
+
+[node name="Object12" type="Sprite2D" parent="Layer1/Objects" unique_id=1770489128]
+position = Vector2(1177, 275)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/16"
+z = 3
+
+[node name="Object14" type="Sprite2D" parent="Layer1/Objects" unique_id=1601511856]
+position = Vector2(1707, 257)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house0/basic/0"
+z = 3
+
+[node name="Object21" type="Sprite2D" parent="Layer1/Objects" unique_id=1382716814]
+position = Vector2(2027, 309)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/3"
+z = 3
+
+[node name="Object24" type="Sprite2D" parent="Layer1/Objects" unique_id=1952304263]
+position = Vector2(3812, 381)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_door"
+animation_path = "grassySoil/window/5"
+z = 3
+
+[node name="Object28" type="Sprite2D" parent="Layer1/Objects" unique_id=1407941195]
+position = Vector2(1120, 122)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/5"
+z = 3
+z_m = 23
+
+[node name="Object32" type="Sprite2D" parent="Layer1/Objects" unique_id=865296833]
+position = Vector2(410, 20)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house18/basic/5"
+z = 3
+
+[node name="Object33" type="Sprite2D" parent="Layer1/Objects" unique_id=532151966]
+position = Vector2(5168, 59)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/43"
+z = 3
+z_m = 29
+
+[node name="Object36" type="Sprite2D" parent="Layer1/Objects" unique_id=297414099]
+position = Vector2(4570, 448)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/8"
-z = 7
+z = 3
 
-[node name="Object5" type="Sprite2D" parent="Layer1/Objects" unique_id=1476560729]
-position = Vector2(4448, 222)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_house"
-animation_path = "grassySoil/chimney/0"
-z = 5
-
-[node name="Object6" type="Sprite2D" parent="Layer1/Objects" unique_id=1442767525]
-position = Vector2(372, 176)
+[node name="Object37" type="Sprite2D" parent="Layer1/Objects" unique_id=1363430195]
+position = Vector2(1302, 60)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/19"
-z = 6
+animation_path = "grassySoil/market/43"
+z = 3
+z_m = 27
+
+[node name="Object40" type="Sprite2D" parent="Layer1/Objects" unique_id=729020594]
+position = Vector2(-220, 186)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/15"
+z = 3
+
+[node name="Object51" type="Sprite2D" parent="Layer1/Objects" unique_id=112207698]
+position = Vector2(4097, 416)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/8"
+z = 3
+
+[node name="Object52" type="Sprite2D" parent="Layer1/Objects" unique_id=158505668]
+position = Vector2(937, 74)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/3"
+z = 3
+z_m = 26
+
+[node name="Object65" type="Sprite2D" parent="Layer1/Objects" unique_id=115734596]
+position = Vector2(2803, 319)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/50"
+z = 3
+
+[node name="Object71" type="Sprite2D" parent="Layer1/Objects" unique_id=725815376]
+position = Vector2(2798, 248)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/47"
+z = 3
+
+[node name="Object72" type="Sprite2D" parent="Layer1/Objects" unique_id=1870824659]
+position = Vector2(2817, 250)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/30"
+z = 3
+
+[node name="Object74" type="Sprite2D" parent="Layer1/Objects" unique_id=1841041895]
+position = Vector2(4500, 447)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/8"
+z = 3
+
+[node name="Object0" type="Sprite2D" parent="Layer1/Objects" unique_id=1684491642]
+position = Vector2(4397, 393)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_door"
+animation_path = "grassySoil/window/1"
+z = 4
 
 [node name="Object7" type="Sprite2D" parent="Layer1/Objects" unique_id=470073338]
 position = Vector2(1100, 129)
@@ -1173,102 +1365,12 @@ animation_path = "grassySoil/nature/6"
 z = 4
 z_m = 23
 
-[node name="Object8" type="Sprite2D" parent="Layer1/Objects" unique_id=605860499]
-position = Vector2(1803, 296)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_house"
-animation_path = "grassySoil/accessory/0"
-z = 5
-
-[node name="Object9" type="Sprite2D" parent="Layer1/Objects" unique_id=1482870477]
-position = Vector2(4345, 376)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house8/basic/0"
-z = 3
-
 [node name="Object10" type="Sprite2D" parent="Layer1/Objects" unique_id=1343247593]
 position = Vector2(4342, 295)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_houseGS"
 animation_path = "house8/basic/1"
 z = 4
-
-[node name="Object11" type="Sprite2D" parent="Layer1/Objects" unique_id=1328853146]
-position = Vector2(4489, 399)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/18"
-z = 6
-
-[node name="Object12" type="Sprite2D" parent="Layer1/Objects" unique_id=1770489128]
-position = Vector2(1177, 275)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/16"
-z = 3
-
-[node name="Object13" type="Sprite2D" parent="Layer1/Objects" unique_id=1835160841]
-position = Vector2(1381, 290)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/20"
-z = 1
-
-[node name="Object14" type="Sprite2D" parent="Layer1/Objects" unique_id=1601511856]
-position = Vector2(1707, 257)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house0/basic/0"
-z = 3
-
-[node name="Object15" type="Sprite2D" parent="Layer1/Objects" unique_id=1884696127]
-position = Vector2(1697, 206)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house0/basic/1"
-z = 5
-
-[node name="Object16" type="Sprite2D" parent="Layer1/Objects" unique_id=794602062]
-position = Vector2(1746, 98)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house0/basic/2"
-z = 6
-
-[node name="Object17" type="Sprite2D" parent="Layer1/Objects" unique_id=1303100042]
-position = Vector2(1715, 55)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house0/basic/3"
-z = 7
-
-[node name="Object18" type="Sprite2D" parent="Layer1/Objects" unique_id=2049595473]
-position = Vector2(1740, 169)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house0/deco/0"
-z = 7
-
-[node name="Object19" type="Sprite2D" parent="Layer1/Objects" unique_id=1632235276]
-position = Vector2(49, 213)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_guide"
-animation_path = "common/sign/0"
-z = 5
-
-[node name="Object20" type="Sprite2D" parent="Layer1/Objects" unique_id=2075343829]
-position = Vector2(4001, 412)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "darkWood/nature/9"
-
-[node name="Object21" type="Sprite2D" parent="Layer1/Objects" unique_id=1382716814]
-position = Vector2(2027, 309)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/3"
-z = 3
 
 [node name="Object22" type="Sprite2D" parent="Layer1/Objects" unique_id=1919087660]
 position = Vector2(4303, 408)
@@ -1283,13 +1385,6 @@ script = ExtResource("9_ytjpo")
 object_set_name = "obj_door"
 animation_path = "grassySoil/door/22"
 z = 4
-
-[node name="Object24" type="Sprite2D" parent="Layer1/Objects" unique_id=1952304263]
-position = Vector2(3812, 381)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_door"
-animation_path = "grassySoil/window/5"
-z = 3
 
 [node name="Object25" type="Sprite2D" parent="Layer1/Objects" unique_id=76052850]
 position = Vector2(3795, 222)
@@ -1313,14 +1408,6 @@ animation_path = "grassySoil/nature/6"
 z = 4
 z_m = 23
 
-[node name="Object28" type="Sprite2D" parent="Layer1/Objects" unique_id=1407941195]
-position = Vector2(1120, 122)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/5"
-z = 3
-z_m = 23
-
 [node name="Object29" type="Sprite2D" parent="Layer1/Objects" unique_id=203921550]
 position = Vector2(1574, 289)
 script = ExtResource("9_ytjpo")
@@ -1328,83 +1415,12 @@ object_set_name = "obj_door"
 animation_path = "grassySoil/door/0"
 z = 4
 
-[node name="Object30" type="Sprite2D" parent="Layer1/Objects" unique_id=421735323]
-position = Vector2(4253, 419)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-
-[node name="Object31" type="Sprite2D" parent="Layer1/Objects" unique_id=284341711]
-position = Vector2(3777, 431)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-
-[node name="Object32" type="Sprite2D" parent="Layer1/Objects" unique_id=865296833]
-position = Vector2(410, 20)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house18/basic/5"
-z = 3
-
-[node name="Object33" type="Sprite2D" parent="Layer1/Objects" unique_id=532151966]
-position = Vector2(5168, 59)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/43"
-z = 3
-z_m = 29
-
-[node name="Object34" type="Sprite2D" parent="Layer1/Objects" unique_id=323335448]
-position = Vector2(1883, 297)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/26"
-z = 6
-
 [node name="Object35" type="Sprite2D" parent="Layer1/Objects" unique_id=554642856]
 position = Vector2(317, -160)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_houseGS"
 animation_path = "house18/basic/3"
 z = 4
-
-[node name="Object36" type="Sprite2D" parent="Layer1/Objects" unique_id=297414099]
-position = Vector2(4570, 448)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/8"
-z = 3
-
-[node name="Object37" type="Sprite2D" parent="Layer1/Objects" unique_id=1363430195]
-position = Vector2(1302, 60)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/43"
-z = 3
-z_m = 27
-
-[node name="Object38" type="Sprite2D" parent="Layer1/Objects" unique_id=981679857]
-position = Vector2(4443, 342)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/20"
-z = 7
-
-[node name="Object39" type="Sprite2D" parent="Layer1/Objects" unique_id=1084215342]
-position = Vector2(5402, -196)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/19"
-z = 6
-z_m = 42
-
-[node name="Object40" type="Sprite2D" parent="Layer1/Objects" unique_id=729020594]
-position = Vector2(-220, 186)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/15"
-z = 3
 
 [node name="Object41" type="Sprite2D" parent="Layer1/Objects" unique_id=877114780]
 position = Vector2(-253, 140)
@@ -1427,12 +1443,55 @@ object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/13"
 z = 4
 
-[node name="Object44" type="Sprite2D" parent="Layer1/Objects" unique_id=997159840]
-position = Vector2(1904, 282)
+[node name="Object48" type="Sprite2D" parent="Layer1/Objects" unique_id=1865273059]
+position = Vector2(290, 230)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/27"
-z = 7
+animation_path = "grassySoil/nature/13"
+z = 4
+
+[node name="Object53" type="Sprite2D" parent="Layer1/Objects" unique_id=1667874162]
+position = Vector2(906, 74)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/4"
+z = 4
+z_m = 26
+
+[node name="Object66" type="Sprite2D" parent="Layer1/Objects" unique_id=1376400964]
+position = Vector2(2835, 319)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/50"
+z = 4
+
+[node name="Object5" type="Sprite2D" parent="Layer1/Objects" unique_id=1476560729]
+position = Vector2(4448, 222)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_house"
+animation_path = "grassySoil/chimney/0"
+z = 5
+
+[node name="Object8" type="Sprite2D" parent="Layer1/Objects" unique_id=605860499]
+position = Vector2(1803, 296)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_house"
+animation_path = "grassySoil/accessory/0"
+z = 5
+
+[node name="Object15" type="Sprite2D" parent="Layer1/Objects" unique_id=1884696127]
+position = Vector2(1697, 206)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house0/basic/1"
+z = 5
+
+[node name="Object19" type="Sprite2D" parent="Layer1/Objects" unique_id=1632235276]
+position = Vector2(49, 213)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_guide"
+animation_path = "common/sign/0"
+z = 5
 
 [node name="Object45" type="Sprite2D" parent="Layer1/Objects" unique_id=1514184334]
 position = Vector2(301, 241)
@@ -1448,27 +1507,6 @@ object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/24"
 z = 5
 
-[node name="Object47" type="Sprite2D" parent="Layer1/Objects" unique_id=1876414152]
-position = Vector2(337, 260)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/23"
-z = 6
-
-[node name="Object48" type="Sprite2D" parent="Layer1/Objects" unique_id=1865273059]
-position = Vector2(290, 230)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 4
-
-[node name="Object49" type="Sprite2D" parent="Layer1/Objects" unique_id=1345054880]
-position = Vector2(316, 150)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/21"
-z = 7
-
 [node name="Object50" type="Sprite2D" parent="Layer1/Objects" unique_id=382042201]
 position = Vector2(1109, 101)
 script = ExtResource("9_ytjpo")
@@ -1476,45 +1514,6 @@ object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/20"
 z = 5
 z_m = 23
-
-[node name="Object51" type="Sprite2D" parent="Layer1/Objects" unique_id=112207698]
-position = Vector2(4097, 416)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/8"
-z = 3
-
-[node name="Object52" type="Sprite2D" parent="Layer1/Objects" unique_id=158505668]
-position = Vector2(937, 74)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/3"
-z = 3
-z_m = 26
-
-[node name="Object53" type="Sprite2D" parent="Layer1/Objects" unique_id=1667874162]
-position = Vector2(906, 74)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/4"
-z = 4
-z_m = 26
-
-[node name="Object54" type="Sprite2D" parent="Layer1/Objects" unique_id=1133574287]
-position = Vector2(946, 88)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/4"
-z = 2
-z_m = 26
-
-[node name="Object55" type="Sprite2D" parent="Layer1/Objects" unique_id=1562842921]
-position = Vector2(931, 66)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/4"
-z = 1
-z_m = 26
 
 [node name="Object56" type="Sprite2D" parent="Layer1/Objects" unique_id=823325615]
 position = Vector2(922, 17)
@@ -1531,68 +1530,12 @@ object_set_name = "obj_acc1"
 animation_path = "darkWood/nature/20"
 z = 5
 
-[node name="Object58" type="Sprite2D" parent="Layer1/Objects" unique_id=1973663263]
-position = Vector2(4503, 410)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/13"
-z = 2
-
-[node name="Object59" type="Sprite2D" parent="Layer1/Objects" unique_id=623228457]
-position = Vector2(2715, 279)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/20"
-z = 2
-
-[node name="Object60" type="Sprite2D" parent="Layer1/Objects" unique_id=766476881]
-position = Vector2(2817, 309)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/22"
-z = 1
-
-[node name="Object61" type="Sprite2D" parent="Layer1/Objects" unique_id=1640702368]
-position = Vector2(2885, 309)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/21"
-z = 1
-
 [node name="Object62" type="Sprite2D" parent="Layer1/Objects" unique_id=906307163]
 position = Vector2(4433, 450)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/8"
 z = 5
-
-[node name="Object63" type="Sprite2D" parent="Layer1/Objects" unique_id=524923006]
-position = Vector2(2643, 309)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/23"
-z = 1
-
-[node name="Object64" type="Sprite2D" parent="Layer1/Objects" unique_id=816044238]
-position = Vector2(2899, 319)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/50"
-z = 7
-
-[node name="Object65" type="Sprite2D" parent="Layer1/Objects" unique_id=115734596]
-position = Vector2(2803, 319)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/50"
-z = 3
-
-[node name="Object66" type="Sprite2D" parent="Layer1/Objects" unique_id=1376400964]
-position = Vector2(2835, 319)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/50"
-z = 4
 
 [node name="Object67" type="Sprite2D" parent="Layer1/Objects" unique_id=1316341514]
 position = Vector2(2867, 319)
@@ -1608,53 +1551,62 @@ object_set_name = "obj_acc1"
 animation_path = "grassySoil/market/38"
 z = 5
 
+[node name="Object3" type="Sprite2D" parent="Layer1/Objects" unique_id=1351841928]
+position = Vector2(2772, 319)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/10"
+z = 6
+
+[node name="Object6" type="Sprite2D" parent="Layer1/Objects" unique_id=1442767525]
+position = Vector2(372, 176)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/19"
+z = 6
+
+[node name="Object11" type="Sprite2D" parent="Layer1/Objects" unique_id=1328853146]
+position = Vector2(4489, 399)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/18"
+z = 6
+
+[node name="Object16" type="Sprite2D" parent="Layer1/Objects" unique_id=794602062]
+position = Vector2(1746, 98)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house0/basic/2"
+z = 6
+
+[node name="Object34" type="Sprite2D" parent="Layer1/Objects" unique_id=323335448]
+position = Vector2(1883, 297)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/26"
+z = 6
+
+[node name="Object39" type="Sprite2D" parent="Layer1/Objects" unique_id=1084215342]
+position = Vector2(5402, -196)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/19"
+z = 6
+z_m = 42
+
+[node name="Object47" type="Sprite2D" parent="Layer1/Objects" unique_id=1876414152]
+position = Vector2(337, 260)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/23"
+z = 6
+
 [node name="Object69" type="Sprite2D" parent="Layer1/Objects" unique_id=731444133]
 position = Vector2(2859, 273)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/market/35"
 z = 6
-
-[node name="Object70" type="Sprite2D" parent="Layer1/Objects" unique_id=442981344]
-position = Vector2(2893, 282)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/36"
-z = 7
-
-[node name="Object71" type="Sprite2D" parent="Layer1/Objects" unique_id=725815376]
-position = Vector2(2798, 248)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/47"
-z = 3
-
-[node name="Object72" type="Sprite2D" parent="Layer1/Objects" unique_id=1870824659]
-position = Vector2(2817, 250)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/30"
-z = 3
-
-[node name="Object73" type="Sprite2D" parent="Layer1/Objects" unique_id=293476504]
-position = Vector2(2838, 248)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/31"
-z = 2
-
-[node name="Object74" type="Sprite2D" parent="Layer1/Objects" unique_id=1841041895]
-position = Vector2(4500, 447)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/8"
-z = 3
-
-[node name="Object75" type="Sprite2D" parent="Layer1/Objects" unique_id=1407902906]
-position = Vector2(2362, 129)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/32"
 
 [node name="Object76" type="Sprite2D" parent="Layer1/Objects" unique_id=1108829950]
 position = Vector2(238, 259)
@@ -1663,12 +1615,61 @@ object_set_name = "obj_acc1"
 animation_path = "grassySoil/artificiality/35"
 z = 6
 
-[node name="Object77" type="Sprite2D" parent="Layer1/Objects" unique_id=178887197]
-position = Vector2(2543, 319)
+[node name="Object4" type="Sprite2D" parent="Layer1/Objects" unique_id=1693396897]
+position = Vector2(4478, 386)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/35"
-z = 10
+animation_path = "grassySoil/nature/8"
+z = 7
+
+[node name="Object17" type="Sprite2D" parent="Layer1/Objects" unique_id=1303100042]
+position = Vector2(1715, 55)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house0/basic/3"
+z = 7
+
+[node name="Object18" type="Sprite2D" parent="Layer1/Objects" unique_id=2049595473]
+position = Vector2(1740, 169)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house0/deco/0"
+z = 7
+
+[node name="Object38" type="Sprite2D" parent="Layer1/Objects" unique_id=981679857]
+position = Vector2(4443, 342)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/20"
+z = 7
+
+[node name="Object44" type="Sprite2D" parent="Layer1/Objects" unique_id=997159840]
+position = Vector2(1904, 282)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/27"
+z = 7
+
+[node name="Object49" type="Sprite2D" parent="Layer1/Objects" unique_id=1345054880]
+position = Vector2(316, 150)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/21"
+z = 7
+
+[node name="Object64" type="Sprite2D" parent="Layer1/Objects" unique_id=816044238]
+position = Vector2(2899, 319)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/50"
+z = 7
+
+[node name="Object70" type="Sprite2D" parent="Layer1/Objects" unique_id=442981344]
+position = Vector2(2893, 282)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/36"
+z = 7
 
 [node name="Object78" type="Sprite2D" parent="Layer1/Objects" unique_id=778207458]
 position = Vector2(2314, 95)
@@ -1683,6 +1684,13 @@ properties = {
 "r": 0,
 "timeScale": 100
 }
+
+[node name="Object77" type="Sprite2D" parent="Layer1/Objects" unique_id=178887197]
+position = Vector2(2543, 319)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/35"
+z = 10
 
 [node name="Tiles" type="Node2D" parent="Layer1" unique_id=401626132]
 
@@ -1710,6 +1718,7 @@ rendering_quadrant_size = 1
 
 [node name="Npc0" parent="Layer1/Life" unique_id=520909873 instance=ExtResource("14_2476l")]
 position = Vector2(127, 274)
+speeches = Array[String]([])
 spawn_y = 273
 foothold_id = 142
 range_left = 77
@@ -1717,6 +1726,7 @@ range_right = 177
 
 [node name="Npc1" parent="Layer1/Life" unique_id=28166328 instance=ExtResource("15_rhwtj")]
 position = Vector2(1574, 334)
+speeches = Array[String]([])
 spawn_id = 1
 spawn_y = 333
 foothold_id = 124
@@ -1725,6 +1735,7 @@ range_right = 1624
 
 [node name="Npc5" parent="Layer1/Life" unique_id=43899032 instance=ExtResource("16_1vtd8")]
 position = Vector2(2618, 334)
+speeches = Array[String]([])
 spawn_id = 5
 spawn_y = 331
 foothold_id = 153
@@ -1733,6 +1744,7 @@ range_right = 2668
 
 [node name="Npc6" parent="Layer1/Life" unique_id=137777675 instance=ExtResource("17_pq7rh")]
 position = Vector2(4206, 454)
+speeches = Array[String]([])
 spawn_id = 6
 spawn_y = 446
 foothold_id = 157
@@ -1741,6 +1753,7 @@ range_right = 4256
 
 [node name="Npc7" parent="Layer1/Life" unique_id=2128201089 instance=ExtResource("18_irmdp")]
 position = Vector2(2153, 334)
+speeches = Array[String]([])
 spawn_id = 7
 spawn_y = 329
 foothold_id = 132
@@ -1750,6 +1763,7 @@ range_right = 2203
 [node name="Npc8" parent="Layer1/Life" unique_id=949761206 instance=ExtResource("19_fq1ui")]
 position = Vector2(3855, 454)
 scale = Vector2(-1, 1)
+speeches = Array[String]([])
 spawn_id = 8
 spawn_y = 449
 foothold_id = 115
@@ -1757,7 +1771,9 @@ range_left = 3805
 range_right = 3905
 
 [node name="Npc9" parent="Layer1/Life" unique_id=571995884 instance=ExtResource("20_5kq5u")]
+visible = false
 position = Vector2(-48, 94)
+speeches = Array[String]([])
 spawn_id = 9
 spawn_y = 85
 foothold_id = 168
@@ -1767,6 +1783,7 @@ range_right = 2
 [node name="Npc10" parent="Layer1/Life" unique_id=1599610617 instance=ExtResource("21_knghw")]
 position = Vector2(4009, 454)
 scale = Vector2(-1, 1)
+speeches = Array[String]([])
 spawn_id = 10
 spawn_y = 448
 foothold_id = 163
@@ -1774,7 +1791,9 @@ range_left = 3959
 range_right = 4059
 
 [node name="Npc11" parent="Layer1/Life" unique_id=2142593939 instance=ExtResource("22_badqd")]
+visible = false
 position = Vector2(1121, 154)
+speeches = Array[String]([])
 spawn_id = 11
 spawn_y = 131
 foothold_id = 263
@@ -1800,6 +1819,13 @@ object_set_name = "obj_acc1"
 animation_path = "woodMarble/artificiality/1"
 z_m = 2
 
+[node name="Object23" type="Sprite2D" parent="Layer2/Objects" unique_id=1658384774]
+position = Vector2(4951, 576)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 3
+
 [node name="Object2" type="Sprite2D" parent="Layer2/Objects" unique_id=588412228]
 position = Vector2(3758, 666)
 script = ExtResource("9_ytjpo")
@@ -1815,6 +1841,14 @@ object_set_name = "obj_acc1"
 animation_path = "woodMarble/artificiality/2"
 z = 1
 z_m = 2
+
+[node name="Object11" type="Sprite2D" parent="Layer2/Objects" unique_id=821409859]
+position = Vector2(4952, 629)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 3
 
 [node name="Object4" type="Sprite2D" parent="Layer2/Objects" unique_id=755209697]
 position = Vector2(5370, 145)
@@ -1848,38 +1882,6 @@ animation_path = "ladder/0/2"
 z = 3
 z_m = 10
 
-[node name="Object8" type="Sprite2D" parent="Layer2/Objects" unique_id=1814158382]
-position = Vector2(5381, 209)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/nature/0"
-z = 4
-z_m = 20
-
-[node name="Object9" type="Sprite2D" parent="Layer2/Objects" unique_id=1540727643]
-position = Vector2(5362, 176)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/nature/1"
-z = 4
-z_m = 20
-
-[node name="Object10" type="Sprite2D" parent="Layer2/Objects" unique_id=1407142490]
-position = Vector2(5388, 323)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/nature/2"
-z = 4
-z_m = 10
-
-[node name="Object11" type="Sprite2D" parent="Layer2/Objects" unique_id=821409859]
-position = Vector2(4952, 629)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 3
-
 [node name="Object12" type="Sprite2D" parent="Layer2/Objects" unique_id=1258399038]
 position = Vector2(5370, 284)
 script = ExtResource("9_ytjpo")
@@ -1895,14 +1897,6 @@ object_set_name = "obj_connect"
 animation_path = "ladder/0/3"
 z = 3
 z_m = 10
-
-[node name="Object14" type="Sprite2D" parent="Layer2/Objects" unique_id=1356224541]
-position = Vector2(5357, 278)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/nature/3"
-z = 4
-z_m = 16
 
 [node name="Object15" type="Sprite2D" parent="Layer2/Objects" unique_id=1092788807]
 position = Vector2(3398, 117)
@@ -1944,6 +1938,46 @@ animation_path = "ladder/2/2"
 z = 3
 z_m = 15
 
+[node name="Object24" type="Sprite2D" parent="Layer2/Objects" unique_id=1413789292]
+position = Vector2(3398, 157)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_connect"
+animation_path = "ladder/2/1"
+z = 3
+z_m = 21
+
+[node name="Object8" type="Sprite2D" parent="Layer2/Objects" unique_id=1814158382]
+position = Vector2(5381, 209)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/nature/0"
+z = 4
+z_m = 20
+
+[node name="Object9" type="Sprite2D" parent="Layer2/Objects" unique_id=1540727643]
+position = Vector2(5362, 176)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/nature/1"
+z = 4
+z_m = 20
+
+[node name="Object10" type="Sprite2D" parent="Layer2/Objects" unique_id=1407142490]
+position = Vector2(5388, 323)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/nature/2"
+z = 4
+z_m = 10
+
+[node name="Object14" type="Sprite2D" parent="Layer2/Objects" unique_id=1356224541]
+position = Vector2(5357, 278)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/nature/3"
+z = 4
+z_m = 16
+
 [node name="Object20" type="Sprite2D" parent="Layer2/Objects" unique_id=94724661]
 position = Vector2(3389, 200)
 script = ExtResource("9_ytjpo")
@@ -1968,21 +2002,6 @@ animation_path = "woodMarble/nature/3"
 z = 4
 z_m = 15
 
-[node name="Object23" type="Sprite2D" parent="Layer2/Objects" unique_id=1658384774]
-position = Vector2(4951, 576)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 3
-
-[node name="Object24" type="Sprite2D" parent="Layer2/Objects" unique_id=1413789292]
-position = Vector2(3398, 157)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_connect"
-animation_path = "ladder/2/1"
-z = 3
-z_m = 21
-
 [node name="Tiles" type="Node2D" parent="Layer2" unique_id=1849226506]
 
 [node name="Life" type="Node2D" parent="Layer2" unique_id=1443530812]
@@ -2000,21 +2019,53 @@ animation_path = "grassySoil/market/20"
 z = 2
 z_m = 12
 
-[node name="Object1" type="Sprite2D" parent="Layer3/Objects" unique_id=1033255530]
-position = Vector2(727, -222)
+[node name="Object7" type="Sprite2D" parent="Layer3/Objects" unique_id=1404448948]
+position = Vector2(1336, 320)
 script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house18/basic/4"
-z = 4
-z_m = 18
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/18"
+z = 2
+z_m = 12
 
-[node name="Object2" type="Sprite2D" parent="Layer3/Objects" unique_id=1368003956]
-position = Vector2(662, 207)
+[node name="Object17" type="Sprite2D" parent="Layer3/Objects" unique_id=360495694]
+position = Vector2(6294, 436)
 script = ExtResource("9_ytjpo")
-object_set_name = "obj_houseGS"
-animation_path = "house18/basic/7"
-z = 4
-z_m = 18
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/21"
+z = 2
+z_m = 6
+
+[node name="Object18" type="Sprite2D" parent="Layer3/Objects" unique_id=24294080]
+position = Vector2(6230, 436)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/22"
+z = 2
+z_m = 6
+
+[node name="Object19" type="Sprite2D" parent="Layer3/Objects" unique_id=962207852]
+position = Vector2(6138, 436)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/22"
+z = 2
+z_m = 6
+
+[node name="Object20" type="Sprite2D" parent="Layer3/Objects" unique_id=1201024563]
+position = Vector2(6047, 436)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/22"
+z = 2
+z_m = 6
+
+[node name="Object21" type="Sprite2D" parent="Layer3/Objects" unique_id=857889713]
+position = Vector2(5983, 435)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/market/23"
+z = 2
+z_m = 6
 
 [node name="Object3" type="Sprite2D" parent="Layer3/Objects" unique_id=656084126]
 position = Vector2(606, 42)
@@ -2032,28 +2083,12 @@ animation_path = "grassySoil/nature/18"
 z = 3
 z_m = 12
 
-[node name="Object5" type="Sprite2D" parent="Layer3/Objects" unique_id=521974978]
-position = Vector2(1281, 321)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/18"
-z = 4
-z_m = 12
-
 [node name="Object6" type="Sprite2D" parent="Layer3/Objects" unique_id=2067438107]
 position = Vector2(1308, 321)
 script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/18"
 z = 3
-z_m = 12
-
-[node name="Object7" type="Sprite2D" parent="Layer3/Objects" unique_id=1404448948]
-position = Vector2(1336, 320)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/nature/18"
-z = 2
 z_m = 12
 
 [node name="Object8" type="Sprite2D" parent="Layer3/Objects" unique_id=774758615]
@@ -2112,6 +2147,30 @@ animation_path = "grassySoil/nature/12"
 z = 3
 z_m = 6
 
+[node name="Object1" type="Sprite2D" parent="Layer3/Objects" unique_id=1033255530]
+position = Vector2(727, -222)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house18/basic/4"
+z = 4
+z_m = 18
+
+[node name="Object2" type="Sprite2D" parent="Layer3/Objects" unique_id=1368003956]
+position = Vector2(662, 207)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_houseGS"
+animation_path = "house18/basic/7"
+z = 4
+z_m = 18
+
+[node name="Object5" type="Sprite2D" parent="Layer3/Objects" unique_id=521974978]
+position = Vector2(1281, 321)
+script = ExtResource("9_ytjpo")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/nature/18"
+z = 4
+z_m = 12
+
 [node name="Object15" type="Sprite2D" parent="Layer3/Objects" unique_id=345754117]
 position = Vector2(5538, 252)
 script = ExtResource("9_ytjpo")
@@ -2126,46 +2185,6 @@ script = ExtResource("9_ytjpo")
 object_set_name = "obj_acc1"
 animation_path = "grassySoil/nature/26"
 z = 4
-z_m = 6
-
-[node name="Object17" type="Sprite2D" parent="Layer3/Objects" unique_id=360495694]
-position = Vector2(6294, 436)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/21"
-z = 2
-z_m = 6
-
-[node name="Object18" type="Sprite2D" parent="Layer3/Objects" unique_id=24294080]
-position = Vector2(6230, 436)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/22"
-z = 2
-z_m = 6
-
-[node name="Object19" type="Sprite2D" parent="Layer3/Objects" unique_id=962207852]
-position = Vector2(6138, 436)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/22"
-z = 2
-z_m = 6
-
-[node name="Object20" type="Sprite2D" parent="Layer3/Objects" unique_id=1201024563]
-position = Vector2(6047, 436)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/22"
-z = 2
-z_m = 6
-
-[node name="Object21" type="Sprite2D" parent="Layer3/Objects" unique_id=857889713]
-position = Vector2(5983, 435)
-script = ExtResource("9_ytjpo")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/market/23"
-z = 2
 z_m = 6
 
 [node name="Tiles" type="Node2D" parent="Layer3" unique_id=959227405]
