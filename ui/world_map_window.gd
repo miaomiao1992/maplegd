@@ -64,9 +64,14 @@ static func create() -> WorldMapWindow:
 	if window == null:
 		window = WorldMapWindow.new()
 		window.build_extras()
-	window._frame = Assets.ui_layout(FRAME_UI)
-	window._helper = Assets.ui_layout(HELPER_UI)
+	window.load_art()
 	return window
+
+
+## Loads the frame's and the map helper's layouts.
+func load_art() -> void:
+	_frame = Assets.ui_layout(FRAME_UI)
+	_helper = Assets.ui_layout(HELPER_UI)
 
 
 ## Adds the window's nodes (saved with its scene): "Border0" … "Border7", the title, the image, the spots' and
@@ -266,7 +271,7 @@ func _show_frame(
 	if not marker.visible:
 		return
 	@warning_ignore("integer_division")
-	var frame: SpriteData = QuestWindow._get_frame(animation, now_ms * 1000 / delay_rate)
+	var frame: SpriteData = QuestWindow.get_frame(animation, now_ms * 1000 / delay_rate)
 	marker.texture = frame.texture
 	marker.size = frame.texture.get_size()
 	marker.position = at - Vector2(frame.origin)

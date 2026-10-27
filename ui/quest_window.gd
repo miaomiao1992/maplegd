@@ -349,7 +349,7 @@ func _process(_delta: float) -> void:
 	var now: int = Time.get_ticks_msec()
 	for view: LineView in _line_views:
 		if view.animation != null:
-			var frame: SpriteData = _get_frame(view.animation, now)
+			var frame: SpriteData = get_frame(view.animation, now)
 			if view.icon.texture != frame.texture:
 				view.icon.texture = frame.texture
 				view.icon.size = frame.texture.get_size()
@@ -741,7 +741,7 @@ func _show_state_icon(view: LineView, row: Row, dy: float, shift: float) -> void
 		return
 	_has_animated_icons = true
 	view.animation = animation
-	var frame: SpriteData = _get_frame(animation, Time.get_ticks_msec())
+	var frame: SpriteData = get_frame(animation, Time.get_ticks_msec())
 	UiNodeCanvas.show_texture(
 		view.icon,
 		frame.texture,
@@ -750,7 +750,7 @@ func _show_state_icon(view: LineView, row: Row, dy: float, shift: float) -> void
 
 
 ## [param animation]'s frame at [param time_ms], looping.
-static func _get_frame(animation: SpriteAnimationData, time_ms: int) -> SpriteData:
+static func get_frame(animation: SpriteAnimationData, time_ms: int) -> SpriteData:
 	var total: int = 0
 	for frame: SpriteData in animation.frames:
 		total += maxi(frame.delay, 1)

@@ -299,7 +299,7 @@ func _get_portrait(state: int) -> SpriteAnimationData:
 	if state != 0 and quest.get_complete_npc() != 0:
 		npc_id = quest.get_complete_npc()
 	_portrait_npc = Assets.npc(npc_id if npc_id != 0 else DEFAULT_PORTRAIT_NPC)
-	return NpcDialog._get_portrait_animation(_portrait_npc)
+	return NpcDialog.get_portrait_animation(_portrait_npc)
 
 
 func _show_portrait() -> void:

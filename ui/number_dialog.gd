@@ -82,8 +82,7 @@ static func ask(prompt: String, default: int, low: int, high: int, digits: int =
 	dialog.minimum = low
 	dialog.maximum = high
 	dialog.max_digits = digits
-	dialog._text = str(maxi(default, 0))
-	dialog._set_prompt(prompt)
+	dialog.set_up(prompt, default)
 	return dialog
 
 
@@ -132,6 +131,12 @@ func _ready() -> void:
 	_show_field()
 	(get_node(OK) as TextureButton).pressed.connect(_confirm)
 	(get_node(CANCEL) as TextureButton).pressed.connect(_cancel)
+
+
+## Starts the field at [param default] (never below 0) and shows [param prompt].
+func set_up(prompt: String, default: int) -> void:
+	_text = str(maxi(default, 0))
+	_set_prompt(prompt)
 
 
 ## Shows [param prompt] wrapped into lines (copies of the prompt line), sizing the center piece to them.

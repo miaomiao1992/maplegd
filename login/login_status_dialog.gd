@@ -60,7 +60,7 @@ static func create(text: String) -> LoginStatusDialog:
 	if dialog == null:
 		dialog = LoginStatusDialog.new()
 		dialog.build_extras()
-	dialog._show(text)
+	dialog.show_text(text)
 	return dialog
 
 
@@ -100,7 +100,7 @@ func build_extras() -> void:
 
 
 ## Lays out [param text] and the button's label, and places the box at its start.
-func _show(text: String) -> void:
+func show_text(text: String) -> void:
 	_box = get_node(BOX)
 	var lines: Control = get_node(LINES)
 	var laid: Array = _wrap(_parse(text))

@@ -38,7 +38,7 @@ static func create(key: String, question: bool = false) -> LoginNotice:
 	if notice == null:
 		notice = LoginNotice.new()
 		notice.build_extras()
-	notice._show(key, question)
+	notice.show_key(key, question)
 	return notice
 
 
@@ -66,7 +66,7 @@ func build_extras() -> void:
 
 
 ## Shows text [param key] and lays out OK, or Yes / No for a [param question].
-func _show(key: String, question: bool) -> void:
+func show_key(key: String, question: bool) -> void:
 	_box = get_node(BOX)
 	var sprite: SpriteData = LoginArt.layout().get_canvas("Notice/text/" + key)
 	# A text the art doesn't have falls back to "cannot process the request" (login-screens.md "Notices").

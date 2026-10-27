@@ -44,15 +44,21 @@ static func show_over(
 	var balloon := ChatBalloon.new()
 	balloon.speaker = follow
 	balloon.anchor_offset = offset
-	balloon._duration_ms = duration_ms
-	balloon._sprite = Sprite2D.new()
-	balloon._sprite.centered = false
-	balloon._sprite.texture = ImageTexture.create_from_image(composed["image"])
-	balloon._sprite.position = Vector2(composed["top_left"])
-	balloon.add_child(balloon._sprite)
-	parent.add_child(balloon)
-	balloon._follow()
+	balloon.open_on(parent, composed, duration_ms)
 	return balloon
+
+
+## Shows the drawn balloon [param composed] (from [method compose]) on [param parent] for
+## [param duration_ms], at its speaker.
+func open_on(parent: Node, composed: Dictionary, duration_ms: float) -> void:
+	_duration_ms = duration_ms
+	_sprite = Sprite2D.new()
+	_sprite.centered = false
+	_sprite.texture = ImageTexture.create_from_image(composed["image"])
+	_sprite.position = Vector2(composed["top_left"])
+	add_child(_sprite)
+	parent.add_child(self)
+	_follow()
 
 
 ## Wraps [param text] into lines of at most [param width] pixels, breaking between words where it can

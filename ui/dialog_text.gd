@@ -166,7 +166,7 @@ static func layout(text: String, width: int, margin: int, default_color: int, co
 	state.strict = bool(context.get("npc_layout", false))
 	if state.strict:
 		# The NPC dialog's "#e" bold is antialiased (live 09-43-38 matches the antialiased bake pixel for pixel).
-		state._bold_font = Assets.ui_font(state._font_size, true, "arial", true)
+		state.use_antialiased_bold()
 	var colors: Array = context.get("colors", COLORS)
 	var w_image: Callable = context.get("w_image", Callable())
 	var color: int = default_color
@@ -324,6 +324,11 @@ class _Layout:
 		empty_height = font_height
 		_font = Assets.ui_font(font_size)
 		_bold_font = Assets.ui_font(font_size, true)
+
+
+	## Switches the bold font to the antialiased Arial bake.
+	func use_antialiased_bold() -> void:
+		_bold_font = Assets.ui_font(_font_size, true, "arial", true)
 
 
 	func measure(text: String, bold: bool) -> int:

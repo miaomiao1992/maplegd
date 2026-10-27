@@ -178,7 +178,7 @@ static func create(
 	if dialog == null:
 		dialog = NpcDialog.new()
 		dialog.build_extras()
-	dialog._set_up(npc_id, dialog_type, text, extra, context)
+	dialog.set_up(npc_id, dialog_type, text, extra, context)
 	return dialog
 
 
@@ -307,7 +307,7 @@ func _is_yes_no() -> bool:
 	return type == NpcDialogs.YES_NO or type == NpcDialogs.ACCEPT
 
 
-func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, context: Dictionary) -> void:
+func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, context: Dictionary) -> void:
 	type = dialog_type
 	var input_kind: bool = _is_input()
 	var npc_context: Dictionary = context.duplicate()
@@ -377,7 +377,7 @@ func _set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, con
 ## The NPC's standing frame and its name tag.
 func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
 	var npc: NpcData = Assets.npc(npc_id)
-	_portrait_animation = _get_portrait_animation(npc)
+	_portrait_animation = get_portrait_animation(npc)
 	var frame: SpriteData = _portrait_animation.frames[0] if _portrait_animation != null else null
 	var portrait_size: Vector2i = Vector2i(frame.texture.get_size()) if frame != null else Vector2i.ZERO
 	@warning_ignore("integer_division")
@@ -405,7 +405,7 @@ func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
 ## The portrait's animation (RE 2026-10-22): the NPC's first special action (its image's first child that isn't
 ## info, stand, move or condition*) when it has more than [constant PORTRAIT_SPECIALS] of them, else "stand",
 ## looped with every frame's delay.
-static func _get_portrait_animation(npc: NpcData) -> SpriteAnimationData:
+static func get_portrait_animation(npc: NpcData) -> SpriteAnimationData:
 	if npc == null:
 		return null
 	var shown: SpriteAnimationData = null

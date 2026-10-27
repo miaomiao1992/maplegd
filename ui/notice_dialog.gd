@@ -45,15 +45,14 @@ static func show_text(text: String) -> NoticeDialog:
 	if dialog == null:
 		dialog = NoticeDialog.new()
 		dialog.build_extras()
-	dialog._set_text(text)
+	dialog.lay_out_text(text)
 	return dialog
 
 
 ## A yes / no question showing [param text]; [signal answered] tells the choice.
 static func ask_yes_no(text: String) -> NoticeDialog:
 	var dialog: NoticeDialog = show_text(text)
-	dialog._question = true
-	dialog._set_buttons()
+	dialog.make_question()
 	return dialog
 
 
@@ -98,7 +97,7 @@ func _ready() -> void:
 
 ## Lays [param text] out: its lines (broken at its line breaks and at [constant WRAP_WIDTH]), the window's height,
 ## the frame and the OK button.
-func _set_text(text: String) -> void:
+func lay_out_text(text: String) -> void:
 	var template: UiText = get_node(TEXT_LINE)
 	var lines := PackedStringArray()
 	for paragraph: String in text.replace("\r\n", "\n").split("\n"):
@@ -124,6 +123,12 @@ func _set_text(text: String) -> void:
 		if index > 0:
 			line.name = "Line%d" % (index + 1)
 			template.get_parent().add_child(line)
+
+
+## Turns the notice into a yes / no question: OK and Cancel.
+func make_question() -> void:
+	_question = true
+	_set_buttons()
 
 
 ## Places OK (and, for a question, Cancel) from the bottom-right corner.

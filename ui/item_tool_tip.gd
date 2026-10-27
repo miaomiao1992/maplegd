@@ -231,7 +231,7 @@ var _bold: Font
 var _small: Font
 var _frame: UiLayoutData
 var _dots: UiLayoutData
-## The equipment layout worked out by [method _lay_out].
+## The equipment layout worked out by [method lay_out].
 var _name_lines: Array[String] = []
 ## A pet's centered title rows: [text, color] each (empty for other items).
 var _pet_rows: Array[Array] = []
@@ -258,7 +258,7 @@ static func show_item(
 	tool_tip.item = item_data
 	tool_tip.instance = equip_stats
 	tool_tip.stats = character
-	tool_tip._lay_out()
+	tool_tip.lay_out()
 	return tool_tip
 
 
@@ -338,7 +338,7 @@ func _is_equip() -> bool:
 	return EquipSlots.get_slot(item.id) != 0
 
 
-func _lay_out() -> void:
+func lay_out() -> void:
 	_title_font = Assets.ui_font(14, true)
 	_font = Assets.ui_font(12)
 	# The stat values are antialiased in grayscale live (EQ-11).
