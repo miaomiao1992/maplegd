@@ -5,7 +5,9 @@
 ## (--db: a SQLite file, or a postgres://user:password@host:port/database URL for [PostgresStore]; the
 ## MAPLE_DATABASE_URL environment variable wins over it, so a container's password stays out of its command line;
 ## --channels: how many channels the world has, live CW's 40 by default; --auto-register: an unknown account name
-## logging in makes a new account). The rules (e.g. HP / MP randomization) are in server_rules.cfg ([ServerRules]).
+## logging in makes a new account; --rules=path: the rules file, res://server_rules.cfg by default, so an exported
+## server can read one outside its pack; --stop-file=path: when that file appears, everyone is saved and the process
+## ends, which is how a container's stop signal reaches it, as Godot can't catch signals). The rules (e.g. HP / MP randomization) are in it ([ServerRules]).
 extends Node
 
 ## The game data the server reads.
@@ -14,6 +16,9 @@ const ASSET_ROOT: String = "res://assets_cw"
 const DEFAULT_DATABASE: String = "user://maplestory.db"
 ## The environment variable naming the database (a postgres:// URL or a SQLite path), over --db.
 const DATABASE_URL_VARIABLE: String = "MAPLE_DATABASE_URL"
+## How often the stop file is looked for (ms).
+const STOP_CHECK_MS: int = 1000
+
 ## The most ticks one frame runs to catch up; a longer stall's backlog is dropped (the world runs late rather than
 ## spiraling into ever longer frames).
 const MAX_CATCH_UP_TICKS: int = 10
@@ -23,6 +28,8 @@ var _login: LoginServer
 var _host: NetworkHost
 var _last_ms: int = 0
 var _carry_ms: int = 0
+var _stop_file: String = ""
+var _next_stop_check_ms: int = 0
 
 
 func _ready() -> void:
@@ -31,10 +38,17 @@ func _ready() -> void:
 	var database: String = DEFAULT_DATABASE
 	var channel_count: int = WorldServer.DEFAULT_CHANNELS
 	var auto_register: bool = false
-	ServerRules.load_file()
+	var rules: String = ServerRules.RULES_FILE
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--rules="):
+			rules = argument.trim_prefix("--rules=")
+		elif argument.begins_with("--stop-file="):
+			_stop_file = argument.trim_prefix("--stop-file=")
+	ServerRules.load_file(rules)
+	print("Rules: %s" % rules)
 	# /shutdown and /forceshutdown stop the process (the clients were told to quit first).
 	ServerCommands.on_shutdown = func(_saved: bool) -> void:
-		get_tree().quit()
+		_end_process()
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--port="):
 			port = int(argument.trim_prefix("--port="))
@@ -69,6 +83,11 @@ func _process(_delta: float) -> void:
 	if _host == null:
 		return
 	var now: int = Time.get_ticks_msec()
+	if not _stop_file.is_empty() and now >= _next_stop_check_ms:
+		_next_stop_check_ms = now + STOP_CHECK_MS
+		if FileAccess.file_exists(_stop_file):
+			_stop()
+			return
 	_carry_ms += now - _last_ms
 	_last_ms = now
 	var ticks: int = 0
@@ -82,6 +101,24 @@ func _process(_delta: float) -> void:
 		_login.tick()
 		_world.tick(GameClock.TICK_MS)
 		_host.flush()
+
+
+## The stop file appeared: everyone is saved and the process ends (the file stays: whoever made it clears it).
+func _stop() -> void:
+	print("Stopping: saved %d characters." % _world.save_all())
+	_world.store.close()
+	_world = null
+	_host = null
+	_end_process()
+
+
+## Ends the process (everything is saved by then). Godot 4.8-beta1's Linux export template corrupts its heap while
+## shutting down (it aborts even on a bare --quit), so there the process ends itself at once instead of running the
+## engine's teardown.
+func _end_process() -> void:
+	if OS.has_feature("template") and OS.get_name() == "Linux":
+		OS.kill(OS.get_process_id())
+	get_tree().quit()
 
 
 ## Saves everyone (characters and accounts, like /saveall) before the process ends.

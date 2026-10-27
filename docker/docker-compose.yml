@@ -1,5 +1,6 @@
 # The hosted clone: PostgreSQL and the headless game server.
-# From this folder: copy .env.example to .env (set the password), then
+# From this folder: copy .env.example to .env (set the password), export the "Linux Server" preset to
+# ../../build/server (docker/README.md), then
 #   docker compose up -d --build
 # HeidiSQL: host 127.0.0.1, port 5432, user / password / database from .env.
 name: maplestory
@@ -23,6 +24,47 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  server:
+    build:
+      context: ../../build/server
+      dockerfile_inline: |
+        FROM debian:bookworm-slim
+        WORKDIR /server
+        COPY maplestory_server.x86_64 maplestory_server.pck libgdsqlite.linux.template_release.x86_64.so ./
+        # Godot can't catch signals: on a stop, the script makes the stop file the server watches (it saves, then
+        # quits) and waits for it.
+        COPY <<'EOF' run.sh
+        #!/bin/sh
+        rm -f /tmp/stop
+        trap 'touch /tmp/stop' TERM INT
+        /server/maplestory_server.x86_64 --headless -- --stop-file=/tmp/stop "$$@" &
+        server=$$!
+        wait $$server
+        wait $$server
+        # On a stop the server saves and then ends itself (server_main.gd _stop): a clean exit.
+        [ -e /tmp/stop ] && exit 0
+        EOF
+        RUN chmod +x maplestory_server.x86_64 run.sh
+        EXPOSE 8484/udp
+        ENTRYPOINT ["/server/run.sh"]
+    restart: unless-stopped
+    # A terminal makes Godot flush its log lines at once (docker compose logs).
+    tty: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MAPLE_DATABASE_URL: postgres://${POSTGRES_USER:-maple}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-maplestory}
+    # Logging in with an unknown name makes the account (the user, 2026-10-27).
+    command: ["--port=8484", "--auto-register", "--rules=/config/server_rules.cfg"]
+    volumes:
+      # The project's rules file, read at start (restart the server after editing it).
+      - ../server_rules.cfg:/config/server_rules.cfg:ro
+    ports:
+      - "8484:8484/udp"
+    # /shutdown saves everyone first; a plain stop relies on the 5-minute autosave and the exit save.
+    stop_grace_period: 30s
 
 volumes:
   db-data:

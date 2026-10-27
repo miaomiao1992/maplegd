@@ -80,6 +80,9 @@ var _wait_notice: LoginWaitNotice
 func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
+	# An exported client connects where its client.cfg says (the editor keeps the in-process server).
+	if Field.server_address.is_empty():
+		Field.server_address = ClientConfig.get_server_address()
 	_art = LoginArt.layout()
 	var data: MapData = Assets.login_map()
 	if _art == null or data == null:
