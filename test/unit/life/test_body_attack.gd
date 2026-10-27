@@ -124,26 +124,23 @@ func test_touching_edges_dont_count() -> void:
 ## Away from the mob's motion relative to the character; right when neither moved.
 func test_knockback_direction() -> void:
 	var zero := Vector2i.ZERO
-	assert_eq(BodyAttack.get_knockback(zero, zero, zero, zero, false), Vector2(270, -270))
+	assert_eq(BodyAttack.get_knockback(zero, zero, zero, zero), Vector2(270, -270))
 	assert_eq(
-		BodyAttack.get_knockback(zero, zero, Vector2i(-5, 0), zero, false),
+		BodyAttack.get_knockback(zero, zero, Vector2i(-5, 0), zero),
 		Vector2(-270, -270),
 	)
 	assert_eq(
-		BodyAttack.get_knockback(Vector2i(5, 0), zero, zero, zero, false),
+		BodyAttack.get_knockback(Vector2i(5, 0), zero, zero, zero),
 		Vector2(-270, -270),
 	)
 	assert_eq(
-		BodyAttack.get_knockback(Vector2i(-5, 0), zero, zero, zero, false),
+		BodyAttack.get_knockback(Vector2i(-5, 0), zero, zero, zero),
 		Vector2(270, -270),
 	)
 
 
-## v83 gives no knockback while climbing upwards; CW's touch has no such case.
-func test_climbing_knockback_by_client() -> void:
+## CW knocks back while climbing up too (v83 gave none; recording touch_climbing_cw).
+func test_climbing_up_knocks_back() -> void:
 	var up := Vector2i(0, -3)
 	var zero := Vector2i.ZERO
-	assert_eq(BodyAttack.get_knockback(up, zero, zero, zero, true), Vector2(270, -270))
-	ClientRules.client = ClientRules.Client.V83
-	assert_eq(BodyAttack.get_knockback(up, zero, zero, zero, true), Vector2.ZERO)
-	assert_eq(BodyAttack.get_knockback(Vector2i(0, 3), zero, zero, zero, true), Vector2(270, -270))
+	assert_eq(BodyAttack.get_knockback(up, zero, zero, zero), Vector2(270, -270))

@@ -474,16 +474,10 @@ static func _launch(attack: MobAttackData, now_ms: int, at: Vector2i, facing_lef
 		rise = 0
 		run = 1
 	var drop: float = rise
-	if ClientRules.classic_world:
-		# Classic World compares the slope in floating point, so it caps every slope steeper than the cap
-		# (0x141D18C90).
-		if absf(float(rise) / run) > MAX_SLOPE:
-			drop = signf(rise) * MAX_SLOPE * run
-	else:
-		# v83 divides integers, so it only caps slopes of 1 and steeper (0x66DD59).
-		@warning_ignore("integer_division")
-		if absf(float(rise / run)) > MAX_SLOPE:
-			drop = int(start.y + (run if rise > 0 else -run) * MAX_SLOPE) - start.y
+	# Classic World compares the slope in floating point, so it caps every slope steeper than the cap
+	# (0x141D18C90; v83 0x66DD59 divided integers and only capped slopes of 1 and steeper).
+	if absf(float(rise) / run) > MAX_SLOPE:
+		drop = signf(rise) * MAX_SLOPE * run
 	var length: float = sqrt(run * run + drop * drop)
 	var scale: float = float(attack.reach) / length
 	var bullet := Bullet.new()

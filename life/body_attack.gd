@@ -138,17 +138,14 @@ static func touches(character_area: Rect2i, mob_area: Rect2i) -> bool:
 
 
 ## Returns the knockback impulse for a touch: away from the mob's motion relative to the character since the
-## frame before (to the right when neither moved). v83 gives none while climbing upwards; Classic World's touch
-## has no such case (0x142939E60).
+## frame before (to the right when neither moved), on a ladder or rope too, even climbing up (Classic World
+## 0x142939E60; v83 gave none while climbing up).
 static func get_knockback(
 	character_shown: Vector2i,
 	character_previous: Vector2i,
 	mob_shown: Vector2i,
 	mob_previous: Vector2i,
-	climbing: bool,
 ) -> Vector2:
-	if climbing and not ClientRules.classic_world and character_shown.y - character_previous.y < 0:
-		return Vector2.ZERO
 	var relative: int = (mob_shown.x - mob_previous.x) - (character_shown.x - character_previous.x)
 	return Vector2(KNOCKBACK_SPEED if relative >= 0 else -KNOCKBACK_SPEED, -KNOCKBACK_SPEED)
 

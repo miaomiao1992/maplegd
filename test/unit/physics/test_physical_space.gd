@@ -122,9 +122,6 @@ func test_find_ladder_rope_reaches_20_px_in_cw() -> void:
 	assert_eq(_henesys.find_ladder_rope(3378, 200, 3378, 210).id, 2)
 	assert_null(_henesys.find_ladder_rope(3377, 200, 3377, 210))
 	assert_null(_henesys.find_ladder_rope(3398, 100, 3398, 120), "above the top")
-	ClientRules.client = ClientRules.Client.V83
-	assert_null(_henesys.find_ladder_rope(3378, 200, 3378, 210), "v83 reaches 10 px")
-	assert_eq(_henesys.find_ladder_rope(3388, 200, 3388, 210).id, 2)
 
 
 func test_find_line_block() -> void:
@@ -202,8 +199,6 @@ func test_round_half_up() -> void:
 func test_to_seconds_cw_divides_by_1000() -> void:
 	assert_eq(MovementController.to_seconds(30), 0.03)
 	assert_eq(MovementController.to_seconds(9), 9 / 1000.0)
-	ClientRules.client = ClientRules.Client.V83
-	assert_eq(MovementController.to_seconds(9), 9 * 0.001)
 
 
 func test_move_action_packing() -> void:

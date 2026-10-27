@@ -267,26 +267,20 @@ func test_projectile_without_ball_not_launched() -> void:
 	assert_eq(attacks.bullets.size(), 0)
 
 
-## CW caps any slope steeper than 0.6 in floating point; v83 divides integers and only caps slopes ≥
-## 1.
-func test_projectile_slope_cap_by_client() -> void:
-	var rows: Dictionary = { }
-	for client: ClientRules.Client in [ClientRules.Client.CLASSIC_WORLD, ClientRules.Client.V83]:
-		ClientRules.client = client
-		var ends: Array = []
-		for aim: Vector2i in [
-			Vector2i(-120, 30),
-			Vector2i(-120, 50),
-			Vector2i(-120, 200),
-			Vector2i(50, -30),
-		]:
-			var attacks := MobAttacks.new()
-			attacks.begin(_projectile(), 0, AT, true, aim)
-			ends.append(attacks.bullets[0].end)
-		rows[client] = ends
-	assert_snapshot("life/projectile_slope_ends", rows)
-	# 0.8 slope (rise 80 over 100): CW caps it, v83 keeps it.
-	assert_ne(rows[ClientRules.Client.CLASSIC_WORLD][1], rows[ClientRules.Client.V83][1])
+## CW caps any slope steeper than 0.6 in floating point, the 0.8 one (rise 80 over 100) too (v83 divided integers
+## and only capped slopes ≥ 1; recording attack_drake_rope_cw).
+func test_projectile_slope_cap() -> void:
+	var ends: Array = []
+	for aim: Vector2i in [
+		Vector2i(-120, 30),
+		Vector2i(-120, 50),
+		Vector2i(-120, 200),
+		Vector2i(50, -30),
+	]:
+		var attacks := MobAttacks.new()
+		attacks.begin(_projectile(), 0, AT, true, aim)
+		ends.append(attacks.bullets[0].end)
+	assert_eq(ends, [Vector2i(-277, 124), Vector2i(-277, 124), Vector2i(-277, 124), Vector2i(-320, -30)])
 
 
 func test_area_attack_begin_and_land() -> void:

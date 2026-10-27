@@ -299,10 +299,10 @@ static func round_half_up(value: float) -> int:
 	return int(value + 0.5)
 
 
-## [param milliseconds] in seconds like the client: Classic World divides by 1000.0 (e.g. 0x1409B15B6), v83
-## multiplies by 0.001; the two differ in the last bit for some lengths (9, 13, 18, 26 ms …).
+## [param milliseconds] in seconds like the client: Classic World divides by 1000.0 (e.g. 0x1409B15B6); v83's
+## multiplication by 0.001 differs in the last bit for some lengths (9, 13, 18, 26 ms …).
 static func to_seconds(milliseconds: float) -> float:
-	return milliseconds / 1000.0 if ClientRules.classic_world else milliseconds * 0.001
+	return milliseconds / 1000.0
 
 
 ## Returns the packed move action for the given input (the owner's GetMoveAction); subclasses override it.
@@ -801,7 +801,7 @@ func _collision_detect_float(
 			candidate.is_floor() or candidate.group == space.base_group or candidate.group == group or nothing_below
 		):
 			continue
-		if ClientRules.classic_world and _is_fall_start_excluded(candidate):
+		if _is_fall_start_excluded(candidate):
 			continue
 		var side_start: int = candidate.side_of(x0, y0)
 		var side_end: int = candidate.side_of(x1, y1)
@@ -881,10 +881,6 @@ func _collision_detect_float(
 		else:
 			target = hit_after if hit_after.x1 < hit_after.x2 else hit_before
 			speed = 0.0
-	if not ClientRules.classic_world and fall_start_foothold != null and target == fall_start_foothold:
-		_remaining_ms -= used
-		_record_path(used)
-		return false
 	_remaining_ms -= consumed
 	foothold_speed = speed
 	foothold_distance = clampf(target.distance_of(hit_x, hit_y), 0.0, target.length)
@@ -926,8 +922,8 @@ func _land_rescued(on: Foothold, used: int) -> void:
 
 ## True when [param candidate] can't be landed on after a down-jump (Classic World CollisionDetectFloat
 ## 0x1409E1719-0x1409E17C4): the foothold the jump started from, and, with server feature flag 635 off (its
-## default), that foothold's neighbors unless they are vertical walls, which still block. v83 instead drops the
-## whole tick's hit when it lands on the starting foothold.
+## default), that foothold's neighbors unless they are vertical walls, which still block. (v83 instead dropped the
+## whole tick's hit when it landed on the starting foothold.)
 func _is_fall_start_excluded(candidate: Foothold) -> bool:
 	var start: Foothold = fall_start_foothold
 	if start == null:

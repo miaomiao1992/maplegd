@@ -1,5 +1,7 @@
 ## Replays a recording of the v83 client (tools/sync_test) through the Godot movement and camera, tick for
-## tick, and reports where they differ, under v83's rules.
+## tick, and reports where they differ, under v83's rules. Recordings made with Kaentake's Classic World rules
+## ("client": "gms-v83-cw", tools/sync_test/v83.py CW_RULES) replay under the clone's Classic World rules instead,
+## still with the v83 data.
 ##
 ## The recording holds the client's state after every update and the screen center of every frame. The replay
 ## starts from the first recorded state, feeds each tick the directions the client sampled in it (and a jump
@@ -11,6 +13,10 @@ extends SceneTree
 ## Largest difference treated as equal (the client works in doubles too, so this is only float noise).
 const EPSILON: float = 1e-6
 const V83_ASSETS: String = "res://assets_v83"
+## Recordings of the plain v83 client.
+const V83_CLIENT: String = "gms-v83"
+## Recordings of the v83 client with Kaentake's Classic World rules (cw_rules=1), replayed under the CW rules.
+const V83_CW_RULES_CLIENT: String = "gms-v83-cw"
 ## Loaded directly so the replay works before the editor has registered the class.
 const FieldViewScript: GDScript = preload("res://field/field_view.gd")
 ## Length of one mob simulation step (tentative: mobs seem to be simulated in 90 ms steps).
@@ -58,11 +64,14 @@ func _run() -> void:
 		push_error("Pass the recording: -- <recording.json>")
 		return
 	var recording: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(arguments[0]))
-	if recording.get("client", "") != "gms-v83":
+	var client: String = recording.get("client", "")
+	if client != V83_CLIENT and client != V83_CW_RULES_CLIENT:
 		push_error("Only v83 recordings can be replayed.")
 		return
 	Assets.root = V83_ASSETS
-	ClientRules.client = ClientRules.Client.V83
+	ClientRules.client = ClientRules.Client.CLASSIC_WORLD if client == V83_CW_RULES_CLIENT else ClientRules.Client.V83
+	if ClientRules.classic_world:
+		_report.append("rules: Classic World (client rules: %s)" % ", ".join(recording.get("cw_rules", [])))
 	ScreenResolution.use(ScreenResolution.V83_RESOLUTION)
 	var map: MapData = Assets.map(int(recording.get("map", 104040000)))
 	if map == null:
@@ -143,7 +152,7 @@ func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
 			var shown_previous := Vector2i(before["shown_previous"][0], before["shown_previous"][1])
 			var knockback: Vector2 = BodyAttack.get_knockback(shown, shown_previous,
 					Vector2i(touched["shown"][0], touched["shown"][1]),
-					Vector2i(touched["shown_previous"][0], touched["shown_previous"][1]), int(target["ladder"]) != 0)
+					Vector2i(touched["shown_previous"][0], touched["shown_previous"][1]))
 			if hit:
 				knockbacks[int(target["tick"])] = knockback
 		if touched.is_empty() == recorded_touch:
@@ -240,6 +249,7 @@ func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: in
 	var lines: PackedStringArray = []
 	var first: Dictionary = ticks[0]
 	var controller := PlayerMovementController.new(space)
+	controller.attributes = _shoe_of(first)
 	var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
 	var on_foothold: Foothold = below[0] if first["foothold"] != 0 else null
 	controller.place(roundi(first["x"]), roundi(first["y"]), first["vx"], first["vy"], first["move_action"],
@@ -264,6 +274,7 @@ func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: in
 	var resyncs: int = 0
 	for index: int in range(1, ticks.size()):
 		var target: Dictionary = ticks[index]
+		controller.attributes = _shoe_of(previous)
 		# Leaving the ground upwards is a jump, unless it was a down-jump or a knockback queued the tick before.
 		var jumped: bool = _left_ground_upwards(previous, target) and not _down_jump_presses.has(int(target["tick"]) - 1) \
 				and not _knockbacks.has(int(target["tick"]) - 1)
@@ -398,15 +409,18 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 
 
 ## Finds down-jumps (a take-off at the down-jump hop speed) and returns the ticks their key presses came
-## before: a down-jump leaves the ground on the second tick after the press.
+## before: a down-jump leaves the ground on the second tick after the press. A take-off on a movement-path
+## snap tick has the hop speed rounded to whole px/s.
 func _find_down_jump_presses(ticks: Array) -> Dictionary:
 	var presses: Dictionary = {}
 	var constants: PhysicsConstants = Assets.physics_constants()
 	var hop: float = -constants.jump_speed * MovementController.DOWN_JUMP_FACTOR + constants.gravity_acc * TICK_MS / 1000.0
+	var snapped_hop: int = MovementController.round_half_up(hop)
 	for index: int in range(1, ticks.size()):
 		var before: Dictionary = ticks[index - 1]
 		var after: Dictionary = ticks[index]
-		if before["foothold"] != 0 and after["foothold"] == 0 and after["ladder"] == 0 and absf(after["vy"] - hop) < 1e-6:
+		var hop_speed: bool = absf(after["vy"] - hop) < 1e-6 or after["vy"] == snapped_hop
+		if before["foothold"] != 0 and after["foothold"] == 0 and after["ladder"] == 0 and hop_speed:
 			presses[int(after["tick"]) - 1] = true
 	return presses
 
@@ -507,8 +521,9 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 			elif int(recorded["target"]) == 0 and controller.target != null:
 				controller.set_target(null)
 			var steps: int = 0
-			var matched: bool = false
-			while steps < MAX_MOB_CHUNK_TICKS:
+			# Provoking alone (set_target) can be the whole change, with no AI step.
+			var matched: bool = _mob_matches(controller, recorded)
+			while not matched and steps < MAX_MOB_CHUNK_TICKS:
 				controller.work(MOB_STEP_MS)
 				steps += 1
 				if _mob_matches(controller, recorded):
@@ -776,6 +791,9 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 					if controller != carried:
 						_restore_mob(space, controller, simulated_before)
 						controller.path = MovePath.new()
+					if int(simulated_before["target"]) != 0 and controller == carried and carried.target == null:
+						# Provoked since the last chunk (also by a miss): the chase starts over at once.
+						controller.set_target(chased)
 					controller.target = chased if int(simulated_before["target"]) != 0 else null
 					controller.simulate_chunk()
 					controller.path.send_to(copy, controller.move_ability == MobMovementController.MoveAbility.FLY)
@@ -1035,6 +1053,10 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 	if weapon == null or body == null:
 		return
 	var templates: Dictionary = recording.get("mob_templates", {})
+	# The attack speed clamp is a rule; the action numbers and names are the client's v83 data either way.
+	var scale: float = WeaponAttack.get_delay_scale(weapon)
+	var rules: ClientRules.Client = ClientRules.client
+	ClientRules.client = ClientRules.Client.V83
 	var starts: int = 0
 	var hits: int = 0
 	var mismatches: Array[String] = []
@@ -1065,7 +1087,6 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 		if action != int(tick["user_action"]):
 			mismatches.append("tick %d: attack action %d, client %d" % [tick["tick"], action, tick["user_action"]])
 			continue
-		var scale: float = WeaponAttack.get_delay_scale(weapon)
 		var duration: int = 0
 		for frame: AvatarFrameData in body.get_frames(WeaponAttack.get_action_name(action)):
 			duration += maxi(int(frame.delay * scale), 1)
@@ -1092,6 +1113,7 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 	for line: String in mismatches.slice(0, 8):
 		_report.append("  " + line)
 	_report.append("character attacks: %s" % ("IDENTICAL" if mismatches.is_empty() else "DIVERGED"))
+	ClientRules.client = rules
 
 
 ## Replays the flash after hits (CUser 0x930B27; the recording must hold the client's flash counter): the
@@ -1235,9 +1257,18 @@ func _move_path_phase_after(ticks: Array, index: int) -> int:
 	return 0
 
 
+## The character's shoe in recorded state [param state]: the recorded walk speed (1.2 at Speed 100 under the CW
+## rules), or the defaults for recordings without it (made before 2026-10-26, all at v83's 1.0).
+func _shoe_of(state: Dictionary) -> MovementAttributes:
+	var shoe := MovementAttributes.new()
+	shoe.walk_speed = float(state.get("walk_speed", shoe.walk_speed))
+	return shoe
+
+
 ## Returns a player controller in the recorded state [param state].
 func _restore_player(space: PhysicalSpace, state: Dictionary, move_path_phase_ms: int) -> PlayerMovementController:
 	var controller := PlayerMovementController.new(space)
+	controller.attributes = _shoe_of(state)
 	var below: Array = space.find_foothold_below(roundi(state["x"]), roundi(state["y"]) - 1)
 	var on_foothold: Foothold = below[0] if state["foothold"] != 0 else null
 	controller.place(roundi(state["x"]), roundi(state["y"]), state["vx"], state["vy"], state["move_action"],

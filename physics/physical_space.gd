@@ -6,7 +6,6 @@ extends RefCounted
 const CELL_SIZE: int = 256
 ## How far to the side of a ladder or rope the character can be and still grab it.
 const LADDER_REACH: int = 20
-const V83_LADDER_REACH: int = 10
 ## A cell without footholds (read only, shared by the queries).
 const NO_FOOTHOLDS: Array = []
 
@@ -250,11 +249,10 @@ func find_line_block(x0: int, y0: int, x1: int, y1: int, group: int) -> Array:
 
 
 ## Returns the first ladder or rope crossing the box spanned by the two points, widened by
-## [constant LADDER_REACH] horizontally (Classic World 0x142E673F0: 20 px; v83 0xA45B03: 10 px), or null.
+## [constant LADDER_REACH] horizontally (Classic World 0x142E673F0: 20 px; v83 0xA45B03 had 10 px), or null.
 func find_ladder_rope(x1: int, y1: int, x2: int, y2: int) -> LadderRopeData:
-	var reach: int = LADDER_REACH if ClientRules.classic_world else V83_LADDER_REACH
-	var min_x: int = mini(x1, x2) - reach
-	var max_x: int = maxi(x1, x2) + reach
+	var min_x: int = mini(x1, x2) - LADDER_REACH
+	var max_x: int = maxi(x1, x2) + LADDER_REACH
 	var min_y: int = mini(y1, y2)
 	var max_y: int = maxi(y1, y2)
 	for ladder: LadderRopeData in ladder_ropes:

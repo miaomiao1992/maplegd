@@ -1,16 +1,9 @@
 @tool
 ## Chooses which client's behavior the clone follows wherever the clients differ. Classic World is the default
 ## and is preferred wherever its behavior is known (decomp/notes); v83, which the rest of the clone is built on
-## and verified against, remains selectable for comparing against v83 recordings (debug/sync_replay.gd). Its
-## branches can go once Classic World behavior can be checked against recordings of its own.
-##
-## Under the Classic World rules (where v83 differs):
-## [br]- a mob waits its attack's or skill's afterDelay before it starts another, and each attack keeps its own
-## cooltime;
-## [br]- projectiles aim no steeper than their slope cap for any shallower aim (v83 only caps at 45 degrees and
-## beyond);
-## [br]- a mob attack lands while the hit timer is at or below zero (a miss doesn't protect), once per attack
-## count.
+## and verified against, remains selectable for comparing against v83 recordings (debug/sync_replay.gd). A branch
+## goes once a recording of the v83 client with Kaentake's Classic World rules ("gms-v83-cw",
+## tools/sync_test/cw_rules.md) covers it and passes; the rules covered that way no longer branch.
 class_name ClientRules
 extends RefCounted
 

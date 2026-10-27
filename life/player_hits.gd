@@ -128,7 +128,6 @@ func _on_mob_touched(mob: Mob) -> void:
 		_player.shown_previous,
 		mob.shown_position,
 		mob.shown_previous,
-		_player.controller.ladder_rope != null,
 	)
 	if knockback != Vector2.ZERO and not _rolls_stance():
 		_player.controller.add_impact(knockback.x, knockback.y)
