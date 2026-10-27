@@ -101,9 +101,9 @@ func may_pick_up(drop: DropView) -> bool:
 		var item: ItemData = Assets.item(drop.item_id)
 		if item != null and int(item.info.get("pickUpBlock", 0)) != 0:
 			return false
-	if drop.own_type % 3 == Packet.OWN_FREE or drop.source_id == 0:
+	if drop.own_type % 3 == DropPackets.OWN_FREE or drop.source_id == 0:
 		return true
-	if drop.own_type % 3 == Packet.OWN_OWNER:
+	if drop.own_type % 3 == DropPackets.OWN_OWNER:
 		return field.is_own(drop.owner_id)
 	# A party drop: the party's, and with Pick-Up Rights on "Party Leader" only the leader's while the leader is
 	# here (drops.md 14, 17).

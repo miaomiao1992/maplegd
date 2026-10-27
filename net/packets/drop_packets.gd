@@ -1,4 +1,4 @@
-## Drops' messages (drops.md): the enter and leave types and the builders. The owner types and pickup results
+## Drops' messages (drops.md): the enter, leave and owner types and the builders. The pickup results
 ## stay in [Packet].
 ## The ops stay in [Packet], the op registry.
 class_name DropPackets
@@ -12,6 +12,10 @@ const LEAVE_EXPIRE: int = 0
 const LEAVE_PICKED_UP: int = 2
 ## Picked up by the owner's pet (drops.md 5: character id and pet index): flies to the pet.
 const LEAVE_PET: int = 5
+## Drop owner types: the owner only, the party, anyone.
+const OWN_OWNER: int = 0
+const OWN_PARTY: int = 1
+const OWN_FREE: int = 2
 
 
 ## A drop enters the field: an item (or [param meso] mesos when non-zero) landing at ([param x], [param y]),

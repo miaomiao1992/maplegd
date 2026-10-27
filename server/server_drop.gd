@@ -9,9 +9,9 @@ var item_id: int = 0
 var stats: Dictionary = { }
 var count: int = 1
 var meso: int = 0
-## The character it belongs to, and who may pick it up ([constant Packet.OWN_OWNER] and so on).
+## The character it belongs to, and who may pick it up ([constant DropPackets.OWN_OWNER] and so on).
 var owner_id: int = 0
-var own_type: int = Packet.OWN_OWNER
+var own_type: int = DropPackets.OWN_OWNER
 ## Where it landed, and the mob it came from (its object id).
 var x: int = 0
 var y: int = 0

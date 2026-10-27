@@ -653,7 +653,7 @@ func drop_from_character(
 	drop.count = count
 	drop.meso = meso
 	drop.owner_id = character.id
-	drop.own_type = Packet.OWN_FREE
+	drop.own_type = DropPackets.OWN_FREE
 	drop.x = x
 	var below: Array = space.find_foothold_below(x, y - DROP_SPACING)
 	drop.y = int(below[1]) if below[0] != null else y
@@ -756,9 +756,9 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 ## and the leader is in this field.
 func _may_pick_up(drop: ServerDrop, character: ServerCharacter) -> bool:
 	var kind: int = drop.own_type % 3
-	if kind == Packet.OWN_FREE or drop.source_id == 0:
+	if kind == DropPackets.OWN_FREE or drop.source_id == 0:
 		return true
-	if kind == Packet.OWN_OWNER:
+	if kind == DropPackets.OWN_OWNER:
 		return drop.owner_id == character.id
 	var party: ServerParty = _server.world.parties.get_party(character.id) if _server.world != null else null
 	if party == null or party.id != drop.owner_id:
@@ -773,7 +773,7 @@ func _may_pick_up(drop: ServerDrop, character: ServerCharacter) -> bool:
 ## Gives a mob's or reactor's drop to [param owner]: to its party when it has one (owner type 1), else to it alone.
 func _set_owner(drop: ServerDrop, owner: ServerCharacter) -> void:
 	var party: ServerParty = _server.world.parties.get_party(owner.id) if _server.world != null else null
-	drop.own_type = Packet.OWN_PARTY if party != null else Packet.OWN_OWNER
+	drop.own_type = DropPackets.OWN_PARTY if party != null else DropPackets.OWN_OWNER
 	drop.owner_id = party.id if party != null else owner.id
 
 

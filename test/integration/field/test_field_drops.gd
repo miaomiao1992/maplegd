@@ -46,7 +46,7 @@ func test_quest_item_drops_for_its_quest_owner() -> void:
 	var drop: ServerDrop = _only_drop(session)
 	assert_eq(drop.item_id, Helpers.TUTORIAL_DROP)
 	assert_eq(drop.count, 1)
-	assert_eq(drop.own_type, Packet.OWN_OWNER)
+	assert_eq(drop.own_type, DropPackets.OWN_OWNER)
 	assert_eq(drop.owner_id, session.character.id)
 	assert_eq(drop.source_id, mob.id)
 	assert_eq(drop.x, mob.x, "the first drop lands under the mob")
@@ -60,7 +60,7 @@ func test_quest_item_drops_for_its_quest_owner() -> void:
 		drop.item_id,
 		0,
 		session.character.id,
-		Packet.OWN_OWNER,
+		DropPackets.OWN_OWNER,
 		drop.x,
 		drop.y,
 		mob.id,
@@ -180,7 +180,7 @@ func test_meso_drop_and_pickup_by_another_character() -> void:
 	var drop: ServerDrop = _only_drop(dropper)
 	assert_eq(drop.meso, 100)
 	assert_eq(drop.item_id, 0)
-	assert_eq(drop.own_type, Packet.OWN_FREE)
+	assert_eq(drop.own_type, DropPackets.OWN_FREE)
 	assert_eq(drop.source_id, 0)
 	assert_eq(drop.x, 50)
 	Harness.take(finder)
@@ -245,7 +245,7 @@ func test_item_drop_from_the_inventory() -> void:
 		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 3] }, true),
 	)
 	var drop: ServerDrop = _only_drop(session)
-	assert_eq([drop.item_id, drop.count, drop.own_type], [RED_POTION, 2, Packet.OWN_FREE])
+	assert_eq([drop.item_id, drop.count, drop.own_type], [RED_POTION, 2, DropPackets.OWN_FREE])
 	assert_eq(int(replies[1]["op"]), Packet.DROP_ENTER_FIELD)
 
 
