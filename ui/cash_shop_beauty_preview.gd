@@ -98,6 +98,10 @@ func build_extras(layout: UiLayoutData) -> void:
 	slots.mouse_filter = Control.MOUSE_FILTER_STOP
 	slots.position = SLOT_ORIGIN
 	var back: SpriteData = layout.get_canvas(ROOT + "list/canvas:slot")
+	# The scene's own slot art is only the template the slots below copy: it would show at the origin.
+	var template: CanvasItem = get_node_or_null(^"list/canvas_slot")
+	if template != null:
+		template.visible = false
 	var slot_size: Vector2 = back.texture.get_size() if back != null else Vector2(132, 116)
 	slots.size = Vector2(SLOT_PITCH.x * (COLUMNS - 1), SLOT_PITCH.y * (ROWS - 1)) + slot_size
 	add_child(slots)

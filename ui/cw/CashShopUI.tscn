@@ -6434,6 +6434,7 @@ anchors_preset = 0
 mouse_filter = 2
 
 [node name="canvas_slot" type="TextureRect" parent="BeautyPreview/list" unique_id=1211233469]
+visible = false
 layout_mode = 0
 offset_right = 132.0
 offset_bottom = 116.0
