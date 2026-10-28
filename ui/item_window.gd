@@ -471,7 +471,7 @@ func _get_slot_count() -> int:
 
 ## How many slots the character's [param tab] has (the server's counts, [member slot_counts]).
 static func get_slot_count(tab: int) -> int:
-	return int(slot_counts.get(tab, Inventory.SLOTS_PER_TAB))
+	return int(slot_counts.get(tab, Inventory.get_default_slot_count(tab)))
 
 
 ## Fills the grid's slots from the scrolled position.

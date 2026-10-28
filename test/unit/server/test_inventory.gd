@@ -18,12 +18,14 @@ func slot_max_of(item_id: int) -> int:
 	return 200 if item_id == SNAIL_SHELL else 100
 
 
-func test_new_inventory_has_six_empty_tabs_of_30() -> void:
+## Six empty tabs: 30 slots each, the Cash and Deco tabs every slot (150; the user, live 2026-10-28).
+func test_new_inventory_has_six_empty_tabs() -> void:
 	var inventory := Inventory.new()
 	assert_eq(inventory.tabs.keys(), [1, 2, 3, 4, 5, 6])
 	for tab: int in inventory.tabs:
 		assert_eq(inventory.tabs[tab], { })
-		assert_eq(inventory.get_slot_count(tab), 30)
+		var full: bool = tab in [ItemData.Tab.CASH, ItemData.Tab.DECO]
+		assert_eq(inventory.get_slot_count(tab), 150 if full else 30)
 	assert_eq(Inventory.MAX_SLOTS, 150)
 
 

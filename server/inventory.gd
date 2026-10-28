@@ -8,6 +8,8 @@ extends RefCounted
 ## Equip, Use, Set-up or Etc, up to [constant MAX_SLOTS] (items.md "Special consumables" 5).
 const SLOTS_PER_TAB: int = 30
 const MAX_SLOTS: int = 150
+## The Cash and Deco tabs start with every slot (the user, live 2026-10-28).
+const FULL_TABS: Array[int] = [ItemData.Tab.CASH, ItemData.Tab.DECO]
 
 ## Tab → slot index (1-based; negative for worn equipment) → [item id, count] or [item id, 1, stats]. Empty slots
 ## are absent.
@@ -23,7 +25,13 @@ func _init() -> void:
 
 ## How many slots [param tab] has.
 func get_slot_count(tab: int) -> int:
-	return int(slot_counts.get(tab, SLOTS_PER_TAB))
+	return int(slot_counts.get(tab, get_default_slot_count(tab)))
+
+
+## How many slots [param tab] starts with: [constant MAX_SLOTS] for the Cash and Deco tabs, else
+## [constant SLOTS_PER_TAB].
+static func get_default_slot_count(tab: int) -> int:
+	return MAX_SLOTS if tab in FULL_TABS else SLOTS_PER_TAB
 
 
 ## Whether any slot holds item [param item_id].

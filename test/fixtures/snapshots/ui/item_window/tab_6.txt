@@ -14,9 +14,10 @@
 71,24 33x18 texture res://assets_cw/ui/Item.png@36,424,33x18
 104,24 33x18 texture res://assets_cw/ui/Item.png@71,424,33x18
 137,24 33x18 texture res://assets_cw/ui/Item.png@106,424,33x18
-188,50 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
-188,63 15x169 tiled res://assets_cw/ui/Basic.png@35,403,15x13
-188,232 15x7 texture res://assets_cw/ui/Basic.png@35,403,15x7
-188,239 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+188,50 15x13 texture res://assets_cw/ui/Basic.png@355,386,15x13
+188,63 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
+188,63 15x169 tiled res://assets_cw/ui/Basic.png@457,386,15x13
+188,232 15x7 texture res://assets_cw/ui/Basic.png@457,386,15x7
+188,239 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
 8,268 14x14 texture_button res://assets_cw/ui/Item.png@397,403,14x14 enabled
 116,268 0x0 text '1,234,567' tahoma_11.fnt 11 #000000"
