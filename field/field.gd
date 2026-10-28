@@ -53,6 +53,8 @@ const BUFF_EXPIRED_MARGIN_MS: int = 100
 @export var map_id: int = 0
 ## Name of the portal the player appears at.
 @export var spawn_portal: String = "sp"
+## The first spawn's portal by id (the saved spawn point from character select; -1: [member spawn_portal] by name).
+var spawn_portal_id: int = -1
 @export var show_debug: bool = true
 ## The first map fades in from black (entering from the login screen).
 @export var fade_in_on_start: bool = false
@@ -1215,6 +1217,11 @@ func remove_npc(npc: Npc) -> void:
 
 func _spawn_player() -> void:
 	var portal: PortalData = data.find_portal(spawn_portal)
+	if spawn_portal_id >= 0:
+		for candidate: PortalData in data.portals:
+			if candidate.id == spawn_portal_id:
+				portal = candidate
+		spawn_portal_id = -1
 	var spawn_position := Vector2i(portal.x, portal.y - SPAWN_RAISE) if portal != null else Vector2i.ZERO
 	if _transfer_chase != null:
 		spawn_position = _transfer_chase

@@ -126,10 +126,7 @@ func test_world_list_and_channel_status() -> void:
 	var session: ClientSession = login.connect_client()
 	_ask(session, LoginPackets.login("tester", "secret"))
 	var worlds: Array[Dictionary] = _ask(session, LoginPackets.world_list_request())
-	assert_eq(
-		worlds,
-		[LoginPackets.world_list(harness.world.get_world_list(), WORLD)] as Array[Dictionary],
-	)
+	assert_eq(worlds, [LoginPackets.world_list(harness.world.get_world_list(), WORLD)] as Array[Dictionary])
 	assert_snapshot("field/login_world_list", worlds[0])
 	var status: Array[Dictionary] = _ask(session, LoginPackets.world_select(WORLD))
 	var channels: Array = [
@@ -137,10 +134,7 @@ func test_world_list_and_channel_status() -> void:
 		{ "id": 1, "load": 0, "status": LoginCodes.ChannelStatus.NORMAL },
 	]
 	assert_eq(status, [LoginPackets.channel_status(WORLD, channels)] as Array[Dictionary])
-	assert_eq(
-		_ask(session, LoginPackets.world_select(3)),
-		[LoginPackets.channel_status(3, [])] as Array[Dictionary],
-	)
+	assert_eq(_ask(session, LoginPackets.world_select(3)), [LoginPackets.channel_status(3, [])] as Array[Dictionary])
 
 
 func test_channel_select_sends_the_character_list() -> void:
@@ -165,11 +159,7 @@ func test_name_checks() -> void:
 	]
 	for entry: Array in cases:
 		var expected: Dictionary = LoginPackets.name_check_result(entry[0], entry[1])
-		assert_eq(
-			_ask(session, LoginPackets.name_check(entry[0])),
-			[expected] as Array[Dictionary],
-			entry[0],
-		)
+		assert_eq(_ask(session, LoginPackets.name_check(entry[0])), [expected] as Array[Dictionary], entry[0])
 	_create(session, "Freshling")
 	var taken: Dictionary = LoginPackets.name_check_result("freshling", LoginCodes.NameResult.IN_USE)
 	assert_eq(_ask(session, LoginPackets.name_check("freshling")), [taken] as Array[Dictionary])
@@ -214,25 +204,16 @@ func test_create_before_choosing_a_world_is_restricted() -> void:
 func test_deletion_needs_a_reservation_and_the_wait() -> void:
 	var session: ClientSession = _logged_in()
 	var character_id: int = _create(session, "Doomed")
-	var too_soon: Dictionary = _ask(
-		session,
-		LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id),
-	)[0]
+	var too_soon: Dictionary = _ask(session, LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id))[0]
 	assert_eq(int(too_soon["result"]), LoginCodes.DeleteResult.TOO_SOON, "not reserved")
-	var reserved: Dictionary = _ask(
-		session,
-		LoginPackets.delete_request(Packet.DELETE_RESERVE, character_id),
-	)[0]
+	var reserved: Dictionary = _ask(session, LoginPackets.delete_request(Packet.DELETE_RESERVE, character_id))[0]
 	assert_eq(int(reserved["result"]), LoginCodes.DeleteResult.RESERVED)
 	assert_gt(int(reserved["reserved_at"]), 0)
 	too_soon = _ask(session, LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id))[0]
 	assert_eq(int(too_soon["result"]), LoginCodes.DeleteResult.TOO_SOON, "the 5-minute wait")
 	var blocked: Dictionary = _ask(session, LoginPackets.select_character(character_id))[0]
 	assert_eq(int(blocked["result"]), LoginCodes.SelectResult.DELETION_PENDING)
-	var cancelled: Dictionary = _ask(
-		session,
-		LoginPackets.delete_request(Packet.DELETE_CANCEL, character_id),
-	)[0]
+	var cancelled: Dictionary = _ask(session, LoginPackets.delete_request(Packet.DELETE_CANCEL, character_id))[0]
 	assert_eq(cancelled, LoginPackets.delete_result(character_id, LoginCodes.DeleteResult.CANCELED))
 	# A reservation old enough lets the deletion through.
 	var record: Dictionary = store.get_character(character_id)
@@ -240,10 +221,7 @@ func test_deletion_needs_a_reservation_and_the_wait() -> void:
 	var now: int = int(Time.get_unix_time_from_system())
 	data["delete_reserved_at"] = now - LoginServer.DELETE_WAIT_LOW_S - 1
 	store.save_character(character_id, data)
-	var deleted: Dictionary = _ask(
-		session,
-		LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id),
-	)[0]
+	var deleted: Dictionary = _ask(session, LoginPackets.delete_request(Packet.DELETE_CHARACTER, character_id))[0]
 	assert_eq(deleted, LoginPackets.delete_result(character_id, LoginCodes.DeleteResult.DELETED))
 	assert_true(store.get_character(character_id).is_empty())
 
@@ -263,10 +241,7 @@ func test_selecting_enters_the_game_on_the_chosen_channel() -> void:
 	var session: ClientSession = _logged_in("tester", 1)
 	var character_id: int = _create(session, "Player")
 	var selected: Array[Dictionary] = _ask(session, LoginPackets.select_character(character_id))
-	assert_eq(
-		selected[-1],
-		LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, LoginServer.START_MAP),
-	)
+	assert_eq(selected[-1], LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, LoginServer.START_MAP))
 	assert_eq(session.character.id, character_id)
 	assert_true(session in harness.world.channels[1].sessions)
 	# The client loads the start map; the channel's server takes its ENTER_FIELD.
@@ -275,11 +250,7 @@ func test_selecting_enters_the_game_on_the_chosen_channel() -> void:
 	var entered: Array[Dictionary] = Harness.take(session)
 	assert_eq(session.field.map_id, LoginServer.START_MAP)
 	assert_eq(int(Harness.first_op(entered, Packet.CHARACTER_DATA)["channel"]), 1)
-	assert_eq(
-		int(Harness.first_op(entered, Packet.DEV_STATE)["admin"]),
-		0,
-		"no gm flag: not an admin",
-	)
+	assert_eq(int(Harness.first_op(entered, Packet.DEV_STATE)["admin"]), 0, "no gm flag: not an admin")
 	var account: Dictionary = store.get_account(session.account_id)
 	assert_eq(int((account["data"]["last_selected"] as Dictionary).values()[0]), character_id)
 
@@ -301,6 +272,30 @@ func test_logout_returns_to_the_login_server() -> void:
 	assert_eq(Harness.ops(replies), [Packet.GO_TO_SELECT, Packet.WORLD_LIST] as Array[int])
 	var saved: Dictionary = store.get_character(character_id)
 	assert_eq(int(saved["data"]["stats"]["meso"]), 777, "saved on logout")
+
+
+## Logging out keeps the spawn point nearest to the character; selecting it again spawns there (the user,
+## 2026-10-28: live lands at the nearest spawn point, not the map's default).
+func test_logging_back_in_spawns_at_the_nearest_spawn_point() -> void:
+	var session: ClientSession = _logged_in()
+	var character_id: int = _create(session, "Wanderer")
+	_ask(session, LoginPackets.select_character(character_id))
+	session.send_to_server(TransferPackets.enter_field(LoginServer.START_MAP))
+	harness.tick()
+	Harness.take(session)
+	session.character.x = 100000
+	var nearest: PortalData = harness.world.channels[session.channel].get_nearest_spawn_point(session)
+	assert_not_null(nearest)
+	session.send_to_server(LoginPackets.logout())
+	harness.tick()
+	var saved: Dictionary = store.get_character(character_id)
+	assert_eq(int(saved["data"]["spawn_portal"]), nearest.id, "saved on logout")
+	session.send_to_server(LoginPackets.world_list_request())
+	harness.tick()
+	login.tick()
+	Harness.take(session)
+	var selected: Array[Dictionary] = _ask(session, LoginPackets.select_character(character_id))
+	assert_eq(int(selected[-1]["spawn_portal"]), nearest.id, "the client spawns there")
 
 
 func test_disconnect_frees_the_account() -> void:

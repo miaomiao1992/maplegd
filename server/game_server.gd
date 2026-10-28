@@ -174,14 +174,20 @@ func _make_character_id(character_name: String) -> int:
 
 
 ## Saves [param session]'s character to the [member store] (nothing without one): where it would log back in is its
-## map's forcedReturn when the map sets one, else the map itself.
+## map's forcedReturn when the map sets one (at its default spawn), else the map itself at the spawn point nearest
+## to the character.
 func save_character(session: ClientSession) -> void:
 	if store == null or session.character == null or session.character.id <= 0:
 		return
 	var map_id: int = session.field.map_id if session.field != null else session.character.map_id
 	var info: MapInfoData = Assets.map_data(map_id).info if map_id > 0 and Assets.has_map(map_id) else null
+	# In its own map it comes back at the spawn point nearest to where it was; a forcedReturn map at its default.
+	if session.field != null:
+		var nearest: PortalData = get_nearest_spawn_point(session)
+		session.character.spawn_portal = nearest.id if nearest != null else -1
 	if info != null and info.forced_return > 0 and info.forced_return != PortalList.NO_MAP:
 		map_id = info.forced_return
+		session.character.spawn_portal = -1
 	if not store.save_character(session.character.id, session.character.to_data(map_id)):
 		push_error("Couldn't save character %d." % session.character.id)
 

@@ -89,8 +89,15 @@ static func select_character(character_id: int) -> Dictionary:
 	return { "op": Packet.SELECT_CHARACTER, "character_id": character_id }
 
 
-static func select_result(result: int, character_id: int = 0, map_id: int = 0) -> Dictionary:
-	return { "op": Packet.SELECT_RESULT, "result": result, "character_id": character_id, "map_id": map_id }
+## [param spawn_portal]: the portal id the character spawns at (-1 for the map's default spawn).
+static func select_result(result: int, character_id: int = 0, map_id: int = 0, spawn_portal: int = -1) -> Dictionary:
+	return {
+		"op": Packet.SELECT_RESULT,
+		"result": result,
+		"character_id": character_id,
+		"map_id": map_id,
+		"spawn_portal": spawn_portal,
+	}
 
 
 static func logout() -> Dictionary:

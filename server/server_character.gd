@@ -27,6 +27,9 @@ var buy_back: Array[Dictionary] = []
 var buy_back_day: int = 0
 ## The map the character is in, or was saved in (0: none yet; a loaded character starts there).
 var map_id: int = 0
+## The spawn point (portal id) it logs back in at: the one nearest to where it was saved, -1 for the map's default
+## (the user, 2026-10-28: live, logging out and back in lands at the nearest spawn point).
+var spawn_portal: int = -1
 ## The look that isn't equipment: {"skin": 0-3, "face": id, "hair": id} (empty for a character made without one).
 var appearance: Dictionary = { }
 ## The NPC whose shop / storage is open (0 for none).
@@ -116,6 +119,7 @@ func to_data(saved_map: int) -> Dictionary:
 		"mail": mail.duplicate(true),
 		"buy_back_day": buy_back_day,
 		"map_id": saved_map,
+		"spawn_portal": spawn_portal,
 		"appearance": appearance.duplicate(),
 		"item_pouch": item_pouch,
 		"portable_storage_ready": portable_storage_ready,
@@ -149,6 +153,7 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 	character.mail.assign(data.get("mail", []))
 	character.buy_back_day = int(data.get("buy_back_day", 0))
 	character.map_id = int(data.get("map_id", 0))
+	character.spawn_portal = int(data.get("spawn_portal", -1))
 	character.appearance = data.get("appearance", { })
 	character.item_pouch = bool(data.get("item_pouch", true))
 	character.pet_slot = int(data.get("pet_slot", 0))

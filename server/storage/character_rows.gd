@@ -77,6 +77,10 @@ static func from_character(data: Dictionary) -> Dictionary:
 			main[key] = int(rest[key])
 			rest.erase(key)
 	main["item_pouch"] = bool(_pop(rest, "item_pouch", true))
+	var spawn: int = int(_pop(rest, "spawn_portal", -1))
+	main["spawn_portal"] = null
+	if spawn >= 0:
+		main["spawn_portal"] = spawn
 	var appearance: Dictionary = _pop(rest, "appearance", { })
 	for key: String in APPEARANCE_KEYS:
 		main[key] = _int_or_null(appearance, key)
@@ -360,6 +364,7 @@ static func to_character(main: Dictionary, tables: Dictionary) -> Dictionary:
 	)
 	for key: String in CHARACTER_COLUMNS:
 		data[key] = int(main.get(key, 0))
+	data["spawn_portal"] = int(main["spawn_portal"]) if main.get("spawn_portal") != null else -1
 	return data
 
 

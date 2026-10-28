@@ -346,7 +346,9 @@ func _select(session: ClientSession, character_id: int) -> void:
 	_world.store.save_account(session.account_id, session.account_data)
 	var character: ServerCharacter = ServerCharacter.from_data(character_id, record["data"])
 	_get_channel(session.channel).enter_game(session, character)
-	session.send_to_client(LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, character.map_id))
+	session.send_to_client(
+		LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, character.map_id, character.spawn_portal)
+	)
 
 
 ## [param character_id]'s record when it belongs to [param session]'s account and world, else an empty dictionary.

@@ -156,7 +156,8 @@
 "character_id": 7,
 "map_id": 10001000,
 "op": 100083,
-"result": 0
+"result": 0,
+"spawn_portal": -1
 }, 100083],
 "shutdown": [{
 "op": 100180

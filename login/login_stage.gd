@@ -341,7 +341,7 @@ func _handle(message: Dictionary) -> void:
 			_on_delete_result(int(message["character_id"]), int(message["result"]), int(message["reserved_at"]))
 		Packet.SELECT_RESULT:
 			if int(message["result"]) == LoginCodes.SelectResult.OK:
-				_enter_game(int(message["character_id"]), int(message["map_id"]))
+				_enter_game(int(message["character_id"]), int(message["map_id"]), int(message.get("spawn_portal", -1)))
 			else:
 				show_notice("cannotProcessRequest")
 
@@ -539,7 +539,7 @@ func _ask_quit() -> void:
 
 
 ## Fades the stage out (300 ms, linear, as live), then enters the game.
-func _enter_game(character_id: int, map_id: int) -> void:
+func _enter_game(character_id: int, map_id: int, spawn_portal: int = -1) -> void:
 	if _entering:
 		return
 	_entering = true
@@ -559,16 +559,17 @@ func _enter_game(character_id: int, map_id: int) -> void:
 		0.0,
 		ENTER_FADE_MS / 1000.0,
 	)
-	tween.tween_callback(_start_field.bind(character_id, map_id))
+	tween.tween_callback(_start_field.bind(character_id, map_id, spawn_portal))
 
 
 ## The selected character enters the game: a [Field] on its map takes over this connection.
-func _start_field(character_id: int, map_id: int) -> void:
+func _start_field(character_id: int, map_id: int, spawn_portal: int = -1) -> void:
 	connection.character_id = character_id
 	var field := Field.new()
 	field.name = &"Field"
 	field.asset_root = asset_root
 	field.map_id = map_id
+	field.spawn_portal_id = spawn_portal
 	field.show_debug = false
 	field.player_stats = CharacterStats.new()
 	for entry: Dictionary in _entries:

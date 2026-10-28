@@ -82,6 +82,8 @@ const TABLES: Dictionary[String, Dictionary] = {
 			["level", "int"],
 			["job", "int"],
 			["map_id", "int"],
+			# The spawn point (portal id) it logs back in at; NULL for the map's default.
+			["spawn_portal", "int?"],
 			["gender", "int"],
 			["skin", "int?"],
 			["face", "int?"],
