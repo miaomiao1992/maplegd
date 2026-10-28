@@ -40,9 +40,10 @@ const MESO_ICON: int = 9000000
 const MESO_ICON_LIMITS: Array[int] = [50, 100, 1000]
 ## The drop sound plays at most this often, for every drop (drops.md 6).
 const DROP_SOUND_GAP_MS: int = 300
-## An item turns about its icon's center while it flies and falls, and lies upright once down; mesos (animated
-## icons) and noRotateIcon items don't (drops.md Data; the user, live 2026-10-27). The rate is assumed.
-const SPIN_TURNS_PER_SECOND: float = 2.0
+## An item turns about its icon's center, clockwise, one full turn per this long, timed from when it entered
+## (through its delay, the arc and the fall); it snaps upright on landing or leaving, mid-turn. Mesos (animated
+## icons) and noRotateIcon items don't spin (drops.md 7a).
+const SPIN_TURN_MS: float = 300.0
 
 var id: int = 0
 var item_id: int = 0
@@ -67,7 +68,7 @@ var _sprite := SpriteAnimationPlayer.new()
 ## The icon's pivot (its center), turned while the item spins.
 var _spin := Node2D.new()
 var _spins: bool = false
-## How long it has been in the air (the spin's clock).
+## How long since it entered (the spin's clock).
 var _flight_ms: int = 0
 ## Where a leaving drop flies to, or null.
 var _leave_target: Node2D
@@ -129,6 +130,7 @@ func is_pickable() -> bool:
 ## Leaves the field (DROP_LEAVE_FIELD): expiring fades it out, being picked up flies it to [param picker]
 ## (if any), anything else removes it at once.
 func leave(leave_type: int, picker: Node2D = null) -> void:
+	_spin.rotation = 0.0
 	if leave_type == DropPackets.LEAVE_EXPIRE or (leave_type == DropPackets.LEAVE_PICKED_UP and picker != null):
 		state = State.LEAVING
 		_elapsed_ms = 0
@@ -144,6 +146,7 @@ func tick(elapsed_ms: int) -> void:
 	match state:
 		State.WAITING:
 			_elapsed_ms += elapsed_ms
+			_flight_ms += elapsed_ms
 			if _elapsed_ms >= _delay_ms:
 				state = State.ARC
 				_elapsed_ms = 0
@@ -206,8 +209,8 @@ func _land() -> void:
 
 
 func _show() -> void:
-	if _spins and (state == State.ARC or state == State.FALL):
-		_spin.rotation = fposmod(TAU * SPIN_TURNS_PER_SECOND * _flight_ms / 1000.0, TAU)
+	if _spins and (state == State.WAITING or state == State.ARC or state == State.FALL):
+		_spin.rotation = TAU * fposmod(_flight_ms, SPIN_TURN_MS) / SPIN_TURN_MS
 	var bob: float = BOB_HEIGHT * sin(_phase) if state == State.GROUND else 0.0
 	position = Vector2(roundi(_point.x), roundi(_point.y + bob))
 
