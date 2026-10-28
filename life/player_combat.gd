@@ -147,6 +147,8 @@ var _sub_skills: Array[SubSkill] = []
 var _shots: Array[ShotFlight] = []
 ## When the last attack or skill started (-1 before the first).
 var _last_request_ms: int = -1
+## A GM (admin) account skips the same-spot limiter (the user, 2026-10-28); the dev tools set it from DEV_STATE.
+static var same_spot_exempt: bool = false
 ## Classic World's same-spot counters (see [SpotCounter]).
 var _spot_attacks := SpotCounter.new(SAME_SPOT_LIMIT)
 var _spot_cooltime_skills := SpotCounter.new(SAME_SPOT_COOLTIME_LIMIT)
@@ -726,6 +728,8 @@ func end_skill_cooldown(skill_id: int) -> void:
 ## for a skill with a "cooltimeMS" and the special one for [constant SAME_SPOT_SPECIAL_SKILLS]. Every counter is
 ## counted, and the attack is refused (false) when any of them refuses it.
 func _check_same_spot(skill: SkillData, skill_level: int) -> bool:
+	if same_spot_exempt:
+		return true
 	var at: Vector2i = _player.controller.get_position()
 	var allowed: bool = _spot_attacks.check(at)
 	if skill != null and skill.get_value(skill_level, "cooltimeMS") > 0:
@@ -738,6 +742,8 @@ func _check_same_spot(skill: SkillData, skill_level: int) -> bool:
 ## The skill engine's same-spot pre-check for [param skill] (step 10000015, 0x142929EC0): the main and special
 ## counters must have a count to spare; nothing is counted.
 func _can_count_same_spot(skill: SkillData) -> bool:
+	if same_spot_exempt:
+		return true
 	var at: Vector2i = _player.controller.get_position()
 	return (
 		_spot_attacks.can_count(at) and (skill.id not in SAME_SPOT_SPECIAL_SKILLS or _spot_special_skills.can_count(at))

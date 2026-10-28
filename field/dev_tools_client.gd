@@ -63,6 +63,8 @@ func _on_dev_state(message: Dictionary) -> void:
 ## The server's stat overrides and attack speed, applied to this client's own stats and swings.
 func _apply_overrides() -> void:
 	var overrides: Dictionary = settings.get("stat_overrides", { }) if admin else { }
+	# GM accounts have no same-spot (anti-macro) attack limit.
+	PlayerCombat.same_spot_exempt = admin
 	WeaponAttack.override_speed = (
 		int(settings.get("attack_speed_override", WeaponAttack.SPEED_OVERRIDE_OFF))
 		if admin
