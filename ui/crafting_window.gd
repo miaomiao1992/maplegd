@@ -315,13 +315,12 @@ func _build_tabs(layout: UiLayoutData, content: Control) -> void:
 	var tabs: Control = _add_group(content, "Tabs")
 	tabs.position = Vector2(layout.get_vector("tab:category/lt"))
 	# Each tab clicks over its 88 px of the strip (tab:category/lt to rb), its looks bottom-aligned to TAB_BOTTOM;
-	# no tab sound here.
+	# switching plays the tab sound (live, the user 2026-10-28).
 	var strip_height: float = layout.get_vector("tab:category/rb").y - tabs.position.y
 	for index: int in Crafting.PROFESSION_NAMES.size():
 		var tab := UiTab.new()
 		tab.name = "Tab%d" % index
 		tab.index = index
-		tab.sound = false
 		tab.position = Vector2(TAB_WIDTH * index, 0.0)
 		tab.size = Vector2(TAB_WIDTH, strip_height)
 		tabs.add_child(tab)
