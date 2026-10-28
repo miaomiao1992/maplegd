@@ -65,8 +65,20 @@ func _load_layout() -> void:
 		return
 	_layout = Assets.ui_layout(UI_NAME)
 	if _layout != null:
-		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		hide_system_cursor()
 		_show(state)
+
+
+## Hides the system cursor over the window: a transparent image for every cursor shape. The hidden mouse mode isn't
+## used: on Windows it only hides the cursor while the window has focus, so it showed over an unfocused game window
+## (the user, 2026-10-28).
+static func hide_system_cursor() -> void:
+	var image := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var blank := ImageTexture.create_from_image(image)
+	for shape: int in Input.CURSOR_HELP + 1:
+		Input.set_custom_mouse_cursor(blank, shape as Input.CursorShape)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## Shows state [param new_state] (a UI/Cursor.img child), restarting its animation; the same state is a no-op.
