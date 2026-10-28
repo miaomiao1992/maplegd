@@ -83,6 +83,7 @@ const SWITCH_ROWS: Array[Array] = [
 	["sure_scrolls", "Cheats", "Scrolls always succeed"],
 	["freeze_pet", "Cheats", "Freeze pet fullness"],
 	["craft_anywhere", "Cheats", "Craft without a crafting tool nearby"],
+	["instant_craft", "Cheats", "Skip the crafting animation (instant crafts)"],
 ]
 const ZOOM_MIN: float = 0.25
 const ZOOM_MAX: float = 4.0

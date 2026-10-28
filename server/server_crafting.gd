@@ -59,6 +59,11 @@ static func _start(server: GameServer, session: ClientSession, message: Dictiona
 		return
 	session.crafting = { "key": int(recipe["key"]), "additive": additive, "left": count, "started_ms": server.now_ms }
 	_reply(session, Crafting.START, Crafting.SUCCESS, { "key": int(recipe["key"]), "count": count })
+	# The dev tools' instant crafts (admins only): every item finishes now.
+	if ServerDevTools.is_admin(session) and session.character.dev.instant_craft:
+		while session.crafting.has("key"):
+			session.crafting["started_ms"] = server.now_ms - int(recipe["process_ms"])
+			_finish(server, session)
 
 
 ## The checks of one craft of [param recipe]: skill, tool, ingredients, additive and mesos.

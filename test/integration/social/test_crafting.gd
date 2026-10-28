@@ -32,12 +32,7 @@ func after_each() -> void:
 func ready_to_craft(ore: int = 10) -> void:
 	crafter.character.stats.skills[SMITHING_SKILL] = 1
 	crafter.field.house_npcs.append(
-		{
-			"npc_id": Crafting.get_station(SMITHING),
-			"x": crafter.character.x,
-			"y": crafter.character.y,
-			"serial": 1,
-		}
+		{ "npc_id": Crafting.get_station(SMITHING), "x": crafter.character.x, "y": crafter.character.y, "serial": 1 }
 	)
 	if ore > 0:
 		Social.give(crafter, ORE, ore)
@@ -46,10 +41,7 @@ func ready_to_craft(ore: int = 10) -> void:
 func start(count: int = 1, key: int = RECIPE, profession: int = SMITHING) -> Array[Dictionary]:
 	harness.send(
 		crafter,
-		CraftPackets.craft(
-			Crafting.START,
-			{ "profession": profession, "key": key, "additive": false, "count": count },
-		),
+		CraftPackets.craft(Crafting.START, { "profession": profession, "key": key, "additive": false, "count": count }),
 	)
 	return harness.step(crafter)
 
@@ -60,10 +52,7 @@ func code_of(messages: Array[Dictionary]) -> int:
 
 func test_a_ready_crafter_starts_the_most_it_can() -> void:
 	ready_to_craft()
-	assert_eq(
-		start(-1),
-		[CraftPackets.craft_result(Crafting.START, Crafting.SUCCESS, { "key": RECIPE, "count": 2 })],
-	)
+	assert_eq(start(-1), [CraftPackets.craft_result(Crafting.START, Crafting.SUCCESS, { "key": RECIPE, "count": 2 })])
 	assert_eq(int(crafter.crafting["left"]), 2)
 
 
@@ -131,10 +120,7 @@ func test_profession_exp_learns_the_profession_at_level_one() -> void:
 	ServerCrafting.add_exp(crafter, SMITHING, 3)
 	assert_eq(
 		Harness.take(crafter),
-		[
-			SkillPackets.skill_changed({ SMITHING_SKILL: 1 }),
-			CraftPackets.profession(SMITHING_SKILL, 1, 3, false),
-		],
+		[SkillPackets.skill_changed({ SMITHING_SKILL: 1 }), CraftPackets.profession(SMITHING_SKILL, 1, 3, false)],
 	)
 
 
@@ -240,3 +226,20 @@ func test_craft_anywhere_skips_the_tool() -> void:
 	assert_eq(code_of(start()), Crafting.NOT_NEAR, "switch off")
 	crafter.character.dev.craft_anywhere = true
 	assert_eq(code_of(start()), Crafting.SUCCESS, "away from any tool")
+
+
+## The dev tools' instant crafts finish every item of the count at once, with the start (the user, 2026-10-28).
+func test_instant_craft_finishes_the_whole_count_at_once() -> void:
+	crafter.character.stats.skills[SMITHING_SKILL] = 1
+	crafter.character.dev.craft_anywhere = true
+	crafter.character.dev.instant_craft = true
+	Social.give(crafter, ORE, 10)
+	var replies: Array[Dictionary] = start(2)
+	var finished: Array = Harness.with_op(replies, Packet.CRAFT_RESULT).filter(
+		func(message: Dictionary) -> bool:
+			return int(message.get("action", -1)) == Crafting.FINISH,
+	)
+	assert_eq(finished.size(), 2, "both items")
+	assert_eq(int(finished.back().get("left", -1)), 0)
+	assert_eq(crafter.character.inventory.count_item(4010100), 2)
+	assert_true(crafter.crafting.is_empty(), "the craft is over")

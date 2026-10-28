@@ -139,7 +139,7 @@ func refresh() -> void:
 
 ## Steps the craft on the field's clock: plays the action and sends the finish when the item's time is up.
 func tick(now_ms: int) -> void:
-	if not is_crafting():
+	if not is_crafting() or _is_instant():
 		return
 	var player: Player = field.player
 	if player != null and not player.avatar.is_playing_once():
@@ -222,7 +222,8 @@ func _on_result(message: Dictionary) -> void:
 		Crafting.FINISH:
 			_waiting = false
 			var player: Player = field.player
-			if player != null:
+			# Instant crafts (dev tools) all finish in one go: one completion sound for the run.
+			if player != null and (not _is_instant() or int(message.get("left", 0)) <= 0):
 				Sfx.play(player, COMPLETED_SOUND)
 			# No expression on a finished item (live, the user 2026-10-28).
 			_left = int(message.get("left", 0))
@@ -252,7 +253,10 @@ func _begin_item() -> void:
 	var now: int = field.time_ms
 	_finish_at_ms = now + int(_recipe["process_ms"])
 	_waiting = false
-	if player != null:
+	if _is_instant():
+		# The server finishes every item on its own: no gauge, animation or craft sound.
+		_waiting = true
+	elif player != null:
 		# The next item doesn't restart a sound still playing.
 		if now >= _next_sound_ms:
 			_play_craft_sound(now)
@@ -265,6 +269,13 @@ func _begin_item() -> void:
 	if is_instance_valid(_window):
 		_window.crafting = true
 		_window.refresh()
+
+
+## The dev tools' instant crafts (admins only; the server finishes every item at once).
+func _is_instant() -> bool:
+	return (
+		field.dev_tools != null and field.dev_tools.admin and bool(field.dev_tools.settings.get("instant_craft", false))
+	)
 
 
 ## Plays the profession's craft sound at [param now_ms] and times its next play for when it ends.
