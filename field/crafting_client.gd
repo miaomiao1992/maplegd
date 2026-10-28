@@ -35,6 +35,8 @@ const SOUNDS: Array[String] = [
 	"Game/CraftingArchforge",
 ]
 const COMPLETED_SOUND: String = "Game/CraftingCompleted"
+const UNLOCK_EFFECT: String = "CraftingUnlock"
+const UNLOCK_SOUND: String = "Game/CraftingUnlock"
 const SMILE: int = 2
 const CRY: int = 4
 const RESULT_EXPRESSION_MS: int = 2000
@@ -119,6 +121,9 @@ func on_skills_changed(skills: Dictionary, previous: Dictionary) -> void:
 	for skill_id: Variant in skills:
 		var profession: int = Crafting.get_profession_of_skill(int(skill_id))
 		if profession >= 0 and not previous.has(int(skill_id)):
+			# Learning a profession plays Effect/BasicEff.img/CraftingUnlock with its sound (the user, 2026-10-28).
+			if field.player != null:
+				field.player.play_basic_effect(UNLOCK_EFFECT, UNLOCK_SOUND)
 			open(profession)
 	_refresh()
 
