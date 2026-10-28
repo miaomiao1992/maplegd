@@ -1,6 +1,7 @@
-## Where the server keeps accounts and characters between sessions (Phase 5 step 3). [SqliteStore] is the one
-## implementation (a single SQLite file; PostgreSQL could replace it behind this interface). A character's record is
-## {"id", "account_id", "world", "name", "data"}: "data" is [method ServerCharacter.to_data]'s plain dictionary.
+## Where the server keeps accounts and characters between sessions (Phase 5 step 3): [SqliteStore] (a file, for
+## playing in the editor) or [PostgresStore] (the hosted server), both on the [StoreSchema] tables. A character's
+## record is {"id", "account_id", "world", "name", "data"}: "data" is [method ServerCharacter.to_data]'s plain
+## dictionary (split into the tables by [CharacterRows]).
 ## Accounts are {"id", "name", "password_hash", "salt", "data"} (their own data: storage, Maple Points; step 4).
 @abstract
 class_name CharacterStore

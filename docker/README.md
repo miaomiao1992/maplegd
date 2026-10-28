@@ -41,9 +41,18 @@ Each export takes about 4 minutes (the converted assets are about 420 MB).
 ## HeidiSQL
 
 Host `127.0.0.1`, port `5432`, user, password and database from `.env`. Only this computer can reach the port.
-Character and account data are the `data` jsonb columns; `@float`, `@array`, `@dict` and `@native` wrappers keep
-the Godot types (server/storage/json_value.gd). Edit a character only while it is offline, or the next save
-overwrites the change.
+A character is its `characters` row (stats, mesos, map, look, storage mesos and slots, key preset) plus its rows in
+the tables keyed by `character_id`: `inventory_items` (tab, slot; negative slots are worn), `inventory_slots`,
+`storage_items`, `character_skills`, `character_sp`, `character_profession_exp`, `quests` (progress and/or
+`completed_at`), `quest_ex`, `key_bindings` (preset -1 is the controller), `quick_slots`, `saved_locations`,
+`buddies`, `buddy_requests`, `buddy_groups`, `blacklist`, `mail` and `buy_back`. An account is its `accounts` row
+(gm, beta, Maple Points) plus `account_last_selected`, `cash_locker` and `cash_bought`. The full list is
+server/storage/store_schema.gd.
+
+The jsonb columns (an item's own stats in `data`, houses, reports, and `extra` for keys no column holds yet) use
+`@float`, `@array`, `@dict` and `@native` wrappers to keep the Godot types (server/storage/json_value.gd). Edit a
+character only while it is offline, or the next save overwrites the change. An older database (one `data` column
+per account and character) is moved into the tables when the server starts.
 
 ## The client
 

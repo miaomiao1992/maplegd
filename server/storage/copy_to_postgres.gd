@@ -2,12 +2,9 @@
 ## so ids the data refers to (an account's last selected or journal character) stay right. Run with:
 ## Godot --headless --path . --script res://server/storage/copy_to_postgres.gd -- <sqlite file>
 ##     postgres://user:password@host:port/database
-## It refuses a database that already has accounts or characters.
+## It refuses a database that already has accounts or characters. Every [StoreSchema] table is copied (an older
+## SQLite file is upgraded to the tables first, in place).
 extends SceneTree
-
-const TABLES: Array[String] = ["accounts", "characters", "houses", "reports"]
-## SQLite's integer flags that are booleans in PostgreSQL.
-const BOOL_COLUMNS: Array[String] = ["gm", "beta"]
 
 
 func _init() -> void:
@@ -32,12 +29,11 @@ static func copy(sqlite_path: String, postgres_url: String) -> bool:
 	if not target.is_empty_table("accounts") or not target.is_empty_table("characters"):
 		printerr("The PostgreSQL database already has accounts or characters; nothing was copied.")
 		ok = false
-	for table: String in TABLES if ok else []:
+	for table: String in StoreSchema.TABLES:
+		if not ok or table == "meta":
+			continue
 		var rows: Array[Dictionary] = source.dump_table(table)
 		for row: Dictionary in rows:
-			for column: String in BOOL_COLUMNS:
-				if row.has(column):
-					row[column] = int(row[column]) != 0
 			if not target.insert_raw(table, row):
 				ok = false
 				break
