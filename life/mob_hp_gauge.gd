@@ -1,5 +1,5 @@
 ## The HP gauge over a mob's head (decomp/spec/mobs.md 13–16; CMob::UpdateHPIndicator): the HP indicators the
-## server sends are applied 500 ms apart, and the gauge disappears 50 s after the last one. Drawn in code, 52 × 10:
+## server sends are applied at most every 500 ms (the newest one waiting wins), and the gauge disappears 50 s after the last one. Drawn in code, 52 × 10:
 ## a black frame, white (1, 1, 50, 8), black (2, 2, 48, 6), then the fill from (3, 3), 46 × % / 100 wide, green
 ## #00FF00 with a #A00300 row at y 6. A drop leaves the lost part (from the old fill to the new) in #E60003 with the
 ## same #A00300 row, one layer faded linearly from opaque to 0 over 2000 ms; another drop rebuilds it at full
@@ -66,11 +66,15 @@ func is_alive() -> bool:
 	return percent >= 0
 
 
-## Queues an indicator of [param value] percent received at [param now_ms].
+## Queues an indicator of [param value] percent received at [param now_ms]: it applies at least
+## [constant APPLY_INTERVAL_MS] after the last applied one, and a newer one replaces one still waiting, so quick hits
+## don't pile up behind each other (the user, 2026-10-28: live doesn't lag behind; mobs.md 14 reads every update
+## queued 500 ms apart).
 func add_indicator(value: int, now_ms: int) -> void:
 	var apply_ms: int = maxi(now_ms, _last_apply_ms + APPLY_INTERVAL_MS)
 	if not _queue.is_empty():
-		apply_ms = maxi(apply_ms, int(_queue[-1][0]) + APPLY_INTERVAL_MS)
+		_queue[-1][1] = clampi(value, 0, 100)
+		return
 	_queue.append([apply_ms, clampi(value, 0, 100)])
 
 
