@@ -238,6 +238,21 @@ func test_recurring_picks_hold_for_their_period() -> void:
 	assert_eq(int(picked[0]["quest_id"]), 510001)
 
 
+## A pick the character can't start is made again once another of the pool can (the user, 2026-10-28): a new character's
+## crafting weekly becomes Silas's "in Need of Help" once it has his apprenticeship and Smithing level 2.
+func test_a_fallback_pick_is_made_again_once_a_quest_can_start() -> void:
+	var session: ClientSession = Helpers.connect_to(harness, "Smith")
+	var crafting: int = 90007
+	session.character.stats.level = 30
+	session.character.stats.skills[Crafting.get_skill(0)] = 2
+	session.character.quests.apply(80008, QuestRecords.State.COMPLETED, 0)
+	harness.server.set_field(session, Helpers.EMPTY_HOUSE)
+	harness.step(session)
+	Helpers.enter(harness, session, Helpers.EMPTY_HOUSE)
+	var values: Dictionary = QuestRecords.parse_ex(session.character.quests.ex[crafting])
+	assert_eq(str(values.get("craftingWeekly", "")), "80010", "the one that can start")
+
+
 func after_each() -> void:
 	GameServer.unix_time_override = -1.0
 

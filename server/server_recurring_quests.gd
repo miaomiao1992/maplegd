@@ -3,7 +3,9 @@
 ## the period it was picked for. A resident's greetings come in pairs: "First Greeting" (doNotRepeat, once) until it
 ## is done, then its "Asking After" (the next id); a done First Greeting is never offered again (all live-confirmed).
 ## The pick is random among the quests the character could start (any of the group when none could, assumed), made
-## when it enters the game or a map.
+## when it enters the game or a map. A pick the character hasn't taken up (started, done or able to start) is made
+## again once another of the group can start (the user, 2026-10-28: reaching crafting level 2 mid-week showed no "in
+## Need of Help" quest).
 class_name ServerRecurringQuests
 extends RefCounted
 
@@ -19,13 +21,29 @@ static func refresh(session: ClientSession, random: RandomNumberGenerator) -> vo
 		var qr_id: int = int(pool["qr_id"])
 		var values: Dictionary = QuestRecords.parse_ex(character.quests.ex.get(qr_id, ""))
 		var period: String = _get_period(pool, now)
-		if str(values.get(PERIOD_KEY, "")) == period and values.has(str(pool["qr_key"])):
-			continue
-		var picked: int = _pick(session, pool, random)
-		values[str(pool["qr_key"])] = str(picked) if picked != 0 else ""
+		var key: String = str(pool["qr_key"])
+		var picked: Array
+		if str(values.get(PERIOD_KEY, "")) == period and values.has(key):
+			var current: int = int(values[key]) if str(values[key]).is_valid_int() else 0
+			if current != 0 and _is_taken_up(session, current):
+				continue
+			picked = _pick(session, pool, random)
+			if bool(picked[1]) or int(picked[0]) == current:
+				continue
+		else:
+			picked = _pick(session, pool, random)
+		values[key] = str(picked[0]) if int(picked[0]) != 0 else ""
 		values[PERIOD_KEY] = period
 		character.quests.ex[qr_id] = QuestRecords.format_ex(values)
 		session.send_to_client(QuestPackets.quest_ex(qr_id, character.quests.ex[qr_id]))
+
+
+## Whether [param quest_id] (the current pick) was started or done, or can start now: it stays.
+static func _is_taken_up(session: ClientSession, quest_id: int) -> bool:
+	if session.character.quests.get_state(quest_id) != QuestRecords.State.NOT_STARTED:
+		return true
+	var context: QuestChecks.Context = ServerQuests.make_context(session)
+	return QuestChecks.check_start(Assets.quest(quest_id), context, QuestChecks.ANY_NPC, true) == QuestChecks.OK
 
 
 ## The period a pick holds for: the date for dailies, the week (from Monday 00:00) for weeklies.
@@ -35,7 +53,8 @@ static func _get_period(pool: Dictionary, now: int) -> String:
 	return Time.get_date_string_from_unix_time(now).replace("-", "")
 
 
-static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumberGenerator) -> int:
+## A pick for [param pool]: [quest id (0 for none), whether it is a fallback (none could start)].
+static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumberGenerator) -> Array:
 	var records: QuestRecords = session.character.quests
 	var first_greetings: Array = pool["do_not_repeat"]
 	var candidates: Array[int] = []
@@ -51,7 +70,7 @@ static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumber
 		elif first_greetings.is_empty():
 			candidates.append(quest_id)
 	if candidates.is_empty():
-		return 0
+		return [0, false]
 	var context: QuestChecks.Context = ServerQuests.make_context(session)
 	var startable: Array[int] = candidates.filter(
 		func(quest_id: int) -> bool:
@@ -60,4 +79,4 @@ static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumber
 			),
 	)
 	var from: Array[int] = startable if not startable.is_empty() else candidates
-	return from[random.randi() % from.size()]
+	return [from[random.randi() % from.size()], startable.is_empty()]
