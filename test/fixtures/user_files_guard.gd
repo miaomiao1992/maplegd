@@ -47,6 +47,15 @@ static func save() -> void:
 	_write(_backup_path(COMPLETE_MARK), PackedByteArray())
 
 
+## Deletes every guarded file (after [method save]): the run starts from the defaults.
+static func clear() -> void:
+	if not FileAccess.file_exists(_backup_path(COMPLETE_MARK)):
+		return
+	for path: String in GUARDED:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 ## Puts every guarded file back as backed up (deleting one that didn't exist)
 ## and removes the backup.
 static func restore() -> void:
