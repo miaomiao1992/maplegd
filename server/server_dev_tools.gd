@@ -7,8 +7,6 @@ extends RefCounted
 
 const MAX_SPAWN: int = 100
 const MAX_ITEMS: int = 9999
-## Spawned mobs spread this far apart around the character.
-const SPAWN_SPREAD: int = 8
 
 
 ## Whether [param session] may use the dev tools.
@@ -115,9 +113,9 @@ static func _spawn(session: ClientSession, mob_id: int, count: int) -> void:
 		_notice(session, "Mob %d doesn't exist." % mob_id)
 		return
 	var character: ServerCharacter = session.character
+	# Every mob right where the character stands (the user, 2026-10-28).
 	for index: int in count:
-		@warning_ignore("integer_division")
-		var x: int = character.x + SPAWN_SPREAD * ((index + 1) / 2) * (1 if index % 2 == 1 else -1)
+		var x: int = character.x
 		var below: Array = field.space.find_foothold_below(x, character.y - 10)
 		var foothold: Foothold = below[0]
 		# Faded in like a natural respawn (the user, 2026-10-28).
