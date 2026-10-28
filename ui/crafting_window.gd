@@ -300,8 +300,17 @@ func refresh() -> void:
 	_buttons["craftAll"].disabled = not can_craft or crafting
 	_buttons["plus"].disabled = crafting
 	_buttons["minus"].disabled = crafting
-	_count_edit.editable = not crafting
+	_lock_count(crafting)
 	_update_content()
+
+
+## While crafting the count box takes no clicks or keys but keeps its look: an uneditable LineEdit grays its text,
+## live's box stays black (the user, live 2026-10-28).
+func _lock_count(locked: bool) -> void:
+	if locked and _count_edit.has_focus():
+		_count_edit.release_focus()
+	_count_edit.focus_mode = Control.FOCUS_NONE if locked else Control.FOCUS_ALL
+	_count_edit.mouse_filter = Control.MOUSE_FILTER_IGNORE if locked else Control.MOUSE_FILTER_STOP
 
 
 ## The shown profession's level (0 while not learned).
@@ -465,6 +474,9 @@ func _on_button(button_name: String) -> void:
 				craft_requested.emit(profession, int(recipe["key"]), _additive.button_pressed, maxi(get_count(), 1))
 		"craftAll":
 			if not recipe.is_empty():
+				# The box shows the count at once, before the craft starts (the user, live 2026-10-28).
+				var most: int = maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1)
+				_count_edit.text = str(mini(most, Crafting.MAX_COUNT))
 				craft_requested.emit(profession, int(recipe["key"]), _additive.button_pressed, -1)
 		"cancel":
 			cancel_requested.emit()

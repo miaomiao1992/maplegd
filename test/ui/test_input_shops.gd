@@ -149,8 +149,7 @@ func test_dev_tools_search_boxes_accept_only_ascii() -> void:
 			Checks.reveal(edit)
 			await wait_process_frames(2)
 		var where: String = (
-			"DevToolsWindow search box %s Edit, ui/dev_search_box.gd:26 (DevSearchBox.build)"
-			% window.get_path_to(box)
+			"DevToolsWindow search box %s Edit, ui/dev_search_box.gd:26 (DevSearchBox.build)" % window.get_path_to(box)
 		)
 		await Checks.check_edit(self, edit, where, false)
 
@@ -168,3 +167,32 @@ func test_dev_tools_pet_name_accepts_only_ascii() -> void:
 	var edit: LineEdit = await _dev_edit(window, "Pet/List/pet_name")
 	var where: String = "DevToolsWindow Character > Pet pet_name, %s:255 (LineEdit.new)" % DEV_MADE
 	await Checks.check_edit(self, edit, where, false)
+
+
+## Craft All shows the most craftable at once, and while crafting the count box takes no input but keeps its look
+## (editable, so its text isn't grayed; the user, live 2026-10-28).
+func test_crafting_count_on_craft_all_and_while_crafting() -> void:
+	var window: CraftingWindow = CraftingWindow.create(0)
+	window.mesos = 2000000000
+	window.levels = { Crafting.get_skill(0): 10 }
+	window.count_of = func(_item_id: int) -> int:
+		return 1000000
+	await UiFixtures.show(self, window)
+	window.show_profession(0)
+	var edit: LineEdit = window.get_node(CraftingWindow.COUNT_EDIT) as LineEdit
+	var asked: Array = []
+	window.craft_requested.connect(
+		func(_profession: int, _key: int, _additive: bool, count: int) -> void:
+			asked.append(count),
+	)
+	window.call(&"_on_button", "craftAll")
+	assert_eq(asked, [-1], "Craft All asks for everything")
+	assert_eq(edit.text, str(Crafting.MAX_COUNT), "the box shows the count at once")
+	window.crafting = true
+	window.refresh()
+	assert_true(edit.editable, "not grayed")
+	assert_eq(edit.focus_mode, Control.FOCUS_NONE, "no keys")
+	assert_eq(edit.mouse_filter, Control.MOUSE_FILTER_IGNORE, "no clicks")
+	window.crafting = false
+	window.refresh()
+	assert_eq(edit.mouse_filter, Control.MOUSE_FILTER_STOP)
