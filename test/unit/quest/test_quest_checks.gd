@@ -122,8 +122,8 @@ func test_permanent_events_ignore_their_window() -> void:
 	context.journal_open = true
 	context.now = _unix("2026-12-01T00:00:00")
 	assert_eq(QuestChecks.check_start(Assets.quest(600004), context, 205), QuestChecks.OK)
-	# 500005 Gathering Leaves is not permanent: its window is over.
-	assert_eq(QuestChecks.check_start(Assets.quest(500005), _context(10), 9010000), QuestChecks.START_TIME_WINDOW)
+	# 500005 Gathering Leaves is not permanent: a skipped event, blocked whatever its window.
+	assert_eq(QuestChecks.check_start(Assets.quest(500005), _context(10), 9010000), QuestChecks.START_BLOCKED)
 
 
 ## A Strange and Familiar Wood (until Forgotten Hollow) and A New Adventure Awaits (until Ossyria) are held back.
@@ -315,6 +315,15 @@ func test_quests_1200_to_1399_are_excluded() -> void:
 	assert_true(QuestChecks.is_excluded(1200))
 	assert_true(QuestChecks.is_excluded(1399))
 	assert_false(QuestChecks.is_excluded(1400))
+
+
+## Every "[Event]" quest but the permanent ones is skipped, whatever its date window (the user, 2026-10-28).
+func test_skipped_events_are_excluded() -> void:
+	for quest_id: int in [500010, 500011, 600000, 600002, 500005, 500006, 500009]:
+		assert_true(QuestChecks.is_excluded(quest_id), "%d is skipped" % quest_id)
+	for quest_id: int in [600004, 600005, 600010]:
+		assert_false(QuestChecks.is_excluded(quest_id), "%d is kept" % quest_id)
+	assert_false(QuestChecks.is_skipped_event(10617), "a dated content quest isn't an event")
 	var excluded: QuestData = _quest({ }, { }, 1250)
 	var context: QuestChecks.Context = _context()
 	context.records.apply(1250, QuestRecords.State.STARTED, "")

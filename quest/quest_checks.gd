@@ -37,6 +37,8 @@ const JOURNAL_LAST: int = 600010
 ## Arwen's chain until Forgotten Hollow (A Strange and Familiar Wood 500000, and after it Beyond the Unknown 500001 and
 ## The One Who Sealed the Darkness 500002), and A New Adventure Awaits (500008, also after 500001) until Ossyria.
 const HELD_BACK: Array[int] = [500000, 500001, 500002, 500008]
+## The name tag of CW's event quests.
+const EVENT_TAG: String = "[Event]"
 const FIRST_MONDAY: int = 4 * 86400
 const WEEK_SECONDS: int = 7 * 86400
 ## Complete codes.
@@ -84,9 +86,22 @@ static func is_permanent_event(quest_id: int) -> bool:
 	return quest_id in PERMANENT_EVENTS or (quest_id >= JOURNAL_FIRST and quest_id <= JOURNAL_LAST)
 
 
-## Whether [param quest_id] is never offered or completable (1200–1399, and the held-back event quests).
+## Whether [param quest_id] is never offered or completable (1200–1399, the held-back event quests and the skipped
+## events).
 static func is_excluded(quest_id: int) -> bool:
-	return (quest_id >= EXCLUDED_FROM and quest_id <= EXCLUDED_TO) or quest_id in HELD_BACK
+	return (
+		(quest_id >= EXCLUDED_FROM and quest_id <= EXCLUDED_TO) or quest_id in HELD_BACK or is_skipped_event(quest_id)
+	)
+
+
+## Whether [param quest_id] is one of CW's events the clone skips (the user, 2026-10-19): an "[Event]" quest that
+## isn't kept as permanent content. Their date windows are live dates, so without this the current ones would show
+## (Halloween Candies, The Journey Begins; the user, 2026-10-28).
+static func is_skipped_event(quest_id: int) -> bool:
+	if is_permanent_event(quest_id):
+		return false
+	var quest: QuestData = Assets.quest(quest_id)
+	return quest != null and quest.quest_name.contains(EVENT_TAG)
 
 
 ## Whether [param quest_id] is one of The Marks We Leave Behind's quests (600004-600010): beta accounts only, one
