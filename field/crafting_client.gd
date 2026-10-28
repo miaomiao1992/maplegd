@@ -4,7 +4,7 @@
 ## the mesos × count, room for the result, the skill level and standing near the tool (90 px across, 50 up or down);
 ## a failure shows its notice. Each item plays the avatar's "craft" action with the profession's Crafting<Profession>
 ## sound and a gauge over the character for the recipe's ProcessTimeMS, then asks the server to finish (200 ms gate);
-## each finished item plays CraftingCompleted and the smile (the profession result, 2 s), the count box shows the
+## each finished item plays CraftingCompleted (no expression; live), the count box shows the
 ## items left, and the next one starts until the count is done. Cancel, closing the window or a server error stop it;
 ## an error shows its notice (SP 5993, 6021-6027, 6046). The character can't move while crafting: it finishes or
 ## cancels first (live).
@@ -37,7 +37,6 @@ const SOUNDS: Array[String] = [
 const COMPLETED_SOUND: String = "Game/CraftingCompleted"
 const UNLOCK_EFFECT: String = "CraftingUnlock"
 const UNLOCK_SOUND: String = "Game/CraftingUnlock"
-const SMILE: int = 2
 const CRY: int = 4
 const RESULT_EXPRESSION_MS: int = 2000
 
@@ -217,7 +216,7 @@ func _on_result(message: Dictionary) -> void:
 			var player: Player = field.player
 			if player != null:
 				Sfx.play(player, COMPLETED_SOUND)
-			_set_expression(SMILE)
+			# No expression on a finished item (live, the user 2026-10-28).
 			_left = int(message.get("left", 0))
 			if is_instance_valid(_window):
 				# The box shows total − done, so "0" once the run ends (OnCraftResult; audit CIV-7).
