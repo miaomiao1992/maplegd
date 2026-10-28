@@ -67,6 +67,54 @@ const SKILL_CONSUME_MP: int = 0x40
 ## The Pet Name Tag and Water of Life (pets.md "Commands and food" 2c, "Summoning" 5).
 const NAME_TAG: int = 5170000
 const WATER_OF_LIFE: int = 5180000
+const SKILL_IGNORE_ITEM: int = 0x8
+const SKILL_PICKUP_ALL: int = 0x10
+const SKILL_AUTO_BUFF: int = 0x80
+const SKILL_SMART: int = 0x100
+const SKILL_GIANT: int = 0x200
+const SKILL_SHOP: int = 0x400
+## The skill names, by flag, in bit order (pets.md "The pet tooltip" 5; SP 2499-2509).
+const SKILL_NAMES: Dictionary[int, String] = {
+	SKILL_PICKUP_ITEM: "Item Pouch",
+	SKILL_LONG_RANGE: "Expanded Auto Move",
+	SKILL_DROP_SWEEP: "Auto Move",
+	SKILL_IGNORE_ITEM: "Ignore Item",
+	SKILL_PICKUP_ALL: "Compulsory Meso Magnet & Item Pouch",
+	SKILL_CONSUME_HP: "Auto HP Potion Pouch",
+	SKILL_CONSUME_MP: "Auto MP Potion Pouch",
+	SKILL_AUTO_BUFF: "Auto Buff",
+	SKILL_SMART: "Auto Feed and Movement Skill",
+	SKILL_GIANT: "Fatten Up",
+	SKILL_SHOP: "Pet Shop Skill",
+}
+## The order of the tooltip's learned / unregistered lines (pets.md "The pet tooltip" 5b).
+const SKILL_LINE_ORDER: Array[int] = [
+	SKILL_PICKUP_ITEM,
+	SKILL_CONSUME_HP,
+	SKILL_LONG_RANGE,
+	SKILL_DROP_SWEEP,
+	SKILL_CONSUME_MP,
+	SKILL_IGNORE_ITEM,
+	SKILL_AUTO_BUFF,
+	SKILL_SMART,
+	SKILL_GIANT,
+	SKILL_SHOP,
+]
+## A pet template's info key → the default skill flag it gives (pets.md "The pet skill flags").
+const TEMPLATE_SKILL_KEYS: Dictionary[String, int] = {
+	"pickupItem": SKILL_PICKUP_ITEM,
+	"longRange": SKILL_LONG_RANGE,
+	"sweepForDrop": SKILL_DROP_SWEEP,
+	"dropSweep": SKILL_DROP_SWEEP,
+	"ignorePickup": SKILL_IGNORE_ITEM,
+	"pickupAll": SKILL_PICKUP_ALL,
+	"consumeHP": SKILL_CONSUME_HP,
+	"consumeMP": SKILL_CONSUME_MP,
+	"autoBuff": SKILL_AUTO_BUFF,
+	"smartPet": SKILL_SMART,
+	"giantPet": SKILL_GIANT,
+	"shop": SKILL_SHOP,
+}
 ## A skill item's info key → the flag it adds.
 const SKILL_KEYS: Dictionary[String, int] = {
 	"pickupItem": SKILL_PICKUP_ITEM,
@@ -104,6 +152,17 @@ static func is_valid_name(pet_name: String) -> bool:
 		not pet_name.is_empty() and pet_name.length() <= MAX_NAME_LENGTH
 		and TextFilter.is_all_typable(pet_name) and pet_name.count(" ") <= 1
 	)
+
+
+## The default skill flags of pet template [param data] (its info keys, [constant TEMPLATE_SKILL_KEYS]).
+static func get_template_skills(data: PetData) -> int:
+	var flags: int = 0
+	if data == null:
+		return flags
+	for key: String in TEMPLATE_SKILL_KEYS:
+		if int(data.info.get(key, 0)) != 0:
+			flags |= TEMPLATE_SKILL_KEYS[key]
+	return flags
 
 
 ## The pet skill flag a skill item adds (its info key, [constant SKILL_KEYS]); 0 for other items.

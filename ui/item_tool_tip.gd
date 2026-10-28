@@ -67,6 +67,12 @@ const PET_TIP: String = (
 	"Tip: You can control what your pet says once it reaches Lv. 15. Other players cannot see " + "what your pet says."
 )
 const PET_EXAMPLE: String = "Ex) /Pet [what to say]"
+## The pet's skill lines (pets.md "The pet tooltip" 5; SP 2511, 2510, 2519, 2520).
+const PET_SKILL_LINE: String = "#Skill: Meso Magnet%s#"
+const PET_SKILL_LEARNED: String = "%s (Learned)"
+const PET_SKILL_UNREGISTERED: String = "%s This is an unregistered pet."
+## The learned lines wrap at their own width, wider than the description's (pets.md "The pet tooltip" 5b).
+const PET_SKILL_WIDTH: float = 270.0
 const JOB_ROW: float = 74.0
 const JOB_X: float = 12.0
 const JOB_COUNT: int = 5
@@ -557,9 +563,15 @@ func _lay_out_item(name_text: String) -> void:
 		_pet_rows.append([life, WHITE])
 		if dead and not pet.description_dead.is_empty():
 			text = pet.description_dead
+		# The "Skill:" line follows the description on a line of its own (a WZ-style literal backslash-n).
+		text += "\\n" + get_pet_skill_line(pet)
 	if not text.is_empty():
 		_description.append_array(_wrap_item(text, WHITE, _font, 12, wrap_width))
 	if pet != null:
+		# The learned lines show on the inventory hover, not on a Cash Shop listing (pets.md "The pet tooltip" 5b).
+		if not instance.get(SALE_KEY, false) and instance.has("skill"):
+			for line: String in get_pet_learned_lines(pet, int(instance["skill"])):
+				_description.append_array(_wrap_item(line, PET_ORANGE, _font, 12, PET_SKILL_WIDTH))
 		for line: String in get_pet_command_lines(pet):
 			_description.append_array(_wrap_item(line, WHITE, _font, 12, wrap_width))
 		_description.append_array(_wrap_item(PET_EXAMPLE, PET_ORANGE, _font, 12, wrap_width))
@@ -616,6 +628,32 @@ func _get_pet_life(dead: bool) -> String:
 	if dead:
 		return PET_DRIED
 	return PET_DRIES % TextFormat.date_time(expire)
+
+
+## The pet's "Skill:" line (pets.md "The pet tooltip" 5a), always shown: Meso Magnet, then the template's default
+## skills in bit order, as one highlighted line.
+static func get_pet_skill_line(pet: PetData) -> String:
+	var defaults: int = Pets.get_template_skills(pet)
+	var names: String = ""
+	for flag: int in Pets.SKILL_NAMES:
+		if defaults & flag != 0:
+			names += ", " + Pets.SKILL_NAMES[flag]
+	return PET_SKILL_LINE % names
+
+
+## The pet's learned / unregistered lines (pets.md "The pet tooltip" 5b) for its own [param skill] flags, in the
+## fixed order: a skill the pet has and its template doesn't is "(Learned)", one its template has and it lacks is
+## "This is an unregistered pet.".
+static func get_pet_learned_lines(pet: PetData, skill: int) -> Array[String]:
+	var defaults: int = Pets.get_template_skills(pet)
+	var lines: Array[String] = []
+	for flag: int in Pets.SKILL_LINE_ORDER:
+		var named: String = Pets.SKILL_NAMES.get(flag, "")
+		if skill & flag != 0 and defaults & flag == 0:
+			lines.append(PET_SKILL_LEARNED % named)
+		elif defaults & flag != 0 and skill & flag == 0:
+			lines.append(PET_SKILL_UNREGISTERED % named)
+	return lines
 
 
 ## The pet's command list (pets.md "The pet tooltip" 7): "[Usable Commands]", one "Lv. n+: word, word" line per level
