@@ -737,13 +737,6 @@ func _on_tick() -> void:
 			or housing_client != null and housing_client.editor != null and housing_client.editor.active
 		)
 		player.tick(elapsed_ms, time_ms, mobs)
-		# A held pick-up key tries every update (the gate keeps it 30 ms apart and one request at a time), not at
-		# the key repeat's 500 ms then 33 ms: live CW sweeps a pile much faster (the user, 2026-10-27).
-		if (
-			player.input.is_held(&"pick_up") and not player.controller.dead
-			and not player.keys_blocked and not player.is_stunned() and not player.frozen_field
-		):
-			field_drops.try_pick_up()
 		if housing_client != null:
 			housing_client.tick()
 		if crafting_client != null:
