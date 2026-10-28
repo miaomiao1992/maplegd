@@ -165,6 +165,37 @@ static func get_template_skills(data: PetData) -> int:
 	return flags
 
 
+## Whether pet record [param pet] of pet item [param pet_item_id] can take skill [param flag] (pets.md "Commands
+## and food" 2b): it lacks the skill, its template has no noScroll, it isn't a doll, and the result keeps Auto Move
+## only with Item Pouch and Expanded Auto Move only with Auto Move.
+static func can_take_skill(pet_item_id: int, pet: Dictionary, flag: int) -> bool:
+	var data: PetData = Assets.pet(pet_item_id)
+	var skill: int = int(pet.get("skill", 0))
+	if flag == 0 or skill & flag != 0 or is_dead(pet):
+		return false
+	if data != null and int(data.info.get("noScroll", 0)) != 0:
+		return false
+	var after: int = skill | flag
+	if after & SKILL_DROP_SWEEP != 0 and after & SKILL_PICKUP_ITEM == 0:
+		return false
+	return after & SKILL_LONG_RANGE == 0 or after & SKILL_DROP_SWEEP != 0
+
+
+## The Cash-tab slots of the pets in [param cash_slots] (slot → [item id, count, record]) that can take skill
+## [param flag], in slot order.
+static func get_skill_candidates(cash_slots: Dictionary, flag: int) -> Array[int]:
+	var slots: Array[int] = []
+	for slot: Variant in cash_slots:
+		var entry: Array = cash_slots[slot]
+		if (
+			int(slot) > 0 and entry.size() > 2 and is_pet(int(entry[0]))
+			and can_take_skill(int(entry[0]), entry[2], flag)
+		):
+			slots.append(int(slot))
+	slots.sort()
+	return slots
+
+
 ## The pet skill flag a skill item adds (its info key, [constant SKILL_KEYS]); 0 for other items.
 static func get_skill_flag(item: ItemData) -> int:
 	if item == null:

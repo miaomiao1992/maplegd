@@ -144,10 +144,7 @@ func test_hunger_drops_fullness_every_minute() -> void:
 	assert_eq(int(pet()["fullness"]), 100)
 	harness.tick(100)
 	assert_eq(int(pet()["fullness"]), 98)
-	var operation: Dictionary = Harness.first_op(
-		Harness.take(owner_session),
-		Packet.INVENTORY_OPERATION,
-	)
+	var operation: Dictionary = Harness.first_op(Harness.take(owner_session), Packet.INVENTORY_OPERATION)
 	assert_eq(int(operation["slots"][pet_slot][2]["fullness"]), 98)
 
 
@@ -265,12 +262,7 @@ func test_a_name_tag_renames_the_pet() -> void:
 	assert_false(owner_session.character.inventory.has(Pets.NAME_TAG))
 	assert_eq(
 		pet_events(replies[1], Pets.Event.NAME),
-		[
-			PetPackets.pet_event(
-				Pets.Event.NAME,
-				{ "character_id": owner_session.character.id, "name": "Kit Kat" },
-			)
-		],
+		[PetPackets.pet_event(Pets.Event.NAME, { "character_id": owner_session.character.id, "name": "Kit Kat" })],
 	)
 
 
@@ -289,32 +281,44 @@ func test_bad_pet_names_are_refused() -> void:
 func test_a_skill_item_adds_its_flag_once() -> void:
 	var item: int = Social.give(owner_session, 5190000, 2)
 	summon()
-	var replies: Array = act(Pets.Action.SKILL, { "slot": item })
+	var serial: int = int(record()["serial"])
+	var replies: Array = act(Pets.Action.SKILL, { "slot": item, "serial": serial })
 	assert_eq(int(pet()["skill"]), Pets.SKILL_PICKUP_ITEM | Pets.SKILL_CONSUME_HP)
 	assert_eq(
 		pet_events(replies[0], Pets.Event.SKILL_ADDED),
 		[PetPackets.pet_event(Pets.Event.SKILL_ADDED, { "item_id": 5190000, "name": "Brown Kitty" })],
 	)
-	replies = act(Pets.Action.SKILL, { "slot": item })
+	replies = act(Pets.Action.SKILL, { "slot": item, "serial": serial })
 	assert_eq(pet_events(replies[0], Pets.Event.NO_SKILL_PET).size(), 1)
 	assert_eq(owner_session.character.inventory.count_item(5190000), 1)
+
+
+## The picker offers every Cash-tab pet, summoned or not (pets.md "Commands and food" 2b).
+func test_a_skill_item_goes_on_a_pet_that_isnt_out() -> void:
+	var item: int = Social.give(owner_session, 5190001)
+	var replies: Array = act(Pets.Action.SKILL, { "slot": item, "serial": int(record()["serial"]) })
+	assert_eq(int(record()["skill"]), Pets.SKILL_PICKUP_ITEM | Pets.SKILL_CONSUME_MP)
+	assert_eq(pet_events(replies[0], Pets.Event.SKILL_ADDED).size(), 1)
+	assert_eq(Pets.get_skill_candidates(owner_session.character.inventory.tabs[CASH], Pets.SKILL_CONSUME_MP), [])
+	assert_eq(
+		Pets.get_skill_candidates(owner_session.character.inventory.tabs[CASH], Pets.SKILL_CONSUME_HP),
+		[pet_slot] as Array[int],
+	)
 
 
 func test_the_expanded_auto_move_needs_the_auto_move_first() -> void:
 	var item: int = Social.give(owner_session, ServerPets.EXPANDED_AUTO_MOVE_ITEM)
 	summon()
-	var replies: Array = act(Pets.Action.SKILL, { "slot": item })
+	var replies: Array = act(Pets.Action.SKILL, { "slot": item, "serial": int(record()["serial"]) })
 	assert_eq(pet_events(replies[0], Pets.Event.NO_SKILL_PET).size(), 1)
+	assert_eq(Pets.get_skill_candidates(owner_session.character.inventory.tabs[CASH], Pets.SKILL_LONG_RANGE), [])
 
 
 func test_the_hp_pouch_uses_a_potion_only_with_the_skill() -> void:
 	var potion: int = Social.give(owner_session, Social.RED_POTION, 5)
 	summon()
 	owner_session.character.stats.hp = 10
-	var message: Dictionary = PetPackets.pet(
-		Pets.Action.POTION,
-		{ "slot": potion, "item_id": Social.RED_POTION },
-	)
+	var message: Dictionary = PetPackets.pet(Pets.Action.POTION, { "slot": potion, "item_id": Social.RED_POTION })
 	assert_eq(
 		Social.exchange(harness, owner_session, message, everyone())[0],
 		[CharacterPackets.stat_changed({ }, true)],

@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pet_pick_dialog.gd" id="1_qrpe4"]
+[ext_resource type="Texture2D" path="res://assets_cw/ui/UtilDlgEx.png" id="2_2pyxd"]
+[ext_resource type="Script" path="res://ui/dialog_text_view.gd" id="3_0xajv"]
+[ext_resource type="Script" path="res://core/sprite_animation_player.gd" id="4_mbth6"]
+[ext_resource type="Script" path="res://ui/ui_text.gd" id="5_cjykh"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="6_23qit"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="7_kkoks"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_145"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1, 329, 419, 297)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_146"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1153, 628, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_147"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1219, 628, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_149"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1043, 926, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_148"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1285, 628, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_150"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1109, 926, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_151"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1175, 926, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_153"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1063, 1007, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_152"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1241, 926, 64, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_154"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(1304, 1141, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_155"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(175, 1205, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_157"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(273, 1205, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_156"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(224, 1205, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_158"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(322, 1205, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_159"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(371, 1205, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_161"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(469, 1205, 47, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_160"]
+atlas = ExtResource("2_2pyxd")
+region = Rect2(420, 1205, 47, 18)
+
+[node name="PetPickDialog" type="Control" unique_id=953445888]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 419.0
+offset_bottom = 297.0
+script = ExtResource("1_qrpe4")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1612253828]
+layout_mode = 0
+offset_right = 419.0
+offset_bottom = 297.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_145")
+expand_mode = 1
+
+[node name="Npc" type="TextureRect" parent="." unique_id=2029951262]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Text" type="Control" parent="." unique_id=665838242]
+anchors_preset = 0
+offset_left = 110.0
+offset_top = 32.0
+offset_right = 392.0
+offset_bottom = 127.0
+script = ExtResource("3_0xajv")
+
+[node name="Pet" type="Sprite2D" parent="." unique_id=1690591917]
+position = Vector2(216, 214)
+script = ExtResource("4_mbth6")
+
+[node name="PetName" type="Control" parent="." unique_id=510843974]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_cjykh")
+font = ExtResource("6_23qit")
+font_size = 11
+
+[node name="Level" type="Control" parent="." unique_id=1252855536]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_cjykh")
+font = ExtResource("7_kkoks")
+color = Color(0, 0, 0, 1)
+
+[node name="Closeness" type="Control" parent="." unique_id=980797574]
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("5_cjykh")
+font = ExtResource("7_kkoks")
+color = Color(0, 0, 0, 1)
+
+[node name="BtPrev" type="TextureButton" parent="." unique_id=1402221318]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 193.0
+offset_right = 14.0
+offset_bottom = 193.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_146")
+texture_pressed = SubResource("AtlasTexture_147")
+texture_hover = SubResource("AtlasTexture_149")
+texture_disabled = SubResource("AtlasTexture_148")
+
+[node name="BtNext" type="TextureButton" parent="." unique_id=623986725]
+layout_mode = 0
+offset_left = 341.0
+offset_top = 193.0
+offset_right = 341.0
+offset_bottom = 193.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_150")
+texture_pressed = SubResource("AtlasTexture_151")
+texture_hover = SubResource("AtlasTexture_153")
+texture_disabled = SubResource("AtlasTexture_152")
+
+[node name="BtOK" type="TextureButton" parent="." unique_id=870300815]
+layout_mode = 0
+offset_left = 315.0
+offset_top = 272.0
+offset_right = 315.0
+offset_bottom = 272.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_154")
+texture_pressed = SubResource("AtlasTexture_155")
+texture_hover = SubResource("AtlasTexture_157")
+texture_disabled = SubResource("AtlasTexture_156")
+
+[node name="BtCancel" type="TextureButton" parent="." unique_id=2059109130]
+layout_mode = 0
+offset_left = 364.0
+offset_top = 272.0
+offset_right = 364.0
+offset_bottom = 272.0
+focus_mode = 0
+texture_normal = SubResource("AtlasTexture_158")
+texture_pressed = SubResource("AtlasTexture_159")
+texture_hover = SubResource("AtlasTexture_161")
+texture_disabled = SubResource("AtlasTexture_160")

@@ -75,6 +75,11 @@ const SPEAK_COMMAND: String = "/pet"
 const SPEAK_LEVEL: int = 15
 ## SP 2515, 1115, 1116, 1120, 1118: the skill items and the Name Tag.
 const NO_SKILL_PET: String = "You do not have a pet that can use this skill."
+## Why no pet can take an auto-move item (SP 2516 / 2517, after SP 2515).
+const SKILL_WHY: Dictionary[int, String] = {
+	Pets.SKILL_DROP_SWEEP: "\r\n( This skill can only be equipped on a pet\r\nthat has the loot function. )",
+	Pets.SKILL_LONG_RANGE: "\r\n( This skill can only be equipped on a pet\r\nthat has the auto-loot function. )",
+}
 const RENAME: String = "The pet already has a name.\r\nWill you change it?"
 const NAME_PROMPT: String = "Please name your pet."
 const NAME_CONFIRM: String = (
@@ -176,8 +181,8 @@ func run_command(line: String) -> bool:
 
 
 ## Double-clicking a pet's item in Cash slot [param cash_slot]: a pet is summoned or put away; the Name Tag renames
-## the summoned pet (pets.md 2c); a skill item goes on it (2b: CW picks the pet with its left / right picker, the
-## clone uses the summoned one); the Water of Life starts its script.
+## the summoned pet (pets.md 2c); a skill item goes on the pet picked in the [PetPickDialog] (2b); the Water of Life
+## starts its script.
 func use_pet_item(cash_slot: int, item_id: int) -> void:
 	if item_id == Pets.NAME_TAG:
 		_use_name_tag(cash_slot)
@@ -186,15 +191,39 @@ func use_pet_item(cash_slot: int, item_id: int) -> void:
 		send(PetPackets.pet(Pets.Action.REVIVE, { "slot": cash_slot }))
 		return
 	if not Pets.is_pet(item_id):
-		if local_view == null:
-			hud.show_notice(NO_SKILL_PET)
-		else:
-			send(PetPackets.pet(Pets.Action.SKILL, { "slot": cash_slot }))
+		_use_skill_item(cash_slot, item_id)
 		return
 	if not field.hud.exclusive_gate.can_send(field.player_stats.hp > 0, 200):
 		return
 	field.hud.exclusive_gate.begin(field.player_stats.hp > 0, 200)
 	send(PetPackets.pet(Pets.Action.SUMMON, { "slot": cash_slot }))
+
+
+## A pet skill item (pets.md "Commands and food" 2b): the Cash-tab pets that can take it are offered in the picker
+## (even one); OK sends the use with the chosen pet's serial. With none, SP 2515 (plus why, for the auto-move items)
+## and nothing is sent.
+func _use_skill_item(cash_slot: int, item_id: int) -> void:
+	var flag: int = Pets.get_skill_flag(Assets.item(item_id))
+	var cash: Dictionary = field.inventory.get(ItemData.Tab.CASH, { })
+	var offered: Array[Array] = []
+	for pet_slot: int in Pets.get_skill_candidates(cash, flag):
+		var entry: Array = cash[pet_slot]
+		offered.append([pet_slot, int(entry[0]), entry[2]])
+	if offered.is_empty():
+		var why: String = SKILL_WHY.get(flag, "")
+		hud.show_notice(NO_SKILL_PET + why)
+		return
+	var item: ItemData = Assets.item(item_id)
+	var dialog := PetPickDialog.create(item.item_name if item != null else "", offered)
+	dialog.answered.connect(
+		func(pet_slot: int) -> void:
+			var picked: Array = cash.get(pet_slot, [])
+			if picked.size() > 2:
+				send(
+					PetPackets.pet(Pets.Action.SKILL, { "slot": cash_slot, "serial": int(picked[2].get("serial", 0)) })
+				),
+	)
+	hud.show_dialog(dialog)
 
 
 ## The Name Tag: a pet with its own name asks first (SP 1115); then the name (SP 1116) and its confirmation (SP 1120).

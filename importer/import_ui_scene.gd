@@ -70,6 +70,7 @@ const WINDOW_SCRIPTS: Dictionary = {
 	"CitizenshipInfoWindow": "res://ui/citizenship_info_window.gd",
 	"CitizenshipContractWindow": "res://ui/citizenship_contract_window.gd",
 	"BeautyChoiceDialog": "res://ui/beauty_choice_dialog.gd",
+	"PetPickDialog": "res://ui/pet_pick_dialog.gd",
 	"BeautyResultDialog": "res://ui/beauty_result_dialog.gd",
 	"BeautyPreviewDialog": "res://ui/beauty_result_dialog.gd",
 	"BeautyAlbumWindow": "res://ui/beauty_album_window.gd",

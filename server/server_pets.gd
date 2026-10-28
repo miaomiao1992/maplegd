@@ -58,9 +58,7 @@ const LONG_LOOT_HALF_WIDTH: int = 275
 const LOOT_ABOVE: int = 50
 const LOOT_BELOW: int = 10
 const LOOT_SLACK: int = 60
-## The pet that can't take skill items (pets.md 2b) and the auto-move item the expanded one needs first.
-const NO_SKILL_PET: int = 5000011
-const AUTO_MOVE_ITEM: int = 5190002
+## The expanded auto-move skill item (it needs the auto move first; pets.md 2b).
 const EXPANDED_AUTO_MOVE_ITEM: int = 5190003
 ## Field limit bit 15: no pets (field.md "Field limits").
 const NO_PETS_LIMIT: int = 0x8000
@@ -177,7 +175,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		Pets.Action.NAME:
 			_rename(server, session, int(message.get("slot", 0)), str(message.get("name", "")))
 		Pets.Action.SKILL:
-			_add_skill(server, session, int(message.get("slot", 0)))
+			_add_skill(server, session, int(message.get("slot", 0)), int(message.get("serial", 0)))
 		Pets.Action.REVIVE:
 			var entry: Array = session.character.inventory.tabs[ItemData.Tab.CASH].get(int(message.get("slot", 0)), [])
 			if not entry.is_empty() and int(entry[0]) == Pets.WATER_OF_LIFE:
@@ -458,28 +456,31 @@ static func _rename(server: GameServer, session: ClientSession, slot: int, new_n
 	server.save_character(session)
 
 
-## A pet skill item in Cash slot [param slot] on the summoned pet (pets.md 2b): it adds its info's flag (SP 2530-2534);
-## refused (SP 2515) without a pet, on [constant NO_SKILL_PET], when the pet has the flag already, or for the
-## expanded auto-move without the auto-move first.
-static func _add_skill(server: GameServer, session: ClientSession, slot: int) -> void:
+## A pet skill item in Cash slot [param slot] used on the pet with cash serial [param serial] (pets.md "Commands and
+## food" 2b; the client's picker chose it, summoned or not): refused (SP 2515) unless that pet can take the skill
+## ([method Pets.can_take_skill]). The item is used up and the pet's item updated.
+static func _add_skill(server: GameServer, session: ClientSession, slot: int, serial: int) -> void:
 	var character: ServerCharacter = session.character
-	var pet: Dictionary = get_pet(character)
-	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
+	var cash: Dictionary = character.inventory.tabs[ItemData.Tab.CASH]
+	var entry: Array = cash.get(slot, [])
 	GameServer.unlock(session)
 	if entry.is_empty():
 		return
 	var item_id: int = int(entry[0])
 	var flag: int = Pets.get_skill_flag(Assets.item(item_id))
-	var skill: int = int(pet.get("skill", 0))
-	if (
-		pet.is_empty() or flag == 0 or get_pet_id(character) == NO_SKILL_PET or skill & flag
-		or (item_id == EXPANDED_AUTO_MOVE_ITEM and not skill & Pets.SKILL_DROP_SWEEP)
-	):
+	var pet_slot: int = 0
+	for candidate: Variant in cash:
+		var held: Array = cash[candidate]
+		if held.size() > 2 and Pets.is_pet(int(held[0])) and int(held[2].get("serial", 0)) == serial:
+			pet_slot = int(candidate)
+	var pet_entry: Array = cash.get(pet_slot, [])
+	if pet_slot == 0 or not Pets.can_take_skill(int(pet_entry[0]), pet_entry[2], flag):
 		session.send_to_client(PetPackets.pet_event(Pets.Event.NO_SKILL_PET, { }))
 		return
+	var pet: Dictionary = pet_entry[2]
 	GameServer.consume(session, ItemData.Tab.CASH, slot)
-	pet["skill"] = skill | flag
-	send_pet_item(session)
+	pet["skill"] = int(pet.get("skill", 0)) | flag
+	session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.CASH, { pet_slot: pet_entry }))
 	session.send_to_client(
 		PetPackets.pet_event(Pets.Event.SKILL_ADDED, { "item_id": item_id, "name": str(pet.get("name", "")) })
 	)
