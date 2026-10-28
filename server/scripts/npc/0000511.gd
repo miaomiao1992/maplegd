@@ -6,6 +6,8 @@ extends FirstJobInstructor
 
 func _init() -> void:
 	job = 100
+	# Beginner's Long Sword.
+	starting_items = [1302016]
 	greeting = todo("So you decided to become a #rWarrior#k?")
 	too_low = todo("Train a bit more and I can show you the way of the #rWarrior#k.")
 	final_choice = todo("It is an important and final choice. You will not be able to turn back.")

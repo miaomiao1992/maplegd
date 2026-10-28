@@ -12,7 +12,8 @@ const ANALYZED: String = "1"
 
 func _init() -> void:
 	job = 200
-	starting_item = 1372008
+	# Beginner's Wooden Wand.
+	starting_items = [1372008]
 	greeting = todo("So you decided to become a #rMagician#k?")
 	too_low = todo("Train a bit more and I can show you the way of the #rMagician#k.")
 	final_choice = todo("It is an important and final choice. You will not be able to turn back.")

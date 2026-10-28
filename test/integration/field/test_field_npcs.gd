@@ -182,9 +182,7 @@ func test_completing_a_quest_gives_its_rewards() -> void:
 	assert_eq(int(replies[0]["op"]), Packet.QUEST_RECORD)
 	assert_eq(int(replies[0]["state"]), QuestRecords.State.COMPLETED)
 	assert_snapshot("field/npcs_todd_complete_ops", Harness.ops(replies))
-	assert_true(
-		UserEffectPackets.quest_items_effect([[Helpers.TUTORIAL_DROP, -3], [QUEST_REWARD, 3]]) in replies
-	)
+	assert_true(UserEffectPackets.quest_items_effect([[Helpers.TUTORIAL_DROP, -3], [QUEST_REWARD, 3]]) in replies)
 	assert_true(MessagePackets.inc_exp(10, true, true) in replies)
 	assert_eq(replies[-2], UserEffectPackets.quest_clear_effect())
 	assert_eq(replies[-1], QuestPackets.quest_result(QuestPackets.SUCCESS, TODD_QUEST, PETER, 0))
@@ -209,8 +207,7 @@ func test_forfeiting_a_started_quest() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(
 		replies,
-		[QuestPackets.quest_record(TODD_QUEST, QuestRecords.State.NOT_STARTED, false)]
-		as Array[Dictionary],
+		[QuestPackets.quest_record(TODD_QUEST, QuestRecords.State.NOT_STARTED, false)] as Array[Dictionary],
 	)
 	assert_eq(session.character.quests.get_state(TODD_QUEST), QuestRecords.State.NOT_STARTED)
 	harness.send(session, _quest(QuestPackets.FORFEIT, TODD_QUEST, TODD))
@@ -275,12 +272,27 @@ func test_recurring_pools_repick_when_their_period_passes() -> void:
 		var expected: Array = (
 			daily
 			if days == 1
-			else types
-			.keys()
-			.filter(
+			else types.keys().filter(
 				func(record: int) -> bool:
 					return session.character.quests.ex.has(record),
 			)
 		)
 		expected.sort()
 		assert_eq(repicked, expected, "%d day(s) later" % days)
+
+
+## Each 1st-job instructor hands out its class's "Beginner's" weapons (the user, 2026-10-28: live gives one).
+func test_first_job_instructors_give_beginner_weapons() -> void:
+	var expected: Dictionary = {
+		"0000511": [1302016],
+		"0000313": [1372008],
+		"0000221": [1452008],
+		"0000411": [1332017, 1472022],
+	}
+	for script_name: String in expected:
+		var instructor: FirstJobInstructor = load("res://server/scripts/npc/%s.gd" % script_name).new()
+		assert_eq(instructor.starting_items, Array(expected[script_name], TYPE_INT, "", null), script_name)
+		for item_id: int in instructor.starting_items:
+			var item: ItemData = Assets.item(item_id)
+			assert_not_null(item, "%d exists" % item_id)
+			assert_true(item.item_name.begins_with("Beginner's"), item.item_name)
