@@ -42,10 +42,10 @@ func add_map_effects() -> void:
 	if not field.data.ship.is_empty():
 		_ship = ShipView.new()
 		_ship.setup(field.data.ship)
-		# z 398200: above the map, characters, portals and front backs, under the chat balloons (398400; RE
-		# 2026-10-23, Phase 3 audit FLD-02).
+		# z 398200: above the map, characters, portals and front backs (RE 2026-10-23, Phase 3 audit FLD-02); the chat
+		# balloons now draw under the portals, so it sits right after the map, under the free effects.
 		field.content.add_child(_ship)
-		field.content.move_child(_ship, field.chat_balloon_layer.get_index())
+		field.content.move_child(_ship, field.map.get_index() + 1)
 	if field.data.clock.has_area():
 		_map_clock = MapClock.new()
 		_map_clock.area = field.data.clock

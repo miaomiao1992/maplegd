@@ -449,7 +449,14 @@ func load_map(id: int) -> void:
 			_hidden_portals.append(portal)
 	chat_balloon_layer = Node2D.new()
 	chat_balloon_layer.name = &"ChatBalloons"
-	content.add_child(chat_balloon_layer)
+	# Over every page but under the portals (and the front backs): live draws the balloons below the portals (the
+	# user, 2026-10-28; map-rendering.md 13 reads them at 398400, over the portals' 270200).
+	var map_portals: Node = map.get_node_or_null(^"Portals")
+	if map_portals != null:
+		map.add_child(chat_balloon_layer)
+		map.move_child(chat_balloon_layer, map_portals.get_index())
+	else:
+		content.add_child(chat_balloon_layer)
 	# Free effects (map-rendering.md 13b, z 398500): above the balloons, under the damage numbers.
 	free_effect_layer = Node2D.new()
 	free_effect_layer.name = &"FreeEffects"
