@@ -456,15 +456,16 @@ func _on_user_effect(message: Dictionary) -> void:
 
 
 ## Citizenship effects 83 / 84 (characters.md "Citizenship" 4): BasicEff's CitizenshipGet / CitizenshipGradeUp with
-## their sounds at the character; a contribution gain also shows "You have gained %s Contribution (+%d)" (type 6).
+## their sounds at the character on joining or a promotion; a contribution gain (83 with an amount) only shows "You
+## have gained %s Contribution (+%d)" (type 6; the user, live 2026-10-28: no effect for it).
 func _show_citizenship_effect(message: Dictionary) -> void:
 	var grade_up: bool = int(message["type"]) == UserEffectPackets.CITIZENSHIP_GRADE_UP
-	if field.player != null:
+	var amount: int = int(message.get("amount", 0))
+	if field.player != null and (grade_up or amount <= 0):
 		field.player.play_basic_effect(
 			"CitizenshipGradeUp" if grade_up else "CitizenshipGet",
 			"Game/CitizenshipGradeUp" if grade_up else "Game/CitizenshipGet",
 		)
-	var amount: int = int(message.get("amount", 0))
 	if not grade_up and amount > 0:
 		hud.chat_log.add_line(
 			CONTRIBUTION_LINE % [Citizenship.TOWN_NAMES.get(int(message.get("town", 0)), ""), amount],
