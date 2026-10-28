@@ -668,6 +668,10 @@ func _hide_remote(owner_id: int) -> void:
 func _add_view(view: PetView, owner_node: Node2D, movement: MovementController) -> void:
 	if owner_node != null:
 		view.set_meta(LifeDrawOrder.OWNER_META, owner_node)
+	if owner_node is Player:
+		view.owner_movement = (owner_node as Player).controller
+	elif owner_node is RemoteCharacter:
+		view.owner_movement = (owner_node as RemoteCharacter).playback
 	_set_draw_side(view)
 	var container: Node2D = field.get_life_container(movement.layer)
 	container.add_child(view)

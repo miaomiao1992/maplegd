@@ -24,6 +24,11 @@ const DEFAULT_ACTION: StringName = &"stand0"
 const HUNGRY_ACTION: StringName = &"hungry"
 const HUNGRY_FULLNESS: int = 30
 const BALLOON_GAP: int = 5
+## On its owner's back (the owner on a ladder or rope): drawn as part of the owner's layers, this far in front of
+## the body, without its name tag, and hidden for the first [constant BACK_HIDDEN_MS] while the warp plays (RE
+## 2026-10-28, pets.md "Drawing" 1, "Movement" Ladders).
+const BACK_RELATIVE_Z: int = 3
+const BACK_HIDDEN_MS: int = 120
 
 var pet_id: int = 0
 ## Standing, it shows [constant HUNGRY_ACTION] (the local pet's fullness ≤ [constant HUNGRY_FULLNESS]).
@@ -32,6 +37,8 @@ var pet_name: String = ""
 var equip_id: int = 0
 var data: PetData
 var movement: MovementController
+## The owner's movement (null: no owner shown): the pet rides on their back while they climb.
+var owner_movement: MovementController
 var name_tag: NameTag
 ## The chat balloon over the pet, or null.
 var balloon: Node
@@ -41,6 +48,8 @@ var _equip_sprite := SpriteAnimationPlayer.new()
 var _action: StringName = &""
 ## The reaction playing once (empty: the movement picks the action).
 var _once: StringName = &""
+## How long the pet has been on its owner's back (−1 while it isn't).
+var _back_ms: int = -1
 
 
 ## A pet [param new_pet_id] called [param new_name] wearing [param new_equip_id] (0 for none), moved by
@@ -118,8 +127,14 @@ func get_balloon_height() -> int:
 	return (frame.origin.y if frame != null else 40) + BALLOON_GAP
 
 
+## Whether the pet rides on its owner's back (the owner is on a ladder or rope).
+func is_on_back() -> bool:
+	return _back_ms >= 0
+
+
 ## One logic tick: the action follows the movement unless a reaction plays.
-func tick(_elapsed_ms: int) -> void:
+func tick(elapsed_ms: int) -> void:
+	_update_back(elapsed_ms)
 	_body.scale.x = 1.0 if is_facing_left() else -1.0
 	if _once.is_empty():
 		var move: int = MoveAction.get_action(movement.move_action)
@@ -131,6 +146,23 @@ func tick(_elapsed_ms: int) -> void:
 		if action != _action:
 			_show(action)
 	_sync_after_tick()
+
+
+## Puts the pet on its owner's back while the owner climbs, and takes it off when they stop.
+func _update_back(elapsed_ms: int) -> void:
+	var climbing: bool = owner_movement != null and owner_movement.ladder_rope != null
+	if climbing != is_on_back():
+		_back_ms = 0 if climbing else -1
+		if climbing:
+			set_meta(LifeDrawOrder.RELATIVE_Z_META, BACK_RELATIVE_Z)
+		else:
+			remove_meta(LifeDrawOrder.RELATIVE_Z_META)
+		name_tag.visible = not climbing
+		if get_parent() != null:
+			LifeDrawOrder.sort(get_parent())
+	elif climbing:
+		_back_ms += elapsed_ms
+	_body.visible = not climbing or _back_ms >= BACK_HIDDEN_MS
 
 
 func _show(action: StringName, looping: bool = true) -> void:
