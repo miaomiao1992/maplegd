@@ -27,8 +27,9 @@ static func refresh(session: ClientSession, random: RandomNumberGenerator) -> vo
 			var current: int = int(values[key]) if str(values[key]).is_valid_int() else 0
 			if current != 0 and _is_taken_up(session, current):
 				continue
-			picked = _pick(session, pool, random)
-			if bool(picked[1]) or int(picked[0]) == current:
+			# Only a pool with a startable quest picks again (so the seeded generator isn't drawn on every entry).
+			picked = _pick(session, pool, random, true)
+			if picked.is_empty():
 				continue
 		else:
 			picked = _pick(session, pool, random)
@@ -53,8 +54,14 @@ static func _get_period(pool: Dictionary, now: int) -> String:
 	return Time.get_date_string_from_unix_time(now).replace("-", "")
 
 
-## A pick for [param pool]: [quest id (0 for none), whether it is a fallback (none could start)].
-static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumberGenerator) -> Array:
+## A pick for [param pool]: [quest id (0 for none)], any of the group when none could start; with
+## [param startable_only], [] then instead.
+static func _pick(
+	session: ClientSession,
+	pool: Dictionary,
+	random: RandomNumberGenerator,
+	startable_only: bool = false,
+) -> Array:
 	var records: QuestRecords = session.character.quests
 	var first_greetings: Array = pool["do_not_repeat"]
 	var candidates: Array[int] = []
@@ -70,7 +77,7 @@ static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumber
 		elif first_greetings.is_empty():
 			candidates.append(quest_id)
 	if candidates.is_empty():
-		return [0, false]
+		return [] if startable_only else [0]
 	var context: QuestChecks.Context = ServerQuests.make_context(session)
 	var startable: Array[int] = candidates.filter(
 		func(quest_id: int) -> bool:
@@ -78,5 +85,7 @@ static func _pick(session: ClientSession, pool: Dictionary, random: RandomNumber
 				QuestChecks.check_start(Assets.quest(quest_id), context, QuestChecks.ANY_NPC, true) == QuestChecks.OK
 			),
 	)
+	if startable.is_empty() and startable_only:
+		return []
 	var from: Array[int] = startable if not startable.is_empty() else candidates
-	return [from[random.randi() % from.size()], startable.is_empty()]
+	return [from[random.randi() % from.size()]]
