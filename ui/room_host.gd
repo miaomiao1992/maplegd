@@ -95,17 +95,40 @@ func close_cash_shop() -> void:
 	_cash_shop_hidden.clear()
 
 
-## Shows Cash Shop dialog [param dialog] centered over the stage, closing with Esc.
+## Shows Cash Shop dialog [param dialog] centered over the stage at its scale, closing with Esc.
 func show_cash_shop_dialog(dialog: Control) -> void:
 	_layer.add_child(dialog)
-	dialog.position = ((_root.size - dialog.size) / 2.0).floor()
+	dialog.scale = get_cash_shop_scale()
+	dialog.position = ((_root.size - dialog.size * dialog.scale) / 2.0).floor()
 	_hud.escape_stack.push(dialog, dialog.queue_free, false)
 
 
-## Centers the Cash Shop stage on the screen (after a resolution change too).
+## Centers the Cash Shop stage on the screen (after a resolution change too), filling it: the 1366x768 stage
+## stretches over the window like the world view, whatever the UI size (the user, 2026-10-28), smoothly at a
+## fractional scale.
 func place_cash_shop() -> void:
-	if is_instance_valid(cash_shop_stage):
-		cash_shop_stage.position = ((_root.size - CashShopStage.STAGE_SIZE) / 2.0).floor() + CashShopStage.STAGE_OFFSET
+	if not is_instance_valid(cash_shop_stage):
+		return
+	var stage_scale: Vector2 = get_cash_shop_scale()
+	cash_shop_stage.scale = stage_scale
+	var window_scale: float = stage_scale.x * _hud.scale.x
+	var whole: bool = is_equal_approx(window_scale, roundf(window_scale))
+	cash_shop_stage.texture_filter = (
+		CanvasItem.TEXTURE_FILTER_PARENT_NODE if whole else CanvasItem.TEXTURE_FILTER_LINEAR
+	)
+	cash_shop_stage.position = (
+		((_root.size - CashShopStage.STAGE_SIZE * stage_scale) / 2.0).floor() + CashShopStage.STAGE_OFFSET * stage_scale
+	)
+
+
+## The Cash Shop stage's scale within the HUD: what fits the 1366x768 stage to the window, over the HUD's own scale
+## (never below 1: a smaller window shows it at the HUD's scale).
+func get_cash_shop_scale() -> Vector2:
+	var window_size: Vector2 = _root.get_viewport_rect().size
+	var fill: float = minf(window_size.x / CashShopStage.STAGE_SIZE.x, window_size.y / CashShopStage.STAGE_SIZE.y)
+	var hud_scale: float = maxf(_hud.scale.x, 0.0001)
+	var stage_scale: float = maxf(fill / hud_scale, 1.0)
+	return Vector2(stage_scale, stage_scale)
 
 
 ## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
