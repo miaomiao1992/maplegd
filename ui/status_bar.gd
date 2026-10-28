@@ -92,6 +92,11 @@ const CHAT_LOG_BOTTOM: int = 7
 const NUMBER_SPACING: int = 1
 ## The EXP text falls back to the bare percent when it would reach past this x (the EXP gauge's right edge).
 const EXP_TEXT_RIGHT: int = 561
+## Hovering the EXP gauge (between these vectors) shows "EXP: %s / %s" (decomp/spec/ui.md 35): the EXP shown and
+## the next level's need, comma-grouped like the gauge text (assumed), in the one-line box at the cursor (assumed).
+const EXP_HOVER_LT: String = "gauge/vector:ExpGaugeLeftTop"
+const EXP_HOVER_RB: String = "gauge/vector:ExpGaugeRightBottom"
+const EXP_TIP: String = "EXP: %s / %s"
 ## The low HP / MP warning fires below the HP / MP Warning option × this percent of the maximum (option 0: never;
 ## ui-windows.md 73b).
 const WARNING_STEP_PERCENT: int = 5
@@ -177,6 +182,8 @@ var _name_text: UiText
 var _job_text: UiText
 ## The log line the collapsed strip shows, −1 for the newest (decomp/spec/ui.md 45).
 var _chat_preview: int = -1
+## The EXP gauge's hover box, while the cursor is over the gauge.
+var _exp_tip: TextToolTip
 
 
 ## A status bar for the current client: its saved scene, else one built from the converted image.
@@ -352,6 +359,7 @@ func _ready() -> void:
 			func(sender: String) -> void:
 				badge_whisper_wanted.emit(sender),
 		)
+	_add_exp_hover()
 	update_resolution()
 	var actions: Dictionary = {
 		"button:ChatLogMax": set_chat_expanded.bind(true),
@@ -372,6 +380,44 @@ func _ready() -> void:
 		var button: TextureButton = get_piece(path) as TextureButton
 		if button != null:
 			button.pressed.connect(button_clicked.emit.bind(path.trim_prefix("button:")))
+
+
+## The EXP gauge's hover area (made once): over it the EXP box follows the cursor.
+func _add_exp_hover() -> void:
+	var gauge := get_node_or_null(^"gauge") as Control
+	if gauge == null or gauge.has_node(^"ExpHover"):
+		return
+	var lt := Vector2(layout.get_vector(EXP_HOVER_LT))
+	var rb := Vector2(layout.get_vector(EXP_HOVER_RB))
+	var hover := Control.new()
+	hover.name = "ExpHover"
+	hover.position = lt - gauge.position
+	hover.size = rb - lt
+	hover.mouse_filter = Control.MOUSE_FILTER_STOP
+	gauge.add_child(hover)
+	hover.gui_input.connect(
+		func(event: InputEvent) -> void:
+			if event is InputEventMouseMotion:
+				_show_exp_tip(),
+	)
+	hover.mouse_exited.connect(
+		func() -> void:
+			if is_instance_valid(_exp_tip):
+				_exp_tip.visible = false,
+	)
+
+
+## Shows the EXP box at the cursor.
+func _show_exp_tip() -> void:
+	if stats == null:
+		return
+	if not is_instance_valid(_exp_tip):
+		_exp_tip = TextToolTip.new()
+		_exp_tip.top_level = true
+		add_child(_exp_tip)
+	var needed: int = exp_table.get_exp_to_next(stats.level) if exp_table != null else 0
+	var text: String = EXP_TIP % [TextFormat.group_digits(_get_shown_exp()), TextFormat.group_digits(maxi(needed, 0))]
+	_exp_tip.show_name(text, get_global_mouse_position())
 
 
 ## The piece at image path [param path], or null.

@@ -84,3 +84,21 @@ func test_expanded_chat_with_lines() -> void:
 	await wait_process_frames(2)
 	assert_true(bar.chat_expanded)
 	assert_snapshot("ui/status_bar/chat_expanded", UiHelpers.summarize(bar))
+
+
+## Hovering the EXP gauge shows "EXP: %s / %s" (ui.md 35): the EXP shown and the next level's need, grouped.
+func test_exp_gauge_hover_box() -> void:
+	var stats: CharacterStats = _character["stats"]
+	stats.experience = 12345
+	var bar: StatusBar = await _open()
+	var hover: Control = bar.get_node(^"gauge/ExpHover")
+	assert_eq(hover.position, Vector2(bar.layout.get_vector(StatusBar.EXP_HOVER_LT)))
+	var motion := InputEventMouseMotion.new()
+	hover.gui_input.emit(motion)
+	await wait_process_frames(1)
+	var needed: int = UiFixtures.exp_table().get_exp_to_next(stats.level)
+	var text: String = StatusBar.EXP_TIP % [TextFormat.group_digits(12345), TextFormat.group_digits(needed)]
+	assert_true(UiHelpers.shows_text(bar, text), "the EXP box")
+	hover.mouse_exited.emit()
+	await wait_process_frames(1)
+	assert_false(UiHelpers.shows_text(bar, text), "gone on leaving")
