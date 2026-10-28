@@ -131,6 +131,12 @@ func test_speed_override() -> void:
 	assert_eq(WeaponAttack.get_speed_scale(9), 0.0625)
 	WeaponAttack.override_speed = 22
 	assert_eq(WeaponAttack.get_speed_scale(9), 2.0)
+	# Buffs and the request gates follow it, against the default speed (the user, 2026-10-28).
+	assert_eq(PlayerCombat.get_override_factor(), 2.0)
+	WeaponAttack.override_speed = WeaponAttack.MIN_OVERRIDE_SPEED
+	assert_eq(PlayerCombat.get_override_factor(), 0.0625)
+	WeaponAttack.override_speed = WeaponAttack.SPEED_OVERRIDE_OFF
+	assert_eq(PlayerCombat.get_override_factor(), 1.0)
 
 
 func test_hit_effect_names() -> void:
@@ -144,18 +150,9 @@ func test_hit_effect_names() -> void:
 
 ## The center of the overlap; areas that miss are first stretched to overlap by a pixel.
 func test_hit_point() -> void:
-	assert_eq(
-		WeaponAttack.get_hit_point(Rect2i(0, 0, 100, 50), Rect2i(50, 10, 100, 100)),
-		Vector2i(75, 30),
-	)
-	assert_eq(
-		WeaponAttack.get_hit_point(Rect2i(0, 0, 10, 10), Rect2i(20, 0, 10, 10)),
-		Vector2i(20, 5),
-	)
-	assert_eq(
-		WeaponAttack.get_hit_point(Rect2i(40, 40, 10, 10), Rect2i(0, 0, 20, 20)),
-		Vector2i(19, 19),
-	)
+	assert_eq(WeaponAttack.get_hit_point(Rect2i(0, 0, 100, 50), Rect2i(50, 10, 100, 100)), Vector2i(75, 30))
+	assert_eq(WeaponAttack.get_hit_point(Rect2i(0, 0, 10, 10), Rect2i(20, 0, 10, 10)), Vector2i(20, 5))
+	assert_eq(WeaponAttack.get_hit_point(Rect2i(40, 40, 10, 10), Rect2i(0, 0, 20, 20)), Vector2i(19, 19))
 
 
 func test_shoot_weapons_and_ranges() -> void:
@@ -177,22 +174,8 @@ func test_hit_ms_without_frames() -> void:
 func test_hit_ms_table() -> void:
 	var body: AvatarPartData = Assets.avatar_part("", 2000)
 	var table: Array = []
-	for action: StringName in [
-		&"swingO1",
-		&"swingO2",
-		&"stabO1",
-		&"shoot1",
-		&"proneStab",
-		&"magic1",
-		&"savage",
-	]:
-		table.append(
-			[
-				action,
-				WeaponAttack.get_hit_ms(body, action, 1000),
-				WeaponAttack.get_hit_ms(body, action, 700),
-			]
-		)
+	for action: StringName in [&"swingO1", &"swingO2", &"stabO1", &"shoot1", &"proneStab", &"magic1", &"savage"]:
+		table.append([action, WeaponAttack.get_hit_ms(body, action, 1000), WeaponAttack.get_hit_ms(body, action, 700)])
 	assert_snapshot("life/hit_ms_table", table)
 
 
@@ -219,13 +202,7 @@ func test_range_table() -> void:
 						weapon_id,
 						action,
 						mastery,
-						WeaponAttack.get_range(
-							_weapon(weapon_id),
-							action,
-							Vector2i.ZERO,
-							true,
-							mastery,
-						),
+						WeaponAttack.get_range(_weapon(weapon_id), action, Vector2i.ZERO, true, mastery),
 					]
 				)
 	assert_snapshot("life/weapon_range_table", table)

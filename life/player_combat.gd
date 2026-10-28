@@ -462,7 +462,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		return
 	var hp_cost: int = skill.get_value(skill_level, "hpCon")
 	var mp_cost: int = skill.get_value(skill_level, "mpCon")
-	_buff_request_until_ms = now_ms + BUFF_REQUEST_GAP_MS
+	_buff_request_until_ms = now_ms + int(BUFF_REQUEST_GAP_MS * get_override_factor())
 	_last_request_ms = now_ms
 	var facing_left: bool = MoveAction.is_facing_left(_player.controller.move_action)
 	if AFTERIMAGE_SKILLS.has(skill_id):
@@ -471,7 +471,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	if action != &"" and _player.controller.ladder_rope != null:
 		action = LADDER_BUFF_ACTION if _player.controller.ladder_rope.is_ladder else ROPE_BUFF_ACTION
 	if action != &"":
-		_player.avatar.play_once(action, facing_left)
+		_player.avatar.play_once(action, facing_left, get_override_factor())
 	_player.play_skill_effect(skill.effect, not facing_left)
 	pay(hp_cost, mp_cost)
 	var at: Vector2i = _player.controller.get_position()
@@ -766,11 +766,17 @@ func _can_attack(now_ms: int, rope_allowed: bool = false, during_action: bool = 
 ## [constant REQUEST_GAP_MS], shortened (or lengthened) like the swings under an admin's attack speed override, so a
 ## quick override attacks quickly too (the dev tools; the user, 2026-10-28).
 func _get_request_gap_ms() -> float:
+	return REQUEST_GAP_MS * get_override_factor()
+
+
+## How much an admin's attack speed override stretches what the default speed plays (1 without one): the override's
+## frame scale (whatever speed is passed) over the default speed's own. Buffs and their gate follow it too (the
+## user, 2026-10-28: skill use uncapped under the override).
+static func get_override_factor() -> float:
 	if WeaponAttack.override_speed == WeaponAttack.SPEED_OVERRIDE_OFF:
-		return REQUEST_GAP_MS
-	# The override's scale (whatever speed is passed) over the default speed's own.
+		return 1.0
 	var default_scale: float = (WeaponAttack.DEFAULT_SPEED + WeaponAttack.SPEED_OFFSET) / WeaponAttack.SPEED_DIVISOR
-	return REQUEST_GAP_MS * WeaponAttack.get_speed_scale(WeaponAttack.DEFAULT_SPEED) / default_scale
+	return WeaponAttack.get_speed_scale(WeaponAttack.DEFAULT_SPEED) / default_scale
 
 
 ## A ranged weapon's basic attack: a melee try reaching at most 65 px when [param melee_first] (kept without a
