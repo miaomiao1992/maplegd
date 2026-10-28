@@ -28,6 +28,8 @@ const CLOSED: int = NpcDialogs.CLOSED
 const TODO_DIALOG: String = "TODO_DIALOG"
 
 var npc_id: int = 0
+## Param bits every dialog of the conversation carries ([constant NpcDialogs.PARAM_PLAYER_LEFT]: the player speaks).
+var param: int = 0
 var session: ClientSession
 var server: GameServer
 ## True once the player closed a dialog (or the conversation was cut short).
@@ -102,6 +104,9 @@ func _ask(type: int, text: String, extra: Dictionary = { }) -> Variant:
 	if ended:
 		return null
 	pending_type = type
+	if param != 0:
+		extra = extra.duplicate()
+		extra["param"] = int(extra.get("param", 0)) | param
 	session.send_to_client(NpcPackets.npc_dialog(npc_id, type, text, extra))
 	var answer: Variant = await replied
 	pending_type = 0

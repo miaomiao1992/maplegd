@@ -40,6 +40,8 @@ const TOP: NodePath = ^"Top"
 const CENTER: NodePath = ^"Center"
 const BOTTOM: NodePath = ^"Bottom"
 const PORTRAIT: NodePath = ^"Portrait"
+## The player's avatar, when the player speaks.
+const PLAYER_AVATAR: NodePath = ^"PlayerAvatar"
 const NAME_TAG: NodePath = ^"NameTag"
 const NAME: NodePath = ^"NameTag/Name"
 const TEXT: NodePath = ^"Text"
@@ -55,6 +57,9 @@ const BUTTONS: Dictionary[String, String] = {
 	"No": "BtNo",
 	"Accept": "BtQYes",
 	"Decline": "BtQNo",
+	# The Accept dialog's pair when the player speaks (param 0x10; ui-drawing.md Accept).
+	"Start": "BtQStart",
+	"Later": "BtQAfter",
 }
 const WIDTH: int = 529
 const TOP_HEIGHT: int = 28
@@ -100,6 +105,12 @@ const TALL_NAME_TAG_OVERLAP: int = 1
 const PORTRAIT_SPECIALS: int = 2
 ## Dialog param bit 0x08: the portrait is drawn unmirrored (npcs.md "Script dialogs" 6).
 const PARAM_UNMIRRORED: int = 0x08
+## [constant NpcDialogs.PARAM_PLAYER_LEFT] keeps the normal layout; 0x02 (the player on the right, a flipped layout)
+## has no live use.
+## The player's avatar: its stand frame 0, still, feet on x 80 and 3 px below the portrait's bottom (tall case H − 72),
+## the name bar's top on the feet line (ui-drawing.md "Player speaker", RE 2026-10-28; the height is M).
+const PLAYER_FEET_DROP: int = 3
+const TALL_PLAYER_FEET_FROM_BOTTOM: int = 72
 const NAME_TAG_SIZE := Vector2i(121, 23)
 const NAME_FONT_SIZE: int = 11
 ## The name's top inside the tag (live).
@@ -201,6 +212,10 @@ func build_extras() -> void:
 	portrait.name = String(PORTRAIT)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(portrait)
+	var avatar := Avatar.new()
+	avatar.name = String(PLAYER_AVATAR)
+	avatar.visible = false
+	add_child(avatar)
 	var tag: TextureRect = UiSceneBuilder.make_canvas(layout, "%s/bar" % FRAME)
 	tag.name = String(NAME_TAG)
 	add_child(tag)
@@ -283,6 +298,8 @@ func _ready() -> void:
 	_button("No").pressed.connect(_reply.bind(NpcDialogs.NO))
 	_button("Accept").pressed.connect(_reply.bind(NpcDialogs.YES))
 	_button("Decline").pressed.connect(_reply.bind(NpcDialogs.NO))
+	_button("Start").pressed.connect(_reply.bind(NpcDialogs.YES))
+	_button("Later").pressed.connect(_reply.bind(NpcDialogs.NO))
 	(get_node(TEXT) as DialogTextView).menu_chosen.connect(_reply)
 	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(
 		func(first: int) -> void:
@@ -361,7 +378,10 @@ func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, cont
 		bar.page_step = maxi((last + 1) / TRACK_STEP_DIVISOR, TRACK_STEP_MIN)
 		bar.repeat_ms = SCROLL_REPEAT_MS
 	_portrait_mirrored = int(extra.get("param", 0)) & PARAM_UNMIRRORED == 0
-	_set_speaker(npc_id, visible_height, height)
+	if int(extra.get("param", 0)) & NpcDialogs.PARAM_PLAYER_LEFT != 0 and context.get("look") is Array:
+		_set_player_speaker(context, visible_height, height)
+	else:
+		_set_speaker(npc_id, visible_height, height)
 	_set_buttons(extra, height)
 	var input: Control = get_node(INPUT)
 	input.visible = input_kind
@@ -374,8 +394,28 @@ func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, cont
 	_show_input()
 
 
+## The player as the speaker: their avatar's still stand frame facing the text, their name on the bar.
+func _set_player_speaker(context: Dictionary, visible_height: int, height: int) -> void:
+	_portrait_animation = null
+	(get_node(PORTRAIT) as CanvasItem).visible = false
+	var avatar: Avatar = get_node(PLAYER_AVATAR)
+	avatar.visible = true
+	avatar.wear(context["look"])
+	avatar.show_action(avatar.stand_action, false)
+	var tall: int = avatar.get_height()
+	@warning_ignore("integer_division")
+	var feet: int = TEXT_AT.y + (visible_height - (tall + NAME_TAG_SIZE.y)) / 2 + tall + PLAYER_FEET_DROP
+	if tall + NAME_TAG_SIZE.y > visible_height:
+		feet = height - TALL_PLAYER_FEET_FROM_BOTTOM
+	avatar.position = Vector2(PORTRAIT_X, feet)
+	(get_node(NAME_TAG) as Control).position = Vector2(PORTRAIT_X - 60, feet)
+	_show_name(str(context.get("name", "")))
+
+
 ## The NPC's standing frame and its name tag.
 func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
+	(get_node(PORTRAIT) as CanvasItem).visible = true
+	(get_node(PLAYER_AVATAR) as CanvasItem).visible = false
 	var npc: NpcData = Assets.npc(npc_id)
 	_portrait_animation = get_portrait_animation(npc)
 	var frame: SpriteData = _portrait_animation.frames[0] if _portrait_animation != null else null
@@ -395,8 +435,13 @@ func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
 		_show_portrait_frame(0)
 	var tag: Control = get_node(NAME_TAG)
 	tag.position = Vector2(PORTRAIT_X - 60, tag_top)
+	_show_name(npc.npc_name if npc != null else "")
+
+
+## [param shown_name] on the name bar, cut to it and centered.
+func _show_name(shown_name: String) -> void:
 	var label: UiText = get_node(NAME)
-	label.text = _cut_name(npc.npc_name if npc != null else "", label.font)
+	label.text = _cut_name(shown_name, label.font)
 	if label.font != null:
 		var text_width: float = label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FONT_SIZE).x
 		label.position = Vector2(floorf((NAME_TAG_SIZE.x - text_width) / 2.0), NAME_TEXT_Y)
@@ -459,8 +504,9 @@ func _set_buttons(extra: Dictionary, height: int) -> void:
 			shown["Yes"] = corner - Vector2(YES_FROM_CORNER)
 			shown["No"] = corner - Vector2(NO_FROM_CORNER)
 		NpcDialogs.ACCEPT:
-			shown["Accept"] = corner - Vector2(ACCEPT_FROM_CORNER)
-			shown["Decline"] = corner - Vector2(DECLINE_FROM_CORNER)
+			var player: bool = int(extra.get("param", 0)) & NpcDialogs.PARAM_PLAYER_LEFT != 0
+			shown["Start" if player else "Accept"] = corner - Vector2(ACCEPT_FROM_CORNER)
+			shown["Later" if player else "Decline"] = corner - Vector2(DECLINE_FROM_CORNER)
 		NpcDialogs.ASK_TEXT, NpcDialogs.ASK_NUMBER:
 			shown["OK"] = corner - Vector2(OK_FROM_CORNER)
 		NpcDialogs.ASK_MENU:

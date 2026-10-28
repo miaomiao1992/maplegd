@@ -101,6 +101,8 @@ func _show_quest_dialog(npc_id: int, type: int, text: String, extra: Dictionary,
 func get_dialog_context() -> Dictionary:
 	return {
 		"name": field.player.stats.character_name if field.player != null else "",
+		# The player speaker's look ([constant NpcDialogs.PARAM_PLAYER_LEFT]).
+		"look": field.player.look if field.player != null else [],
 		"count": _count_item,
 		"quest_progress": func(quest_id: int, entry: int) -> String:
 			var quest: QuestData = Assets.quest(quest_id)

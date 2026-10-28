@@ -308,6 +308,10 @@ func _say_chain(npc_id: int, lines: PackedStringArray) -> bool:
 
 
 func _ask(npc_id: int, type: int, text: String, extra: Dictionary) -> Variant:
+	# The bulb's menu and the selfStart quests' lines are the player's (RE 2026-10-28, quests.md 15).
+	if npc_id == SELF_MENU_NPC:
+		extra = extra.duplicate()
+		extra["param"] = int(extra.get("param", 0)) | NpcDialogs.PARAM_PLAYER_LEFT
 	show_dialog.call(
 		npc_id,
 		type,

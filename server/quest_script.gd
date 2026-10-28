@@ -6,7 +6,8 @@ class_name QuestScript
 extends NpcScript
 
 const SCRIPT_PATH: String = "res://server/scripts/quest/%s.gd"
-## Who speaks when the request names no NPC (selfStart quests): the Maple Administrator.
+## The id sent when the request names no NPC (selfStart quests); the player speaks those lines (param 0x10, RE
+## 2026-10-28), so it isn't drawn.
 const DEFAULT_SPEAKER: int = 9010000
 
 var quest: QuestData

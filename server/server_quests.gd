@@ -161,6 +161,9 @@ static func _launch_script(
 	if script is TodoQuestScript:
 		(script as TodoQuestScript).script_name = script_name
 	script.npc_id = npc_id if npc_id != 0 else QuestScript.DEFAULT_SPEAKER
+	if npc_id == 0:
+		# A selfStart quest's lines are the player's (RE 2026-10-28).
+		script.param = NpcDialogs.PARAM_PLAYER_LEFT
 	script.session = session
 	script.server = server
 	script.quest = quest

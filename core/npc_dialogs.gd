@@ -17,6 +17,9 @@ const CONTRACT_RESULT: int = 72
 ## full id, or null; and the result (UtilDlgEx_AvatarResult; "before", "after" looks): confirmed (1) or null.
 const STYLE_CHOICE: int = 18
 const STYLE_RESULT: int = 73
+## Param bit 0x10: the player speaks, on the left (selfStart quests' lines and the head bulb's menu; RE 2026-10-28,
+## npcs.md 6-7).
+const PARAM_PLAYER_LEFT: int = 0x10
 ## Answers: Say 1 next / 0 prev, YesNo and Accept 1 / 0, everything −1 when closed.
 const NEXT: int = 1
 const PREV: int = 0

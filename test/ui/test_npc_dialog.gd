@@ -11,12 +11,10 @@ const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
 ## doesn't depend on time.
 const NPC: int = 232
 const GREETING: String = (
-	"Hello, #b#h ##k! Welcome to #bHenesys#k.\r\n"
-	+ "I sell #rpotions#k and other things you need on your travels."
+	"Hello, #b#h ##k! Welcome to #bHenesys#k.\r\n" + "I sell #rpotions#k and other things you need on your travels."
 )
 const MENU: String = (
-	"What would you like to do?\r\n"
-	+ "#L0##bBuy something#l\r\n#L1##bSell something#l\r\n#L2##bJust looking#k#l"
+	"What would you like to do?\r\n" + "#L0##bBuy something#l\r\n#L1##bSell something#l\r\n#L2##bJust looking#k#l"
 )
 ## Type → [snapshot name, text, extra].
 const CASES: Array[Array] = [
@@ -26,12 +24,7 @@ const CASES: Array[Array] = [
 	["yes_no", NpcDialogs.YES_NO, "Do you want to go to #bEllinia#k?", { }],
 	["accept", NpcDialogs.ACCEPT, "Will you help me collect #r10 Snail Shells#k?", { }],
 	["menu", NpcDialogs.ASK_MENU, MENU, { }],
-	[
-		"ask_text",
-		NpcDialogs.ASK_TEXT,
-		"What is your name?",
-		{ "default": "Maple", "min": 4, "max": 12 },
-	],
+	["ask_text", NpcDialogs.ASK_TEXT, "What is your name?", { "default": "Maple", "min": 4, "max": 12 }],
 	["ask_number", NpcDialogs.ASK_NUMBER, "How many?", { "default": 5, "min": 1, "max": 100 }],
 ]
 
@@ -101,3 +94,28 @@ func test_saved_place_types() -> void:
 		assert_true(NpcDialog.is_placed_by_save(type), "type %d" % type)
 	for type: int in [NpcDialogs.ASK_TEXT, NpcDialogs.ASK_NUMBER]:
 		assert_false(NpcDialog.is_placed_by_save(type), "type %d" % type)
+
+
+## Param 0x10 (RE 2026-10-28): the player speaks on the left: their avatar's still stand frame facing right with its
+## feet on x 80, their name on the bar, no NPC portrait, and an Accept dialog's Start / Later.
+func test_the_player_speaks_with_param_0x10() -> void:
+	var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000], ["Coat", 1040002], ["Pants", 1060002]]
+	var extra: Dictionary = { "param": NpcDialogs.PARAM_PLAYER_LEFT }
+	var dialog: NpcDialog = NpcDialog.create(
+		NPC,
+		NpcDialogs.ACCEPT,
+		"Shall I head to Henesys?",
+		extra,
+		{ "name": "Tester", "look": look },
+	)
+	await UiFixtures.show(self, dialog)
+	var avatar: Avatar = dialog.get_node(NpcDialog.PLAYER_AVATAR)
+	assert_true(avatar.visible, "the player's avatar")
+	assert_false((dialog.get_node(NpcDialog.PORTRAIT) as CanvasItem).visible, "no NPC portrait")
+	assert_eq(avatar.position.x, float(NpcDialog.PORTRAIT_X))
+	assert_lt(avatar.scale.x, 0.0, "facing right, toward the text")
+	assert_eq((dialog.get_node(NpcDialog.NAME_TAG) as Control).position.y, avatar.position.y, "the bar on the feet")
+	assert_true(UiHelpers.shows_text(dialog, "Tester"))
+	assert_false(UiHelpers.shows_text(dialog, "Raymond"))
+	assert_true((dialog.get_node(^"Start") as CanvasItem).visible, "Start / Later")
+	assert_false((dialog.get_node(^"Accept") as CanvasItem).visible)
