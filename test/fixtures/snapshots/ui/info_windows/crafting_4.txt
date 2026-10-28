@@ -22,9 +22,9 @@
 34,224 0x0 text 'JM From tha Streetz in Kerning City is looking for an apprentice to teach Leatherworking.' arial_12.fnt 12 #000000
 86,239 0x0 text 'It seems you'll need to be at least level 10 to become his apprentice.' arial_12.fnt 12 #000000
 173,371 15x9 texture res://assets_cw/ui/Basic.png@457,386,15x9
-358,372 44x15 edit '1' arial_12.fnt 12 #000000 max 4
 414,379 54x16 texture_button res://assets_cw/ui/Crafting.png@327,981,54x16 disabled
 482,379 54x16 texture_button res://assets_cw/ui/Crafting.png@551,981,54x16 disabled
 173,380 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
+358,380 44x15 edit '1' arial_12.fnt 12 #000000 max 4
 339,381 12x12 texture_button res://assets_cw/ui/Crafting.png@211,1002,12x12 enabled
 394,381 12x12 texture_button res://assets_cw/ui/Crafting.png@155,1002,12x12 enabled"

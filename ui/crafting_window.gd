@@ -53,8 +53,6 @@ const ITEM_PITCH := Vector2(161, 38)
 const ITEM_COLUMNS: int = 2
 const ITEM_ROWS: int = 3
 const CLOSE_AT := Vector2(526, 6)
-## The count box's text against edit:count's lt (measured: the digit's top 3 px below lt, its left 1 px in).
-const COUNT_TEXT_OFFSET := Vector2(0, -8)
 const COUNT_LIMIT: int = 4
 const DRAG_HEIGHT: float = 20.0
 const LEVEL_TEXT: String = "LEVEL %d"
@@ -426,7 +424,9 @@ func _make_count_edit(layout: UiLayoutData) -> LineEdit:
 	edit.context_menu_enabled = false
 	UiTheme.apply(edit, UiTheme.BLACK_EDIT)
 	var lt := Vector2(layout.get_vector("edit:count/lt"))
-	edit.position = lt + COUNT_TEXT_OFFSET
+	# At edit:count's lt itself: the digit's top lands 3 px below it and its left 1 px in (measured; an older -8 px
+	# shift put the digit on the box's top edge, the user 2026-10-28).
+	edit.position = lt
 	edit.size = Vector2(layout.get_vector("edit:count/rb")) - lt
 	return edit
 

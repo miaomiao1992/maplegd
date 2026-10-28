@@ -312,9 +312,9 @@ metadata/id = 1004
 [node name="Count" type="LineEdit" parent="." unique_id=1701611997]
 layout_mode = 0
 offset_left = 358.0
-offset_top = 372.0
+offset_top = 380.0
 offset_right = 402.0
-offset_bottom = 387.0
+offset_bottom = 395.0
 theme = ExtResource("4_onsq3")
 theme_type_variation = &"BlackEdit"
 max_length = 4
