@@ -11,8 +11,9 @@
 ## (2026-10-20, a level-2 beginner) pixel for pixel. Main opens centered the first time, then where it was left, and is
 ## dragged by its top 25 rows, snapping to the screen edges within 10 px. Detail ("backgrnd2" raw at (main.x + 181,
 ## main.y), its layout 58 px lower, "backgrnd" unused) follows Main, can't be dragged, is toggled by Main's detail
-## button and closed by its own, and stays open across Main's closes. Hovering STR..LUK (their label, "Label_lt" to
-## "Label_rb"; 139 × 14 from "strTT"… before 2026-10-21) or a Detail field (its "TT" vector + 61 × 14) for 500 ms shows
+## button and closed by its own, and stays open across Main's closes and the next sessions (saved as uiOpt2).
+## Hovering STR..LUK (their label, "Label_lt" to "Label_rb"; 139 × 14 from "strTT"… before 2026-10-21) or a Detail
+## field (its "TT" vector + 61 × 14) for 500 ms shows
 ## its tooltip ([UiToolTip], SID_STAT_TOOL_TIP_*, decomp/notes/stat_tooltips.md) at the mouse + (20, 10), following the
 ## mouse; a new field restarts the delay and leaving hides it. Missing: the cut name's own tooltip.
 class_name StatWindow
@@ -308,10 +309,26 @@ func _place_first_time() -> void:
 	position = ((parent.size - size) / 2.0).floor()
 
 
-## Shows or hides the Detail page.
+## Shows or hides the Detail page; whether it's open is saved (uiOpt2, the window's option), so it opens that way
+## again next time (live, the user 2026-10-28).
 func toggle_detail() -> void:
 	var detail: Control = get_node(DETAIL)
 	detail.visible = not detail.visible
+	if get_parent() != null:
+		WindowPlacement.save_option(WindowPlacement.Id.STATS, get_saved_option(), WindowPlacement.get_screen(self))
+	refresh()
+
+
+## Whether the Detail page is open (the saved option).
+func get_saved_option() -> Variant:
+	return (get_node(DETAIL) as CanvasItem).visible
+
+
+## Opens the Detail page when it was left open (none saved: it stays as it is).
+func apply_saved_option(value: Variant) -> void:
+	if value == null or bool(value) == (get_node(DETAIL) as CanvasItem).visible:
+		return
+	(get_node(DETAIL) as CanvasItem).visible = bool(value)
 	refresh()
 
 

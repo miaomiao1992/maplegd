@@ -93,3 +93,14 @@ func test_detail_page_look() -> void:
 	window.toggle_detail()
 	await wait_process_frames(1)
 	assert_false(UiHelpers.shows_text(window, "%d - %d" % [attack.x, attack.y]), "closed")
+
+
+## The Detail page's state is the window's saved option (uiOpt2): left open, it opens again next time.
+func test_detail_page_state_is_the_saved_option() -> void:
+	var window: StatWindow = await _open()
+	assert_eq(window.get_saved_option(), false)
+	window.apply_saved_option(true)
+	assert_true(window.get_node(StatWindow.DETAIL).visible, "reopened as it was left")
+	assert_eq(window.get_saved_option(), true)
+	window.apply_saved_option(null)
+	assert_true(window.get_node(StatWindow.DETAIL).visible, "nothing saved: kept")
