@@ -1,7 +1,8 @@
 ## The quest progress notices over the field (decomp/spec/quests.md "Quest progress notice (over the field)"): up to
 ## 5 slots, each a line "%s %d / %d" in Arial 15 bold #FFC600 with a 1-px black outline (no diagonals), an item notice
-## with the item's icon (its origin ignored) just left of the text. Icon and text are centered together across the
-## screen and vertically centered on y = 150 − 20 × slot, the text centered on a taller icon. A notice appears at
+## with the item's raw icon (no shadow; its origin ignored) just left of the text. Icon and text are centered
+## together across the screen and vertically centered on y = 150 − 20 × slot (the shorter one's leftover space
+## rounded up above it: live 2026-10-28_13-05-00), the text centered on a taller icon. A notice appears at
 ## full alpha and fades linearly to 0 over 3000 ms. The same (quest, item) within those 3000 ms, or the same
 ## (quest, mob) at any time, reuses its slot (new text, the fade restarted); else the first empty or faded slot
 ## takes it, and with all 5 busy it's dropped. Slots don't reflow. Bold per live 16-38-17 (the RE read it as M,
@@ -13,6 +14,8 @@ extends Control
 const SLOTS: int = 5
 const FIRST_CENTER_Y: float = 150.0
 const SLOT_STEP: float = 20.0
+## The text sits this much lower than centered on the icon (live 2026-10-28_13-05-00, measured at 2x).
+const TEXT_DROP: float = 1.0
 const FADE_MS: float = 3000.0
 const FONT_SIZE: int = 15
 const COLOR := Color8(0xFF, 0xC6, 0x00)
@@ -57,7 +60,9 @@ func _ready() -> void:
 ## An item notice: quest [param quest_id], item [param item_id] at [param count] of [param needed].
 func show_item(quest_id: int, item_id: int, count: int, needed: int) -> void:
 	var item: ItemData = Assets.item(item_id)
-	var icon: SpriteData = ItemSlot.get_icon(item_id)
+	# The raw icon, without the inventory icon's shadow (live 2026-10-28_13-05-00).
+	var raw: SpriteAnimationData = item.icon_raw if item != null else null
+	var icon: SpriteData = raw.frames[0] if raw != null and not raw.frames.is_empty() else ItemSlot.get_icon(item_id)
 	_show(
 		"%d:i%d" % [quest_id, item_id],
 		false,
@@ -107,8 +112,8 @@ func _show(key: String, is_mob: bool, line: String, icon_texture: Texture2D) -> 
 	var center_y: float = FIRST_CENTER_Y - SLOT_STEP * chosen
 	slot.position = Vector2(floorf((size.x - block.x) / 2.0), floorf(center_y - block.y / 2.0))
 	icon.size = icon_size
-	icon.position = Vector2(0, floorf((block.y - icon_size.y) / 2.0))
-	text.position = Vector2(icon_size.x, floorf((block.y - text_height) / 2.0))
+	icon.position = Vector2(0, ceilf((block.y - icon_size.y) / 2.0))
+	text.position = Vector2(icon_size.x, ceilf((block.y - text_height) / 2.0) + TEXT_DROP)
 	(slot.get_node(^"Group") as CanvasGroup).self_modulate.a = 1.0
 	slot.visible = true
 
