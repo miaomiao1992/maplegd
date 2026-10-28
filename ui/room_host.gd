@@ -10,6 +10,8 @@ signal holds_released
 var trade_window: Control
 ## The Cash Shop stage while it shows ([method show_cash_shop]).
 var cash_shop_stage: CashShopStage
+## The Cash Shop stage's own view (it draws at a whole multiple there; [method place_cash_shop]).
+var _cash_shop_view: SubViewportContainer
 ## The field windows the Cash Shop hid.
 var _cash_shop_hidden: Array[CanvasItem] = []
 ## The HUD (its layers' items, dialogs and Esc's stack), the Windows and Menus layers, the Popups layer (a shop's
@@ -80,14 +82,29 @@ func show_cash_shop(stage: CashShopStage) -> void:
 			_cash_shop_hidden.append(item)
 			item.visible = false
 	cash_shop_stage = stage
-	_layer.add_child(stage)
+	# The stage draws into its own view at a whole multiple of its pixels (point-sampled), and that view is stretched
+	# over the window like CW's frame: CW draws 2732x1536 on a 4K screen and stretches it (the user, 2026-10-28:
+	# straight from 1x, smoothed 2.8x, it looked soft).
+	_cash_shop_view = SubViewportContainer.new()
+	_cash_shop_view.name = "CashShopView"
+	var viewport := SubViewport.new()
+	viewport.name = "Viewport"
+	viewport.transparent_bg = true
+	viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	viewport.handle_input_locally = true
+	_cash_shop_view.add_child(viewport)
+	viewport.add_child(stage)
+	_layer.add_child(_cash_shop_view)
 	place_cash_shop()
 
 
 ## Takes the Cash Shop away and shows the field's windows again.
 func close_cash_shop() -> void:
-	if is_instance_valid(cash_shop_stage):
+	if is_instance_valid(_cash_shop_view):
+		_cash_shop_view.queue_free()
+	elif is_instance_valid(cash_shop_stage):
 		cash_shop_stage.queue_free()
+	_cash_shop_view = null
 	cash_shop_stage = null
 	for item: CanvasItem in _cash_shop_hidden:
 		if is_instance_valid(item):
@@ -107,16 +124,21 @@ func show_cash_shop_dialog(dialog: Control) -> void:
 ## stretches over the window like the world view, whatever the UI size (the user, 2026-10-28), smoothly at a
 ## fractional scale.
 func place_cash_shop() -> void:
-	if not is_instance_valid(cash_shop_stage):
+	if not is_instance_valid(cash_shop_stage) or not is_instance_valid(_cash_shop_view):
 		return
 	var stage_scale: Vector2 = get_cash_shop_scale()
-	cash_shop_stage.scale = stage_scale
 	var window_scale: float = stage_scale.x * _hud.scale.x
-	var whole: bool = is_equal_approx(window_scale, roundf(window_scale))
-	cash_shop_stage.texture_filter = (
-		CanvasItem.TEXTURE_FILTER_PARENT_NODE if whole else CanvasItem.TEXTURE_FILTER_LINEAR
-	)
-	cash_shop_stage.position = (
+	# The view's pixels per stage pixel: the whole multiple at or below the window's scale.
+	var drawn: int = maxi(floori(window_scale + 0.0001), 1)
+	var viewport: SubViewport = _cash_shop_view.get_node(^"Viewport")
+	viewport.size = Vector2i(CashShopStage.STAGE_SIZE) * drawn
+	_cash_shop_view.size = Vector2(viewport.size)
+	cash_shop_stage.scale = Vector2(drawn, drawn)
+	cash_shop_stage.position = Vector2.ZERO
+	_cash_shop_view.scale = stage_scale / drawn
+	var whole: bool = is_equal_approx(window_scale, float(drawn))
+	_cash_shop_view.texture_filter = (CanvasItem.TEXTURE_FILTER_NEAREST if whole else CanvasItem.TEXTURE_FILTER_LINEAR)
+	_cash_shop_view.position = (
 		((_root.size - CashShopStage.STAGE_SIZE * stage_scale) / 2.0).floor() + CashShopStage.STAGE_OFFSET * stage_scale
 	)
 
