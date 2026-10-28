@@ -1,6 +1,6 @@
 "size 540x470
-0,0 540x470 panel StyleBoxFlat #1a1a1a99
-522,0 18x31 button 'X' boxed enabled
+0,0 590x470 panel StyleBoxFlat #1a1a1a99
+572,0 18x31 button 'X' boxed enabled
 0,4 0x0 text 'Dev Tools (F8)' FontFile Open Sans SemiBold 16 #ffffff halign 0
 144,66 102x31 edit '1.0 x' FontFile Open Sans SemiBold 16 #dfdfdf max 0
 0,70 0x0 text 'EXP rate' FontFile Open Sans SemiBold 16 #ffffff halign 0
@@ -8,7 +8,7 @@
 0,105 0x0 text 'Meso rate' FontFile Open Sans SemiBold 16 #ffffff halign 0
 144,136 102x31 edit '1.0 x' FontFile Open Sans SemiBold 16 #dfdfdf max 0
 0,140 0x0 text 'Drop rate' FontFile Open Sans SemiBold 16 #ffffff halign 0
-0,171 540x31 check_button 'Mobs drop everything they can' off enabled
+0,171 590x31 check_button 'Mobs drop everything they can' off enabled
 144,206 102x31 edit '-1.0 s' FontFile Open Sans SemiBold 16 #dfdfdf max 0
 0,210 0x0 text 'Mob respawn (s)' FontFile Open Sans SemiBold 16 #ffffff halign 0
 0,241 0x0 text 'Mob respawn: how long killed mobs take to come back on your map, bosses too (-1: the map's own timing).' FontFile Open Sans SemiBold 16 #ffffff halign 0"

@@ -1,0 +1,5 @@
+"size 419x297
+0,0 419x297 texture res://assets_cw/ui/UtilDlgEx.png@1,329,419x297
+30,44 46x69 texture res://assets_cw/npc/9010000.png@1,1,46x69
+315,272 47x18 texture_button res://assets_cw/ui/UtilDlgEx.png@1304,1141,47x18 enabled
+364,272 47x18 texture_button res://assets_cw/ui/UtilDlgEx.png@322,1205,47x18 enabled"

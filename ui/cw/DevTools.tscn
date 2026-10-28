@@ -135,6 +135,10 @@ text = "Freeze pet fullness"
 layout_mode = 2
 text = "Craft without a crafting tool nearby"
 
+[node name="instant_craft" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1734502220]
+layout_mode = 2
+text = "Skip the crafting animation"
+
 [node name="Warp" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=10291865]
 visible = false
 layout_mode = 2
