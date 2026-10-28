@@ -131,6 +131,10 @@ text = "Scrolls always succeed"
 layout_mode = 2
 text = "Freeze pet fullness"
 
+[node name="craft_anywhere" type="CheckButton" parent="Panel/Box/Tabs/Cheats" unique_id=1734502219]
+layout_mode = 2
+text = "Craft without a crafting tool nearby"
+
 [node name="Warp" type="VBoxContainer" parent="Panel/Box/Tabs" unique_id=10291865]
 visible = false
 layout_mode = 2

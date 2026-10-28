@@ -1,12 +1,13 @@
 ## An admin's dev-tool switches ([ServerDevTools]), kept on the character while it is online (never saved): rate
-## multipliers for its kills, the drop-everything override, godmode, sure scrolls and the frozen pet fullness.
+## multipliers for its kills, the drop-everything override, godmode, sure scrolls, the frozen pet fullness and
+## crafting anywhere.
 class_name DevSettings
 extends RefCounted
 
 ## The switches the client may set, by name: their kind and limits.
 const RATE_MAX: float = 1000.0
 const RATES: Array[String] = ["exp_rate", "meso_rate", "drop_rate"]
-const FLAGS: Array[String] = ["drop_all", "god_mode", "sure_scrolls", "freeze_pet"]
+const FLAGS: Array[String] = ["drop_all", "god_mode", "sure_scrolls", "freeze_pet", "craft_anywhere"]
 
 ## EXP from kills, mesos dropped and item drop chances, multiplied.
 var exp_rate: float = 1.0
@@ -20,6 +21,8 @@ var god_mode: bool = false
 var sure_scrolls: bool = false
 ## The summoned pet's fullness doesn't drop.
 var freeze_pet: bool = false
+## Crafting works away from the crafting tools (the user, 2026-10-28).
+var craft_anywhere: bool = false
 ## Final stat values that replace the computed ones ([member CharacterStats.overrides]): name → value.
 var stat_overrides: Dictionary = { }
 ## The attack speed every swing uses (0-12), -1 for the weapon's own.

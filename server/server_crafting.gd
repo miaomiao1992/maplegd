@@ -82,6 +82,9 @@ static func _check(session: ClientSession, recipe: Dictionary, additive: bool) -
 static func _is_near_tool(session: ClientSession, profession: int) -> bool:
 	if session.field == null:
 		return false
+	# The dev tools' "craft anywhere" switch (admins only).
+	if ServerDevTools.is_admin(session) and session.character.dev.craft_anywhere:
+		return true
 	var at := Vector2(session.character.x, session.character.y)
 	for life: LifeData in session.field.data.life:
 		if (

@@ -82,6 +82,7 @@ const SWITCH_ROWS: Array[Array] = [
 	["god_mode", "Cheats", "Godmode (no damage, no MP spent)"],
 	["sure_scrolls", "Cheats", "Scrolls always succeed"],
 	["freeze_pet", "Cheats", "Freeze pet fullness"],
+	["craft_anywhere", "Cheats", "Craft without a crafting tool nearby"],
 ]
 const ZOOM_MIN: float = 0.25
 const ZOOM_MAX: float = 4.0

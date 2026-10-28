@@ -331,6 +331,9 @@ func _is_near_tool(profession: int) -> bool:
 	var player: Player = field.player
 	if player == null:
 		return false
+	# The dev tools' "craft anywhere" switch (the server checks it too).
+	if field.dev_tools != null and field.dev_tools.admin and bool(field.dev_tools.settings.get("craft_anywhere", false)):
+		return true
 	var at := Vector2(player.controller.x, player.controller.y)
 	for npc: Npc in field.npcs:
 		if (

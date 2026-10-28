@@ -230,3 +230,13 @@ func test_a_cooldown_blocks_starting_until_it_ends() -> void:
 	assert_eq(code_of(start()), Crafting.TRY_AGAIN)
 	GameServer.unix_time_override = 1000060.0
 	assert_eq(code_of(start()), Crafting.SUCCESS)
+
+
+## The dev tools' "craft anywhere" switch skips the tool check (the user, 2026-10-28; the harness's local session
+## is an admin).
+func test_craft_anywhere_skips_the_tool() -> void:
+	crafter.character.stats.skills[SMITHING_SKILL] = 1
+	Social.give(crafter, ORE, 10)
+	assert_eq(code_of(start()), Crafting.NOT_NEAR, "switch off")
+	crafter.character.dev.craft_anywhere = true
+	assert_eq(code_of(start()), Crafting.SUCCESS, "away from any tool")
