@@ -711,8 +711,8 @@ func drop_from_character(
 	drop.meso = meso
 	drop.owner_id = character.id
 	drop.own_type = DropPackets.OWN_FREE
-	drop.x = x
-	var below: Array = space.find_foothold_below(x, y - DROP_SPACING)
+	drop.x = _clamp_drop_x(x)
+	var below: Array = space.find_foothold_below(drop.x, y - DROP_SPACING)
 	drop.y = int(below[1]) if below[0] != null else y
 	drop.ready_ms = _server.now_ms
 	drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
@@ -1061,7 +1061,7 @@ func _drop_from_mob(mob: ServerMob, owner: ServerCharacter, loot: Array, offset:
 	drop.count = maxi(loot[2], 1)
 	_set_owner(drop, owner)
 	drop.source_id = mob.id
-	drop.x = mob.x + offset
+	drop.x = _clamp_drop_x(mob.x + offset)
 	var below: Array = space.find_foothold_below(drop.x, mob.y - DROP_SPACING)
 	drop.y = int(below[1]) if below[0] != null else mob.y
 	drop.ready_ms = _server.now_ms + delay_ms
@@ -1136,7 +1136,7 @@ func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter, start_ms: i
 		drop.count = 1
 		_set_owner(drop, owner)
 		drop.source_id = int(reactor["object_id"])
-		drop.x = x
+		drop.x = _clamp_drop_x(x)
 		var below: Array = space.find_foothold_below(drop.x, int(reactor["y"]) - DROP_SPACING)
 		drop.y = int(below[1]) if below[0] != null else int(reactor["y"])
 		drop.ready_ms = _server.now_ms + delay_ms
@@ -1145,6 +1145,14 @@ func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter, start_ms: i
 		_broadcast(_drop_packet(drop, DropPackets.ENTER_NEW, int(reactor["x"]), int(reactor["y"]), delay_ms))
 		x += REACTOR_DROP_SPACING
 		delay_ms += REACTOR_DROP_GAP_MS
+
+
+## [param x] kept within the map's left and right bounds, the same ones the characters walk within: a drop never
+## lands past the map's edge (the user, 2026-10-28).
+func _clamp_drop_x(x: int) -> int:
+	if space == null or space.left > space.right:
+		return x
+	return clampi(x, space.left, space.right)
 
 
 ## Whether item [param item_id] may drop for [param owner]: a quest item only while one of its quests needs it, and

@@ -98,11 +98,7 @@ func test_pickup_gives_the_item_and_removes_the_drop() -> void:
 	Harness.take(watcher)
 	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x, drop.y))
 	var replies: Array[Dictionary] = harness.step(session)
-	var leave: Dictionary = DropPackets.drop_leave_field(
-		drop.id,
-		DropPackets.LEAVE_PICKED_UP,
-		session.character.id,
-	)
+	var leave: Dictionary = DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_PICKED_UP, session.character.id)
 	var expected: Array[Dictionary] = [
 		InventoryPackets.inventory_operation(ItemData.Tab.ETC, { 1: [Helpers.TUTORIAL_DROP, 1] }, true),
 		MessagePackets.pickup_result(MessagePackets.PICKUP_ITEM, Helpers.TUTORIAL_DROP, 1),
@@ -119,10 +115,7 @@ func test_pickup_out_of_reach_only_unlocks() -> void:
 	_start_todd(session)
 	Helpers.kill(harness, session, Helpers.first_mob(session))
 	var drop: ServerDrop = _only_drop(session)
-	harness.send(
-		session,
-		DropPackets.drop_pickup(drop.id, drop.x + ServerField.PICKUP_REACH + 1, drop.y),
-	)
+	harness.send(session, DropPackets.drop_pickup(drop.id, drop.x + ServerField.PICKUP_REACH + 1, drop.y))
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 	assert_true(session.field.drops.has(drop.id))
 
@@ -166,11 +159,7 @@ func test_quest_item_stops_dropping_once_held_in_full() -> void:
 
 
 func test_meso_drop_and_pickup_by_another_character() -> void:
-	var dropper: ClientSession = harness.join(
-		"Rich",
-		Helpers.HENESYS,
-		Helpers.make_stats("Rich", 1, 0, 500),
-	)
+	var dropper: ClientSession = harness.join("Rich", Helpers.HENESYS, Helpers.make_stats("Rich", 1, 0, 500))
 	var finder: ClientSession = harness.join("Finder", Helpers.HENESYS)
 	harness.step(dropper)
 	harness.send(dropper, InventoryPackets.meso_drop(100, 50, 0))
@@ -193,11 +182,7 @@ func test_meso_drop_and_pickup_by_another_character() -> void:
 
 
 func test_meso_drop_limits() -> void:
-	var session: ClientSession = harness.join(
-		"Limits",
-		Helpers.HENESYS,
-		Helpers.make_stats("Limits", 1, 0, 50000),
-	)
+	var session: ClientSession = harness.join("Limits", Helpers.HENESYS, Helpers.make_stats("Limits", 1, 0, 50000))
 	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	harness.send(session, InventoryPackets.meso_drop(ServerField.MESO_DROP_MIN - 1, 0, 0))
 	assert_eq(harness.step(session), refused, "below the minimum")
@@ -215,13 +200,7 @@ func test_meso_drop_limits() -> void:
 
 func test_no_drop_map_refuses_meso_and_item_drops() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Booth", 1, 0, 1000)
-	var session: ClientSession = harness.join(
-		"Booth",
-		Helpers.TRUTH_BOOTH,
-		stats,
-		[],
-		{ RED_POTION: 5 },
-	)
+	var session: ClientSession = harness.join("Booth", Helpers.TRUTH_BOOTH, stats, [], { RED_POTION: 5 })
 	harness.send(session, InventoryPackets.meso_drop(100, 0, 0))
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ }, true)] as Array[Dictionary])
 	harness.send(session, InventoryPackets.item_move(ItemData.Tab.USE, 1, 0, 1))
@@ -231,19 +210,10 @@ func test_no_drop_map_refuses_meso_and_item_drops() -> void:
 
 
 func test_item_drop_from_the_inventory() -> void:
-	var session: ClientSession = harness.join(
-		"Litter",
-		Helpers.HENESYS,
-		null,
-		[],
-		{ RED_POTION: 5 },
-	)
+	var session: ClientSession = harness.join("Litter", Helpers.HENESYS, null, [], { RED_POTION: 5 })
 	harness.send(session, InventoryPackets.item_move(ItemData.Tab.USE, 1, 0, 2, 30, 0))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(
-		replies[0],
-		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 3] }, true),
-	)
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [RED_POTION, 3] }, true))
 	var drop: ServerDrop = _only_drop(session)
 	assert_eq([drop.item_id, drop.count, drop.own_type], [RED_POTION, 2, DropPackets.OWN_FREE])
 	assert_eq(int(replies[1]["op"]), Packet.DROP_ENTER_FIELD)
@@ -259,13 +229,7 @@ func test_star_stack_drops_whole() -> void:
 
 func test_worn_and_cash_items_cannot_be_dropped() -> void:
 	var equipment: Array[int] = [1302000]
-	var session: ClientSession = harness.join(
-		"Keeper",
-		Helpers.HENESYS,
-		null,
-		equipment,
-		{ 5130000: 1 },
-	)
+	var session: ClientSession = harness.join("Keeper", Helpers.HENESYS, null, equipment, { 5130000: 1 })
 	harness.send(session, InventoryPackets.item_move(ItemData.Tab.EQUIP, -EquipSlots.WEAPON, 0, 1))
 	assert_eq(
 		harness.step(session),
@@ -280,13 +244,7 @@ func test_worn_and_cash_items_cannot_be_dropped() -> void:
 
 
 func test_pickup_with_a_full_tab_is_refused() -> void:
-	var session: ClientSession = harness.join(
-		"Packed",
-		Helpers.HENESYS,
-		null,
-		[],
-		{ RED_POTION: 1 },
-	)
+	var session: ClientSession = harness.join("Packed", Helpers.HENESYS, null, [], { RED_POTION: 1 })
 	harness.send(session, InventoryPackets.item_move(ItemData.Tab.USE, 1, 0, 1))
 	harness.step(session)
 	var drop: ServerDrop = _only_drop(session)
@@ -302,30 +260,19 @@ func test_pickup_with_a_full_tab_is_refused() -> void:
 
 
 func test_drop_expires_after_three_minutes() -> void:
-	var session: ClientSession = harness.join(
-		"Waiter",
-		Helpers.HENESYS,
-		Helpers.make_stats("Waiter", 1, 0, 100),
-	)
+	var session: ClientSession = harness.join("Waiter", Helpers.HENESYS, Helpers.make_stats("Waiter", 1, 0, 100))
 	harness.send(session, InventoryPackets.meso_drop(10, 0, 0))
 	harness.step(session)
 	var drop: ServerDrop = _only_drop(session)
 	harness.tick(ServerField.DROP_EXPIRE_MS - 1)
 	assert_true(session.field.drops.has(drop.id))
 	var replies: Array[Dictionary] = harness.step(session, 1)
-	assert_eq(
-		replies,
-		[DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_EXPIRE)] as Array[Dictionary],
-	)
+	assert_eq(replies, [DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_EXPIRE)] as Array[Dictionary])
 	assert_true(session.field.drops.is_empty())
 
 
 func test_newcomer_sees_drops_already_there() -> void:
-	var session: ClientSession = harness.join(
-		"Early",
-		Helpers.HENESYS,
-		Helpers.make_stats("Early", 1, 0, 100),
-	)
+	var session: ClientSession = harness.join("Early", Helpers.HENESYS, Helpers.make_stats("Early", 1, 0, 100))
 	harness.send(session, InventoryPackets.meso_drop(10, 0, 0))
 	harness.step(session)
 	var drop: ServerDrop = _only_drop(session)
@@ -365,6 +312,23 @@ func test_drop_all_switch_drops_every_row() -> void:
 	)
 
 
+## Drops never land past the map's left or right edge, the bounds the characters walk within (the user, 2026-10-28).
+func test_drops_stay_within_the_map_edges() -> void:
+	var session: ClientSession = harness.join("Edger", Helpers.EMPTY_HOUSE)
+	session.character.dev.drop_all = true
+	var mob: ServerMob = Helpers.first_mob(session)
+	var space: PhysicalSpace = session.field.space
+	mob.x = space.left
+	Helpers.kill(harness, session, mob)
+	assert_gt(session.field.drops.size(), 2, "several drops spread out")
+	var xs: Array = session.field.drops.values().map(
+		func(drop: ServerDrop) -> int:
+			return drop.x,
+	)
+	assert_eq(xs.min(), space.left, "the left ones stop at the edge")
+	assert_lte(xs.max(), space.right)
+
+
 func test_seeded_snail_loot_snapshot() -> void:
 	var session: ClientSession = harness.join("Farmer", Helpers.SNAIL_GROUND)
 	var loot: Array = []
@@ -384,11 +348,7 @@ func test_seeded_snail_loot_snapshot() -> void:
 ## would pass it is refused with result 5 (SP 4791) and the exclusive request
 ## freed; the drop stays for others. A pet's refusal is silent.
 func test_meso_pickup_past_the_cap_is_refused_and_the_drop_stays() -> void:
-	var dropper: ClientSession = harness.join(
-		"Rich",
-		Helpers.HENESYS,
-		Helpers.make_stats("Rich", 1, 0, 500),
-	)
+	var dropper: ClientSession = harness.join("Rich", Helpers.HENESYS, Helpers.make_stats("Rich", 1, 0, 500))
 	var capped: ClientSession = harness.join("Capped", Helpers.HENESYS)
 	harness.send(dropper, InventoryPackets.meso_drop(100, 50, 0))
 	harness.step(dropper)
