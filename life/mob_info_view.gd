@@ -21,8 +21,8 @@ func _init(mob: Mob) -> void:
 	_mob = mob
 
 
-## Takes the gauge and the tag away for good: the mob was killed (its last hit is queued; the user, live
-## 2026-10-27), even while that hit and the death are still to come.
+## Takes the gauge and the tag away for good: the mob's death animation starts (the user, live 2026-10-28; not when
+## its killing hit is only queued).
 func dismiss() -> void:
 	_dismissed = true
 	if _hp_gauge != null:

@@ -294,7 +294,6 @@ func show_server_damage(damage: int) -> void:
 ## landed, right away when none are.
 func kill() -> void:
 	_killed = true
-	info_view.dismiss()
 	if _hits.is_empty() and not _dead:
 		_die()
 
@@ -718,6 +717,8 @@ func _roll_hit_action() -> int:
 func _die() -> void:
 	Sfx.play(self, "Mob/%07d/Die" % data.id, 0, _get_sound_point())
 	_dead = true
+	# The HP gauge and the name tag go as the death animation starts (the user, live 2026-10-28).
+	info_view.dismiss()
 	_hits.clear()
 	action = -1
 	playback.previous_x = playback.x
