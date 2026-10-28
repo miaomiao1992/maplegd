@@ -772,20 +772,20 @@ func _pick_drop_target(now_ms: int) -> void:
 		_controller.drop_x = at.x
 
 
+## The pet's own warp effect, flipped by its facing, without a sound (pets.md "Movement" 1: no Basic/Teleport
+## fallback; every live pet has one).
 func _play_warp(view: PetView) -> void:
-	if view == null:
-		return
-	var effects: SpriteAnimationSetData = Assets.effect("pet_effect")
-	var own: String = "%d/warp" % view.pet_id
-	_play_effect(view, own if effects != null and effects.animations.has(own) else "Basic/Teleport")
+	if view != null:
+		_play_effect(view, "%d/warp" % view.pet_id, not view.is_facing_left())
 
 
-## Plays the pet effect at [param path] (Effect/PetEff.img) over [param view].
-func _play_effect(view: PetView, path: String) -> void:
+## Plays the pet effect at [param path] (Effect/PetEff.img) over [param view], [param mirrored] for a right-facing
+## pet.
+func _play_effect(view: PetView, path: String, mirrored: bool = false) -> void:
 	var effects: SpriteAnimationSetData = Assets.effect("pet_effect")
 	if view == null or effects == null or not effects.animations.has(path):
 		return
-	OneShotEffect.play(view.get_parent(), effects.animations[path], view.position)
+	OneShotEffect.play(view.get_parent(), effects.animations[path], view.position, mirrored)
 
 
 ## The pet's own sound for [param action] (Sound/Pet.img/<pet>/<action>), when it has one.
