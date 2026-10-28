@@ -13,7 +13,7 @@ extends RefCounted
 
 const MAX_LEVEL: int = 30
 const MAX_CLOSENESS: int = 30000
-const MAX_FULLNESS: int = 100
+const MAX_FULLNESS: int = Pets.MAX_FULLNESS
 ## The closeness each level starts at (index = level − 1; v83 / Cosmic ExpTable).
 const CLOSENESS_TABLE: Array[int] = [
 	0,

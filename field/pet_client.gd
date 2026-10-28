@@ -394,10 +394,18 @@ func on_cash_slots(slots: Dictionary) -> void:
 		var entry: Array = slots[slot]
 		if entry.size() > 2:
 			record = entry[2]
+			_refresh_hungry()
 			pet_changed.emit()
 		var worn: Array = field.inventory.get(ItemData.Tab.DECO, { }).get(-Pets.get_equip_position(), [])
 		if local_view != null:
 			local_view.set_equip(int(worn[0]) if not worn.is_empty() else 0)
+
+
+## The local pet looks hungry while its fullness (its item's, refreshed on each update) is at most 30 (pets.md
+## "Hunger" 2a).
+func _refresh_hungry() -> void:
+	if local_view != null:
+		local_view.hungry = int(record.get("fullness", Pets.MAX_FULLNESS)) <= PetView.HUNGRY_FULLNESS
 
 
 ## The local pet's equip changed (an equip move in the Deco tab).
@@ -614,6 +622,7 @@ func _show_local(message: Dictionary) -> void:
 		_controller,
 	)
 	_stood_ms = 0
+	_refresh_hungry()
 	_add_view(local_view, field.player, _controller)
 	if bool(message.get("summoned", false)):
 		greet(local_view)

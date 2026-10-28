@@ -20,9 +20,14 @@ const MOVE_ACTIONS: Dictionary[int, StringName] = {
 	MoveAction.FLY: &"fly",
 }
 const DEFAULT_ACTION: StringName = &"stand0"
+## A hungry pet standing still plays this instead of stand0 (pets.md "Hunger" 2a: fullness ≤ 30).
+const HUNGRY_ACTION: StringName = &"hungry"
+const HUNGRY_FULLNESS: int = 30
 const BALLOON_GAP: int = 5
 
 var pet_id: int = 0
+## Standing, it shows [constant HUNGRY_ACTION] (the local pet's fullness ≤ [constant HUNGRY_FULLNESS]).
+var hungry: bool = false
 var pet_name: String = ""
 var equip_id: int = 0
 var data: PetData
@@ -117,7 +122,10 @@ func get_balloon_height() -> int:
 func tick(_elapsed_ms: int) -> void:
 	_body.scale.x = 1.0 if is_facing_left() else -1.0
 	if _once.is_empty():
-		var action: StringName = MOVE_ACTIONS.get(MoveAction.get_action(movement.move_action), DEFAULT_ACTION)
+		var move: int = MoveAction.get_action(movement.move_action)
+		var action: StringName = MOVE_ACTIONS.get(move, DEFAULT_ACTION)
+		if hungry and move == MoveAction.STAND and data != null and data.animations.has(HUNGRY_ACTION):
+			action = HUNGRY_ACTION
 		if data != null and not data.animations.has(action):
 			action = DEFAULT_ACTION
 		if action != _action:

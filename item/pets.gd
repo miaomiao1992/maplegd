@@ -58,6 +58,8 @@ const FOOD_LAST: int = 2129999
 ## Premium Pet Food (cash; its spec: +100 fullness, +100 closeness; pets.md 2a0): the first pet, no pet list.
 const PREMIUM_FOOD: int = 5249000
 const MAX_NAME_LENGTH: int = 12
+## A full pet's fullness.
+const MAX_FULLNESS: int = 100
 ## The pet skill flags (pets.md "The pet skill flags").
 const SKILL_PICKUP_ITEM: int = 0x1
 const SKILL_LONG_RANGE: int = 0x2
