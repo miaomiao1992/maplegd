@@ -1143,9 +1143,8 @@ func _request(source: int, destination: int, count: int) -> void:
 	if not _can_request():
 		return
 	gate.pending = true
-	# A drop on the field plays DragEnd.
-	if destination == 0:
-		Sfx.play(self, DRAG_END_SOUND)
+	# A drop on the field plays no DragEnd: the drop's own DropItem sound is the only one (the user, 2026-10-28: it
+	# played twice).
 	move_requested.emit(current_tab, source, destination, count)
 	_let_go()
 
