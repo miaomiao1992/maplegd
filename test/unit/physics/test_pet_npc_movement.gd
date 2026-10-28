@@ -129,12 +129,20 @@ func test_pet_warps_when_the_owner_is_far() -> void:
 	assert_eq(pet.foothold, far)
 
 
+## RE 2026-10-28 (pets.md "Movement", Ladders): the grab warps once to the owner's spot, the pet copies the owner,
+## and after the owner leaves it shows the jump action on the ladder for 210 ms before it hops off.
 func test_pet_climbs_with_its_owner_then_hops_off() -> void:
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 3398, _ground(173))
 	var pet: PetMovementController = _pet_for(pet_owner)
+	var warps: Array = [0]
+	pet.warped.connect(
+		func() -> void:
+			warps[0] += 1,
+	)
 	_run_both(pet_owner, pet, 10, 0, -1)
+	assert_eq(warps[0], 1, "one warp on the grab")
 	assert_eq(pet.ladder_rope, pet_owner.ladder_rope)
-	assert_eq(pet.y, pet_owner.y)
+	assert_eq(Vector2(pet.x, pet.y), Vector2(pet_owner.x, pet_owner.y), "on the owner's spot")
 	assert_eq(MoveAction.get_action(pet.move_action), MoveAction.LADDER)
 	var trace: Array = _run_both(pet_owner, pet, 60, 0, -1)
 	assert_null(pet.ladder_rope)

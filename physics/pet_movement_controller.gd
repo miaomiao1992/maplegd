@@ -8,8 +8,8 @@
 ## another platform, up a rising wall ahead, and at a ledge when the owner is level or above (else half the time it
 ## walks off); it down-jumps to an owner level or below on another platform. It warps to the owner when the owner is
 ## outside x ± [constant WARP_X] / y ± [constant WARP_Y] of it and near the ground, or after [constant AIR_WARP_MS]
-## without a foothold. It snaps onto the owner's ladder or rope and climbs with them; when the owner leaves it, the
-## pet waits [constant LADDER_WAIT_MS] and jumps off toward them. With the auto-move skill it walks to
+## without a foothold. On the owner's ladder or rope it warps to the owner's spot and climbs with them; when the owner
+## leaves it, the pet stays on it [constant LADDER_WAIT_MS] (in the jump action) and jumps off the way the owner did. With the auto-move skill it walks to
 ## [member drop_x] instead while one is set (pets.md "Pickup" 3). Like the player's, it records its path for the
 ## others.
 class_name PetMovementController
@@ -40,7 +40,8 @@ const WARP_Y: int = 200
 ## The owner must be this close above the ground for a warp.
 const WARP_GROUND: int = 50
 const AIR_WARP_MS: int = 5000
-const LADDER_WAIT_MS: int = 200
+## The pet stays on the ladder this long after its owner left it (7 ticks; RE 2026-10-28, pets.md "Movement").
+const LADDER_WAIT_MS: int = 210
 ## Stops this close to a ledge.
 const LEDGE_MARGIN: float = 4.0
 ## The hop off a ladder toward the owner (px/s; assumed).
@@ -57,6 +58,8 @@ var pet_id: int = 0
 var random := RandomNumberGenerator.new()
 var _air_ms: int = 0
 var _left_ladder_ms: int = -1
+## The way the owner jumped off the ladder (−1, 0, 1): the pet hops off the same way.
+var _ladder_exit: int = 0
 var _direction: int = 0
 ## The target x and how long it has stayed there.
 var _target_x: float = NAN
@@ -109,36 +112,47 @@ func update(elapsed_ms: int) -> void:
 	move_action = _resolve_move_action(input_x, 0, move_action)
 
 
-## Climbs with the owner while they're on a ladder or rope; true while the pet is on one.
+## Climbs with the owner while they're on a ladder or rope; true while the pet is on one (pets.md "Movement",
+## Ladders; RE 2026-10-28). The first tick the owner is on one and the pet isn't, the pet's warp plays where it was
+## and it takes the owner's spot; then it copies the owner, facing their way. Once the owner is off, it shows the jump
+## action but stays on the ladder for [constant LADDER_WAIT_MS], then jumps off the way the owner did.
 func _follow_ladder(elapsed_ms: int) -> bool:
 	if followed.ladder_rope != null:
+		var grabbed: bool = ladder_rope == null
+		if grabbed:
+			warped.emit()
 		_left_ladder_ms = -1
 		ladder_rope = followed.ladder_rope
 		foothold = null
-		x = ladder_rope.x
-		y = clampf(followed.y, ladder_rope.y1, ladder_rope.y2)
+		x = followed.x
+		y = followed.y
 		vx = 0.0
 		vy = 0.0
 		move_action = MoveAction.make(
 			MoveAction.LADDER if ladder_rope.is_ladder else MoveAction.ROPE,
-			MoveAction.is_facing_left(move_action),
+			MoveAction.is_facing_left(followed.move_action),
 		)
+		if grabbed:
+			_air_ms = 0
+			_direction = 0
+			_record_path_event(MovePath.KIND_SNAP)
 		return true
 	if ladder_rope == null:
 		return false
+	var facing_left: bool = MoveAction.is_facing_left(followed.move_action)
 	if _left_ladder_ms < 0:
 		_left_ladder_ms = 0
+		_ladder_exit = 0 if is_zero_approx(followed.vx) else (1 if followed.vx > 0.0 else -1)
 	_left_ladder_ms += elapsed_ms
+	move_action = MoveAction.make(MoveAction.JUMP, facing_left)
 	if _left_ladder_ms < LADDER_WAIT_MS:
 		return true
-	# Off the ladder toward the owner.
-	var toward: float = signf(followed.x - x)
 	ladder_rope = null
 	_left_ladder_ms = -1
-	vx = toward * LADDER_HOP_VX
+	vx = _ladder_exit * LADDER_HOP_VX
 	vy = LADDER_HOP_VY
-	var facing_left: bool = toward < 0.0 if toward != 0.0 else MoveAction.is_facing_left(move_action)
-	move_action = MoveAction.make(MoveAction.JUMP, facing_left)
+	_direction = _ladder_exit
+	move_action = MoveAction.make(MoveAction.JUMP, _ladder_exit < 0 if _ladder_exit != 0 else facing_left)
 	return false
 
 
