@@ -193,21 +193,20 @@ func gain_exp(amount: int) -> void:
 	session.send_to_client(MessagePackets.inc_exp(amount, true, true))
 
 
-## Gives [param count] of [param item_id] like [method give_item], with the quest-style gray chat line
-## ("X xN earned. (Tab)"); false when it doesn't fit.
+## [method give_item] (it shows the gray chat line already); kept for the quest scripts that call it.
 func give_quest_item(item_id: int, count: int = 1) -> bool:
-	if not give_item(item_id, count):
-		return false
-	session.send_to_client(UserEffectPackets.quest_items_effect([[item_id, count]]))
-	return true
+	return give_item(item_id, count)
 
 
-## Gives (or, negative, takes) [param amount] mesos; false (and nothing changes) when the character can't pay or
-## would pass the meso cap ([method ServerCharacter.add_mesos]).
+## Gives (or, negative, takes) [param amount] mesos, with the gray chat line "You have gained mesos (+N)" / "You
+## have lost mesos (-N)" (live, the user 2026-10-28: a cab fare shows it); false (and nothing changes) when the
+## character can't pay or would pass the meso cap ([method ServerCharacter.add_mesos]).
 func gain_mesos(amount: int) -> bool:
 	if not session.character.add_mesos(amount):
 		return false
 	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))
+	if amount != 0:
+		session.send_to_client(MessagePackets.inc_meso(amount))
 	return true
 
 
@@ -216,17 +215,23 @@ func get_quest_state(quest_id: int) -> QuestRecords.State:
 	return session.character.quests.get_state(quest_id)
 
 
-## Gives [param count] of [param item_id] (equipment as new items); false when it doesn't fit.
+## Gives [param count] of [param item_id] (equipment as new items), with the gray chat line "X xN earned. (Tab)"
+## (live, the user 2026-10-28); false when it doesn't fit.
 func give_item(item_id: int, count: int = 1) -> bool:
-	return not GameServer.give_item(session, item_id, count).is_empty()
+	if GameServer.give_item(session, item_id, count).is_empty():
+		return false
+	session.send_to_client(UserEffectPackets.quest_items_effect([[item_id, count]]))
+	return true
 
 
-## Takes [param count] of [param item_id]; false (and nothing taken) when the character has fewer.
+## Takes [param count] of [param item_id], with the gray chat line "X xN has been lost. (Tab)" (live, the user
+## 2026-10-28: handing items to an NPC shows it); false (and nothing taken) when the character has fewer.
 func take_item(item_id: int, count: int = 1) -> bool:
 	var changed: Dictionary = session.character.inventory.take_item(item_id, count)
 	if changed.is_empty():
 		return false
 	session.send_to_client(InventoryPackets.inventory_operation(ItemData.get_tab(item_id), changed))
+	session.send_to_client(UserEffectPackets.quest_items_effect([[item_id, -count]]))
 	return true
 
 

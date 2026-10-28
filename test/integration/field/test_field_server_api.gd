@@ -58,8 +58,27 @@ func test_npc_script_gain_mesos_is_capped() -> void:
 	assert_true(script.gain_mesos(100))
 	assert_eq(
 		Harness.take(session),
-		[CharacterPackets.stat_changed({ "meso": ServerCharacter.MESO_CAP })] as Array[Dictionary],
+		[CharacterPackets.stat_changed({ "meso": ServerCharacter.MESO_CAP }), MessagePackets.inc_meso(100)]
+		as Array[Dictionary],
+		"with the gray chat line",
 	)
+
+
+## An NPC's item exchanges show their gray chat lines: "earned" for what it gives, "has been lost" for what it takes
+## (live, the user 2026-10-28).
+func test_npc_script_item_exchanges_show_their_lines() -> void:
+	var session: ClientSession = harness.join("Trader")
+	var script := NpcScript.new()
+	script.session = session
+	script.server = harness.server
+	assert_true(script.give_item(RED_POTION, 3))
+	var messages: Array[Dictionary] = Harness.take(session)
+	assert_eq(messages[-1], UserEffectPackets.quest_items_effect([[RED_POTION, 3]]))
+	assert_true(script.take_item(RED_POTION, 2))
+	messages = Harness.take(session)
+	assert_eq(messages[-1], UserEffectPackets.quest_items_effect([[RED_POTION, -2]]))
+	assert_true(script.gain_mesos(-0))
+	assert_eq(Harness.take(session).size(), 1, "no line for nothing")
 
 
 func test_give_item_adds_and_sends_the_slots() -> void:
@@ -97,18 +116,12 @@ func test_consume_takes_from_a_slot_and_sends_what_is_left() -> void:
 	assert_eq(GameServer.consume(session, ItemData.Tab.USE, slot, 2), [RED_POTION, 2])
 	assert_eq(
 		Harness.take(session),
-		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 1] })]
-		as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 1] })] as Array[Dictionary],
 	)
-	assert_eq(
-		GameServer.consume(session, ItemData.Tab.USE, slot, 5, true),
-		[RED_POTION, 1],
-		"all of it",
-	)
+	assert_eq(GameServer.consume(session, ItemData.Tab.USE, slot, 5, true), [RED_POTION, 1], "all of it")
 	assert_eq(
 		Harness.take(session),
-		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 0] }, true)]
-		as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 0] }, true)] as Array[Dictionary],
 	)
 	assert_eq(GameServer.consume(session, ItemData.Tab.USE, slot), [], "an empty slot")
 	assert_eq(Harness.take(session), [] as Array[Dictionary])
