@@ -3,7 +3,8 @@
 ## is learned (on its tab). A craft is checked first, in order: the 500 ms gate, the ingredients × count, the additive,
 ## the mesos × count, room for the result, the skill level and standing near the tool (90 px across, 50 up or down);
 ## a failure shows its notice. Each item plays the avatar's "craft" action with the profession's Crafting<Profession>
-## sound and a gauge over the character for the recipe's ProcessTimeMS, then asks the server to finish (200 ms gate);
+## sound (played again each time it ends while the craft runs) and a gauge over the character for the recipe's
+## ProcessTimeMS, then asks the server to finish (200 ms gate);
 ## each finished item plays CraftingCompleted (no expression; live), the count box shows the
 ## items left, and the next one starts until the count is done. Cancel, closing the window or a server error stop it;
 ## an error shows its notice (SP 5993, 6021-6027, 6046). The character can't move while crafting: it finishes or
@@ -35,6 +36,8 @@ const SOUNDS: Array[String] = [
 	"Game/CraftingArchforge",
 ]
 const COMPLETED_SOUND: String = "Game/CraftingCompleted"
+## The craft sound repeats no faster than this (a sound without a known length).
+const MIN_SOUND_REPEAT_MS: int = 500
 const UNLOCK_EFFECT: String = "CraftingUnlock"
 const UNLOCK_SOUND: String = "Game/CraftingUnlock"
 const CRY: int = 4
@@ -49,6 +52,8 @@ var _recipe: Dictionary = { }
 var _left: int = 0
 var _finish_at_ms: int = -1
 var _waiting: bool = false
+## When the craft sound plays again (field time).
+var _next_sound_ms: int = 0
 var _gauge: CraftingGauge
 
 
@@ -139,6 +144,9 @@ func tick(now_ms: int) -> void:
 	var player: Player = field.player
 	if player != null and not player.avatar.is_playing_once():
 		player.avatar.play_once(&"craft", MoveAction.is_facing_left(player.controller.move_action))
+	# The profession's sound plays again each time it ends, as long as the craft runs (the user, 2026-10-28).
+	if player != null and now_ms >= _next_sound_ms:
+		_play_craft_sound(now_ms)
 	if _gauge != null and is_instance_valid(_gauge):
 		_gauge.progress = 1.0 - clampf(
 			float(_finish_at_ms - now_ms) / maxf(float(_recipe["process_ms"]), 1.0),
@@ -245,7 +253,9 @@ func _begin_item() -> void:
 	_finish_at_ms = now + int(_recipe["process_ms"])
 	_waiting = false
 	if player != null:
-		Sfx.play(player, SOUNDS[int(_recipe["profession"])])
+		# The next item doesn't restart a sound still playing.
+		if now >= _next_sound_ms:
+			_play_craft_sound(now)
 		player.avatar.play_once(&"craft", MoveAction.is_facing_left(player.controller.move_action))
 		if _gauge == null or not is_instance_valid(_gauge):
 			_gauge = CraftingGauge.create()
@@ -257,6 +267,15 @@ func _begin_item() -> void:
 		_window.refresh()
 
 
+## Plays the profession's craft sound at [param now_ms] and times its next play for when it ends.
+func _play_craft_sound(now_ms: int) -> void:
+	var sound: String = SOUNDS[int(_recipe["profession"])]
+	Sfx.play(field.player, sound)
+	var stream: AudioStream = Assets.sound(sound)
+	var length_ms: int = int(stream.get_length() * 1000.0) if stream != null else 0
+	_next_sound_ms = now_ms + maxi(length_ms, MIN_SOUND_REPEAT_MS)
+
+
 ## A map change: the craft ends here without telling the server (it has already stopped).
 func on_map_left() -> void:
 	if is_crafting():
@@ -265,6 +284,7 @@ func on_map_left() -> void:
 
 ## Ends the craft: a [param completed] one plays the gauge's end, otherwise it goes at once.
 func _stop(completed: bool = false) -> void:
+	_next_sound_ms = 0
 	_recipe = { }
 	_left = 0
 	_waiting = false
