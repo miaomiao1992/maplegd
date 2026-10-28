@@ -124,19 +124,21 @@ func test_cash_shop_stage() -> void:
 	_pin("cash_shop_tab_1", stage)
 
 
-## The item list's rows show their item's tooltip on hover: the row under a point gives its item (the user,
-## 2026-10-28), and the tooltip is the item's (template stats).
+## The item list's rows show their item's tooltip on hover: the row under a point gives its entry, and the tooltip
+## shows the equip's own stats (the user, 2026-10-28).
 func test_character_item_list_rows_give_their_items() -> void:
 	var list: CharacterItemList = CharacterItemList.create()
-	list.items = [1302000, 1040002, 1060002, 1072001]
+	var sword: Array = [1302000, 1, { "PAD": 21, "tuc": 7 }]
+	list.items = [sword, 1040002, 1060002, 1072001]
 	await UiFixtures.show(self, list)
 	var rows: Control = list.get_node(CharacterItemList.ROWS)
 	var first: Control = rows.get_child(0)
 	var second: Control = rows.get_child(1)
-	assert_eq(list.get_item_at(first.position + Vector2(5, 5)), 1302000)
-	assert_eq(list.get_item_at(second.position + Vector2(5, 5)), 1040002)
-	assert_eq(list.get_item_at(Vector2(-10, -10)), 0, "nothing outside the rows")
+	assert_eq(list.get_entry_at(first.position + Vector2(5, 5)), sword, "with its own stats")
+	assert_eq(list.get_entry_at(second.position + Vector2(5, 5)), [1040002, 1])
+	assert_eq(list.get_entry_at(Vector2(-10, -10)), [], "nothing outside the rows")
 	var tips: Array[ItemToolTip] = []
 	var layer: Control = add_child_autofree(UiFixtures.make_screen())
-	ItemToolTip.update_hover(layer, tips, "", "1302000", [1302000, 1], { }, null, false)
+	ItemToolTip.update_hover(layer, tips, "", str(sword), sword, { }, null, false)
 	assert_eq(tips.size(), 1, "the equip's tooltip")
+	assert_eq(tips[0].instance, sword[2], "showing its real stats")

@@ -32,7 +32,8 @@ static func request_info(server: GameServer, session: ClientSession, message: Di
 	session.send_to_client(reply)
 
 
-## [param character]'s equipped (not cash) item ids in slot order, for the item list.
+## [param character]'s equipped (not cash) items in slot order, for the item list: their inventory entries ([item id,
+## 1, its own stats]), so the tooltips show the real stats.
 static func _get_equipped(character: ServerCharacter) -> Array:
 	var slots: Dictionary = character.inventory.tabs.get(ItemData.Tab.EQUIP, { })
 	var worn: Array = slots.keys().filter(
@@ -44,8 +45,8 @@ static func _get_equipped(character: ServerCharacter) -> Array:
 			return int(a) > int(b),
 	)
 	return worn.map(
-		func(slot: Variant) -> int:
-			return int((slots[slot] as Array)[0]),
+		func(slot: Variant) -> Array:
+			return (slots[slot] as Array).duplicate(true),
 	)
 
 

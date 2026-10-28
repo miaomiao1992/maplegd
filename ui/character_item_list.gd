@@ -21,7 +21,7 @@ const LEVEL_LABEL_COLOR := Color8(0x4A, 0x6A, 0xAF)
 const ROWS: NodePath = ^"Rows"
 const SCROLL: NodePath = ^"Scroll"
 
-## Equipped item ids, in slot order.
+## The equipped items in slot order: inventory entries ([item id, 1, its own stats]; a bare id is the template).
 var items: Array = []
 ## Where the hovered row's item tooltip goes (the HUD's popups; none: no tooltips).
 var tool_tip_layer: Control
@@ -147,7 +147,7 @@ func _show_rows() -> void:
 		row_node.visible = _first + row < items.size()
 		if not row_node.visible:
 			continue
-		var item_id: int = int(items[_first + row])
+		var item_id: int = int(get_entry(_first + row)[0])
 		var icon_art: SpriteData = ItemSlot.get_icon(item_id)
 		var icon: TextureRect = row_node.get_node(^"Icon")
 		icon.texture = icon_art.texture if icon_art != null else null
@@ -159,20 +159,19 @@ func _show_rows() -> void:
 		(row_node.get_node(^"Level") as UiText).text = str(int(item.info.get("reqLevel", 0)) if item != null else 0)
 
 
-## The hovered row's item tooltip at the cursor (the item's template stats: the list gets only the ids; the user,
-## 2026-10-28: live shows the equips' tooltips here).
+## The hovered row's item tooltip at the cursor, with the equip's own stats (the user, 2026-10-28: live shows the
+## character's real equips here).
 func _process(_delta: float) -> void:
 	if tool_tip_layer == null or _layout == null:
 		return
-	var item_id: int = 0
+	var entry: Array = []
 	if visible and get_viewport().gui_get_hovered_control() == self:
-		item_id = get_item_at(get_local_mouse_position())
-	var entry: Array = [item_id, 1] if item_id != 0 else []
+		entry = get_entry_at(get_local_mouse_position())
 	_tool_tip_key = ItemToolTip.update_hover(
 		tool_tip_layer,
 		_tool_tips,
 		_tool_tip_key,
-		str(item_id),
+		str(entry),
 		entry,
 		{ },
 		null,
@@ -180,15 +179,21 @@ func _process(_delta: float) -> void:
 	)
 
 
-## The item of the shown row under the list point [param at] (its entry background), 0 for none.
-func get_item_at(at: Vector2) -> int:
+## The item entry of the shown row under the list point [param at] (its entry background), empty for none.
+func get_entry_at(at: Vector2) -> Array:
 	var holder: Control = get_node(ROWS)
 	for row: int in holder.get_child_count():
 		var row_node: Control = holder.get_child(row)
 		var back: Control = row_node.get_node(^"Back")
 		if row_node.visible and Rect2(row_node.position, back.size).has_point(at):
-			return int(items[_first + row])
-	return 0
+			return get_entry(_first + row)
+	return []
+
+
+## Item [param index]'s entry ([item id, count, stats]; a bare id becomes [id, 1]).
+func get_entry(index: int) -> Array:
+	var item: Variant = items[index]
+	return item if item is Array else [int(item), 1]
 
 
 func _exit_tree() -> void:

@@ -150,37 +150,19 @@ static func get_login_cases() -> Dictionary:
 		"world_list_request": [build("world_list_request", []), Packet.WORLD_LIST_REQUEST],
 		"world_list": [build("world_list", [worlds, 0]), Packet.WORLD_LIST],
 		"world_select": [build("world_select", [0]), Packet.WORLD_SELECT],
-		"channel_status": [
-			build("channel_status", [0, [{ "id": 0, "load": 30, "status": 0 }]]),
-			Packet.CHANNEL_STATUS,
-		],
+		"channel_status": [build("channel_status", [0, [{ "id": 0, "load": 30, "status": 0 }]]), Packet.CHANNEL_STATUS],
 		"change_channel": [build("change_channel", [2]), Packet.CHANGE_CHANNEL],
-		"channel_change_refused": [
-			build("channel_change_refused", [1]),
-			Packet.CHANNEL_CHANGE_REFUSED,
-		],
-		"channel_changed": [
-			build("channel_changed", [1, 10001000, "sp", Vector2i(-120, 334)]),
-			Packet.CHANNEL_CHANGED,
-		],
+		"channel_change_refused": [build("channel_change_refused", [1]), Packet.CHANNEL_CHANGE_REFUSED],
+		"channel_changed": [build("channel_changed", [1, 10001000, "sp", Vector2i(-120, 334)]), Packet.CHANNEL_CHANGED],
 		"channel_select": [build("channel_select", [0, 3]), Packet.CHANNEL_SELECT],
 		"character_list": [build("character_list", [0, [entry], 7, 3]), Packet.CHARACTER_LIST],
 		"name_check": [build("name_check", ["Newbie"]), Packet.NAME_CHECK],
 		"name_check_result": [build("name_check_result", ["Newbie", 1]), Packet.NAME_CHECK_RESULT],
 		"create_character": [build("create_character", [choice]), Packet.CREATE_CHARACTER],
 		"create_result": [build("create_result", [0, entry]), Packet.CREATE_RESULT],
-		"delete_request#reserve": [
-			build("delete_request", [code("DELETE_RESERVE"), 7]),
-			Packet.DELETE_RESERVE,
-		],
-		"delete_request#cancel": [
-			build("delete_request", [code("DELETE_CANCEL"), 7]),
-			Packet.DELETE_CANCEL,
-		],
-		"delete_request#delete": [
-			build("delete_request", [code("DELETE_CHARACTER"), 7]),
-			Packet.DELETE_CHARACTER,
-		],
+		"delete_request#reserve": [build("delete_request", [code("DELETE_RESERVE"), 7]), Packet.DELETE_RESERVE],
+		"delete_request#cancel": [build("delete_request", [code("DELETE_CANCEL"), 7]), Packet.DELETE_CANCEL],
+		"delete_request#delete": [build("delete_request", [code("DELETE_CHARACTER"), 7]), Packet.DELETE_CHARACTER],
 		"delete_result": [build("delete_result", [7, 0, 1700000000]), Packet.DELETE_RESULT],
 		"select_character": [build("select_character", [7]), Packet.SELECT_CHARACTER],
 		"select_result": [build("select_result", [0, 7, 10001000]), Packet.SELECT_RESULT],
@@ -208,16 +190,10 @@ static func get_field_cases() -> Dictionary:
 	var path: Array = [[0, 10, 20, 0, 0, 3, 2, 120]]
 	return {
 		"mob_enter_field": [
-			build(
-				"mob_enter_field",
-				[5, 100100, 10, -20, 33, true, 12, -20, 33, code("APPEAR_REGEN"), 8, 0],
-			),
+			build("mob_enter_field", [5, 100100, 10, -20, 33, true, 12, -20, 33, code("APPEAR_REGEN"), 8, 0]),
 			Packet.MOB_ENTER_FIELD,
 		],
-		"mob_leave_field": [
-			build("mob_leave_field", [5, code("DEAD_KILLED")]),
-			Packet.MOB_LEAVE_FIELD,
-		],
+		"mob_leave_field": [build("mob_leave_field", [5, code("DEAD_KILLED")]), Packet.MOB_LEAVE_FIELD],
 		"mob_change_controller": [
 			build("mob_change_controller", [5, code("CONTROL_CHASE")]),
 			Packet.MOB_CHANGE_CONTROLLER,
@@ -236,15 +212,7 @@ static func get_field_cases() -> Dictionary:
 					{ TemporaryStats.MOB_STUN: [1, 2201004, 2000] },
 					{ TemporaryStats.MOB_INDIE_SLOW: { 2201003: [-30, 0, 4000] } },
 					{ },
-					[
-						{
-							"caster_id": 1,
-							"skill_id": 2101005,
-							"damage": 9,
-							"interval_ms": 1000,
-							"ticks": 4,
-						}
-					],
+					[{ "caster_id": 1, "skill_id": 2101005, "damage": 9, "interval_ms": 1000, "ticks": 4 }],
 				],
 			),
 			Packet.MOB_STAT_SET,
@@ -255,26 +223,14 @@ static func get_field_cases() -> Dictionary:
 		],
 		"debug_spawn_mob": [build("debug_spawn_mob", [100100, 30, 40, 12]), Packet.DEBUG_SPAWN_MOB],
 		"drop_enter_field": [
-			build(
-				"drop_enter_field",
-				[code("DROP_ENTER_NEW"), 9, 4000000, 0, 1, own_owner, 10, 20, 5, 12, 0, 300],
-			),
+			build("drop_enter_field", [code("DROP_ENTER_NEW"), 9, 4000000, 0, 1, own_owner, 10, 20, 5, 12, 0, 300]),
 			Packet.DROP_ENTER_FIELD,
 		],
-		"drop_leave_field": [
-			build("drop_leave_field", [9, code("DROP_LEAVE_PICKED_UP"), 1]),
-			Packet.DROP_LEAVE_FIELD,
-		],
+		"drop_leave_field": [build("drop_leave_field", [9, code("DROP_LEAVE_PICKED_UP"), 1]), Packet.DROP_LEAVE_FIELD],
 		"drop_pickup": [build("drop_pickup", [9, 10, 20]), Packet.DROP_PICKUP],
 		"meso_drop": [build("meso_drop", [500, 10, 20]), Packet.MESO_DROP],
-		"reactor_enter": [
-			build("reactor_enter", [3, 1002000, 0, 50, 60, true]),
-			Packet.REACTOR_ENTER,
-		],
-		"reactor_change": [
-			build("reactor_change", [3, 1, 5, 6, 0, 2, 500, 1]),
-			Packet.REACTOR_CHANGE,
-		],
+		"reactor_enter": [build("reactor_enter", [3, 1002000, 0, 50, 60, true]), Packet.REACTOR_ENTER],
+		"reactor_change": [build("reactor_change", [3, 1, 5, 6, 0, 2, 500, 1]), Packet.REACTOR_CHANGE],
 		"reactor_leave": [build("reactor_leave", [3, 4, 50, 60]), Packet.REACTOR_LEAVE],
 		"reactor_hit": [build("reactor_hit", [3, 3, 400, 0]), Packet.REACTOR_HIT],
 		"enter_field": [
@@ -301,10 +257,7 @@ static func get_field_cases() -> Dictionary:
 		"sit": [build("sit", [-1, 3010000]), Packet.SIT],
 		"sit_result": [build("sit_result", [2, 0]), Packet.SIT_RESULT],
 		"field_effect": [
-			build(
-				"field_effect",
-				[code("FIELD_EFFECT_SOUND"), { "name": "Party1/Clear", "volume": 100 }],
-			),
+			build("field_effect", [code("FIELD_EFFECT_SOUND"), { "name": "Party1/Clear", "volume": 100 }]),
 			Packet.FIELD_EFFECT,
 		],
 		"weather_use": [build("weather_use", [4, 5120000, "Snow!"]), Packet.WEATHER_USE],
@@ -332,10 +285,7 @@ static func get_field_cases() -> Dictionary:
 		"user_leave": [build("user_leave", [2]), Packet.USER_LEAVE],
 		"user_move": [build("user_move", [path]), Packet.USER_MOVE],
 		"user_moved": [build("user_moved", [2, path]), Packet.USER_MOVED],
-		"user_look": [
-			build("user_look", [2, [["", 2000], ["Weapon", 1302000]], { "chat": 1112100 }]),
-			Packet.USER_LOOK,
-		],
+		"user_look": [build("user_look", [2, [["", 2000], ["Weapon", 1302000]], { "chat": 1112100 }]), Packet.USER_LOOK],
 		"user_chair": [build("user_chair", [2, -1, 3010000]), Packet.USER_CHAIR],
 		"emotion": [build("emotion", [3, -1]), Packet.EMOTION],
 		"user_emotion": [build("user_emotion", [2, 3, 5000]), Packet.USER_EMOTION],
@@ -352,48 +302,24 @@ static func get_field_cases() -> Dictionary:
 			Packet.USER_TEMPORARY_RESET,
 		],
 		"user_attack": [
-			build(
-				"user_attack",
-				[2, build("attack", [code("MELEE_ATTACK"), 0, 0, [{ "id": 5, "damage": [12] }]])],
-			),
+			build("user_attack", [2, build("attack", [code("MELEE_ATTACK"), 0, 0, [{ "id": 5, "damage": [12] }]])]),
 			Packet.USER_ATTACK,
 		],
-		"user_hurt": [
-			build("user_hurt", [2, build("user_hit", [15, code("HIT_RESULT_HIT"), 5, 0])]),
-			Packet.USER_HURT,
-		],
+		"user_hurt": [build("user_hurt", [2, build("user_hit", [15, code("HIT_RESULT_HIT"), 5, 0])]), Packet.USER_HURT],
 		"user_hit": [build("user_hit", [25, code("HIT_RESULT_GUARD"), 5, 1, 3]), Packet.USER_HIT],
 		"attack#melee": [
-			build(
-				"attack",
-				[
-					code("MELEE_ATTACK"),
-					1001004,
-					3,
-					[{ "id": 5, "damage": [10, 11], "delays": [300, 420] }],
-				],
-			),
+			build("attack", [code("MELEE_ATTACK"), 1001004, 3, [{ "id": 5, "damage": [10, 11], "delays": [300, 420] }]]),
 			Packet.MELEE_ATTACK,
 		],
 		"attack#shoot": [
 			build(
 				"attack",
-				[
-					code("SHOOT_ATTACK"),
-					0,
-					0,
-					[{ "id": 5, "damage": [9], "delays": [500] }],
-					[3, 2060000, 1],
-					3101004,
-				],
+				[code("SHOOT_ATTACK"), 0, 0, [{ "id": 5, "damage": [9], "delays": [500] }], [3, 2060000, 1], 3101004],
 			),
 			Packet.SHOOT_ATTACK,
 		],
 		"attack#magic": [
-			build(
-				"attack",
-				[code("MAGIC_ATTACK"), 2001005, 1, [{ "id": 5, "damage": [30], "delays": [600] }]],
-			),
+			build("attack", [code("MAGIC_ATTACK"), 2001005, 1, [{ "id": 5, "damage": [30], "delays": [600] }]]),
 			Packet.MAGIC_ATTACK,
 		],
 		"chat": [build("chat", ["hello"]), Packet.CHAT],
@@ -412,10 +338,7 @@ static func get_character_cases() -> Dictionary:
 	for key: int in 32:
 		quick_keys.append(key + 2)
 	return {
-		"stat_changed": [
-			build("stat_changed", [{ "hp": 50, "experience": 12 }, true]),
-			Packet.STAT_CHANGED,
-		],
+		"stat_changed": [build("stat_changed", [{ "hp": 50, "experience": 12 }, true]), Packet.STAT_CHANGED],
 		"exp_changed": [build("exp_changed", [-30]), Packet.EXP_CHANGED],
 		"safety_charm_used": [build("safety_charm_used", [5130000]), Packet.SAFETY_CHARM_USED],
 		"death_dialog": [build("death_dialog", [true]), Packet.DEATH_DIALOG],
@@ -430,10 +353,7 @@ static func get_character_cases() -> Dictionary:
 		],
 		"inventory_slots": [build("inventory_slots", [{ 1: 35, 4: 40 }]), Packet.INVENTORY_SLOTS],
 		"item_cooldown": [build("item_cooldown", [2022000, false, 5000]), Packet.ITEM_COOLDOWN],
-		"arrange_items#gather": [
-			build("arrange_items", [code("GATHER_ITEMS"), 2]),
-			Packet.GATHER_ITEMS,
-		],
+		"arrange_items#gather": [build("arrange_items", [code("GATHER_ITEMS"), 2]), Packet.GATHER_ITEMS],
 		"arrange_items#sort": [build("arrange_items", [code("SORT_ITEMS"), 4]), Packet.SORT_ITEMS],
 		"item_move": [build("item_move", [2, 3, 0, -1, 15, 25]), Packet.ITEM_MOVE],
 		"use_item": [build("use_item", [1, 2000000]), Packet.USE_ITEM],
@@ -448,10 +368,7 @@ static func get_character_cases() -> Dictionary:
 		"ability_up": [build("ability_up", ["strength", 1]), Packet.ABILITY_UP],
 		"skill_up": [build("skill_up", [1000001, 1]), Packet.SKILL_UP],
 		"skill_changed": [build("skill_changed", [{ 1000001: 2 }, true]), Packet.SKILL_CHANGED],
-		"skill_use": [
-			build("skill_use", [2301004, 5, 10, 20, code("NO_PARTY_MASK")]),
-			Packet.SKILL_USE,
-		],
+		"skill_use": [build("skill_use", [2301004, 5, 10, 20, code("NO_PARTY_MASK")]), Packet.SKILL_USE],
 		"skill_cancel": [build("skill_cancel", [4001003]), Packet.SKILL_CANCEL],
 		"skill_cooldown": [build("skill_cooldown", [1121010, 300000]), Packet.SKILL_COOLDOWN],
 		"buff_expired": [build("buff_expired", []), Packet.BUFF_EXPIRED],
@@ -474,26 +391,17 @@ static func get_character_cases() -> Dictionary:
 		"user_effect_affected": [build("user_effect_affected", [2301002]), Packet.USER_EFFECT],
 		"user_effect_skill_use": [build("user_effect_skill_use", [2100000, 20]), Packet.USER_EFFECT],
 		"quest_clear_effect": [build("quest_clear_effect", []), Packet.USER_EFFECT],
-		"quest_items_effect": [
-			build("quest_items_effect", [[[4000000, -10], [2000000, 5]]]),
-			Packet.USER_EFFECT,
-		],
+		"quest_items_effect": [build("quest_items_effect", [[[4000000, -10], [2000000, 5]]]), Packet.USER_EFFECT],
 		"quest_effect": [build("quest_effect", ["You got a reward.", 2]), Packet.USER_EFFECT],
 		"citizenship_effect": [
 			build("citizenship_effect", [code("USER_EFFECT_CITIZENSHIP_GET"), 1, 30]),
 			Packet.USER_EFFECT,
 		],
 		"key_map": [build("key_map", [settings]), Packet.KEY_MAP],
-		"change_key_map": [
-			build("change_key_map", [1, { 30: [4, 1001004], 31: [0, 0] }]),
-			Packet.CHANGE_KEY_MAP,
-		],
+		"change_key_map": [build("change_key_map", [1, { 30: [4, 1001004], 31: [0, 0] }]), Packet.CHANGE_KEY_MAP],
 		"select_key_preset": [build("select_key_preset", [2]), Packet.SELECT_KEY_PRESET],
 		"key_preset": [build("key_preset", [2]), Packet.KEY_PRESET],
-		"change_quick_slot_keys": [
-			build("change_quick_slot_keys", [quick_keys]),
-			Packet.CHANGE_QUICK_SLOT_KEYS,
-		],
+		"change_quick_slot_keys": [build("change_quick_slot_keys", [quick_keys]), Packet.CHANGE_QUICK_SLOT_KEYS],
 		"set_pet_potion": [build("set_pet_potion", [1, 2000003]), Packet.SET_PET_POTION],
 		"appearance_changed": [
 			build("appearance_changed", [{ "skin": 2, "face": 20001, "hair": 30040 }]),
@@ -507,21 +415,9 @@ static func get_character_cases() -> Dictionary:
 ## NPC talk and dialogs, shops, storage and quests.
 static func get_npc_cases() -> Dictionary:
 	var goods: Array = [
-		{
-			"item_id": 2000000,
-			"price": 50,
-			"quantity": 1,
-			"unit_price": 0.0,
-			"max_per_slot": 100,
-			"level_limit": 0,
-		},
+		{ "item_id": 2000000, "price": 50, "quantity": 1, "unit_price": 0.0, "max_per_slot": 100, "level_limit": 0 },
 	]
-	var contents: Dictionary = {
-		"npc_id": 1012009,
-		"slots": 4,
-		"mesos": 1000,
-		"items": { 2: [[2000000, 3]] },
-	}
+	var contents: Dictionary = { "npc_id": 1012009, "slots": 4, "mesos": 1000, "items": { 2: [[2000000, 3]] } }
 	return {
 		"npc_talk": [build("npc_talk", [1012100, 100, 200]), Packet.NPC_TALK],
 		"npc_dialog": [
@@ -530,10 +426,7 @@ static func get_npc_cases() -> Dictionary:
 		],
 		"npc_dialog_reply": [build("npc_dialog_reply", [3, 12]), Packet.NPC_DIALOG_REPLY],
 		"shop_open": [
-			build(
-				"shop_open",
-				[1011100, goods, [{ "item_id": 4000000, "count": 3, "price": 6 }], 1],
-			),
+			build("shop_open", [1011100, goods, [{ "item_id": 4000000, "count": 3, "price": 6 }], 1]),
 			Packet.SHOP_OPEN,
 		],
 		"shop_buy": [build("shop_buy", [0, 2000000, 10]), Packet.SHOP_REQUEST],
@@ -542,24 +435,15 @@ static func get_npc_cases() -> Dictionary:
 		"shop_buy_back": [build("shop_buy_back", [0]), Packet.SHOP_REQUEST],
 		"shop_close": [build("shop_close", []), Packet.SHOP_REQUEST],
 		"shop_result": [build("shop_result", [code("SHOP_UNDER_LEVEL"), 30]), Packet.SHOP_RESULT],
-		"storage_result": [
-			build("storage_result", [code("STORAGE_OPENED"), contents]),
-			Packet.STORAGE_RESULT,
-		],
+		"storage_result": [build("storage_result", [code("STORAGE_OPENED"), contents]), Packet.STORAGE_RESULT],
 		"storage_get": [build("storage_get", [2, 0, 3]), Packet.STORAGE_REQUEST],
 		"storage_put": [build("storage_put", [2, 1, 2000000, 3]), Packet.STORAGE_REQUEST],
 		"storage_sort": [build("storage_sort", []), Packet.STORAGE_REQUEST],
 		"storage_mesos": [build("storage_mesos", [-500]), Packet.STORAGE_REQUEST],
 		"storage_close": [build("storage_close", []), Packet.STORAGE_REQUEST],
-		"quest_action": [
-			build("quest_action", [code("QUEST_COMPLETE"), 1021, 1012100, 3, 4, 2]),
-			Packet.QUEST_ACTION,
-		],
+		"quest_action": [build("quest_action", [code("QUEST_COMPLETE"), 1021, 1012100, 3, 4, 2]), Packet.QUEST_ACTION],
 		"quest_record": [build("quest_record", [1021, 1, "001"]), Packet.QUEST_RECORD],
-		"quest_result": [
-			build("quest_result", [code("QUEST_SUCCESS"), 1021, 1012100, 1022]),
-			Packet.QUEST_RESULT,
-		],
+		"quest_result": [build("quest_result", [code("QUEST_SUCCESS"), 1021, 1012100, 1022]), Packet.QUEST_RESULT],
 		"quest_records": [
 			build("quest_records", [{ 1021: "001" }, { 1000: 1700000000 }, { 510000: "town=1" }]),
 			Packet.QUEST_RECORDS,
@@ -571,48 +455,26 @@ static func get_npc_cases() -> Dictionary:
 ## Parties, chat, whispers, buddies, fame, trade, mini rooms, player shops, megaphones and mail.
 static func get_social_cases() -> Dictionary:
 	var lines := PackedStringArray(["first line", "second line"])
-	var item_lines: Array[Dictionary] = [
-		{ "text": "Tester : look", "item": { "item_id": 1302000, "data": { } } },
-	]
-	var mails: Array[Dictionary] = [
-		{ "id": 1, "sender": "Maple Admin", "item_id": 2000000, "count": 5 }
-	]
+	var item_lines: Array[Dictionary] = [{ "text": "Tester : look", "item": { "item_id": 1302000, "data": { } } }]
+	var mails: Array[Dictionary] = [{ "id": 1, "sender": "Maple Admin", "item_id": 2000000, "count": 5 }]
 	return {
 		"party_request": [
 			build("party_request", [code("PARTY_INVITE_PLAYER"), { "name": "Other" }]),
 			Packet.PARTY_REQUEST,
 		],
 		"party_reply": [build("party_reply", [2, code("INVITE_ACCEPTED")]), Packet.PARTY_REPLY],
-		"party_data": [
-			build("party_data", [{ "id": 1, "leader_id": 2, "members": [] }]),
-			Packet.PARTY_DATA,
-		],
-		"party_result": [
-			build("party_result", [code("PARTY_RESULT_JOINED"), "Other", 2, true]),
-			Packet.PARTY_RESULT,
-		],
+		"party_data": [build("party_data", [{ "id": 1, "leader_id": 2, "members": [] }]), Packet.PARTY_DATA],
+		"party_result": [build("party_result", [code("PARTY_RESULT_JOINED"), "Other", 2, true]), Packet.PARTY_RESULT],
 		"party_invite": [build("party_invite", [2, "Other", 30, 200]), Packet.PARTY_INVITE],
 		"party_hp": [build("party_hp", [2, 300, 500]), Packet.PARTY_HP],
-		"group_chat": [
-			build("group_chat", [code("GROUP_PARTY"), [2, 3], "hi all"]),
-			Packet.GROUP_CHAT,
-		],
-		"group_chat_line": [
-			build("group_chat_line", [code("GROUP_BUDDY"), 2, "Other", "hi"]),
-			Packet.GROUP_CHAT_LINE,
-		],
+		"group_chat": [build("group_chat", [code("GROUP_PARTY"), [2, 3], "hi all"]), Packet.GROUP_CHAT],
+		"group_chat_line": [build("group_chat_line", [code("GROUP_BUDDY"), 2, "Other", "hi"]), Packet.GROUP_CHAT_LINE],
 		"whisper": [build("whisper", ["Other", "psst"]), Packet.WHISPER],
 		"whisper_result": [build("whisper_result", ["Other", true, false]), Packet.WHISPER_RESULT],
-		"whisper_in": [
-			build("whisper_in", ["Other", 1, "Windia-2", false, "psst", true]),
-			Packet.WHISPER_IN,
-		],
+		"whisper_in": [build("whisper_in", ["Other", 1, "Windia-2", false, "psst", true]), Packet.WHISPER_IN],
 		"whisper_block": [build("whisper_block", ["Other"]), Packet.WHISPER_BLOCK],
 		"find": [build("find", ["Other"]), Packet.FIND],
-		"find_result": [
-			build("find_result", ["Other", code("FIND_MAP"), 10001000, 0]),
-			Packet.FIND_RESULT,
-		],
+		"find_result": [build("find_result", ["Other", code("FIND_MAP"), 10001000, 0]), Packet.FIND_RESULT],
 		"chat_line": [build("chat_line", ["a line", 3]), Packet.CHAT_LINE],
 		"notice": [build("notice", ["Notice text"]), Packet.NOTICE],
 		"notice_line": [build("notice_line", ["Everyone listen"]), Packet.NOTICE_LINE],
@@ -622,14 +484,8 @@ static func get_social_cases() -> Dictionary:
 			build("item_megaphone", [3, 5076000, lines, [{ "tab": 1, "slot": 2 }], false]),
 			Packet.MEGAPHONE,
 		],
-		"megaphone_line": [
-			build("megaphone_line", [1, "Tester : hello", 2, true]),
-			Packet.MEGAPHONE_LINE,
-		],
-		"item_megaphone_line": [
-			build("item_megaphone_line", [false, item_lines, 2, false]),
-			Packet.MEGAPHONE_LINE,
-		],
+		"megaphone_line": [build("megaphone_line", [1, "Tester : hello", 2, true]), Packet.MEGAPHONE_LINE],
+		"item_megaphone_line": [build("item_megaphone_line", [false, item_lines, 2, false]), Packet.MEGAPHONE_LINE],
 		"megaphone_sent": [build("megaphone_sent", []), Packet.MEGAPHONE_SENT],
 		"buddy_request": [
 			build("buddy_request", [code("BUDDY_ADD"), { "name": "Other", "group": "Friends" }]),
@@ -648,20 +504,14 @@ static func get_social_cases() -> Dictionary:
 			),
 			Packet.BUDDY_LIST,
 		],
-		"buddy_result": [
-			build("buddy_result", [code("BUDDY_RESULT_SENT"), "Other"]),
-			Packet.BUDDY_RESULT,
-		],
+		"buddy_result": [build("buddy_result", [code("BUDDY_RESULT_SENT"), "Other"]), Packet.BUDDY_RESULT],
 		"buddy_invite": [build("buddy_invite", [2, "Other"]), Packet.BUDDY_INVITE],
 		"buddy_login": [build("buddy_login", ["Other"]), Packet.BUDDY_LOGIN],
 		"buddy_location": [
 			build("buddy_location", [2, code("FIND_OTHER_CHANNEL"), 0, "Windia-3"]),
 			Packet.BUDDY_LOCATION,
 		],
-		"character_info_request": [
-			build("character_info_request", [2, true]),
-			Packet.CHARACTER_INFO_REQUEST,
-		],
+		"character_info_request": [build("character_info_request", [2, true]), Packet.CHARACTER_INFO_REQUEST],
 		"character_info": [
 			build(
 				"character_info",
@@ -672,7 +522,7 @@ static func get_social_cases() -> Dictionary:
 					200,
 					12,
 					[["", 2000]],
-					[[1302000, 1]],
+					[[1302000, 1, { "PAD": 17 }]],
 					"town=1",
 					true,
 					{ "item_id": 5000000, "name": "Kitty" },
@@ -681,38 +531,20 @@ static func get_social_cases() -> Dictionary:
 			Packet.CHARACTER_INFO,
 		],
 		"fame": [build("fame", [2, true]), Packet.FAME],
-		"fame_result": [
-			build("fame_result", [code("FAME_RESULT_GIVEN"), "Other", false, 11, 2]),
-			Packet.FAME_RESULT,
-		],
-		"maple_chat": [
-			build("maple_chat", [code("MAPLE_CHAT_INVITE"), { "name": "Other" }]),
-			Packet.MAPLE_CHAT,
-		],
+		"fame_result": [build("fame_result", [code("FAME_RESULT_GIVEN"), "Other", false, 11, 2]), Packet.FAME_RESULT],
+		"maple_chat": [build("maple_chat", [code("MAPLE_CHAT_INVITE"), { "name": "Other" }]), Packet.MAPLE_CHAT],
 		"maple_chat_event": [
-			build(
-				"maple_chat_event",
-				[4, code("MAPLE_CHAT_EVENT_LINE"), { "name": "Other", "text": "yo" }],
-			),
+			build("maple_chat_event", [4, code("MAPLE_CHAT_EVENT_LINE"), { "name": "Other", "text": "yo" }]),
 			Packet.MAPLE_CHAT_EVENT,
 		],
 		"trade": [build("trade", [code("TRADE_PUT_MESOS"), { "amount": 1000 }]), Packet.TRADE],
 		"trade_event": [
-			build(
-				"trade_event",
-				[code("TRADE_EVENT_RESULT"), { "result": code("TRADE_RESULT_FAILED") }],
-			),
+			build("trade_event", [code("TRADE_EVENT_RESULT"), { "result": code("TRADE_RESULT_FAILED") }]),
 			Packet.TRADE_EVENT,
 		],
-		"mini_room": [
-			build("mini_room", [code("MINI_ROOM_FLIP"), { "index": 3 }]),
-			Packet.MINI_ROOM,
-		],
+		"mini_room": [build("mini_room", [code("MINI_ROOM_FLIP"), { "index": 3 }]), Packet.MINI_ROOM],
 		"mini_room_event": [
-			build(
-				"mini_room_event",
-				[code("MINI_ROOM_EVENT_STONE"), { "x": 7, "y": 7, "color": 1 }],
-			),
+			build("mini_room_event", [code("MINI_ROOM_EVENT_STONE"), { "x": 7, "y": 7, "color": 1 }]),
 			Packet.MINI_ROOM_EVENT,
 		],
 		"mini_room_balloon": [
@@ -729,21 +561,12 @@ static func get_social_cases() -> Dictionary:
 		],
 		"mail": [build("mail", [1, code("MAIL_CLAIM")]), Packet.MAIL],
 		"mail_list": [build("mail_list", [mails, true]), Packet.MAIL_LIST],
-		"mail_result": [
-			build("mail_result", [code("MAIL_RESULT_ITEM"), 1, mails[0]]),
-			Packet.MAIL_RESULT,
-		],
+		"mail_result": [build("mail_result", [code("MAIL_RESULT_ITEM"), 1, mails[0]]), Packet.MAIL_RESULT],
 		"report": [
-			build(
-				"report",
-				[3, "Rude", "spamming", [{ "sender": "Rude", "text": "buy", "kind": 0 }]],
-			),
+			build("report", [3, "Rude", "spamming", [{ "sender": "Rude", "text": "buy", "kind": 0 }]]),
 			Packet.REPORT,
 		],
-		"report_result": [
-			build("report_result", [code("REPORT_SUCCESS"), 5, 1]),
-			Packet.REPORT_RESULT,
-		],
+		"report_result": [build("report_result", [code("REPORT_SUCCESS"), 5, 1]), Packet.REPORT_RESULT],
 		"report_state": [build("report_state", [5, 1, true]), Packet.REPORT_STATE],
 	}
 
@@ -752,28 +575,16 @@ static func get_social_cases() -> Dictionary:
 static func get_systems_cases() -> Dictionary:
 	var book: Dictionary = { 0: { "open": true, "slots": { 0: 30030 } } }
 	return {
-		"craft": [
-			build("craft", [1, { "profession": 92000000, "key": "a", "count": -1 }]),
-			Packet.CRAFT,
-		],
-		"craft_result": [
-			build("craft_result", [1, 0, { "item_id": 4011000, "item_count": 1 }]),
-			Packet.CRAFT_RESULT,
-		],
+		"craft": [build("craft", [1, { "profession": 92000000, "key": "a", "count": -1 }]), Packet.CRAFT],
+		"craft_result": [build("craft_result", [1, 0, { "item_id": 4011000, "item_count": 1 }]), Packet.CRAFT_RESULT],
 		"cash_shop": [build("cash_shop", [2, { "sn": 10000001 }]), Packet.CASH_SHOP],
-		"cash_shop_event": [
-			build("cash_shop_event", [3, { "points": 500 }]),
-			Packet.CASH_SHOP_EVENT,
-		],
+		"cash_shop_event": [build("cash_shop_event", [3, { "points": 500 }]), Packet.CASH_SHOP_EVENT],
 		"pet": [build("pet", [1, { "slot": 2 }]), Packet.PET],
 		"pet_event": [build("pet_event", [4, { "character_id": 1, "level": 3 }]), Packet.PET_EVENT],
 		"housing": [build("housing", [0, { "account_id": 3 }]), Packet.HOUSING],
 		"housing_event": [build("housing_event", [1, { "result": 0 }]), Packet.HOUSING_EVENT],
 		"beauty_album": [build("beauty_album", [1, 0, 2]), Packet.BEAUTY_ALBUM],
-		"beauty_album_state": [
-			build("beauty_album_state", [1, 0, 0, book]),
-			Packet.BEAUTY_ALBUM_STATE,
-		],
+		"beauty_album_state": [build("beauty_album_state", [1, 0, 0, book]), Packet.BEAUTY_ALBUM_STATE],
 		"dev": [build("dev", [code("DEV_WARP"), { "map_id": 10001000 }]), Packet.DEV],
 		"dev_state": [build("dev_state", [true, { "god_mode": false }]), Packet.DEV_STATE],
 		"dev_hold": [build("dev_hold", [1.5, -2.0, 30.25, 0.0, true]), Packet.DEV_HOLD],

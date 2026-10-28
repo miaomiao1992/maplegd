@@ -2,7 +2,11 @@
 "account_citizen": false,
 "citizenship": "",
 "fame": 0,
-"items": [1302000],
+"items": [[1302000, 1, {
+"incWAT": 17,
+"tuc": 7,
+"upgrades": 0
+}]],
 "job": 0,
 "level": 12,
 "look": [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000], ["Weapon", 1302000]],
