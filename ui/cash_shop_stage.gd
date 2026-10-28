@@ -643,6 +643,7 @@ func _connect_panels(context: Control) -> void:
 			for index: int in INVENTORY_TABS.size():
 				var art: TextureRect = inventory_group.get_node("Tabs/Tab%d" % index)
 				if Rect2(art.position, art.size).has_point(click.position) and index != inventory_tab:
+					Sfx.play(self, UiTab.SOUND)
 					inventory_tab = index
 					(inventory_group.get_node(^"Grid") as CashShopItemGrid).clear_selection()
 					_show_inventory()
@@ -1548,12 +1549,17 @@ func _gui_input(event: InputEvent) -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	var tab_lt := Vector2(layout.get_vector("context/tab:category/lt"))
 	var tab_rb := Vector2(layout.get_vector("context/tab:category/rb"))
-	# A tab: its column, or the Cart.
+	# A tab: its column, or the Cart. Switching to another one plays the tab sound (audio.md 11).
 	if at.y >= tab_lt.y and at.y < tab_rb.y:
+		var clicked: int = -1
 		if at.x >= tab_rb.x - TAB_STEP and at.x < tab_rb.x:
-			select_tab(CART_TAB)
+			clicked = CART_TAB
 		elif at.x >= tab_lt.x and at.x < tab_lt.x + TAB_STEP * CART_TAB:
-			select_tab(int((at.x - tab_lt.x) / TAB_STEP))
+			clicked = int((at.x - tab_lt.x) / TAB_STEP)
+		if clicked >= 0:
+			if clicked != tab:
+				Sfx.play(self, UiTab.SOUND)
+			select_tab(clicked)
 		return
 	var context: Control = get_node(CONTEXT)
 	# A sub-tab name.
