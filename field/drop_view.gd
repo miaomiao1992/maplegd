@@ -97,11 +97,12 @@ func setup(message: Dictionary) -> void:
 		if first != null and first.texture != null:
 			var size: Vector2i = first.texture.get_size()
 			_icon_height = size.y
-			# The icon stands centered on its point; it turns about its center.
+			# The icon stands centered on its point (its top-left on whole pixels); it turns about its exact center, so
+			# an odd-sized icon doesn't wobble half a pixel as it turns.
 			@warning_ignore("integer_division")
-			_spin.position = Vector2(0, -size.y / 2)
-			@warning_ignore("integer_division")
-			_sprite.position = Vector2(first.origin - Vector2i(size.x / 2, size.y)) - _spin.position
+			var corner := Vector2(-(size.x / 2), -size.y)
+			_spin.position = corner + Vector2(size) / 2.0
+			_sprite.position = Vector2(first.origin) + corner - _spin.position
 	_spin.name = &"Spin"
 	add_child(_spin)
 	_spin.add_child(_sprite)
@@ -231,13 +232,16 @@ func _is_spinning() -> bool:
 	return _spins and (state == State.WAITING or state == State.ARC or state == State.FALL)
 
 
-## Turns the icon to the spin clock's angle (point-sampled, as live).
+## Turns the icon to the spin clock's angle. A turned icon is sampled smoothly: point-sampled, its outline breaks
+## into jagged dots once the world view is stretched (the user, 2026-10-28: "crunchy"); upright it's sharp again.
 func _turn() -> void:
 	_spin.rotation = TAU * fposmod(_spin_ms, SPIN_TURN_MS) / SPIN_TURN_MS
+	_spin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 func _set_upright() -> void:
 	_spin.rotation = 0.0
+	_spin.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
 
 
 static func _get_meso_icon(amount: int) -> int:
