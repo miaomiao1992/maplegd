@@ -136,8 +136,9 @@ func set_characters(entries: Array, last_selected: int) -> void:
 		func(entry: Dictionary) -> bool:
 			return int(entry["id"]) == last_selected,
 	)
-	# A negative last_selected (after a logout) preselects nothing (login-screens.md; audit P56-09).
-	_select_slot(maxi(preselect, 0) if not entries.is_empty() and last_selected >= 0 else -1, false)
+	# A negative last_selected (after a logout) preselects nothing (login-screens.md; audit P56-09). The preselect plays
+	# CharSelect like a click (live, the user 2026-10-28).
+	_select_slot(maxi(preselect, 0) if not entries.is_empty() and last_selected >= 0 else -1, true)
 	_refresh_tags()
 	_refresh_buttons()
 
