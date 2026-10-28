@@ -317,6 +317,12 @@ func bind_hud() -> void:
 	# The pet potion slots: usable with the pet's pouches; a dropped potion is kept with the key settings.
 	hud.equipment_window.get_pet_skill = get_skill
 	pet_changed.connect(hud.equipment_window.refresh)
+	# The summoned pet's Cash slot wears the inventory's blue "activeIcon" frame.
+	pet_changed.connect(
+		func() -> void:
+			hud.item_window.active_pet_slot = slot if has_pet() else 0
+			hud.item_window.refresh(),
+	)
 	hud.equipment_window.pet_potion_set.connect(
 		func(kind: int, item_id: int) -> void:
 			hud.key_router.settings.pet_potions[kind] = item_id

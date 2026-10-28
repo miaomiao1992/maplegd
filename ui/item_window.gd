@@ -100,6 +100,9 @@ const SHOWN: Array[String] = ["backgrnd", "AutoBuild"]
 ## The nodes [method build_extras] adds.
 const TABS: NodePath = ^"Tabs"
 const SLOTS: NodePath = ^"Slots"
+## The summoned pet's slot frame (the image's piece) and its place against the slot.
+const ACTIVE_PET_FRAME: NodePath = ^"canvas_activeIcon"
+const ACTIVE_PET_OFFSET := Vector2(-2, -2)
 const SCROLL_BAR: NodePath = ^"ScrollBar"
 const MESO: NodePath = ^"Meso"
 const CLOSE: NodePath = ^"Close"
@@ -246,6 +249,8 @@ var has_floor_below: Callable = func() -> bool:
 ## The map's field limit ([member MapInfoData.field_limit]; set by the field).
 var get_field_limit: Callable = func() -> int:
 	return 0
+## The summoned pet's Cash slot (0 for none): its slot shows the blue "activeIcon" frame (live, the user 2026-10-28).
+var active_pet_slot: int = 0
 ## The current map's id and info, for return scrolls.
 var get_map_id: Callable = func() -> int:
 	return 0
@@ -487,7 +492,23 @@ func _show_slots() -> void:
 			and not Palettes.get_refusal(_palette_id, entry).is_empty()
 		)
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
+	_show_active_pet(first_slot)
 	_show_held()
+
+
+## The summoned pet's frame (the image's canvas:activeIcon, 36 × 36 from the slot − (2, 2)) over its Cash slot while
+## that slot is shown.
+func _show_active_pet(first_slot: int) -> void:
+	var frame := get_node_or_null(ACTIVE_PET_FRAME) as Control
+	if frame == null:
+		return
+	var index: int = active_pet_slot - first_slot
+	var slots: Control = get_node(SLOTS)
+	frame.visible = (
+		current_tab == ItemData.Tab.CASH and active_pet_slot > 0 and index >= 0 and index < slots.get_child_count()
+	)
+	if frame.visible:
+		frame.position = slots.position + (slots.get_child(index) as Control).position + ACTIVE_PET_OFFSET
 
 
 ## The "cooltime" frame for item [param item_id] (frame = (cd − remaining) / cd · 15), or null when it has no
