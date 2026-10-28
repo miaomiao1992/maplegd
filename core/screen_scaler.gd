@@ -13,8 +13,8 @@ signal resolution_changed
 ## Drawn below anything else added to the window.
 const VIEW_LAYER: int = -100
 ## Closing the game freezes the last frame and fades it to black over this long, then exits (the user, live
-## 2026-10-27).
-const QUIT_FADE_MS: float = 1000.0
+## 2026-10-27; 1000 ms felt too long, 500 ms tried 2026-10-28).
+const QUIT_FADE_MS: float = 500.0
 
 ## Where the world is drawn, at [member ScreenResolution.world_size].
 var world_viewport: SubViewport
