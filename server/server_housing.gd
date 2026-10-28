@@ -99,6 +99,7 @@ func buy(session: ClientSession, town: int) -> bool:
 		"grade": int(ServerCitizenship.get_town(character, town)["grade"]),
 	}
 	save(owner)
+	send_home_town(session)
 	return true
 
 
@@ -112,7 +113,15 @@ func relinquish(session: ClientSession) -> int:
 		return Housing.RESULT_REMOVE_ITEMS
 	houses.erase(owner)
 	save(owner)
+	send_home_town(session)
 	return Housing.RESULT_OK
+
+
+## Tells [param session]'s client the town of the account's house (0 without one): its house portal shows only
+## there (the user, live 2026-10-28).
+func send_home_town(session: ClientSession) -> void:
+	var town: int = int(get_house(get_owner_key(session)).get("town", 0))
+	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_HOME_TOWN, { "town": town }))
 
 
 ## A housing request from [param session] (this registry is [method GameServer.get_housing]'s).

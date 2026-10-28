@@ -27,10 +27,25 @@ static func transfer(server: GameServer, session: ClientSession, message: Dictio
 		# transfer, even to their own map.
 		GameServer.unlock(session)
 		return
+	var town: int = Housing.get_portal_town(portal)
+	if town != 0:
+		_enter_house(server, session, town)
+		return
 	if not Assets.has_map(portal.target_map):
 		session.send_to_client(TransferPackets.transfer_ignored(TransferPackets.CLOSED))
 		return
 	server.set_field(session, portal.target_map, portal.target_portal_name)
+
+
+## A house portal ([method Housing.get_portal_town]): into the account's own house in [param town]; nothing without
+## one there (the client doesn't show the portal then).
+static func _enter_house(server: GameServer, session: ClientSession, town: int) -> void:
+	var housing: ServerHousing = server.get_housing()
+	var owner: int = ServerHousing.get_owner_key(session)
+	# Unlocked first, like the Return Scroll to My Home: a refused visit answers with its result.
+	GameServer.unlock(session)
+	if int(housing.get_house(owner).get("town", 0)) == town:
+		housing.visit(server, session, owner, "")
 
 
 ## A script portal request: runs the script of portal [code]portal_name[/code]. The client is unlocked afterwards

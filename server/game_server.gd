@@ -889,6 +889,7 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 		session.send_to_client(InventoryPackets.item_cooldown(StorageRules.PORTABLE_STORAGE, false, storage_wait))
 	# A house: its info, layout and furniture state (housing.md 5).
 	get_housing().on_enter(session)
+	get_housing().send_home_town(session)
 	# The pet comes along: the owner's client makes it again by the character.
 	var pet: Dictionary = ServerPets.get_pet(session.character)
 	if not pet.is_empty() and Pets.is_dead(pet):

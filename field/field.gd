@@ -447,6 +447,7 @@ func load_map(id: int) -> void:
 	for portal: MapPortal in map.find_children("*", "MapPortal", true, false):
 		if MapPortal.HIDDEN_SETS.has(portal.type):
 			_hidden_portals.append(portal)
+	refresh_portal_gates()
 	chat_balloon_layer = Node2D.new()
 	chat_balloon_layer.name = &"ChatBalloons"
 	# Over every page but under the portals (and the front backs): live draws the balloons below the portals (the
@@ -1017,6 +1018,24 @@ func _on_set_field(message: Dictionary) -> void:
 	transfer_to(int(message["map_id"]), String(message["portal_name"]))
 
 
+## Closes the portals the character can't see or use now: a house portal without the account's house in its town
+## (the user, live 2026-10-28). Again on a house change.
+func refresh_portal_gates() -> void:
+	if portals == null or map == null:
+		return
+	portals.closed.clear()
+	for portal: PortalData in portals.portals:
+		if not _is_portal_open(portal):
+			portals.closed[portal.id] = true
+	for node: MapPortal in map.find_children("*", "MapPortal", true, false):
+		node.closed = portals.closed.has(node.id)
+
+
+func _is_portal_open(portal: PortalData) -> bool:
+	var town: int = Housing.get_portal_town(portal)
+	return town == 0 or (housing_client != null and housing_client.home_town == town)
+
+
 ## Shows the hidden portals the character is near (field.md Portals 7).
 func _reveal_hidden_portals() -> void:
 	if _hidden_portals.is_empty():
@@ -1025,7 +1044,7 @@ func _reveal_hidden_portals() -> void:
 	var at := Vector2i(int(player.controller.x), int(player.controller.y))
 	var found: MapPortal = null
 	for portal: MapPortal in _hidden_portals:
-		if is_instance_valid(portal) and found == null and portal.is_near(at):
+		if is_instance_valid(portal) and found == null and not portal.closed and portal.is_near(at):
 			found = portal
 	for portal: MapPortal in _hidden_portals:
 		if is_instance_valid(portal):

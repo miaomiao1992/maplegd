@@ -43,6 +43,8 @@ const DEFAULT_RANGE: int = 100
 
 ## Portals in map order, without the town portal points (kept apart by the client).
 var portals: Array[PortalData] = []
+## Portals the character can't see or use now (by id): a house portal without a house there.
+var closed: Dictionary[int, bool] = { }
 
 
 func _init(map_portals: Array[PortalData]) -> void:
@@ -57,7 +59,7 @@ func find_key_portal(x: int, y: int) -> PortalData:
 	for index: int in range(portals.size() - 1, -1, -1):
 		var portal: PortalData = portals[index]
 		if (
-			portal.type != Type.SPAWN
+			portal.type != Type.SPAWN and not closed.has(portal.id)
 			and box_has(
 				portal.x - KEY_HALF_WIDTH,
 				portal.y - KEY_HALF_HEIGHT,
@@ -76,7 +78,7 @@ func find_key_portal(x: int, y: int) -> PortalData:
 func find_touch_portal(x: int, y: int) -> PortalData:
 	for index: int in range(portals.size() - 1, -1, -1):
 		var portal: PortalData = portals[index]
-		if portal.type not in TOUCH_TYPES:
+		if portal.type not in TOUCH_TYPES or closed.has(portal.id):
 			continue
 		@warning_ignore("integer_division")
 		var half_width: int = int(portal.properties.get("hRange", DEFAULT_RANGE)) / 2

@@ -67,6 +67,8 @@ var _visit_pending: bool = false
 var _last_visit_ms: int = -VISIT_GAP_MS
 var _management: HomeManagementWindow
 var editor: HouseEditor
+## The town of the account's house, 0 without one (its house portal shows only there).
+var home_town: int = 0
 
 
 func is_in_house() -> bool:
@@ -120,6 +122,9 @@ func _on_housing_event(message: Dictionary) -> void:
 				_neighbors.set_rows(int(message.get("list", 0)), message.get("rows", []))
 		Housing.EVENT_SHOW_MANAGEMENT:
 			_open_management(message)
+		Housing.EVENT_HOME_TOWN:
+			home_town = int(message.get("town", 0))
+			field.refresh_portal_gates()
 		Housing.EVENT_RESULT:
 			_end_visit()
 			show_result(int(message.get("code", 0)), str(message.get("name", "")))

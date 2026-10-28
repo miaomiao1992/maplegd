@@ -30,6 +30,16 @@ const HIDDEN_SETS: Dictionary = { PortalList.Type.HIDDEN_ANIMATED: "ph", PortalL
 ## Every other portal property (e.g. "image", "hRange"), keyed by its WZ name.
 @export var properties: Dictionary = { }
 
+## Whether the character can't see or use the portal now ([method Field.refresh_portal_gates]).
+var closed: bool = false:
+	set(value):
+		closed = value
+		if HIDDEN_SETS.has(type):
+			if closed:
+				set_revealed(false)
+		elif type in PortalList.VISIBLE_TYPES:
+			visible = not closed
+
 ## Whether a hidden portal is shown (the character in range).
 var _revealed: bool = false
 

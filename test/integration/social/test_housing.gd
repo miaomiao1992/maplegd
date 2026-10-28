@@ -390,6 +390,24 @@ func test_the_home_scroll_takes_you_home() -> void:
 	assert_between(int(moved["map_id"]), 88000000, 88000999)
 
 
+## Henesys's house portal (in05, individual/housingTownID 1): nothing without a house, the own house with one; the
+## house town goes out on every map entry and after a purchase (the client shows the portal only then).
+func test_the_house_portal_leads_only_into_your_house() -> void:
+	var portal: PortalData = owner_session.field.data.find_portal("in05")
+	assert_eq(Housing.get_portal_town(portal), Citizenship.HENESYS)
+	var through: Dictionary = TransferPackets.transfer_field("in05", portal.x, portal.y)
+	harness.send(owner_session, through)
+	var replies: Array[Dictionary] = harness.step(owner_session)
+	assert_true(Harness.first_op(replies, Packet.SET_FIELD).is_empty(), "no house: stays")
+	make_citizen(owner_session)
+	assert_true(housing().buy(owner_session, Citizenship.HENESYS), "bought")
+	var told: Dictionary = Social.event(harness.step(owner_session), EVENT, Housing.EVENT_HOME_TOWN)
+	assert_eq(int(told.get("town", -1)), Citizenship.HENESYS, "the purchase tells the client")
+	harness.send(owner_session, through)
+	var moved: Dictionary = Harness.first_op(harness.step(owner_session), Packet.SET_FIELD)
+	assert_between(int(moved.get("map_id", 0)), 88000000, 88000999, "into the house")
+
+
 func after_each() -> void:
 	GameServer.unix_time_override = -1.0
 

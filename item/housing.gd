@@ -50,6 +50,8 @@ const EVENT_SHOW_MANAGEMENT: int = 5
 const EVENT_LAYOUT: int = 6
 const EVENT_EDIT_STATE: int = 7
 const EVENT_FURNITURE_STATE: int = 8
+## The town of the account's house (0 without one), on every map entry and after a purchase or relinquishing.
+const EVENT_HOME_TOWN: int = 9
 ## Result codes (housing.md "Results").
 const RESULT_OK: int = 0
 const RESULT_NOT_ACCEPTING: int = 2
@@ -109,3 +111,9 @@ static func is_inside_grid(data: MapData, item: ItemData, at: Vector2i) -> bool:
 		if Rect2i(lt, rb - lt).encloses(rect):
 			return true
 	return false
+
+
+## The town whose house [param portal] leads into (its "individual/housingTownID": Henesys 1, Kerning 2), or 0.
+static func get_portal_town(portal: PortalData) -> int:
+	var individual: Variant = portal.properties.get("individual")
+	return int((individual as Dictionary).get("housingTownID", 0)) if individual is Dictionary else 0
