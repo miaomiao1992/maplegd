@@ -433,7 +433,8 @@ func show_remote(owner_id: int, info: Dictionary) -> void:
 	)
 	remote_views[owner_id] = view
 	_add_view(view, field.remote_characters.get(owner_id), playback)
-	greet(view)
+	if bool(info.get("summoned", false)):
+		greet(view)
 
 
 ## The owner left the map: its pet goes with it.
@@ -614,7 +615,8 @@ func _show_local(message: Dictionary) -> void:
 	)
 	_stood_ms = 0
 	_add_view(local_view, field.player, _controller)
-	greet(local_view)
+	if bool(message.get("summoned", false)):
+		greet(local_view)
 	on_deco_slots()
 	pet_changed.emit()
 
@@ -708,8 +710,9 @@ func _react(owner_id: int, message: Dictionary) -> void:
 		hud.chat_log.add_line(FOOD_LEFT % [item.item_name if item != null else "", _count_item(food)], ChatType.SYSTEM)
 
 
-## A pet that appears says SP 3009 "Hello!" (its spawn line, login-and-channels.md 7: in the field and the Cash Shop
-## preview), a balloon only.
+## A pet just summoned says SP 3009 "Hello!" (its spawn line, login-and-channels.md 7: in the field and the Cash Shop
+## preview), a balloon only; not when it reappears on a map change (pets.md: the client never greets on its own;
+## the clone greets on summon only).
 func greet(view: PetView) -> void:
 	if view == null or field.chat_balloon_layer == null:
 		return

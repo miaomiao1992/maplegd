@@ -224,11 +224,15 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 	var first: bool = not bool(pet.get("summoned", false))
 	pet["summoned"] = true
 	var shown: Dictionary = get_remote_info(character)
-	shown.merge({ "character_id": character.id, "slot": slot, "first": first, "pet": pet.duplicate() })
+	# "summoned": a summon (the greeting shows), not a map entry's re-show.
+	shown.merge(
+		{ "character_id": character.id, "slot": slot, "first": first, "pet": pet.duplicate(), "summoned": true }
+	)
 	session.send_to_client(PetPackets.pet_event(Pets.Event.SHOWN, shown))
 	if session.field != null:
 		var others: Dictionary = get_remote_info(character)
 		others["character_id"] = character.id
+		others["summoned"] = true
 		session.field.broadcast_others(session, PetPackets.pet_event(Pets.Event.SHOWN, others))
 	GameServer.unlock(session)
 	# The first summon of a new pet (closeness 0, a pet that can be revived) gets Cloy's intro.
