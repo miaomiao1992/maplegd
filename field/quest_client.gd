@@ -201,6 +201,7 @@ func _apply_quest_record(message: Dictionary) -> void:
 	if int(message["state"]) == QuestRecords.State.STARTED:
 		_show_mob_progress(quest_id, old_progress, str(message["value"]))
 	_update_quest_icons()
+	field.refresh_portal_gates()
 	if hud.quest_helper != null:
 		hud.quest_helper.on_record(int(message["quest_id"]), int(message["state"]) as QuestRecords.State)
 

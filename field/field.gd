@@ -1018,8 +1018,8 @@ func _on_set_field(message: Dictionary) -> void:
 	transfer_to(int(message["map_id"]), String(message["portal_name"]))
 
 
-## Closes the portals the character can't see or use now: a house portal without the account's house in its town
-## (the user, live 2026-10-28). Again on a house change.
+## Closes the portals the character can't see or use now: a house portal without the account's house in its town,
+## a journal portal outside its quest (the user, live 2026-10-28). Again on a house or quest change.
 func refresh_portal_gates() -> void:
 	if portals == null or map == null:
 		return
@@ -1033,7 +1033,10 @@ func refresh_portal_gates() -> void:
 
 func _is_portal_open(portal: PortalData) -> bool:
 	var town: int = Housing.get_portal_town(portal)
-	return town == 0 or (housing_client != null and housing_client.home_town == town)
+	if town != 0 and (housing_client == null or housing_client.home_town != town):
+		return false
+	var quest_id: int = PortalList.get_gate_quest(portal)
+	return quest_id == 0 or quests.records.get_state(quest_id) == QuestRecords.State.STARTED
 
 
 ## Shows the hidden portals the character is near (field.md Portals 7).

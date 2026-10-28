@@ -41,9 +41,20 @@ const KEY_HALF_HEIGHT: int = 50
 ## Touch area of a portal without "hRange" / "vRange", centered on it.
 const DEFAULT_RANGE: int = 100
 
+## The Adventurer's Journal portals (The Marks We Leave Behind): each one is there only while its quest is started
+## (the user, live 2026-10-28).
+const JOURNAL_PORTALS: Dictionary[String, int] = {
+	"pt_600005": 600005,
+	"pt_600006": 600006,
+	"pt_600007": 600007,
+	"pt_600009": 600009,
+	"pt_600010": 600010,
+}
+
 ## Portals in map order, without the town portal points (kept apart by the client).
 var portals: Array[PortalData] = []
-## Portals the character can't see or use now (by id): a house portal without a house there.
+## Portals the character can't see or use now (by id): a house portal without a house there, a journal portal
+## outside its quest.
 var closed: Dictionary[int, bool] = { }
 
 
@@ -87,6 +98,11 @@ func find_touch_portal(x: int, y: int) -> PortalData:
 		if box_has(portal.x - half_width, portal.y - half_height, portal.x + half_width, portal.y + half_height, x, y):
 			return portal
 	return null
+
+
+## The quest [param portal] needs started to be there ([constant JOURNAL_PORTALS]), or 0.
+static func get_gate_quest(portal: PortalData) -> int:
+	return JOURNAL_PORTALS.get(portal.script_name, 0)
 
 
 ## The last portal named [param portal_name], or null.
