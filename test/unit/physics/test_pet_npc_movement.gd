@@ -89,13 +89,28 @@ func test_pet_follows_a_walking_owner() -> void:
 	assert_snapshot("physics/pet_follow_walk", trace)
 
 
-## Speed = the owner's walk × max(1, d / stop distance), uncapped.
+## Steady speed = the owner's walk × (1 + r) / 2, r = max(1, d / stop distance), uncapped (pets.md "Movement" 1,
+## Speed: d 360, stop 100 → r 3.6).
 func test_pet_speeds_up_by_distance() -> void:
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
 	var pet: PetMovementController = _pet_for(pet_owner)
 	pet_owner.place(700, 274, 0.0, 0.0, 0, _henesys.find_foothold_below(700, 270)[0])
 	pet.work(Helpers.TICK_MS)
-	assert_almost_eq(pet.attributes.walk_speed, pet_owner.attributes.walk_speed * 3.6, 0.000001)
+	assert_almost_eq(pet.attributes.walk_speed, pet_owner.attributes.walk_speed * (1.0 + 3.6) / 2.0, 0.000001)
+
+
+## When the owner stops, the pet stops once and stays stopped: a standing pet restarts only once it's still, so it
+## doesn't flicker between walk and stand while it slides (the user, 2026-10-28).
+func test_pet_stops_without_flickering() -> void:
+	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
+	var pet: PetMovementController = _pet_for(pet_owner)
+	_run_both(pet_owner, pet, 60, 1)
+	var trace: Array = _run_both(pet_owner, pet, 40)
+	var changes: int = 0
+	for index: int in range(1, trace.size()):
+		if MoveAction.get_action(trace[index][5]) != MoveAction.get_action(trace[index - 1][5]):
+			changes += 1
+	assert_lte(changes, 1, "one walk → stand change at most")
 
 
 func test_pet_warps_when_the_owner_is_far() -> void:

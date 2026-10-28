@@ -1,16 +1,17 @@
 ## Moves the local character's pet after its owner (decomp/spec/pets.md "Movement" 1, rewritten 2026-10-28). The pet
-## aims [constant AHEAD] px to the side its owner faces. A standing pet starts walking when it is farther than the
-## stop distance ([constant STOP_DISTANCE], [constant SETTLED_STOP_DISTANCE] once the target has been still for
-## [constant SETTLE_MS] and the pet is right of it) or than [constant START_DISTANCE]; a walking one keeps on until
-## it is within the stop distance; after the target has been still for [constant SETTLE_MS] a standing pet creeps to
-## within [constant CREEP_DISTANCE]. It walks on its owner's shoe, faster by the distance. It jumps (the owner's jump)
-## toward an owner above on another platform, up a rising wall ahead, and at a ledge when the owner is level or above
-## (else half the time it walks off); it down-jumps to an owner level or below on another platform. It warps to the
-## owner when the owner is outside x ± [constant WARP_X] / y ± [constant WARP_Y] of it and near the ground, or after
-## [constant AIR_WARP_MS] without a foothold. It snaps onto the owner's ladder or rope and climbs with them; when the
-## owner leaves it, the pet waits [constant LADDER_WAIT_MS] and jumps off toward them. With the auto-move skill it
-## walks to [member drop_x] instead while one is set (pets.md "Pickup" 3). Like the player's, it records its path for
-## the others.
+## aims [constant AHEAD] px to the side its owner faces. At or beyond the stop distance ([constant STOP_DISTANCE],
+## [constant SETTLED_STOP_DISTANCE] once the target has been still for [constant SETTLE_MS] and the pet is right of it)
+## a pet that stood still last tick, or one farther than [constant REACH] + [constant REACH_SLACK], heads for the
+## target, else it keeps last tick's input; inside it the pet stands, except that after the target has been still
+## for [constant SETTLE_MS] it creeps to within [constant CREEP_DISTANCE]. It walks on its owner's shoe at
+## (1 + r) / 2 of its walk speed, r = distance / stop distance. It jumps (the owner's jump) toward an owner above on
+## another platform, up a rising wall ahead, and at a ledge when the owner is level or above (else half the time it
+## walks off); it down-jumps to an owner level or below on another platform. It warps to the owner when the owner is
+## outside x ± [constant WARP_X] / y ± [constant WARP_Y] of it and near the ground, or after [constant AIR_WARP_MS]
+## without a foothold. It snaps onto the owner's ladder or rope and climbs with them; when the owner leaves it, the
+## pet waits [constant LADDER_WAIT_MS] and jumps off toward them. With the auto-move skill it walks to
+## [member drop_x] instead while one is set (pets.md "Pickup" 3). Like the player's, it records its path for the
+## others.
 class_name PetMovementController
 extends MovementController
 
@@ -20,12 +21,16 @@ signal warped
 const AHEAD: int = 60
 const STOP_DISTANCE: int = 100
 const SETTLED_STOP_DISTANCE: int = 40
-const START_DISTANCE: int = 80
-## The start distance of the long-range pets.
-const LONG_START_DISTANCE: int = 170
+## A pet whose x moved last tick heads for the target only past this + [constant REACH_SLACK] (150 for the
+## long-range pets).
+const REACH: int = 60
+const LONG_REACH: int = 150
+const REACH_SLACK: int = 20
 const LONG_RANGE_PETS: Array[int] = [5000023, 5000032]
 const SETTLE_MS: int = 3000
 const CREEP_DISTANCE: int = 10
+## The 3 s creep restarts only when the pet moved less than this last tick.
+const CREEP_RESTART_MOVED: float = 5.0
 ## The target is clamped to the owner's platform when the ground under it is this far below the owner.
 const TARGET_DROP_LIMIT: int = 30
 const WALL_AHEAD: int = 40
@@ -57,6 +62,8 @@ var _direction: int = 0
 var _target_x: float = NAN
 var _target_still_ms: int = 0
 var _tick_ms: int = 0
+## The pet's x at the last steering tick (NAN before the first).
+var _last_x: float = NAN
 
 
 func _init(physical_space: PhysicalSpace, owner_movement: MovementController) -> void:
@@ -165,6 +172,7 @@ func _steer() -> bool:
 	if foothold == null:
 		# In the air it keeps its direction until it lands.
 		input_x = _direction
+		_last_x = x
 		return true
 	var owner_above: bool = followed.y < y
 	var level_or_above: bool = followed.y <= y
@@ -184,22 +192,31 @@ func _steer() -> bool:
 		_direction = 0 if absf(dx) < 1.0 else (1 if dx > 0.0 else -1)
 		_set_speed(absf(dx), STOP_DISTANCE)
 		return _jump_at_ledge(level_or_above)
-	var target: float = _get_target()
-	var offset: float = target - x
-	var distance: float = absf(offset)
+	var follow_target: float = _get_follow_target()
+	var distance: float = absf(follow_target - x)
 	var settled: bool = _target_still_ms > SETTLE_MS
-	var stop: int = SETTLED_STOP_DISTANCE if settled and x > target else STOP_DISTANCE
-	var start: int = LONG_START_DISTANCE if pet_id in LONG_RANGE_PETS else START_DISTANCE
+	var follow_stop: int = SETTLED_STOP_DISTANCE if settled and x > follow_target else STOP_DISTANCE
+	var reach: int = LONG_REACH if pet_id in LONG_RANGE_PETS else REACH
+	var toward: int = 1 if follow_target > x else -1
+	var moved: bool = not is_nan(_last_x) and int(x) != int(_last_x)
+	var step: float = absf(x - _last_x) if not is_nan(_last_x) else 0.0
+	# CW's follow decision (pets.md "Movement" 1, Walking; 0x142C16553–0x142C17A41): at or beyond the stop distance a
+	# still pet (its integer x unchanged) or a far one (past reach + 20) heads for the target, else it keeps last tick's
+	# input; inside the stop distance it stands, except the 3 s creep (still target, over 10 px, moved under 5 px).
+	if distance >= follow_stop:
+		if (not moved and distance > follow_stop) or distance > reach + REACH_SLACK:
+			_direction = toward
+	else:
+		_direction = 0
+		if settled and distance > CREEP_DISTANCE and step < CREEP_RESTART_MOVED:
+			_direction = toward
+	# Auto Move steers to the drop instead (it stops on it).
 	if not is_nan(drop_x):
-		stop = CREEP_DISTANCE
-	if _direction == 0:
-		if distance > stop or distance > start or (settled and distance > CREEP_DISTANCE):
-			_direction = 1 if offset > 0.0 else -1
-	elif signf(offset) != float(_direction):
-		_direction = 0
-	elif distance < (CREEP_DISTANCE if settled else stop):
-		_direction = 0
-	_set_speed(distance, stop)
+		var to_drop: float = drop_x - x
+		_direction = 0 if absf(to_drop) <= CREEP_DISTANCE else (1 if to_drop > 0.0 else -1)
+	_last_x = x
+	# The speed's ratio comes from the follow target even while walking to a drop.
+	_set_speed(absf(follow_target - x), follow_stop)
 	if _direction != 0 and _is_wall_ahead(_direction):
 		# (b) A rising wall within reach: hop up.
 		request_jump()
@@ -209,28 +226,25 @@ func _steer() -> bool:
 	return _jump_at_ledge(level_or_above)
 
 
-## Where the pet walks to: the auto-move drop, else [constant AHEAD] px to the side the owner faces, kept on the
-## owner's platform when the ground under it is more than [constant TARGET_DROP_LIMIT] px below the owner. Also times
-## how long the target has stood still.
-func _get_target() -> float:
-	var target: float
-	if not is_nan(drop_x):
-		target = drop_x
-	else:
-		target = followed.x + (-AHEAD if MoveAction.is_facing_left(followed.move_action) else AHEAD)
-		var ground: Array = space.find_foothold_below(int(target), int(followed.y))
-		if followed.foothold != null and (ground[0] == null or int(ground[1]) - followed.y > TARGET_DROP_LIMIT):
-			var platform: Vector2 = _get_run_range(followed.foothold)
-			target = clampf(target, platform.x, platform.y)
+## The follow target: [constant AHEAD] px to the side the owner faces, kept on the owner's platform when the ground
+## under it is more than [constant TARGET_DROP_LIMIT] px below the owner. Also times how long it has stood still.
+func _get_follow_target() -> float:
+	var target: float = followed.x + (-AHEAD if MoveAction.is_facing_left(followed.move_action) else AHEAD)
+	var ground: Array = space.find_foothold_below(int(target), int(followed.y))
+	if followed.foothold != null and (ground[0] == null or int(ground[1]) - followed.y > TARGET_DROP_LIMIT):
+		var platform: Vector2 = _get_run_range(followed.foothold)
+		target = clampf(target, platform.x, platform.y)
 	_target_still_ms = _target_still_ms + _tick_ms if target == _target_x else 0
 	_target_x = target
 	return target
 
 
-## The walking speed: the owner's walk speed × max(1, [param distance] / [param stop]).
+## The walking speed: the owner's walk speed × (1 + r) / 2, r = max(1, [param distance] / [param stop]). CW scales
+## only the old half of each position step by r (pets.md "Movement" 1, Speed), so a steady pet moves at that speed;
+## the clone scales the walk speed itself (the same steady speed; the speed-up differs a little).
 func _set_speed(distance: float, stop: int) -> void:
 	var ratio: float = maxf(1.0, distance / stop) if _direction != 0 else 1.0
-	attributes.walk_speed = followed.attributes.walk_speed * ratio
+	attributes.walk_speed = followed.attributes.walk_speed * (1.0 + ratio) / 2.0
 	input_x = _direction
 
 
