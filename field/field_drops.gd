@@ -10,6 +10,9 @@ const PICKUP_BOX := Rect2i(-25, -50, 50, 60)
 const PICKUP_RETRY_MS: int = 3000
 const PICKUP_GAP_MS: int = 30
 
+## When the last pickup request went out (field ms).
+var _last_pickup_ms: int = -PICKUP_GAP_MS
+
 ## Drops that left the field but still play their pickup flight or fade (they free themselves when done).
 var leaving: Array[DropView] = []
 ## When each drop may be asked for again.
@@ -75,8 +78,12 @@ func _on_drop_leave_field(message: Dictionary) -> void:
 ## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
 ## to the server.
 func try_pick_up() -> void:
-	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms apart.
-	if not hud.exclusive_gate.can_send(field.player.stats.hp > 0, PICKUP_GAP_MS):
+	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms since the
+	# last request (not since its answer, which the shared gate times from: that lost every other key repeat, so a
+	# held key picked up at about half its repeat rate; the user, 2026-10-28).
+	if not hud.exclusive_gate.can_send(field.player.stats.hp > 0, 0):
+		return
+	if field.time_ms - _last_pickup_ms < PICKUP_GAP_MS:
 		return
 	if MoveAction.get_action(field.player.controller.move_action) == MoveAction.DEAD:
 		return
@@ -88,7 +95,8 @@ func try_pick_up() -> void:
 		if field.time_ms - int(_pickup_retry_ms.get(drop.id, field.time_ms)) < 0 or not may_pick_up(drop):
 			continue
 		_pickup_retry_ms[drop.id] = field.time_ms + PICKUP_RETRY_MS
-		hud.exclusive_gate.begin(field.player.stats.hp > 0, PICKUP_GAP_MS)
+		_last_pickup_ms = field.time_ms
+		hud.exclusive_gate.begin(field.player.stats.hp > 0, 0)
 		field.connection.send(DropPackets.drop_pickup(drop.id, feet.x, feet.y))
 		return
 

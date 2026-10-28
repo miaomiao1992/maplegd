@@ -67,10 +67,7 @@ func test_a_meso_drop_at_the_feet_is_picked_up_with_the_pickup_action() -> void:
 	assert_true(field.drops.is_empty(), "the drop left field.drops")
 	assert_eq(drop.state, DropView.State.LEAVING)
 	await wait_process_frames(2)
-	assert_true(
-		UiHelpers.shows_text(field.hud.side_messages, "You have gained mesos (+50)"),
-		"the pickup line",
-	)
+	assert_true(UiHelpers.shows_text(field.hud.side_messages, "You have gained mesos (+50)"), "the pickup line")
 	var ticks: int = await _ticks_until_freed(drop)
 	assert_gt(ticks, 15, "it flies for about 700 ms first")
 	assert_lt(ticks, 40, "then frees itself")
@@ -139,3 +136,20 @@ func test_a_drop_taken_by_someone_else_leaves_and_frees_itself() -> void:
 	assert_gt(ticks, 15)
 	assert_lt(ticks, 40)
 	assert_eq(client.sent_with_op(Packet.DROP_PICKUP), [] as Array[Dictionary])
+
+
+## The pickup gap counts 30 ms from the last request, not from its answer (drops.md 10): a key repeat right as the
+## answer arrives goes out at once (the user, 2026-10-28: holding the key picked up at about half the repeat rate).
+func test_a_pickup_goes_out_as_soon_as_the_last_one_is_answered() -> void:
+	await client.start("Picker", World.HENESYS)
+	var feet := Vector2i(int(client.field.player.controller.x), int(client.field.player.controller.y))
+	for index: int in 3:
+		_bob_drops_mesos(10, feet.x, feet.y)
+	client.step(40)
+	var before: int = client.sent_with_op(Packet.DROP_PICKUP).size()
+	for repeat: int in 3:
+		client.field.call(&"_on_action_key", KeyMapData.ACTION_PICK_UP, true)
+		# The answer is back two ticks later; the next repeat comes right then.
+		client.step(2)
+		assert_false(client.field.hud.exclusive_gate.pending, "answered")
+	assert_eq(client.sent_with_op(Packet.DROP_PICKUP).size() - before, 3, "one pickup per answer, no extra wait")
