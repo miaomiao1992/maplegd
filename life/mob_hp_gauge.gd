@@ -1,5 +1,5 @@
-## The HP gauge over a mob's head (decomp/spec/mobs.md 13–16; CMob::UpdateHPIndicator): the HP indicators the
-## server sends are applied at most every 500 ms (the newest one waiting wins), and the gauge disappears 50 s after the last one. Drawn in code, 52 × 10:
+## The HP gauge over a mob's head (decomp/spec/mobs.md 13–16; CMob::UpdateHPIndicator): every HP indicator the
+## server sends shows on the next update, and the gauge disappears 50 s after the last one. Drawn in code, 52 × 10:
 ## a black frame, white (1, 1, 50, 8), black (2, 2, 48, 6), then the fill from (3, 3), 46 × % / 100 wide, green
 ## #00FF00 with a #A00300 row at y 6. A drop leaves the lost part (from the old fill to the new) in #E60003 with the
 ## same #A00300 row, one layer faded linearly from opaque to 0 over 2000 ms; another drop rebuilds it at full
@@ -8,8 +8,7 @@
 class_name MobHpGauge
 extends Node2D
 
-## Queued indicators are applied this far apart, and the gauge hides this long after the last.
-const APPLY_INTERVAL_MS: int = 500
+## The gauge hides this long after the last indicator.
 const SHOWN_MS: int = 50000
 const SIZE := Vector2(52, 10)
 ## Where the gauge's top-left sits from the body's top center.
@@ -28,7 +27,6 @@ var percent: int = -1
 
 ## Indicators waiting to apply: [code][apply time, percent][/code].
 var _queue: Array[Array] = []
-var _last_apply_ms: int = -APPLY_INTERVAL_MS
 var _hide_ms: int = 0
 var _trail_since_ms: int = -1
 var _fill: ColorRect
@@ -66,16 +64,10 @@ func is_alive() -> bool:
 	return percent >= 0
 
 
-## Queues an indicator of [param value] percent received at [param now_ms]: it applies at least
-## [constant APPLY_INTERVAL_MS] after the last applied one, and a newer one replaces one still waiting, so quick hits
-## don't pile up behind each other (the user, 2026-10-28: live doesn't lag behind; mobs.md 14 reads every update
-## queued 500 ms apart).
+## Shows an indicator of [param value] percent received at [param now_ms] at once: the gauge follows every HP change
+## (the user, 2026-10-28: live doesn't space them out; mobs.md 14 reads them queued 500 ms apart).
 func add_indicator(value: int, now_ms: int) -> void:
-	var apply_ms: int = maxi(now_ms, _last_apply_ms + APPLY_INTERVAL_MS)
-	if not _queue.is_empty():
-		_queue[-1][1] = clampi(value, 0, 100)
-		return
-	_queue.append([apply_ms, clampi(value, 0, 100)])
+	_queue.append([now_ms, clampi(value, 0, 100)])
 
 
 ## Applies the indicators due by [param now_ms], fades the trail and times the gauge out.
@@ -95,7 +87,6 @@ func update(now_ms: int) -> void:
 func _apply(value: int, now_ms: int) -> void:
 	var old_width: float = _width(percent) if percent >= 0 else -1.0
 	percent = value
-	_last_apply_ms = now_ms
 	_hide_ms = now_ms + SHOWN_MS
 	var width: float = _width(value)
 	_fill.size.x = width
