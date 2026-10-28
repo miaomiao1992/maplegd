@@ -326,6 +326,9 @@ const SHUTDOWN: int = CLONE_OP_BASE + 180
 ## The clone's own: the server has sent everything already in the map the character entered (mobs, drops, reactors,
 ## the others), so the client's fade-in shows them from its first frame.
 const FIELD_READY: int = CLONE_OP_BASE + 181
+## The server's position teleport (field.md "Portals and map transfer" 11, a type other than 0): "x", "y". The client
+## teleports there (a foothold below it, the next update, the Teleport effect). Sent for a fall below the map (12).
+const POSITION_TELEPORT: int = CLONE_OP_BASE + 182
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies], [BuddyPackets]): the request ("action" and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request

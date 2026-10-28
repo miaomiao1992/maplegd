@@ -16,6 +16,10 @@ const TEXT_2: int = 5
 
 
 ## Moves the character to map [param map_id] (at [param portal_name], "" for the spawn point).
+static func position_teleport(x: int, y: int) -> Dictionary:
+	return { "op": Packet.POSITION_TELEPORT, "x": x, "y": y }
+
+
 static func field_ready() -> Dictionary:
 	return { "op": Packet.FIELD_READY }
 

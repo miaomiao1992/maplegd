@@ -133,11 +133,6 @@ func update(elapsed_ms: int) -> void:
 		_climb()
 		return
 	super.update(elapsed_ms)
-	# Below the map's bottom edge the character is put back at its top, at the same x, to fall back in (the user,
-	# live 2026-10-27; the exact spot is assumed).
-	if foothold == null and ladder_rope == null and y > bottom:
-		place(round_half_up(x), top, 0.0, 0.0, move_action)
-		return
 	if foothold == null:
 		if vy > 0.0 and ladder_rope == null and input_y < 0:
 			var ladder: LadderRopeData = space.find_ladder_rope(

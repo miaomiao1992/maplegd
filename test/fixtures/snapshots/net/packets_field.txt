@@ -221,6 +221,11 @@
 "mp_regen": [{
 "op": 750
 }, 750],
+"position_teleport": [{
+"op": 100182,
+"x": 120,
+"y": -40
+}, 100182],
 "reactor_change": [{
 "event": 2,
 "hit_delay": 0,

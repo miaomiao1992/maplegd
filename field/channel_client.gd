@@ -22,6 +22,16 @@ func register(router: MessageRouter) -> void:
 	router.on(Packet.CHANNEL_CHANGED, _on_channel_changed)
 	router.on(Packet.GO_TO_SELECT, _on_go_to_select)
 	router.on(Packet.SHUTDOWN, _on_shutdown)
+	# The server's position teleport (a fall below the map): to its point, with the Teleport effect.
+	router.on(
+		Packet.POSITION_TELEPORT,
+		func(message: Dictionary) -> void:
+			if field.player != null:
+				var target := PortalData.new()
+				target.x = int(message.get("x", 0))
+				target.y = int(message.get("y", 0))
+				field.player.teleport_to(target),
+	)
 	# The map's contents are in: the fade-in can show them.
 	router.on(
 		Packet.FIELD_READY,

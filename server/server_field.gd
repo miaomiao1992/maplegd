@@ -78,6 +78,12 @@ const SHIP_DOCKED_MINUTES: int = 10
 
 var map_id: int = 0
 var data: MapData
+## How far past the map's bottom (MBR.bottom) a reported position counts as a fall out of the map, and how often the
+## rescue may repeat (field.md "Portals and map transfer" 12; the clone's choices).
+const FALL_MARGIN: int = 200
+const FALL_RESEND_MS: int = 1000
+## When each session's last fall rescue went out.
+var _fall_sent_ms: Dictionary[ClientSession, int] = { }
 var space: PhysicalSpace
 ## The admin whose mob vacuum holds this map's mobs, or null.
 var vacuum_session: ClientSession
@@ -214,6 +220,7 @@ func add_session(session: ClientSession) -> void:
 
 ## Takes [param session]'s character out of the field; its mobs go to another character, if any.
 func remove_session(session: ClientSession) -> void:
+	_fall_sent_ms.erase(session)
 	sessions.erase(session)
 	if vacuum_session == session:
 		vacuum_session = null
@@ -1522,6 +1529,33 @@ func handle_user_move(session: ClientSession, message: Dictionary) -> void:
 	character.action = last.action
 	character.foothold = last.foothold
 	broadcast_others(session, UserPackets.user_moved(character.id, path))
+	_rescue_fall(session)
+
+
+## A character reported past the map's bottom (field.md "Portals and map transfer" 12): the position teleport to the
+## nearest spawn point (the clone's choice), again at most every [constant FALL_RESEND_MS] while it stays down (a
+## teleport the client's lockout refused).
+func _rescue_fall(session: ClientSession) -> void:
+	var character: ServerCharacter = session.character
+	if space == null or character.y <= space.bottom + FALL_MARGIN:
+		return
+	if _server.now_ms < int(_fall_sent_ms.get(session, -FALL_RESEND_MS)) + FALL_RESEND_MS:
+		return
+	var nearest: PortalData = null
+	var best: float = INF
+	for portal: PortalData in data.portals:
+		if portal.type != PortalList.Type.SPAWN:
+			continue
+		var distance: float = Vector2(portal.x - character.x, portal.y - character.y).length()
+		if distance < best:
+			best = distance
+			nearest = portal
+	if nearest == null:
+		return
+	_fall_sent_ms[session] = _server.now_ms
+	character.x = nearest.x
+	character.y = nearest.y
+	session.send_to_client(TransferPackets.position_teleport(nearest.x, nearest.y))
 
 
 ## Sends [param message] to everyone in the map but [param session].
