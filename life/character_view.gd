@@ -22,6 +22,8 @@ const LEVEL_UP_EFFECT: String = "LevelUp"
 ## Owned effects' default z relative to the character (map-rendering.md 13b), and the name tag's.
 const SKILL_EFFECT_Z: int = 3
 const JOB_CHANGED_Z: int = -1
+## A basic effect drawn in front of the character (over the avatar, under the name tag).
+const FRONT_EFFECT_Z: int = 1
 const NAME_TAG_Z: int = 2
 const JOB_CHANGED_EFFECT: String = "JobChanged"
 const QUEST_CLEAR_EFFECT: String = "QuestClear"
@@ -204,12 +206,13 @@ func play_scroll_result(succeeded: bool, local: bool) -> void:
 		Sfx.play(self, "Game/EnchantSuccess" if succeeded else "Game/EnchantFailure")
 
 
-## BasicEff's [param effect_name] just behind the character with [param sound] (the citizenship effects).
-func play_basic_effect(effect_name: String, sound: String) -> void:
+## BasicEff's [param effect_name] with [param sound]: just behind the character (the citizenship effects), or in
+## front of it with [param in_front] (the crafting ones; the user, 2026-10-28), unless its art sets its own z.
+func play_basic_effect(effect_name: String, sound: String, in_front: bool = false) -> void:
 	Sfx.play(self, sound)
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null and effects.animations.has(effect_name):
-		_play_owned_effect(effects.get_animation(effect_name), false, JOB_CHANGED_Z)
+		_play_owned_effect(effects.get_animation(effect_name), false, FRONT_EFFECT_Z if in_front else JOB_CHANGED_Z)
 
 
 ## The quest-clear user effect: the QuestClear sound, and BasicEff's "QuestClear" just behind the character (z −1,

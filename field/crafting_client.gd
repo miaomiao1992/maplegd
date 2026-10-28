@@ -127,7 +127,7 @@ func on_skills_changed(skills: Dictionary, previous: Dictionary) -> void:
 		if profession >= 0 and not previous.has(int(skill_id)):
 			# Learning a profession plays Effect/BasicEff.img/CraftingUnlock with its sound (the user, 2026-10-28).
 			if field.player != null:
-				field.player.play_basic_effect(UNLOCK_EFFECT, UNLOCK_SOUND)
+				field.player.play_basic_effect(UNLOCK_EFFECT, UNLOCK_SOUND, true)
 			open(profession)
 	_refresh()
 
@@ -243,7 +243,7 @@ func _on_profession(message: Dictionary) -> void:
 	stats.profession_exp[skill_id] = int(message["exp"])
 	var player: Player = field.player
 	if bool(message.get("leveled", false)) and player != null:
-		player.play_basic_effect("CraftingLevelUp", "Game/CraftingLevelUp")
+		player.play_basic_effect("CraftingLevelUp", "Game/CraftingLevelUp", true)
 	_refresh()
 
 
