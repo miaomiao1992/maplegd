@@ -55,6 +55,9 @@ static func open_in_locker(server: GameServer, session: ClientSession, serial: i
 			continue
 		var stats: Dictionary = EquipSlots.make_stats(item.info)
 		stats[Crates.EXCHANGEABLE_KEY] = true
+		# The Aurora crate's prizes carry the Aurora badge (the user, 2026-10-28: the others don't).
+		if crate_id == Crates.AURORA_CRATE:
+			stats[Crates.AURORA_KEY] = true
 		locker.append(
 			{
 				"serial": GameServer.make_serial(server.random),
@@ -137,6 +140,9 @@ static func open(server: GameServer, session: ClientSession, slot: int, count: i
 			continue
 		var stats: Dictionary = EquipSlots.make_stats(item.info)
 		stats[Crates.EXCHANGEABLE_KEY] = true
+		# The Aurora crate's prizes carry the Aurora badge (the user, 2026-10-28: the others don't).
+		if crate_id == Crates.AURORA_CRATE:
+			stats[Crates.AURORA_KEY] = true
 		var added: Dictionary = inventory.add(item_id, 1, 1, stats)
 		changed_deco.merge(added, true)
 		won.append([item_id, int(pick.get("tier", 0))])

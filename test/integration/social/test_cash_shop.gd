@@ -415,6 +415,22 @@ func test_opening_crates_in_the_field_gives_exchangeable_deco_items() -> void:
 		assert_true(bool(entry[2][Crates.EXCHANGEABLE_KEY]))
 
 
+## Only the Aurora crate's prizes carry the Aurora badge; the other crates' (dyeable too) don't (the user, 2026-10-28).
+func test_only_aurora_crate_prizes_show_the_aurora_badge() -> void:
+	seed(4321)
+	var plain: int = Social.give(shopper, CRATE, 1)
+	act(CashShopRules.Action.OPEN_CRATE, { "slot": plain, "count": 1 })
+	var aurora: int = Social.give(shopper, Crates.AURORA_CRATE, 1)
+	act(CashShopRules.Action.OPEN_CRATE, { "slot": aurora, "count": 1 })
+	var badges: Array = shopper.character.inventory.tabs[DECO].keys().map(
+		func(slot: Variant) -> bool:
+			var entry: Array = shopper.character.inventory.tabs[DECO][slot]
+			return ItemSlot.has_aurora_badge(int(entry[0]), entry[2]),
+	)
+	badges.sort()
+	assert_eq(badges, [false, true], "the plain crate's prize has none, the Aurora crate's has it")
+
+
 func test_draw_all_is_capped_at_five() -> void:
 	seed(4321)
 	var slot: int = Social.give(shopper, CRATE, 9)

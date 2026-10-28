@@ -5,9 +5,9 @@
 ## (0, 20), touching, for every item but pets and the cash items that don't stack (CUIItem__Draw_q's gate: Use /
 ## Set-up / Etc always; elsewhere 0x140467690, true for all equipment, stackable cash types, 568xxxx and 5180000; a
 ## live Equip-tab screenshot shows the "1"). A cash item stacks when its slotMax is over 1 (the cash type list
-## itself isn't converted). The Aurora badge (Item.img "AuroraStamp", 12 × 12, at (20, 20)) marks a dyeable
-## (`colorvar`) item that is bound, i.e. no longer exchangeable for Aurora Stamps (ui-drawing.md "Icon badges, the dye
-## line and the dye preview"; CW draws it in every item icon).
+## itself isn't converted). The Aurora badge (Item.img "AuroraStamp", 12 × 12, at (20, 20)) marks an item won from
+## the Aurora Mystery Fashion Crate ([method has_aurora_badge]; ui-drawing.md "Icon badges, the dye line and the dye
+## preview"; CW draws it in every item icon).
 class_name ItemSlot
 extends NodeCanvasControl
 
@@ -164,16 +164,13 @@ static func is_cash(id: int) -> bool:
 	return item != null and int(item.info.get("cash", 0)) != 0
 
 
-## Whether item [param id] with [param item_data] shows the Aurora badge: a `colorvar` equip that is bound (not
-## exchangeable for stamps any more).
+## Whether item [param id] with [param item_data] shows the Aurora badge: an equip won from the Aurora Mystery
+## Fashion Crate ([constant Crates.AURORA_KEY]; the user, 2026-10-28: the other crates' prizes, dyeable too, don't
+## show it; ui-drawing.md read it as any bound `colorvar` item, M).
 static func has_aurora_badge(id: int, item_data: Dictionary) -> bool:
 	if id < 1000000 or id >= 2000000:
 		return false
-	var item: ItemData = Assets.item(id)
-	return (
-		item != null and int(item.info.get("colorvar", 0)) != 0
-		and not bool(item_data.get(Crates.EXCHANGEABLE_KEY, false))
-	)
+	return bool(item_data.get(Crates.AURORA_KEY, false))
 
 
 ## Whether [param id]'s count is drawn.

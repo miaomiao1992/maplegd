@@ -10,6 +10,10 @@ const NO_ROOM: int = 2
 ## The won item's data flag: it can still be traded for Aurora Stamps (CW: the server's attribute bits 0x10 and
 ## 0x200, cleared when worn).
 const EXCHANGEABLE_KEY: String = "exchangeable"
+## The Aurora Mystery Fashion Crate, and its prizes' data flag: they show the Aurora badge ("AuroraStamp"; the user,
+## 2026-10-28: the other crates' prizes don't).
+const AURORA_CRATE: int = 5222100
+const AURORA_KEY: String = "aurora"
 ## The Mystery Fashion Crates' contents and rates (CW's are server data; tools/crate_lists.py).
 const DATA_PATH: String = "res://server/data/crates.json"
 
