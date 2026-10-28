@@ -380,10 +380,12 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		)
 		character_info_window.citizenship_requested.connect(show_citizenship_info)
 		WindowPlacement.register(character_info_window)
+		# Opening it plays no sound (live, the user 2026-10-28).
 		_hud.escape_stack.track(
 			character_info_window,
 			func() -> void:
 				character_info_window.visible = false,
+			false,
 		)
 	character_info_window.fame_blocked = fame_blocked
 	character_info_window.can_invite = can_invite

@@ -17,12 +17,14 @@ func _init(sound_node: Node) -> void:
 
 
 ## Puts [param window] on the stack each time it shows (closed by [param close]) and takes it off when it hides.
-func track(window: Control, close: Callable) -> void:
+## Without [param open_sound] it opens silently (it still plays MenuDown as it closes).
+func track(window: Control, close: Callable, open_sound: bool = true) -> void:
 	_close[window] = close
 	window.visibility_changed.connect(
 		func() -> void:
 			windows.erase(window)
-			_play_menu_sound(window.visible)
+			if open_sound or not window.visible:
+				_play_menu_sound(window.visible)
 			if window.visible:
 				windows.append(window),
 	)
