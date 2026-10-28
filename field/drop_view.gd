@@ -70,6 +70,9 @@ var _spin := Node2D.new()
 var _spins: bool = false
 ## How long since it entered (the spin's clock).
 var _flight_ms: int = 0
+## The spin's angle clock: [member _flight_ms] advanced every rendered frame between ticks, so the turn is smooth
+## rather than one step per 30 ms tick (the user, 2026-10-28).
+var _spin_ms: float = 0.0
 ## Where a leaving drop flies to, or null.
 var _leave_target: Node2D
 ## Where a picked-up drop started its flight.
@@ -130,7 +133,7 @@ func is_pickable() -> bool:
 ## Leaves the field (DROP_LEAVE_FIELD): expiring fades it out, being picked up flies it to [param picker]
 ## (if any), anything else removes it at once.
 func leave(leave_type: int, picker: Node2D = null) -> void:
-	_spin.rotation = 0.0
+	_set_upright()
 	if leave_type == DropPackets.LEAVE_EXPIRE or (leave_type == DropPackets.LEAVE_PICKED_UP and picker != null):
 		state = State.LEAVING
 		_elapsed_ms = 0
@@ -205,14 +208,36 @@ func _fly_to_picker() -> void:
 func _land() -> void:
 	state = State.GROUND
 	_point = Vector2(landing)
-	_spin.rotation = 0.0
+	_set_upright()
 
 
 func _show() -> void:
-	if _spins and (state == State.WAITING or state == State.ARC or state == State.FALL):
-		_spin.rotation = TAU * fposmod(_flight_ms, SPIN_TURN_MS) / SPIN_TURN_MS
+	if _is_spinning():
+		# A tick catches the frame clock up, never back (the frames may have run ahead of it).
+		_spin_ms = maxf(_spin_ms, _flight_ms)
+		_turn()
 	var bob: float = BOB_HEIGHT * sin(_phase) if state == State.GROUND else 0.0
 	position = Vector2(roundi(_point.x), roundi(_point.y + bob))
+
+
+func _process(delta: float) -> void:
+	if _is_spinning():
+		# At most a tick ahead of the tick clock, so a stalled field doesn't keep turning it.
+		_spin_ms = minf(_spin_ms + delta * 1000.0, _flight_ms + GameClock.TICK_MS)
+		_turn()
+
+
+func _is_spinning() -> bool:
+	return _spins and (state == State.WAITING or state == State.ARC or state == State.FALL)
+
+
+## Turns the icon to the spin clock's angle (point-sampled, as live).
+func _turn() -> void:
+	_spin.rotation = TAU * fposmod(_spin_ms, SPIN_TURN_MS) / SPIN_TURN_MS
+
+
+func _set_upright() -> void:
+	_spin.rotation = 0.0
 
 
 static func _get_meso_icon(amount: int) -> int:
