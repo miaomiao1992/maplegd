@@ -23,10 +23,7 @@ func after_all() -> void:
 
 func _pin(snapshot_name: String, window: Control, masks: Array[Rect2i] = []) -> void:
 	var summary: String = "size %dx%d\n" % [window.size.x, window.size.y]
-	assert_snapshot(
-		"ui/info_windows/" + snapshot_name,
-		summary + UiHelpers.summarize(window, masks),
-	)
+	assert_snapshot("ui/info_windows/" + snapshot_name, summary + UiHelpers.summarize(window, masks))
 
 
 static func make_channels(count: int) -> Array:
@@ -125,3 +122,21 @@ func test_cash_shop_stage() -> void:
 	await wait_process_frames(1)
 	assert_eq(stage.tab, 1)
 	_pin("cash_shop_tab_1", stage)
+
+
+## The item list's rows show their item's tooltip on hover: the row under a point gives its item (the user,
+## 2026-10-28), and the tooltip is the item's (template stats).
+func test_character_item_list_rows_give_their_items() -> void:
+	var list: CharacterItemList = CharacterItemList.create()
+	list.items = [1302000, 1040002, 1060002, 1072001]
+	await UiFixtures.show(self, list)
+	var rows: Control = list.get_node(CharacterItemList.ROWS)
+	var first: Control = rows.get_child(0)
+	var second: Control = rows.get_child(1)
+	assert_eq(list.get_item_at(first.position + Vector2(5, 5)), 1302000)
+	assert_eq(list.get_item_at(second.position + Vector2(5, 5)), 1040002)
+	assert_eq(list.get_item_at(Vector2(-10, -10)), 0, "nothing outside the rows")
+	var tips: Array[ItemToolTip] = []
+	var layer: Control = add_child_autofree(UiFixtures.make_screen())
+	ItemToolTip.update_hover(layer, tips, "", "1302000", [1302000, 1], { }, null, false)
+	assert_eq(tips.size(), 1, "the equip's tooltip")

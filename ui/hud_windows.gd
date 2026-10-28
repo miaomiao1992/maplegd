@@ -364,6 +364,7 @@ func raise_window(window: Control) -> void:
 func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_invite: bool) -> void:
 	if character_info_window == null:
 		character_info_window = CharacterInfoWindow.create()
+		character_info_window.tool_tip_layer = _popups
 		character_info_window.visible = false
 		_layer.add_child(character_info_window)
 		character_info_window.fame_requested.connect(
