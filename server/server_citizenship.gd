@@ -74,8 +74,9 @@ static func add_contribution(session: ClientSession, amount: int, town: int = 0)
 
 
 ## Joins [param town] (grade 1), or comes back to it with its banked grade and contribution; any other active town
-## turns inactive. False when the character is below level 12 or already active there.
-static func join(session: ClientSession, town: int) -> bool:
+## turns inactive. False when the character is below level 12 or already active there. With [param effect] the
+## CitizenshipGet effect goes out at once (a clerk sends it itself, after its welcome line).
+static func join(session: ClientSession, town: int, effect: bool = true) -> bool:
 	var character: ServerCharacter = session.character
 	if not town in Citizenship.TOWNS or character.stats.level < Citizenship.get_required_level(1):
 		return false
@@ -94,14 +95,15 @@ static func join(session: ClientSession, town: int) -> bool:
 			"contribution": int(record["contribution"]),
 		},
 	)
-	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, town, 0))
+	if effect:
+		session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, town, 0))
 	return true
 
 
 ## Returns to [param town] (left before) for [constant REACTIVATION_FEE] mesos; false without the mesos.
-static func reactivate(session: ClientSession, town: int) -> bool:
+static func reactivate(session: ClientSession, town: int, effect: bool = true) -> bool:
 	var stats: CharacterStats = session.character.stats
-	if stats.meso < REACTIVATION_FEE or not join(session, town):
+	if stats.meso < REACTIVATION_FEE or not join(session, town, effect):
 		return false
 	stats.meso -= REACTIVATION_FEE
 	session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(["meso"])))

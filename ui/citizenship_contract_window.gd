@@ -59,6 +59,9 @@ const BADGE_SCALE: float = 2.0
 const GRADE_TEXT_X: float = 220.0
 const GRADE_TEXT_TOPS: Array[float] = [214.0, 236.0, 258.0]
 const CLOSE_AFTER_MS: int = 2000
+
+## The contract was signed: the stamp plays and it closes [constant CLOSE_AFTER_MS] later.
+var signed: bool = false
 const LINE_HEIGHT: int = 14
 const HEADLINE_SIZE: int = 12
 const TERMS_SIZE: int = 13
@@ -224,6 +227,7 @@ func show_result(success: bool) -> void:
 	if not success:
 		queue_free()
 		return
+	signed = true
 	var stamp: UiAnimation = get_node(STAMP)
 	var key: String = "stampPos/vector:4" if kind == Citizenship.CONTRACT_GRADE_UPDATE else "stampPos/vector:0"
 	stamp.position = Vector2(_layout.get_vector(ROOT + key))

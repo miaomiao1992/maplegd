@@ -461,6 +461,11 @@ func _on_user_effect(message: Dictionary) -> void:
 func _show_citizenship_effect(message: Dictionary) -> void:
 	var grade_up: bool = int(message["type"]) == UserEffectPackets.CITIZENSHIP_GRADE_UP
 	var amount: int = int(message.get("amount", 0))
+	# After a signed contract the effect waits for its window to close and the clerk's dialog to show (live).
+	if field.npc_client != null and field.npc_client.is_contract_closing():
+		await field.npc_client.wait_for_contract()
+		# The clerk's dialog (held the same way) shows first.
+		await field.get_tree().process_frame
 	if field.player != null and (grade_up or amount <= 0):
 		field.player.play_basic_effect(
 			"CitizenshipGradeUp" if grade_up else "CitizenshipGet",

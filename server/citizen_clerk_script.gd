@@ -14,6 +14,8 @@ const MENU: String = (
 const NOT_YET: String = "You aren't ready for the next grade yet. Grade %s needs level %d and %s contribution."
 const TOP_GRADE: String = "You already hold the highest grade. Thank you for everything you do for %s!"
 const NO_FEE: String = "You need %s mesos to reactivate your citizenship."
+## The clerk's line after a signed contract (CW's is server-side; a stand-in).
+const WELCOME: String = "Welcome, citizen of %s! May your deeds bring honor to our town."
 
 ## The clerk's town ([constant Citizenship.HENESYS] or [constant Citizenship.KERNING]).
 var town: int = 0
@@ -38,14 +40,25 @@ func talk() -> void:
 			Citizenship.CONTRACT_REACTIVATION,
 			{ "town": town, "grade": int(record["grade"]), "fee": ServerCitizenship.REACTIVATION_FEE },
 		) == YES:
-			contract_result(ServerCitizenship.reactivate(session, town))
+			await _welcome(ServerCitizenship.reactivate(session, town, false))
 		return
 	if active != 0:
 		if await contract(Citizenship.CONTRACT_TRANSFER, { "town": town, "old_town": active }) == YES:
-			contract_result(ServerCitizenship.join(session, town))
+			await _welcome(ServerCitizenship.join(session, town, false))
 		return
 	if await contract(Citizenship.CONTRACT_OATH, { "town": town }) == YES:
-		contract_result(ServerCitizenship.join(session, town))
+		await _welcome(ServerCitizenship.join(session, town, false))
+
+
+## A signed oath / transfer / reactivation ([param joined]): the stamp, then the clerk's welcome line once the
+## contract has closed, and only then the CitizenshipGet effect and sound (the user, live 2026-10-28; the client
+## holds both until the contract window closes). A refusal just closes the contract.
+func _welcome(joined: bool) -> void:
+	contract_result(joined)
+	if not joined:
+		return
+	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, town, 0))
+	await say(todo(WELCOME % Citizenship.TOWN_NAMES[town]))
 
 
 func _serve_citizen(record: Dictionary) -> void:
