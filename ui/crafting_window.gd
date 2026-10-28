@@ -594,7 +594,13 @@ func _update_list() -> void:
 		entry.clear(_layout, "selected" if index == _selected else ("disabled" if locked else "enabled"))
 		entry.show_icon(_layout, ItemSlot.get_icon(int(recipe["result"])), _gray, locked, false)
 		entry.set_locked(locked)
-		entry.set_lines(_item_name(int(recipe["result"])), LEVEL_TEXT % int(recipe["skill_level"]))
+		# Cut with "..." like the item entries ("Steel Fingerless Gl...", "Arrows for Crossb..." live 2026-10-28).
+		var name_line: UiText = entry.get_node(CraftingEntry.NAME)
+		var name_x: float = _layout.get_vector("ItemEntry/posName").x
+		entry.set_lines(
+			_cut(name_line.font, _item_name(int(recipe["result"])), ENTRY_SIZE.x - name_x - 4),
+			LEVEL_TEXT % int(recipe["skill_level"]),
+		)
 
 
 func _update_panel(recipe: Dictionary) -> void:
