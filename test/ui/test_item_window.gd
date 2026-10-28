@@ -164,16 +164,17 @@ func test_wheel_over_a_tab_scrolls_once() -> void:
 	assert_eq(bar.first, 0)
 
 
-## The summoned pet's Cash slot wears the blue activeIcon frame, only on the Cash tab (the user, 2026-10-28).
-func test_summoned_pet_slot_frame() -> void:
+## The summoned pet's Cash slot has the #BBCCDD fill under its icon, only on the Cash tab (RE 2026-10-28).
+func test_summoned_pet_slot_fill() -> void:
 	var window: ItemWindow = await _open()
-	var frame: Control = window.get_node(ItemWindow.ACTIVE_PET_FRAME)
+	var frame: Control = window.get_node(ItemWindow.ACTIVE_PET_FILL)
 	window.active_pet_slot = 2
 	window.select_tab(ItemData.Tab.CASH)
 	await wait_process_frames(1)
 	assert_true(frame.visible, "on the Cash tab")
 	var slot: Control = window.get_node(ItemWindow.SLOTS).get_child(1)
-	assert_eq(frame.position, window.get_node(ItemWindow.SLOTS).position + slot.position + Vector2(-2, -2))
+	assert_eq(frame.position, window.get_node(ItemWindow.SLOTS).position + slot.position)
+	assert_lt(frame.get_index(), window.get_node(ItemWindow.SLOTS).get_index(), "under the icons")
 	window.select_tab(ItemData.Tab.USE)
 	await wait_process_frames(1)
 	assert_false(frame.visible, "not on other tabs")

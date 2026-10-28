@@ -1483,6 +1483,13 @@ offset_top = -12.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_119_aiggl")
 
+[node name="ActivePet" type="ColorRect" parent="." unique_id=1730245561]
+visible = false
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.73333335, 0.8, 0.8666667, 1)
+
 [node name="Slots" type="Control" parent="." unique_id=1441659482]
 anchors_preset = 0
 offset_right = 209.0

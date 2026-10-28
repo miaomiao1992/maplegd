@@ -100,9 +100,10 @@ const SHOWN: Array[String] = ["backgrnd", "AutoBuild"]
 ## The nodes [method build_extras] adds.
 const TABS: NodePath = ^"Tabs"
 const SLOTS: NodePath = ^"Slots"
-## The summoned pet's slot frame (the image's piece) and its place against the slot.
-const ACTIVE_PET_FRAME: NodePath = ^"canvas_activeIcon"
-const ACTIVE_PET_OFFSET := Vector2(-2, -2)
+## The summoned pet's slot fill: opaque #BBCCDD over the slot's 32 × 32, under the icon (RE 2026-10-28, checked
+## against a live screenshot; activeIcon marks the bullet in use, not the pet).
+const ACTIVE_PET_FILL: NodePath = ^"ActivePet"
+const ACTIVE_PET_COLOR := Color8(0xBB, 0xCC, 0xDD)
 const SCROLL_BAR: NodePath = ^"ScrollBar"
 const MESO: NodePath = ^"Meso"
 const CLOSE: NodePath = ^"Close"
@@ -249,7 +250,7 @@ var has_floor_below: Callable = func() -> bool:
 ## The map's field limit ([member MapInfoData.field_limit]; set by the field).
 var get_field_limit: Callable = func() -> int:
 	return 0
-## The summoned pet's Cash slot (0 for none): its slot shows the blue "activeIcon" frame (live, the user 2026-10-28).
+## The summoned pet's Cash slot (0 for none): its slot shows the blue fill ([constant ACTIVE_PET_COLOR]).
 var active_pet_slot: int = 0
 ## The current map's id and info, for return scrolls.
 var get_map_id: Callable = func() -> int:
@@ -321,6 +322,13 @@ func build_extras() -> void:
 	var background: SpriteData = layout.get_canvas("backgrnd")
 	if background != null:
 		size = background.texture.get_size()
+	var pet_fill := ColorRect.new()
+	pet_fill.name = String(ACTIVE_PET_FILL)
+	pet_fill.color = ACTIVE_PET_COLOR
+	pet_fill.size = ItemSlot.SLOT_SIZE
+	pet_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pet_fill.visible = false
+	add_child(pet_fill)
 	var slots := _add_group(SLOTS)
 	var shadow: SpriteData = layout.get_canvas(SHADOW)
 	for index: int in COLUMNS * ROWS:
@@ -496,10 +504,9 @@ func _show_slots() -> void:
 	_show_held()
 
 
-## The summoned pet's frame (the image's canvas:activeIcon, 36 × 36 from the slot − (2, 2)) over its Cash slot while
-## that slot is shown.
+## The summoned pet's fill under its Cash slot's icon while that slot is shown.
 func _show_active_pet(first_slot: int) -> void:
-	var frame := get_node_or_null(ACTIVE_PET_FRAME) as Control
+	var frame := get_node_or_null(ACTIVE_PET_FILL) as Control
 	if frame == null:
 		return
 	var index: int = active_pet_slot - first_slot
@@ -508,7 +515,7 @@ func _show_active_pet(first_slot: int) -> void:
 		current_tab == ItemData.Tab.CASH and active_pet_slot > 0 and index >= 0 and index < slots.get_child_count()
 	)
 	if frame.visible:
-		frame.position = slots.position + (slots.get_child(index) as Control).position + ACTIVE_PET_OFFSET
+		frame.position = slots.position + (slots.get_child(index) as Control).position
 
 
 ## The "cooltime" frame for item [param item_id] (frame = (cd − remaining) / cd · 15), or null when it has no
