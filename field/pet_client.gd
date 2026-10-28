@@ -569,6 +569,7 @@ func _show_local(message: Dictionary) -> void:
 	slot = int(message.get("slot", 0))
 	record = message.get("pet", { })
 	_controller = PetMovementController.new(field.space, field.player.controller)
+	_controller.pet_id = int(message.get("item_id", 0))
 	_controller.place_by_owner()
 	_controller.path = MovePath.new()
 	_controller.path.begin(int(_controller.x), int(_controller.y), 0, 0)

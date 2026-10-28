@@ -1,5 +1,5 @@
-## PetMovementController following its owner on Henesys (behind distance,
-## warps, ladders) and NpcMovementController's update rate, stance and range.
+## PetMovementController following its owner on Henesys (the side the owner
+## faces, the 3 s cross-over, jumps, warps, ladders) and NpcMovementController's update rate, stance and range.
 ## The NPC's wandering generator is private and unseeded, so only rules that
 ## hold for any roll are pinned for walking NPCs.
 extends "res://test/fixtures/cw_test.gd"
@@ -49,16 +49,36 @@ func test_pet_starts_on_its_owner() -> void:
 	assert_eq(MoveAction.get_action(pet.move_action), MoveAction.STAND)
 
 
-func test_pet_walks_to_60_px_behind_its_owner() -> void:
+## The target is 60 px to the side the owner faces; 60 px is inside the start distance, so the pet stays put until
+## the target has been still for 3 s, then creeps to within 10 px (pets.md "Movement" 1).
+func test_pet_creeps_to_the_side_its_owner_faces_after_3_s() -> void:
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
 	var pet: PetMovementController = _pet_for(pet_owner)
-	var trace: Array = _run_both(pet_owner, pet, 60)
-	# The owner faces right, so "behind" is to the left.
-	assert_lt(pet.x, 400.0)
-	# It stops steering within NEAR of the spot, then brakes a little past.
-	assert_between(pet_owner.x - pet.x, 60.0 - PetMovementController.NEAR, 70.0)
+	_run_both(pet_owner, pet, 90)
+	assert_eq(pet.x, 400.0, "60 px away: no walk yet")
+	var trace: Array = _run_both(pet_owner, pet, 90)
+	# The owner faces right, so the target is to the right; it creeps to within 10 px and brakes a little past.
+	assert_between(pet.x - pet_owner.x, 60.0 - PetMovementController.CREEP_DISTANCE, 70.0)
 	assert_eq(MoveAction.get_action(pet.move_action), MoveAction.STAND)
-	assert_snapshot("physics/pet_settle_behind", trace)
+	assert_snapshot("physics/pet_settle_ahead", trace)
+
+
+## Turning in place moves the target 120 px: the pet walks only until it's within the 100 px stop distance, and
+## crosses to the new side after 3 s (the user, live 2026-10-28).
+func test_pet_crosses_over_only_after_3_s_when_the_owner_turns() -> void:
+	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
+	var pet: PetMovementController = _pet_for(pet_owner)
+	_run_both(pet_owner, pet, 180)
+	var settled: float = pet.x
+	assert_gt(settled, 440.0)
+	# Turn left for a moment (a tap), then stand.
+	_run_both(pet_owner, pet, 1, -1)
+	var turned_x: float = pet_owner.x
+	_run_both(pet_owner, pet, 60)
+	assert_gt(pet.x, turned_x, "still on the old side after 1.8 s")
+	assert_lt(pet.x, settled, "it closed in to the stop distance")
+	_run_both(pet_owner, pet, 150)
+	assert_lt(pet.x, turned_x, "crossed to the side the owner faces")
 
 
 func test_pet_follows_a_walking_owner() -> void:
@@ -66,20 +86,16 @@ func test_pet_follows_a_walking_owner() -> void:
 	var pet: PetMovementController = _pet_for(pet_owner)
 	var trace: Array = _run_both(pet_owner, pet, 120, 1)
 	assert_gt(pet.x, 600.0)
-	assert_lt(pet.x, pet_owner.x)
 	assert_snapshot("physics/pet_follow_walk", trace)
 
 
-func test_pet_speeds_up_by_distance_up_to_double() -> void:
+## Speed = the owner's walk × max(1, d / stop distance), uncapped.
+func test_pet_speeds_up_by_distance() -> void:
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
 	var pet: PetMovementController = _pet_for(pet_owner)
 	pet_owner.place(700, 274, 0.0, 0.0, 0, _henesys.find_foothold_below(700, 270)[0])
 	pet.work(Helpers.TICK_MS)
-	assert_almost_eq(
-		pet.attributes.walk_speed,
-		pet_owner.attributes.walk_speed * PetMovementController.MAX_SPEED_RATIO,
-		0.000001,
-	)
+	assert_almost_eq(pet.attributes.walk_speed, pet_owner.attributes.walk_speed * 3.6, 0.000001)
 
 
 func test_pet_warps_when_the_owner_is_far() -> void:
@@ -115,27 +131,32 @@ func test_pet_walks_to_a_drop_with_auto_move() -> void:
 	var pet: PetMovementController = _pet_for(pet_owner)
 	pet.drop_x = 300.0
 	_run_both(pet_owner, pet, 60)
-	assert_between(pet.x, 300.0 - PetMovementController.NEAR, 300.0 + PetMovementController.NEAR)
+	assert_between(pet.x, 300.0 - 20.0, 300.0 + 20.0)
 
 
-## A pet never walks off a ledge, its braking slide included (pets.md
-## "Movement" 1; code review B15): the slide stops at the end of the
-## foothold chain.
-func test_pet_braking_stops_at_a_ledge() -> void:
-	# Owner on the ground right of platform 244's end; the pet on the platform.
+## An owner level or below on another platform: inside that platform's x-range the pet down-jumps to it.
+func test_pet_down_jumps_to_an_owner_below() -> void:
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 100, _ground(137))
 	var pet := PetMovementController.new(_henesys, pet_owner)
 	pet.place(0, 218, 0.0, 0.0, 0, _ground(244))
 	var trace: Array = _run_both(pet_owner, pet, 60)
-	assert_eq(trace[5][4], 244)
-	assert_eq(pet.foothold, _ground(244), "stayed on its platform")
-	var platform: Foothold = _ground(244)
-	assert_between(
-		pet.x,
-		float(mini(platform.x1, platform.x2)),
-		float(maxi(platform.x1, platform.x2)),
-	)
-	assert_snapshot("physics/pet_ledge_stop", trace)
+	assert_not_null(pet.foothold)
+	assert_eq(pet.foothold.group, pet_owner.foothold.group, "on the owner's platform")
+	assert_snapshot("physics/pet_down_jump", trace)
+
+
+## An owner above on another platform: the pet jumps up (on its owner's jump).
+func test_pet_jumps_toward_an_owner_above() -> void:
+	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 0, _ground(244))
+	var pet := PetMovementController.new(_henesys, pet_owner)
+	pet.place(100, 274, 0.0, 0.0, 0, _henesys.find_foothold_below(100, 270)[0])
+	var trace: Array = _run_both(pet_owner, pet, 60)
+	var lowest_y: float = trace.map(
+		func(state: Array) -> float:
+			return state[1],
+	).min()
+	assert_lt(lowest_y, 274.0 - 20.0, "it jumped")
+	assert_snapshot("physics/pet_jump_up", trace)
 
 
 func test_still_npc_never_updates() -> void:
