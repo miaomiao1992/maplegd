@@ -436,6 +436,8 @@ func _on_user_effect(message: Dictionary) -> void:
 		var skill: SkillData = Assets.skill(int(message["skill_id"]))
 		if skill != null and skill.effect != null:
 			field.player.play_skill_effect(skill.effect, not field.player.is_facing_left())
+	if int(message["type"]) == UserEffectPackets.PORTAL_SOUND:
+		Sfx.play(field, "Game/Portal")
 	if int(message["type"]) == UserEffectPackets.QUEST_CLEAR and field.player != null:
 		field.player.play_quest_clear()
 	if int(message["type"]) in [UserEffectPackets.CITIZENSHIP_GET, UserEffectPackets.CITIZENSHIP_GRADE_UP]:

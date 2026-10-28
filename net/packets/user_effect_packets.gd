@@ -20,6 +20,13 @@ const AFFECTED: int = 4
 ## when the amount isn't 0) and a promotion (84; "town").
 const CITIZENSHIP_GET: int = 83
 const CITIZENSHIP_GRADE_UP: int = 84
+## The portal sound a server portal script plays as it sends the character on (v83's PlayPortalSE, user effect 7;
+## the client's script-portal request plays none: field.md Portals 8).
+const PORTAL_SOUND: int = 7
+
+
+static func portal_sound_effect() -> Dictionary:
+	return { "op": Packet.USER_EFFECT, "type": PORTAL_SOUND }
 
 
 static func citizenship_effect(type: int, town: int, amount: int) -> Dictionary:

@@ -391,6 +391,7 @@ static func get_character_cases() -> Dictionary:
 		"user_effect_affected": [build("user_effect_affected", [2301002]), Packet.USER_EFFECT],
 		"user_effect_skill_use": [build("user_effect_skill_use", [2100000, 20]), Packet.USER_EFFECT],
 		"quest_clear_effect": [build("quest_clear_effect", []), Packet.USER_EFFECT],
+		"portal_sound_effect": [build("portal_sound_effect", []), Packet.USER_EFFECT],
 		"quest_items_effect": [build("quest_items_effect", [[[4000000, -10], [2000000, 5]]]), Packet.USER_EFFECT],
 		"quest_effect": [build("quest_effect", ["You got a reward.", 2]), Packet.USER_EFFECT],
 		"citizenship_effect": [

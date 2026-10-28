@@ -292,6 +292,10 @@
 "op": 100168,
 "slot": 3
 }, 100168],
+"portal_sound_effect": [{
+"op": 100029,
+"type": 7
+}, 100029],
 "profession": [{
 "exp": 120,
 "level": 3,

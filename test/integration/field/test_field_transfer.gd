@@ -97,14 +97,24 @@ func test_free_market_script_portal_remembers_the_map() -> void:
 	var portal: PortalData = Assets.map(Helpers.HENESYS_MARKET).find_portal("market00")
 	harness.send(session, TransferPackets.script_portal("market00", portal.x, portal.y))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies, [TransferPackets.set_field(80002000, "out00")] as Array[Dictionary])
+	# The script plays the portal sound as it sends the character on (live).
+	assert_eq(
+		replies,
+		[UserEffectPackets.portal_sound_effect(), TransferPackets.set_field(80002000, "out00")] as Array[Dictionary],
+	)
 	assert_eq(session.character.saved_locations["free_market"], Helpers.HENESYS_MARKET)
 	Helpers.follow(harness, session, replies)
 	# The entrance's exit goes back to the saved map's market00 and forgets it.
 	var exit: PortalData = Assets.map(80002000).find_portal("out00")
 	harness.send(session, TransferPackets.script_portal("out00", exit.x, exit.y))
 	replies = harness.step(session)
-	assert_eq(replies, [TransferPackets.set_field(Helpers.HENESYS_MARKET, "market00")] as Array[Dictionary])
+	assert_eq(
+		replies,
+		[
+			UserEffectPackets.portal_sound_effect(),
+			TransferPackets.set_field(Helpers.HENESYS_MARKET, "market00"),
+		] as Array[Dictionary],
+	)
 	assert_false(session.character.saved_locations.has("free_market"))
 
 
