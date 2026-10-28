@@ -70,7 +70,7 @@ const INVENTORY_FULL: String = "Your inventory is full."
 const CANNOT_MOVE: String = "This item cannot be moved."
 const PET_EQUIPPED: String = "This pet cannot be moved to the locker while equipped."
 const BGM_BACK_MS: int = 500
-## The Cash Shop's music (Sound/BgmUI.img/ShopBgm; the user, 2026-10-27). Leaving, the map change plays the map's.
+## The Cash Shop's music (Sound/BgmUI.img/ShopBgm; the user, 2026-10-27). Leaving fades it out; the map plays its own.
 const SHOP_BGM: String = "BgmUI/ShopBgm"
 
 var stage: CashShopStage
@@ -470,7 +470,7 @@ func leave() -> void:
 	if not is_open() or _leave_queued:
 		return
 	if not _is_request_pending():
-		send(CashShopPackets.cash_shop(CashShopRules.Action.LEAVE))
+		_send_leave()
 		return
 	_leave_queued = true
 	field.get_tree().create_timer(LEAVE_WAIT_MS / 1000.0).timeout.connect(_leave_queued_now)
@@ -484,7 +484,14 @@ func _is_request_pending() -> bool:
 func _leave_queued_now() -> void:
 	if _leave_queued and is_open():
 		_leave_queued = false
-		send(CashShopPackets.cash_shop(CashShopRules.Action.LEAVE))
+		_send_leave()
+
+
+## Asks to leave; the shop's music fades out with the screen (live, the user 2026-10-28), and the map's starts on
+## arrival.
+func _send_leave() -> void:
+	field.bgm.play("", int(Field.FADE_OUT_MS))
+	send(CashShopPackets.cash_shop(CashShopRules.Action.LEAVE))
 
 
 func _open() -> void:
