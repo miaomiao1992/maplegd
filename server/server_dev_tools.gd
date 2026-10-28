@@ -120,7 +120,9 @@ static func _spawn(session: ClientSession, mob_id: int, count: int) -> void:
 		var x: int = character.x + SPAWN_SPREAD * ((index + 1) / 2) * (1 if index % 2 == 1 else -1)
 		var below: Array = field.space.find_foothold_below(x, character.y - 10)
 		var foothold: Foothold = below[0]
-		field.spawn_mob(mob_id, x, int(below[1]) if foothold != null else character.y, foothold, index % 2 == 0, -1)
+		# Faded in like a natural respawn (the user, 2026-10-28).
+		var y: int = int(below[1]) if foothold != null else character.y
+		field.spawn_mob(mob_id, x, y, foothold, index % 2 == 0, -1, MobPackets.APPEAR_REGEN)
 
 
 ## Makes [param count] of item [param item_id] (equips with their highest stat rolls when [param best]): into the
