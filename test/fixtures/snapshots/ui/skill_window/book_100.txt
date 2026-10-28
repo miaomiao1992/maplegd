@@ -8,12 +8,11 @@
 71,24 33x18 texture res://assets_cw/ui/Skill.png@176,549,33x18
 14,56 26x30 texture res://assets_cw/skill/book_100.png@1,1,26x30
 75,64 0x0 text 'Warrior Basics' arial_12.fnt 12 #ffffff
-174,98 15x13 texture res://assets_cw/ui/Basic.png@355,386,15x13
+174,98 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
 8,99 161x35 texture res://assets_cw/ui/Skill.png@164,478,161x35
 48,100 0x0 text 'Improved HP Reco...' arial_12.fnt 12 #000000
 10,101 32x32 texture res://assets_cw/skill/1000000.png@1,1,32x32
-174,111 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
-174,111 15x208 tiled res://assets_cw/ui/Basic.png@457,386,15x13
+174,111 15x208 tiled res://assets_cw/ui/Basic.png@35,403,15x13
 48,118 0x0 text '5' arial_12.fnt 12 #000000
 141,120 12x12 texture_button res://assets_cw/ui/Skill.png@429,478,12x12 disabled
 154,120 12x12 texture_button res://assets_cw/ui/Skill.png@323,549,12x12 disabled
@@ -50,8 +49,8 @@
 48,300 0x0 text 'Slash Blast' arial_12.fnt 12 #000000
 10,301 32x32 texture res://assets_cw/skill/1001002.png@211,203,32x32
 48,318 0x0 text '0' arial_12.fnt 12 #000000
-174,319 15x2 texture res://assets_cw/ui/Basic.png@457,386,15x2
+174,319 15x2 texture res://assets_cw/ui/Basic.png@35,403,15x2
 141,320 12x12 texture_button res://assets_cw/ui/Skill.png@429,478,12x12 disabled
 154,320 12x12 texture_button res://assets_cw/ui/Skill.png@323,549,12x12 disabled
-174,321 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
+174,321 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
 102,349 0x0 text '0' arial_12.fnt 12 #000000"

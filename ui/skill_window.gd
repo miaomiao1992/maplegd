@@ -5,7 +5,7 @@
 ## own book every time. The book's name is Arial 12 white centered in its 135 px box at "bookName" (cut with "..."
 ## beyond it), its icon raw at "bookIcon", its SP (the beginner's computed from the level) in Arial 12 black ending
 ## at "sp". Rows of 35 px every 40 from "entryList_lt" show the book's listed skills in the image's order (six rows
-## drawn, the scroll bar paging five): the background, "skill1" unless a requirement is unmet ("skill0"), the icon
+## drawn, the scroll bar paging six): the background, "skill1" unless a requirement is unmet ("skill0"), the icon
 ## raw at "posIcon" ("iconDisabled" then, "iconMouseOver" while the row is hovered), the name (cut with "..." to
 ## 116 px) and level in Arial 12 black, SP+ and SP-all, and "line" under every skill but the book's last. Both
 ## buttons are enabled while the book has SP and the skill can be raised ([method CharacterGrowth.get_raisable]);
@@ -48,9 +48,10 @@ const ENTRY_AT: String = "vector:entryList_lt"
 const ENTRY_HEIGHT: int = 35
 const ENTRY_PITCH: int = 40
 const ENTRY_MARGIN: int = 3
-## The rows the scroll bar pages by, and the rows drawn (first .. first + 5, inclusive).
-const ROWS: int = 5
+## The rows drawn (first .. first + 5, inclusive), which the scroll bar also pages by: a book of six skills doesn't
+## scroll (live, the user 2026-10-28: a warrior's six; the RE read a page of five).
 const DRAWN_ROWS: int = 6
+const ROWS: int = DRAWN_ROWS
 const NAME_AT: String = "entry/posName"
 const LEVEL_AT: String = "entry/posLevel"
 const ICON_AT: String = "entry/posIcon"
