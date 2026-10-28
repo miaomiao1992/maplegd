@@ -174,6 +174,12 @@ static func _make_text(text_name: String, font_size: int, color: Color, at: Vect
 	return text
 
 
+## The avatar plays its stand animation (and blinks), like live's card (the user, 2026-10-28).
+func _process(delta: float) -> void:
+	if _avatar != null:
+		_avatar.advance(delta * 1000.0)
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)

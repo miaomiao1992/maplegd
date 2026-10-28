@@ -81,6 +81,13 @@ func test_character_info_own_and_other() -> void:
 	await wait_process_frames(1)
 	assert_true(UiHelpers.shows_text(window, "Friend"))
 	_pin("character_info_other", window)
+	# The avatar animates (the user, 2026-10-28): its stand frames step on.
+	var avatar: Avatar = window.get_node(CharacterInfoWindow.AVATAR)
+	var seen: Dictionary[int, bool] = { }
+	for step: int in 20:
+		window._process(0.1)
+		seen[avatar.frame_index] = true
+	assert_gt(seen.size(), 1, "the stand animation steps")
 
 
 func test_world_map_on_henesys() -> void:
