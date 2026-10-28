@@ -134,7 +134,7 @@ func _on_channel_changed(message: Dictionary) -> void:
 	var chase: Variant = null
 	if message.has("x"):
 		chase = Vector2i(int(message["x"]), int(message["y"]))
-	field.transfer_to(int(message["map_id"]), str(message["portal_name"]), chase)
+	field.transfer_to(int(message["map_id"]), str(message["portal_name"]), chase, true)
 
 
 func _on_world_list(message: Dictionary) -> void:

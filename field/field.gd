@@ -16,9 +16,10 @@ signal stats_changed(keys: Array)
 
 ## The Truth Booth's field type (field.md "Field types": no moving, jumping, attacking, skills, portals or pickups).
 const TRUTH_BOOTH_FIELD_TYPE: int = 218
-## A map change fades out to black over this long with the field frozen, and the next map fades in over as long
-## (CW: decomp/spec/map-rendering.md 20-21; the fade-in is shortened by how light the screen already is, which
-## after the black fade-out is not at all).
+## A map change fades out to black over this long with the field frozen. The fade-in's ramp is as long but runs on a
+## clock that stands still through the fade-out and the load (map-rendering.md 21, RE 2026-10-28): after a
+## same-channel change it is over by the first frame (the map shows at full brightness), after a migration (a channel
+## change, the Cash Shop) only the load time is used up and the rest of the ramp shows.
 const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
 ## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms).
@@ -206,6 +207,10 @@ var _ready_wait_ms: float = -1.0
 var _fade_action: Callable
 ## How long the running fade-in lasts.
 var _fade_in_length_ms: float = FADE_IN_MS
+## Where the next fade-in's ramp starts ([constant FADE_IN_MS] for a same-channel change: no fade-in).
+var _fade_in_from_ms: float = 0.0
+## The running map change is a migration (a channel change).
+var _migration: bool = false
 ## When the current map was entered.
 var _entered_ms: int = 0
 ## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
@@ -322,10 +327,12 @@ func _process(delta: float) -> void:
 				var action: Callable = _fade_action
 				_fade_action = Callable()
 				content.process_mode = Node.PROCESS_MODE_INHERIT
+				var started_us: int = Time.get_ticks_usec()
 				action.call()
 				_screen_fade.unfreeze()
-				_screen_fade.set_brightness(0)
-				_fade_in_ms = 0.0
+				# A migration: the ramp left after the stage's load shows (map-rendering.md 21).
+				_fade_in_ms = minf((Time.get_ticks_usec() - started_us) / 1000.0, FADE_IN_MS)
+				_show_fade_in()
 			else:
 				_change_map()
 	elif _ready_wait_ms >= 0.0:
@@ -334,12 +341,7 @@ func _process(delta: float) -> void:
 			start_fade_in()
 	elif _fade_in_ms >= 0.0:
 		_fade_in_ms += delta * 1000.0
-		_screen_fade.set_brightness(
-			int(ScreenFade.MAX_BRIGHTNESS * minf(_fade_in_ms, _fade_in_length_ms) / _fade_in_length_ms)
-		)
-		if _fade_in_ms >= _fade_in_length_ms:
-			_fade_in_ms = -1.0
-			_fade_in_length_ms = FADE_IN_MS
+		_show_fade_in()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -531,9 +533,11 @@ func _send_exclusive(message: Dictionary) -> bool:
 
 ## Fades out and moves to map [param target_map], arriving at [param portal_name] (the spawn point when the map has
 ## no such portal).
-func transfer_to(target_map: int, portal_name: String, chase: Variant = null) -> void:
+## [param migration]: a channel change, whose fade-in shows the ramp left after the load.
+func transfer_to(target_map: int, portal_name: String, chase: Variant = null, migration: bool = false) -> void:
 	if _fade_out_ms >= 0.0 or not Assets.has_map(target_map):
 		return
+	_migration = migration
 	_transfer_chase = chase
 	_transfer_map_id = target_map
 	_transfer_portal_name = portal_name
@@ -699,7 +703,11 @@ func _change_map() -> void:
 	var next: MapData = Assets.map(_transfer_map_id)
 	spawn_portal = _transfer_portal_name if next.find_portal(_transfer_portal_name) != null else "sp"
 	_changed_map = true
+	var started_us: int = Time.get_ticks_usec()
 	load_map(_transfer_map_id)
+	var load_ms: float = (Time.get_ticks_usec() - started_us) / 1000.0
+	_fade_in_from_ms = minf(load_ms, FADE_IN_MS) if _migration else FADE_IN_MS
+	_migration = false
 	# Black (not the frozen frame) until the map's contents are in, then the fade-in.
 	_screen_fade.unfreeze()
 	_screen_fade.set_brightness(0)
@@ -711,7 +719,19 @@ func start_fade_in() -> void:
 	if _ready_wait_ms < 0.0:
 		return
 	_ready_wait_ms = -1.0
-	_fade_in_ms = 0.0
+	_fade_in_ms = _fade_in_from_ms
+	_fade_in_from_ms = 0.0
+	_show_fade_in()
+
+
+## The fade-in's brightness at [member _fade_in_ms]; ends it once the ramp is over.
+func _show_fade_in() -> void:
+	_screen_fade.set_brightness(
+		int(ScreenFade.MAX_BRIGHTNESS * minf(_fade_in_ms, _fade_in_length_ms) / _fade_in_length_ms)
+	)
+	if _fade_in_ms >= _fade_in_length_ms:
+		_fade_in_ms = -1.0
+		_fade_in_length_ms = FADE_IN_MS
 
 
 ## Returns the node that holds objects standing in [param layer].
