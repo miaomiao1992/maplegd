@@ -1,6 +1,6 @@
 ## A script item's server script ([ScriptItemTable], decomp/spec/items.md "Special consumables" 5), run with the
 ## item's own NPC as the speaker. Gifts go in all or nothing, expiring ones with their end; the item is used up after
-## (but a readable one). The lines aren't CW's (TODO_DIALOG).
+## (but a readable one). The lines aren't CW's (TODO_DIALOG), except the Selective 5-slot Coupon's (live 2026-10-28).
 class_name ScriptItemScript
 extends NpcScript
 
@@ -8,9 +8,19 @@ const INVENTORY_FULL: String = "Please check if your inventory is full."
 const STORAGE_FULL: String = "Your Storage Room slots have already been expanded."
 const STORAGE_DONE: String = "You've increased your Storage Room slots."
 const TAB_FULL: String = "That tab can't be expanded any further."
+## The Selective 5-slot Coupon's dialogs (the user's live screenshots, 2026-10-28): a menu of the tabs and a way out,
+## a Yes / No for the tab, then the new size (Next only).
+const TAB_PICK: String = (
+	"The Slot Coupon can add #e#b5 slots#k#n to the tab of your choice. Which tab do you want to expand?\r\n\r\n#e"
+)
+const TAB_ITEM: String = "#b#L%d#%s slots!#l\r\n"
+const TAB_CANCEL: String = "\r\n#k#L%d#Let me think about it some more.#l"
+const TAB_CONFIRM: String = (
+	"You can expand your %s inventory by 5 slots if you use the Selective 5-slot Coupon. Are you ready for more space?"
+)
+const TAB_DONE: String = "Your %s inventory has been expanded to %d slots."
 const PICK: String = "Please choose an item."
 const PICK_MORE: String = "Please choose another item. (%d left)"
-const TAB_PICK: String = "Which tab would you like to expand by 5 slots?"
 const POINTS_DONE: String = "You've received %s Maple Points."
 const SLOT_STEP: int = 5
 const STORAGE_MAX: int = 150
@@ -95,22 +105,29 @@ func _choose() -> void:
 	_give(chosen + (entry.get("items", []) as Array))
 
 
-## The Selective 5-slot Coupon: a tab by menu, then 5 more slots there, up to [constant Inventory.MAX_SLOTS].
+## The Selective 5-slot Coupon: a tab by menu (or the way out), a Yes / No for it, then 5 more slots there, up to
+## [constant Inventory.MAX_SLOTS], and the new size. A full tab's line is still a stand-in (TODO_DIALOG).
 func _expand_tab() -> void:
-	var text: String = todo(TAB_PICK)
+	var text: String = TAB_PICK
 	for index: int in EXPANDABLE_TABS.size():
-		text += "\r\n#L%d#%s#l" % [index, TAB_NAMES[EXPANDABLE_TABS[index]]]
+		text += TAB_ITEM % [index, TAB_NAMES[EXPANDABLE_TABS[index]]]
+	text += TAB_CANCEL % EXPANDABLE_TABS.size()
 	var picked: int = await ask_menu(text)
 	if picked < 0 or picked >= EXPANDABLE_TABS.size():
 		return
-	var inventory: Inventory = get_character().inventory
 	var expanded: int = EXPANDABLE_TABS[picked]
+	var tab_name: String = TAB_NAMES[expanded]
+	if await ask_yes_no(TAB_CONFIRM % tab_name) != YES:
+		return
+	var inventory: Inventory = get_character().inventory
 	if inventory.get_slot_count(expanded) >= Inventory.MAX_SLOTS:
 		await say(todo(TAB_FULL))
 		return
-	if _use_up():
-		inventory.slot_counts[expanded] = mini(inventory.get_slot_count(expanded) + SLOT_STEP, Inventory.MAX_SLOTS)
-		session.send_to_client(InventoryPackets.inventory_slots(inventory.slot_counts))
+	if not _use_up():
+		return
+	inventory.slot_counts[expanded] = mini(inventory.get_slot_count(expanded) + SLOT_STEP, Inventory.MAX_SLOTS)
+	session.send_to_client(InventoryPackets.inventory_slots(inventory.slot_counts))
+	await say(TAB_DONE % [tab_name, inventory.get_slot_count(expanded)], false, true)
 
 
 ## Gives [param gifts] ([item id, count, days] each) if they all fit and the item is still there, using it up.
