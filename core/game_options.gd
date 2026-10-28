@@ -198,6 +198,10 @@ func apply_display() -> void:
 	if mode_changed:
 		tree.root.mode = mode
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(tree.root)
+	# Leaving full screen, Windows restores the old window rectangle a moment later, over the size just set: the
+	# window is fitted again once that's done (the user, 2026-10-28: a windowed resolution stayed full screen).
+	if mode_changed and mode == Window.MODE_WINDOWED and scaler != null:
+		scaler.refit_window_later()
 	if (
 		scaler != null
 		and (
