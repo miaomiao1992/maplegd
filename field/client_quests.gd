@@ -9,7 +9,7 @@ signal quest_completable(quest_id: int)
 ## A completed quest's linked quest goes to the quest helper (quests.md 7).
 signal linked_alarm(quest_id: int)
 
-## NPC list kinds, also the icon order: the lowest kind present wins.
+## NPC list kinds (the icon's priority is [constant ICON_KINDS]).
 enum Kind {
 	STARTABLE = 0,
 	IN_PROGRESS = 1,
@@ -19,9 +19,10 @@ enum Kind {
 const ICON_UI: String = "QuestIcon"
 ## The quest icons controller mode swaps (ui.md "Controller" 6).
 const CONTROLLER_ICONS: Dictionary[int, int] = { 0: 40, 12: 41, 2: 42 }
-## The kinds that show an icon over the NPC, in priority order (quests.md 365; in progress shows the open book,
-## live-confirmed by the user, 2026-10-23).
-const ICON_KINDS: Array[Kind] = [Kind.STARTABLE, Kind.IN_PROGRESS, Kind.COMPLETABLE]
+## The kinds that show an icon over the NPC, in priority order: a quest to hand in, then a new one, then one in
+## progress (the user, live 2026-10-28; quests.md 365 read new first; in progress shows the open book, live-confirmed
+## 2026-10-23).
+const ICON_KINDS: Array[Kind] = [Kind.COMPLETABLE, Kind.STARTABLE, Kind.IN_PROGRESS]
 ## The icon's anchor relative to the NPC: x + 20, y − 15 − the NPC's height (quests.md 3).
 const ICON_OFFSET := Vector2(20, -15)
 ## The icon numbers of the three kinds (every QuestCategory group uses these).
