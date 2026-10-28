@@ -310,8 +310,15 @@ func _handle(message: Dictionary) -> void:
 				_choose_channel(relogin_world, relogin_channel)
 				return
 			if _window is ServerSelectWindow:
-				# The list stays rolled up until a world is clicked (live 2026-10-23 screenshots and recording).
 				(_window as ServerSelectWindow).set_worlds(message["worlds"])
+				# The most recently selected world opens by itself, as if clicked (the user's choice, 2026-10-28; live
+				# keeps the list rolled up until a world is clicked).
+				var last_world: int = int(message.get("last_world", -1))
+				if _worlds.any(
+					func(world: Dictionary) -> bool:
+						return int(world.get("id", -1)) == last_world,
+				):
+					_select_world(last_world)
 		Packet.CHANNEL_STATUS:
 			if not _window is ServerSelectWindow:
 				return
