@@ -190,3 +190,12 @@ func test_item_flags_share_a_line() -> void:
 	)
 	assert_eq(flags.size(), 1, "one line")
 	assert_string_contains(str(flags[0]), ", ")
+
+
+## A ". , : ;" between digits is no break: "1.5x" stays whole (the user, 2026-10-29: Blue Sauna Robe (M)).
+func test_wrap_keeps_a_decimal_number_whole() -> void:
+	var font: Font = Assets.ui_font(12)
+	var text: String = "increased by 1.5x"
+	var width: float = font.get_string_size("increased by 1.", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x - 1.0
+	var lines: Array[Array] = UiRichText.wrap(text, Color.WHITE, font, 12, width)
+	assert_eq(String((lines[-1] as Array)[0][0]), "1.5x")

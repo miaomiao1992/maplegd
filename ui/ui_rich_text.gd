@@ -2,7 +2,7 @@
 ## top-left. The static helpers read Classic World's tooltip strings (decomp/spec/ui-drawing.md "Skill tooltip"): a
 ## literal backslash-n breaks the line and "#c…#" marks a highlight; [method wrap] breaks lines when the pen
 ## passes the limit (tested before each character, so the last one may reach past it), back at the last space
-## (dropped) or after the last ", . : ;" (kept), mid-word when there is none.
+## (dropped) or after the last ", . : ;" (kept; not one between digits), mid-word when there is none.
 class_name UiRichText
 extends Control
 
@@ -117,9 +117,18 @@ static func _fit(characters: Array, start: int, text_font: Font, text_size: int,
 		pen += advance
 		if character == " ":
 			last_break = index
-		elif character in BREAK_AFTER:
+		elif character in BREAK_AFTER and not _is_in_number(characters, index):
 			last_break = index + 1
 	return characters.size()
+
+
+## Whether the mark at [param index] sits between digits ("1.5x", "1,000"): no break there (the user, 2026-10-29: live
+## keeps "1.5x" whole).
+static func _is_in_number(characters: Array, index: int) -> bool:
+	return (
+		index > 0 and index + 1 < characters.size() and (characters[index - 1][0] as String).is_valid_int()
+		and (characters[index + 1][0] as String).is_valid_int()
+	)
 
 
 ## [param characters] ([character, color]) joined into [text, color] runs.
