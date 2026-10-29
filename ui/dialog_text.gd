@@ -342,6 +342,8 @@ class _Layout:
 			if x + measure(rest, bold) <= width - margin:
 				_place_text(rest, color, bold)
 				return
+			if strict and _carry_word(rest, bold):
+				continue
 			var cut: int = _split(rest, bold, width - margin - x - SPLIT_SLACK)
 			if cut == 0:
 				end_line(true)
@@ -353,6 +355,45 @@ class _Layout:
 			end_line(true)
 			if strict:
 				rest = rest.lstrip(" ")
+
+
+	## A run continuing the line's last word (a colored name, then "..." or ","): when the word's rest doesn't fit, the
+	## start of the word goes to the next line with it, so the whole word breaks (the user's choice over CW's break
+	## at the run's start or its last '.', 2026-10-29). False when there's nothing to carry (the word started the
+	## line, or the run starts a new word).
+	func _carry_word(rest: String, bold: bool) -> bool:
+		if rest.begins_with(" ") or _line.is_empty():
+			return false
+		var last: Piece = _line[-1]
+		if last.kind != Kind.TEXT or last.text.ends_with(" "):
+			return false
+		var space: int = rest.find(" ")
+		# The room the split uses (its slack), with the space after the word as the NPC dialog wants it.
+		var glued: String = rest if space < 0 else rest.left(space + 1)
+		if measure(glued, bold) <= width - margin - x - SPLIT_SLACK:
+			return false
+		var cut: int = last.text.rfind(" ") + 1
+		if cut == 0 and _line.size() == 1:
+			return false
+		var tail: String = last.text.substr(cut)
+		if cut == 0:
+			_line.pop_back()
+			pieces.pop_back()
+			x -= last.rect.size.x
+		else:
+			var kept: int = measure(last.text.left(cut), last.bold)
+			x -= last.rect.size.x - kept
+			last.text = last.text.left(cut)
+			last.rect.size.x = kept
+		end_line(true)
+		var moved := Piece.new()
+		moved.text = tail
+		moved.color = last.color
+		moved.bold = last.bold
+		moved.item_id = last.item_id
+		moved.full_tip = last.full_tip
+		_place(moved, measure(tail, last.bold), last.rect.size.y)
+		return true
 
 
 	## Where [param text] splits to fit [param room] px: after its last space, else its last '.', else nothing (0)

@@ -119,3 +119,25 @@ func test_the_player_speaks_with_param_0x10() -> void:
 	assert_false(UiHelpers.shows_text(dialog, "Raymond"))
 	assert_true((dialog.get_node(^"Start") as CanvasItem).visible, "Start / Later")
 	assert_false((dialog.get_node(^"Accept") as CanvasItem).visible)
+
+
+## A word split across runs ("#t…#" then "...", "#b…#k" then ",") breaks whole: the start of the word goes to the
+## next line with the rest (the user's choice, 2026-10-29).
+func test_a_word_across_runs_breaks_whole() -> void:
+	for text: String in [
+		"You're back... and with the pieces of #t4031007#... Thank you so much.",
+		"It's a #rjournal#k. Whoever wrote it walked all of #bVictoria Island#k, back when half of it didn't have a name.",
+	]:
+		var laid: Dictionary = DialogText.layout(
+			text,
+			NpcDialog.LAYOUT_WIDTH,
+			NpcDialog.MARGIN,
+			DialogText.DEFAULT_COLOR,
+			{ "npc_layout": true },
+		)
+		var line_starts: Dictionary = { }
+		for piece: DialogText.Piece in laid["pieces"]:
+			if piece.kind == DialogText.Kind.TEXT and not line_starts.has(piece.rect.position.y):
+				line_starts[piece.rect.position.y] = piece.text
+		for start: String in line_starts.values():
+			assert_false(start.begins_with(".") or start.begins_with(","), "a line starts \"%s\" (%s)" % [start, text])
