@@ -488,20 +488,15 @@ func _set_entry_reserved(character_id: int, reserved_at: int) -> void:
 			entry["reserved_at"] = reserved_at
 
 
-## Back: server select → (asked) the title; character select → server select; creation → character select.
+## Back: server select → the title (at once: the user skips CW's "Return to the login screen?", 2026-10-29); character
+## select → server select; creation → character select.
 func _on_back() -> void:
 	if _move_elapsed_ms >= 0.0:
 		return
 	match _step:
 		Step.SERVER_SELECT:
-			show_notice(
-				"confirmReturnToLogin",
-				true,
-				func(yes: bool) -> void:
-					if yes:
-						_open_connection()
-						_enter_step(Step.TITLE, MOVE_MS[Step.TITLE]),
-			)
+			_open_connection()
+			_enter_step(Step.TITLE, MOVE_MS[Step.TITLE])
 		Step.CHAR_SELECT:
 			_on_world_select()
 		Step.NEW_CHAR:
