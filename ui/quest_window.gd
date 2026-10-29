@@ -650,7 +650,8 @@ func _fill_rows() -> void:
 		return
 	var header_font: Font = Assets.ui_font(12)
 	var font: Font = Assets.ui_font(ROW_FONT_SIZE)
-	var prefix_font: Font = Assets.ui_font(ROW_FONT_SIZE, true)
+	# The quest window's bold is antialiased (ui-drawing.md quest window "Fonts").
+	var prefix_font: Font = Assets.ui_font(ROW_FONT_SIZE, true, "arial", true)
 	var shift: float = IN_PROGRESS_SHIFT if _tab == Tab.IN_PROGRESS else 0.0
 	for line: int in ROWS:
 		var index: int = _scroll.first + line

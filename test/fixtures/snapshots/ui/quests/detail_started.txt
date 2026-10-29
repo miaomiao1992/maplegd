@@ -9,7 +9,7 @@
 150,24 72x20 texture_button <none> enabled off
 6,25 72x18 texture res://assets_cw/ui/Quest.png@662,638,72x18
 150,25 72x18 texture res://assets_cw/ui/Quest.png@579,660,72x18
-276,40 0x0 text 'Olaf's Second Training' arial_12_bold.fnt 12 #ffffff
+276,40 0x0 text 'Olaf's Second Training' arial_12_bold_aa.fnt 12 #ffffff
 225,50 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
 10,54 211x18 color #9cb0c8
 27,55 0x0 text 'Lith Harbor (1)' arial_12.fnt 12 #ffffff

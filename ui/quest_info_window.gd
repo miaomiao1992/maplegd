@@ -144,7 +144,8 @@ func build_extras() -> void:
 	_add(rect, "Background")
 	for entry: Array in [[QUEST_NAME, true, NAME_AT], [LEVEL, false, LEVEL_AT]]:
 		var label := UiText.new()
-		label.font = Assets.ui_font(FONT_SIZE, entry[1])
+		# Bold is the real Arial Bold, antialiased; the regular face isn't (ui-drawing.md quest window "Fonts").
+		label.font = Assets.ui_font(FONT_SIZE, entry[1], "arial", entry[1])
 		label.font_size = FONT_SIZE
 		label.color = Color.WHITE
 		label.position = entry[2]
@@ -354,7 +355,7 @@ func _add_body() -> void:
 	_repaint_queued = false
 	UiNodeCanvas.clear(_body)
 	var font: Font = Assets.ui_font(FONT_SIZE)
-	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	var bold: Font = Assets.ui_font(FONT_SIZE, true, "arial", true)
 	var top: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/t")
 	var middle: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/c")
 	var bottom: SpriteData = layout.get_canvas(ROOT + "/summary_pattern/b")
