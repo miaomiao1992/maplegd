@@ -69,6 +69,9 @@ var fame_blocked: bool = false
 var can_invite: bool = true
 var _avatar: Avatar
 var _item_list: CharacterItemList
+## The citizenship panel ([method attach_side_panel]): it sits where the item list does, moves with the card, and only
+## one of the two shows (the user, live 2026-10-29).
+var side_panel: Control
 var _background: TextureRect
 var _pet_panel: PetInfoPanel
 
@@ -278,6 +281,16 @@ func get_citizenship_records() -> Dictionary:
 	return records
 
 
+## Takes [param panel] (the citizenship window) as part of the card, at the item list's place.
+func attach_side_panel(panel: Control) -> void:
+	side_panel = panel
+	if panel.get_parent() != self:
+		if panel.get_parent() != null:
+			panel.get_parent().remove_child(panel)
+		add_child(panel)
+	panel.position = ITEM_LIST_AT
+
+
 func _on_button(button_name: String) -> void:
 	match button_name:
 		"party":
@@ -288,8 +301,14 @@ func _on_button(button_name: String) -> void:
 			trade_requested.emit(character_id)
 		"toggleItemlist":
 			_item_list.visible = not _item_list.visible
+			if _item_list.visible and side_panel != null:
+				side_panel.visible = false
 		"showCitizenship":
-			citizenship_requested.emit()
+			if side_panel != null and side_panel.visible:
+				side_panel.visible = false
+			else:
+				_item_list.visible = false
+				citizenship_requested.emit()
 
 
 func _gui_input(event: InputEvent) -> void:

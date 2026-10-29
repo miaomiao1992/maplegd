@@ -152,3 +152,34 @@ func test_character_item_list_rows_give_their_items() -> void:
 	ItemToolTip.update_hover(layer, tips, "", str(sword), sword, { }, null, false)
 	assert_eq(tips.size(), 1, "the equip's tooltip")
 	assert_eq(tips[0].instance, sword[2], "showing its real stats")
+
+
+## The citizenship panel is part of the card: it moves with it, and it and the item list never show together (the
+## user, live 2026-10-29).
+func test_citizenship_panel_rides_with_the_card() -> void:
+	var window: CharacterInfoWindow = CharacterInfoWindow.create()
+	await UiFixtures.show(self, window)
+	window.show_info(_info(true), true)
+	var panel: CitizenshipInfoWindow = CitizenshipInfoWindow.create()
+	panel.visible = false
+	window.attach_side_panel(panel)
+	var asked: Array = [0]
+	window.citizenship_requested.connect(
+		func() -> void:
+			asked[0] += 1
+			panel.visible = true,
+	)
+	var item_list: Control = window.get_node(^"ItemList")
+	item_list.visible = true
+	window.call(&"_on_button", "showCitizenship")
+	assert_eq(asked[0], 1)
+	assert_false(item_list.visible, "the item list makes way")
+	var before: Vector2 = panel.global_position
+	window.position += Vector2(40, 10)
+	assert_eq(panel.global_position, before + Vector2(40, 10), "moves with the card")
+	window.call(&"_on_button", "toggleItemlist")
+	assert_true(item_list.visible)
+	assert_false(panel.visible, "the panel makes way")
+	window.call(&"_on_button", "showCitizenship")
+	window.call(&"_on_button", "showCitizenship")
+	assert_false(panel.visible, "the button closes it again")

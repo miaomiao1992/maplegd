@@ -7,8 +7,6 @@ extends RefCounted
 ## The user list's first spot (ui.md 11: id 7's default table entry, M).
 const USER_LIST_POSITION := Vector2(240, 240)
 const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
-## Where the citizenship window opens, from Character Info (measured).
-const CITIZENSHIP_INFO_OFFSET := Vector2(317, 0)
 ## StringPool 170.
 const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 
@@ -399,28 +397,27 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 	_layer.move_child(character_info_window, -1)
 
 
-## Opens the citizenship window for the Character Info window's character, 317 px right of it and top-aligned
-## (measured; Esc closes it).
+## Opens the citizenship window for the Character Info window's character: part of the card, 317 px right of it and
+## top-aligned where the item list goes (measured; it moves with the card and replaces the item list; the user,
+## 2026-10-29). Esc closes it.
 func show_citizenship_info() -> void:
 	if citizenship_info_window == null:
 		citizenship_info_window = CitizenshipInfoWindow.create()
 		citizenship_info_window.visible = false
-		_layer.add_child(citizenship_info_window)
+		# The card drags it along: it has no drag of its own.
+		citizenship_info_window.drag_height = 0.0
+		character_info_window.attach_side_panel(citizenship_info_window)
 		citizenship_info_window.close_requested.connect(
 			func() -> void:
 				citizenship_info_window.visible = false,
 		)
-		WindowPlacement.register(citizenship_info_window)
 		_hud.escape_stack.track(
 			citizenship_info_window,
 			func() -> void:
 				citizenship_info_window.visible = false,
 		)
 	citizenship_info_window.set_records(character_info_window.get_citizenship_records(), character_info_window.level)
-	if not citizenship_info_window.visible:
-		citizenship_info_window.position = character_info_window.position + CITIZENSHIP_INFO_OFFSET
-		citizenship_info_window.visible = true
-	_layer.move_child(citizenship_info_window, -1)
+	citizenship_info_window.visible = true
 
 
 ## An open Character Info window of [param character_id] shows its new [param fame].
