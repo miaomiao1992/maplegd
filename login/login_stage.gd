@@ -124,7 +124,7 @@ func _build_frame() -> void:
 	_frame.layer = FRAME_LAYER
 	add_child(_frame)
 	_frame_ui = LoginFrame.create()
-	_frame_ui.exit_pressed.connect(_ask_quit)
+	_frame_ui.exit_pressed.connect(_quit)
 	_frame_ui.back_pressed.connect(_on_back)
 	_frame_ui.world_select_pressed.connect(_on_world_select)
 	_frame.add_child(_frame_ui)
@@ -236,7 +236,7 @@ func _make_window(step: Step) -> Control:
 				func(account: String, password: String) -> void:
 					connection.send(LoginPackets.login(account, password)),
 			)
-			title.quit_pressed.connect(_ask_quit)
+			title.quit_pressed.connect(_quit)
 			title.notice_requested.connect(show_notice)
 			return title
 		Step.SERVER_SELECT:
@@ -526,18 +526,13 @@ func _on_world_select() -> void:
 	connection.send(LoginPackets.world_list_request())
 
 
-func _ask_quit() -> void:
-	show_notice(
-		"confirmExit",
-		true,
-		func(yes: bool) -> void:
-			if yes:
-				var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
-				if scaler != null:
-					scaler.quit_game()
-				else:
-					get_tree().quit(),
-	)
+## Quit game: at once (the user skips CW's "Are you ready to exit?", 2026-10-29).
+func _quit() -> void:
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
+	if scaler != null:
+		scaler.quit_game()
+	else:
+		get_tree().quit()
 
 
 ## Fades the stage out (300 ms, linear, as live), then enters the game.
