@@ -49,6 +49,7 @@ func show_lines(shown: PackedStringArray, cursor: Vector2) -> void:
 		height = pad + font_height + 5 + font_height + pad
 	size = Vector2(width + SIDE_ROOM, height)
 	global_position = (cursor + CURSOR_OFFSET).floor()
+	LineToolTip.keep_on_screen(self)
 	visible = true
 	queue_repaint()
 
@@ -59,6 +60,7 @@ func show_portal(title: String, cursor: Vector2) -> void:
 	_portal = true
 	size = Vector2(maxi(PORTAL_MIN_WIDTH, _width(Assets.ui_font(FONT_SIZE), title) + PORTAL_ROOM), PORTAL_HEIGHT)
 	global_position = (cursor + CURSOR_OFFSET).floor()
+	LineToolTip.keep_on_screen(self)
 	visible = true
 	queue_repaint()
 

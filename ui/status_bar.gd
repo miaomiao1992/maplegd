@@ -420,9 +420,6 @@ func _show_exp_tip() -> void:
 	var text: String = EXP_TIP % [TextFormat.group_digits(_get_shown_exp()), TextFormat.group_digits(maxi(needed, 0))]
 	# At the cursor + (20, 0), kept inside the screen, so it sits over the bar (ui.md 35 "EXP tooltip detail").
 	_exp_tip.show_name(text, get_global_mouse_position(), EXP_TIP_OFFSET)
-	var screen: Rect2 = get_viewport().get_visible_rect()
-	var box: Vector2 = _exp_tip.size * _exp_tip.scale
-	_exp_tip.global_position = _exp_tip.global_position.clamp(screen.position, screen.end - box).floor()
 
 
 ## The piece at image path [param path], or null.

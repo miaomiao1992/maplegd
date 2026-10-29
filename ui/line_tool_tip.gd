@@ -52,6 +52,20 @@ func _repaint() -> void:
 	UiNodeCanvas.text(_canvas, _font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), text, FONT_SIZE, Color.WHITE)
 
 
+## Moves top-level [param tool_tip] (placed by its global position) back inside the window, in its canvas's
+## coordinates (the HUD's layer is scaled, so the window's pixels aren't its units; the user, 2026-10-29: the EXP box
+## ran off the right edge).
+static func keep_on_screen(tool_tip: Control) -> void:
+	if not tool_tip.is_inside_tree():
+		return
+	var screen: Rect2 = tool_tip.get_canvas_transform().affine_inverse() * tool_tip.get_viewport_rect()
+	var box: Vector2 = tool_tip.size * tool_tip.scale
+	var at: Vector2 = tool_tip.global_position
+	at.x = maxf(minf(at.x, screen.end.x - box.x), screen.position.x)
+	at.y = maxf(minf(at.y, screen.end.y - box.y), screen.position.y)
+	tool_tip.global_position = at.floor()
+
+
 ## Puts [param tool_tip] at [param layer]'s cursor + [param offset], kept on the screen.
 static func place(tool_tip: Control, layer: Control, offset: Vector2 = ItemToolTip.CURSOR_OFFSET) -> void:
 	var at: Vector2 = layer.get_local_mouse_position() + offset

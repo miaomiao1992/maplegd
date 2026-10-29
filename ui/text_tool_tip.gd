@@ -92,6 +92,7 @@ func _place(at: Vector2, offset: Vector2) -> void:
 	var parent := get_parent() as CanvasItem
 	scale = parent.get_global_transform().get_scale() if parent != null else Vector2.ONE
 	global_position = (at + offset * scale).floor()
+	LineToolTip.keep_on_screen(self)
 
 
 func _get_width(font: Font) -> float:

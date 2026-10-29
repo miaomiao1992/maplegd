@@ -162,3 +162,20 @@ func test_citizenship_footer() -> void:
 	for text: String in UiHelpers.visible_texts(bare):
 		if text.begins_with("+"):
 			assert_has(UiHelpers.visible_texts(equip), text, "the template's stats stay")
+
+
+## A text box near the window's edge stays inside it, in a scaled layer too (the HUD's; the user, 2026-10-29: the EXP
+## box ran off the right edge).
+func test_text_box_stays_on_screen() -> void:
+	var layer: CanvasLayer = add_child_autofree(CanvasLayer.new())
+	layer.scale = Vector2(2, 2)
+	var host := Control.new()
+	layer.add_child(host)
+	var tip := TextToolTip.new()
+	host.add_child(tip)
+	var screen: Rect2 = layer.get_final_transform().affine_inverse() * get_viewport().get_visible_rect()
+	# The headless window is small: a short box (26 px at least) still fits it.
+	tip.show_name("1", screen.end - Vector2(5, 5), Vector2(20, 0))
+	assert_lte(tip.global_position.x + tip.size.x, screen.end.x, "inside on the right")
+	assert_lte(tip.global_position.y + tip.size.y, screen.end.y, "inside at the bottom")
+	assert_gte(tip.global_position.x, screen.position.x)
