@@ -1142,5 +1142,457 @@
     1112231
    ]
   }
+ ],
+ "5222002": [
+  {
+   "item_id": 1017000,
+   "name": "Battle Scar",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1017000
+   ]
+  },
+  {
+   "item_id": 1702326,
+   "name": "Cat Soul",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1702326
+   ]
+  },
+  {
+   "item_id": 1107065,
+   "name": "Count Dracula Cape",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1107065
+   ]
+  },
+  {
+   "item_id": 1007367,
+   "name": "Demon Goblin",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1007367
+   ]
+  },
+  {
+   "item_id": 1107012,
+   "name": "Devil Wings",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1107012
+   ]
+  },
+  {
+   "item_id": 1702325,
+   "name": "Evil Skull",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1702325
+   ]
+  },
+  {
+   "item_id": 1107006,
+   "name": "Gargoyle Wings",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1107006
+   ]
+  },
+  {
+   "item_id": 1027019,
+   "name": "Skull Patch",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1027019
+   ]
+  },
+  {
+   "item_id": 1702036,
+   "name": "Witch's Broomstick",
+   "rate": 1.0,
+   "gender": 2,
+   "all_ids": [
+    1702036
+   ]
+  },
+  {
+   "item_id": 1087006,
+   "name": "Black Bandage",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1087006
+   ]
+  },
+  {
+   "item_id": 1057040,
+   "name": "Black Coat of Death",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1057040
+   ]
+  },
+  {
+   "item_id": 1057003,
+   "name": "Blue Chinese Undead Costume",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1057003
+   ]
+  },
+  {
+   "item_id": 1007013,
+   "name": "Blue Chinese Undead Hat",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007013
+   ]
+  },
+  {
+   "item_id": 1087005,
+   "name": "Brown Bandage",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1087005
+   ]
+  },
+  {
+   "item_id": 1107052,
+   "name": "Coffin of Gloom",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1107052
+   ]
+  },
+  {
+   "item_id": 1007706,
+   "name": "Dark Devil Hat",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007706
+   ]
+  },
+  {
+   "item_id": 1007525,
+   "name": "Devil Horns",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007525
+   ]
+  },
+  {
+   "item_id": 1007287,
+   "name": "Devilish Horns",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007287
+   ]
+  },
+  {
+   "item_id": 1057058,
+   "name": "Ghost Suit",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1057058
+   ]
+  },
+  {
+   "item_id": 1702096,
+   "name": "Glowing Pumpkin Basket",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1702096
+   ]
+  },
+  {
+   "item_id": 1007104,
+   "name": "Hat of Death",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007104
+   ]
+  },
+  {
+   "item_id": 1007489,
+   "name": "Iljimae Mask",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007489
+   ]
+  },
+  {
+   "item_id": 1017074,
+   "name": "Maple-Stein Face",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1017074
+   ]
+  },
+  {
+   "item_id": 1007368,
+   "name": "Maple-Stein Head",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007368
+   ]
+  },
+  {
+   "item_id": 1007135,
+   "name": "Mummy Hat",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007135
+   ]
+  },
+  {
+   "item_id": 1017021,
+   "name": "Mummy Mask",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1017021
+   ]
+  },
+  {
+   "item_id": 1057100,
+   "name": "Mummy Suit",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1057100
+   ]
+  },
+  {
+   "item_id": 1067020,
+   "name": "Prisoner Pants",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1067020
+   ]
+  },
+  {
+   "item_id": 1047023,
+   "name": "Prisoner Top",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1047023
+   ]
+  },
+  {
+   "item_id": 1007465,
+   "name": "Pumpkin Hat",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007465
+   ]
+  },
+  {
+   "item_id": 1007362,
+   "name": "Pumpkin Headgear",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007362
+   ]
+  },
+  {
+   "item_id": 1057346,
+   "name": "Pumpkin Suit",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1057346
+   ]
+  },
+  {
+   "item_id": 1077099,
+   "name": "Ragged Gomushin",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1077099
+   ]
+  },
+  {
+   "item_id": 1087036,
+   "name": "Skull Gloves",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1087036
+   ]
+  },
+  {
+   "item_id": 1047058,
+   "name": "Skull T-Shirt",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1047058
+   ]
+  },
+  {
+   "item_id": 1057354,
+   "name": "Stealth Suit",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1057354
+   ]
+  },
+  {
+   "item_id": 1007033,
+   "name": "Tiger Mask",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007033
+   ]
+  },
+  {
+   "item_id": 1087018,
+   "name": "White Bandage",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1087018
+   ]
+  },
+  {
+   "item_id": 1057053,
+   "name": "Witch Clothes",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1057053
+   ]
+  },
+  {
+   "item_id": 1007115,
+   "name": "Witch Hat",
+   "rate": 2.0,
+   "gender": 2,
+   "all_ids": [
+    1007115
+   ]
+  },
+  {
+   "item_id": 1057024,
+   "name": "Grey Skull Overall",
+   "rate": 2.5,
+   "gender": 2,
+   "all_ids": [
+    1057024
+   ]
+  },
+  {
+   "item_id": 1057025,
+   "name": "Red Skull Overall",
+   "rate": 2.5,
+   "gender": 2,
+   "all_ids": [
+    1057025
+   ]
+  },
+  {
+   "item_id": 1077014,
+   "name": "Black Leather Boots",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1077014
+   ]
+  },
+  {
+   "item_id": 1077034,
+   "name": "Black Shoes of Death",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1077034
+   ]
+  },
+  {
+   "item_id": 1067166,
+   "name": "Bone Buckled Slacks",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1067166
+   ]
+  },
+  {
+   "item_id": 1057052,
+   "name": "Dark Enamel Suit",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1057052
+   ]
+  },
+  {
+   "item_id": 1057036,
+   "name": "Dark Suit",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1057036
+   ]
+  },
+  {
+   "item_id": 1057037,
+   "name": "Ghost Costume",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1057037
+   ]
+  },
+  {
+   "item_id": 1007102,
+   "name": "Scream Mask",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1007102
+   ]
+  },
+  {
+   "item_id": 1007374,
+   "name": "Skull Beanie",
+   "rate": 3.0,
+   "gender": 2,
+   "all_ids": [
+    1007374
+   ]
+  }
  ]
 }
