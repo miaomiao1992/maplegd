@@ -8,11 +8,11 @@ Array[Dictionary]([{
 }, {
 "npc_id": 200,
 "op": 100033,
-"text": "#r[TODO_DIALOG]#k We have a special 90% discount for beginners. Choose your destination, for fees will change from place to place.#b
-#L0##m10000000# (80 mesos)#l
-#L1##m10004000# (100 mesos)#l
-#L2##m10002000# (100 mesos)#l
-#L3##m10003000# (120 mesos)#l",
+"text": "#r[TODO_DIALOG]#k We have a special 90% discount for beginners. Choose your destination, for fees will change from place to place.
+#L0##m10000000#(80 mesos)#l
+#L1##m10004000#(100 mesos)#l
+#L2##m10002000#(100 mesos)#l
+#L3##m10003000#(120 mesos)#l",
 "type": 6
 }, {
 "npc_id": 200,
