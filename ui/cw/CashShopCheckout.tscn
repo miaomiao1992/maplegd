@@ -246,20 +246,11 @@ anchors_preset = 0
 mouse_filter = 2
 
 [node name="@TextureRect@4" type="TextureRect" parent="Tail" unique_id=2014392520]
+visible = false
 layout_mode = 0
 offset_left = 78.0
 offset_top = 18.0
 offset_right = 171.0
-offset_bottom = 38.0
-mouse_filter = 2
-texture = SubResource("AtlasTexture_232")
-expand_mode = 1
-
-[node name="_TextureRect_4" type="TextureRect" parent="Tail" unique_id=135494889]
-layout_mode = 0
-offset_left = 87.0
-offset_top = 18.0
-offset_right = 180.0
 offset_bottom = 38.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_232")
