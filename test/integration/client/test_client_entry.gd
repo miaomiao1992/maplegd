@@ -36,3 +36,14 @@ func test_the_inventory_sent_on_entering_marks_nothing_new() -> void:
 		InventoryPackets.inventory_operation(ItemData.Tab.CASH, { 2: [Pets.PREMIUM_FOOD, 1] })
 	)
 	assert_eq(mark.slot, 2, "a later gain still marks")
+
+
+## The character's saved Enable 3 Rows comes back on entering (the user, 2026-10-29: it didn't persist).
+func test_the_saved_three_rows_option_comes_back() -> void:
+	# start() points the options at this file.
+	DirAccess.make_dir_recursive_absolute(ClientFixture.UiFixtures.TMP_DIR)
+	var config := ConfigFile.new()
+	config.set_value(GameOptions.SOCIAL_SECTION % "Hero", GameOptions.QUICK_SLOT_3_ROWS, 1)
+	config.save(ClientFixture.UiFixtures.OPTIONS_PATH)
+	await client.start("Hero", ServerHarness.HENESYS)
+	assert_true(client.field.hud.windows.quick_slot.three_rows)

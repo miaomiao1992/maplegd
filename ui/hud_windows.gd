@@ -205,6 +205,9 @@ func add_quick_slot(
 	)
 	_show_quick_slot_buttons(quick_slot.shown)
 	_hud.key_router.settings_changed.connect(refresh_quick_slot)
+	# The first map loads the character's options before the HUD has its quick slot.
+	if not GameOptions.get_options().character_name.is_empty():
+		apply_character_options()
 
 
 ## Puts the character's own quick slot settings in place (Enable 3 Rows, hidden), once its options are loaded.
