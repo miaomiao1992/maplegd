@@ -208,6 +208,17 @@ const SALE_UNTRADABLE_RANGES: Array[Vector2i] = [
 const PET_DURATION: String = "Magic Duration: %d days"
 ## A limited sale entry's lines (SP 3244, 4093): the data's [constant SALE_LIMIT_KEY] is the count left.
 const SALE_LIMIT_KEY: String = "cash_shop_limit_left"
+## An NPC shop row's citizenship need ([town, grade]; ui-drawing.md "Shop item tooltip footer"): under the description a
+## 1 px white line (6 px in from each side, 8 px above the old bottom), then SP 6110 in #FDF514, centered between 5 and
+## W − 5 (equipment 6 and W − 6), from 10 px under the line, 16 px a line, 10 px of room below.
+const CITIZEN_KEY: String = "shop_citizenship"
+const CITIZEN_LINE: String = "This item requires a %s Citizenship Grade of %s or higher."
+const CITIZEN_COLOR := Color8(0xFD, 0xF5, 0x14)
+const FOOTER_RISE: float = 8.0
+const FOOTER_TEXT_GAP: float = 10.0
+const FOOTER_BOTTOM: float = 10.0
+## Keys a tooltip's data carries for the box alone, not rolled stats: with only these, equipment shows its template's.
+const TIP_ONLY_KEYS: Array[String] = [SALE_KEY, SALE_LIMIT_KEY, CITIZEN_KEY]
 const SALE_LIMIT: String = "<Purchase Limit per Nexon ID>"
 const SALE_LIMIT_LEFT: String = "Remaining within the account: %d"
 ## The description's highlight (FontType 11).
@@ -254,6 +265,9 @@ var _flag_rows: Array[String] = []
 var _flags: String = ""
 ## The expiry header line ("" without one).
 var _until: String = ""
+## The citizenship footer's wrapped lines and its line's y.
+var _footer: Array[Array] = []
+var _footer_top: float = 0.0
 var _lines: Array[Array] = []
 var _description: Array[Array] = []
 ## The dye line (SP 6177, after a blank line) and its preview's band height (0 for none).
@@ -409,7 +423,7 @@ func lay_out() -> void:
 	for line: Array in STAT_LINES:
 		var template: int = int(item.info.get(line[0], 0))
 		# An instance stores only the stats that rolled above 0: a missing one is 0, not the template's.
-		var total: int = int(instance.get(line[0], 0)) if not instance.is_empty() else template
+		var total: int = int(instance.get(line[0], 0)) if _has_rolls() else template
 		if total <= 0:
 			continue
 		var runs: Array = [["%s: " % line[1], LABEL, _font], ["+%d" % total, WHITE, _bold]]
@@ -440,7 +454,48 @@ func lay_out() -> void:
 		+ LINE_PITCH * _dye_lines.size() + _preview_height + LINE_PITCH * _description.size() + BOTTOM
 	)
 	size = Vector2(EQUIP_WIDTH, height)
+	_lay_out_footer()
 	queue_repaint()
+
+
+## Whether [member instance] holds a real item's values (not only [constant TIP_ONLY_KEYS]).
+func _has_rolls() -> bool:
+	return instance.keys().any(
+		func(key: Variant) -> bool:
+			return str(key) not in TIP_ONLY_KEYS,
+	)
+
+
+## Lays out the citizenship footer ([constant CITIZEN_KEY]) under the box as laid out so far, growing it.
+func _lay_out_footer() -> void:
+	_footer.clear()
+	var need: Array = instance.get(CITIZEN_KEY, [])
+	if need.size() < 2 or int(need[0]) == 0 or int(need[1]) == 0:
+		return
+	var margin: float = 6.0 if _is_equip() else 5.0
+	var text: String = CITIZEN_LINE % [
+		Citizenship.TOWN_NAMES.get(int(need[0]), ""),
+		Citizenship.get_grade_name(int(need[1])),
+	]
+	_footer = _wrap_item(text, CITIZEN_COLOR, _font, 12, size.x - 2 * margin)
+	_footer_top = size.y - FOOTER_RISE
+	size.y = _footer_top + FOOTER_TEXT_GAP + LINE_PITCH * _footer.size() + FOOTER_BOTTOM
+
+
+func _add_footer() -> void:
+	if _footer.is_empty():
+		return
+	UiNodeCanvas.rect(_canvas, Rect2(6, _footer_top, size.x - 12, 1), Color.WHITE)
+	var y: float = _footer_top + FOOTER_TEXT_GAP
+	for runs: Array in _footer:
+		var width: float = 0.0
+		for run: Array in runs:
+			width += _font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var x: float = floorf((size.x - width) / 2.0)
+		for run: Array in runs:
+			_add_text(run[0], Vector2(x, y), _font, 12, run[1])
+			x += _font.get_string_size(run[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		y += LINE_PITCH
 
 
 ## The shadow under the doubled icon (every item's), smoothed (CItemInfo::DrawItemIcon draws it filtered): Item.img's
@@ -601,6 +656,7 @@ func _lay_out_item(name_text: String) -> void:
 	# Every item's doubled icon has the smoothed shadow under it, not only equipment's (live 2026-10-22: Elixir,
 	# Subi Throwing Stars).
 	_add_shadow(ITEM_ICON_ANCHOR + Vector2(0, _get_pet_shift()))
+	_lay_out_footer()
 	queue_repaint()
 
 
@@ -705,6 +761,7 @@ func _repaint() -> void:
 		_add_equip()
 	else:
 		_add_item()
+	_add_footer()
 
 
 func _add_equip() -> void:

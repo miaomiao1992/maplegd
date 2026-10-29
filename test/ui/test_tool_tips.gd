@@ -140,3 +140,25 @@ func test_usable_until_is_a_header_line() -> void:
 		var y: int = int(line.get_slice(" ", 0).get_slice(",", 1))
 		assert_lt(y, 40, "%d: the expiry sits in the header (%s)" % [item_id, line])
 		assert_gt(dated.size.y, plain.size.y, "%d: the line adds height" % item_id)
+
+
+## An NPC shop row's citizenship need adds the footer under the box (ui-drawing.md "Shop item tooltip footer"); an
+## equipment row still shows its template's stats.
+func test_citizenship_footer() -> void:
+	var need: Dictionary = { ItemToolTip.CITIZEN_KEY: [Citizenship.HENESYS, 5] }
+	var plain: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(2040801), { }, _character["stats"]))
+	var footed: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(2040801), need, _character["stats"]))
+	var wanted: String = ItemToolTip.CITIZEN_LINE % ["Henesys", Citizenship.get_grade_name(5)]
+	assert_true(
+		Array(UiHelpers.visible_texts(footed)).any(
+			func(text: String) -> bool:
+				return wanted.begins_with(text) and text.length() > 10,
+		),
+		"the requirement line",
+	)
+	assert_gt(footed.size.y, plain.size.y)
+	var bare: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(1442000), { }, _character["stats"]))
+	var equip: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(1442000), need, _character["stats"]))
+	for text: String in UiHelpers.visible_texts(bare):
+		if text.begins_with("+"):
+			assert_has(UiHelpers.visible_texts(equip), text, "the template's stats stay")

@@ -1,5 +1,7 @@
 [{
 "base_price": 2,
+"citizen_grade": 3,
+"citizen_town": 1,
 "item_id": 2060001,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -9,6 +11,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 2,
+"citizen_grade": 3,
+"citizen_town": 1,
 "item_id": 2061001,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -34,6 +38,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 220,
+"citizen_grade": 2,
+"citizen_town": 1,
 "item_id": 2020000,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -43,6 +49,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 252,
+"citizen_grade": 4,
+"citizen_town": 1,
 "item_id": 2020003,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -52,6 +60,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 350,
+"citizen_grade": 5,
+"citizen_town": 1,
 "item_id": 2020004,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -61,6 +71,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 480,
+"citizen_grade": 6,
+"citizen_town": 1,
 "item_id": 2020018,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -70,6 +82,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 500,
+"citizen_grade": 10,
+"citizen_town": 1,
 "item_id": 2210005,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -79,6 +93,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 540,
+"citizen_grade": 6,
+"citizen_town": 1,
 "item_id": 2020009,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -96,6 +112,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 750,
+"citizen_grade": 3,
+"citizen_town": 1,
 "item_id": 2002013,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -105,6 +123,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 800,
+"citizen_grade": 7,
+"citizen_town": 1,
 "item_id": 2020008,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -114,6 +134,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 1000,
+"citizen_grade": 8,
+"citizen_town": 1,
 "item_id": 2022003,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -123,6 +145,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 1260,
+"citizen_grade": 9,
+"citizen_town": 1,
 "item_id": 2020010,
 "level_limit": 0,
 "locked_town": "Henesys",
@@ -132,6 +156,8 @@
 "unit_price": 0.0
 }, {
 "base_price": 3000,
+"citizen_grade": 10,
+"citizen_town": 1,
 "item_id": 2000004,
 "level_limit": 0,
 "locked_town": "Henesys",

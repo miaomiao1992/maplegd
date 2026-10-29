@@ -70,6 +70,11 @@ const BUY_TAB_BACK: int = 4
 const BUY_TAB_SIZE := Vector2(57, 21)
 const NORMAL_COLOR := Color8(0x33, 0x33, 0x33)
 const SELECTED_COLOR := Color.WHITE
+## A row the character can't buy for its citizenship (ui-drawing.md shop "Locked row"): the icon darkened by
+## disabledBack, the "no" mark (not an active citizen of the town) or the lock (grade too low) over it at (7, rowY),
+## and its name and price in these.
+const LOCKED_COLOR := Color8(0x9A, 0xA9, 0xB5)
+const LOCKED_SELECTED_COLOR := Color8(0xF7, 0xC0, 0x6E)
 const FONT_SIZE: int = 12
 const MESO_FONT_SIZE: int = 11
 const MESOS_SUFFIX: String = " Mesos"
@@ -356,6 +361,14 @@ func set_lists(new_goods: Array, new_buy_back: Array) -> void:
 	refresh()
 
 
+## A locked row's darkening and mark at (7, [param y]).
+func _add_lock(good: Dictionary, y: int) -> void:
+	for path: String in ["/disabledBack", "/icon/disabled" if good.has("locked_town") else "/icon/lock"]:
+		var art: SpriteData = layout.get_canvas(ROOT + path)
+		if art != null:
+			UiNodeCanvas.texture(_canvas, art.texture, Vector2(LOCK_X, y))
+
+
 func _row_y(row: int) -> int:
 	return ROW_TOP + ROW_PITCH * row
 
@@ -417,7 +430,14 @@ func _add_content() -> void:
 		_add_item_icon(int(good["item_id"]), Vector2(BUY_ICON_X, y + 34))
 		if int(good.get("count", 1)) > 1:
 			_add_count(int(good["count"]), Vector2(BUY_LEFT, y + 20))
-		var color: Color = SELECTED_COLOR if selected else NORMAL_COLOR
+		var locked: bool = good.has("locked_town") or good.has("locked_grade")
+		if locked:
+			_add_lock(good, y)
+		var color: Color = (
+			(LOCKED_SELECTED_COLOR if selected else LOCKED_COLOR)
+			if locked
+			else (SELECTED_COLOR if selected else NORMAL_COLOR)
+		)
 		_add_text(
 			font,
 			FONT_SIZE,
@@ -428,10 +448,6 @@ func _add_content() -> void:
 		if meso_icon != null:
 			UiNodeCanvas.texture(_canvas, meso_icon.texture, Vector2(BUY_NAME_X, y + 20))
 		_add_buy_price(font, good, y, color)
-		if good.has("locked_town") or good.has("locked_grade"):
-			var lock: SpriteData = layout.get_canvas(ROOT + "/icon/lock")
-			if lock != null:
-				UiNodeCanvas.texture(_canvas, lock.texture, Vector2(LOCK_X, y) - Vector2(lock.origin))
 	var items: Array = _get_sell_items()
 	var first_sell: int = (get_node(^"SellScroll") as UiScrollBar).first
 	for row: int in ROWS:
@@ -593,7 +609,10 @@ func _update_tool_tip(at: Vector2) -> void:
 		var index: int = (get_node(^"BuyScroll") as UiScrollBar).first + row
 		var rows: Array = _get_buy_rows()
 		if index < rows.size():
-			entry = [int(rows[index]["item_id"]), int(rows[index].get("count", 1))]
+			var good: Dictionary = rows[index]
+			entry = [int(good["item_id"]), int(good.get("count", 1))]
+			if good.has("citizen_grade"):
+				entry.append({ ItemToolTip.CITIZEN_KEY: [int(good["citizen_town"]), int(good["citizen_grade"])] })
 			key = "buy%d" % index
 	elif row >= 0 and at.x >= SELL_LEFT and at.x < SELL_RIGHT:
 		var items: Array = _get_sell_items()

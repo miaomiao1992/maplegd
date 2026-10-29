@@ -35,7 +35,8 @@ const DISCOUNT_SHOPS: Dictionary[int, int] = {
 ## Opens [param npc_id]'s shop for the character: every row with its bundle, unit price, stack size and the
 ## citizenship fields (characters.md "Citizenship" 7): the price after the citizen discount ("base_price" the
 ## original), and a row the character may not buy names the town ("locked_town") or the grade ("locked_grade") it
-## needs. The shop's town background shows when its first row needs a town.
+## needs, and a row with a citizenship need carries its town and grade ("citizen_town", "citizen_grade") for the
+## tooltip. The shop's town background shows when its first row needs a town.
 static func open(session: ClientSession, npc_id: int) -> void:
 	var rows: Array = _get_rows(npc_id)
 	var goods: Array = []
@@ -52,6 +53,9 @@ static func open(session: ClientSession, npc_id: int) -> void:
 			"level_limit": 0,
 		}
 		good.merge(_get_lock(session.character, npc_id, row))
+		if row.citizen_grade > 0 and SHOP_TOWNS.get(npc_id, 0) != 0:
+			good["citizen_town"] = SHOP_TOWNS[npc_id]
+			good["citizen_grade"] = row.citizen_grade
 		goods.append(good)
 	session.character.shop_npc = npc_id
 	var buy_back: Array = get_buy_back(session.character).map(
