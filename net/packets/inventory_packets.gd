@@ -72,8 +72,17 @@ static func use_item(slot: int, item_id: int) -> Dictionary:
 
 ## The character's inventory now holds [param slots] in [param tab] (slot index → [item id, count]);
 ## [param exclusive] clears the client's pending exclusive request, like the stat change's flag.
-static func inventory_operation(tab: int, slots: Dictionary, exclusive: bool = false) -> Dictionary:
-	return { "op": Packet.INVENTORY_OPERATION, "tab": tab, "slots": slots, "exclusive": exclusive }
+## [param on_enter] marks the whole tab sent on entering a map: it marks nothing new.
+static func inventory_operation(
+	tab: int,
+	slots: Dictionary,
+	exclusive: bool = false,
+	on_enter: bool = false,
+) -> Dictionary:
+	var message: Dictionary = { "op": Packet.INVENTORY_OPERATION, "tab": tab, "slots": slots, "exclusive": exclusive }
+	if on_enter:
+		message["on_enter"] = true
+	return message
 
 
 ## Moves the item in [param tab] slot [param source] to [param destination] (0 drops [param count] of it where the

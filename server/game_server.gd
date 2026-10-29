@@ -880,7 +880,12 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	session.send_to_client(InventoryPackets.inventory_slots(session.character.inventory.slot_counts))
 	for tab: int in session.character.inventory.tabs:
 		session.send_to_client(
-			InventoryPackets.inventory_operation(tab, session.character.inventory.tabs[tab].duplicate(true))
+			InventoryPackets.inventory_operation(
+				tab,
+				session.character.inventory.tabs[tab].duplicate(true),
+				false,
+				true,
+			)
 		)
 	# The saved effect item comes back while its item is held; Portable Storage's cooldown shows.
 	ServerEffectItems.restore(session)
