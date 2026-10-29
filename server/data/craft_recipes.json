@@ -5312,11 +5312,11 @@
    "ingredients": [
     [
      2061000,
-     10
+     100
     ]
    ],
    "result": 2060000,
-   "result_count": 5,
+   "result_count": 50,
    "exp": 0,
    "skill": 92030000,
    "skill_level": 1
@@ -5360,11 +5360,11 @@
    "ingredients": [
     [
      2060000,
-     10
+     100
     ]
    ],
    "result": 2061000,
-   "result_count": 5,
+   "result_count": 50,
    "exp": 0,
    "skill": 92030000,
    "skill_level": 1
