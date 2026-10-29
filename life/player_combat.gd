@@ -242,9 +242,9 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var skill_level: int = _player.stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	# Attack skills may cut a playing attack short; Three Snails can't (skills.md 5.7 table; Phase 3 audit LIF-07).
-	var during_action: bool = skill != null and skill.id != SkillData.THREE_SNAILS
-	if skill == null or not passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true, during_action):
+	# Attack skills wait for a playing attack to finish (the user, live 2026-10-29: Power Strike and Slash Blast can't
+	# be used again before their animation ends; skills.md 5.7's table reads them cutting it short).
+	if skill == null or not passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true):
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
 	if kind == SkillData.AttackKind.NONE:
@@ -753,12 +753,11 @@ func _can_count_same_spot(skill: SkillData) -> bool:
 ## True when the character can start an attack at [param now_ms]: none is playing, the last started at least
 ## [constant REQUEST_GAP_MS] ago, and it isn't dead or climbing ([param rope_allowed]: skills test the rope later,
 ## after the air test).
-func _can_attack(now_ms: int, rope_allowed: bool = false, during_action: bool = false) -> bool:
+func _can_attack(now_ms: int, rope_allowed: bool = false) -> bool:
 	if _last_request_ms >= 0 and now_ms - _last_request_ms < _get_request_gap_ms():
 		return false
 	return not (
-		(_player.avatar.is_playing_once() and not during_action)
-		or (_player.controller.ladder_rope != null and not rope_allowed)
+		_player.avatar.is_playing_once() or (_player.controller.ladder_rope != null and not rope_allowed)
 		or MoveAction.get_action(_player.controller.move_action) == MoveAction.DEAD
 	)
 
