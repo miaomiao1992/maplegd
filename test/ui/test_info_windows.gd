@@ -196,3 +196,23 @@ func test_cash_shop_shows_mesos() -> void:
 	stage.set_mesos(1234567)
 	assert_eq((stage.get_node(^"context/Mesos") as UiText).text, "1,234,567")
 	assert_eq((stage.get_node(^"context/MesosLabel") as UiText).text, "Mesos")
+
+
+## The wheel flips the catalog's pages (the user, live 2026-10-29), stopping at the ends.
+func test_cash_shop_wheel_flips_pages() -> void:
+	var stage: CashShopStage = CashShopStage.create()
+	stage.get_stats = func() -> CharacterStats:
+		return _character["stats"]
+	stage.get_inventory = func() -> Dictionary:
+		return _character["inventory"]
+	await UiFixtures.show(self, stage)
+	assert_gt(stage.get_page_count(), 1, "precondition: more than one page")
+	var wheel := InputEventMouseButton.new()
+	wheel.pressed = true
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	stage.call(&"_gui_input", wheel)
+	assert_eq(stage.page, 1, "down: the next page")
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	stage.call(&"_gui_input", wheel)
+	stage.call(&"_gui_input", wheel)
+	assert_eq(stage.page, 0, "up: back, stopping at the first")

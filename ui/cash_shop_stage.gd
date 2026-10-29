@@ -1550,6 +1550,16 @@ func _toggle_cart(sn: int) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		# The wheel flips the catalog's pages, without a sound (the user, live 2026-10-29); the locker and inventory
+		# lists take their own wheel first.
+		var step: int = 1 if click.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+		var flipped: int = clampi(page + step, 0, get_page_count() - 1)
+		if flipped != page:
+			page = flipped
+			refresh()
+		accept_event()
+		return
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var at: Vector2 = click.position
