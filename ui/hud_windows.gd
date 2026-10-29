@@ -92,7 +92,8 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 		equipment_window.release_inventory_held = item_window.release_held
 		equipment_window.equip_requested.connect(
 			func(_tab: int, slot: int, destination: int) -> void:
-				if _tab == ItemData.Tab.EQUIP:
+				# Cash equipment (rings, cash clothes) comes from the Deco tab.
+				if _tab == ItemData.Tab.EQUIP or _tab == ItemData.Tab.DECO:
 					item_window.try_equip(slot, destination)
 				elif _tab == ItemData.Tab.USE or _tab == ItemData.Tab.CASH:
 					# A Use or Cash item on a worn item: the Equip tab's, or the Deco tab's (items.md "Scrolling" 1).

@@ -17,7 +17,7 @@ static func equip(character: ServerCharacter, tab: int, source: int, destination
 	var item_id: int = int(slots[source][0])
 	var item: ItemData = Assets.item(item_id)
 	var cash: bool = tab == ItemData.Tab.DECO
-	if item == null or EquipSlots.get_slot(item_id) == 0 or destination != EquipSlots.get_position(item_id, cash):
+	if item == null or EquipSlots.get_slot(item_id) == 0 or destination not in EquipSlots.get_positions(item_id, cash):
 		return { }
 	var displaced: Array[int] = EquipSlots.get_displaced(slots, item_id)
 	var bonus: Dictionary = EquipSlots.get_bonus(character.inventory.tabs, [destination] + displaced)

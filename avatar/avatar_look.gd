@@ -7,7 +7,7 @@ extends RefCounted
 const BODY_ID: int = 2000
 const HEAD_ID: int = 12000
 ## The ring slots, in the order their styles are read.
-const RING_SLOTS: Array[int] = [12, 13, 15, 16]
+const RING_SLOTS: Array[int] = EquipSlots.RING_SLOTS
 ## The face and hair a look without them wears (a new character's defaults).
 const DEFAULT_FACE: int = 20000
 const DEFAULT_HAIR: int = 30000

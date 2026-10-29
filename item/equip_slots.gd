@@ -16,6 +16,8 @@ const CAPE: int = 9
 const SHIELD: int = 10
 const WEAPON: int = 11
 const RING: int = 12
+## The four ring slots (items.md "Equipment" 1): a ring may go in any of them.
+const RING_SLOTS: Array[int] = [RING, 13, 15, 16]
 const PENDANT: int = 17
 ## The pet's equip (cash slot 14; pets.md "Commands and food" 2a).
 const PET_EQUIP: int = 14
@@ -128,6 +130,26 @@ static func is_bottom(item_id: int) -> bool:
 ## The equipped position of [param item_id] (negative; cash items in the Deco tab's range).
 static func get_position(item_id: int, cash: bool = false) -> int:
 	return -(get_slot(item_id) + (CASH_OFFSET if cash else 0))
+
+
+## Every position [param item_id] may be worn at: a ring's four, else its one.
+static func get_positions(item_id: int, cash: bool = false) -> Array[int]:
+	if get_slot(item_id) != RING:
+		return [get_position(item_id, cash)]
+	var positions: Array[int] = []
+	for slot: int in RING_SLOTS:
+		positions.append(-(slot + (CASH_OFFSET if cash else 0)))
+	return positions
+
+
+## Where equipping [param item_id] puts it, given the tab's [param slots]: a ring takes the first empty ring slot
+## (the first one when all four are taken), anything else its own position.
+static func pick_position(item_id: int, cash: bool, slots: Dictionary) -> int:
+	var positions: Array[int] = get_positions(item_id, cash)
+	for position: int in positions:
+		if not slots.has(position):
+			return position
+	return positions[0]
 
 
 ## The worn items equipping [param item_id] pushes out besides the one at its own position (positions in the
