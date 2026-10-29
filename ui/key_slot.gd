@@ -3,7 +3,7 @@
 ## with its caption) at the slot; a skill its icon and an item its icon, each at the slot + (0, 32) − its origin,
 ## an item with its total count in Basic's ItemNo digits at (0, 20), capped at 9999. [member quick_slot] draws an
 ## unusable skill with its disabled icon and an item the inventory has none of grayed, and a skill on its server
-## cooldown with SkillIcon's "CoolTime" sweep (frame (int)((total − left) / total × 15)) and what is left: whole
+## cooldown (an item on its own, the user's live capture 2026-10-30) with SkillIcon's "CoolTime" sweep (frame (int)((total − left) / total × 15)) and what is left: whole
 ## minutes in ItemNo digits from 60 s (right-aligned to x 31 at y 1), else whole seconds in QuickSlot's
 ## "skillCooldownNumber" style [constant COOLDOWN_STYLE] (centered at (1 + (32 − w) / 2, (32 − h) / 2 + 1), two
 ## digits overlapping 2 px; ui-drawing.md "Quick slot").
@@ -57,6 +57,9 @@ var quick_slot: bool = false:
 		_update_processing()
 ## Skills on their server cooldown: skill id → [end (Time.get_ticks_msec), length ms].
 var cooldowns: Dictionary[int, Array] = { }
+## Items on their cooldown: item or shared group id → [end (Time.get_ticks_msec), length ms]
+## ([member ItemWindow.cooldowns]).
+var item_cooldowns: Dictionary[int, Array] = { }
 ## Draws the icon grayed (a duplicate Jump on a trigger layer).
 var gray_copy: bool = false:
 	set(value):
@@ -170,7 +173,7 @@ func _repaint() -> void:
 		var cash: SpriteData = item_layout.get_canvas(ItemSlot.CASH_BADGE) if item_layout != null else null
 		if cash != null:
 			UiNodeCanvas.show_texture(_cash, cash.texture, SIZE - Vector2(cash.origin))
-	if quick_slot and type == KeyMapData.Type.SKILL:
+	if quick_slot and (type == KeyMapData.Type.SKILL or type == KeyMapData.Type.ITEM):
 		_add_cooldown()
 
 
@@ -181,12 +184,14 @@ static func _grays_when_empty(item_id: int) -> bool:
 	return group == 301 or group == 516
 
 
-## Processes only a binding that can change by itself: a quick-slot skill (its cooldown) or a Final Attack skill.
+## Processes only a binding that can change by itself: a quick-slot skill or item (its cooldown) or a Final Attack
+## skill.
 func _update_processing() -> void:
 	var skill_bound: bool = int(binding[0]) == KeyMapData.Type.SKILL
 	var skill: SkillData = Assets.skill(int(binding[1])) if skill_bound else null
 	_final_attack = skill != null and skill.is_final_attack()
-	set_process(skill_bound and (quick_slot or _final_attack))
+	var item_bound: bool = int(binding[0]) == KeyMapData.Type.ITEM
+	set_process((skill_bound or item_bound) and quick_slot or _final_attack)
 	_show_final_attack()
 
 
@@ -206,10 +211,10 @@ func _show_final_attack() -> void:
 	_unarmed.visible = _final_attack and not armed
 
 
-## The quick-slot skill's cooldown as it shows: (the sweep frame, the number: whole minutes as −m, whole seconds as
+## The quick-slot skill's or item's cooldown as it shows: (the sweep frame, the number: whole minutes as −m, whole seconds as
 ## s, 0 for none); [constant NO_COOLDOWN] without one running.
 func _get_cooldown_look() -> Vector2i:
-	var cooldown: Array = cooldowns.get(int(binding[1]), [])
+	var cooldown: Array = _get_cooldown()
 	if cooldown.is_empty():
 		return NO_COOLDOWN
 	var total: int = int(cooldown[1])
@@ -222,7 +227,15 @@ func _get_cooldown_look() -> Vector2i:
 	return Vector2i(frame, number)
 
 
-## The sweep and the time left of the skill's cooldown, if it has one running (remembered as the shown look).
+## The skill's or item's running cooldown entry, empty for none (an item's under its shared group).
+func _get_cooldown() -> Array:
+	if int(binding[0]) == KeyMapData.Type.ITEM:
+		var item: ItemData = Assets.item(int(binding[1]))
+		return item_cooldowns.get(ItemWindow.get_cooldown_group(item), []) if item != null else []
+	return cooldowns.get(int(binding[1]), [])
+
+
+## The sweep and the time left of the skill's or item's cooldown, if it has one running (remembered as the shown look).
 func _add_cooldown() -> void:
 	_cooldown_look = _get_cooldown_look()
 	if _cooldown_look == NO_COOLDOWN:

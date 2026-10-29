@@ -92,3 +92,21 @@ func test_default_key_dialog() -> void:
 	var dialog: DefaultKeyDialog = DefaultKeyDialog.create()
 	await UiFixtures.show(self, dialog)
 	assert_snapshot("ui/key_bindings/default_key_dialog", UiHelpers.summarize(dialog))
+
+
+## An item on its cooldown shows the sweep and the seconds left on the quick slot, looked up by its shared group
+## (the user's live capture 2026-10-30: "24" over a potion).
+func test_quick_slot_item_shows_its_cooldown() -> void:
+	var slot := KeySlot.new()
+	slot.quick_slot = true
+	slot.inventory = { ItemData.Tab.USE: { 1: [2000006, 5] } } as Dictionary[int, Dictionary]
+	slot.item_cooldowns = { 2000004: [Time.get_ticks_msec() + 24500, 30000] } as Dictionary[int, Array]
+	slot.binding = [KeyMapData.Type.ITEM, 2000006]
+	add_child_autofree(slot)
+	await wait_process_frames(2)
+	assert_true(slot._sweep.visible, "the sweep")
+	var shown: int = slot._number_digits.filter(
+		func(digit: TextureRect) -> bool:
+			return digit.visible,
+	).size()
+	assert_eq(shown, 2, "two seconds digits")

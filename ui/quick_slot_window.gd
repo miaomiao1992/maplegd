@@ -73,6 +73,8 @@ var inventory: Dictionary[int, Dictionary] = { }
 var stats: CharacterStats
 ## Skills on their server cooldown (the field's; see [member KeySlot.cooldowns]).
 var cooldowns: Dictionary[int, Array] = { }
+## Items on their cooldown (the inventory's; see [member KeySlot.item_cooldowns]).
+var item_cooldowns: Dictionary[int, Array] = { }
 var three_rows: bool = false
 ## The cross style is shown (controller mode with D-Pad Slots Auto-Switch, or Always Cross-Style).
 var cross_style: bool = false
@@ -373,6 +375,7 @@ func refresh() -> void:
 		slot.inventory = inventory
 		slot.stats = stats
 		slot.cooldowns = cooldowns
+		slot.item_cooldowns = item_cooldowns
 		slot.binding = key_map.get_binding(scan)
 		var label_frame: SpriteData = layout.get_named_frame(KEY_LABELS, str(LABEL_ALIASES.get(scan, scan)))
 		label.texture = label_frame.texture if label_frame != null else null
@@ -386,6 +389,7 @@ func _refresh_pad() -> void:
 		slot.inventory = inventory
 		slot.stats = stats
 		slot.cooldowns = cooldowns
+		slot.item_cooldowns = item_cooldowns
 		slot.binding = settings.controller.get_binding(KeyMapData.get_pad_code(button, pad_layer))
 	var text: UiText = get_node(PAD_SLOTS).get_node(TRIGGER_TEXT)
 	text.text = TRIGGER_NAMES.get(pad_layer, NO_TRIGGER)

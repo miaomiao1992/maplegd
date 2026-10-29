@@ -303,7 +303,7 @@ var _palette_slot: int = 0
 var _palette_id: int = 0
 var _last_not_yet_ms: int = -NOT_YET_REPEAT_MS
 ## Running cooldowns: item or group id → [end (Time ms), duration ms].
-var _cooldowns: Dictionary[int, Array] = { }
+var cooldowns: Dictionary[int, Array] = { }
 ## The last press that could start a double-click (its time and place), cleared after one.
 ## Double-clicks (CW's 500 ms, same spot).
 var _clicks := DoubleClick.new()
@@ -573,9 +573,9 @@ func _get_cooldown_frame(item_id: int) -> SpriteData:
 	if item_id == 0 or not COOLDOWN_TABS.has(current_tab):
 		return null
 	var item: ItemData = Assets.item(item_id)
-	if item == null or not _cooldowns.has(_get_cooldown_group(item)):
+	if item == null or not cooldowns.has(get_cooldown_group(item)):
 		return null
-	var cooldown: Array = _cooldowns[_get_cooldown_group(item)]
+	var cooldown: Array = cooldowns[get_cooldown_group(item)]
 	# The client counts whole seconds left and draws nothing once none are (it waits for the server's remove).
 	@warning_ignore("integer_division")
 	var remaining: int = (int(cooldown[0]) - Time.get_ticks_msec()) / 1000
@@ -611,7 +611,7 @@ func _process(_delta: float) -> void:
 		_show_tool_buttons(dead)
 	if _held_slot != 0:
 		_show_held()
-	if not _cooldowns.is_empty() and visible:
+	if not cooldowns.is_empty() and visible:
 		_show_slots()
 
 
@@ -875,9 +875,9 @@ func _arrange(sorted: bool) -> void:
 ## Item (or group) [param item_id]'s cooldown started, lasting [param duration_ms], or ended ([param removed]).
 func set_cooldown(item_id: int, removed: bool, duration_ms: int) -> void:
 	if removed:
-		_cooldowns.erase(item_id)
+		cooldowns.erase(item_id)
 	else:
-		_cooldowns[item_id] = [Time.get_ticks_msec() + duration_ms, duration_ms]
+		cooldowns[item_id] = [Time.get_ticks_msec() + duration_ms, duration_ms]
 	_show_slots()
 
 
@@ -962,7 +962,7 @@ func _try_use(slot: int) -> void:
 		_try_home_scroll(slot)
 		return
 	var now: int = Time.get_ticks_msec()
-	if _cooldowns.has(_get_cooldown_group(item)):
+	if cooldowns.has(get_cooldown_group(item)):
 		if now - _last_not_yet_ms >= NOT_YET_REPEAT_MS:
 			_last_not_yet_ms = now
 			message_wanted.emit(NOT_YET)
@@ -1161,17 +1161,18 @@ func _try_cash_item(slot: int) -> void:
 
 ## How long [param item]'s use cooldown (or its group's) still runs, in ms (0 when it doesn't).
 func get_cooldown_left(item: ItemData) -> int:
-	if item == null or not _cooldowns.has(_get_cooldown_group(item)):
+	if item == null or not cooldowns.has(get_cooldown_group(item)):
 		return 0
-	return maxi(int(_cooldowns[_get_cooldown_group(item)][0]) - Time.get_ticks_msec(), 0)
+	return maxi(int(cooldowns[get_cooldown_group(item)][0]) - Time.get_ticks_msec(), 0)
 
 
 ## Whether [param item]'s use cooldown (or its shared group's) still runs.
 func is_cooling_down(item: ItemData) -> bool:
-	return _cooldowns.has(_get_cooldown_group(item))
+	return cooldowns.has(get_cooldown_group(item))
 
 
-static func _get_cooldown_group(item: ItemData) -> int:
+## The id an item's cooldown runs under: its shared group (useCooldownSharedItemID), else its own.
+static func get_cooldown_group(item: ItemData) -> int:
 	return int(item.info.get("useCooldownSharedItemID", item.id))
 
 
