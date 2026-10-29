@@ -124,6 +124,11 @@ func _follow_ladder(elapsed_ms: int) -> bool:
 		_left_ladder_ms = -1
 		ladder_rope = followed.ladder_rope
 		foothold = null
+		# On the owner's back it's drawn in the owner's layers: the ladder's layer, as the owner's own (a pet left in
+		# a lower layer was hidden under the owner and that layer's tiles; the user, 2026-10-29).
+		if ladder_rope.layer != layer:
+			layer = ladder_rope.layer
+			layer_changed.emit(layer)
 		x = followed.x
 		y = followed.y
 		vx = 0.0

@@ -144,6 +144,7 @@ func test_pet_climbs_with_its_owner_then_hops_off() -> void:
 	assert_eq(pet.ladder_rope, pet_owner.ladder_rope)
 	assert_eq(Vector2(pet.x, pet.y), Vector2(pet_owner.x, pet_owner.y), "on the owner's spot")
 	assert_eq(MoveAction.get_action(pet.move_action), MoveAction.LADDER)
+	assert_eq(pet.layer, pet_owner.layer, "in the owner's layer, drawn with it")
 	var trace: Array = _run_both(pet_owner, pet, 60, 0, -1)
 	assert_null(pet.ladder_rope)
 	assert_snapshot("physics/pet_ladder", trace)
