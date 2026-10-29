@@ -3,8 +3,10 @@
 ## then shows the kind's title art at −origin, the town (Arial 20 bold #54280E) centered on (216, 66) over its
 ## "villageLine", the headline (SP 6085-6089; Arial 12, "#e" runs in Arial 14 bold) centered in (54, 72)-(378, 164)
 ## around y 113, and the terms (SP 6090-6093; Arial 13) in (65, 180)-(370, 264), 5 rows with a VScr4 bar at (366, 174).
-## A grade update has no terms: the new badge at 2× on (102, 225) with "Citizen", "Appointed by" and "New rank assigned"
-## beside it (their places aren't read: L). OK answers yes (both buttons disable), Cancel / Esc no. On a success the
+## A grade update (characters.md 5 "Grade update (71) layout") has no town line or terms: its body (SP 6089) starts at
+## (64, 72), wrapped at 324, 15 px a line, Arial 13 (its "#e" names Arial 13 bold, antialiased); the new badge at 2× on
+## (102, 225), and beside it at x 155 "Citizen", "Appointed by" and "New rank assigned" (y 180, 208, 236), each over its
+## value 13 px lower in Arial 13 bold: the town, the clerk and the grade. OK answers yes (both buttons disable), Cancel / Esc no. On a success the
 ## stamp plays at (312, 120) ((312, 213) for a grade update), and the window closes 2 s later. Its scene
 ## (res://ui/<client>/CitizenshipContractWindow.tscn, made by [method build_extras]) holds the unrolling background, the
 ## title, village line and town, the headline and terms (each with a regular and a bold template piece, copied once per
@@ -56,8 +58,12 @@ const NEW_RANK: String = "New rank assigned"
 const TOWN_COLOR := Color8(0x54, 0x28, 0x0E)
 const TEXT_COLOR := Color8(0x11, 0x0C, 0x06)
 const BADGE_SCALE: float = 2.0
-const GRADE_TEXT_X: float = 220.0
-const GRADE_TEXT_TOPS: Array[float] = [214.0, 236.0, 258.0]
+const GRADE_TEXT_X: float = 155.0
+const GRADE_TEXT_TOPS: Array[float] = [180.0, 208.0, 236.0]
+const GRADE_VALUE_DROP: float = 13.0
+const GRADE_BODY_AT := Vector2(64, 72)
+const GRADE_BODY_WIDTH: int = 324
+const GRADE_BODY_PITCH: int = 15
 const CLOSE_AFTER_MS: int = 2000
 
 ## The contract was signed: the stamp plays and it closes [constant CLOSE_AFTER_MS] later.
@@ -272,6 +278,9 @@ func _fill_contents() -> void:
 		title.position = -Vector2(frame.origin)
 		title.size = frame.texture.get_size()
 	var town_text: UiText = get_node(TOWN)
+	var grade_update: bool = kind == Citizenship.CONTRACT_GRADE_UPDATE
+	town_text.visible = not grade_update
+	(get_node(^"Content/VillageLine") as CanvasItem).visible = not grade_update
 	town_text.text = _town_name(town)
 	if town_text.font != null:
 		var width: float = town_text.font.get_string_size(town_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TOWN_SIZE).x
@@ -283,6 +292,19 @@ func _fill_contents() -> void:
 		headline = headline % [clerk_name, _town_name(town)]
 	else:
 		headline = headline % _town_name(town)
+	if grade_update:
+		_fill_grade_body(
+			DialogText.layout(
+				headline,
+				GRADE_BODY_WIDTH,
+				0,
+				DialogText.DEFAULT_COLOR,
+				{ "colors": colors, "font_size": TERMS_SIZE, "line_height": GRADE_BODY_PITCH },
+			)["pieces"]
+		)
+		(get_node(GRADE) as CanvasItem).visible = true
+		_fill_grade()
+		return
 	var body_lt := Vector2(_layout.get_vector(ROOT + "vector:body_lt"))
 	var body_rb := Vector2(_layout.get_vector(ROOT + "vector:body_rb"))
 	_fill_headline(
@@ -355,6 +377,20 @@ func _fill_headline(pieces: Array, center: Vector2, top_left: Vector2, bottom_ri
 				_add_piece(group, piece).position = Vector2(x0 + piece.rect.position.x, top + line_top - tops[0])
 
 
+## The grade update's body: left-aligned from [constant GRADE_BODY_AT] in the terms' 13 px pieces (bold antialiased).
+func _fill_grade_body(pieces: Array) -> void:
+	var group: Control = get_node(TERMS_GROUP)
+	group.position = Vector2.ZERO
+	group.visible = true
+	for piece: DialogText.Piece in pieces:
+		if piece.kind != DialogText.Kind.TEXT:
+			continue
+		var copy: UiText = _add_piece(group, piece)
+		if piece.bold:
+			copy.font = Assets.ui_font(TERMS_SIZE, true, "arial", true)
+		copy.position = GRADE_BODY_AT + Vector2(piece.rect.position)
+
+
 ## The terms' pieces, each on its line; [method _show_term_lines] shows the rows scrolled to.
 func _fill_terms(pieces: Array) -> void:
 	var tops: Array[int] = []
@@ -393,13 +429,20 @@ func _fill_grade() -> void:
 		badge_rect.texture = badge.texture
 		badge_rect.position = Vector2(_layout.get_vector(ROOT + "vector:badge")) - drawn / 2.0
 		badge_rect.size = drawn
-	var lines: Array[String] = [
-		"%s: %s" % [CITIZEN, Citizenship.get_grade_name(grade)],
-		"%s %s" % [APPOINTED_BY, clerk_name],
-		NEW_RANK,
-	]
-	for index: int in lines.size():
-		(group.get_node("Line%d" % index) as UiText).text = lines[index]
+	var labels: Array[String] = [CITIZEN, APPOINTED_BY, NEW_RANK]
+	var values: Array[String] = [_town_name(town), clerk_name, Citizenship.get_grade_name(grade)]
+	var template: UiText = get_node(TERMS_GROUP).get_node(BOLD_PIECE)
+	for index: int in labels.size():
+		var label: UiText = group.get_node("Line%d" % index)
+		label.text = labels[index]
+		label.position = Vector2(GRADE_TEXT_X, GRADE_TEXT_TOPS[index])
+		var value: UiText = template.duplicate() as UiText
+		value.name = "Value%d" % index
+		value.font = Assets.ui_font(TERMS_SIZE, true, "arial", true)
+		value.text = values[index]
+		value.position = label.position + Vector2(0, GRADE_VALUE_DROP)
+		value.visible = true
+		group.add_child(value)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

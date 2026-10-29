@@ -219,3 +219,22 @@ func test_cash_shop_wheel_flips_pages() -> void:
 	stage.call(&"_gui_input", wheel)
 	stage.call(&"_gui_input", wheel)
 	assert_eq(stage.page, 0, "up: back, stopping at the first")
+
+
+## The grade update (characters.md 5 "Grade update (71) layout"): no town line, the body from (64, 72), and each badge
+## label over its bold value.
+func test_grade_update_layout() -> void:
+	var window: CitizenshipContractWindow = CitizenshipContractWindow.create(Citizenship.CONTRACT_GRADE_UPDATE)
+	window.town = Citizenship.HENESYS
+	window.grade = 3
+	window.clerk_name = "Arthur"
+	await UiFixtures.show(self, window)
+	assert_false((window.get_node(^"Content/Town") as CanvasItem).visible)
+	var values: Array[String] = []
+	for index: int in 3:
+		var label: UiText = window.get_node("Content/Grade/Line%d" % index)
+		var value: UiText = window.get_node("Content/Grade/Value%d" % index)
+		assert_eq(value.position, label.position + Vector2(0, 13))
+		values.append(value.text)
+	assert_eq(values, ["Henesys", "Arthur", "Helpful Stranger"])
+	assert_eq((window.get_node(^"Content/Grade/Line0") as UiText).position, Vector2(155, 180))
