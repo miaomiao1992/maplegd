@@ -256,3 +256,17 @@ func test_crafting_result_count_draws_over_the_icon() -> void:
 	await UiFixtures.show(self, window)
 	var icon_index: int = window.get_node(CraftingWindow.RESULT_ICON).get_index()
 	assert_gt(window.get_node(CraftingWindow.RESULT_COUNT).get_index(), icon_index)
+
+
+## The card's item tooltips check requirements against the viewer's own stats, not none (every one red; the user,
+## 2026-10-30).
+func test_character_card_tooltips_use_the_viewer_stats() -> void:
+	var window: CharacterInfoWindow = CharacterInfoWindow.create()
+	var stats := CharacterStats.new()
+	window.stats = stats
+	await UiFixtures.show(self, window)
+	var list: CharacterItemList = window.get_node(^"ItemList")
+	assert_eq(list.stats, stats, "given on opening")
+	var other := CharacterStats.new()
+	window.stats = other
+	assert_eq(list.stats, other, "and on a later change")

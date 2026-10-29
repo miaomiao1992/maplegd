@@ -55,6 +55,12 @@ var look: Array = []
 var items: Array = []
 ## Where the item list's tooltips go (the HUD's popups).
 var tool_tip_layer: Control
+## The viewer's own stats, for the item tooltips' requirement colors.
+var stats: CharacterStats:
+	set(value):
+		stats = value
+		if _item_list != null:
+			_item_list.stats = value
 ## The citizenship record text ([constant Citizenship.RECORD]), and whether any character of the account has
 ## citizenship (else the CITIZENSHIP button is disabled; live).
 var citizenship: String = ""
@@ -222,6 +228,7 @@ func _ready() -> void:
 	_item_list.name = "ItemList"
 	_item_list.items = items
 	_item_list.tool_tip_layer = tool_tip_layer
+	_item_list.stats = stats
 	_item_list.position = ITEM_LIST_AT
 	_item_list.visible = false
 	add_child(_item_list)

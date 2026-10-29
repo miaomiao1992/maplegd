@@ -25,6 +25,8 @@ const SCROLL: NodePath = ^"Scroll"
 var items: Array = []
 ## Where the hovered row's item tooltip goes (the HUD's popups; none: no tooltips).
 var tool_tip_layer: Control
+## The viewer's own stats: the tooltip's requirements turn red only where these fall short.
+var stats: CharacterStats
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
 var _first: int = 0
@@ -174,7 +176,7 @@ func _process(_delta: float) -> void:
 		str(entry),
 		entry,
 		{ },
-		null,
+		stats,
 		false,
 	)
 
