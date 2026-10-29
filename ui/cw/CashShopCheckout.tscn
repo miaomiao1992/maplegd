@@ -276,26 +276,6 @@ script = ExtResource("5_6ws31")
 text = "Final Cost"
 font = ExtResource("6_d5eod")
 
-[node name="Check" type="TextureRect" parent="Tail" unique_id=933372232]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 21.0
-offset_right = 80.0
-offset_bottom = 21.0
-mouse_filter = 2
-texture = SubResource("AtlasTexture_8")
-
-[node name="Currency" type="Control" parent="Tail" unique_id=1449989096]
-anchors_preset = 0
-offset_left = 105.0
-offset_top = 21.0
-offset_right = 465.0
-offset_bottom = 37.0
-mouse_filter = 2
-script = ExtResource("5_6ws31")
-text = "Maple Point"
-font = ExtResource("6_d5eod")
-
 [node name="Total" type="Control" parent="Tail" unique_id=1917905935]
 anchors_preset = 0
 offset_left = 229.0
