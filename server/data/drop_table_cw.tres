@@ -6000,6 +6000,11 @@ item_id = 4020002
 script = ExtResource("1_entry")
 item_id = 4020006
 
+[sub_resource type="Resource" id="Resource_ledger25"]
+script = ExtResource("1_entry")
+item_id = 4031118
+chance = 0.15
+
 [sub_resource type="Resource" id="Resource_whe0f"]
 script = ExtResource("2_mob")
 mob_id = 25
@@ -6007,7 +6012,7 @@ meso_chance = 0.65
 meso_min = 100
 meso_max = 100
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_vroap"), SubResource("Resource_jci1m"), SubResource("Resource_28akf"), SubResource("Resource_raqwl"), SubResource("Resource_ez52t"), SubResource("Resource_1hjii"), SubResource("Resource_gd0xc"), SubResource("Resource_qzqex"), SubResource("Resource_hix1t"), SubResource("Resource_68ywy")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_vroap"), SubResource("Resource_jci1m"), SubResource("Resource_28akf"), SubResource("Resource_raqwl"), SubResource("Resource_ez52t"), SubResource("Resource_1hjii"), SubResource("Resource_gd0xc"), SubResource("Resource_qzqex"), SubResource("Resource_hix1t"), SubResource("Resource_68ywy"), SubResource("Resource_ledger25")])
 
 [sub_resource type="Resource" id="Resource_ikvi6"]
 script = ExtResource("1_entry")
@@ -6050,6 +6055,7 @@ shown_in_meowdb_osmlib = true
 [sub_resource type="Resource" id="Resource_d3367"]
 script = ExtResource("1_entry")
 item_id = 4031118
+chance = 0.15
 community_up = 13
 community_down = 5
 
@@ -6144,6 +6150,11 @@ script = ExtResource("1_entry")
 item_id = 2041018
 community_up = 1
 
+[sub_resource type="Resource" id="Resource_ledger27"]
+script = ExtResource("1_entry")
+item_id = 4031118
+chance = 0.15
+
 [sub_resource type="Resource" id="Resource_jmdi1"]
 script = ExtResource("2_mob")
 mob_id = 27
@@ -6151,7 +6162,7 @@ meso_chance = 0.65
 meso_min = 100
 meso_max = 100
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_rszft"), SubResource("Resource_ft8um"), SubResource("Resource_v7g4f"), SubResource("Resource_u0mis"), SubResource("Resource_om7l6"), SubResource("Resource_lykdo"), SubResource("Resource_fyvwk"), SubResource("Resource_wsnz1"), SubResource("Resource_xl4s2"), SubResource("Resource_o8gkl")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_rszft"), SubResource("Resource_ft8um"), SubResource("Resource_v7g4f"), SubResource("Resource_u0mis"), SubResource("Resource_om7l6"), SubResource("Resource_lykdo"), SubResource("Resource_fyvwk"), SubResource("Resource_wsnz1"), SubResource("Resource_xl4s2"), SubResource("Resource_o8gkl"), SubResource("Resource_ledger27")])
 
 [sub_resource type="Resource" id="Resource_b4rbz"]
 script = ExtResource("1_entry")
@@ -6189,6 +6200,11 @@ gms_item = 4020001
 item_map = "meowdb-pair"
 shown_in_meowdb_osmlib = true
 
+[sub_resource type="Resource" id="Resource_ledger28"]
+script = ExtResource("1_entry")
+item_id = 4031118
+chance = 0.15
+
 [sub_resource type="Resource" id="Resource_9w93g"]
 script = ExtResource("2_mob")
 mob_id = 28
@@ -6196,7 +6212,7 @@ meso_chance = 0.65
 meso_min = 100
 meso_max = 100
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_b4rbz"), SubResource("Resource_95u09"), SubResource("Resource_sycd9"), SubResource("Resource_7pesv")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_b4rbz"), SubResource("Resource_95u09"), SubResource("Resource_sycd9"), SubResource("Resource_7pesv"), SubResource("Resource_ledger28")])
 
 [sub_resource type="Resource" id="Resource_o8t0t"]
 script = ExtResource("1_entry")
