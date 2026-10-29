@@ -839,6 +839,7 @@ func _check_line_at(at: Vector2) -> int:
 func _close_details() -> void:
 	info_window.visible = false
 	_selected = -1
+	_save_detail()
 	redraw()
 
 
@@ -861,6 +862,7 @@ func show_quest_detail(quest_id: int) -> void:
 			_open_selected()
 			return
 	info_window.show_quest(Assets.quest(quest_id), _tab, quests.records, text_context.call())
+	_save_detail()
 
 
 ## Opens (or refreshes) the detail panel on the selected row.
@@ -874,3 +876,21 @@ func _open_selected() -> void:
 
 func _show_info(row: Row) -> void:
 	info_window.show_quest(Assets.quest(row.quest_id), _tab, quests.records, text_context.call())
+	_save_detail()
+
+
+## The quest whose detail is open (0 for none): saved as the window's option (uiOpt6), so the next session opens it
+## again (the user, 2026-10-29). Closing the list keeps it; only BtDetail closes it for good.
+func get_saved_option() -> Variant:
+	return info_window.quest.id if info_window.visible and info_window.quest != null else 0
+
+
+func apply_saved_option(value: Variant) -> void:
+	if value == null or int(value) <= 0 or quests == null or Assets.quest(int(value)) == null:
+		return
+	show_quest_detail(int(value))
+
+
+func _save_detail() -> void:
+	if get_parent() != null:
+		WindowPlacement.save_option(WindowPlacement.Id.QUEST, get_saved_option(), WindowPlacement.get_screen(self))

@@ -52,17 +52,11 @@ func _open_quest_window() -> QuestWindow:
 
 func test_quest_tabs_look() -> void:
 	var window: QuestWindow = await _open_quest_window()
-	for tab: int in [
-		QuestWindow.Tab.AVAILABLE,
-		QuestWindow.Tab.IN_PROGRESS,
-		QuestWindow.Tab.COMPLETED,
-	]:
+	for tab: int in [QuestWindow.Tab.AVAILABLE, QuestWindow.Tab.IN_PROGRESS, QuestWindow.Tab.COMPLETED]:
 		if tab != QuestWindow.Tab.AVAILABLE:
 			window.cycle_tab(1)
 			await wait_process_frames(1)
-		var masks: Array[Rect2i] = (
-			IN_PROGRESS_ROW_ICONS if tab == QuestWindow.Tab.IN_PROGRESS else ROW_ICONS
-		)
+		var masks: Array[Rect2i] = (IN_PROGRESS_ROW_ICONS if tab == QuestWindow.Tab.IN_PROGRESS else ROW_ICONS)
 		assert_snapshot("ui/quests/tab_%d" % tab, UiHelpers.summarize(window, masks))
 
 
@@ -95,11 +89,7 @@ func test_quest_helper_look() -> void:
 
 
 func test_minimap_states() -> void:
-	for state: MinimapWindow.State in [
-		MinimapWindow.State.MAX,
-		MinimapWindow.State.MIN,
-		MinimapWindow.State.TITLE,
-	]:
+	for state: MinimapWindow.State in [MinimapWindow.State.MAX, MinimapWindow.State.MIN, MinimapWindow.State.TITLE]:
 		var minimap: MinimapWindow = MinimapWindow.create()
 		minimap.set_state(state)
 		minimap.get_user_position = func() -> Vector2i:
@@ -110,3 +100,17 @@ func test_minimap_states() -> void:
 		assert_eq(minimap.state, state)
 		var summary: String = "size %dx%d\n" % [minimap.size.x, minimap.size.y]
 		assert_snapshot("ui/minimap/henesys_%d" % state, summary + UiHelpers.summarize(minimap))
+
+
+## The open detail is the window's saved option, so the next session opens it again; BtDetail clears it (the user,
+## 2026-10-29).
+func test_open_detail_is_remembered() -> void:
+	var window: QuestWindow = await _open_quest_window()
+	window.show_quest_detail(STARTED_QUEST)
+	assert_eq(window.get_saved_option(), STARTED_QUEST)
+	var next_session: QuestWindow = await _open_quest_window()
+	next_session.apply_saved_option(STARTED_QUEST)
+	assert_true(next_session.info_window.visible, "opened again")
+	assert_eq(next_session.info_window.quest.id, STARTED_QUEST)
+	next_session.call(&"_close_details")
+	assert_eq(next_session.get_saved_option(), 0)
