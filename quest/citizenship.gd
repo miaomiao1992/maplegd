@@ -79,6 +79,12 @@ static func get_required_contribution(grade: int) -> int:
 	return (grade + 4) * (250 * grade - 250) + (500 if grade == MAX_GRADE else 0)
 
 
+## The most contribution a grade-[param grade] citizen can hold: the next grade's requirement (the top grade's own
+## at grade 10); more is lost until a promotion (the user, live 2026-10-29).
+static func get_max_contribution(grade: int) -> int:
+	return get_required_contribution(mini(maxi(grade, 1) + 1, MAX_GRADE))
+
+
 ## Whether a grade-[param grade] citizen at [param level] with [param contribution] may be promoted.
 static func can_promote(grade: int, level: int, contribution: int) -> bool:
 	return (

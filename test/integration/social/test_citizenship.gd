@@ -71,6 +71,23 @@ func test_contribution_goes_to_the_active_town_with_its_effect() -> void:
 	)
 
 
+## Contribution stops at the next grade's requirement until a promotion (the user, live 2026-10-29).
+func test_contribution_stops_at_the_grade_maximum() -> void:
+	ServerCitizenship.join(ann, HENESYS)
+	var top: int = Citizenship.get_required_contribution(2)
+	ServerCitizenship.add_contribution(ann, top - 10)
+	Harness.take(ann)
+	ServerCitizenship.add_contribution(ann, 50)
+	assert_eq(int(ServerCitizenship.get_town(ann.character, HENESYS)["contribution"]), top)
+	assert_eq(
+		Harness.with_op(Harness.take(ann), Packet.USER_EFFECT),
+		[UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, HENESYS, 10)],
+		"the line shows what was taken in",
+	)
+	ServerCitizenship.add_contribution(ann, 50)
+	assert_eq(Harness.with_op(Harness.take(ann), Packet.USER_EFFECT), [], "nothing more while full")
+
+
 func test_contribution_needs_a_joined_town_and_a_positive_amount() -> void:
 	ServerCitizenship.add_contribution(ann, 25)
 	assert_eq(record(), "")
@@ -122,10 +139,7 @@ func test_renouncing_banks_the_town() -> void:
 	ServerCitizenship.join(ann, KERNING)
 	ServerCitizenship.renounce(ann)
 	assert_eq(ServerCitizenship.get_active_town(ann.character), 0)
-	assert_eq(
-		int(ServerCitizenship.get_town(ann.character, KERNING)["state"]),
-		Citizenship.INACTIVE,
-	)
+	assert_eq(int(ServerCitizenship.get_town(ann.character, KERNING)["state"]), Citizenship.INACTIVE)
 	assert_true(ServerCitizenship.has_joined(record()))
 	assert_false(ServerCitizenship.has_joined(""))
 
@@ -165,10 +179,7 @@ func test_grade_tables() -> void:
 
 
 func test_contribution_reward_formulas() -> void:
-	var formula: Dictionary = {
-		"town": 1,
-		"amountFormula": "100 + ( ( citizenshipGrade - 1 ) x 25 )",
-	}
+	var formula: Dictionary = { "town": 1, "amountFormula": "100 + ( ( citizenshipGrade - 1 ) x 25 )" }
 	assert_eq(Citizenship.get_reward(formula, 1), 100)
 	assert_eq(Citizenship.get_reward(formula, 5), 200)
 	assert_eq(Citizenship.get_reward({ "amount": 40 }, 9), 40)

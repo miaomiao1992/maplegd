@@ -59,8 +59,8 @@ static func set_town(session: ClientSession, town: int, fields: Dictionary) -> v
 	session.send_to_client(QuestPackets.quest_ex(Citizenship.RECORD, character.quests.ex[Citizenship.RECORD]))
 
 
-## Adds [param amount] contribution to [param town] (the active town when 0): the line and effect 83. Nothing for
-## a town the character never joined.
+## Adds [param amount] contribution to [param town] (the active town when 0): the line and effect 83, up to the
+## grade's maximum ([method Citizenship.get_max_contribution]). Nothing for a town the character never joined.
 static func add_contribution(session: ClientSession, amount: int, town: int = 0) -> void:
 	if amount <= 0:
 		return
@@ -69,8 +69,13 @@ static func add_contribution(session: ClientSession, amount: int, town: int = 0)
 	var record: Dictionary = get_town(session.character, town)
 	if town == 0 or int(record["state"]) == Citizenship.NEVER:
 		return
-	set_town(session, town, { "contribution": int(record["contribution"]) + amount })
-	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, town, amount))
+	var held: int = int(record["contribution"])
+	var total: int = mini(held + amount, maxi(Citizenship.get_max_contribution(int(record["grade"])), held))
+	if total <= held:
+		return
+	set_town(session, town, { "contribution": total })
+	# The line shows what was taken in (M).
+	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GET, town, total - held))
 
 
 ## Joins [param town] (grade 1), or comes back to it with its banked grade and contribution; any other active town
