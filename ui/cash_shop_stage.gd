@@ -34,12 +34,14 @@
 ##   and its 5 buttons; a pick shows layer:preview_backN, index 0 each visit); zoom (while the picker is closed)
 ##   opens layer:zoom_frame with zoomIn / zoomOut, a 2× magnify of the head (head point − magOffset (0, 26)). The
 ##   chat box (chatinput, Enter or "chat") puts a balloon over the character for 5 s in its own style, local only.
-##   playAction plays every action of the body in order as one-time actions (not the walk / stand / alert / prone /
-##   fly / jump / sit / ladder / rope ones), each its whole length; stopAction (shown meanwhile) stops. The
-##   character and its pet animate. The pane is a small field (UI/CashShopPreview.img, converted to
+##   playAction loops the worn weapon's actions in its file order (not walk1 / walk2 / stand1 / stand2 / alert /
+##   proneStab / prone / fly / jump / sit / ladder / rope) as one-time actions at normal speed, no gap, no sound, the
+##   facing kept, until stopAction (shown meanwhile) or a look change stops it; it starts only standing on the floor
+##   with no action playing (login-and-channels.md Preview pane "Play / Stop"). The character and its pet animate. The pane is a small field (UI/CashShopPreview.img, converted to
 ##   map/cash_shop_preview.tres: a foothold x 184–436 at y 250, a ladder at x 370): the character starts at its "sp"
-##   portal and walks, climbs and jumps with the movement keys and swings its weapon once with the attack key (not
-##   while typing in the chat box; M); the pet follows it as in the field ([PetMovementController], [PetView]).
+##   portal and walks, climbs and jumps with the movement keys and swings its weapon with the attack key (a bow or
+##   crossbow shoots, no arrow; a held key swings again once a swing ends; not while playing, typing, acting or
+##   climbing), with its sound; the pet follows it as in the field ([PetMovementController], [PetView]).
 ## The dialogs and templates of the image (saleEntry, checkOut, sendGift, …) stay hidden; their own scripts use them.
 class_name CashShopStage
 extends Control
@@ -138,7 +140,20 @@ const SPAWN_SEARCH_RISE: int = 60
 ## The body actions playAction skips (by prefix).
 ## playAction's tooltip.
 const PLAY_TIP: String = "View an equipped item's graphic by attacking."
-const SKIPPED_ACTIONS: Array[String] = ["walk", "stand", "alert", "prone", "fly", "jump", "sit", "ladder", "rope"]
+const SKIPPED_ACTIONS: Array[String] = [
+	"walk1",
+	"walk2",
+	"stand1",
+	"stand2",
+	"alert",
+	"proneStab",
+	"prone",
+	"fly",
+	"jump",
+	"sit",
+	"ladder",
+	"rope",
+]
 
 var catalog: CashShopData
 var tab: int = 0
@@ -206,9 +221,11 @@ var _wanted_pet_id: int = 0
 var _pet_controller: PetMovementController
 var _pet_view: PetView
 ## playAction's queue (the body's actions still to play); empty when idle.
-var _play_queue: Array[StringName] = []
-## playAction's list is playing (its last action included); an attack key swing alone isn't.
-var _playing_list: bool = false
+## playAction's looping list (empty while stopped) and the next one in it.
+var _play_list: Array[StringName] = []
+var _play_index: int = 0
+## The look and pet last shown: a change stops playAction.
+var _shown_look: Array = []
 var _locker_shown: Array[Dictionary] = []
 var _inventory_shown: Array[Dictionary] = []
 
@@ -824,12 +841,17 @@ func _show_preview() -> void:
 		tag.lines = NameTag.character_lines(stats.character_name)
 		tag.style = int(get_tag_style.call())
 	var avatar: Avatar = preview.get_node(^"View/Avatar")
-	avatar.wear(get_preview_look())
-	avatar.show_action(avatar.stand_action, true)
+	var look: Array = get_preview_look()
 	var pet_id: int = get_pet.call() if preview_pet < 0 else preview_pet
 	var has_pet: bool = pet_id != 0
 	if pet_hidden:
 		pet_id = 0
+	# A look change (a try-on, a removal, Reset, Remove All, pet on / off) stops playAction.
+	if [look, pet_id] != _shown_look:
+		_shown_look = [look, pet_id]
+		_play_list.clear()
+		avatar.wear(look)
+		avatar.show_action(avatar.stand_action, true)
 	var data: PetData = Assets.pet(pet_id) if pet_id != 0 else null
 	var pet: SpriteAnimationPlayer = preview.get_node(^"View/Pet")
 	pet.animation = data.animations.get(&"stand0") if data != null else null
@@ -1039,7 +1061,7 @@ func _connect_preview() -> void:
 		"button_chat": _send_chat,
 		"button_playAction": _start_playing,
 		"button_stopAction": func() -> void:
-			_play_queue.clear(),
+			_play_list.clear(),
 	}
 	for index: int in BACKGROUNDS:
 		buttons["button_preview_back%d" % index] = func() -> void:
@@ -1091,20 +1113,30 @@ func _say(speaker: Node2D, text: String, style: String, height: float) -> void:
 	speaker.set_meta(&"balloon", balloon)
 
 
-## playAction: the body's actions in order, skipping the moving / resting ones.
+## playAction: the worn weapon's actions in order, skipping the moving / resting ones, looped. Only standing on the
+## floor with no action playing; otherwise it just stops.
 func _start_playing() -> void:
 	var avatar: Avatar = get_node(^"preview/View/Avatar")
-	_play_queue.clear()
-	if avatar.parts.is_empty():
+	_play_list.clear()
+	_play_index = 0
+	var weapon: AvatarPartData = _get_weapon(avatar)
+	if weapon == null or avatar.is_playing_once():
 		return
-	for action_name: Variant in avatar.parts[0].actions:
-		var shown: String = str(action_name)
-		if not SKIPPED_ACTIONS.any(
-			func(prefix: String) -> bool:
-				return shown.begins_with(prefix),
-		):
-			_play_queue.append(StringName(shown))
-	_playing_list = not _play_queue.is_empty()
+	if _walker != null:
+		var still: bool = MoveAction.get_action(_walker.move_action) in [MoveAction.STAND, MoveAction.ALERT]
+		if _walker.foothold == null or _walker.input_x != 0 or not still:
+			return
+	for action_name: Variant in weapon.actions:
+		if str(action_name) not in SKIPPED_ACTIONS:
+			_play_list.append(StringName(action_name))
+
+
+static func _get_weapon(avatar: Avatar) -> AvatarPartData:
+	var weapon: AvatarPartData = null
+	for part: AvatarPartData in avatar.parts:
+		if EquipSlots.is_weapon(part.id):
+			weapon = part
+	return weapon
 
 
 ## The preview field (its footholds and ladder) with the character at its "sp" portal.
@@ -1126,7 +1158,7 @@ func _start_walker() -> void:
 ## One frame of the preview's character: its input (none while typing or acting), physics, action and place.
 func _walk(avatar: Avatar, elapsed_ms: int) -> void:
 	var typing: bool = (get_node(^"preview/ChatInput") as LineEdit).has_focus()
-	if typing or avatar.is_playing_once() or not _play_queue.is_empty():
+	if typing or avatar.is_playing_once() or not _play_list.is_empty():
 		_walker.set_input(0, 0)
 	else:
 		_walker.set_input(
@@ -1135,10 +1167,10 @@ func _walk(avatar: Avatar, elapsed_ms: int) -> void:
 		)
 		if Input.is_action_just_pressed(&"jump"):
 			_walker.press_jump(false)
-		elif Input.is_action_just_pressed(&"attack") and _walker.foothold != null:
+		elif Input.is_action_pressed(&"attack") and _walker.foothold != null:
 			_swing(avatar)
 	_walker.work(elapsed_ms)
-	if not avatar.is_playing_once() and _play_queue.is_empty():
+	if not avatar.is_playing_once() and _play_list.is_empty():
 		avatar.show_move_action(_walker.move_action)
 	var view: Control = get_node(^"preview/View")
 	var at := Vector2(roundf(_walker.x), roundf(_walker.y)) - view.position
@@ -1177,21 +1209,25 @@ func _walk_pet(elapsed_ms: int) -> void:
 		_pet_view.tick(elapsed_ms)
 
 
-## The attack key: the weapon's swing once (no targets in the preview).
+## The attack key: a swing of the weapon (no targets in the preview): a bow or crossbow shoots (no arrow), any
+## other weapon (a claw too) swings a random melee action, proneStab when prone, with the weapon's sound.
 func _swing(avatar: Avatar) -> void:
-	var weapon: AvatarPartData = null
-	for part: AvatarPartData in avatar.parts:
-		if EquipSlots.is_weapon(part.id):
-			weapon = part
+	var weapon: AvatarPartData = _get_weapon(avatar)
 	if weapon == null:
 		return
-	var action: int = WeaponAttack.choose_action(
-		weapon,
-		MoveAction.get_action(_walker.move_action) == MoveAction.PRONE,
-		randi(),
+	var type: WeaponAttack.WeaponType = WeaponAttack.get_weapon_type(weapon.id)
+	var prone: bool = MoveAction.get_action(_walker.move_action) == MoveAction.PRONE
+	var action: int = (
+		WeaponAttack.choose_shoot_action(weapon, randi())
+		if type in [WeaponAttack.WeaponType.BOW, WeaponAttack.WeaponType.CROSSBOW]
+		else WeaponAttack.choose_action(weapon, prone, randi())
 	)
-	if action >= 0:
-		avatar.play_once(WeaponAttack.get_action_name(action), MoveAction.is_facing_left(_walker.move_action))
+	if action < 0:
+		return
+	avatar.play_once(WeaponAttack.get_action_name(action), MoveAction.is_facing_left(_walker.move_action))
+	var sfx: String = str(weapon.info.get("sfx", ""))
+	if not sfx.is_empty():
+		Sfx.play(self, "Weapon/%s/Attack" % sfx)
 
 
 func _process(delta: float) -> void:
@@ -1200,14 +1236,12 @@ func _process(delta: float) -> void:
 		return
 	if _walker == null:
 		_start_walker()
-	var playing: bool = not _play_queue.is_empty()
+	var playing: bool = not _play_list.is_empty()
 	if playing and not avatar.is_playing_once():
-		avatar.play_once(
-			_play_queue.pop_front(),
-			(MoveAction.is_facing_left(_walker.move_action)
-				if _walker != null
-				else true),
-		)
+		# The character's own facing, never turned.
+		var facing_left: bool = MoveAction.is_facing_left(_walker.move_action) if _walker != null else true
+		avatar.play_once(_play_list[_play_index % _play_list.size()], facing_left)
+		_play_index += 1
 	_walk_ms += delta * 1000.0
 	var elapsed: int = int(_walk_ms)
 	_walk_ms -= elapsed
@@ -1218,9 +1252,7 @@ func _process(delta: float) -> void:
 		avatar.show_action(avatar.stand_action, true)
 	avatar.advance(elapsed, _walker != null and _walker.input_y != 0)
 	var preview: Control = get_node(^"preview")
-	if _play_queue.is_empty() and not avatar.is_playing_once():
-		_playing_list = false
-	(preview.get_node(^"button_playAction") as CanvasItem).visible = not _playing_list
+	(preview.get_node(^"button_playAction") as CanvasItem).visible = _play_list.is_empty()
 	(preview.get_node(^"button_stopAction") as CanvasItem).visible = not (
 		preview.get_node(^"button_playAction") as CanvasItem
 	).visible
