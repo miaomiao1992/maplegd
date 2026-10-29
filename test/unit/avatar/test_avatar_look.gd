@@ -14,10 +14,7 @@ const COAT: int = 1040002
 
 
 func test_base_parts_follow_the_skin_and_default_face_and_hair() -> void:
-	assert_eq(
-		AvatarLook.get_base_parts({ }),
-		[["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]],
-	)
+	assert_eq(AvatarLook.get_base_parts({ }), [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]])
 	assert_eq(
 		AvatarLook.get_base_parts({ "skin": 3, "face": 21001, "hair": 31002 }),
 		[["", 2003], ["", 12003], ["Face", 21001], ["Hair", 31002]],
@@ -37,10 +34,7 @@ func test_worn_parts() -> void:
 			-14: [PET_EQUIP, 1, { }],
 			3: [CAP, 1, { }],
 		},
-		ItemData.Tab.DECO: {
-			-(EquipSlots.CASH_OFFSET + 1): [CASH_CAP, 1, { }],
-			2: [CASH_CAP, 1, { }],
-		},
+		ItemData.Tab.DECO: { -(EquipSlots.CASH_OFFSET + 1): [CASH_CAP, 1, { }], 2: [CASH_CAP, 1, { }] },
 	}
 	var worn: Array = AvatarLook.get_worn_parts(tabs)
 	assert_does_not_have(worn, ["Cap", CAP], "covered by the cash cap")
@@ -54,10 +48,7 @@ func test_worn_parts() -> void:
 func test_build_is_base_then_worn() -> void:
 	var tabs: Dictionary = { ItemData.Tab.EQUIP: { -11: [SWORD, 1, { }] } }
 	var appearance: Dictionary = { "skin": 1, "face": 20001, "hair": 30001 }
-	assert_eq(
-		AvatarLook.build(appearance, tabs),
-		AvatarLook.get_base_parts(appearance) + [["Weapon", SWORD]],
-	)
+	assert_eq(AvatarLook.build(appearance, tabs), AvatarLook.get_base_parts(appearance) + [["Weapon", SWORD]])
 
 
 ## B10: the login server's character entry draws the same look as the game.
@@ -104,3 +95,13 @@ func test_chat_types() -> void:
 		],
 		[0, 1, 2, 3, 6, 9, 10, 11, 12, 13, 15, 31, 37],
 	)
+
+
+## A canvas's integer "z" is the client's z itself: zmap's names are −1 (front-most) … −N, so 0 draws over every
+## named layer (the Inferno Horns' swing frames went behind the character).
+func test_integer_z_draws_over_named_layers() -> void:
+	var layers: AvatarLayerData = Assets.avatar_layers()
+	var front: int = layers.get_priority(StringName(layers.order[0]))
+	assert_gt(layers.get_priority(&"0"), front, "z 0 is over the front-most named layer")
+	assert_eq(layers.get_priority(&"-1"), front, "z -1 is the front-most named layer")
+	assert_eq(layers.get_priority(&"noSuchLayer"), -1, "an unknown name stays at the back")
