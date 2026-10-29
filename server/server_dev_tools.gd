@@ -123,8 +123,8 @@ static func _spawn(session: ClientSession, mob_id: int, count: int) -> void:
 		field.spawn_mob(mob_id, x, y, foothold, index % 2 == 0, -1, MobPackets.APPEAR_REGEN)
 
 
-## Makes [param count] of item [param item_id] (equips with their highest stat rolls when [param best]): into the
-## inventory, or dropped at the character's feet when [param drop] (or when they don't fit).
+## Makes [param count] of item [param item_id] (equips with their clean stats, their highest rolls when [param best]):
+## into the inventory, or dropped at the character's feet when [param drop] (or when they don't fit).
 static func _make_item(
 	server: GameServer,
 	session: ClientSession,
@@ -144,7 +144,8 @@ static func _make_item(
 	var per_piece: int = 1 if pieces > 1 else count
 	for index: int in pieces:
 		var stats: Dictionary = (
-			EquipSlots.make_stats(item.info, server.random if not best else null, best) if equip else { }
+			# Unrolled: the template's clean stats (the user, 2026-10-29), or the top of each roll with "best".
+			EquipSlots.make_stats(item.info, null, best) if equip else { }
 		)
 		if not drop:
 			var changed: Dictionary = character.inventory.add(item_id, per_piece, item.get_slot_max(), stats)

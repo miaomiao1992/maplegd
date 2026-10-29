@@ -255,6 +255,11 @@ func test_dev_spawn_and_item() -> void:
 	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 1302000, "count": 2, "drop": true }))
 	harness.step(admin)
 	assert_eq(admin.field.drops.size(), 2, "equips one per piece, dropped")
+	# An equip comes unrolled, with the template's stats (the user, 2026-10-29).
+	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 1302000, "count": 1 }))
+	harness.step(admin)
+	var made: Dictionary = (admin.character.inventory.tabs[ItemData.Tab.EQUIP] as Dictionary).values()[0][2]
+	assert_eq(made, EquipSlots.make_stats(Assets.item(1302000).info), "clean stats")
 
 
 func test_dev_quest_and_slots() -> void:
