@@ -399,7 +399,7 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 
 ## Opens the citizenship window for the Character Info window's character: part of the card, 317 px right of it and
 ## top-aligned where the item list goes (measured; it moves with the card and replaces the item list; the user,
-## 2026-10-29). Esc closes it.
+## 2026-10-29). Esc closes the card with it, in one press.
 func show_citizenship_info() -> void:
 	if citizenship_info_window == null:
 		citizenship_info_window = CitizenshipInfoWindow.create()
@@ -408,11 +408,6 @@ func show_citizenship_info() -> void:
 		citizenship_info_window.drag_height = 0.0
 		character_info_window.attach_side_panel(citizenship_info_window)
 		citizenship_info_window.close_requested.connect(
-			func() -> void:
-				citizenship_info_window.visible = false,
-		)
-		_hud.escape_stack.track(
-			citizenship_info_window,
 			func() -> void:
 				citizenship_info_window.visible = false,
 		)

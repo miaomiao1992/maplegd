@@ -284,6 +284,12 @@ func get_citizenship_records() -> Dictionary:
 ## Takes [param panel] (the citizenship window) as part of the card, at the item list's place.
 func attach_side_panel(panel: Control) -> void:
 	side_panel = panel
+	# Closing the card closes it too (it isn't a window of its own for Esc).
+	visibility_changed.connect(
+		func() -> void:
+			if not visible and is_instance_valid(panel):
+				panel.visible = false,
+	)
 	if panel.get_parent() != self:
 		if panel.get_parent() != null:
 			panel.get_parent().remove_child(panel)

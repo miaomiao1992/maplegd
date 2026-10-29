@@ -183,6 +183,9 @@ func test_citizenship_panel_rides_with_the_card() -> void:
 	window.call(&"_on_button", "showCitizenship")
 	window.call(&"_on_button", "showCitizenship")
 	assert_false(panel.visible, "the button closes it again")
+	window.call(&"_on_button", "showCitizenship")
+	window.visible = false
+	assert_false(panel.visible, "closing the card (one Esc) closes it too")
 
 
 ## The context bar's Mesos box shows the character's mesos (the user's nodes, 2026-10-29).
