@@ -53,8 +53,13 @@ const ITEM_REQ_DESCRIPTION_Y: float = 47.0
 ## "Cooldown: %d sec" (SP 891) after the description of items with a use cooldown.
 const COOLDOWN_LINE: String = "Cooldown: %d sec"
 const COOLDOWN_COLOR := UiColors.HIGHLIGHT
-## A bought item's end (SP 887; its data's "expire", unix ms; the date format is M) and the ended one (SP 890).
+## A bought item's end (SP 887; its data's "expire", unix ms; the date format is M) and the ended one (SP 890). It is
+## a centered header line under the name and the flags, before the icon block (ui-drawing.md "Expiry line"): white
+## for items, 16 px down (the REQ LEV row 20); #FFEFCE for equips.
 const USABLE_UNTIL: String = "Usable Until: %s UTC"
+const EXPIRY_PITCH: float = 16.0
+const EXPIRY_REQ_PITCH: float = 20.0
+const EQUIP_EXPIRY := Color8(0xFF, 0xEF, 0xCE)
 ## A pet's lines (pets.md "The pet tooltip"; SP 957, 943, 941, 942, 944-947).
 const PET_NAME_LINE: String = "%s (%s)"
 const PET_ORANGE := Color8(0xFF, 0x8A, 0x18)
@@ -247,6 +252,8 @@ var _pet_rows: Array[Array] = []
 ## A non-equip item's flag lines (not a pet's: its rows above take them).
 var _flag_rows: Array[String] = []
 var _flags: String = ""
+## The expiry header line ("" without one).
+var _until: String = ""
 var _lines: Array[Array] = []
 var _description: Array[Array] = []
 ## The dye line (SP 6177, after a blank line) and its preview's band height (0 for none).
@@ -391,6 +398,7 @@ func lay_out() -> void:
 	elif int(item.info.get("cash", 0)) != 0 and not flags.has(UNTRADABLE):
 		flags.append(UNTRADABLE)
 	_flags = ", ".join(flags)
+	_until = get_usable_until(instance)
 	_lines.clear()
 	var family: int = EquipSlots.get_family(item.id)
 	if CATEGORIES.has(family):
@@ -415,9 +423,6 @@ func lay_out() -> void:
 	if int(item.info.get(EquipSlots.UPGRADE_SLOTS, 0)) != 0 and int(item.info.get("exceptUpgrade", 0)) == 0:
 		var left: int = int(instance.get(EquipSlots.UPGRADE_SLOTS, item.info[EquipSlots.UPGRADE_SLOTS]))
 		_lines.append([["Remaining Enhancements: ", LABEL, _font], [str(left), WHITE, _bold]])
-	var until: String = get_usable_until(instance)
-	if not until.is_empty():
-		_lines.append([[until, WHITE, _font]])
 	_description.clear()
 	if not item.description.is_empty():
 		_description = _wrap_item(item.description, WHITE, _font, 12, DESCRIPTION_RIGHT - DESCRIPTION_X)
@@ -527,7 +532,10 @@ func _lay_out_dye() -> void:
 
 ## Where the icon block starts: under the name and the flag line.
 func _get_icon_top() -> float:
-	return LINE_AREA + NAME_LINE * _name_lines.size() + (FLAG_LINE if not _flags.is_empty() else 0.0)
+	return (
+		LINE_AREA + NAME_LINE * _name_lines.size() + (FLAG_LINE if not _flags.is_empty() else 0.0)
+		+ (FLAG_LINE if not _until.is_empty() else 0.0)
+	)
 
 
 func _lay_out_item(name_text: String) -> void:
@@ -543,9 +551,7 @@ func _lay_out_item(name_text: String) -> void:
 	var text: String = item.description
 	var wrap_width: float = width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x
 	var dead: bool = pet != null and not instance.is_empty() and Pets.is_dead(instance)
-	var until: String = get_usable_until(instance) if pet == null else ""
-	if not until.is_empty():
-		_description.append_array(_wrap_item(until, WHITE, _font, 12, wrap_width))
+	_until = get_usable_until(instance) if pet == null else ""
 	_pet_rows.clear()
 	_flag_rows.clear()
 	if pet == null:
@@ -735,6 +741,18 @@ func _add_equip() -> void:
 			12,
 			FLAG,
 		)
+	if not _until.is_empty():
+		var until_width: float = _font.get_string_size(_until, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		_add_text(
+			_until,
+			Vector2(
+				floorf((EQUIP_WIDTH - until_width) / 2.0),
+				LINE_AREA + NAME_LINE * _name_lines.size() + (FLAG_LINE if not _flags.is_empty() else 0.0),
+			),
+			_font,
+			12,
+			EQUIP_EXPIRY,
+		)
 	var y0: float = _get_icon_top()
 	_add_icon_base(Vector2(ICON_BASE_X, y0))
 	_add_requirements(y0)
@@ -790,28 +808,38 @@ func _add_item() -> void:
 			12,
 			PET_ORANGE,
 		)
+	if not _until.is_empty():
+		var until_width: float = _font.get_string_size(_until, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		_add_text(
+			_until,
+			Vector2(floorf((size.x - until_width) / 2.0), PET_ROWS_TOP + FLAG_ROW_PITCH * _flag_rows.size()),
+			_font,
+			12,
+			WHITE,
+		)
 	_add_icon_base(ITEM_ICON_BASE + shift)
 	var required: int = int(item.info.get("reqLevel", 0))
 	var description_at: Vector2 = ITEM_DESCRIPTION + shift
 	if required > 0:
 		# Red when the character's level is short.
 		var glyph_set: String = "Cannot" if required > _get_have("reqLEV") else "Can"
-		_add_glyph(glyph_set, "reqLEV", ITEM_REQ_AT + Vector2(0, FLAG_ROW_PITCH * _flag_rows.size()))
+		var req_y: float = (
+			ITEM_REQ_AT.y + FLAG_ROW_PITCH * _flag_rows.size() + (EXPIRY_REQ_PITCH if not _until.is_empty() else 0.0)
+		)
+		_add_glyph(glyph_set, "reqLEV", Vector2(ITEM_REQ_AT.x, req_y))
 		var x: float = ITEM_REQ_DIGITS_X
 		for digit: String in str(required):
-			x += (
-				_add_glyph(glyph_set, digit, Vector2(x, ITEM_REQ_AT.y + FLAG_ROW_PITCH * _flag_rows.size()))
-				+ REQ_DIGIT_GAP
-			)
+			x += _add_glyph(glyph_set, digit, Vector2(x, req_y)) + REQ_DIGIT_GAP
 		description_at.y = ITEM_REQ_DESCRIPTION_Y + shift.y
 	_add_description(description_at)
 
 
-## How far a pet's title rows, or another item's flag lines, push the icon block and the description down (0
-## without them).
+## How far a pet's title rows, or another item's flag lines and expiry line, push the icon block and the
+## description down (0 without them).
 func _get_pet_shift() -> float:
-	if not _flag_rows.is_empty():
-		return FLAG_ROW_PITCH * _flag_rows.size()
+	var expiry: float = EXPIRY_PITCH if not _until.is_empty() else 0.0
+	if not _flag_rows.is_empty() or expiry > 0.0:
+		return FLAG_ROW_PITCH * _flag_rows.size() + expiry
 	if _pet_rows.is_empty():
 		return 0.0
 	return PET_ROWS_TOP + PET_ROW_PITCH * _pet_rows.size() - ITEM_ICON_BASE.y

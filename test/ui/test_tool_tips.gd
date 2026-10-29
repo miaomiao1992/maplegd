@@ -57,18 +57,11 @@ func test_item_tool_tip_per_kind() -> void:
 		var data: Dictionary = { }
 		if entry.size() > 2:
 			data = entry[2]
-		var tip: ItemToolTip = ItemToolTip.show_item(
-			Assets.item(item_id),
-			data,
-			_character["stats"],
-		)
+		var tip: ItemToolTip = ItemToolTip.show_item(Assets.item(item_id), data, _character["stats"])
 		await _show(tip)
 		assert_gt(tip.size.x, 0.0, "%d has a width" % item_id)
 		var summary: String = "size %dx%d\n" % [tip.size.x, tip.size.y]
-		assert_snapshot(
-			"ui/tool_tips/item_" + ITEM_CASES[item_id],
-			summary + UiHelpers.summarize(tip),
-		)
+		assert_snapshot("ui/tool_tips/item_" + ITEM_CASES[item_id], summary + UiHelpers.summarize(tip))
 
 
 func test_item_tool_tip_names_the_item() -> void:
@@ -80,11 +73,7 @@ func test_item_tool_tip_names_the_item() -> void:
 func test_worn_weapon_tool_tip() -> void:
 	var entry: Array = _entry(1302000, true)
 	assert_gt(entry.size(), 2, "the worn sword carries its stats")
-	var tip: ItemToolTip = ItemToolTip.show_item(
-		Assets.item(1302000),
-		entry[2],
-		_character["stats"],
-	)
+	var tip: ItemToolTip = ItemToolTip.show_item(Assets.item(1302000), entry[2], _character["stats"])
 	await _show(tip)
 	assert_snapshot("ui/tool_tips/item_worn_sword", UiHelpers.summarize(tip))
 
@@ -132,3 +121,22 @@ func test_text_tool_tip() -> void:
 	assert_true(UiHelpers.shows_text(tip, "Consolidate Items"))
 	var summary: String = "size %dx%d\n" % [tip.size.x, tip.size.y]
 	assert_snapshot("ui/tool_tips/text", summary + UiHelpers.summarize(tip))
+
+
+## The expiry line is a centered header line under the name (ui-drawing.md "Expiry line"), not at the bottom: an
+## item's moves its icon block and description down 16 px, an equip's its icon block down a line.
+func test_usable_until_is_a_header_line() -> void:
+	var expire: Dictionary = { CashShopRules.EXPIRE_KEY: 1_800_000_000_000 }
+	for item_id: int in [2000000, 1302000]:
+		# The same stats both times (an empty data shows the template's).
+		var undated: Dictionary = { CashShopRules.EXPIRE_KEY: 0 }
+		var plain: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(item_id), undated, _character["stats"]))
+		var dated: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(item_id), expire, _character["stats"]))
+		var line: String = ""
+		for row: String in UiHelpers.summarize(dated).split("\n"):
+			if row.contains("Usable Until"):
+				line = row
+		assert_ne(line, "", "%d shows its expiry" % item_id)
+		var y: int = int(line.get_slice(" ", 0).get_slice(",", 1))
+		assert_lt(y, 40, "%d: the expiry sits in the header (%s)" % [item_id, line])
+		assert_gt(dated.size.y, plain.size.y, "%d: the line adds height" % item_id)
