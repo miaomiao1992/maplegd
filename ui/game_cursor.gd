@@ -133,7 +133,8 @@ func _get_wanted_state(mouse: Vector2) -> int:
 	if hovered == null:
 		return WORLD_OBJECT if world_hover.call(mouse) else NORMAL
 	var button := hovered as BaseButton
-	if button != null and not button.disabled:
+	# Window tabs are CW's tab controls, not buttons: no button cursor (the user, live 2026-10-29).
+	if button != null and not button.disabled and button is not UiTab:
 		return BUTTON
 	return over
 
