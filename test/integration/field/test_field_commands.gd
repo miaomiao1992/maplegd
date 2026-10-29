@@ -97,6 +97,9 @@ func test_goto_a_place_or_a_list() -> void:
 	assert_eq(int(went["map_id"]), 10000000)
 	# At a random spawn point (the user, 2026-10-29).
 	assert_eq(Assets.map_data(10000000).portals[int(went["portal_id"])].portal_name, "sp")
+	for spelling: String in ["sleepy", "sleepywood"]:
+		var sleepy: Dictionary = Harness.first_op(_run(admin, "/goto " + spelling), Packet.SET_FIELD)
+		assert_eq(int(sleepy.get("map_id", 0)), 10005000, spelling)
 	var unknown: Array[Dictionary] = _run(admin, "/goto atlantis")
 	assert_has(unknown, _line("Unknown place \"atlantis\". /goto alone lists them."))
 	var menu: Dictionary = Harness.first_op(_run(admin, "/goto"), Packet.NPC_DIALOG)

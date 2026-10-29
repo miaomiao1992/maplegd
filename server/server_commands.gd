@@ -30,7 +30,7 @@ const PLACE_ALIASES: Dictionary = {
 	"flornia": "florina",
 	"kerningcity": "kerning",
 	"lithharbor": "lith",
-	"sleepywood": "sleepy",
+	"sleepy": "sleepywood",
 }
 ## /buffme: [skill id, level 0 = its highest] for the party buffs, then the GM's Blessing items (Wind: speed and
 ## jump; the Keen Eye, which 5121001 calls the Blessing of Precision: critical rate; field.md Weather 1a) and Inkwell's
