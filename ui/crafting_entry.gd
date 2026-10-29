@@ -18,6 +18,10 @@ const SHADOW_TINT := Color(1, 1, 1, 0.57)
 const GRAY_SHADER: Shader = preload("res://ui/crafting_disabled.gdshader")
 
 
+## The item the entry shows, for its tooltip (0: none, the meso entry or an empty one).
+var item_id: int = 0
+
+
 ## A new entry of [param layout]'s ItemEntry art with its nodes, empty.
 static func make(layout: UiLayoutData) -> CraftingEntry:
 	var entry := CraftingEntry.new()
@@ -66,6 +70,7 @@ static func place(rect: TextureRect, sprite: SpriteData, at: Vector2) -> void:
 
 ## Shows only [param state]'s art ("empty", "enabled", "selected", "disabled").
 func clear(layout: UiLayoutData, state: String) -> void:
+	item_id = 0
 	place(get_node(ART), layout.get_canvas("ItemEntry/" + state), Vector2.ZERO)
 	(get_node(SHADOW) as CanvasItem).visible = false
 	(get_node(ICON) as CanvasItem).visible = false

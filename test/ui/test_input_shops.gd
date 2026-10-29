@@ -196,3 +196,31 @@ func test_crafting_count_on_craft_all_and_while_crafting() -> void:
 	window.crafting = false
 	window.refresh()
 	assert_eq(edit.mouse_filter, Control.MOUSE_FILTER_STOP)
+
+
+## The recipe list's entries show their item's tooltip; the blue result bar doesn't (the user, live 2026-10-29).
+func test_crafting_entries_show_item_tooltips() -> void:
+	var window: CraftingWindow = CraftingWindow.create(0)
+	window.levels = { Crafting.get_skill(0): 1 }
+	var layer := Control.new()
+	add_child_autofree(layer)
+	window.tool_tip_layer = layer
+	await UiFixtures.show(self, window)
+	window.show_profession(0)
+	var first: CraftingEntry = null
+	for entry: CraftingEntry in window.find_children("*", "CraftingEntry", true, false):
+		if entry.item_id != 0:
+			first = entry
+			break
+	assert_not_null(first, "an entry with an item")
+	var over: Vector2 = first.get_global_rect().get_center()
+	window.call(&"_update_item_tip", true, over)
+	assert_eq(layer.get_child_count(), 1, "the item's tooltip")
+	window.call(&"_update_item_tip", true, Vector2(-100, -100))
+	assert_eq(
+		layer.get_children().filter(
+			func(tip: Node) -> bool:
+				return not tip.is_queued_for_deletion(),
+		).size(),
+		0,
+	)

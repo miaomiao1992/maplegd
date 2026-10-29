@@ -349,6 +349,8 @@ func show_room(window: Control, on_escape: Callable = Callable()) -> void:
 				window.emit_signal(&"close_requested")
 			elif window.has_signal(&"cancel_requested"):
 				window.emit_signal(&"cancel_requested")
+	if &"tool_tip_layer" in window:
+		window.set(&"tool_tip_layer", _popups)
 	_layer.add_child(window)
 	window.position = ((_root.size - window.size) / 2.0).floor()
 	WindowPlacement.register(window)

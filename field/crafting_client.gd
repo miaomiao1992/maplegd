@@ -328,6 +328,7 @@ func _feed_window() -> void:
 			_window.levels[skill_id] = int(stats.skills[skill_id])
 			_window.exps[skill_id] = int(stats.profession_exp.get(skill_id, 0))
 	_window.mesos = stats.meso
+	_window.stats = stats
 	_window.count_of = _count_item
 
 

@@ -115,6 +115,9 @@ var count_of: Callable = func(_item_id: int) -> int:
 	return 0
 var mesos: int = 0
 var crafting: bool = false
+## Where item tooltips go (the HUD's popups) and whose requirements they check.
+var tool_tip_layer: Control
+var stats: CharacterStats
 var _layout: UiLayoutData
 var _recipes: Array[Dictionary] = []
 var _selected: int = 0
@@ -124,6 +127,8 @@ var _additive: TextureButton
 var _count_edit: LineEdit
 var _buttons: Dictionary[String, TextureButton] = { }
 var _tool_tip: MinimapToolTip
+var _item_tips: Array[ItemToolTip] = []
+var _item_tip_key: String = ""
 var _gray: Material
 
 
@@ -594,6 +599,7 @@ func _update_list() -> void:
 		entry.clear(_layout, "selected" if index == _selected else ("disabled" if locked else "enabled"))
 		entry.show_icon(_layout, ItemSlot.get_icon(int(recipe["result"])), _gray, locked, false)
 		entry.set_locked(locked)
+		entry.item_id = int(recipe["result"])
 		# Cut with "..." like the item entries ("Steel Fingerless Gl...", "Arrows for Crossb..." live 2026-10-28).
 		var name_line: UiText = entry.get_node(CraftingEntry.NAME)
 		var name_x: float = _layout.get_vector("ItemEntry/posName").x
@@ -663,6 +669,7 @@ func _update_result_count(count: int) -> void:
 func _update_item_entry(entry: CraftingEntry, item_id: int, need: int) -> void:
 	var have: int = int(count_of.call(item_id))
 	entry.clear(_layout, "enabled" if have >= need else "disabled")
+	entry.item_id = item_id
 	entry.show_icon(_layout, ItemSlot.get_icon(item_id), _gray, have < need)
 	var name_x: float = _layout.get_vector("ItemEntry/posName").x
 	var name_line: UiText = entry.get_node(CraftingEntry.NAME)
@@ -765,3 +772,27 @@ func _update_tool_tip(at: Vector2) -> void:
 	_tool_tip.visible = not text.is_empty()
 	if _tool_tip.visible:
 		_tool_tip.show_lines(PackedStringArray([text]), get_global_mouse_position())
+	_update_item_tip(text.is_empty(), get_global_mouse_position())
+
+
+## The item tooltip of the entry under the mouse: the recipe list's, the catalyst's and the required items' (not the
+## blue result bar; the user, live 2026-10-29) at [param mouse] (global). [param allowed] false: another tooltip shows.
+func _update_item_tip(allowed: bool, mouse: Vector2) -> void:
+	var key: String = ""
+	var entry: Array = []
+	if allowed:
+		for shown: CraftingEntry in find_children("*", "CraftingEntry", true, false):
+			if shown.item_id != 0 and shown.is_visible_in_tree() and shown.get_global_rect().has_point(mouse):
+				key = "%s/%d" % [shown.get_path(), shown.item_id]
+				entry = [shown.item_id, 1]
+				break
+	_item_tip_key = ItemToolTip.update_hover(tool_tip_layer, _item_tips, _item_tip_key, key, entry, { }, stats, false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT or what == NOTIFICATION_PREDELETE:
+		for tip: ItemToolTip in _item_tips:
+			if is_instance_valid(tip):
+				tip.queue_free()
+		_item_tips.clear()
+		_item_tip_key = ""
