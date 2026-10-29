@@ -299,6 +299,7 @@ community_up = 6
 [sub_resource type="Resource" id="Resource_bjmks"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 community_up = 2
 community_down = 1
@@ -919,6 +920,7 @@ community_up = 9
 [sub_resource type="Resource" id="Resource_002uh"]
 script = ExtResource("1_entry")
 item_id = 4031046
+chance = 0.1
 community_up = 9
 
 [sub_resource type="Resource" id="Resource_y3o3f"]
@@ -957,6 +959,36 @@ item_id = 1332017
 community_up = 1
 community_down = 5
 
+[sub_resource type="Resource" id="Resource_q6_4031137"]
+script = ExtResource("1_entry")
+item_id = 4031137
+chance = 0.4
+
+[sub_resource type="Resource" id="Resource_q6_4031049"]
+script = ExtResource("1_entry")
+item_id = 4031049
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q6_4031052"]
+script = ExtResource("1_entry")
+item_id = 4031052
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q6_4031055"]
+script = ExtResource("1_entry")
+item_id = 4031055
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q6_4031058"]
+script = ExtResource("1_entry")
+item_id = 4031058
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q6_4031061"]
+script = ExtResource("1_entry")
+item_id = 4031061
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_r71c4"]
 script = ExtResource("2_mob")
 mob_id = 6
@@ -964,7 +996,7 @@ meso_chance = 0.65
 meso_min = 1
 meso_max = 49
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_6569v"), SubResource("Resource_gs5mv"), SubResource("Resource_sbi9h"), SubResource("Resource_35k5s"), SubResource("Resource_opikd"), SubResource("Resource_m0fm6"), SubResource("Resource_8h6x1"), SubResource("Resource_3n3js"), SubResource("Resource_py2tu"), SubResource("Resource_v7cu9"), SubResource("Resource_88e12"), SubResource("Resource_jxfcf"), SubResource("Resource_mje9w"), SubResource("Resource_fu1vl"), SubResource("Resource_2l9yo"), SubResource("Resource_002uh"), SubResource("Resource_y3o3f"), SubResource("Resource_yuwkm"), SubResource("Resource_rrlxb"), SubResource("Resource_fnm7k"), SubResource("Resource_zgvyw"), SubResource("Resource_oft8a"), SubResource("Resource_r10b4")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_6569v"), SubResource("Resource_gs5mv"), SubResource("Resource_sbi9h"), SubResource("Resource_35k5s"), SubResource("Resource_opikd"), SubResource("Resource_m0fm6"), SubResource("Resource_8h6x1"), SubResource("Resource_3n3js"), SubResource("Resource_py2tu"), SubResource("Resource_v7cu9"), SubResource("Resource_88e12"), SubResource("Resource_jxfcf"), SubResource("Resource_mje9w"), SubResource("Resource_fu1vl"), SubResource("Resource_2l9yo"), SubResource("Resource_002uh"), SubResource("Resource_y3o3f"), SubResource("Resource_yuwkm"), SubResource("Resource_rrlxb"), SubResource("Resource_fnm7k"), SubResource("Resource_zgvyw"), SubResource("Resource_oft8a"), SubResource("Resource_r10b4"), SubResource("Resource_q6_4031137"), SubResource("Resource_q6_4031049"), SubResource("Resource_q6_4031052"), SubResource("Resource_q6_4031055"), SubResource("Resource_q6_4031058"), SubResource("Resource_q6_4031061")])
 
 [sub_resource type="Resource" id="Resource_mz8j1"]
 script = ExtResource("1_entry")
@@ -1167,6 +1199,7 @@ in_msea_reference = true
 [sub_resource type="Resource" id="Resource_2hw7n"]
 script = ExtResource("1_entry")
 item_id = 4031047
+chance = 0.1
 community_up = 19
 
 [sub_resource type="Resource" id="Resource_3oseo"]
@@ -1195,6 +1228,16 @@ script = ExtResource("1_entry")
 item_id = 1061006
 community_up = 7
 
+[sub_resource type="Resource" id="Resource_q7_4031050"]
+script = ExtResource("1_entry")
+item_id = 4031050
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q7_4031053"]
+script = ExtResource("1_entry")
+item_id = 4031053
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_su007"]
 script = ExtResource("2_mob")
 mob_id = 7
@@ -1202,7 +1245,7 @@ meso_chance = 0.65
 meso_min = 15
 meso_max = 15
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_mz8j1"), SubResource("Resource_8c66r"), SubResource("Resource_rdxsc"), SubResource("Resource_j6iuo"), SubResource("Resource_bqs7d"), SubResource("Resource_0cct0"), SubResource("Resource_jvm1o"), SubResource("Resource_97vqy"), SubResource("Resource_8ti1u"), SubResource("Resource_7q3i5"), SubResource("Resource_zje8h"), SubResource("Resource_jtfp7"), SubResource("Resource_oc8tr"), SubResource("Resource_5sc1s"), SubResource("Resource_2iqoh"), SubResource("Resource_mv9ir"), SubResource("Resource_0x8wq"), SubResource("Resource_1kvvx"), SubResource("Resource_633zr"), SubResource("Resource_oge6u"), SubResource("Resource_9dy4p"), SubResource("Resource_cdkhu"), SubResource("Resource_2hw7n"), SubResource("Resource_3oseo"), SubResource("Resource_dc93d"), SubResource("Resource_f6y4g"), SubResource("Resource_5rjut"), SubResource("Resource_w1zri")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_mz8j1"), SubResource("Resource_8c66r"), SubResource("Resource_rdxsc"), SubResource("Resource_j6iuo"), SubResource("Resource_bqs7d"), SubResource("Resource_0cct0"), SubResource("Resource_jvm1o"), SubResource("Resource_97vqy"), SubResource("Resource_8ti1u"), SubResource("Resource_7q3i5"), SubResource("Resource_zje8h"), SubResource("Resource_jtfp7"), SubResource("Resource_oc8tr"), SubResource("Resource_5sc1s"), SubResource("Resource_2iqoh"), SubResource("Resource_mv9ir"), SubResource("Resource_0x8wq"), SubResource("Resource_1kvvx"), SubResource("Resource_633zr"), SubResource("Resource_oge6u"), SubResource("Resource_9dy4p"), SubResource("Resource_cdkhu"), SubResource("Resource_2hw7n"), SubResource("Resource_3oseo"), SubResource("Resource_dc93d"), SubResource("Resource_f6y4g"), SubResource("Resource_5rjut"), SubResource("Resource_w1zri"), SubResource("Resource_q7_4031050"), SubResource("Resource_q7_4031053")])
 
 [sub_resource type="Resource" id="Resource_16h6t"]
 script = ExtResource("1_entry")
@@ -1380,6 +1423,7 @@ community_down = 1
 [sub_resource type="Resource" id="Resource_2uwgn"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 community_up = 2
 
@@ -1412,6 +1456,7 @@ community_up = 5
 [sub_resource type="Resource" id="Resource_sbra8"]
 script = ExtResource("1_entry")
 item_id = 4031051
+chance = 0.1
 community_up = 5
 
 [sub_resource type="Resource" id="Resource_s4son"]
@@ -1425,6 +1470,16 @@ script = ExtResource("1_entry")
 item_id = 2040906
 community_up = 2
 
+[sub_resource type="Resource" id="Resource_q8_4031056"]
+script = ExtResource("1_entry")
+item_id = 4031056
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q8_4031062"]
+script = ExtResource("1_entry")
+item_id = 4031062
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_6onuu"]
 script = ExtResource("2_mob")
 mob_id = 8
@@ -1432,7 +1487,7 @@ meso_chance = 0.65
 meso_min = 12
 meso_max = 14
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_16h6t"), SubResource("Resource_vr2in"), SubResource("Resource_azn1c"), SubResource("Resource_nvq98"), SubResource("Resource_ra22y"), SubResource("Resource_2884v"), SubResource("Resource_d4hxq"), SubResource("Resource_0cfw1"), SubResource("Resource_xpk39"), SubResource("Resource_5mofr"), SubResource("Resource_dj4ho"), SubResource("Resource_afzw4"), SubResource("Resource_h2ogb"), SubResource("Resource_jb4xf"), SubResource("Resource_ghqyz"), SubResource("Resource_jnctq"), SubResource("Resource_u723d"), SubResource("Resource_2uwgn"), SubResource("Resource_8iic1"), SubResource("Resource_dwbq3"), SubResource("Resource_2zyci"), SubResource("Resource_196n4"), SubResource("Resource_772er"), SubResource("Resource_sbra8"), SubResource("Resource_s4son"), SubResource("Resource_h6w0a")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_16h6t"), SubResource("Resource_vr2in"), SubResource("Resource_azn1c"), SubResource("Resource_nvq98"), SubResource("Resource_ra22y"), SubResource("Resource_2884v"), SubResource("Resource_d4hxq"), SubResource("Resource_0cfw1"), SubResource("Resource_xpk39"), SubResource("Resource_5mofr"), SubResource("Resource_dj4ho"), SubResource("Resource_afzw4"), SubResource("Resource_h2ogb"), SubResource("Resource_jb4xf"), SubResource("Resource_ghqyz"), SubResource("Resource_jnctq"), SubResource("Resource_u723d"), SubResource("Resource_2uwgn"), SubResource("Resource_8iic1"), SubResource("Resource_dwbq3"), SubResource("Resource_2zyci"), SubResource("Resource_196n4"), SubResource("Resource_772er"), SubResource("Resource_sbra8"), SubResource("Resource_s4son"), SubResource("Resource_h6w0a"), SubResource("Resource_q8_4031056"), SubResource("Resource_q8_4031062")])
 
 [sub_resource type="Resource" id="Resource_9wkph"]
 script = ExtResource("1_entry")
@@ -1611,6 +1666,7 @@ community_up = 2
 [sub_resource type="Resource" id="Resource_uqf4u"]
 script = ExtResource("1_entry")
 item_id = 4031048
+chance = 0.1
 community_up = 2
 
 [sub_resource type="Resource" id="Resource_u4d6z"]
@@ -1623,6 +1679,16 @@ script = ExtResource("1_entry")
 item_id = 2041008
 community_up = 0.25
 
+[sub_resource type="Resource" id="Resource_q9_4031057"]
+script = ExtResource("1_entry")
+item_id = 4031057
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q9_4031060"]
+script = ExtResource("1_entry")
+item_id = 4031060
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_eri6g"]
 script = ExtResource("2_mob")
 mob_id = 9
@@ -1630,7 +1696,7 @@ meso_chance = 0.65
 meso_min = 17
 meso_max = 22
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_9wkph"), SubResource("Resource_bffvk"), SubResource("Resource_tybeo"), SubResource("Resource_f7jbo"), SubResource("Resource_lkpg7"), SubResource("Resource_zkuy7"), SubResource("Resource_akva8"), SubResource("Resource_38oqe"), SubResource("Resource_i6w2o"), SubResource("Resource_4f0he"), SubResource("Resource_oj06a"), SubResource("Resource_a0ce2"), SubResource("Resource_5bqhn"), SubResource("Resource_pxdkw"), SubResource("Resource_ns3nb"), SubResource("Resource_pjvzh"), SubResource("Resource_8icie"), SubResource("Resource_7ddvi"), SubResource("Resource_uqf4u"), SubResource("Resource_u4d6z"), SubResource("Resource_yxe19")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_9wkph"), SubResource("Resource_bffvk"), SubResource("Resource_tybeo"), SubResource("Resource_f7jbo"), SubResource("Resource_lkpg7"), SubResource("Resource_zkuy7"), SubResource("Resource_akva8"), SubResource("Resource_38oqe"), SubResource("Resource_i6w2o"), SubResource("Resource_4f0he"), SubResource("Resource_oj06a"), SubResource("Resource_a0ce2"), SubResource("Resource_5bqhn"), SubResource("Resource_pxdkw"), SubResource("Resource_ns3nb"), SubResource("Resource_pjvzh"), SubResource("Resource_8icie"), SubResource("Resource_7ddvi"), SubResource("Resource_uqf4u"), SubResource("Resource_u4d6z"), SubResource("Resource_yxe19"), SubResource("Resource_q9_4031057"), SubResource("Resource_q9_4031060")])
 
 [sub_resource type="Resource" id="Resource_7eo7i"]
 script = ExtResource("1_entry")
@@ -1784,6 +1850,7 @@ community_up = 14.25
 [sub_resource type="Resource" id="Resource_y4eeg"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 community_up = 2
 
@@ -2087,6 +2154,11 @@ script = ExtResource("1_entry")
 item_id = 1060021
 community_up = 2
 
+[sub_resource type="Resource" id="Resource_q11_4031137"]
+script = ExtResource("1_entry")
+item_id = 4031137
+chance = 0.4
+
 [sub_resource type="Resource" id="Resource_89gzt"]
 script = ExtResource("2_mob")
 mob_id = 11
@@ -2094,7 +2166,7 @@ meso_chance = 0.65
 meso_min = 19
 meso_max = 23
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_rzkgw"), SubResource("Resource_dctu7"), SubResource("Resource_5uulx"), SubResource("Resource_p3f7l"), SubResource("Resource_foesf"), SubResource("Resource_4l3t0"), SubResource("Resource_o91b8"), SubResource("Resource_1sex8"), SubResource("Resource_htngw"), SubResource("Resource_4oq50"), SubResource("Resource_uk5kl"), SubResource("Resource_u1bij"), SubResource("Resource_9iccx"), SubResource("Resource_t2dpk"), SubResource("Resource_4vvb7"), SubResource("Resource_sk5ch"), SubResource("Resource_8d9dw"), SubResource("Resource_8pui4"), SubResource("Resource_24t4z"), SubResource("Resource_7dl8f"), SubResource("Resource_51h52"), SubResource("Resource_te4wd"), SubResource("Resource_v1th5"), SubResource("Resource_ies4p")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_rzkgw"), SubResource("Resource_dctu7"), SubResource("Resource_5uulx"), SubResource("Resource_p3f7l"), SubResource("Resource_foesf"), SubResource("Resource_4l3t0"), SubResource("Resource_o91b8"), SubResource("Resource_1sex8"), SubResource("Resource_htngw"), SubResource("Resource_4oq50"), SubResource("Resource_uk5kl"), SubResource("Resource_u1bij"), SubResource("Resource_9iccx"), SubResource("Resource_t2dpk"), SubResource("Resource_4vvb7"), SubResource("Resource_sk5ch"), SubResource("Resource_8d9dw"), SubResource("Resource_8pui4"), SubResource("Resource_24t4z"), SubResource("Resource_7dl8f"), SubResource("Resource_51h52"), SubResource("Resource_te4wd"), SubResource("Resource_v1th5"), SubResource("Resource_ies4p"), SubResource("Resource_q11_4031137")])
 
 [sub_resource type="Resource" id="Resource_o212a"]
 script = ExtResource("1_entry")
@@ -2248,6 +2320,7 @@ community_down = 1
 [sub_resource type="Resource" id="Resource_qm2fl"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_ccgzy"]
@@ -2287,6 +2360,7 @@ community_up = 5
 [sub_resource type="Resource" id="Resource_jt0f3"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 28
 
 [sub_resource type="Resource" id="Resource_ywaya"]
@@ -2307,12 +2381,23 @@ community_up = 9
 [sub_resource type="Resource" id="Resource_px0qp"]
 script = ExtResource("1_entry")
 item_id = 4031054
+chance = 0.1
 community_up = 8
 
 [sub_resource type="Resource" id="Resource_8avxa"]
 script = ExtResource("1_entry")
 item_id = 2040518
 community_up = 8
+
+[sub_resource type="Resource" id="Resource_q12_4031059"]
+script = ExtResource("1_entry")
+item_id = 4031059
+chance = 0.1
+
+[sub_resource type="Resource" id="Resource_q12_4031063"]
+script = ExtResource("1_entry")
+item_id = 4031063
+chance = 0.1
 
 [sub_resource type="Resource" id="Resource_jq284"]
 script = ExtResource("2_mob")
@@ -2321,7 +2406,7 @@ meso_chance = 0.65
 meso_min = 24
 meso_max = 29
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_o212a"), SubResource("Resource_eidq2"), SubResource("Resource_rtrrl"), SubResource("Resource_o1akq"), SubResource("Resource_01lqi"), SubResource("Resource_zun1p"), SubResource("Resource_fmx8l"), SubResource("Resource_6w6vd"), SubResource("Resource_tgdz4"), SubResource("Resource_gfq8p"), SubResource("Resource_zvvx8"), SubResource("Resource_s5heq"), SubResource("Resource_o6ocz"), SubResource("Resource_v0oio"), SubResource("Resource_7qyvy"), SubResource("Resource_qm2fl"), SubResource("Resource_ccgzy"), SubResource("Resource_tudml"), SubResource("Resource_idjcb"), SubResource("Resource_ggkeu"), SubResource("Resource_rlvr3"), SubResource("Resource_m81iq"), SubResource("Resource_jt0f3"), SubResource("Resource_ywaya"), SubResource("Resource_ssytu"), SubResource("Resource_sckc7"), SubResource("Resource_px0qp"), SubResource("Resource_8avxa")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_o212a"), SubResource("Resource_eidq2"), SubResource("Resource_rtrrl"), SubResource("Resource_o1akq"), SubResource("Resource_01lqi"), SubResource("Resource_zun1p"), SubResource("Resource_fmx8l"), SubResource("Resource_6w6vd"), SubResource("Resource_tgdz4"), SubResource("Resource_gfq8p"), SubResource("Resource_zvvx8"), SubResource("Resource_s5heq"), SubResource("Resource_o6ocz"), SubResource("Resource_v0oio"), SubResource("Resource_7qyvy"), SubResource("Resource_qm2fl"), SubResource("Resource_ccgzy"), SubResource("Resource_tudml"), SubResource("Resource_idjcb"), SubResource("Resource_ggkeu"), SubResource("Resource_rlvr3"), SubResource("Resource_m81iq"), SubResource("Resource_jt0f3"), SubResource("Resource_ywaya"), SubResource("Resource_ssytu"), SubResource("Resource_sckc7"), SubResource("Resource_px0qp"), SubResource("Resource_8avxa"), SubResource("Resource_q12_4031059"), SubResource("Resource_q12_4031063")])
 
 [sub_resource type="Resource" id="Resource_rlx52"]
 script = ExtResource("1_entry")
@@ -2595,6 +2680,7 @@ in_msea_reference = true
 [sub_resource type="Resource" id="Resource_9ubpd"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 56
 
 [sub_resource type="Resource" id="Resource_dk56z"]
@@ -3403,6 +3489,7 @@ community_up = 14
 [sub_resource type="Resource" id="Resource_98ol0"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_57wdv"]
@@ -3772,6 +3859,7 @@ community_up = 55
 [sub_resource type="Resource" id="Resource_zskap"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 50
 community_down = 1
 
@@ -3995,6 +4083,7 @@ community_up = 12
 [sub_resource type="Resource" id="Resource_gmav8"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 11.25
 
 [sub_resource type="Resource" id="Resource_sxf2y"]
@@ -4169,6 +4258,7 @@ community_up = 39
 [sub_resource type="Resource" id="Resource_du8vq"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_ynz24"]
@@ -4672,6 +4762,11 @@ script = ExtResource("1_entry")
 item_id = 4020004
 community_up = 4
 
+[sub_resource type="Resource" id="Resource_q20_4031137"]
+script = ExtResource("1_entry")
+item_id = 4031137
+chance = 0.4
+
 [sub_resource type="Resource" id="Resource_a4rvl"]
 script = ExtResource("2_mob")
 mob_id = 20
@@ -4679,7 +4774,7 @@ meso_chance = 0.65
 meso_min = 15
 meso_max = 55
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_9rchr"), SubResource("Resource_aaqv6"), SubResource("Resource_ty0jb"), SubResource("Resource_mekjp"), SubResource("Resource_ynd9k"), SubResource("Resource_o98f8"), SubResource("Resource_6pez9"), SubResource("Resource_ylz7l"), SubResource("Resource_bl7tc"), SubResource("Resource_oy4f0"), SubResource("Resource_gxrlj"), SubResource("Resource_fed5c"), SubResource("Resource_fs8o3"), SubResource("Resource_neyzw"), SubResource("Resource_4t00r"), SubResource("Resource_3kkqa"), SubResource("Resource_cen9e"), SubResource("Resource_53ss7"), SubResource("Resource_09q1f"), SubResource("Resource_g5a5f"), SubResource("Resource_a6yqh"), SubResource("Resource_sf8aq"), SubResource("Resource_fq58a"), SubResource("Resource_go1cu"), SubResource("Resource_r1rzr"), SubResource("Resource_m3q1s"), SubResource("Resource_aumsh"), SubResource("Resource_ykvku"), SubResource("Resource_012uq"), SubResource("Resource_grrer"), SubResource("Resource_wn999"), SubResource("Resource_yowlv"), SubResource("Resource_9wevr"), SubResource("Resource_tj9mm"), SubResource("Resource_c3ykk"), SubResource("Resource_kh146"), SubResource("Resource_nactx"), SubResource("Resource_4vpt0"), SubResource("Resource_14b73"), SubResource("Resource_nqtlq"), SubResource("Resource_bqrr7"), SubResource("Resource_5dcq7")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_9rchr"), SubResource("Resource_aaqv6"), SubResource("Resource_ty0jb"), SubResource("Resource_mekjp"), SubResource("Resource_ynd9k"), SubResource("Resource_o98f8"), SubResource("Resource_6pez9"), SubResource("Resource_ylz7l"), SubResource("Resource_bl7tc"), SubResource("Resource_oy4f0"), SubResource("Resource_gxrlj"), SubResource("Resource_fed5c"), SubResource("Resource_fs8o3"), SubResource("Resource_neyzw"), SubResource("Resource_4t00r"), SubResource("Resource_3kkqa"), SubResource("Resource_cen9e"), SubResource("Resource_53ss7"), SubResource("Resource_09q1f"), SubResource("Resource_g5a5f"), SubResource("Resource_a6yqh"), SubResource("Resource_sf8aq"), SubResource("Resource_fq58a"), SubResource("Resource_go1cu"), SubResource("Resource_r1rzr"), SubResource("Resource_m3q1s"), SubResource("Resource_aumsh"), SubResource("Resource_ykvku"), SubResource("Resource_012uq"), SubResource("Resource_grrer"), SubResource("Resource_wn999"), SubResource("Resource_yowlv"), SubResource("Resource_9wevr"), SubResource("Resource_tj9mm"), SubResource("Resource_c3ykk"), SubResource("Resource_kh146"), SubResource("Resource_nactx"), SubResource("Resource_4vpt0"), SubResource("Resource_14b73"), SubResource("Resource_nqtlq"), SubResource("Resource_bqrr7"), SubResource("Resource_5dcq7"), SubResource("Resource_q20_4031137")])
 
 [sub_resource type="Resource" id="Resource_wubge"]
 script = ExtResource("1_entry")
@@ -4938,6 +5033,7 @@ community_down = 3
 [sub_resource type="Resource" id="Resource_d0ypp"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 13
 
 [sub_resource type="Resource" id="Resource_7vzob"]
@@ -5482,6 +5578,7 @@ community_up = 38
 [sub_resource type="Resource" id="Resource_ajnef"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_dzjyi"]
@@ -5581,6 +5678,11 @@ item_id = 1032002
 community_up = 1
 community_down = 4
 
+[sub_resource type="Resource" id="Resource_q23_4031116"]
+script = ExtResource("1_entry")
+item_id = 4031116
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_ht68l"]
 script = ExtResource("2_mob")
 mob_id = 23
@@ -5588,7 +5690,7 @@ meso_chance = 0.65
 meso_min = 53
 meso_max = 60
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_c8c4h"), SubResource("Resource_4cug4"), SubResource("Resource_iwtr9"), SubResource("Resource_lw7k4"), SubResource("Resource_w7fxu"), SubResource("Resource_oyt6a"), SubResource("Resource_ojsdc"), SubResource("Resource_t6vsq"), SubResource("Resource_hy3n1"), SubResource("Resource_ergvs"), SubResource("Resource_luif0"), SubResource("Resource_jfyy5"), SubResource("Resource_39fo3"), SubResource("Resource_q1x1s"), SubResource("Resource_rkwq8"), SubResource("Resource_vpgr2"), SubResource("Resource_5m0qm"), SubResource("Resource_44wy5"), SubResource("Resource_gp8ya"), SubResource("Resource_ajnef"), SubResource("Resource_dzjyi"), SubResource("Resource_gohrr"), SubResource("Resource_922lm"), SubResource("Resource_tdosc"), SubResource("Resource_2rpu6"), SubResource("Resource_tslc6"), SubResource("Resource_7tlgk"), SubResource("Resource_oyemc"), SubResource("Resource_eg876"), SubResource("Resource_sq6he"), SubResource("Resource_115ao"), SubResource("Resource_j7jna"), SubResource("Resource_xhjgx"), SubResource("Resource_dtayo"), SubResource("Resource_f8sbn"), SubResource("Resource_2mwx5"), SubResource("Resource_gw1mk"), SubResource("Resource_gegbc")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_c8c4h"), SubResource("Resource_4cug4"), SubResource("Resource_iwtr9"), SubResource("Resource_lw7k4"), SubResource("Resource_w7fxu"), SubResource("Resource_oyt6a"), SubResource("Resource_ojsdc"), SubResource("Resource_t6vsq"), SubResource("Resource_hy3n1"), SubResource("Resource_ergvs"), SubResource("Resource_luif0"), SubResource("Resource_jfyy5"), SubResource("Resource_39fo3"), SubResource("Resource_q1x1s"), SubResource("Resource_rkwq8"), SubResource("Resource_vpgr2"), SubResource("Resource_5m0qm"), SubResource("Resource_44wy5"), SubResource("Resource_gp8ya"), SubResource("Resource_ajnef"), SubResource("Resource_dzjyi"), SubResource("Resource_gohrr"), SubResource("Resource_922lm"), SubResource("Resource_tdosc"), SubResource("Resource_2rpu6"), SubResource("Resource_tslc6"), SubResource("Resource_7tlgk"), SubResource("Resource_oyemc"), SubResource("Resource_eg876"), SubResource("Resource_sq6he"), SubResource("Resource_115ao"), SubResource("Resource_j7jna"), SubResource("Resource_xhjgx"), SubResource("Resource_dtayo"), SubResource("Resource_f8sbn"), SubResource("Resource_2mwx5"), SubResource("Resource_gw1mk"), SubResource("Resource_gegbc"), SubResource("Resource_q23_4031116")])
 
 [sub_resource type="Resource" id="Resource_0bh7s"]
 script = ExtResource("1_entry")
@@ -5982,6 +6084,7 @@ community_up = 4
 [sub_resource type="Resource" id="Resource_1hjii"]
 script = ExtResource("1_entry")
 item_id = 4000024
+chance = 0.4
 community_up = 2
 
 [sub_resource type="Resource" id="Resource_gd0xc"]
@@ -6062,11 +6165,13 @@ community_down = 5
 [sub_resource type="Resource" id="Resource_da07t"]
 script = ExtResource("1_entry")
 item_id = 4000024
+chance = 0.4
 community_up = 4
 
 [sub_resource type="Resource" id="Resource_6pdkw"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 1
 
 [sub_resource type="Resource" id="Resource_rftvy"]
@@ -6123,6 +6228,7 @@ shown_in_meowdb_osmlib = true
 [sub_resource type="Resource" id="Resource_om7l6"]
 script = ExtResource("1_entry")
 item_id = 4000024
+chance = 0.4
 community_up = 4
 
 [sub_resource type="Resource" id="Resource_lykdo"]
@@ -6531,6 +6637,11 @@ script = ExtResource("1_entry")
 item_id = 4020102
 community_down = 8
 
+[sub_resource type="Resource" id="Resource_q29_4031126"]
+script = ExtResource("1_entry")
+item_id = 4031126
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_gdgwj"]
 script = ExtResource("2_mob")
 mob_id = 29
@@ -6538,7 +6649,7 @@ meso_chance = 0.65
 meso_min = 61
 meso_max = 72
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_o8t0t"), SubResource("Resource_khgkd"), SubResource("Resource_x3nwn"), SubResource("Resource_jahyn"), SubResource("Resource_6hai0"), SubResource("Resource_xvl6c"), SubResource("Resource_l2erb"), SubResource("Resource_51cj4"), SubResource("Resource_dz06v"), SubResource("Resource_it7y0"), SubResource("Resource_mko71"), SubResource("Resource_c66i8"), SubResource("Resource_nfiul"), SubResource("Resource_qeo7g"), SubResource("Resource_8m9ei"), SubResource("Resource_3o7e8"), SubResource("Resource_70q8i"), SubResource("Resource_81ikw"), SubResource("Resource_65row"), SubResource("Resource_d9zzv"), SubResource("Resource_7f7jt"), SubResource("Resource_8im65"), SubResource("Resource_t4342"), SubResource("Resource_qrp4o"), SubResource("Resource_i3fqk"), SubResource("Resource_sswnu"), SubResource("Resource_yyju1"), SubResource("Resource_sis9m"), SubResource("Resource_ecuaa"), SubResource("Resource_4e5m8"), SubResource("Resource_8qp10"), SubResource("Resource_x45lp"), SubResource("Resource_rr61j"), SubResource("Resource_7eny2"), SubResource("Resource_0zw2i"), SubResource("Resource_vsm7s"), SubResource("Resource_iu5h9"), SubResource("Resource_9edv6"), SubResource("Resource_pr3xh"), SubResource("Resource_snvbx"), SubResource("Resource_94xuu"), SubResource("Resource_ba3on"), SubResource("Resource_5xixb")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_o8t0t"), SubResource("Resource_khgkd"), SubResource("Resource_x3nwn"), SubResource("Resource_jahyn"), SubResource("Resource_6hai0"), SubResource("Resource_xvl6c"), SubResource("Resource_l2erb"), SubResource("Resource_51cj4"), SubResource("Resource_dz06v"), SubResource("Resource_it7y0"), SubResource("Resource_mko71"), SubResource("Resource_c66i8"), SubResource("Resource_nfiul"), SubResource("Resource_qeo7g"), SubResource("Resource_8m9ei"), SubResource("Resource_3o7e8"), SubResource("Resource_70q8i"), SubResource("Resource_81ikw"), SubResource("Resource_65row"), SubResource("Resource_d9zzv"), SubResource("Resource_7f7jt"), SubResource("Resource_8im65"), SubResource("Resource_t4342"), SubResource("Resource_qrp4o"), SubResource("Resource_i3fqk"), SubResource("Resource_sswnu"), SubResource("Resource_yyju1"), SubResource("Resource_sis9m"), SubResource("Resource_ecuaa"), SubResource("Resource_4e5m8"), SubResource("Resource_8qp10"), SubResource("Resource_x45lp"), SubResource("Resource_rr61j"), SubResource("Resource_7eny2"), SubResource("Resource_0zw2i"), SubResource("Resource_vsm7s"), SubResource("Resource_iu5h9"), SubResource("Resource_9edv6"), SubResource("Resource_pr3xh"), SubResource("Resource_snvbx"), SubResource("Resource_94xuu"), SubResource("Resource_ba3on"), SubResource("Resource_5xixb"), SubResource("Resource_q29_4031126")])
 
 [sub_resource type="Resource" id="Resource_jzhgr"]
 script = ExtResource("1_entry")
@@ -7163,6 +7274,7 @@ community_up = 25
 [sub_resource type="Resource" id="Resource_4q1x5"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_zb8sn"]
@@ -7787,6 +7899,7 @@ community_up = 7
 [sub_resource type="Resource" id="Resource_d9jpu"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 6
 
 [sub_resource type="Resource" id="Resource_hjnc6"]
@@ -8026,6 +8139,7 @@ community_up = 14
 [sub_resource type="Resource" id="Resource_0jjeo"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_500o5"]
@@ -8378,6 +8492,7 @@ community_up = 18
 [sub_resource type="Resource" id="Resource_xhy85"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_tskci"]
@@ -8664,6 +8779,7 @@ community_up = 20.25
 [sub_resource type="Resource" id="Resource_ssc67"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_ise7b"]
@@ -8761,6 +8877,7 @@ community_up = 12
 [sub_resource type="Resource" id="Resource_6u8dx"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 20.25
 
 [sub_resource type="Resource" id="Resource_fx9t1"]
@@ -9639,6 +9756,7 @@ community_up = 3
 [sub_resource type="Resource" id="Resource_6tx62"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_2dhbx"]
@@ -9953,6 +10071,7 @@ community_up = 8
 [sub_resource type="Resource" id="Resource_1ru5i"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_ct6an"]
@@ -10027,6 +10146,7 @@ in_msea_reference = true
 [sub_resource type="Resource" id="Resource_jxjmf"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 8
 
 [sub_resource type="Resource" id="Resource_o7n14"]
@@ -10580,6 +10700,7 @@ community_up = 3
 [sub_resource type="Resource" id="Resource_b5g11"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_pvdx5"]
@@ -10934,6 +11055,11 @@ script = ExtResource("1_entry")
 item_id = 1092004
 community_up = 1
 
+[sub_resource type="Resource" id="Resource_q46_4031131"]
+script = ExtResource("1_entry")
+item_id = 4031131
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_cp0nx"]
 script = ExtResource("2_mob")
 mob_id = 46
@@ -10941,7 +11067,7 @@ meso_chance = 0.6
 meso_min = 280
 meso_max = 280
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_j22c8"), SubResource("Resource_43ngs"), SubResource("Resource_khvtl"), SubResource("Resource_kfdo6"), SubResource("Resource_n7e7r"), SubResource("Resource_a7jq6"), SubResource("Resource_y14ic"), SubResource("Resource_yfcr2"), SubResource("Resource_3mn5b"), SubResource("Resource_m163k"), SubResource("Resource_x7p8i"), SubResource("Resource_jil43"), SubResource("Resource_yhbu6"), SubResource("Resource_dmw7w"), SubResource("Resource_mh3vm"), SubResource("Resource_xoi6c"), SubResource("Resource_sll2y"), SubResource("Resource_v771v"), SubResource("Resource_19dav"), SubResource("Resource_ylqpq"), SubResource("Resource_xjgc8"), SubResource("Resource_e44ll"), SubResource("Resource_fj80g"), SubResource("Resource_kdj7y"), SubResource("Resource_q8qhv"), SubResource("Resource_x89b2"), SubResource("Resource_mevai"), SubResource("Resource_rd438"), SubResource("Resource_9zka1"), SubResource("Resource_2yyn0"), SubResource("Resource_8b1ax"), SubResource("Resource_6svv7"), SubResource("Resource_4dexd")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_j22c8"), SubResource("Resource_43ngs"), SubResource("Resource_khvtl"), SubResource("Resource_kfdo6"), SubResource("Resource_n7e7r"), SubResource("Resource_a7jq6"), SubResource("Resource_y14ic"), SubResource("Resource_yfcr2"), SubResource("Resource_3mn5b"), SubResource("Resource_m163k"), SubResource("Resource_x7p8i"), SubResource("Resource_jil43"), SubResource("Resource_yhbu6"), SubResource("Resource_dmw7w"), SubResource("Resource_mh3vm"), SubResource("Resource_xoi6c"), SubResource("Resource_sll2y"), SubResource("Resource_v771v"), SubResource("Resource_19dav"), SubResource("Resource_ylqpq"), SubResource("Resource_xjgc8"), SubResource("Resource_e44ll"), SubResource("Resource_fj80g"), SubResource("Resource_kdj7y"), SubResource("Resource_q8qhv"), SubResource("Resource_x89b2"), SubResource("Resource_mevai"), SubResource("Resource_rd438"), SubResource("Resource_9zka1"), SubResource("Resource_2yyn0"), SubResource("Resource_8b1ax"), SubResource("Resource_6svv7"), SubResource("Resource_4dexd"), SubResource("Resource_q46_4031131")])
 
 [sub_resource type="Resource" id="Resource_2v43w"]
 script = ExtResource("1_entry")
@@ -11261,6 +11387,11 @@ item_id = 1372007
 community_up = 2
 community_down = 2
 
+[sub_resource type="Resource" id="Resource_q47_4031133"]
+script = ExtResource("1_entry")
+item_id = 4031133
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_fz64s"]
 script = ExtResource("2_mob")
 mob_id = 47
@@ -11268,7 +11399,7 @@ meso_chance = 0.6
 meso_min = 300
 meso_max = 300
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_2v43w"), SubResource("Resource_0lgwq"), SubResource("Resource_b79mb"), SubResource("Resource_8z5ye"), SubResource("Resource_69g2r"), SubResource("Resource_75tcs"), SubResource("Resource_bznj6"), SubResource("Resource_vszvb"), SubResource("Resource_08p83"), SubResource("Resource_hoqvj"), SubResource("Resource_84u0w"), SubResource("Resource_mbncj"), SubResource("Resource_ywh8n"), SubResource("Resource_3h0ay"), SubResource("Resource_fh7uq"), SubResource("Resource_ucmmf"), SubResource("Resource_flv2c"), SubResource("Resource_lqd58"), SubResource("Resource_zdx9k"), SubResource("Resource_j67mv"), SubResource("Resource_ymna9"), SubResource("Resource_0n0tf"), SubResource("Resource_rg6av"), SubResource("Resource_2enno"), SubResource("Resource_752bz"), SubResource("Resource_5gfon"), SubResource("Resource_7y93x"), SubResource("Resource_1wte7"), SubResource("Resource_4j1gn"), SubResource("Resource_mg3r5"), SubResource("Resource_6c624"), SubResource("Resource_ax433"), SubResource("Resource_igq8y"), SubResource("Resource_g31ik"), SubResource("Resource_y2foc"), SubResource("Resource_gxikj"), SubResource("Resource_fl9a1"), SubResource("Resource_048ud"), SubResource("Resource_ii84i"), SubResource("Resource_f34q3"), SubResource("Resource_v5pf9")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_2v43w"), SubResource("Resource_0lgwq"), SubResource("Resource_b79mb"), SubResource("Resource_8z5ye"), SubResource("Resource_69g2r"), SubResource("Resource_75tcs"), SubResource("Resource_bznj6"), SubResource("Resource_vszvb"), SubResource("Resource_08p83"), SubResource("Resource_hoqvj"), SubResource("Resource_84u0w"), SubResource("Resource_mbncj"), SubResource("Resource_ywh8n"), SubResource("Resource_3h0ay"), SubResource("Resource_fh7uq"), SubResource("Resource_ucmmf"), SubResource("Resource_flv2c"), SubResource("Resource_lqd58"), SubResource("Resource_zdx9k"), SubResource("Resource_j67mv"), SubResource("Resource_ymna9"), SubResource("Resource_0n0tf"), SubResource("Resource_rg6av"), SubResource("Resource_2enno"), SubResource("Resource_752bz"), SubResource("Resource_5gfon"), SubResource("Resource_7y93x"), SubResource("Resource_1wte7"), SubResource("Resource_4j1gn"), SubResource("Resource_mg3r5"), SubResource("Resource_6c624"), SubResource("Resource_ax433"), SubResource("Resource_igq8y"), SubResource("Resource_g31ik"), SubResource("Resource_y2foc"), SubResource("Resource_gxikj"), SubResource("Resource_fl9a1"), SubResource("Resource_048ud"), SubResource("Resource_ii84i"), SubResource("Resource_f34q3"), SubResource("Resource_v5pf9"), SubResource("Resource_q47_4031133")])
 
 [sub_resource type="Resource" id="Resource_b45st"]
 script = ExtResource("1_entry")
@@ -11554,6 +11685,11 @@ item_id = 4031118
 community_up = 3
 community_down = 11
 
+[sub_resource type="Resource" id="Resource_q48_4031123"]
+script = ExtResource("1_entry")
+item_id = 4031123
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_gsu50"]
 script = ExtResource("2_mob")
 mob_id = 48
@@ -11561,7 +11697,7 @@ meso_chance = 0.6
 meso_min = 320
 meso_max = 320
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_b45st"), SubResource("Resource_y5q2u"), SubResource("Resource_9ql13"), SubResource("Resource_x5xhp"), SubResource("Resource_u23nq"), SubResource("Resource_noyrb"), SubResource("Resource_emyrr"), SubResource("Resource_d0s98"), SubResource("Resource_lp7ya"), SubResource("Resource_k0o6s"), SubResource("Resource_mrrsn"), SubResource("Resource_oqcop"), SubResource("Resource_zfvde"), SubResource("Resource_f68kr"), SubResource("Resource_qktfz"), SubResource("Resource_q2ehu"), SubResource("Resource_0woil"), SubResource("Resource_4vbd3"), SubResource("Resource_ajfn4"), SubResource("Resource_nfamo"), SubResource("Resource_fjg1v"), SubResource("Resource_3yuga"), SubResource("Resource_57ql5"), SubResource("Resource_lopg5"), SubResource("Resource_iycr5"), SubResource("Resource_mm8nh"), SubResource("Resource_xk35q"), SubResource("Resource_1p2wk"), SubResource("Resource_6mxmb"), SubResource("Resource_q424s"), SubResource("Resource_c6u3h"), SubResource("Resource_sk0zr"), SubResource("Resource_kzots"), SubResource("Resource_wx2el"), SubResource("Resource_qhe28"), SubResource("Resource_i8ktj"), SubResource("Resource_l5u4j"), SubResource("Resource_kh4h7")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_b45st"), SubResource("Resource_y5q2u"), SubResource("Resource_9ql13"), SubResource("Resource_x5xhp"), SubResource("Resource_u23nq"), SubResource("Resource_noyrb"), SubResource("Resource_emyrr"), SubResource("Resource_d0s98"), SubResource("Resource_lp7ya"), SubResource("Resource_k0o6s"), SubResource("Resource_mrrsn"), SubResource("Resource_oqcop"), SubResource("Resource_zfvde"), SubResource("Resource_f68kr"), SubResource("Resource_qktfz"), SubResource("Resource_q2ehu"), SubResource("Resource_0woil"), SubResource("Resource_4vbd3"), SubResource("Resource_ajfn4"), SubResource("Resource_nfamo"), SubResource("Resource_fjg1v"), SubResource("Resource_3yuga"), SubResource("Resource_57ql5"), SubResource("Resource_lopg5"), SubResource("Resource_iycr5"), SubResource("Resource_mm8nh"), SubResource("Resource_xk35q"), SubResource("Resource_1p2wk"), SubResource("Resource_6mxmb"), SubResource("Resource_q424s"), SubResource("Resource_c6u3h"), SubResource("Resource_sk0zr"), SubResource("Resource_kzots"), SubResource("Resource_wx2el"), SubResource("Resource_qhe28"), SubResource("Resource_i8ktj"), SubResource("Resource_l5u4j"), SubResource("Resource_kh4h7"), SubResource("Resource_q48_4031123")])
 
 [sub_resource type="Resource" id="Resource_wwniz"]
 script = ExtResource("1_entry")
@@ -11917,6 +12053,11 @@ script = ExtResource("1_entry")
 item_id = 2040813
 community_up = 2
 
+[sub_resource type="Resource" id="Resource_q49_4031123"]
+script = ExtResource("1_entry")
+item_id = 4031123
+chance = 0.1
+
 [sub_resource type="Resource" id="Resource_jkxti"]
 script = ExtResource("2_mob")
 mob_id = 49
@@ -11924,7 +12065,7 @@ meso_chance = 0.6
 meso_min = 350
 meso_max = 350
 meso_source = "osmlib"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_wwniz"), SubResource("Resource_33n8x"), SubResource("Resource_29s9f"), SubResource("Resource_9cpon"), SubResource("Resource_sylx6"), SubResource("Resource_tla2k"), SubResource("Resource_pqth2"), SubResource("Resource_r5zfr"), SubResource("Resource_cqq62"), SubResource("Resource_s5xhj"), SubResource("Resource_yevjh"), SubResource("Resource_eef4j"), SubResource("Resource_acd9k"), SubResource("Resource_37469"), SubResource("Resource_nhru5"), SubResource("Resource_0fo1h"), SubResource("Resource_t5e3r"), SubResource("Resource_4dmfu"), SubResource("Resource_7h0kj"), SubResource("Resource_dyss1"), SubResource("Resource_4s6d7"), SubResource("Resource_s3mfb"), SubResource("Resource_r6hpa"), SubResource("Resource_abhfg"), SubResource("Resource_78tym"), SubResource("Resource_80c2k"), SubResource("Resource_xkv9e"), SubResource("Resource_flyni"), SubResource("Resource_gxcsa"), SubResource("Resource_zukaf"), SubResource("Resource_isjnq"), SubResource("Resource_njx9o"), SubResource("Resource_gfq9m"), SubResource("Resource_yja5s"), SubResource("Resource_ywv3y"), SubResource("Resource_1te1e"), SubResource("Resource_5m0on"), SubResource("Resource_2dai3"), SubResource("Resource_rkm1c"), SubResource("Resource_o8gdn"), SubResource("Resource_ggri0"), SubResource("Resource_fy91w"), SubResource("Resource_iqn50"), SubResource("Resource_igyxf"), SubResource("Resource_z9irs")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_wwniz"), SubResource("Resource_33n8x"), SubResource("Resource_29s9f"), SubResource("Resource_9cpon"), SubResource("Resource_sylx6"), SubResource("Resource_tla2k"), SubResource("Resource_pqth2"), SubResource("Resource_r5zfr"), SubResource("Resource_cqq62"), SubResource("Resource_s5xhj"), SubResource("Resource_yevjh"), SubResource("Resource_eef4j"), SubResource("Resource_acd9k"), SubResource("Resource_37469"), SubResource("Resource_nhru5"), SubResource("Resource_0fo1h"), SubResource("Resource_t5e3r"), SubResource("Resource_4dmfu"), SubResource("Resource_7h0kj"), SubResource("Resource_dyss1"), SubResource("Resource_4s6d7"), SubResource("Resource_s3mfb"), SubResource("Resource_r6hpa"), SubResource("Resource_abhfg"), SubResource("Resource_78tym"), SubResource("Resource_80c2k"), SubResource("Resource_xkv9e"), SubResource("Resource_flyni"), SubResource("Resource_gxcsa"), SubResource("Resource_zukaf"), SubResource("Resource_isjnq"), SubResource("Resource_njx9o"), SubResource("Resource_gfq9m"), SubResource("Resource_yja5s"), SubResource("Resource_ywv3y"), SubResource("Resource_1te1e"), SubResource("Resource_5m0on"), SubResource("Resource_2dai3"), SubResource("Resource_rkm1c"), SubResource("Resource_o8gdn"), SubResource("Resource_ggri0"), SubResource("Resource_fy91w"), SubResource("Resource_iqn50"), SubResource("Resource_igyxf"), SubResource("Resource_z9irs"), SubResource("Resource_q49_4031123")])
 
 [sub_resource type="Resource" id="Resource_48ae5"]
 script = ExtResource("1_entry")
@@ -12325,6 +12466,7 @@ community_up = 3
 [sub_resource type="Resource" id="Resource_l6sp6"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 3
 
 [sub_resource type="Resource" id="Resource_dh0rj"]
@@ -12569,6 +12711,7 @@ shown_in_meowdb_osmlib = true
 [sub_resource type="Resource" id="Resource_o9fsq"]
 script = ExtResource("1_entry")
 item_id = 4031045
+chance = 0.1
 in_msea_reference = true
 
 [sub_resource type="Resource" id="Resource_jha6y"]
@@ -12999,6 +13142,7 @@ in_msea_reference = true
 [sub_resource type="Resource" id="Resource_16qa8"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 4
 
 [sub_resource type="Resource" id="Resource_7pmdw"]
@@ -13554,6 +13698,7 @@ community_up = 3
 [sub_resource type="Resource" id="Resource_cxims"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 3
 
 [sub_resource type="Resource" id="Resource_c4gev"]
@@ -13635,6 +13780,7 @@ items = Array[ExtResource("1_entry")]([SubResource("Resource_9ffq2"), SubResourc
 [sub_resource type="Resource" id="Resource_y4itb"]
 script = ExtResource("1_entry")
 item_id = 4000057
+chance = 0.4
 community_up = 7
 
 [sub_resource type="Resource" id="Resource_0qnxk"]
@@ -13665,11 +13811,13 @@ items = Array[ExtResource("1_entry")]([SubResource("Resource_y4itb"), SubResourc
 [sub_resource type="Resource" id="Resource_hbyft"]
 script = ExtResource("1_entry")
 item_id = 4000058
+chance = 0.4
 community_up = 7
 
 [sub_resource type="Resource" id="Resource_284z3"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 6
 
 [sub_resource type="Resource" id="Resource_qc43f"]
@@ -13701,6 +13849,7 @@ items = Array[ExtResource("1_entry")]([SubResource("Resource_hbyft"), SubResourc
 [sub_resource type="Resource" id="Resource_ao9yz"]
 script = ExtResource("1_entry")
 item_id = 4000059
+chance = 0.4
 community_up = 7
 
 [sub_resource type="Resource" id="Resource_fvve0"]
@@ -13775,6 +13924,7 @@ community_up = 7
 [sub_resource type="Resource" id="Resource_nkwcp"]
 script = ExtResource("1_entry")
 item_id = 4000063
+chance = 0.05
 community_up = 6
 
 [sub_resource type="Resource" id="Resource_ggvls"]
@@ -14045,6 +14195,11 @@ script = ExtResource("1_entry")
 item_id = 1050013
 community_up = 1
 
+[sub_resource type="Resource" id="Resource_q700000_4031122"]
+script = ExtResource("1_entry")
+item_id = 4031122
+chance = 1.0
+
 [sub_resource type="Resource" id="Resource_qeq6z"]
 script = ExtResource("2_mob")
 mob_id = 700000
@@ -14052,7 +14207,7 @@ meso_chance = 1
 meso_min = 1800
 meso_max = 2200
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_0vt4r"), SubResource("Resource_ws7kp"), SubResource("Resource_wuo6e"), SubResource("Resource_qf6wr"), SubResource("Resource_gw4gh"), SubResource("Resource_3rz0c"), SubResource("Resource_5s4pz"), SubResource("Resource_rgk2u"), SubResource("Resource_dxe09"), SubResource("Resource_thsg8"), SubResource("Resource_nu7qs"), SubResource("Resource_qsvoi"), SubResource("Resource_ugbri"), SubResource("Resource_s9kou"), SubResource("Resource_fu9w8"), SubResource("Resource_xqyx6"), SubResource("Resource_m0n29"), SubResource("Resource_ujhek"), SubResource("Resource_1b0yj"), SubResource("Resource_kz67t"), SubResource("Resource_rdjel"), SubResource("Resource_x5blh"), SubResource("Resource_x5hv3"), SubResource("Resource_x3pee"), SubResource("Resource_u3ug6"), SubResource("Resource_n3huc"), SubResource("Resource_wfdeg"), SubResource("Resource_m3ert")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_0vt4r"), SubResource("Resource_ws7kp"), SubResource("Resource_wuo6e"), SubResource("Resource_qf6wr"), SubResource("Resource_gw4gh"), SubResource("Resource_3rz0c"), SubResource("Resource_5s4pz"), SubResource("Resource_rgk2u"), SubResource("Resource_dxe09"), SubResource("Resource_thsg8"), SubResource("Resource_nu7qs"), SubResource("Resource_qsvoi"), SubResource("Resource_ugbri"), SubResource("Resource_s9kou"), SubResource("Resource_fu9w8"), SubResource("Resource_xqyx6"), SubResource("Resource_m0n29"), SubResource("Resource_ujhek"), SubResource("Resource_1b0yj"), SubResource("Resource_kz67t"), SubResource("Resource_rdjel"), SubResource("Resource_x5blh"), SubResource("Resource_x5hv3"), SubResource("Resource_x3pee"), SubResource("Resource_u3ug6"), SubResource("Resource_n3huc"), SubResource("Resource_wfdeg"), SubResource("Resource_m3ert"), SubResource("Resource_q700000_4031122")])
 
 [sub_resource type="Resource" id="Resource_hagn7"]
 script = ExtResource("1_entry")
