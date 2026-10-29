@@ -355,7 +355,12 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 			return
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-		_start_skill_drag(button.position)
+		# Click to pick up, click to drop: a press while carrying drops the carry onto the window (ui-windows.md
+		# "Binding by drag"), it doesn't pick up another skill.
+		if KeyDrag.is_carrying():
+			KeyDrag.end()
+		else:
+			_start_skill_drag(button.position)
 		accept_event()
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
 		end_drag()

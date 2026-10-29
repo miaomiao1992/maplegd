@@ -68,3 +68,34 @@ func test_cycle_tab_wraps() -> void:
 	window.cycle_tab(1)
 	await wait_process_frames(1)
 	assert_eq(window.book, 0, "after the last book comes the first")
+
+
+## Click to pick up, click to drop: a second press on the window drops the carried skill instead of picking up
+## another (the user, 2026-10-29).
+func test_a_press_while_carrying_drops_the_skill() -> void:
+	var window: SkillWindow = await _open()
+	var rows: Array = []
+	for row: int in window.get_node(SkillWindow.ENTRIES).get_child_count():
+		var skill: SkillData = window._get_row_skill(row)
+		if skill != null and KeyDrag.is_bindable_skill(skill.id):
+			window.stats.skills[skill.id] = maxi(int(window.stats.skills.get(skill.id, 0)), 1)
+			rows.append(row)
+	assert_gt(rows.size(), 1, "two bindable skills in the book")
+	window.refresh()
+	var points: Array[Vector2] = []
+	for row: int in rows.slice(0, 2):
+		var entry: Control = window.get_node(SkillWindow.ENTRIES).get_child(row)
+		points.append(entry.position + Vector2(window.layout.get_vector(SkillWindow.ICON_AT)) + Vector2(4, 4))
+	for at: Vector2 in [points[0], points[1]]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = true
+		press.position = at
+		window._gui_input(press)
+		var release: InputEventMouseButton = press.duplicate()
+		release.pressed = false
+		window._gui_input(release)
+		if at == points[0]:
+			assert_true(KeyDrag.is_carrying(), "the first press picks the skill up")
+	assert_false(KeyDrag.is_carrying(), "the second press drops it")
+	KeyDrag.clear()
