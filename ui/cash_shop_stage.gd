@@ -29,7 +29,8 @@
 ##   brings back your own look and pet, takeoff leaves only the hair and face (no pet), buyall buys the tried
 ##   commodities (more than 5: SP 6007 and the first 5; one: its Buy; more: the cart's check-out).
 ##   The pet (your summoned one, or a tried pet) shows with petOn (a click hides it and shows petOff; no pet: petOff
-##   disabled) and says "Hello!" (SP 3009) whenever it appears. preview_back opens the picker (layer:preview_back
+##   disabled); a pet picked to try says "Hello!" (SP 3009) once, over itself (your own pet on entering doesn't:
+##   the user, 2026-10-29). preview_back opens the picker (layer:preview_back
 ##   and its 5 buttons; a pick shows layer:preview_backN, index 0 each visit); zoom (while the picker is closed)
 ##   opens layer:zoom_frame with zoomIn / zoomOut, a 2× magnify of the head (head point − magOffset (0, 26)). The
 ##   chat box (chatinput, Enter or "chat") puts a balloon over the character for 5 s in its own style, local only.
@@ -191,11 +192,12 @@ var tried_styles: Dictionary = { }
 var _beauty_coupon: int = 0
 ## The pet shown: −1 your own, 0 none, else a tried pet item.
 var preview_pet: int = -1
+## A pet was just picked to try: the next shown pet says "Hello!".
+var _pet_greeting: bool = false
 ## The pet hidden with petOn; the picked background; the zoom frame open.
 var pet_hidden: bool = false
 var background: int = 0
 var zoomed: bool = false
-var _shown_pet_id: int = 0
 ## The preview field's physics and the character's movement in it (stage coordinates).
 var _walker: PlayerMovementController
 var _walk_ms: float = 0.0
@@ -837,9 +839,10 @@ func _show_preview() -> void:
 	pet_on.visible = has_pet and not pet_hidden
 	pet_off.visible = not pet_on.visible
 	pet_off.disabled = not has_pet
-	# A pet that appears greets (the following one once the field runs).
+	# A picked pet greets (the following one once the field runs).
 	var static_pet: bool = _walker == null and Assets.cash_shop_preview_map() == null
-	if pet_id != _shown_pet_id and pet_id != 0 and static_pet:
+	if _pet_greeting and pet_id != 0 and static_pet:
+		_pet_greeting = false
 		_say(
 			pet,
 			PET_HELLO,
@@ -848,7 +851,6 @@ func _show_preview() -> void:
 				if pet.get_current_frame() != null
 				else -40),
 		)
-	_shown_pet_id = pet_id
 	pet.visible = static_pet
 	(preview.get_node(^"View/PetTag") as CanvasItem).visible = static_pet
 	_show_background(preview)
@@ -928,6 +930,7 @@ func _try_one(item_id: int, sn: int) -> void:
 				return not Pets.is_pet(int(entry["item_id"])),
 		)
 		preview_pet = item_id
+		_pet_greeting = true
 	elif EquipSlots.get_slot(item_id) == 0:
 		return
 	else:
@@ -1163,8 +1166,10 @@ func _walk_pet(elapsed_ms: int) -> void:
 			var data: PetData = Assets.pet(_wanted_pet_id)
 			_pet_view = PetView.create(_wanted_pet_id, data.pet_name if data != null else "", 0, _pet_controller)
 			world.add_child(_pet_view)
-			_say(_pet_view, PET_HELLO, PET_BALLOON_STYLE, -_pet_view.get_balloon_height())
 	if is_instance_valid(_pet_view):
+		if _pet_greeting:
+			_pet_greeting = false
+			_say(_pet_view, PET_HELLO, PET_BALLOON_STYLE, -_pet_view.get_balloon_height())
 		_pet_controller.work(elapsed_ms)
 		_pet_view.tick(elapsed_ms)
 
