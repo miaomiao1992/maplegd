@@ -210,7 +210,14 @@ func _on_skill_changed(message: Dictionary) -> void:
 
 func _on_inventory_operation(message: Dictionary) -> void:
 	var held_before: Dictionary[int, int] = field.quest_client.count_touched(int(message["tab"]), message["slots"])
+	var tab_before: Dictionary = (field.inventory.get(int(message["tab"]), { }) as Dictionary).duplicate()
 	Player.apply_inventory_change(field.inventory, int(message["tab"]), message["slots"])
+	hud.item_window.new_mark.note(
+		int(message["tab"]),
+		tab_before,
+		field.inventory.get(int(message["tab"]), { }),
+		(message["slots"] as Dictionary).keys(),
+	)
 	field.quest_client.show_item_progress(held_before)
 	if field.crafting_client != null:
 		field.crafting_client.refresh()

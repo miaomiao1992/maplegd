@@ -105,6 +105,13 @@ const SLOTS: NodePath = ^"Slots"
 const ACTIVE_PET_FILL: NodePath = ^"ActivePet"
 const ACTIVE_PET_COLOR := Color8(0xBB, 0xCC, 0xDD)
 const SCROLL_BAR: NodePath = ^"ScrollBar"
+## The new item mark's art (UI/Item.img/New): the ring over the slot (its top-left 3 px up-left of the slot), the tab's
+## flash on a tab not shown (Tab0, top-left (7 + 33 i, 25)) or the shown one (Tab1, y 24) (ui-windows.md inventory 6).
+const NEW_MARK: NodePath = ^"New"
+const NEW_SLOT_OFFSET := Vector2(-3, -3)
+const NEW_TAB_AT := Vector2(7, 25)
+const NEW_TAB_PITCH: float = 33.0
+const NEW_SHOWN_TAB_Y: float = 24.0
 const MESO: NodePath = ^"Meso"
 const CLOSE: NodePath = ^"Close"
 const HELD: NodePath = ^"Held"
@@ -282,6 +289,8 @@ var release_equipment_held: Callable = func() -> void:
 ## The client's exclusive request gate, shared with the rest of the HUD (moves, drops, uses, gather / sort need
 ## 500 ms from the server's last answer, uses 200).
 var gate := ExclusiveGate.new()
+## The one new item mark (set by the inventory changes the client takes).
+var new_mark := NewItemMark.new()
 
 ## The slot whose item is held (0 for none), in [member current_tab].
 var _held_slot: int = 0
@@ -401,8 +410,15 @@ func _ready() -> void:
 	visibility_changed.connect(
 		func() -> void:
 			if not visible:
-				end_palette_mode(),
+				end_palette_mode()
+				# Closing the inventory clears the new item mark.
+				new_mark.clear()
+				_show_new_mark(1),
 	)
+	# Over the slots' icons and counts and the tabs.
+	var mark := get_node_or_null(NEW_MARK) as Control
+	if mark != null:
+		move_child(mark, get_node(TABS).get_index() + 1)
 	position = DEFAULT_POSITION
 	(get_node(SCROLL_BAR) as UiScrollBar).scrolled.connect(
 		func(_first: int) -> void:
@@ -501,7 +517,36 @@ func _show_slots() -> void:
 		)
 		slot_node.cooldown = _get_cooldown_frame(int(entry[0]))
 	_show_active_pet(first_slot)
+	_show_new_mark(first_slot)
 	_show_held()
+
+
+## The new item mark: its tab's flash, and its slot's ring while that tab is shown and the slot scrolled into view.
+func _show_new_mark(first_slot: int) -> void:
+	var mark := get_node_or_null(NEW_MARK) as Control
+	if mark == null:
+		return
+	var marked: bool = new_mark.is_marked()
+	mark.visible = marked
+	if not marked:
+		return
+	var shown: bool = new_mark.tab == current_tab
+	var tab_x: float = NEW_TAB_AT.x + NEW_TAB_PITCH * (new_mark.tab - ItemData.Tab.EQUIP)
+	_place_mark(mark.get_node(^"Tab0"), Vector2(tab_x, NEW_TAB_AT.y), not shown)
+	_place_mark(mark.get_node(^"Tab1"), Vector2(tab_x, NEW_SHOWN_TAB_Y), shown)
+	var index: int = new_mark.slot - first_slot
+	var slots: Control = get_node(SLOTS)
+	var in_view: bool = shown and index >= 0 and index < slots.get_child_count()
+	var at: Vector2 = slots.position + (slots.get_child(index) as Control).position if in_view else Vector2.ZERO
+	_place_mark(mark.get_node(^"inventory"), at + NEW_SLOT_OFFSET, in_view)
+
+
+## Shows the mark animation [param node] with its art's top-left at [param top_left] (it draws at −origin).
+static func _place_mark(node: UiAnimation, top_left: Vector2, shown: bool) -> void:
+	node.visible = shown
+	var has_frames: bool = node.animation != null and not node.animation.frames.is_empty()
+	var frame: SpriteData = node.animation.frames[0] if has_frames else null
+	node.position = top_left + (Vector2(frame.origin) if frame != null else Vector2.ZERO)
 
 
 ## The summoned pet's fill under its Cash slot's icon while that slot is shown.
