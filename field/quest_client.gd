@@ -345,6 +345,8 @@ func _on_quest_ex(message: Dictionary) -> void:
 	field.quests.records.ex[int(message["quest_id"])] = str(message["value"])
 	refresh_context()
 	refresh()
+	# A journal portal's find taken closes it.
+	field.refresh_portal_gates()
 
 
 func _on_quest_records(message: Dictionary) -> void:

@@ -100,7 +100,7 @@ func find_touch_portal(x: int, y: int) -> PortalData:
 	return null
 
 
-## The quest [param portal] needs started to be there ([constant JOURNAL_PORTALS]), or 0.
+## The quest [param portal] needs completed to be there, its find not yet taken ([constant JOURNAL_PORTALS]), or 0.
 static func get_gate_quest(portal: PortalData) -> int:
 	return JOURNAL_PORTALS.get(portal.script_name, 0)
 

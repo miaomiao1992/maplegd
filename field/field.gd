@@ -1074,7 +1074,12 @@ func _is_portal_open(portal: PortalData) -> bool:
 	if town != 0 and (housing_client == null or housing_client.home_town != town):
 		return false
 	var quest_id: int = PortalList.get_gate_quest(portal)
-	return quest_id == 0 or quests.records.get_state(quest_id) == QuestRecords.State.STARTED
+	# A journal portal shows once its mark is read (its quest completed) until its find is taken (quest-ex "1").
+	return (
+		quest_id == 0
+		or quests.records.get_state(quest_id) == QuestRecords.State.COMPLETED
+		and str(quests.records.ex.get(quest_id, "")) != "1"
+	)
 
 
 ## Shows the hidden portals the character is near (field.md Portals 7).

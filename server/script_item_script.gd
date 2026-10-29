@@ -78,6 +78,9 @@ func _read_journal() -> void:
 	var quest: QuestData = Assets.quest(int(entry["quest"]))
 	if quest == null:
 		return
+	if AdventurerJournal.PAGES.has(item_id):
+		await _read_journal_page(quest)
+		return
 	var state: QuestRecords.State = get_quest_state(quest.id)
 	if state == QuestRecords.State.NOT_STARTED:
 		if not ServerQuests.start(session, quest, { }, false, true):
@@ -87,6 +90,20 @@ func _read_journal() -> void:
 		await say(todo(ScriptItemTable.JOURNAL_TEXT))
 		return
 	await say(todo(EventQuestScript.get_info_line(quest, "1")))
+
+
+## A page of the Adventurer's Journal read in the player's own words ([AdventurerJournal], live 2026-10-29): Next on
+## its last page starts its mark's quest and, when no NPC ends it, completes it (its yellow portal opens); a page
+## read again changes nothing.
+func _read_journal_page(quest: QuestData) -> void:
+	param = NpcDialogs.PARAM_PLAYER_LEFT
+	if await say_pages((AdventurerJournal.PAGES[item_id] as Array)[1]) != NEXT:
+		return
+	if get_quest_state(quest.id) == QuestRecords.State.NOT_STARTED:
+		if not ServerQuests.start(session, quest, { }, false, true):
+			return
+	if get_quest_state(quest.id) == QuestRecords.State.STARTED and not quest.complete_check.has("npc"):
+		ServerQuests.complete(server, session, quest, { }, false, true)
 
 
 ## Lets the character pick [code]entry.pick[/code] of the options (each once), then gives them.

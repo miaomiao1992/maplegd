@@ -50,6 +50,24 @@ func say(text: String, has_prev: bool = false, has_next: bool = false) -> int:
 	return int(answer) if answer != null else CLOSED
 
 
+## Shows [param pages] in turn, Back going to the one before (the first has none) and Next to the one after; Next on
+## the last returns [constant NEXT], [constant CLOSED] when the player closes one. With [param first_prev] the first
+## page has Back too, returning [constant PREV].
+func say_pages(pages: Array, first_prev: bool = false) -> int:
+	var index: int = 0
+	while index < pages.size():
+		var answer: int = await say(str(pages[index]), index > 0 or first_prev, true)
+		if answer == CLOSED:
+			return CLOSED
+		if answer == PREV:
+			if index == 0:
+				return PREV
+			index -= 1
+		else:
+			index += 1
+	return NEXT
+
+
 ## A yes / no question: [constant YES], [constant NO] or [constant CLOSED].
 func ask_yes_no(text: String) -> int:
 	var answer: Variant = await _ask(YES_NO, text)
