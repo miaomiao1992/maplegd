@@ -242,7 +242,8 @@ func compute_worn(tabs: Dictionary) -> void:
 				continue
 			var item_id: int = int(slots[slot][0])
 			var stats: Dictionary = slots[slot][2] if slots[slot].size() > 2 else { }
-			var part: AvatarPartData = Assets.avatar_part(EquipSlots.get_category(item_id), item_id)
+			var category: String = EquipSlots.get_category(item_id)
+			var part: AvatarPartData = Assets.avatar_part(category, item_id) if not category.is_empty() else null
 			if part == null:
 				# Drawn on no avatar (a pet's equip): its stats count as they are.
 				for key: String in BONUS_KEYS:
