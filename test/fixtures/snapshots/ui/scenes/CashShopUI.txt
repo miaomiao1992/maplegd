@@ -25,17 +25,17 @@
 466,187 29x13 texture res://assets_cw/ui/CashShopUI.png@1311,2350,29x13
 704,187 29x13 texture res://assets_cw/ui/CashShopUI.png@1311,2350,29x13
 942,187 29x13 texture res://assets_cw/ui/CashShopUI.png@1311,2350,29x13
+468,191 72x78 texture res://assets_cw/item/05222002.png@1,1,36x39
 522,191 17x16 texture_button res://assets_cw/ui/CashShopUI.png@2024,2030,17x16 enabled
 760,191 17x16 texture_button res://assets_cw/ui/CashShopUI.png@2024,2030,17x16 enabled
-548,192 0x0 text 'Mystery Fashion C...' arial_12.fnt 12 #000000
+548,192 0x0 text 'Halloween Mystery...' arial_12.fnt 12 #000000
 659,192 0x0 text '(11)' arial_12.fnt 12 #000000
-786,192 0x0 text 'Founder's Mystery...' arial_12.fnt 12 #000000
+786,192 0x0 text 'Mystery Fashion C...' arial_12.fnt 12 #000000
 897,192 0x0 text '(11)' arial_12.fnt 12 #000000
 1024,192 0x0 text 'Monthly Essentials' arial_12.fnt 12 #000000
-472,193 62x68 texture res://assets_cw/item/05222000.png@1,1,31x34
-710,193 62x68 texture res://assets_cw/item/05222001.png@1,1,31x34
+710,193 62x68 texture res://assets_cw/item/05222000.png@1,1,31x34
 948,197 60x60 texture res://assets_cw/item/09100003.png@1,1,30x30
-623,217 0x0 text '38,500 NX' arial_12.fnt 12 #000000
+623,217 0x0 text '53,900 NX' arial_12.fnt 12 #000000
 861,217 0x0 text '38,500 NX' arial_12.fnt 12 #000000
 1099,217 0x0 text '28,600 NX' arial_12.fnt 12 #000000
 623,223 57x1 color #000000
@@ -50,7 +50,7 @@
 548,236 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 786,236 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 1024,236 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
-586,239 0x0 text '35,000 NX' arial_12.fnt 12 #000000
+586,239 0x0 text '49,000 NX' arial_12.fnt 12 #000000
 824,239 0x0 text '35,000 NX' arial_12.fnt 12 #000000
 1066,239 0x0 text '9,900 NX' arial_12.fnt 12 #000000
 944,243 16x16 texture_button res://assets_cw/ui/CashShopUI.png@617,2316,16x16 enabled
@@ -184,12 +184,8 @@
 411,639 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
 183,640 225x111 texture res://assets_cw/ui/CashShopUI.png@1407,1768,225x111
 411,652 15x78 tiled res://assets_cw/ui/Basic.png@35,403,15x13
-951,697 56x56 texture_button res://assets_cw/ui/CashShopUI.png@1400,1941,56x56 disabled
-888,698 56x56 texture_button res://assets_cw/ui/CashShopUI.png@1632,1941,56x56 disabled
-527,702 55x18 texture_button res://assets_cw/ui/CashShopUI.png@303,2278,55x18 disabled
-483,705 13x12 texture_button res://assets_cw/ui/CashShopUI.png@1357,2350,13x12 enabled
+484,704 0x0 text 'Mesos' arial_12.fnt 12 #1368b8
 1026,707 67x36 texture_button res://assets_cw/ui/CashShopUI.png@1652,2030,67x36 enabled
-450,715 19x19 texture_button res://assets_cw/ui/CashShopUI.png@1991,2222,19x19 enabled
 411,730 15x8 texture res://assets_cw/ui/Basic.png@35,403,15x8
 484,732 0x0 text 'Maple Points' arial_12.fnt 12 #1368b8
 411,738 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13"
