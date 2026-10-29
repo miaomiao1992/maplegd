@@ -12,7 +12,7 @@ func enter() -> void:
 	if character.quests.get_state(QUEST) != QuestRecords.State.STARTED or character.inventory.count_item(
 			GLOWING_MUSHROOM
 		) > 0:
-		refuse(NpcScript.todo("The entrance is sealed by a strange force."))
+		refuse("Something seems to be blocking you from entering.")
 		return
 	var item: ItemData = Assets.item(GLOWING_MUSHROOM)
 	var changed: Dictionary = character.inventory.add(GLOWING_MUSHROOM, 1, item.get_slot_max() if item != null else 1)
