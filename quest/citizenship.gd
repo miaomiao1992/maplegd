@@ -1,8 +1,8 @@
 ## Citizenship's shared rules (characters.md "Citizenship" 1-2, 7; CW-only): the state lives in quest-ex record
-## [constant RECORD] ("st<t>" 0 never joined / 1 active / other inactive, "gr<t>" grade 1-10, "ct<t>" cumulative
-## contribution; t = 1 Henesys, 2 Kerning City), the grade names (SP 6063-6072), the next grade's level and
-## contribution, and the perks: the shop discount (2 × grade + 3 %, 25 % at grade 10) and the storage discount
-## (5 × grade %).
+## [constant RECORD] ("st<t>" 0 never joined / 1 active / other inactive, "gr<t>" grade 1-10, "ct<t>" the
+## contribution since the last promotion; t = 1 Henesys, 2 Kerning City), the grade names (SP 6063-6072), the next
+## grade's level and contribution, and the perks: the shop discount (2 × grade + 3 %, 25 % at grade 10) and the
+## storage discount (5 × grade %).
 class_name Citizenship
 extends RefCounted
 
@@ -74,7 +74,8 @@ static func get_required_level(grade: int) -> int:
 	return 5 * grade + 7
 
 
-## The cumulative contribution grade [param grade] needs: (g + 4) × (250g − 250), + 500 at 10.
+## The contribution grade [param grade] needs, counted from the last promotion (it resets to 0 then: the user, live
+## 2026-10-29): (g + 4) × (250g − 250), + 500 at 10.
 static func get_required_contribution(grade: int) -> int:
 	return (grade + 4) * (250 * grade - 250) + (500 if grade == MAX_GRADE else 0)
 

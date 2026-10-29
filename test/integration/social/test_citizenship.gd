@@ -116,6 +116,7 @@ func test_promotion_needs_level_and_contribution() -> void:
 	Harness.take(ann)
 	assert_true(ServerCitizenship.promote(harness.server, ann))
 	assert_eq(int(ServerCitizenship.get_town(ann.character, HENESYS)["grade"]), 2)
+	assert_eq(int(ServerCitizenship.get_town(ann.character, HENESYS)["contribution"]), 0, "starts again from 0")
 	assert_eq(
 		Harness.with_op(Harness.take(ann), Packet.USER_EFFECT),
 		[UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GRADE_UP, HENESYS, 0)],
