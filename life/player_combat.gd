@@ -422,7 +422,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		_skill_reuse_until_ms[skill_id] = (
 			now_ms + _player.avatar.get_action_duration(swing.action_name) + skill.get_reuse_delay(0)
 			if legacy
-			else now_ms + skill.get_reuse_delay(skill_level)
+			else now_ms + get_skill_reuse_delay(skill, skill_level)
 		)
 	_play_swing(swing, now_ms)
 
@@ -454,7 +454,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 	# (combat.md 24-26).
 	if not _can_count_same_spot(skill):
 		return
-	_skill_reuse_until_ms[skill_id] = now_ms + skill.get_reuse_delay(skill_level)
+	_skill_reuse_until_ms[skill_id] = now_ms + get_skill_reuse_delay(skill, skill_level)
 	if skill_id in TemporaryStats.TOGGLES and not _player.stats.temporary.get_stats_of(skill_id).is_empty():
 		_player.send_request(SkillPackets.skill_cancel(skill_id))
 		return
@@ -766,6 +766,15 @@ func _can_attack(now_ms: int, rope_allowed: bool = false) -> bool:
 ## quick override attacks quickly too (the dev tools; the user, 2026-10-28).
 func _get_request_gap_ms() -> float:
 	return REQUEST_GAP_MS * get_override_factor()
+
+
+## [param skill]'s reuse delay at [param level], scaled like the swings under an admin's attack speed override, so a
+## quick override uses Power Strike or Slash Blast as fast as it attacks (the user, 2026-10-29). A cooldown's isn't.
+static func get_skill_reuse_delay(skill: SkillData, level: int) -> int:
+	var delay: int = skill.get_reuse_delay(level)
+	if level > 0 and skill.get_value(level, "cooltimeMS") > 0:
+		return delay
+	return int(delay * get_override_factor())
 
 
 ## How much an admin's attack speed override stretches what the default speed plays (1 without one): the override's
