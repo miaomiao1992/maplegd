@@ -49,6 +49,9 @@ var effect_item_id: int = 0
 var _effect_layer: EffectItemLayer
 ## The worn weapon's afterimage (trails and ranges), or null.
 var afterimage: AfterimageData
+## The afterimage set the trail draws from: the weapon mastery (animation-and-effects.md 9). The player sets it from
+## its stats ([method _get_afterimage_set]), a remote character from its attack message.
+var afterimage_set: int = 0
 ## The swing sound waiting for its afterimage ("" when none).
 var _swing_sfx: String = ""
 
@@ -94,16 +97,24 @@ func start_swing_sound(weapon: AvatarPartData) -> void:
 
 
 ## Plays the weapon's trail for [param once_action] when it reaches body frame [param index], on the
-## character and mirrored with it (mastery set 0 until skills exist), with the waiting swing sound.
+## character and mirrored with it (from [member afterimage_set], set 0 when that set has no trail), with the waiting
+## swing sound.
 func _on_attack_frame(once_action: StringName, index: int) -> void:
 	if afterimage == null:
 		return
-	var trail: SpriteAnimationData = afterimage.get_trail(0, once_action, index)
+	var bucket: int = _get_afterimage_set()
+	var trail: SpriteAnimationData = afterimage.get_trail(bucket, once_action, index)
+	if trail == null and bucket != 0:
+		trail = afterimage.get_trail(0, once_action, index)
 	if trail != null:
 		OneShotEffect.play(self, trail, Vector2.ZERO, avatar.scale.x < 0.0)
 		if not _swing_sfx.is_empty():
 			Sfx.play(self, _swing_sfx, 0, _sound_at())
 			_swing_sfx = ""
+
+
+func _get_afterimage_set() -> int:
+	return afterimage_set
 
 
 ## The sound an attack skill plays on each mob it hits: its "Hit" when the client has one, else "" (the mob's

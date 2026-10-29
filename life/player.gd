@@ -198,6 +198,11 @@ func tick(elapsed_ms: int, now_ms: int = 0, mobs: Array[Mob] = []) -> void:
 	_sync_after_tick()
 
 
+## The trail's set is the weapon mastery now (it changes with the mastery skill's level).
+func _get_afterimage_set() -> int:
+	return stats.weapon_mastery if stats != null else 0
+
+
 func _process(delta: float) -> void:
 	super._process(delta)
 	# Shots are drawn at the frame's time, which trails the last tick like the rest of the field.

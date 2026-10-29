@@ -177,6 +177,7 @@ func _refresh_temporary(entering: bool) -> void:
 func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> void:
 	var left: bool = bool(message.get("left", false))
 	var action_name := StringName(str(message.get("action", "")))
+	afterimage_set = int(message.get("mastery", 0))
 	if action_name != &"":
 		avatar.play_once(action_name, left, float(message.get("speed", 1.0)))
 	start_swing_sound(_get_weapon())

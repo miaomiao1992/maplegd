@@ -1030,8 +1030,15 @@ func _resolve_targets(
 	var shots: Array = []
 	for shot: CharacterAttack.Shot in swing.shots:
 		shots.append([shot.start_ms, shot.start.x, shot.start.y, shot.end.x, shot.end.y, shot.flight_ms])
+	# The mastery picks the others' afterimage set, as live's attack packet carries it (remote-players.md).
 	message.merge(
-		{ "action": String(swing.action_name), "speed": swing.delay_scale, "left": facing_left, "shots": shots }
+		{
+			"action": String(swing.action_name),
+			"speed": swing.delay_scale,
+			"left": facing_left,
+			"shots": shots,
+			"mastery": _player.stats.weapon_mastery,
+		}
 	)
 	_player.send_request(message)
 

@@ -47,3 +47,16 @@ func test_the_saved_three_rows_option_comes_back() -> void:
 	config.save(ClientFixture.UiFixtures.OPTIONS_PATH)
 	await client.start("Hero", ServerHarness.HENESYS)
 	assert_true(client.field.hud.windows.quick_slot.three_rows)
+
+
+## The swing trail comes from the weapon mastery's afterimage set: the player's own, and a remote attacker's from
+## its attack message (the user, 2026-10-29: the trail didn't change with the mastery).
+func test_the_trail_follows_the_weapon_mastery() -> void:
+	await client.start("Hero", ServerHarness.HENESYS)
+	var player: Player = client.field.player
+	player.stats.weapon_mastery = 6
+	assert_eq(player._get_afterimage_set(), 6)
+	var remote := RemoteCharacter.new()
+	add_child_autofree(remote)
+	remote.play_attack({ "mastery": 10 }, { }, 0)
+	assert_eq(remote._get_afterimage_set(), 10)
