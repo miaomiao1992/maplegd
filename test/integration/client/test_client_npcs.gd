@@ -89,8 +89,8 @@ func test_cab_ride_answers_each_dialog_and_travels() -> void:
 	assert_false(client.field.hud.is_npc_dialog_open())
 
 
-## No: the driver's parting line (a last Say with OK), which OK closes.
-func test_cab_no_says_goodbye_and_ok_closes() -> void:
+## No: the driver's parting line (a last Say with Next, as live), which Next closes.
+func test_cab_no_says_goodbye_and_next_closes() -> void:
 	await _start(Helpers.HENESYS, 1000)
 	Helpers.chat_with(client, Helpers.CAB)
 	Helpers.press(client, "Next")
@@ -99,9 +99,9 @@ func test_cab_no_says_goodbye_and_ok_closes() -> void:
 	Helpers.press(client, "No")
 	var parting: Array = _dialog()
 	assert_eq(parting[0], NpcDialogs.SAY)
-	assert_eq(parting[1], ["OK", "Close"])
+	assert_eq(parting[1], ["Next", "Close"])
 	assert_string_contains(str(parting[2]), "There's a lot to see in this town")
-	Helpers.press(client, "OK")
+	Helpers.press(client, "Next")
 	assert_eq(
 		Helpers.dialog_replies(client, from),
 		[[NpcDialogs.YES_NO, NpcDialogs.NO], [NpcDialogs.SAY, NpcDialogs.NEXT]],
