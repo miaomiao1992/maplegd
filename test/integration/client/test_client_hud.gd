@@ -76,7 +76,7 @@ func test_entering_shows_the_character_in_the_status_bar() -> void:
 	assert_true(await _wait_for_text(bar, "Hero"))
 	assert_eq(
 		Helpers.texts_of(bar),
-		PackedStringArray(["Beginner", "[50/50]", "[5/5]", "0[0.00%]", "1", "Hero"]),
+		PackedStringArray([GameServer.WELCOME_LINE, "Beginner", "[50/50]", "[5/5]", "0[0.00%]", "1", "Hero"]),
 	)
 
 

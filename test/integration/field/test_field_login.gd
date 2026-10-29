@@ -274,6 +274,17 @@ func test_logout_returns_to_the_login_server() -> void:
 	assert_eq(int(saved["data"]["stats"]["meso"]), 777, "saved on logout")
 
 
+## Entering the game starts the chat log with the welcome line (the user's live capture, 2026-10-29).
+func test_entering_the_game_sends_the_welcome_line() -> void:
+	var session: ClientSession = _logged_in()
+	var character_id: int = _create(session, "Greeted")
+	_ask(session, LoginPackets.select_character(character_id))
+	session.send_to_server(TransferPackets.enter_field(LoginServer.START_MAP))
+	harness.tick()
+	var line: Dictionary = Harness.first_op(Harness.take(session), Packet.CHAT_LINE)
+	assert_eq(line, ChatPackets.chat_line(GameServer.WELCOME_LINE, ChatType.YELLOW))
+
+
 ## The character list after a logout preselects the character just played (the user, 2026-10-29, live).
 func test_the_list_after_a_logout_names_the_last_character() -> void:
 	var session: ClientSession = _logged_in()

@@ -11,6 +11,8 @@ const EMPTY_FIELD_KEEP_MS: int = 300000
 ## Portal type 0: a spawn point.
 const SPAWN_PORTAL: int = 0
 const DROP_TABLE_PATH: String = "res://server/data/drop_table_cw.tres"
+## The chat line every login starts with.
+const WELCOME_LINE: String = "[Welcome] Welcome to MapleStory!!"
 ## The 1st-job passives that raise HP / MP recovery from items ("y" percent): Improved HP Recovery (warriors)
 ## and Improved MP Recovery (magicians).
 const HP_RECOVERY_SKILL: int = 1000000
@@ -873,6 +875,9 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	reports.send_state(session)
 	# Whether the dev tools are open to it, and its switches.
 	ServerDevTools.send_state(session)
+	# The welcome line, on login (the user's live capture 2026-10-29_20-47-22).
+	if first_stage:
+		session.send_to_client(ChatPackets.chat_line(WELCOME_LINE, ChatType.YELLOW))
 	# A GM's scrolling notice, on login.
 	if first_stage and world != null and not world.ticker.is_empty():
 		session.send_to_client(ChatPackets.notice_ticker(world.ticker))

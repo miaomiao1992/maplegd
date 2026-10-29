@@ -10,6 +10,8 @@ const GRAY: int = 6
 const WHISPER: int = 1
 const PARTY: int = 2
 const BUDDY: int = 3
+## Yellow lines, e.g. the login welcome (type 7's color; which type live sends it with is M).
+const YELLOW: int = 7
 const NOTICE: int = 9
 const ADMIN: int = 10
 const SYSTEM: int = 11
