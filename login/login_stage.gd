@@ -515,11 +515,16 @@ func _select_world(world: int) -> void:
 	notice.visible = false
 	_wait_notice = notice
 	_notices.add_child(notice)
-	get_tree().create_timer(WAIT_NOTICE_DELAY_MS / 1000.0).timeout.connect(
-		func() -> void:
-			if is_instance_valid(notice):
-				notice.visible = true,
-	)
+	# By id, not a lambda holding the notice: a quick answer frees it first, and a freed capture logs "Lambda capture
+	# at index 0 was freed" (the user, 2026-10-29).
+	get_tree().create_timer(WAIT_NOTICE_DELAY_MS / 1000.0).timeout.connect(_reveal_wait.bind(notice.get_instance_id()))
+
+
+## Shows the wait notice [param notice_id] once its delay passed, if it's still the one up.
+func _reveal_wait(notice_id: int) -> void:
+	var notice := instance_from_id(notice_id) as LoginWaitNotice
+	if notice != null and notice == _wait_notice:
+		notice.visible = true
 
 
 func _close_wait() -> void:
