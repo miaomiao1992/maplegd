@@ -36,14 +36,15 @@ func _draw() -> void:
 
 ## [param text]'s paragraphs (split at its literal "\n"), each a list of [character, color] in [param color] with
 ## the highlights in [param highlight] (ui-drawing.md "Tooltip rich-text # rules"): "#c" starts one (the c
-## consumed), "#" + any other letter starts one keeping that letter as its first glyph, the next "#" ends it; "#l"
+## consumed), "#" + any other letter starts one keeping that letter as its first glyph, the next "#" ends it (on a
+## later line too: "#cAttack Power +50\nMagic Attack +50#" highlights both; the user, live 2026-10-29); "#l"
 ## (consumed) changes no color; "#23" / "#5C" / "#3C" / "#3E" / "#26" draw # \ < > &. A "#" is never drawn.
 static func parse(text: String, color: Color, highlight: Color = HIGHLIGHT) -> Array[Array]:
 	var paragraphs: Array[Array] = []
+	var highlighted: bool = false
 	# WZ strings break lines with a literal "\r\n" or "\n"; the "\r" draws nothing.
 	for paragraph: String in text.replace("\\r", "").split("\\n"):
 		var characters: Array = []
-		var highlighted: bool = false
 		var index: int = 0
 		while index < paragraph.length():
 			if paragraph[index] != "#":
