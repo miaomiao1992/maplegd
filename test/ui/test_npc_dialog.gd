@@ -141,3 +141,32 @@ func test_a_word_across_runs_breaks_whole() -> void:
 				line_starts[piece.rect.position.y] = piece.text
 		for start: String in line_starts.values():
 			assert_false(start.begins_with(".") or start.begins_with(","), "a line starts \"%s\" (%s)" % [start, text])
+
+
+## Param 0x02 (the player on the right) and 0x04 (the NPC on the right) flip the layout (ui-drawing.md "The NPC
+## dialog"; live: the Adventurer's Journal, Jay, Mong from Kong): the speaker on x 450, the text at x 23, Prev / Next
+## 130 px left, the it / ic / is frame.
+func test_the_speaker_on_the_right() -> void:
+	var look: Array = [["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000]]
+	var extra: Dictionary = { "param": NpcDialogs.PARAM_PLAYER_RIGHT, "prev": true, "next": true }
+	var dialog: NpcDialog = NpcDialog.create(NPC, NpcDialogs.SAY, "Hello.", extra, { "name": "Tester", "look": look })
+	await UiFixtures.show(self, dialog)
+	var avatar: Avatar = dialog.get_node(NpcDialog.PLAYER_AVATAR)
+	assert_eq(avatar.position.x, float(NpcDialog.RIGHT_PORTRAIT_X))
+	assert_eq(avatar.scale.x, 1.0, "facing left, toward the text")
+	var normal: NpcDialog = NpcDialog.create(NPC, NpcDialogs.SAY, "Hello.", { "prev": true, "next": true }, { })
+	await UiFixtures.show(self, normal)
+	var next: Control = dialog.get_node(^"Next")
+	assert_eq(next.position.x, (normal.get_node(^"Next") as Control).position.x - NpcDialog.RIGHT_BUTTON_SHIFT)
+	var top: TiledTextureRect = dialog.get_node(^"Top")
+	assert_ne(top.texture, (normal.get_node(^"Top") as TiledTextureRect).texture, "the it frame")
+	var npc_right: NpcDialog = NpcDialog.create(
+		NPC,
+		NpcDialogs.SAY,
+		"Hello.",
+		{ "param": NpcDialogs.PARAM_NPC_RIGHT },
+		{ },
+	)
+	await UiFixtures.show(self, npc_right)
+	assert_true((npc_right.get_node(NpcDialog.PORTRAIT) as CanvasItem).visible)
+	assert_gt((npc_right.get_node(NpcDialog.PORTRAIT) as Control).position.x, 300.0, "the NPC on the right")

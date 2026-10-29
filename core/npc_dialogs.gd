@@ -20,6 +20,12 @@ const STYLE_RESULT: int = 73
 ## Param bit 0x10: the player speaks, on the left (selfStart quests' lines and the head bulb's menu; RE 2026-10-28,
 ## npcs.md 6-7).
 const PARAM_PLAYER_LEFT: int = 0x10
+## Param bits 0x02 / 0x04: the player / the NPC speaks on the right, in the flipped layout (npcs.md 6; the event
+## scripts' dialogs live: Jay, Mong from Kong and the Adventurer's Journal, 2026-10-29).
+const PARAM_PLAYER_RIGHT: int = 0x02
+const PARAM_NPC_RIGHT: int = 0x04
+## Any of the bits that put the speaker on the right.
+const PARAM_SPEAKER_RIGHT: int = PARAM_PLAYER_RIGHT | PARAM_NPC_RIGHT
 ## Answers: Say 1 next / 0 prev, YesNo and Accept 1 / 0, everything −1 when closed.
 const NEXT: int = 1
 const PREV: int = 0

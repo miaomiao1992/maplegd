@@ -9,6 +9,8 @@ const OLD_PAGE: int = 2430050
 
 
 func talk() -> void:
+	# Mong speaks on the right (live).
+	param = NpcDialogs.PARAM_NPC_RIGHT
 	if await say(AdventurerJournal.MONG_PITCH, false, true) != NEXT:
 		return
 	var answer: int = await ask_yes_no(AdventurerJournal.MONG_PRICE)

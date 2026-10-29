@@ -108,8 +108,15 @@ const PORTRAIT_SPECIALS: int = 2
 ## Dialog param bit 0x08: the portrait is drawn mirrored (npcs.md "Script dialogs" 6; RE 2026-10-29,
 ## CUtilDlgEx__CreateSpeaker_q's put_flip(param & 8)).
 const PARAM_MIRRORED: int = 0x08
-## [constant NpcDialogs.PARAM_PLAYER_LEFT] keeps the normal layout; 0x02 (the player on the right, a flipped layout)
-## has no live use.
+## [constant NpcDialogs.PARAM_PLAYER_LEFT] keeps the normal layout. With [constant NpcDialogs.PARAM_SPEAKER_RIGHT]
+## (0x02 the player, 0x04 the NPC) the layout flips (ui-drawing.md "The NPC dialog"): the it / ic / is frame (ic tiled
+## every 13 px), the text at x 23, the speaker and its name bar on x 450 (the player facing left), Prev and Next
+## 130 px further left.
+const RIGHT_TEXT_X: int = 23
+const RIGHT_PORTRAIT_X: int = 450
+const RIGHT_BUTTON_SHIFT: int = 130
+const RIGHT_FRAME_PIECES: Array[String] = ["it", "ic", "is"]
+const FRAME_PIECES: Array[String] = ["t", "c", "s"]
 ## The player's avatar: its stand frame 0, still, feet on x 80 and 3 px below the portrait's bottom (tall case H − 72),
 ## the name bar's top on the feet line (ui-drawing.md "Player speaker", RE 2026-10-28; the height is M).
 const PLAYER_FEET_DROP: int = 3
@@ -173,6 +180,8 @@ var _portrait_ms: float = 0.0
 ## The portrait is the NPC's sprite as it is, mirrored only when the dialog's param has bit 0x08 (RE 2026-10-29: the
 ## spec had it the other way; live, the Sleepywood cab's sign reads "TAXI").
 var _portrait_mirrored: bool = false
+## The speaker is on the right ([constant NpcDialogs.PARAM_SPEAKER_RIGHT]): the flipped layout.
+var _speaker_right: bool = false
 
 
 func _init() -> void:
@@ -360,7 +369,9 @@ func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, cont
 	var view: DialogTextView = _text_view()
 	@warning_ignore("integer_division")
 	var text_y: int = TEXT_AT.y + ((visible_height - text_height) / 2 if input_kind else 0)
-	var text_x: int = TEXT_AT.x - (SCROLLED_TEXT_SHIFT if scrolled else 0)
+	_speaker_right = int(extra.get("param", 0)) & NpcDialogs.PARAM_SPEAKER_RIGHT != 0
+	_show_frame_pieces()
+	var text_x: int = (RIGHT_TEXT_X if _speaker_right else TEXT_AT.x) - (SCROLLED_TEXT_SHIFT if scrolled else 0)
 	# The clip rect starts 1 px in: (textX + 1, textY + 1), 338 by visible − 2 (ui-drawing.md "Rich-text layout").
 	view.position = Vector2(text_x, text_y) + Vector2(CLIP_INSET, CLIP_INSET)
 	view.size = Vector2(CLIP_WIDTH, visible_height - 2 * CLIP_INSET)
@@ -387,7 +398,8 @@ func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, cont
 		bar.page_step = maxi((last + 1) / TRACK_STEP_DIVISOR, TRACK_STEP_MIN)
 		bar.repeat_ms = SCROLL_REPEAT_MS
 	_portrait_mirrored = int(extra.get("param", 0)) & PARAM_MIRRORED != 0
-	if int(extra.get("param", 0)) & NpcDialogs.PARAM_PLAYER_LEFT != 0 and context.get("look") is Array:
+	var player_speaks: int = NpcDialogs.PARAM_PLAYER_LEFT | NpcDialogs.PARAM_PLAYER_RIGHT
+	if int(extra.get("param", 0)) & player_speaks != 0 and context.get("look") is Array:
 		_set_player_speaker(context, visible_height, height)
 	else:
 		_set_speaker(npc_id, visible_height, height)
@@ -410,14 +422,15 @@ func _set_player_speaker(context: Dictionary, visible_height: int, height: int) 
 	var avatar: Avatar = get_node(PLAYER_AVATAR)
 	avatar.visible = true
 	avatar.wear(context["look"])
-	avatar.show_action(avatar.stand_action, false)
+	# Facing the text: right on the left side, left on the right side.
+	avatar.show_action(avatar.stand_action, _speaker_right)
 	var tall: int = avatar.get_height()
 	@warning_ignore("integer_division")
 	var feet: int = TEXT_AT.y + (visible_height - (tall + NAME_TAG_SIZE.y)) / 2 + tall + PLAYER_FEET_DROP
 	if tall + NAME_TAG_SIZE.y > visible_height:
 		feet = height - TALL_PLAYER_FEET_FROM_BOTTOM
-	avatar.position = Vector2(PORTRAIT_X, feet)
-	(get_node(NAME_TAG) as Control).position = Vector2(PORTRAIT_X - 60, feet)
+	avatar.position = Vector2(_get_speaker_x(), feet)
+	(get_node(NAME_TAG) as Control).position = Vector2(_get_speaker_x() - 60, feet)
 	_show_name(str(context.get("name", "")))
 
 
@@ -438,13 +451,33 @@ func _set_speaker(npc_id: int, visible_height: int, height: int) -> void:
 		tag_top = bottom - TALL_NAME_TAG_OVERLAP
 	if frame != null:
 		@warning_ignore("integer_division")
-		_portrait_anchor = Vector2(PORTRAIT_X - portrait_size.x / 2, bottom - portrait_size.y) + _get_origin(frame)
+		_portrait_anchor = Vector2(_get_speaker_x() - portrait_size.x / 2, bottom - portrait_size.y) + _get_origin(
+			frame
+		)
 		_portrait_frame = -1
 		_portrait_ms = 0.0
 		_show_portrait_frame(0)
 	var tag: Control = get_node(NAME_TAG)
-	tag.position = Vector2(PORTRAIT_X - 60, tag_top)
+	tag.position = Vector2(_get_speaker_x() - 60, tag_top)
 	_show_name(npc.npc_name if npc != null else "")
+
+
+## The speaker's x: 80, or 450 on the right ([member _speaker_right]).
+func _get_speaker_x() -> int:
+	return RIGHT_PORTRAIT_X if _speaker_right else PORTRAIT_X
+
+
+## The frame's pieces for the layout: t / c / s, or it / ic / is with the speaker on the right.
+func _show_frame_pieces() -> void:
+	var layout: UiLayoutData = Assets.ui_layout(DIALOG_UI)
+	if layout == null:
+		return
+	var names: Array[String] = RIGHT_FRAME_PIECES if _speaker_right else FRAME_PIECES
+	for index: int in names.size():
+		var piece: SpriteData = layout.get_canvas("%s/%s" % [FRAME, names[index]])
+		var rect: TiledTextureRect = get_node([TOP, CENTER, BOTTOM][index])
+		if piece != null and rect.texture != piece.texture:
+			rect.texture = piece.texture
 
 
 ## [param shown_name] on the name bar, cut to it and centered.
@@ -503,10 +536,11 @@ func _set_buttons(extra: Dictionary, height: int) -> void:
 		shown["Close"] = Vector2(CLOSE_AT_FROM_BOTTOM.x, height - CLOSE_AT_FROM_BOTTOM.y)
 	match type:
 		NpcDialogs.SAY:
+			var shift := Vector2(RIGHT_BUTTON_SHIFT if _speaker_right else 0, 0)
 			if bool(extra.get("prev", false)):
-				shown["Prev"] = corner - Vector2(PREV_FROM_CORNER)
+				shown["Prev"] = corner - Vector2(PREV_FROM_CORNER) - shift
 			if bool(extra.get("next", false)):
-				shown["Next"] = corner - Vector2(NEXT_FROM_CORNER)
+				shown["Next"] = corner - Vector2(NEXT_FROM_CORNER) - shift
 			else:
 				shown["OK"] = corner - Vector2(OK_FROM_CORNER)
 		NpcDialogs.YES_NO:

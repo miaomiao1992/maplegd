@@ -7,6 +7,8 @@ const JOURNAL: int = AdventurerJournal.JOURNAL
 
 
 func talk() -> void:
+	# Jay speaks on the right (live).
+	param = NpcDialogs.PARAM_NPC_RIGHT
 	if await say_pages(AdventurerJournal.JAY_BEFORE) != NEXT:
 		return
 	var answer: int = await ask_yes_no(AdventurerJournal.JAY_QUESTION)

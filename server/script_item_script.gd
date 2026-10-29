@@ -96,7 +96,8 @@ func _read_journal() -> void:
 ## its last page starts its mark's quest and, when no NPC ends it, completes it (its yellow portal opens); a page
 ## read again changes nothing.
 func _read_journal_page(quest: QuestData) -> void:
-	param = NpcDialogs.PARAM_PLAYER_LEFT
+	# The player speaks on the right (live).
+	param = NpcDialogs.PARAM_PLAYER_RIGHT
 	if await say_pages((AdventurerJournal.PAGES[item_id] as Array)[1]) != NEXT:
 		return
 	if get_quest_state(quest.id) == QuestRecords.State.NOT_STARTED:

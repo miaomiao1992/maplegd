@@ -30,7 +30,8 @@ class FindScript:
 
 
 	func talk() -> void:
-		param = NpcDialogs.PARAM_PLAYER_LEFT
+		# The player speaks on the right (live).
+		param = NpcDialogs.PARAM_PLAYER_RIGHT
 		var final: bool = not AdventurerJournal.FINDS.has(quest_id)
 		var held: int = 2430052 if final else int(AdventurerJournal.FINDS[quest_id][0])
 		var found: int = AdventurerJournal.MARK_OF_THE_BETA if final else int(AdventurerJournal.FINDS[quest_id][1])
