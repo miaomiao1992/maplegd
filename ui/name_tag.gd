@@ -26,6 +26,8 @@ const STYLE_UI: String = "NameTag"
 const TOP: int = 2
 const GAP: int = 1
 const PADDING: int = 4
+## A Label Ring name's text cell from the plaque's text start and reference line.
+const STYLED_TEXT_SHIFT := Vector2i(1, -2)
 
 ## The lines: [text, style] pairs (style: [font size, bold, color]).
 var lines: Array = []:
@@ -155,7 +157,10 @@ func _add_styled(font: Font, font_size: int, text: String, text_width: int, top:
 	UiNodeCanvas.texture(_canvas, right_piece.texture, Vector2(text_at + Vector2i(text_width, 0) - right_piece.origin))
 	var argb: int = int(art.values.get("%s%d/clr" % [style_prefix, style], -1)) & 0xFFFFFFFF
 	var color := Color8((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF)
-	UiNodeCanvas.text(_canvas, font, Vector2(text_at.x, text_at.y + font.get_ascent(font_size)), text, font_size, color)
+	# The text's cell sits 1 px right of the plaque's text area and 2 px above its reference line (ui-drawing.md
+	# "Field name tags" → Styled tags → Layout; live 2026-10-25_17-33-38).
+	var cell := Vector2(text_at + STYLED_TEXT_SHIFT)
+	UiNodeCanvas.text(_canvas, font, Vector2(cell.x, cell.y + font.get_ascent(font_size)), text, font_size, color)
 	return plaque_bottom - plaque_top
 
 
