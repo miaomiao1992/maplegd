@@ -17,6 +17,8 @@ const NEVER: int = 0
 const ACTIVE: int = 1
 const INACTIVE: int = 2
 const MAX_GRADE: int = 10
+## The contribution each grade needs, grades 1-10 (CW 1.1.0, the 2026-10-29 patch; characters.md).
+const REQUIRED_CONTRIBUTION: Array[int] = [0, 1500, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 8500]
 const NO_GRADE: String = "-"
 const GRADE_NAMES: Array[String] = [
 	"Traveler",
@@ -75,9 +77,9 @@ static func get_required_level(grade: int) -> int:
 
 
 ## The contribution grade [param grade] needs, counted from the last promotion (it resets to 0 then: the user, live
-## 2026-10-29): (g + 4) × (250g − 250), + 500 at 10.
+## 2026-10-29): CW 1.1.0's table ([constant REQUIRED_CONTRIBUTION]; before it, (g + 4) × (250g − 250), + 500 at 10).
 static func get_required_contribution(grade: int) -> int:
-	return (grade + 4) * (250 * grade - 250) + (500 if grade == MAX_GRADE else 0)
+	return REQUIRED_CONTRIBUTION[clampi(grade, 1, MAX_GRADE) - 1]
 
 
 ## The most contribution a grade-[param grade] citizen can hold: the next grade's requirement (the top grade's own

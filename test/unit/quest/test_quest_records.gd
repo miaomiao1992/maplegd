@@ -101,8 +101,10 @@ func test_grade_table() -> void:
 	assert_eq(table[1][1], "Traveler")
 	assert_eq(table[10][1], "Citizen of Honor")
 	assert_eq(table[2][2], 17, "5g + 7")
-	assert_eq(table[2][3], 1500, "(g + 4)(250g - 250)")
-	assert_eq(table[10][3], 14 * 2250 + 500)
+	# CW 1.1.0's table (the 2026-10-29 patch).
+	assert_eq(table[2][3], 1500)
+	assert_eq(table[4][3], 4000)
+	assert_eq(table[10][3], 8500)
 	assert_eq(table[9][4], 21, "2g + 3")
 	assert_eq(table[10][4], 25)
 	assert_eq(table[4][5], 20)
