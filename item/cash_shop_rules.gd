@@ -53,6 +53,17 @@ const LAST_BUY_KEY: String = "lastBuy"
 const EXPIRE_KEY: String = "expire"
 
 
+## When a cooldown commodity can be bought again (Unix seconds; QuestEx [param ex]'s lastBuy + its "cooldown" hours),
+## 0 when it has no cooldown or was never bought.
+static func get_available_at(ex: Dictionary, commodity: Dictionary) -> int:
+	var hours: int = int(commodity.get("cooldown", 0))
+	if hours <= 0:
+		return 0
+	var values: Dictionary = QuestRecords.parse_ex(str(ex.get(int(commodity.get("cooldownQuestID", 0)), "")))
+	var last: String = str(values.get(LAST_BUY_KEY, ""))
+	return int(last) + hours * 3600 if last.is_valid_int() else 0
+
+
 ## Whether a cooldown commodity was bought less than its "cooldown" hours ago (QuestEx [param ex]'s lastBuy).
 static func is_cooling_down(ex: Dictionary, commodity: Dictionary, now: int) -> bool:
 	var hours: int = int(commodity.get("cooldown", 0))

@@ -556,6 +556,11 @@ func _open() -> void:
 	stage.get_inventory = func() -> Dictionary:
 		return field.inventory
 	stage.get_buy_left = _get_buy_left
+	stage.get_available_at = func(sn: int) -> int:
+		var catalog: CashShopData = CashShopData.get_catalog()
+		var commodity: Dictionary = catalog.commodities.get(sn, { }) if catalog != null else { }
+		var at: int = CashShopRules.get_available_at(field.quests.records.ex, commodity)
+		return at if at > int(Time.get_unix_time_from_system()) else 0
 	stage.get_look = func() -> Array:
 		return field.player.look if field.player != null else []
 	stage.get_stats = func() -> CharacterStats:

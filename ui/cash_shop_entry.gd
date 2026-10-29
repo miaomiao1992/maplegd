@@ -44,6 +44,8 @@ var buy_left: int = -1
 var _item_id: int = 0
 var _tips: Array[ItemToolTip] = []
 var _tip_key: String = ""
+## A package's own tooltip ([CashShopPackageTip]) while the mouse is over this entry.
+var _package_tip: CashShopPackageTip
 var in_cart: bool = false
 var is_selected: bool = false
 
@@ -151,6 +153,11 @@ func _ready() -> void:
 		func() -> void:
 			_show_tip(false),
 	)
+	tree_exiting.connect(
+		func() -> void:
+			if _package_tip != null and is_instance_valid(_package_tip):
+				_package_tip.queue_free(),
+	)
 	show_commodity(sn, { })
 
 
@@ -158,6 +165,10 @@ func _ready() -> void:
 ## [param detail]: the details button shows (packages and coupons); [param in_cart_tab]: no tag, and the check is the
 ## Cart's buy check.
 func show_commodity(new_sn: int, commodity: Dictionary, detail: bool = false, in_cart_tab: bool = false) -> void:
+	# Another commodity (a page turn under the mouse): its package tooltip goes.
+	if new_sn != sn and _package_tip != null and is_instance_valid(_package_tip):
+		_package_tip.queue_free()
+		_package_tip = null
 	sn = new_sn
 	_item_id = int(commodity.get("ItemId", 0)) if sn != 0 else 0
 	if not has_node(^"Buy"):
@@ -268,6 +279,18 @@ func _show_tip(shown: bool) -> void:
 		host = host.get_parent_control()
 	if host == null:
 		return
+	var catalog: CashShopData = CashShopData.get_catalog()
+	if shown and catalog != null and catalog.is_package(_item_id):
+		# A package shows its contents (login-and-channels.md 7 "Package tooltip"), following the mouse.
+		if _package_tip == null or not is_instance_valid(_package_tip):
+			var available: Callable = host.get(&"get_available_at")
+			_package_tip = CashShopPackageTip.show_package(catalog, sn, buy_left, int(available.call(sn)))
+			host.add_child(_package_tip)
+		LineToolTip.place(_package_tip, host)
+		return
+	if _package_tip != null and is_instance_valid(_package_tip):
+		_package_tip.queue_free()
+	_package_tip = null
 	var sale: Dictionary = { ItemToolTip.SALE_KEY: true }
 	if buy_left >= 0:
 		sale[ItemToolTip.SALE_LIMIT_KEY] = buy_left

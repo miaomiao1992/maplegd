@@ -164,6 +164,9 @@ var inventory_tab: int = 0
 var get_inventory: Callable = func() -> Dictionary:
 	return { }
 ## How many more of an SN the account may buy (−1: no limit; the client).
+## When commodity sn can be bought again (Unix seconds; 0: now): the package tooltip's "Available Again" line.
+var get_available_at: Callable = func(_sn: int) -> int:
+	return 0
 var get_buy_left: Callable = func(_sn: int) -> int:
 	return -1
 var get_look: Callable = func() -> Array:
