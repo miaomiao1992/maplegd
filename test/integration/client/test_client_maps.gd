@@ -113,8 +113,8 @@ func test_a_portal_request_changes_the_map_after_the_fade() -> void:
 	await wait_process_frames(2)
 	assert_eq(field.data.portals.size(), Assets.map(World.EMPTY_HOUSE).portals.size())
 	assert_not_null(field.player, "the character stands in the new map")
-	# No fade-in after a same-channel change: its ramp ran out during the fade-out and the load (RE 2026-10-28).
-	assert_eq(field._screen_fade.get_brightness(), ScreenFade.MAX_BRIGHTNESS, "full brightness at once")
+	# A same-channel change fades in over 150 ms (the user's live recording, 2026-10-29).
+	assert_eq(field._fade_in_length_ms, Field.MAP_FADE_IN_MS, "the short fade-in")
 	assert_ne(field.map, old_map)
 	assert_false(is_instance_valid(old_map), "the old map is freed")
 	for npc: Npc in old_npcs:

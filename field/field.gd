@@ -16,14 +16,15 @@ signal stats_changed(keys: Array)
 
 ## The Truth Booth's field type (field.md "Field types": no moving, jumping, attacking, skills, portals or pickups).
 const TRUTH_BOOTH_FIELD_TYPE: int = 218
-## A map change fades out to black over this long with the field frozen. The fade-in's ramp is as long but runs on a
-## clock that stands still through the fade-out and the load (map-rendering.md 21, RE 2026-10-28): after a
-## same-channel change it is over by the first frame (the map shows at full brightness), after a migration (a channel
-## change, the Cash Shop) only the load time is used up and the rest of the ramp shows.
+## A map change fades out to black over this long with the field frozen. After a migration (a channel change, the
+## Cash Shop) the fade-in's 300 ms ramp shows what is left of it after the load (map-rendering.md 21, RE 2026-10-28).
 const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
-## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms).
+## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms), and so does
+## the map after a same-channel change, from black over about 150 ms (the user's live recording 2026-10-29: about
+## 10 % at 0 ms, full by about 140 ms; RE read it as already over, so the map cut straight in).
 const LOGIN_FADE_IN_MS: float = 150.0
+const MAP_FADE_IN_MS: float = 150.0
 ## The fade-in waits for the server's FIELD_READY (the map's mobs and drops are in by then), at most this long.
 const FIELD_READY_WAIT_MS: float = 1000.0
 ## The Up key does nothing this long after entering a map, nor within [constant EXCLUSIVE_GAP_MS] of the last
@@ -706,7 +707,11 @@ func _change_map() -> void:
 	var started_us: int = Time.get_ticks_usec()
 	load_map(_transfer_map_id)
 	var load_ms: float = (Time.get_ticks_usec() - started_us) / 1000.0
-	_fade_in_from_ms = minf(load_ms, FADE_IN_MS) if _migration else FADE_IN_MS
+	if _migration:
+		_fade_in_from_ms = minf(load_ms, FADE_IN_MS)
+	else:
+		_fade_in_from_ms = 0.0
+		_fade_in_length_ms = MAP_FADE_IN_MS
 	_migration = false
 	# Black (not the frozen frame) until the map's contents are in, then the fade-in.
 	_screen_fade.unfreeze()
