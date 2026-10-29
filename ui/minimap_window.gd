@@ -210,7 +210,8 @@ func build_extras() -> void:
 	]:
 		var label := UiText.new()
 		label.name = String(entry[0])
-		label.font = Assets.ui_font(FONT_SIZE, entry[1])
+		# The title is the real Arial Bold, antialiased, its shadow too (ui-drawing.md Minimap "Title").
+		label.font = Assets.ui_font(FONT_SIZE, entry[1], "arial", entry[1])
 		label.font_size = FONT_SIZE
 		label.color = entry[2]
 		add_child(label)
@@ -382,7 +383,7 @@ func _relayout() -> void:
 		return
 	var minimap: MinimapData = map_data.minimap if map_data != null else null
 	_shown = state if minimap != null else State.TITLE
-	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	var bold: Font = Assets.ui_font(FONT_SIZE, true, "arial", true)
 	var street_width: int = _text_width(bold, _street_name())
 	var name_width: int = _text_width(bold, _map_name())
 	var canvas_size := Vector2i(minimap.canvas.texture.get_size()) if minimap != null else Vector2i.ZERO

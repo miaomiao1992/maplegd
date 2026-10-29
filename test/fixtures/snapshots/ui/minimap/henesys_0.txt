@@ -7,10 +7,10 @@
 180,6 36x12 texture_button res://assets_cw/ui/MiniMap.png@83,246,36x12 enabled
 8,10 40x5 texture res://assets_cw/ui/MiniMap.png@174,260,40x5
 7,22 38x38 texture res://assets_cw/ui/MapHelper.png@139,753,38x38
-51,27 0x0 text 'Victoria Road' arial_12_bold.fnt 12 #ffffff
-52,28 0x0 text 'Victoria Road' arial_12_bold.fnt 12 #52759c
-51,41 0x0 text 'Henesys' arial_12_bold.fnt 12 #ffffff
-52,42 0x0 text 'Henesys' arial_12_bold.fnt 12 #52759c
+51,27 0x0 text 'Victoria Road' arial_12_bold_aa.fnt 12 #ffffff
+52,28 0x0 text 'Victoria Road' arial_12_bold_aa.fnt 12 #52759c
+51,41 0x0 text 'Henesys' arial_12_bold_aa.fnt 12 #ffffff
+52,42 0x0 text 'Henesys' arial_12_bold_aa.fnt 12 #52759c
 0,72 6x74 texture res://assets_cw/ui/MiniMap.png@127,274,6x1
 6,72 0x74 color #ffffff77
 6,72 210x74 color #000000a0
