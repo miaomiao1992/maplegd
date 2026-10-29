@@ -200,6 +200,8 @@ var _tab: int = Tab.AVAILABLE
 var _rows: Array[Row] = []
 var _collapsed: Dictionary[int, bool] = { }
 var _selected: int = -1
+## The quest whose detail was open when the list closed (0 for none): it opens again with the list.
+var _kept_detail: int = 0
 ## The checkbox row a press began on (−1: none), toggled when the release lands on it too.
 var _pressed_check: int = -1
 var _scroll: UiScrollBar
@@ -330,12 +332,15 @@ func _ready() -> void:
 
 func _on_visibility_changed() -> void:
 	if not visible:
-		# The panel closes with the list (Esc or the Quest key).
+		# The panel closes with the list (Esc or the Quest key) and opens again with it.
+		_kept_detail = int(get_saved_option())
 		info_window.visible = false
 		return
 	if not placed:
 		placed = true
 		position = FIRST_POSITION
+	if _kept_detail > 0:
+		apply_saved_option(_kept_detail)
 
 
 func _update_detail_button() -> void:

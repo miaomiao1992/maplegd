@@ -112,8 +112,17 @@ func test_open_detail_is_remembered() -> void:
 	next_session.apply_saved_option(STARTED_QUEST)
 	assert_true(next_session.info_window.visible, "opened again")
 	assert_eq(next_session.info_window.quest.id, STARTED_QUEST)
+	# Closing the list and opening it again keeps the detail open (the user, 2026-10-29).
+	next_session.visible = false
+	next_session.visible = true
+	next_session.refresh()
+	assert_true(next_session.info_window.visible, "opened again with the list")
+	assert_eq(next_session.info_window.quest.id, STARTED_QUEST)
 	next_session.call(&"_close_details")
 	assert_eq(next_session.get_saved_option(), 0)
+	next_session.visible = false
+	next_session.visible = true
+	assert_false(next_session.info_window.visible, "closed by BtDetail: stays closed")
 
 
 ## A repeatable quest done before (Arwen's Glass Shoe, 10200 at NPC 304) still starts from its NPC's menu but shows
