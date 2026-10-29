@@ -1,43 +1,40 @@
-## The Hotel Receptionist at the Sleepywood Hotel (CW script "hotel_receptionist_606"), following Nexon's "hotel1"
-## (OpenMG v12 Scripts/victoria3.s, translated): the Regular Sauna for 499 mesos, the VIP Sauna for 999. Lines
-## tagged TODO_DIALOG.
+## The Hotel Receptionist at the Sleepywood Hotel (CW script "hotel_receptionist_606"): the Regular Sauna for 499
+## mesos, the VIP Sauna for 999. The lines are CW's (the user's live recordings, 2026-10-29; docs/dialogue/606.md),
+## but the too-few-mesos line, which follows Nexon's "hotel1" (OpenMG v12 Scripts/victoria3.s) and is tagged
+## TODO_DIALOG.
 extends NpcScript
 
-const SLEEPYWOOD: int = 10005000
 ## [map, price] per menu item.
 const SAUNAS: Array = [[10005002, 499], [10005003, 999]]
-const OTHER: String = "We also offer other kinds of service. Please think it over and then decide."
+const WELCOME: String = (
+	"Welcome to the Sleepywood Hotel. Our hotel works hard to bring you the best service at all times. If you're "
+	+ "tired and worn out from hunting, how about a relaxing stay here?"
+)
+const MENU: String = (
+	"We offer two kinds of rooms for service. Please choose the one of your liking.\r\n"
+	+ "#L0##bRegular sauna (499 Mesos per use)#k#l\r\n#L1##bVIP sauna (999 Mesos per use)#k#l"
+)
+const REGULAR: String = (
+	"You've chosen the regular sauna. Your HP and MP will recover fast and you can even purchase some items "
+	+ "there. Are you sure you want to go in?"
+)
+const VIP: String = (
+	"You've chosen the VIP sauna. Your HP and MP will recover even faster than that of the regular sauna, and "
+	+ "you can even find a special item in there. Are you sure you want to go in?"
+)
+const OTHER: String = "We offer other kinds of services, too, so please think carefully and then make your decision."
 
 
 func talk() -> void:
-	if await say(
-		todo(
-			"Welcome. We're the #m%d# Hotel. Our hotel works hard to serve you better at all times. If " % SLEEPYWOOD
-			+ "you're tired and worn out from hunting, how about a relaxing stay at our hotel?"
-		),
-		false,
-		true,
-	) != NEXT:
+	if await say(WELCOME, false, true) != NEXT:
 		return
-	var choice: int = await ask_menu(
-		todo(
-			"We offer two kinds of room service. Please choose the one you prefer."
-			+ "\r\n#L0##bRegular Sauna (499 mesos per use)#k#l\r\n#L1##bVIP Sauna (999 mesos per use)#k#l"
-		)
-	)
+	var choice: int = await ask_menu(MENU)
 	if choice < 0 or choice >= SAUNAS.size():
 		return
-	var question: String = (
-		"You've chosen the Regular Sauna. Your HP and MP will recover quickly, and you can even "
-		+ "buy some items there. Are you sure you want to go in?"
-		if choice == 0
-		else "You've chosen the VIP "
-		+ "Sauna. Your HP and MP will recover even faster than in the Regular Sauna, and you may even find a "
-		+ "special item there. Are you sure you want to go in?"
-	)
-	var answer: int = await ask_yes_no(todo(question))
+	var answer: int = await ask_yes_no(REGULAR if choice == 0 else VIP)
 	if answer == NO:
-		await say(todo(OTHER))
+		# Live shows Next on this last page.
+		await say(OTHER, false, true)
 		return
 	if answer != YES:
 		return
