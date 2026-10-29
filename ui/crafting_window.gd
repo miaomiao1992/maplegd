@@ -237,6 +237,8 @@ func _ready() -> void:
 		button.pressed.connect(_on_button.bind(button_name))
 		_buttons[button_name] = button
 	_count_edit = get_node(COUNT_EDIT)
+	# CW's edit:count rect reaches 8 px under the + button: the buttons go above it, so they take those clicks.
+	move_child(_count_edit, (get_node(NodePath(BUTTON_NAMES[0])) as Node).get_index())
 	_count_edit.text = "1"
 	TextFilter.guard(_count_edit, true)
 	_count_edit.text_changed.connect(_on_count_typed)

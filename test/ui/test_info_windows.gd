@@ -238,3 +238,13 @@ func test_grade_update_layout() -> void:
 		values.append(value.text)
 	assert_eq(values, ["Henesys", "Arthur", "Helpful Stranger"])
 	assert_eq((window.get_node(^"Content/Grade/Line0") as UiText).position, Vector2(155, 180))
+
+
+## The count edit's rect reaches under the + button; the buttons sit above it, so the whole + takes clicks (the user,
+## 2026-10-29).
+func test_crafting_buttons_sit_above_the_count_edit() -> void:
+	var window: CraftingWindow = CraftingWindow.create(0)
+	await UiFixtures.show(self, window)
+	var edit_index: int = window.get_node(CraftingWindow.COUNT_EDIT).get_index()
+	for button_name: String in CraftingWindow.BUTTON_NAMES:
+		assert_gt(window.get_node(NodePath(button_name)).get_index(), edit_index, button_name)
