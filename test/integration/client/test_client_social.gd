@@ -38,16 +38,27 @@ func test_a_whisper_to_the_client_is_logged_and_remembered() -> void:
 
 ## The client's own whisper has no local echo: the sent line shows on the
 ## server's answer.
-func test_a_whisper_from_the_client_echoes_on_the_answer() -> void:
+## Below level 10 a whisper isn't sent: SP 6292 in the chat log (CW 1.1.0, 2026-10-29).
+func test_no_whispers_below_level_ten() -> void:
 	await client.start("Hero", ServerHarness.HENESYS)
+	client.join_other("Bob", 10001002)
+	client.field.whisper_client.partner = "Bob"
+	var before: int = client.log_lines().size()
+	client.field.hud.status_bar.chat_input.group_submitted.emit(ChatInput.WHISPER_TARGET, "hey Bob")
+	assert_eq(client.sent_with_op(Packet.WHISPER), [] as Array[Dictionary])
+	assert_eq(
+		client.log_lines_since(before),
+		[[ChatType.SYSTEM, "You must be Level 10 or higher to send whispers."]] as Array[Array],
+	)
+
+
+func test_a_whisper_from_the_client_echoes_on_the_answer() -> void:
+	await client.start("Hero", ServerHarness.HENESYS, ServerHarness.make_stats("Hero", 10))
 	var bob: ClientSession = client.join_other("Bob", 10001002)
 	client.field.whisper_client.partner = "Bob"
 	var before: int = client.log_lines().size()
 	client.field.hud.status_bar.chat_input.group_submitted.emit(ChatInput.WHISPER_TARGET, "hey Bob")
-	assert_eq(
-		client.sent_with_op(Packet.WHISPER),
-		[ChatPackets.whisper("Bob", "hey Bob")] as Array[Dictionary],
-	)
+	assert_eq(client.sent_with_op(Packet.WHISPER), [ChatPackets.whisper("Bob", "hey Bob")] as Array[Dictionary])
 	assert_eq(client.log_lines_since(before), [] as Array[Array], "no echo yet")
 	client.step(3)
 	assert_eq(client.log_lines_since(before), [[ChatType.WHISPER, "Bob<< hey Bob"]] as Array[Array])
@@ -94,10 +105,7 @@ func test_a_party_invite_shows_a_notice_and_ok_joins_the_party() -> void:
 	assert_eq(int(party.party["leader_id"]), bob.character.id)
 	assert_eq(
 		client.log_lines_since(before),
-		[
-			[ChatType.SYSTEM, PartyClient.JOINED],
-			[ChatType.SYSTEM, PartyClient.LOOT_LINE % PartyClient.LOOT_ALL],
-		]
+		[[ChatType.SYSTEM, PartyClient.JOINED], [ChatType.SYSTEM, PartyClient.LOOT_LINE % PartyClient.LOOT_ALL]]
 		as Array[Array],
 	)
 	# The Party HP window lists both, Bob leading and in the map.
@@ -192,10 +200,7 @@ func test_a_megaphone_from_another_character_is_logged() -> void:
 	var before: int = client.log_lines().size()
 	client.harness.send(bob, ChatPackets.megaphone(slot, MEGAPHONE, "selling stuff", false))
 	client.step(3)
-	assert_eq(
-		client.log_lines_since(before),
-		[[ChatType.MEGAPHONE, "Bob : selling stuff"]] as Array[Array],
-	)
+	assert_eq(client.log_lines_since(before), [[ChatType.MEGAPHONE, "Bob : selling stuff"]] as Array[Array])
 	var line: Array = client.field.hud.chat_log.lines[-1]
 	assert_eq(line[3], { }, "no channel badge")
 	assert_eq(
@@ -213,10 +218,7 @@ func test_a_super_megaphone_carries_the_channel_badge() -> void:
 	var before: int = client.log_lines().size()
 	client.harness.send(bob, ChatPackets.megaphone(slot, SUPER_MEGAPHONE, "world hello", true))
 	client.step(3)
-	assert_eq(
-		client.log_lines_since(before),
-		[[ChatType.SUPER_MEGAPHONE, "Bob : world hello"]] as Array[Array],
-	)
+	assert_eq(client.log_lines_since(before), [[ChatType.SUPER_MEGAPHONE, "Bob : world hello"]] as Array[Array])
 	var line: Array = client.field.hud.chat_log.lines[-1]
 	assert_eq(line[3], { "channel": 0, "whisper": true })
 
@@ -260,17 +262,13 @@ func test_a_channel_change_moves_the_client_to_the_other_channel() -> void:
 	var entered_before: int = client.sent_with_op(Packet.ENTER_FIELD).size()
 	window.change_requested.emit(1)
 	assert_false(window.visible, "the window closes on the request")
-	assert_eq(
-		client.sent_with_op(Packet.CHANGE_CHANNEL),
-		[ChannelPackets.change_channel(1)] as Array[Dictionary],
-	)
+	assert_eq(client.sent_with_op(Packet.CHANGE_CHANNEL), [ChannelPackets.change_channel(1)] as Array[Dictionary])
 	var moved: bool = false
 	for attempt: int in 60:
 		client.step(5)
 		await wait_process_frames(1)
 		if (
-			client.field.channel == 1
-			and client.sent_with_op(Packet.ENTER_FIELD).size() > entered_before
+			client.field.channel == 1 and client.sent_with_op(Packet.ENTER_FIELD).size() > entered_before
 			and client.field.player != null
 		):
 			moved = true

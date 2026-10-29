@@ -26,6 +26,9 @@ const OWN_BLOCKED_TYPE: int = 8
 const FOUND_IN_MAP: String = "'%s' is currently at '%s'."
 const FOUND_OTHER_CHANNEL: String = "'%s' is at '%s'."
 const FOUND_CASH_SHOP: String = "'%s' is at the Cash Shop."
+## SP 6292 (CW 1.1.0, 2026-10-29; social.md): a character below this level can't whisper (GMs can).
+const LEVEL_NEEDED: String = "You must be Level %d or higher to send whispers."
+const MIN_LEVEL: int = 10
 const HISTORY_SIZE: int = 10
 const NAME_MIN: int = 4
 const NAME_MAX: int = 12
@@ -92,6 +95,10 @@ func choose(name_text: String) -> void:
 func send_line(text: String) -> void:
 	if partner.is_empty():
 		_line(NO_PARTNER)
+		return
+	# After the partner checks, before the Invisible Login and pending ones (CW 1.1.0).
+	if not field.player_stats.is_gm() and field.player_stats.level < MIN_LEVEL:
+		_line(LEVEL_NEEDED % MIN_LEVEL)
 		return
 	if invisible:
 		_line(INVISIBLE)
