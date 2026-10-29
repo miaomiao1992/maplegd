@@ -326,12 +326,14 @@ func _submit() -> void:
 	submitted.emit(line)
 
 
-## Adds [param line] to the history unless it repeats the newest entry.
+## Adds [param line] to the history unless it repeats the newest entry; Up then starts again from the newest (the box
+## stays open after a send, so [method open] doesn't reset it).
 func _remember(line: String) -> void:
 	if _history.is_empty() or _history[-1] != line:
 		_history.append(line)
 		if _history.size() > HISTORY_SIZE:
 			_history.remove_at(0)
+	_history_index = _history.size()
 
 
 ## The pen position after the first [param count] characters.
