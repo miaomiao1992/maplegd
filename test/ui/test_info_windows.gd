@@ -106,6 +106,9 @@ func test_crafting_journal_per_profession() -> void:
 	var window: CraftingWindow = CraftingWindow.create(0)
 	window.mesos = 1234567
 	await UiFixtures.show(self, window)
+	# The saved tabs play the tab sound (the user, live 2026-10-29).
+	for tab: UiTab in window.get_node(CraftingWindow.TABS).get_children():
+		assert_true(tab.sound, tab.name)
 	for profession: int in Crafting.PROFESSION_NAMES.size():
 		window.show_profession(profession)
 		await wait_process_frames(1)

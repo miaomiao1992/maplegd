@@ -365,7 +365,6 @@ button_pressed = true
 action_mode = 0
 button_group = SubResource("ButtonGroup_p8px4")
 script = ExtResource("5_siqyk")
-sound = false
 metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Content/Tabs/Tab0" unique_id=2016209500]
@@ -395,7 +394,6 @@ action_mode = 0
 button_group = SubResource("ButtonGroup_p8px4")
 script = ExtResource("5_siqyk")
 index = 1
-sound = false
 metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Content/Tabs/Tab1" unique_id=513145211]
@@ -425,7 +423,6 @@ action_mode = 0
 button_group = SubResource("ButtonGroup_p8px4")
 script = ExtResource("5_siqyk")
 index = 2
-sound = false
 metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Content/Tabs/Tab2" unique_id=1228438453]
@@ -455,7 +452,6 @@ action_mode = 0
 button_group = SubResource("ButtonGroup_p8px4")
 script = ExtResource("5_siqyk")
 index = 3
-sound = false
 metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Content/Tabs/Tab3" unique_id=1766250349]
@@ -485,7 +481,6 @@ action_mode = 0
 button_group = SubResource("ButtonGroup_p8px4")
 script = ExtResource("5_siqyk")
 index = 4
-sound = false
 metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Content/Tabs/Tab4" unique_id=2096490660]
@@ -515,7 +510,6 @@ action_mode = 0
 button_group = SubResource("ButtonGroup_p8px4")
 script = ExtResource("5_siqyk")
 index = 5
-sound = false
 metadata/ui_sounds = true
 
 [node name="Normal" type="TextureRect" parent="Content/Tabs/Tab5" unique_id=1007021727]
