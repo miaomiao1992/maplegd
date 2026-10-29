@@ -336,8 +336,8 @@ func _handle(message: Dictionary) -> void:
 			_entries = message["characters"]
 			if message.has("server_time"):
 				_server_offset_s = int(message["server_time"]) - int(Time.get_unix_time_from_system())
-			# After a logout no slot is preselected.
-			_last_selected = -1 if relogin_world >= 0 else int(message["last_selected"])
+			# The last used character is preselected, after a logout too (the user, live; the spec says none).
+			_last_selected = int(message["last_selected"])
 			_enter_step(Step.CHAR_SELECT, MOVE_MS[Step.CHAR_SELECT])
 			if relogin_world >= 0:
 				relogin_world = -1

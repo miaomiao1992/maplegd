@@ -274,6 +274,24 @@ func test_logout_returns_to_the_login_server() -> void:
 	assert_eq(int(saved["data"]["stats"]["meso"]), 777, "saved on logout")
 
 
+## The character list after a logout preselects the character just played (the user, 2026-10-29, live).
+func test_the_list_after_a_logout_names_the_last_character() -> void:
+	var session: ClientSession = _logged_in()
+	_create(session, "Other")
+	var character_id: int = _create(session, "Played")
+	_ask(session, LoginPackets.select_character(character_id))
+	session.send_to_server(TransferPackets.enter_field(LoginServer.START_MAP))
+	harness.tick()
+	Harness.take(session)
+	session.send_to_server(LoginPackets.logout())
+	session.send_to_server(LoginPackets.world_list_request())
+	harness.tick()
+	login.tick()
+	Harness.take(session)
+	var listed: Array[Dictionary] = _ask(session, LoginPackets.channel_select(WORLD, 0))
+	assert_eq(int(Harness.first_op(listed, Packet.CHARACTER_LIST)["last_selected"]), character_id)
+
+
 ## Logging out keeps the spawn point nearest to the character; selecting it again spawns there (the user,
 ## 2026-10-28: live lands at the nearest spawn point, not the map's default).
 func test_logging_back_in_spawns_at_the_nearest_spawn_point() -> void:
