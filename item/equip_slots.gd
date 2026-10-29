@@ -78,11 +78,10 @@ const STAT_KEYS: Array[String] = [
 ]
 const UPGRADE_SLOTS: String = "tuc"
 const UPGRADES: String = "upgrades"
-## Drop variance (see [method make_stats]).
-const VARIANCE_RATE: float = 0.1
+## Drop variance (see [method make_stats]): ±(floor(stat / 10) + 1), at most ±5; the crit rate never varies.
+const VARIANCE_STEP: int = 10
 const VARIANCE_CAP: int = 5
-const WIDE_VARIANCE_CAP: int = 10
-const WIDE_VARIANCE_KEYS: Array[String] = ["incPDD", "incMDD", "incMHP", "incMMP"]
+const FIXED_KEYS: Array[String] = ["incCRT"]
 
 
 static func get_family(item_id: int) -> int:
@@ -163,18 +162,18 @@ static func get_bonus(tabs: Dictionary, excluded: Array) -> Dictionary:
 
 
 ## A new instance's stats from [param info] (the item's "info"): its nonzero stats, each varied by [param random]
-## when given (a mob's drop) by up to ±10 %, at most [constant VARIANCE_CAP] (defense, HP and MP:
-## [constant WIDE_VARIANCE_CAP]; never below 1; the classic rule, L: CW's server isn't known); its upgrade slots.
-## [param best]: every stat at the top of its variance (the dev tools' item maker).
+## when given (a drop, a craft) by up to ±(floor(stat / 10) + 1), at most ±[constant VARIANCE_CAP], never below 1;
+## the crit rate ([constant FIXED_KEYS]) stays as it is. MeowDB's stat roll estimator (the user, 2026-10-29), which
+## the reported live rolls fit (docs/research/meowdb-equip-rolls-2026-10-29.json: base-10 HP at ±2); its upgrade
+## slots. [param best]: every stat at the top of its variance (the dev tools' item maker).
 static func make_stats(info: Dictionary, random: RandomNumberGenerator = null, best: bool = false) -> Dictionary:
 	var stats: Dictionary = { }
 	for key: String in STAT_KEYS:
 		var value: int = int(info.get(key, 0))
-		if value != 0 and (random != null or best):
-			var cap: int = WIDE_VARIANCE_CAP if key in WIDE_VARIANCE_KEYS else VARIANCE_CAP
-			var reach: int = mini(ceili(value * VARIANCE_RATE), cap)
-			# A stat the item has never rolls away: at least 1 (the user, 2026-10-29: live Work Gloves keep their +1
-			# crit; MeowDB's reports, docs/research/meowdb-equip-rolls-2026-10-29.json, fit ±10 % up to ±5).
+		if value > 0 and (random != null or best) and key not in FIXED_KEYS:
+			@warning_ignore("integer_division")
+			var reach: int = mini(value / VARIANCE_STEP + 1, VARIANCE_CAP)
+			# A stat the item has never rolls away: at least 1 (the user, 2026-10-29, as in CW).
 			value = maxi(value + (reach if best else random.randi_range(-reach, reach)), 1)
 		if value != 0:
 			stats[key] = value

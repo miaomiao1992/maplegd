@@ -135,13 +135,13 @@ func test_make_stats_copies_nonzero_stats_and_slots() -> void:
 
 func test_make_stats_best_tops_each_stat() -> void:
 	var stats: Dictionary = EquipSlots.make_stats(Assets.item(ROBE).info, null, true)
-	# ceil(10 %), at most 10 for defense and HP.
+	# floor(stat / 10) + 1, at most 5.
 	assert_eq(stats["incPDD"], 29 + 3)
 	assert_eq(stats["incMDD"], 38 + 4)
-	assert_eq(stats["incMHP"], 30 + 3)
+	assert_eq(stats["incMHP"], 30 + 4)
 	var wide: Dictionary = EquipSlots.make_stats({ "incPAD": 92, "incPDD": 200, "incSTR": 3 }, null, true)
 	assert_eq(wide["incPAD"], 92 + 5, "attack capped at 5")
-	assert_eq(wide["incPDD"], 200 + 10, "defense capped at 10")
+	assert_eq(wide["incPDD"], 200 + 5, "defense capped at 5 too")
 	assert_eq(wide["incSTR"], 3 + 1)
 
 
@@ -151,7 +151,7 @@ func test_make_stats_seeded_variance_stays_in_reach() -> void:
 	var rolls: Array = []
 	for index: int in 20:
 		var stats: Dictionary = EquipSlots.make_stats(Assets.item(TWO_HANDED_SWORD).info, random)
-		assert_between(int(stats["incWAT"]), 27, 33)
+		assert_between(int(stats["incWAT"]), 26, 34)
 		rolls.append(stats)
 	assert_snapshot("item/make_stats_variance", rolls)
 
@@ -164,7 +164,8 @@ func test_make_stats_never_goes_below_one() -> void:
 		assert_true(int(stats.get("incSTR", 0)) >= 1, "a +1 stat never rolls away")
 
 
-## A rolled stat never drops below 1 (the user, 2026-10-29): Work Gloves' +1 crit stays, its 6 W.DEF rolls 5-7.
+## MeowDB's estimator (the user, 2026-10-29): ±(floor(stat / 10) + 1) up to ±5, never below 1, the crit rate fixed:
+## Work Gloves keep +1 crit and roll 5-7 W.DEF; 10 HP rolls 8-12; 190 W.DEF at most ±5.
 func test_rolled_stats_keep_at_least_one() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 3
@@ -175,7 +176,14 @@ func test_rolled_stats_keep_at_least_one() -> void:
 		var stats: Dictionary = EquipSlots.make_stats(info, random)
 		crits[int(stats.get("incCRT", 0))] = true
 		defenses[int(stats.get("incPDD", 0))] = true
-	assert_false(crits.has(0), "the crit never vanishes")
+	assert_eq(crits.keys(), [1], "the crit never varies")
 	var seen: Array = defenses.keys()
 	seen.sort()
 	assert_eq(seen, [5, 6, 7])
+
+
+func test_variance_reach_follows_the_stat() -> void:
+	assert_eq(EquipSlots.make_stats({ "incMHP": 10 }, null, true)["incMHP"], 12, "10: ±2")
+	assert_eq(EquipSlots.make_stats({ "incPDD": 9 }, null, true)["incPDD"], 10, "9: ±1")
+	assert_eq(EquipSlots.make_stats({ "incPDD": 190 }, null, true)["incPDD"], 195, "capped at ±5")
+	assert_eq(EquipSlots.make_stats({ "incCRT": 1 }, null, true)["incCRT"], 1, "crit fixed")
