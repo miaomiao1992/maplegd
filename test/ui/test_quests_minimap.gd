@@ -114,3 +114,19 @@ func test_open_detail_is_remembered() -> void:
 	assert_eq(next_session.info_window.quest.id, STARTED_QUEST)
 	next_session.call(&"_close_details")
 	assert_eq(next_session.get_saved_option(), 0)
+
+
+## A repeatable quest done before (Arwen's Glass Shoe, 10200 at NPC 304) still starts from its NPC's menu but shows
+## no bulb and isn't in the Available tab (the user's choice, 2026-10-29).
+func test_a_repeat_done_before_shows_no_bulb() -> void:
+	var quests: ClientQuests = _make_quests()
+	quests.context.level = 30
+	quests.context.now = 2_000_000_000
+	assert_has(quests.get_npc_lists(304)[ClientQuests.Kind.STARTABLE], 10200, "startable the first time")
+	assert_ne(quests.get_npc_icon(304), -1, "the bulb the first time")
+	quests.records.apply(10200, QuestRecords.State.COMPLETED, 1_000_000_000)
+	assert_has(quests.get_npc_lists(304)[ClientQuests.Kind.STARTABLE], 10200, "the menu still offers it")
+	assert_does_not_have(quests.get_shown_startable([10200]), 10200)
+	var window: QuestWindow = QuestWindow.create(quests)
+	await UiFixtures.show(self, window)
+	assert_false(window.call(&"_is_startable", Assets.quest(10200)), "not in Available")

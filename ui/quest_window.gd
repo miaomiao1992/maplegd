@@ -522,7 +522,11 @@ func _show_tab(tab: int) -> void:
 ## Whether [param quest] can start (any NPC) and has a start NPC or starts by itself.
 func _is_startable(quest: QuestData) -> bool:
 	var listed: bool = quest.start_check.has("npc") or int(quest.info.get("selfStart", 0)) != 0
-	return listed and QuestChecks.check_start(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK
+	# A repeatable quest done before stays out of the Available tab ([method ClientQuests.is_repeat_done]).
+	return (
+		listed and not quests.is_repeat_done(quest.id)
+		and QuestChecks.check_start(quest, quests.context, QuestChecks.ANY_NPC) == QuestChecks.OK
+	)
 
 
 ## The tab's own exclusions: disableAt*Tab, and Maple Island quests off the island (Available and In Progress).

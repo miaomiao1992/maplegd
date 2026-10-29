@@ -340,7 +340,7 @@ func _get_quest_marker(npc_id: int) -> String:
 		return ""
 	var lists: Dictionary = quests.get_npc_lists(npc_id)
 	var event: String = "event" if _is_event_npc(npc_id) else ""
-	var startable: Array = lists[ClientQuests.Kind.STARTABLE]
+	var startable: Array = quests.get_shown_startable(lists[ClientQuests.Kind.STARTABLE])
 	if not startable.is_empty():
 		var level: int = quests.context.level
 		var all_low: bool = startable.all(

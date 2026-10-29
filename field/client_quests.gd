@@ -142,12 +142,30 @@ func take_auto_start(now_ms: int) -> Dictionary:
 ## completable).
 func get_npc_icon(npc_id: int) -> int:
 	var lists: Dictionary = get_npc_lists(npc_id)
+	lists[Kind.STARTABLE] = get_shown_startable(lists[Kind.STARTABLE])
 	for kind: Kind in ICON_KINDS:
 		if not (lists[kind] as Array).is_empty():
 			if kind == Kind.STARTABLE and _all_low_level(lists[kind]):
 				return LOW_LEVEL_ICON
 			return KIND_ICONS[kind]
 	return -1
+
+
+## [param quest_ids] without the repeatable quests done before: they still start from their NPC's menu, but show no
+## bulb and stay out of the quest window's Available tab (the user's choice, 2026-10-29: e.g. Arwen's Glass Shoe).
+func get_shown_startable(quest_ids: Array) -> Array:
+	return quest_ids.filter(
+		func(quest_id: int) -> bool:
+			return not is_repeat_done(quest_id),
+	)
+
+
+## Whether [param quest_id] repeats and was completed before (not a pool quest: the citizenship dailies are picked
+## anew each day and keep showing).
+func is_repeat_done(quest_id: int) -> bool:
+	return (
+		records.get_state(quest_id) == QuestRecords.State.COMPLETED and RecurringQuests.get_group(quest_id).is_empty()
+	)
 
 
 ## Whether every quest of [param quest_ids] is 10+ levels below the character and in a lowPrestartIcon area.
