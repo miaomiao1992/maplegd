@@ -101,8 +101,8 @@ const ITEM_HEIGHT: float = 116.0
 ## y 31, then the life line, 16 px apart; the icon block and the description move down below them.
 const PET_ROWS_TOP: float = 31.0
 const PET_ROW_PITCH: float = 16.0
-## A non-equip item's flag lines (ui-drawing.md "Non-equip item tooltip"): centered from y 31, 19 px apart, in
-## #FF8A18; each pushes the icon block, the REQ LEV row and the description down by its pitch.
+## A non-equip item's flag line (ui-drawing.md "Non-equip item tooltip"): every flag on one line, comma-separated
+## (live), centered at y 31 in #FF8A18; it pushes the icon block, the REQ LEV row and the description down by 19.
 const FLAG_ROW_PITCH: float = 19.0
 const ITEM_DESCRIPTION_ROOM: float = 75.0
 
@@ -610,9 +610,13 @@ func _lay_out_item(name_text: String) -> void:
 	_pet_rows.clear()
 	_flag_rows.clear()
 	if pet == null:
+		# The flags share one line, comma-separated, as an equip's do (the user, live 2026-10-29).
+		var flags: Array[String] = []
 		for flag: Array in FLAGS:
 			if int(item.info.get(flag[0], 0)) != 0:
-				_flag_rows.append(flag[1])
+				flags.append(flag[1])
+		if not flags.is_empty():
+			_flag_rows.append(", ".join(flags))
 	if pet != null:
 		if _is_untradable():
 			_pet_rows.append([UNTRADABLE, PET_ORANGE])

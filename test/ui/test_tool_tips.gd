@@ -179,3 +179,14 @@ func test_text_box_stays_on_screen() -> void:
 	assert_lte(tip.global_position.x + tip.size.x, screen.end.x, "inside on the right")
 	assert_lte(tip.global_position.y + tip.size.y, screen.end.y, "inside at the bottom")
 	assert_gte(tip.global_position.x, screen.position.x)
+
+
+## A non-equip item's flags share one comma-separated line (the user, live 2026-10-29: Adventurer's Journal - Page 2).
+func test_item_flags_share_a_line() -> void:
+	var tip: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(2430048), { }, _character["stats"]))
+	var flags: Array = Array(UiHelpers.visible_texts(tip)).filter(
+		func(text: String) -> bool:
+			return text.contains("Untradable") or text.contains("Quest Item"),
+	)
+	assert_eq(flags.size(), 1, "one line")
+	assert_string_contains(str(flags[0]), ", ")
