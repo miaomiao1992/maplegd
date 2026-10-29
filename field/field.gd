@@ -765,11 +765,18 @@ func _on_tick() -> void:
 			router.dispatch(message)
 	if player != null:
 		player.keys_blocked = (
-			hud.status_bar != null and hud.status_bar.is_capturing_keys() or player.stats.hp <= 0
-			or hud.is_npc_dialog_open() or hud.is_trade_window_open() or hud.is_modal_open()
-			or dev_tools != null and dev_tools.is_open() or hud.is_text_input_focused()
+			hud.status_bar != null and hud.status_bar.is_capturing_keys()
+			or player.stats.hp <= 0
+			or hud.is_npc_dialog_open()
+			or hud.is_trade_window_open()
+			or hud.is_modal_open()
+			or dev_tools != null and dev_tools.is_open()
+			or hud.is_text_input_focused()
 			or crafting_client != null and crafting_client.is_crafting()
 			or housing_client != null and housing_client.editor != null and housing_client.editor.active
+			# The hidden field's character took the keys too: holding attack in the Cash Shop swung it unseen, its
+			# sound and all (the user, 2026-10-29).
+			or cash_shop_client != null and cash_shop_client.is_open()
 		)
 		player.tick(elapsed_ms, time_ms, mobs)
 		if housing_client != null:
