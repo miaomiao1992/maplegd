@@ -255,3 +255,20 @@ func test_mouse5_holds_your_own_character() -> void:
 	release.pressed = false
 	assert_true(tools.handle_input(release))
 	assert_false(bool(tools.get(&"_held_local")), "let go")
+
+
+## Arriving at another map takes the keyboard from the chat box (the user, 2026-10-29).
+func test_map_change_closes_the_chat_box() -> void:
+	await client.start("Hero", World.REACTOR_MAP)
+	var chat: ChatInput = client.field.hud.status_bar.chat_input
+	chat.open()
+	assert_true(chat.typing)
+	client.harness.server.set_field(client.own_session(), 10001002)
+	var arrived: bool = await wait_until(
+		func() -> bool:
+			client.step()
+			return client.field.map_id == 10001002,
+		5.0,
+	)
+	assert_true(arrived)
+	assert_false(chat.typing, "closed on arrival")

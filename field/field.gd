@@ -417,9 +417,12 @@ func set_physics_overlay(on: bool) -> void:
 ## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
 ## sends its mobs and drops).
 func load_map(id: int) -> void:
-	# A map change ends Picture Mode and the old map's weather.
+	# A map change ends Picture Mode and the old map's weather, and takes the keyboard from the chat box (the user,
+	# 2026-10-29).
 	hud.set_picture_mode(false)
 	hud.clear_weather()
+	if hud.status_bar != null and hud.status_bar.chat_input != null:
+		hud.status_bar.chat_input.close()
 	# A map change frees the client's pending exclusive request and restarts the regen timers (decomp: SetField).
 	hud.exclusive_gate.clear()
 	regen = RegenRequests.new()
