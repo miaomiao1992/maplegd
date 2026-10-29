@@ -207,6 +207,8 @@ var _pet_controller: PetMovementController
 var _pet_view: PetView
 ## playAction's queue (the body's actions still to play); empty when idle.
 var _play_queue: Array[StringName] = []
+## playAction's list is playing (its last action included); an attack key swing alone isn't.
+var _playing_list: bool = false
 var _locker_shown: Array[Dictionary] = []
 var _inventory_shown: Array[Dictionary] = []
 
@@ -1102,6 +1104,7 @@ func _start_playing() -> void:
 				return shown.begins_with(prefix),
 		):
 			_play_queue.append(StringName(shown))
+	_playing_list = not _play_queue.is_empty()
 
 
 ## The preview field (its footholds and ladder) with the character at its "sp" portal.
@@ -1215,9 +1218,9 @@ func _process(delta: float) -> void:
 		avatar.show_action(avatar.stand_action, true)
 	avatar.advance(elapsed, _walker != null and _walker.input_y != 0)
 	var preview: Control = get_node(^"preview")
-	(preview.get_node(^"button_playAction") as CanvasItem).visible = (
-		_play_queue.is_empty() and not avatar.is_playing_once()
-	)
+	if _play_queue.is_empty() and not avatar.is_playing_once():
+		_playing_list = false
+	(preview.get_node(^"button_playAction") as CanvasItem).visible = not _playing_list
 	(preview.get_node(^"button_stopAction") as CanvasItem).visible = not (
 		preview.get_node(^"button_playAction") as CanvasItem
 	).visible
