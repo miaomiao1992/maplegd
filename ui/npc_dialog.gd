@@ -40,6 +40,8 @@ const TOP: NodePath = ^"Top"
 const CENTER: NodePath = ^"Center"
 const BOTTOM: NodePath = ^"Bottom"
 const PORTRAIT: NodePath = ^"Portrait"
+## The keyboard-focused button's frame ([method _set_focused]).
+const FOCUS_FRAME: NodePath = ^"FocusFrame"
 ## The player's avatar, when the player speaks.
 const PLAYER_AVATAR: NodePath = ^"PlayerAvatar"
 const NAME_TAG: NodePath = ^"NameTag"
@@ -212,6 +214,11 @@ func build_extras() -> void:
 	portrait.name = String(PORTRAIT)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(portrait)
+	var focus_frame := TextureRect.new()
+	focus_frame.name = String(FOCUS_FRAME)
+	focus_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	focus_frame.visible = false
+	add_child(focus_frame)
 	var avatar := Avatar.new()
 	avatar.name = String(PLAYER_AVATAR)
 	avatar.visible = false
@@ -742,8 +749,8 @@ func _type_key(key: InputEventKey) -> void:
 		_input_text += character
 
 
-## Moves the keyboard focus [param step] buttons along (left to right, wrapping); the focused one shows its
-## "keyFocused" look.
+## Moves the keyboard focus [param step] buttons along (left to right, wrapping); the focused one gets its
+## "keyFocused" frame on top.
 func _move_focus(step: int) -> void:
 	var buttons: Array[TextureButton] = []
 	for button_name: String in BUTTONS:
@@ -763,15 +770,18 @@ func _move_focus(step: int) -> void:
 	_set_focused(buttons[index])
 
 
+## The "keyFocused" art is a frame drawn on top of the button, which keeps its own look (ui-drawing.md: a layer added
+## over the button; UtilDlgEx's is 2 px larger each way, so centered on it). It used to replace the button's art,
+## leaving only the outline (the user, 2026-10-29).
 func _set_focused(button: TextureButton) -> void:
-	if _focused != null:
-		_focused.texture_normal = _focused.get_meta(&"normal")
 	_focused = button
-	if button.texture_focused != null:
-		button.set_meta(&"normal", button.texture_normal)
-		button.texture_normal = button.texture_focused
-	else:
-		button.set_meta(&"normal", button.texture_normal)
+	var frame: TextureRect = get_node(FOCUS_FRAME)
+	frame.texture = button.texture_focused
+	frame.visible = button.texture_focused != null
+	if frame.visible:
+		frame.size = button.texture_focused.get_size()
+		frame.position = button.position + ((button.size - frame.size) / 2.0).floor()
+		move_child(frame, -1)
 
 
 ## OK: Next in a Say; the input kinds check their value first (a refusal asks for a notice and stays open).

@@ -270,6 +270,11 @@ texture = SubResource("AtlasTexture_46")
 layout_mode = 0
 mouse_filter = 2
 
+[node name="FocusFrame" type="TextureRect" parent="." unique_id=1910466439]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
 [node name="PlayerAvatar" type="Node2D" parent="." unique_id=1910466438]
 visible = false
 script = ExtResource("4_5mbey")
