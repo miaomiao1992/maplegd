@@ -105,8 +105,9 @@ const TALL_PORTRAIT_BOTTOM_FROM_BOTTOM: int = 71
 const TALL_NAME_TAG_OVERLAP: int = 1
 ## The portrait plays the first special action only when the NPC has more than this many.
 const PORTRAIT_SPECIALS: int = 2
-## Dialog param bit 0x08: the portrait is drawn unmirrored (npcs.md "Script dialogs" 6).
-const PARAM_UNMIRRORED: int = 0x08
+## Dialog param bit 0x08: the portrait is drawn mirrored (npcs.md "Script dialogs" 6; RE 2026-10-29,
+## CUtilDlgEx__CreateSpeaker_q's put_flip(param & 8)).
+const PARAM_MIRRORED: int = 0x08
 ## [constant NpcDialogs.PARAM_PLAYER_LEFT] keeps the normal layout; 0x02 (the player on the right, a flipped layout)
 ## has no live use.
 ## The player's avatar: its stand frame 0, still, feet on x 80 and 3 px below the portrait's bottom (tall case H − 72),
@@ -169,8 +170,9 @@ var _portrait_animation: SpriteAnimationData
 var _portrait_anchor := Vector2.ZERO
 var _portrait_frame: int = -1
 var _portrait_ms: float = 0.0
-## The portrait is mirrored unless the dialog's param has bit 0x08 (npcs.md "Script dialogs" 6, H 2026-10-23).
-var _portrait_mirrored: bool = true
+## The portrait is the NPC's sprite as it is, mirrored only when the dialog's param has bit 0x08 (RE 2026-10-29: the
+## spec had it the other way; live, the Sleepywood cab's sign reads "TAXI").
+var _portrait_mirrored: bool = false
 
 
 func _init() -> void:
@@ -384,7 +386,7 @@ func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, cont
 		@warning_ignore("integer_division")
 		bar.page_step = maxi((last + 1) / TRACK_STEP_DIVISOR, TRACK_STEP_MIN)
 		bar.repeat_ms = SCROLL_REPEAT_MS
-	_portrait_mirrored = int(extra.get("param", 0)) & PARAM_UNMIRRORED == 0
+	_portrait_mirrored = int(extra.get("param", 0)) & PARAM_MIRRORED != 0
 	if int(extra.get("param", 0)) & NpcDialogs.PARAM_PLAYER_LEFT != 0 and context.get("look") is Array:
 		_set_player_speaker(context, visible_height, height)
 	else:

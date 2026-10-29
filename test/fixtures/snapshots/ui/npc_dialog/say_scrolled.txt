@@ -8,7 +8,7 @@
 162,50 0x0 text 'Line 2 of a very long story about Maple Island.' arial_12.fnt 12 #555555
 162,68 0x0 text 'Line 3 of a very long story about Maple Island.' arial_12.fnt 12 #555555
 162,86 0x0 text 'Line 4 of a very long story about Maple Island.' arial_12.fnt 12 #555555
-54,103 52x71 texture res://assets_cw/npc/0000232.png@1,1,52x71 flip h
+54,103 52x71 texture res://assets_cw/npc/0000232.png@1,1,52x71
 162,104 0x0 text 'Line 5 of a very long story about Maple Island.' arial_12.fnt 12 #555555
 162,122 0x0 text 'Line 6 of a very long story about Maple Island.' arial_12.fnt 12 #555555
 162,140 0x0 text 'Line 7 of a very long story about Maple Island.' arial_12.fnt 12 #555555
