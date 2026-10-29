@@ -139,11 +139,7 @@ func test_make_stats_best_tops_each_stat() -> void:
 	assert_eq(stats["incPDD"], 29 + 3)
 	assert_eq(stats["incMDD"], 38 + 4)
 	assert_eq(stats["incMHP"], 30 + 3)
-	var wide: Dictionary = EquipSlots.make_stats(
-		{ "incPAD": 92, "incPDD": 200, "incSTR": 3 },
-		null,
-		true,
-	)
+	var wide: Dictionary = EquipSlots.make_stats({ "incPAD": 92, "incPDD": 200, "incSTR": 3 }, null, true)
 	assert_eq(wide["incPAD"], 92 + 5, "attack capped at 5")
 	assert_eq(wide["incPDD"], 200 + 10, "defense capped at 10")
 	assert_eq(wide["incSTR"], 3 + 1)
@@ -160,9 +156,26 @@ func test_make_stats_seeded_variance_stays_in_reach() -> void:
 	assert_snapshot("item/make_stats_variance", rolls)
 
 
-func test_make_stats_never_goes_below_zero() -> void:
+func test_make_stats_never_goes_below_one() -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = 5
 	for index: int in 30:
 		var stats: Dictionary = EquipSlots.make_stats({ "incSTR": 1 }, random)
-		assert_true(not stats.has("incSTR") or int(stats["incSTR"]) >= 0)
+		assert_true(int(stats.get("incSTR", 0)) >= 1, "a +1 stat never rolls away")
+
+
+## A rolled stat never drops below 1 (the user, 2026-10-29): Work Gloves' +1 crit stays, its 6 W.DEF rolls 5-7.
+func test_rolled_stats_keep_at_least_one() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 3
+	var info: Dictionary = { "incCRT": 1, "incPDD": 6 }
+	var crits: Dictionary[int, bool] = { }
+	var defenses: Dictionary[int, bool] = { }
+	for roll: int in 300:
+		var stats: Dictionary = EquipSlots.make_stats(info, random)
+		crits[int(stats.get("incCRT", 0))] = true
+		defenses[int(stats.get("incPDD", 0))] = true
+	assert_false(crits.has(0), "the crit never vanishes")
+	var seen: Array = defenses.keys()
+	seen.sort()
+	assert_eq(seen, [5, 6, 7])
