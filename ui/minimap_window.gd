@@ -552,7 +552,9 @@ func _fill_view() -> void:
 		return
 	var view_height: float = _view_size.y
 	var canvas_left: float = _canvas_x - SIDE
-	UiNodeCanvas.show_rect(_backdrop, Rect2(Vector2.ZERO, _view.size), BACKDROP)
+	# The black goes only under the canvas; the white margins lie straight over the world (ui-drawing.md Minimap
+	# "The view area").
+	UiNodeCanvas.show_rect(_backdrop, Rect2(canvas_left, 0, _view_size.x, view_height), BACKDROP)
 	UiNodeCanvas.show_rect(_left_margin, Rect2(0, 0, canvas_left, view_height), MARGIN)
 	var canvas_right: float = canvas_left + _view_size.x
 	UiNodeCanvas.show_rect(_right_margin, Rect2(canvas_right, 0, _view.size.x - canvas_right, view_height), MARGIN)
