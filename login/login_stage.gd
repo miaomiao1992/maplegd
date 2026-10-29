@@ -39,6 +39,8 @@ const ENTER_FADE_MS: float = 300.0
 const BGM_FADE_OUT_MS: int = 1000
 const FRAME_LAYER: int = 5
 const NOTICE_LAYER: int = 6
+## The connecting dialog shows only after this long without an answer.
+const WAIT_NOTICE_DELAY_MS: float = 200.0
 
 ## The converted client data (the game's asset root).
 @export_dir var asset_root: String = "res://assets_cw"
@@ -504,12 +506,20 @@ func _on_back() -> void:
 
 
 ## A world click: SelectWorld goes out and the connecting dialog shows until the server answers (login-screens.md
-## "Server select" 4).
+## "Server select" 4), only once [constant WAIT_NOTICE_DELAY_MS] have passed: a quick answer never shows it (the user,
+## 2026-10-29).
 func _select_world(world: int) -> void:
 	connection.send(LoginPackets.world_select(world))
 	_close_wait()
-	_wait_notice = LoginWaitNotice.create()
-	_notices.add_child(_wait_notice)
+	var notice: LoginWaitNotice = LoginWaitNotice.create()
+	notice.visible = false
+	_wait_notice = notice
+	_notices.add_child(notice)
+	get_tree().create_timer(WAIT_NOTICE_DELAY_MS / 1000.0).timeout.connect(
+		func() -> void:
+			if is_instance_valid(notice):
+				notice.visible = true,
+	)
 
 
 func _close_wait() -> void:
