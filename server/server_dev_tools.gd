@@ -70,7 +70,6 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 			_spawn(session, int(message.get("mob_id", 0)), clampi(int(message.get("count", 1)), 1, MAX_SPAWN))
 		DevPackets.ITEM:
 			_make_item(
-				server,
 				session,
 				int(message.get("item_id", 0)),
 				clampi(int(message.get("count", 1)), 1, MAX_ITEMS),
@@ -125,14 +124,7 @@ static func _spawn(session: ClientSession, mob_id: int, count: int) -> void:
 
 ## Makes [param count] of item [param item_id] (equips with their clean stats, their highest rolls when [param best]):
 ## into the inventory, or dropped at the character's feet when [param drop] (or when they don't fit).
-static func _make_item(
-	server: GameServer,
-	session: ClientSession,
-	item_id: int,
-	count: int,
-	best: bool,
-	drop: bool,
-) -> void:
+static func _make_item(session: ClientSession, item_id: int, count: int, best: bool, drop: bool) -> void:
 	var item: ItemData = Assets.item(item_id)
 	if item == null:
 		_notice(session, "Item %d doesn't exist." % item_id)
