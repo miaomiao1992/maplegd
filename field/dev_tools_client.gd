@@ -191,7 +191,8 @@ func set_debug_info(on: bool) -> void:
 
 
 ## Mouse 4 toggles the mob vacuum; with the pickup armed, a left press on a character grabs it and the release
-## throws it. True when the event was used.
+## throws it. Mouse 5 does the same without the pickup armed, grabbing your own character when no one is under the
+## cursor (the user, 2026-10-29). True when the event was used.
 func handle_input(event: InputEvent) -> bool:
 	if not admin:
 		return false
@@ -203,6 +204,13 @@ func handle_input(event: InputEvent) -> bool:
 		if window != null:
 			window.show_views(debug_info, field.show_debug, zoom, pickup, vacuum)
 		return true
+	if button.button_index == MOUSE_BUTTON_XBUTTON2:
+		if button.pressed:
+			return _grab() or _grab_own()
+		if _held_local or _held_id != 0:
+			_let_go()
+			return true
+		return false
 	if button.button_index != MOUSE_BUTTON_LEFT or not pickup:
 		return false
 	if button.pressed:
@@ -251,6 +259,17 @@ func _grab() -> bool:
 				break
 	if not _held_local and _held_id == 0:
 		return false
+	_last_hold_at = _get_cursor()
+	_hold_velocity = Vector2.ZERO
+	_hold_samples.clear()
+	return true
+
+
+## Holds your own character wherever it is (Mouse 5 with no one under the cursor).
+func _grab_own() -> bool:
+	if field.player == null:
+		return false
+	_held_local = true
 	_last_hold_at = _get_cursor()
 	_hold_velocity = Vector2.ZERO
 	_hold_samples.clear()

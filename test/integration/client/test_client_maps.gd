@@ -231,14 +231,27 @@ func test_field_effects_play_their_animations() -> void:
 	var field: Field = client.field
 	var session: ClientSession = World.own_session(client)
 	var on_map: int = _one_shots(field.map)
-	session.send_to_client(
-		FieldEffectPackets.field_effect(FieldEffectPackets.SUMMON, { "n": 0, "x": 0, "y": 0 })
-	)
+	session.send_to_client(FieldEffectPackets.field_effect(FieldEffectPackets.SUMMON, { "n": 0, "x": 0, "y": 0 }))
 	client.step(1)
 	assert_eq(_one_shots(field.map), on_map + 1, "the summon animation plays")
 	var on_hud: int = _one_shots(field.hud)
-	session.send_to_client(
-		FieldEffectPackets.field_effect(FieldEffectPackets.SCREEN, { "path": "quest/party/clear" })
-	)
+	session.send_to_client(FieldEffectPackets.field_effect(FieldEffectPackets.SCREEN, { "path": "quest/party/clear" }))
 	client.step(1)
 	assert_eq(_one_shots(field.hud), on_hud + 1, "the effect screen plays")
+
+
+## Mouse 5 picks up your own character without the pickup armed, and letting go throws it (the user, 2026-10-29).
+func test_mouse5_holds_your_own_character() -> void:
+	await client.start("Hero", World.REACTOR_MAP)
+	var tools: DevToolsClient = client.field.dev_tools
+	tools.admin = true
+	tools.pickup = false
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_XBUTTON2
+	press.pressed = true
+	assert_true(tools.handle_input(press), "the press is taken")
+	assert_true(bool(tools.get(&"_held_local")), "holding your character")
+	var release: InputEventMouseButton = press.duplicate()
+	release.pressed = false
+	assert_true(tools.handle_input(release))
+	assert_false(bool(tools.get(&"_held_local")), "let go")
