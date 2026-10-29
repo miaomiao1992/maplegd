@@ -39,6 +39,18 @@ func test_attack_with_no_lines_sends_no_indicator() -> void:
 	assert_eq(mob.hp, mob.max_hp)
 
 
+## A miss shows no HP bar or name until the attacker has hit the mob (the user, live 2026-10-30).
+func test_miss_sends_no_indicator_until_a_hit() -> void:
+	var session: ClientSession = harness.join("Misser", Helpers.EMPTY_HOUSE)
+	var mob: ServerMob = Helpers.first_mob(session)
+	harness.send(session, Helpers.melee([Helpers.target(mob.id, [0])]))
+	assert_eq(harness.step(session), [] as Array[Dictionary], "a first miss")
+	harness.send(session, Helpers.melee([Helpers.target(mob.id, [50])]))
+	assert_eq(harness.step(session), [MobPackets.mob_hp_indicator(mob.id, 64)] as Array[Dictionary], "a hit")
+	harness.send(session, Helpers.melee([Helpers.target(mob.id, [0])]))
+	assert_eq(harness.step(session), [MobPackets.mob_hp_indicator(mob.id, 64)] as Array[Dictionary], "a later miss")
+
+
 func test_attack_on_a_missing_mob_is_ignored() -> void:
 	var session: ClientSession = harness.join("Ghost", Helpers.EMPTY_HOUSE)
 	harness.send(session, Helpers.melee([Helpers.target(999, [50])]))
@@ -102,10 +114,7 @@ func test_level_up_is_shown_to_the_others() -> void:
 	Helpers.kill(harness, killer, Helpers.first_mob(killer))
 	harness.tick()
 	var seen: Array[Dictionary] = Harness.take(watcher)
-	var effect: Dictionary = RemoteEffectPackets.user_effect_remote(
-		killer.character.id,
-		RemoteEffectPackets.LEVEL_UP,
-	)
+	var effect: Dictionary = RemoteEffectPackets.user_effect_remote(killer.character.id, RemoteEffectPackets.LEVEL_UP)
 	assert_true(effect in seen)
 
 
@@ -173,10 +182,7 @@ func test_mob_move_is_relayed_and_acknowledged() -> void:
 	harness.step(controller)
 	var mob: ServerMob = Helpers.first_mob(controller)
 	var path: Array = [[0, mob.x + 5, mob.y, 0, 0, 2, mob.foothold_id, 0, 30]]
-	harness.send(
-		controller,
-		MobPackets.mob_move(mob.id, -1, 0, false, mob.x + 5, mob.y, mob.foothold_id, path),
-	)
+	harness.send(controller, MobPackets.mob_move(mob.id, -1, 0, false, mob.x + 5, mob.y, mob.foothold_id, path))
 	harness.tick()
 	assert_eq(mob.x, int(path[0][1]))
 	assert_eq(Harness.take(other), [MobPackets.mob_moved(mob.id, -1, path)] as Array[Dictionary])
@@ -208,20 +214,9 @@ func test_provoked_mob_may_attack() -> void:
 func test_skill_attack_spends_mp_and_its_item() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Snailer")
 	stats.skills[THREE_SNAILS] = 1
-	var session: ClientSession = harness.join(
-		"Snailer",
-		Helpers.EMPTY_HOUSE,
-		stats,
-		[],
-		{ SNAIL_SHELL: 3 },
-	)
+	var session: ClientSession = harness.join("Snailer", Helpers.EMPTY_HOUSE, stats, [], { SNAIL_SHELL: 3 })
 	var mob: ServerMob = Helpers.first_mob(session)
-	var attack: Dictionary = CombatPackets.attack(
-		Packet.MELEE_ATTACK,
-		THREE_SNAILS,
-		1,
-		[Helpers.target(mob.id, [10])],
-	)
+	var attack: Dictionary = CombatPackets.attack(Packet.MELEE_ATTACK, THREE_SNAILS, 1, [Helpers.target(mob.id, [10])])
 	harness.send(session, attack)
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.stats.mp, 2, "5 MP − 3")
@@ -235,13 +230,7 @@ func test_skill_attack_spends_mp_and_its_item() -> void:
 
 
 func test_shot_takes_its_ammunition() -> void:
-	var session: ClientSession = harness.join(
-		"Archer",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ ARROWS: 100 },
-	)
+	var session: ClientSession = harness.join("Archer", Helpers.EMPTY_HOUSE, null, [], { ARROWS: 100 })
 	var mob: ServerMob = Helpers.first_mob(session)
 	var shot: Dictionary = CombatPackets.attack(
 		Packet.SHOOT_ATTACK,
@@ -262,13 +251,7 @@ func test_shot_takes_its_ammunition() -> void:
 
 
 func test_soul_arrow_shots_use_no_ammunition() -> void:
-	var session: ClientSession = harness.join(
-		"Soul",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ ARROWS: 100 },
-	)
+	var session: ClientSession = harness.join("Soul", Helpers.EMPTY_HOUSE, null, [], { ARROWS: 100 })
 	session.character.stats.temporary.set_stat(TemporaryStats.SOUL_ARROW, 1, 3101004, 600000)
 	var mob: ServerMob = Helpers.first_mob(session)
 	harness.send(

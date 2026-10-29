@@ -525,7 +525,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			var bleed: Array = MobDebuffs.apply_bleed(mob, session, weapon_type, _server.now_ms, _server.random)
 			if not bleed.is_empty():
 				_broadcast(MobPackets.mob_stat_set(mob.id, { }, { }, { }, bleed))
-		if not damages.is_empty() and not mob.data.is_boss():
+		# A miss shows nothing until the attacker has landed a hit on the mob (the user, live 2026-10-30).
+		if int(mob.damage_by.get(character.id, 0)) > 0 and not mob.data.is_boss():
 			session.send_to_client(MobPackets.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
 	if critical:
