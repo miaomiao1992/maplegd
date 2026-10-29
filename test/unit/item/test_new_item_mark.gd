@@ -48,3 +48,12 @@ func test_removal_and_equipping_clear_it_and_other_slots_do_not() -> void:
 	assert_false(mark.is_marked(), "equipped")
 	_change(mark, { 5: [APPLE, 1] }, { 5: [APPLE, 1], -11: [1302000, 1] })
 	assert_false(mark.is_marked(), "never on a worn slot")
+
+
+## Taking an equip off or swapping two is no gain: the worn one counts (the user, 2026-10-29).
+func test_unequipping_or_swapping_marks_nothing() -> void:
+	var mark := NewItemMark.new()
+	_change(mark, { -11: [1302000, 1] }, { 3: [1302000, 1] })
+	assert_false(mark.is_marked(), "taken off")
+	_change(mark, { -11: [1302000, 1], 3: [1322005, 1] }, { -11: [1322005, 1], 3: [1302000, 1] })
+	assert_false(mark.is_marked(), "swapped")
