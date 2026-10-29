@@ -35,12 +35,12 @@
 1024,192 0x0 text 'Monthly Essentials' arial_12.fnt 12 #000000
 710,193 62x68 texture res://assets_cw/item/05222000.png@1,1,31x34
 948,197 60x60 texture res://assets_cw/item/09100003.png@1,1,30x30
-623,217 0x0 text '53,900 NX' arial_12.fnt 12 #000000
-861,217 0x0 text '38,500 NX' arial_12.fnt 12 #000000
-1099,217 0x0 text '28,600 NX' arial_12.fnt 12 #000000
-623,223 57x1 color #000000
-861,223 57x1 color #000000
-1099,223 57x1 color #000000
+622,217 0x0 text '53,900 MP' arial_12.fnt 12 #000000
+860,217 0x0 text '38,500 MP' arial_12.fnt 12 #000000
+1098,217 0x0 text '28,600 MP' arial_12.fnt 12 #000000
+622,223 58x1 color #000000
+860,223 58x1 color #000000
+1098,223 58x1 color #000000
 544,233 35x13 texture res://assets_cw/ui/CashShopUI.png@1171,2350,35x13
 782,233 35x13 texture res://assets_cw/ui/CashShopUI.png@1171,2350,35x13
 1020,233 35x13 texture res://assets_cw/ui/CashShopUI.png@1171,2350,35x13
@@ -50,9 +50,9 @@
 548,236 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 786,236 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 1024,236 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
-586,239 0x0 text '49,000 NX' arial_12.fnt 12 #000000
-824,239 0x0 text '35,000 NX' arial_12.fnt 12 #000000
-1066,239 0x0 text '9,900 NX' arial_12.fnt 12 #000000
+586,239 0x0 text '49,000 MP' arial_12.fnt 12 #000000
+824,239 0x0 text '35,000 MP' arial_12.fnt 12 #000000
+1065,239 0x0 text '9,900 MP' arial_12.fnt 12 #000000
 944,243 16x16 texture_button res://assets_cw/ui/CashShopUI.png@617,2316,16x16 enabled
 243,250 0x0 custom Avatar
 458,271 235x87 texture res://assets_cw/ui/CashShopUI.png@1,1941,235x87
@@ -72,10 +72,10 @@
 710,287 60x60 texture res://assets_cw/item/09100002.png@1,1,30x30
 391,299 37x16 texture_button res://assets_cw/ui/CashShopUI.png@1998,2278,37x16 enabled
 184,300 199x15 edit arial_12.fnt 12 #000000 max 70
-623,307 0x0 text '42,000 NX' arial_12.fnt 12 #000000
-861,307 0x0 text '47,000 NX' arial_12.fnt 12 #000000
-623,313 57x1 color #000000
-861,313 57x1 color #000000
+622,307 0x0 text '42,000 MP' arial_12.fnt 12 #000000
+860,307 0x0 text '47,000 MP' arial_12.fnt 12 #000000
+622,313 58x1 color #000000
+860,313 58x1 color #000000
 544,323 35x13 texture res://assets_cw/ui/CashShopUI.png@1171,2350,35x13
 782,323 35x13 texture res://assets_cw/ui/CashShopUI.png@1171,2350,35x13
 546,324 0x0 text '76%' arial_10.fnt 10 #000000
@@ -83,9 +83,9 @@
 548,326 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 786,326 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 1024,326 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
-590,329 0x0 text '9,900 NX' arial_12.fnt 12 #000000
-828,329 0x0 text '9,900 NX' arial_12.fnt 12 #000000
-1066,329 0x0 text '5,500 NX' arial_12.fnt 12 #000000
+589,329 0x0 text '9,900 MP' arial_12.fnt 12 #000000
+827,329 0x0 text '9,900 MP' arial_12.fnt 12 #000000
+1065,329 0x0 text '5,500 MP' arial_12.fnt 12 #000000
 181,330 9x35 texture_button res://assets_cw/ui/CashShopUI.png@2027,1484,9x35 enabled
 419,330 9x35 texture_button res://assets_cw/ui/CashShopUI.png@2003,1941,9x35 enabled
 468,333 16x16 texture_button res://assets_cw/ui/CashShopUI.png@617,2316,16x16 enabled
@@ -107,17 +107,17 @@
 468,373 70x66 texture res://assets_cw/item/05152000.png@1,1,35x33
 946,375 66x62 texture res://assets_cw/item/05553000.png@1,1,33x31
 710,377 60x60 texture res://assets_cw/item/09100001.png@1,1,30x30
-861,397 0x0 text '12,500 NX' arial_12.fnt 12 #000000
+860,397 0x0 text '12,500 MP' arial_12.fnt 12 #000000
 170,400 269x146 texture res://assets_cw/ui/CashShopUI.png@736,1768,269x146
-861,403 57x1 color #000000
+860,403 58x1 color #000000
 782,413 35x13 texture res://assets_cw/ui/CashShopUI.png@1171,2350,35x13
 784,414 0x0 text '52%' arial_10.fnt 10 #000000
 548,416 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 786,416 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 1024,416 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
-590,419 0x0 text '3,500 NX' arial_12.fnt 12 #000000
-828,419 0x0 text '5,900 NX' arial_12.fnt 12 #000000
-1062,419 0x0 text '20,000 NX' arial_12.fnt 12 #000000
+589,419 0x0 text '3,500 MP' arial_12.fnt 12 #000000
+827,419 0x0 text '5,900 MP' arial_12.fnt 12 #000000
+1062,419 0x0 text '20,000 MP' arial_12.fnt 12 #000000
 706,423 16x16 texture_button res://assets_cw/ui/CashShopUI.png@617,2316,16x16 enabled
 183,436 97x18 texture res://assets_cw/ui/CashShopUI.png@1852,2257,97x18
 294,436 87x18 texture_button res://assets_cw/ui/CashShopUI.png@1951,2257,87x18 enabled
@@ -144,9 +144,9 @@
 548,506 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 786,506 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 1024,506 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
-586,509 0x0 text '16,000 NX' arial_12.fnt 12 #000000
-828,509 0x0 text '5,000 NX' arial_12.fnt 12 #000000
-1066,509 0x0 text '3,000 NX' arial_12.fnt 12 #000000
+586,509 0x0 text '16,000 MP' arial_12.fnt 12 #000000
+827,509 0x0 text '5,000 MP' arial_12.fnt 12 #000000
+1065,509 0x0 text '3,000 MP' arial_12.fnt 12 #000000
 412,513 15x7 texture res://assets_cw/ui/Basic.png@35,403,15x7
 412,520 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
 458,541 235x87 texture res://assets_cw/ui/CashShopUI.png@1,1941,235x87
@@ -163,16 +163,16 @@
 472,555 62x62 texture res://assets_cw/item/05130000.png@1,1,31x31
 710,555 62x62 texture res://assets_cw/item/05050100.png@1,1,31x31
 948,555 62x62 texture res://assets_cw/item/05051001.png@1,1,31x31
-630,577 0x0 text '9,600 NX' arial_12.fnt 12 #000000
-630,583 50x1 color #000000
+629,577 0x0 text '9,600 MP' arial_12.fnt 12 #000000
+629,583 51x1 color #000000
 544,593 35x13 texture res://assets_cw/ui/CashShopUI.png@1171,2350,35x13
 546,594 0x0 text '12%' arial_10.fnt 10 #000000
 548,596 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 786,596 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
 1024,596 134x21 texture_button res://assets_cw/ui/CashShopUI.png@1854,2152,134x21 enabled
-590,599 0x0 text '8,400 NX' arial_12.fnt 12 #000000
-828,599 0x0 text '7,000 NX' arial_12.fnt 12 #000000
-1066,599 0x0 text '7,000 NX' arial_12.fnt 12 #000000
+589,599 0x0 text '8,400 MP' arial_12.fnt 12 #000000
+827,599 0x0 text '7,000 MP' arial_12.fnt 12 #000000
+1065,599 0x0 text '7,000 MP' arial_12.fnt 12 #000000
 183,616 97x18 texture res://assets_cw/ui/CashShopUI.png@1,2278,97x18
 316,616 87x18 texture_button res://assets_cw/ui/CashShopUI.png@100,2278,87x18 enabled
 408,616 19x18 texture_button res://assets_cw/ui/CashShopUI.png@1433,2278,19x18 enabled
@@ -184,12 +184,8 @@
 411,639 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
 183,640 225x111 texture res://assets_cw/ui/CashShopUI.png@1407,1768,225x111
 411,652 15x78 tiled res://assets_cw/ui/Basic.png@35,403,15x13
-951,697 56x56 texture_button res://assets_cw/ui/CashShopUI.png@1400,1941,56x56 disabled
-888,698 56x56 texture_button res://assets_cw/ui/CashShopUI.png@1632,1941,56x56 disabled
-527,702 55x18 texture_button res://assets_cw/ui/CashShopUI.png@303,2278,55x18 disabled
-483,705 13x12 texture_button res://assets_cw/ui/CashShopUI.png@1357,2350,13x12 enabled
+484,704 0x0 text 'Mesos' arial_12.fnt 12 #1368b8
 1026,707 67x36 texture_button res://assets_cw/ui/CashShopUI.png@1652,2030,67x36 enabled
-450,715 19x19 texture_button res://assets_cw/ui/CashShopUI.png@1991,2222,19x19 enabled
 411,730 15x8 texture res://assets_cw/ui/Basic.png@35,403,15x8
 484,732 0x0 text 'Maple Points' arial_12.fnt 12 #1368b8
 641,732 0x0 text '12,345' arial_12.fnt 12 #000000
