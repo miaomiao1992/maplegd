@@ -44,9 +44,7 @@ func test_sword_replaces_bare_hands_attack() -> void:
 ## A worn item's own stats (its instance) win over its template's.
 func test_item_instance_stats_override_template() -> void:
 	var stats: CharacterStats = _new_character()
-	var tabs: Dictionary = {
-		ItemData.Tab.EQUIP: { -EquipSlots.WEAPON: [SWORD, 1, { "incWAT": 25, "incSTR": 3 }] }
-	}
+	var tabs: Dictionary = { ItemData.Tab.EQUIP: { -EquipSlots.WEAPON: [SWORD, 1, { "incWAT": 25, "incSTR": 3 }] } }
 	stats.compute_worn(tabs)
 	assert_eq(stats.weapon_attack, 25)
 	assert_eq(stats.total_strength, 15)
@@ -207,9 +205,7 @@ func test_temporary_percent_order() -> void:
 	var stats: CharacterStats = _new_character()
 	stats.temporary.set_stat(TemporaryStats.PAD, 20, -2002000, 1000)
 	stats.temporary.set_stat(TemporaryStats.INDIE_PADR, 40, 1, 1000)
-	var tabs: Dictionary = {
-		ItemData.Tab.EQUIP: { -EquipSlots.WEAPON: [SWORD, 1, { "incPAD": 25 }] }
-	}
+	var tabs: Dictionary = { ItemData.Tab.EQUIP: { -EquipSlots.WEAPON: [SWORD, 1, { "incPAD": 25 }] } }
 	stats.compute_worn(tabs)
 	assert_eq(stats.attack_power, 63)
 
@@ -258,13 +254,7 @@ func test_morph_replaces_speed_and_jump() -> void:
 ## itself.
 func test_dark_sight_speed_penalty() -> void:
 	var stats: CharacterStats = _new_character()
-	stats.temporary.set_stat(
-		TemporaryStats.DARK_SIGHT,
-		1,
-		TemporaryStats.DARK_SIGHT_SKILL,
-		TemporaryStats.NO_END,
-		20,
-	)
+	stats.temporary.set_stat(TemporaryStats.DARK_SIGHT, 1, TemporaryStats.DARK_SIGHT_SKILL, TemporaryStats.NO_END, 20)
 	stats.compute_worn({ })
 	assert_eq(stats.speed_penalty, 20)
 	assert_eq(stats.get_shown_speed(), 80)
@@ -383,3 +373,15 @@ func test_compute_worn_snapshot_table() -> void:
 		row["weapon_mastery"] = stats.weapon_mastery
 		table.append(row)
 	assert_snapshot("life/compute_worn_table", table)
+
+
+## A worn pet equip's scrolled speed is the character's too (Deco tab; the user, 2026-10-29: Red Ribbon +20).
+func test_pet_equip_speed_counts() -> void:
+	var stats: CharacterStats = _new_character()
+	var tabs: Dictionary = {
+		ItemData.Tab.DECO: { -(EquipSlots.CASH_OFFSET + EquipSlots.PET_EQUIP): [1802000, 1, { "incSpeed": 20 }] }
+	}
+	stats.compute_worn(tabs)
+	assert_eq(stats.total_speed, 120)
+	stats.compute_worn({ })
+	assert_eq(stats.total_speed, 100, "gone once taken off")

@@ -144,6 +144,8 @@ const DATA_KEYS: Array[String] = [
 ## The worn equipment's own stats by item id (item instances: their "inc" values); a part missing here counts
 ## its template's "info".
 var equip_stats: Dictionary[int, Dictionary] = { }
+## What worn items drawn on no avatar add (a pet's equip): their own stats, with no requirement check.
+var _flat_bonus: Dictionary = { }
 @export var sp: Dictionary[int, int] = { }
 ## Each profession's crafting EXP toward its next level, by profession skill id ([Crafting]; the level is the skill's).
 @export var profession_exp: Dictionary[int, int] = { }
@@ -223,28 +225,36 @@ func apply_data(data: Dictionary) -> void:
 
 
 ## Works out the totals from the equipment worn in [param tabs] (an inventory's tabs: the Equip tab's negative
-## slots, each with its own stats when it has them), bare hands when no weapon is worn. Both the server and the
-## client keep their totals current this way, so a normal item hidden under a cash cover still counts.
+## slots, each with its own stats when it has them, and the Deco tab's worn cash items: rings, cash clothes and
+## the pet's equip, whose scrolled speed or jump is the character's too; the user, 2026-10-29), bare hands when no
+## weapon is worn. Both the server and the client keep their totals current this way, so a normal item hidden under
+## a cash cover still counts.
 func compute_worn(tabs: Dictionary) -> void:
 	equip_stats.clear()
+	_flat_bonus.clear()
 	var parts: Array[AvatarPartData] = []
 	var weapon: AvatarPartData
 	var shield: AvatarPartData
-	var slots: Dictionary = tabs.get(ItemData.Tab.EQUIP, { })
-	for slot: int in slots:
-		if slot >= 0:
-			continue
-		var item_id: int = int(slots[slot][0])
-		if slots[slot].size() > 2:
-			equip_stats[item_id] = slots[slot][2]
-		var part: AvatarPartData = Assets.avatar_part(EquipSlots.get_category(item_id), item_id)
-		if part == null:
-			continue
-		parts.append(part)
-		if slot == -EquipSlots.WEAPON:
-			weapon = part
-		elif slot == -EquipSlots.SHIELD:
-			shield = part
+	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
+		var slots: Dictionary = tabs.get(tab, { })
+		for slot: int in slots:
+			if slot >= 0:
+				continue
+			var item_id: int = int(slots[slot][0])
+			var stats: Dictionary = slots[slot][2] if slots[slot].size() > 2 else { }
+			var part: AvatarPartData = Assets.avatar_part(EquipSlots.get_category(item_id), item_id)
+			if part == null:
+				# Drawn on no avatar (a pet's equip): its stats count as they are.
+				for key: String in BONUS_KEYS:
+					_flat_bonus[key] = int(_flat_bonus.get(key, 0)) + int(stats.get(key, 0))
+				continue
+			if slots[slot].size() > 2:
+				equip_stats[item_id] = stats
+			parts.append(part)
+			if slot == -EquipSlots.WEAPON:
+				weapon = part
+			elif slot == -EquipSlots.SHIELD:
+				shield = part
 	if weapon == null:
 		weapon = Assets.avatar_part("Weapon", DamageFormulas.BARE_HANDS_WEAPON)
 		if weapon != null:
@@ -274,6 +284,8 @@ func compute(equipment: Array[AvatarPartData], weapon: AvatarPartData, shield: A
 	if shield != null and shield not in usable:
 		shield = null
 	var bonus: Dictionary = _sum_bonus(usable)
+	for key: String in _flat_bonus:
+		bonus[key] = int(bonus.get(key, 0)) + int(_flat_bonus[key])
 	total_strength = strength + int(bonus.get("incSTR", 0))
 	total_dexterity = dexterity + int(bonus.get("incDEX", 0))
 	total_intelligence = intelligence + int(bonus.get("incINT", 0))
