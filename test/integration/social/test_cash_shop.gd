@@ -365,7 +365,7 @@ func test_expired_locker_records_are_deleted_but_pets_stay() -> void:
 
 func test_crate_lists_and_picks() -> void:
 	var lists: Dictionary = ServerCashShop.get_crate_lists()
-	assert_eq(lists.keys(), [5222000, 5222001, 5222100])
+	assert_eq(lists.keys(), [5222000, 5222001, 5222100, 5222002], "the Halloween crate too")
 	assert_eq((lists[CRATE]["male"] as Array).size(), 50)
 	assert_true(Crates.is_crate(CRATE))
 	assert_false(Crates.is_crate(WEATHER_ID))
