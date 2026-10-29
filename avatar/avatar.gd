@@ -434,7 +434,7 @@ func _rebuild() -> void:
 			frame = _frame_of(part, DEAD_LOOK_ACTION, 0) if _stays_when_dead(part) else null
 		if frame == null:
 			continue
-		if _is_face(part) and not show_face:
+		if (_is_face(part) or _is_face_accessory(part)) and not show_face:
 			continue
 		# The body sprite defines the character's anchor points, so it must be placed first; the others keep the
 		# frame's (WZ child) order, which breaks ties between equal z (avatar.md 9).
@@ -591,7 +591,8 @@ static func _get_load_slot(part: AvatarPartData) -> int:
 
 ## The frame [param part] draws for frame [param index] of [param of_action] (the body's, redirects resolved).
 func _frame_of(part: AvatarPartData, of_action: StringName, index: int) -> AvatarFrameData:
-	if _is_face(part):
+	# A face accessory follows the face's expression unless it has the body's action (1017144, 1017145).
+	if _is_face(part) or _is_face_accessory(part) and part.get_frames(of_action).is_empty():
 		var face_frame: AvatarFrameData = part.get_frame(face_expression.get_action_name(), face_expression.frame_index)
 		return face_frame if face_frame != null else part.get_frame(FaceExpression.FALLBACK_NAME, 0)
 	var frames: Array = part.get_frames(of_action)
@@ -608,6 +609,12 @@ static func _stays_when_dead(part: AvatarPartData) -> bool:
 
 func _is_face(part: AvatarPartData) -> bool:
 	return part.id >= 20000 and part.id < 30000
+
+
+## Face accessories (101xxxx) mostly keep their frames by face expression, as faces do (e.g. the Battle Scar 1017000).
+func _is_face_accessory(part: AvatarPartData) -> bool:
+	@warning_ignore("integer_division")
+	return part.id / 10000 == 101
 
 
 ## Weapons are items 130xxxx to 17xxxxx (one- and two-handed, ranged, and the rest).

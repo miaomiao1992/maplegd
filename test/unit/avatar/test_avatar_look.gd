@@ -105,3 +105,16 @@ func test_integer_z_draws_over_named_layers() -> void:
 	assert_gt(layers.get_priority(&"0"), front, "z 0 is over the front-most named layer")
 	assert_eq(layers.get_priority(&"-1"), front, "z -1 is the front-most named layer")
 	assert_eq(layers.get_priority(&"noSuchLayer"), -1, "an unknown name stays at the back")
+
+
+## A face accessory's frames are by face expression (the Battle Scar 1017000 has no body actions): it still draws.
+func test_face_accessory_draws_with_the_expression() -> void:
+	var avatar: Avatar = add_child_autofree(Avatar.new())
+	avatar.wear([["", 2000], ["", 12000], ["Face", 20000], ["Hair", 30000], ["Accessory", 1017000]])
+	var drawn: Array = (
+		avatar.get(&"_draw_list") as Array
+	).map(
+		func(entry: Array) -> int:
+			return (entry[4] as AvatarPartData).id if entry[4] != null else 0,
+	)
+	assert_has(drawn, 1017000)
