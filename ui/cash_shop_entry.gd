@@ -24,7 +24,7 @@ const ROOT: String = "saleEntry/"
 ## The selection frame's top-left (live; the data's chkCoupon/lt says (−4, −3)).
 const FRAME_AT := Vector2(-2, -2)
 const FONT_SIZE: int = 12
-const PRICE_FORMAT: String = "%s NX"
+const PRICE_FORMAT: String = "%s MP"
 const QUANTITY_FORMAT: String = "(%d)"
 const DISCOUNT_FORMAT: String = "%d%%"
 ## The name's room: 134 px less the quantity's width (login-and-channels.md 7).

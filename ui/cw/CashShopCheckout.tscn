@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c70xriu6youyf"]
 
-[ext_resource type="Script" path="res://ui/cash_shop_checkout.gd" id="1_le1op"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/CashShopUI.png" id="2_xmf50"]
-[ext_resource type="Script" path="res://ui/tiled_texture_rect.gd" id="3_w3mqj"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Basic.png" id="4_2p8hy"]
-[ext_resource type="Script" path="res://ui/ui_text.gd" id="5_6ws31"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_d5eod"]
-[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="7_tl3n6"]
+[ext_resource type="Script" uid="uid://b8rse7ffy3m33" path="res://ui/cash_shop_checkout.gd" id="1_le1op"]
+[ext_resource type="Texture2D" uid="uid://csw8b1idvb4p7" path="res://assets_cw/ui/CashShopUI.png" id="2_xmf50"]
+[ext_resource type="Script" uid="uid://b2ico8m8yq4hg" path="res://ui/tiled_texture_rect.gd" id="3_w3mqj"]
+[ext_resource type="Texture2D" uid="uid://bi23pq43fx8ar" path="res://assets_cw/ui/Basic.png" id="4_2p8hy"]
+[ext_resource type="Script" uid="uid://buf3kqji30ls5" path="res://ui/ui_text.gd" id="5_6ws31"]
+[ext_resource type="FontFile" uid="uid://c5uvhtqflb2s4" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_d5eod"]
+[ext_resource type="Theme" uid="uid://b4etbibmdg2y6" path="res://ui/cw/theme/theme.tres" id="7_tl3n6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_219"]
 atlas = ExtResource("2_xmf50")
@@ -255,6 +255,16 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_232")
 expand_mode = 1
 
+[node name="_TextureRect_4" type="TextureRect" parent="Tail" unique_id=135494889]
+layout_mode = 0
+offset_left = 87.0
+offset_top = 18.0
+offset_right = 180.0
+offset_bottom = 38.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_232")
+expand_mode = 1
+
 [node name="FinalCost" type="Control" parent="Tail" unique_id=141383782]
 anchors_preset = 0
 offset_left = 14.0
@@ -283,7 +293,7 @@ offset_right = 465.0
 offset_bottom = 37.0
 mouse_filter = 2
 script = ExtResource("5_6ws31")
-text = "Maple Points"
+text = "Maple Point"
 font = ExtResource("6_d5eod")
 
 [node name="Total" type="Control" parent="Tail" unique_id=1917905935]

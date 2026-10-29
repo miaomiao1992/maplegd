@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="DropTableData" format=3]
+[gd_resource type="Resource" script_class="DropTableData" format=3 uid="uid://bvnvfm7ank7pl"]
 
-[ext_resource type="Script" path="res://server/data/drop_entry_data.gd" id="1_entry"]
-[ext_resource type="Script" path="res://server/data/mob_drops_data.gd" id="2_mob"]
-[ext_resource type="Script" path="res://server/data/drop_table_data.gd" id="3_table"]
+[ext_resource type="Script" uid="uid://hdqvm4qiywu1" path="res://server/data/drop_entry_data.gd" id="1_entry"]
+[ext_resource type="Script" uid="uid://dfuet2h0xvdr2" path="res://server/data/mob_drops_data.gd" id="2_mob"]
+[ext_resource type="Script" uid="uid://hqa6h5s028ja" path="res://server/data/drop_table_data.gd" id="3_table"]
 
 [sub_resource type="Resource" id="Resource_53fiy"]
 script = ExtResource("1_entry")
@@ -179,12 +179,6 @@ item_id = 2044701
 community_up = 1
 community_down = 1
 
-[sub_resource type="Resource" id="Resource_1hd9p"]
-script = ExtResource("1_entry")
-item_id = 4031000
-community_up = 1
-community_down = 2
-
 [sub_resource type="Resource" id="Resource_00ge9"]
 script = ExtResource("2_mob")
 mob_id = 2
@@ -192,7 +186,7 @@ meso_chance = 0.65
 meso_min = 2
 meso_max = 5
 meso_source = "osmlib+community"
-items = Array[ExtResource("1_entry")]([SubResource("Resource_tfd0j"), SubResource("Resource_wt9m4"), SubResource("Resource_o2kcb"), SubResource("Resource_b3wyl"), SubResource("Resource_9u43u"), SubResource("Resource_2oi06"), SubResource("Resource_9liax"), SubResource("Resource_2m2ch"), SubResource("Resource_491jn"), SubResource("Resource_rqgue"), SubResource("Resource_kg0el"), SubResource("Resource_q3ru0"), SubResource("Resource_5kvp9"), SubResource("Resource_tb612"), SubResource("Resource_zgd3h"), SubResource("Resource_3kd4r"), SubResource("Resource_4e7zd"), SubResource("Resource_1j2ye"), SubResource("Resource_syuyk"), SubResource("Resource_ofcg6"), SubResource("Resource_6dqd5"), SubResource("Resource_1hd9p")])
+items = Array[ExtResource("1_entry")]([SubResource("Resource_tfd0j"), SubResource("Resource_wt9m4"), SubResource("Resource_o2kcb"), SubResource("Resource_b3wyl"), SubResource("Resource_9u43u"), SubResource("Resource_2oi06"), SubResource("Resource_9liax"), SubResource("Resource_2m2ch"), SubResource("Resource_491jn"), SubResource("Resource_rqgue"), SubResource("Resource_kg0el"), SubResource("Resource_q3ru0"), SubResource("Resource_5kvp9"), SubResource("Resource_tb612"), SubResource("Resource_zgd3h"), SubResource("Resource_3kd4r"), SubResource("Resource_4e7zd"), SubResource("Resource_1j2ye"), SubResource("Resource_syuyk"), SubResource("Resource_ofcg6"), SubResource("Resource_6dqd5")])
 
 [sub_resource type="Resource" id="Resource_s9s4n"]
 script = ExtResource("1_entry")
@@ -16691,8 +16685,8 @@ meso_chance = 0.5
 meso_min = 8
 meso_max = 15
 meso_source = "cosmic"
-min_items = 1
 items = Array[ExtResource("1_entry")]([SubResource("Resource_a98zg"), SubResource("Resource_xxqtz"), SubResource("Resource_eac0m"), SubResource("Resource_gghn1")])
+min_items = 1
 
 [sub_resource type="Resource" id="Resource_cgqsp"]
 script = ExtResource("1_entry")
