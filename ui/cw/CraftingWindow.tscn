@@ -1072,6 +1072,20 @@ color = Color(0, 0, 0, 1)
 anchors_preset = 0
 mouse_filter = 2
 
+[node name="Shadow" type="TextureRect" parent="Content/Panel" unique_id=1214550935]
+self_modulate = Color(1, 1, 1, 0.57)
+layout_mode = 0
+offset_left = 221.0
+offset_top = 158.0
+offset_right = 247.0
+offset_bottom = 164.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_wc6gj")
+
+[node name="Icon" type="TextureRect" parent="Content/Panel" unique_id=479000262]
+layout_mode = 0
+mouse_filter = 2
+
 [node name="Count" type="Control" parent="Content/Panel" unique_id=441861960]
 anchors_preset = 0
 offset_left = 216.0
@@ -1093,20 +1107,6 @@ layout_mode = 0
 mouse_filter = 2
 
 [node name="Digit3" type="TextureRect" parent="Content/Panel/Count" unique_id=1274126637]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Shadow" type="TextureRect" parent="Content/Panel" unique_id=1214550935]
-self_modulate = Color(1, 1, 1, 0.57)
-layout_mode = 0
-offset_left = 221.0
-offset_top = 158.0
-offset_right = 247.0
-offset_bottom = 164.0
-mouse_filter = 2
-texture = SubResource("AtlasTexture_wc6gj")
-
-[node name="Icon" type="TextureRect" parent="Content/Panel" unique_id=479000262]
 layout_mode = 0
 mouse_filter = 2
 

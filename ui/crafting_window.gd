@@ -388,13 +388,6 @@ func _build_apprentice_page(content: Control) -> void:
 func _build_panel(layout: UiLayoutData, content: Control) -> void:
 	var panel: Control = _add_group(content, "Panel")
 	var result_at := Vector2(layout.get_vector("vector:resultIcon"))
-	var count: Control = _add_group(panel, "Count")
-	count.position = result_at + RESULT_COUNT_OFFSET + ItemSlot.COUNT_OFFSET
-	for index: int in RESULT_DIGITS:
-		var digit := TextureRect.new()
-		digit.name = "Digit%d" % index
-		digit.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		count.add_child(digit)
 	var shadow := TextureRect.new()
 	shadow.name = "Shadow"
 	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -407,6 +400,14 @@ func _build_panel(layout: UiLayoutData, content: Control) -> void:
 	icon.name = "Icon"
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(icon)
+	# The count draws over the icon, as in the inventory.
+	var count: Control = _add_group(panel, "Count")
+	count.position = result_at + RESULT_COUNT_OFFSET + ItemSlot.COUNT_OFFSET
+	for index: int in RESULT_DIGITS:
+		var digit := TextureRect.new()
+		digit.name = "Digit%d" % index
+		digit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		count.add_child(digit)
 	var title: UiText = _make_text(
 		"Title",
 		Vector2(layout.get_vector("vector:resultTitle")),

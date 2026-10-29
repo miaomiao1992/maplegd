@@ -248,3 +248,11 @@ func test_crafting_buttons_sit_above_the_count_edit() -> void:
 	var edit_index: int = window.get_node(CraftingWindow.COUNT_EDIT).get_index()
 	for button_name: String in CraftingWindow.BUTTON_NAMES:
 		assert_gt(window.get_node(NodePath(button_name)).get_index(), edit_index, button_name)
+
+
+## The result's count draws over its icon (the user, 2026-10-30).
+func test_crafting_result_count_draws_over_the_icon() -> void:
+	var window: CraftingWindow = CraftingWindow.create(0)
+	await UiFixtures.show(self, window)
+	var icon_index: int = window.get_node(CraftingWindow.RESULT_ICON).get_index()
+	assert_gt(window.get_node(CraftingWindow.RESULT_COUNT).get_index(), icon_index)
