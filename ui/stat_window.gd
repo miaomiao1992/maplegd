@@ -3,9 +3,10 @@
 ## adds (a text per field and the two job images). Main shows the name (cut to 112 px with "..."), the job
 ## ("Main/Job/main/<branch>" at "job", "Main/Job/sub/<branch>/<job>" at "job_sub", raw at the vector), level, HP / MP
 ## "cur/max", EXP "%lld (%d%%)", fame, STR..LUK and AP, in Arial 12 black, left-aligned at their vectors. Detail shows
-## the derived values (ui-windows.md 16). Shown values (with buffs) are compared with the unbuffed ones: above in red as
+## the derived values (ui-windows.md 16). STR..LUK show "total (base+n)" when the total isn't the AP stat
+## ([method _set_ability]). Detail values (with buffs) are compared with the unbuffed ones: above in red as
 ## "total (+n)", below in blue as "total (−n)", so equipment never colors them; attack is red when it differs and never
-## blue (the detail values; buffs don't touch STR..LUK yet). Every AP button is enabled while AP > 0: + spends one
+## blue. Every AP button is enabled while AP > 0: + spends one
 ## point, "all" asks "How many AP would you like to use for %s?" (1 .. AP, AP offered), each through the exclusive
 ## request gate (500 ms from the last reply); the caps are the server's. Main and Detail match a live screenshot
 ## (2026-10-20, a level-2 beginner) pixel for pixel. Main opens centered the first time, then where it was left, and is
@@ -37,6 +38,8 @@ const TEXT_COLOR := Color.BLACK
 const ABOVE_BASE_COLOR := Color(1, 0, 0)
 const BELOW_BASE_COLOR := Color(0, 0, 1)
 const NAME_WIDTH: int = 112
+## STR..LUK values fit 86 px (their 86 x 14 boxes at {stat}Value_lt).
+const ABILITY_WIDTH: int = 86
 const TEXT_WIDTH: int = 150
 ## Main's text fields: node name → vector.
 const MAIN_FIELDS: Dictionary[String, String] = {
@@ -343,11 +346,11 @@ func refresh() -> void:
 	_set_text(main, "Mp", "%d/%d" % [stats.mp, stats.total_max_mp])
 	_set_text(main, "Exp", "%d (%d%%)" % [stats.experience, _get_exp_percent()])
 	_set_text(main, "Fame", str(stats.fame))
-	# Without buffs the shown values are the unbuffed ones.
-	_set_compared(main, "Str", stats.total_strength, stats.total_strength)
-	_set_compared(main, "Dex", stats.total_dexterity, stats.total_dexterity)
-	_set_compared(main, "Int", stats.total_intelligence, stats.total_intelligence)
-	_set_compared(main, "Luk", stats.total_luck, stats.total_luck)
+	# The AP stat against the total (buffs don't change STR..LUK yet, so the total is the equipped one).
+	_set_ability(main, "Str", stats.strength, stats.total_strength, stats.total_strength)
+	_set_ability(main, "Dex", stats.dexterity, stats.total_dexterity, stats.total_dexterity)
+	_set_ability(main, "Int", stats.intelligence, stats.total_intelligence, stats.total_intelligence)
+	_set_ability(main, "Luk", stats.luck, stats.total_luck, stats.total_luck)
 	_set_text(main, "Ap", str(stats.ap))
 	for entry: Array in AP_BUTTONS:
 		for path: String in [entry[0], entry[1]]:
@@ -422,6 +425,23 @@ func _set_compared(texts: Node, field: String, shown: int, unbuffed: int, unit: 
 		_set_text(texts, field, "%d%s (%d%s)" % [shown, unit, shown - unbuffed, unit], BELOW_BASE_COLOR)
 	else:
 		_set_text(texts, field, "%d%s" % [shown, unit])
+
+
+## STR..LUK (ui-drawing.md "Stats" STR–LUK row): the [param total] alone when it equals the AP stat [param base],
+## else "total (base+n)" / "total (base-n)"; red above [param equipped] (the total with equipment, no buffs), blue
+## below it, else black, so an equipment bonus stays black. Wider than [constant ABILITY_WIDTH] px it shows
+## "total (+...)" / "total (-...)" (the full part's hover box isn't made yet).
+func _set_ability(texts: Node, field: String, base: int, total: int, equipped: int) -> void:
+	var color: Color = ABOVE_BASE_COLOR if total > equipped else BELOW_BASE_COLOR if total < equipped else TEXT_COLOR
+	if total == base:
+		_set_text(texts, field, str(total), color)
+		return
+	var mark: String = "+" if total > base else "-"
+	var text: String = "%d (%d%s%d)" % [total, base, mark, absi(total - base)]
+	var font: Font = Assets.ui_font(FONT_SIZE)
+	if font != null and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x > ABILITY_WIDTH:
+		text = "%d (%s...)" % [total, mark]
+	_set_text(texts, field, text, color)
 
 
 ## [param text] cut with "..." to [constant NAME_WIDTH] px.

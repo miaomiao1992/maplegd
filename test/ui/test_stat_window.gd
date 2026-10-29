@@ -85,10 +85,7 @@ func test_detail_page_look() -> void:
 	window.toggle_detail()
 	await wait_process_frames(1)
 	var attack: Vector2i = window.get_attack_range()
-	assert_true(
-		UiHelpers.shows_text(window, "%d - %d" % [attack.x, attack.y]),
-		"the attack range line",
-	)
+	assert_true(UiHelpers.shows_text(window, "%d - %d" % [attack.x, attack.y]), "the attack range line")
 	assert_snapshot("ui/stat_window/detail", UiHelpers.summarize(window))
 	window.toggle_detail()
 	await wait_process_frames(1)
@@ -104,3 +101,21 @@ func test_detail_page_state_is_the_saved_option() -> void:
 	assert_eq(window.get_saved_option(), true)
 	window.apply_saved_option(null)
 	assert_true(window.get_node(StatWindow.DETAIL).visible, "nothing saved: kept")
+
+
+## STR..LUK show the AP stat and the bonus, black for an equipment bonus (ui-drawing.md "Stats"; live "163 (157+6)").
+func test_ability_shows_the_base_and_bonus() -> void:
+	var window: StatWindow = await _open()
+	var stats: CharacterStats = _character["stats"]
+	stats.strength = 157
+	stats.total_strength = 163
+	stats.dexterity = 30
+	stats.total_dexterity = 30
+	window.refresh()
+	var str_text: UiText = window.get_node(^"Main/Texts/Str")
+	assert_eq(str_text.text, "163 (157+6)")
+	assert_eq(str_text.color, Color.BLACK, "an equipment bonus stays black")
+	assert_eq((window.get_node(^"Main/Texts/Dex") as UiText).text, "30")
+	stats.total_strength = 150
+	window.refresh()
+	assert_eq(str_text.text, "150 (157-7)")
