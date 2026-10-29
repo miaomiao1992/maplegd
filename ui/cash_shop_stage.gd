@@ -1409,9 +1409,11 @@ func refresh() -> void:
 	if Vector2i(tab, sub) in SELECTING_SUBS and tab != CART_TAB and not on_page.has(selected_sn):
 		selected_sn = on_page[0] if not on_page.is_empty() else 0
 	var grid: Control = context.get_node(^"Grid")
+	# An empty list (the cart, a search) shows only the "No results found." cover, no cells (live 2026-10-29).
+	var empty: bool = entries.is_empty()
 	for index: int in PER_PAGE:
 		var cell: CashShopEntry = grid.get_child(index)
-		cell.visible = index < per_page
+		cell.visible = index < per_page and not empty
 		var sn: int = on_page[index] if index < on_page.size() else 0
 		cell.in_cart = cart.has(sn)
 		var commodity: Dictionary = catalog.commodities.get(sn, { })
@@ -1419,7 +1421,6 @@ func refresh() -> void:
 		cell.is_selected = sn != 0 and (cart_checked.has(sn) if tab == CART_TAB else sn == selected_sn)
 		cell.buy_left = get_buy_left.call(sn) if sn != 0 else -1
 		cell.show_commodity(sn, commodity, catalog.is_package(item_id) or _is_coupon(item_id), tab == CART_TAB)
-	var empty: bool = entries.is_empty()
 	(context.get_node(^"layer_noResultsFound") as CanvasItem).visible = empty
 	var no_result: UiText = context.get_node(^"NoResultText")
 	no_result.visible = empty
