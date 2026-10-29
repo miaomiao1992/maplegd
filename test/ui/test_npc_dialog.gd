@@ -170,3 +170,29 @@ func test_the_speaker_on_the_right() -> void:
 	await UiFixtures.show(self, npc_right)
 	assert_true((npc_right.get_node(NpcDialog.PORTRAIT) as CanvasItem).visible)
 	assert_gt((npc_right.get_node(NpcDialog.PORTRAIT) as Control).position.x, 300.0, "the NPC on the right")
+
+
+## Text just past 240 px (less than two 8-px steps over) grows the dialog instead of cutting its last row; more
+## gets the scroll bar at 240 (the user, 2026-10-29: Rina's menu with "Looking for the Red Cape" lost its row).
+func test_text_just_past_the_limit_grows_the_dialog() -> void:
+	var npc: NpcData = Assets.npc(201)
+	var header: String = str(npc.dialog_lines.get("d0", "")) + QuestDialogs.TURN_IN_HEADER
+	for case: Array in [[10120, false], [506002, true]]:
+		var text: String = header + QuestDialogs.QUEST_LINE % [
+			0,
+			QuestDialogs._quest_label(case[0]) + QuestDialogs.COMPLETE_SUFFIX,
+		]
+		var dialog: NpcDialog = NpcDialog.create(201, NpcDialogs.ASK_MENU, text, { })
+		add_child_autofree(dialog)
+		var bar: CanvasItem = dialog.get_node(NpcDialog.SCROLL_BAR)
+		assert_eq(bar.visible, case[1], str(case[0]))
+		var view: Control = dialog._text_view()
+		var laid: Dictionary = DialogText.layout(
+			text,
+			NpcDialog.LAYOUT_WIDTH,
+			NpcDialog.MARGIN,
+			DialogText.DEFAULT_COLOR,
+			{ "npc_layout": true },
+		)
+		if not case[1]:
+			assert_gt(view.size.y, float(laid["height"]) - 2.0 * NpcDialog.CLIP_INSET, "the whole text shows")

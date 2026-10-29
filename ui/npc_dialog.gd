@@ -73,7 +73,7 @@ const CLIP_WIDTH: int = 338
 const MARGIN: int = 8
 const INPUT_MARGIN: int = 2
 const MIN_TEXT_HEIGHT: int = 110
-## Taller text gets a scroll bar (not in the clone yet: the text is cut).
+## Taller text gets a scroll bar when it is at least two 8-px steps over; less than that grows the dialog.
 const MAX_TEXT_HEIGHT: int = 240
 const SCROLL_STEP: int = 8
 const SCROLL_REPEAT_MS: int = 50
@@ -360,8 +360,10 @@ func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, cont
 	var scrolled: bool = (
 		not input_kind and text_height > MAX_TEXT_HEIGHT and (text_height - MAX_TEXT_HEIGHT) / SCROLL_STEP > 1
 	)
-	if not input_kind:
-		visible_height = mini(visible_height, MAX_TEXT_HEIGHT)
+	# Only a scrolled text is cut to 240: one just past it (less than two 8-px steps over) grows the dialog instead
+	# (ui-drawing.md "Text area height"; the user, Rina's menu at 255 px).
+	if scrolled:
+		visible_height = MAX_TEXT_HEIGHT
 	var height: int = visible_height + (INPUT_HEIGHT_EXTRA if input_kind else HEIGHT_EXTRA)
 	size = Vector2(WIDTH, height)
 	(get_node(CENTER) as Control).size = Vector2(WIDTH, height - BOTTOM_HEIGHT - TOP_HEIGHT)
