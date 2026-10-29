@@ -417,7 +417,16 @@ func _show_exp_tip() -> void:
 		add_child(_exp_tip)
 	var needed: int = exp_table.get_exp_to_next(stats.level) if exp_table != null else 0
 	var text: String = EXP_TIP % [TextFormat.group_digits(_get_shown_exp()), TextFormat.group_digits(maxi(needed, 0))]
-	_exp_tip.show_name(text, get_global_mouse_position())
+	var cursor: Vector2 = get_global_mouse_position()
+	_exp_tip.show_name(text, cursor)
+	# The gauge sits at the screen's bottom edge, so the box (20 px under the cursor) went off-screen: it goes above
+	# the cursor instead when it doesn't fit (M).
+	var bottom: float = get_viewport().get_visible_rect().end.y
+	var box_height: float = _exp_tip.size.y * _exp_tip.scale.y
+	if _exp_tip.global_position.y + box_height > bottom:
+		_exp_tip.global_position.y = floorf(
+			cursor.y - box_height - TextToolTip.CURSOR_OFFSET.y * _exp_tip.scale.y / 2.0
+		)
 
 
 ## The piece at image path [param path], or null.
