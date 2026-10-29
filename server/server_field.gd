@@ -45,6 +45,9 @@ const CHAT_MAX_LENGTH: int = 70
 ## Mesos dropped at once (decomp/spec/items.md 10; v83 allowed 50,000).
 const MESO_DROP_MIN: int = 10
 const MESO_DROP_MAX: int = 10000
+## A mob's meso roll, in percent of its base ([method get_meso_drop]).
+const MESO_ROLL_MIN: int = 90
+const MESO_ROLL_MAX: int = 110
 ## Stars (item id / 10000) drop as a whole stack.
 const RECHARGEABLE_PREFIX: int = 207
 
@@ -1018,6 +1021,15 @@ func _award_exp(session: ClientSession, share: int, bonus: int, best: bool) -> v
 	session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(changed)))
 
 
+## A non-boss mob's meso drop at [param level]: floor((floor(2.1 × level) + 3) × roll / 100), roll 90-110 (MeowDB's
+## estimate from live drops, levels 1-22, extended; the user, 2026-10-29: the v83 table's amounts ran far too high).
+## Bosses keep their table's amounts.
+static func get_meso_drop(level: int, random: RandomNumberGenerator) -> int:
+	var base: int = floori(2.1 * level) + 3
+	@warning_ignore("integer_division")
+	return base * random.randi_range(MESO_ROLL_MIN, MESO_ROLL_MAX) / 100
+
+
 ## Rolls [param mob]'s drops from the drop table (each row on its own; rows without a rate never drop) and lets
 ## them fall for [param owner], landing on the floor below [constant DROP_SPACING] apart, after [param delay_ms].
 ## Quest items drop only for an owner whose started quest still needs them, and a one-of-a-kind ("only") item not
@@ -1035,7 +1047,12 @@ func drop_loot(mob: ServerMob, owner: ServerCharacter, delay_ms: int) -> void:
 		table.meso_max > 0
 		and (dev.drop_all or table.meso_chance > 0.0 and _server.random.randf() < table.meso_chance * dev.drop_rate)
 	):
-		loot.append([0, maxi(roundi(_server.random.randi_range(table.meso_min, table.meso_max) * dev.meso_rate), 1), 0])
+		var mesos: int = (
+			_server.random.randi_range(table.meso_min, table.meso_max)
+			if int(mob.data.get_info("boss", 0)) != 0
+			else get_meso_drop(int(mob.data.get_info("level", 1)), _server.random)
+		)
+		loot.append([0, maxi(roundi(mesos * dev.meso_rate), 1), 0])
 	for entry: DropEntryData in table.items:
 		if not _can_drop_for(entry.item_id, owner):
 			continue

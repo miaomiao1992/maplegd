@@ -18,9 +18,7 @@ const JSON_FILES: Array[String] = [
 func describe_drops(drops: MobDropsData) -> Dictionary:
 	var items: Array = []
 	for entry: DropEntryData in drops.items:
-		items.append(
-			[entry.item_id, entry.chance, entry.min_count, entry.max_count, entry.is_confirmed()]
-		)
+		items.append([entry.item_id, entry.chance, entry.min_count, entry.max_count, entry.is_confirmed()])
 	return {
 		"mob_id": drops.mob_id,
 		"meso": [drops.meso_chance, drops.meso_min, drops.meso_max, drops.meso_source],
@@ -51,10 +49,7 @@ func test_drop_table_shape() -> void:
 	mob_ids.sort()
 	var reactor_ids: Array = table.reactors.keys()
 	reactor_ids.sort()
-	assert_snapshot(
-		"server/drop_table_shape",
-		{ "mobs": mob_ids, "reactors": reactor_ids, "entries": entries },
-	)
+	assert_snapshot("server/drop_table_shape", { "mobs": mob_ids, "reactors": reactor_ids, "entries": entries })
 
 
 func test_known_drops() -> void:
@@ -154,3 +149,18 @@ func test_json_lists_parse() -> void:
 	assert_eq(shapes["craft_recipes.json"]["recipes"], 366)
 	assert_eq(shapes["crates.json"].keys(), ["5222000", "5222001", "5222100"])
 	assert_snapshot("server/json_list_shapes", shapes)
+
+
+## A non-boss mob's meso drop (MeowDB's estimate): floor((floor(2.1 × level) + 3) × 90-110 / 100).
+func test_mob_meso_drop_follows_the_level() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var seen: Dictionary[int, bool] = { }
+	for roll: int in 400:
+		seen[ServerField.get_meso_drop(20, random)] = true
+	var amounts: Array = seen.keys()
+	amounts.sort()
+	# Level 20: base 45, so 40 (45 × 90 / 100) to 49 (45 × 110 / 100).
+	assert_eq(amounts.front(), 40)
+	assert_eq(amounts.back(), 49)
+	assert_between(ServerField.get_meso_drop(1, random), 4, 5, "level 1: base 5")
