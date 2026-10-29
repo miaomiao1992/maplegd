@@ -14,6 +14,7 @@ const DARK_SIGHT_ALPHA: float = 128.0 / 255.0
 ## The puff on every transformation change, on a rope or ladder the other one (items.md "Special consumables" 1).
 const TRANSFORM_EFFECT: String = "Transform"
 const TRANSFORM_ON_LADDER_EFFECT: String = "TransformOnLadder"
+const TRANSFORM_SOUND: String = "Game/Transform"
 ## The numbers of a multi-hit attack on the character stack this far apart and show this much later each.
 const DAMAGE_LINE_SPACING: int = 20
 const DAMAGE_STAGGER_MS: int = 200
@@ -115,8 +116,10 @@ static func get_skill_hit_sound(skill_id: int) -> String:
 
 
 ## The transformation puff (BasicEff's Transform, TransformOnLadder on a rope or ladder: [param on_ladder]), on
-## the character and flipped with it.
+## the character and flipped with it, with Game.img/Transform (live, changing back too: the user, 2026-10-29; the
+## spec has morph items silent).
 func play_transform_puff(on_ladder: bool) -> void:
+	Sfx.play(self, TRANSFORM_SOUND, 0, _sound_at())
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:
 		var effect: String = TRANSFORM_ON_LADDER_EFFECT if on_ladder else TRANSFORM_EFFECT
