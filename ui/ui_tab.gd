@@ -1,8 +1,8 @@
 ## A window tab: a toggle button in its strip's [ButtonGroup], over the tab's click area. Its look is two child
 ## [TextureRect]s saved at their own places, [member normal_look] and [member selected_look] (CW's selected tab
 ## art sits higher and is taller), shown by the pressed state. A press emits [signal chosen] (a press on the shown
-## tab too); when it selected a new tab and the window kept it (it may refuse and show another tab), the tab sound
-## plays here. The window shows the current tab with [method show_selected] (no signal, no sound). Tabs have no
+## tab too); when the window kept it (it may refuse and show another tab), the tab sound plays here, for a press on
+## the tab already shown too (live; the user, 2026-10-29). The window shows the current tab with [method show_selected] (no signal, no sound). Tabs have no
 ## hover or click button sounds.
 class_name UiTab
 extends TextureButton
@@ -25,8 +25,6 @@ const WHEEL_BUTTONS: Array[MouseButton] = [
 @export var selected_look: NodePath = ^"Selected"
 ## Whether selecting it plays the tab sound.
 @export var sound: bool = true
-
-var _shown_selected: bool = false
 
 
 func _init() -> void:
@@ -83,16 +81,14 @@ func _toggled(toggled_on: bool) -> void:
 		_show_look(false)
 		return
 	# A press on the tab already shown keeps it pressed (the strip doesn't unpress) and toggles it on again.
-	var again: bool = _shown_selected
 	chosen.emit(index)
 	if button_pressed:
 		_show_look(true)
-		if sound and not again:
+		if sound:
 			play_sound(self)
 
 
 func _show_look(selected: bool) -> void:
-	_shown_selected = selected
 	var normal := get_node_or_null(normal_look) as CanvasItem
 	var picked := get_node_or_null(selected_look) as CanvasItem
 	if normal != null:
