@@ -24,8 +24,13 @@ static func field_ready() -> Dictionary:
 	return { "op": Packet.FIELD_READY }
 
 
-static func set_field(map_id: int, portal_name: String = "") -> Dictionary:
-	return { "op": Packet.SET_FIELD, "map_id": map_id, "portal_name": portal_name }
+## Moves the character to [param map_id] at [param portal_name], or at the portal with id [param portal_id] when one
+## is given (a random spawn point for /goto).
+static func set_field(map_id: int, portal_name: String = "", portal_id: int = -1) -> Dictionary:
+	var message: Dictionary = { "op": Packet.SET_FIELD, "map_id": map_id, "portal_name": portal_name }
+	if portal_id >= 0:
+		message["portal_id"] = portal_id
+	return message
 
 
 static func revive_in_town() -> Dictionary:

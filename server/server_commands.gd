@@ -207,12 +207,24 @@ static func _buff(server: GameServer, session: ClientSession) -> void:
 	_reply(session, "Buffed.")
 
 
+## Sends [param session] to [param map_id] at one of its spawn points ("sp"), picked at random (the user,
+## 2026-10-29).
+static func go_to(server: GameServer, session: ClientSession, map_id: int) -> void:
+	var spawns: Array[int] = []
+	if Assets.has_map(map_id):
+		for portal: PortalData in Assets.map_data(map_id).portals:
+			if portal.portal_name == "sp":
+				spawns.append(portal.id)
+	var picked: int = spawns[server.random.randi_range(0, spawns.size() - 1)] if not spawns.is_empty() else -1
+	server.set_field(session, map_id, "", picked)
+
+
 ## /goto <place>, or a list from the Maple Administrator to pick from.
 static func _goto(server: GameServer, session: ClientSession, place: String) -> void:
 	var key: String = place.to_lower().replace(" ", "")
 	key = PLACE_ALIASES.get(key, key)
 	if PLACES.has(key):
-		server.set_field(session, int(PLACES[key][0]))
+		go_to(server, session, int(PLACES[key][0]))
 		return
 	if not place.is_empty():
 		_reply(session, "Unknown place \"%s\". /goto alone lists them." % place)
@@ -350,4 +362,4 @@ class GotoScript:
 			text += "#L%d# %s#l\r\n" % [index, ServerCommands.PLACES[keys[index]][1]]
 		var picked: int = await ask_menu(text)
 		if picked >= 0 and picked < keys.size():
-			warp(int(ServerCommands.PLACES[keys[picked]][0]))
+			ServerCommands.go_to(server, session, int(ServerCommands.PLACES[keys[picked]][0]))

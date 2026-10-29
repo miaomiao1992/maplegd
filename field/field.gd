@@ -1050,6 +1050,9 @@ func _on_set_field(message: Dictionary) -> void:
 	hud.close_revive()
 	hud.close_trade_window()
 	hud.close_npc_dialog()
+	# A portal picked by id (/goto's random spawn point) wins over the name.
+	if message.has("portal_id"):
+		spawn_portal_id = int(message["portal_id"])
 	transfer_to(int(message["map_id"]), String(message["portal_name"]))
 
 

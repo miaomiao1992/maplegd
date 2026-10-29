@@ -329,11 +329,11 @@ func disconnect_client(session: ClientSession) -> void:
 
 ## Sends the character to map [param map_id] (at [param portal_name], the spawn point when empty); the client
 ## loads it and enters it with ENTER_FIELD, which the server accepts only for this map.
-func set_field(session: ClientSession, map_id: int, portal_name: String = "") -> void:
+func set_field(session: ClientSession, map_id: int, portal_name: String = "", portal_id: int = -1) -> void:
 	session.pending_map_id = map_id
 	session.character.chair_id = 0
 	session.character.seat_id = -1
-	session.send_to_client(TransferPackets.set_field(map_id, portal_name))
+	session.send_to_client(TransferPackets.set_field(map_id, portal_name, portal_id))
 
 
 ## Runs the fields with someone in them; an empty field stops (its timers are absolute, so it catches up when
