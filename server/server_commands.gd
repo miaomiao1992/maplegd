@@ -30,11 +30,13 @@ const PLACE_ALIASES: Dictionary = {
 	"flornia": "florina",
 	"kerningcity": "kerning",
 	"lithharbor": "lith",
+	"sleepywood": "sleepy",
 }
 ## /buffme: [skill id, level 0 = its highest] for the party buffs, then the GM's Blessing items (Wind: speed and
-## jump; the Keen Eye, which 5121001 calls the Blessing of Precision: critical rate; field.md Weather 1a).
+## jump; the Keen Eye, which 5121001 calls the Blessing of Precision: critical rate; field.md Weather 1a) and Inkwell's
+## Blessing (attack and magic attack +50; the user, 2026-10-29).
 const BUFF_SKILLS: Array[Array] = [[4101001, 0], [2301003, 0], [1101004, 0], [1301004, 0], [2101000, 0]]
-const BUFF_ITEMS: Array[int] = [2023000, 2023001]
+const BUFF_ITEMS: Array[int] = [2023000, 2023001, 2023002]
 ## The NPC /goto's list speaks as (the Maple Administrator).
 const GOTO_NPC: int = 9010000
 const MAX_CHANNELS: int = 40

@@ -183,6 +183,7 @@ func test_buffme_gives_the_party_buffs() -> void:
 		ServerCommands.BUFF_SKILLS.size() + ServerCommands.BUFF_ITEMS.size(),
 	)
 	assert_true(admin.character.stats.temporary.has_stat(TemporaryStats.BLESS))
+	assert_true(admin.character.stats.temporary.has_stat(TemporaryStats.PAD), "Inkwell's")
 
 
 func test_shutdown_tells_every_client() -> void:
