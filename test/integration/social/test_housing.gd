@@ -93,7 +93,7 @@ func test_a_new_house_record() -> void:
 	buy_house()
 	var house: Dictionary = housing().get_house(owner_key())
 	assert_eq(owner_key(), -owner_session.character.id, "no account: the negative character id")
-	assert_eq(str(house["home_name"]), "Homer's House")
+	assert_eq(str(house["home_name"]), "Yellow Mushroom House")
 	assert_eq(int(house["access"]), Housing.ACCESS_OPEN)
 	assert_eq(house["limits"], [14, 0, 0, 0])
 	assert_eq(house["layout"], [])
@@ -143,7 +143,7 @@ func test_visit_refusals() -> void:
 		Social.event(replies, EVENT, Housing.EVENT_RESULT),
 		HousingPackets.housing_event(
 			Housing.EVENT_RESULT,
-			{ "code": Housing.RESULT_NOT_ACCEPTING, "name": "Homer's House" },
+			{ "code": Housing.RESULT_NOT_ACCEPTING, "name": "Yellow Mushroom House" },
 		),
 	)
 	# The owner always gets in.
@@ -348,7 +348,7 @@ func test_neighbor_search_and_social_lists() -> void:
 		[
 			{
 				"owner": owner_key(),
-				"home_name": "Homer's House",
+				"home_name": "Yellow Mushroom House",
 				"resident_name": "Homer",
 				"town": Citizenship.HENESYS,
 				"access": Housing.ACCESS_OPEN,

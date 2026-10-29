@@ -69,6 +69,14 @@ func save(owner: int) -> void:
 		store.save_house(owner, world_id, houses.get(owner, { }))
 
 
+## A new house's name: its town's house map name (e.g. "Yellow Mushroom House"; the user, live 2026-10-29), or
+## "<name>'s House" when that map isn't there.
+static func get_default_name(town: int, character_name: String) -> String:
+	var map_id: int = TOWN_MAPS.get(town, 0)
+	var map_name: String = Assets.map_data(map_id).map_name if map_id != 0 and Assets.has_map(map_id) else ""
+	return map_name if not map_name.is_empty() else "%s's House" % character_name
+
+
 ## Buys a house in [param town] for [param session]'s account (the estate agent's script): false when the account
 ## owns one, the character isn't an active citizen of grade 2+ there, or lacks the mesos.
 func buy(session: ClientSession, town: int) -> bool:
@@ -84,7 +92,7 @@ func buy(session: ClientSession, town: int) -> bool:
 	houses[owner] = {
 		"owner": owner,
 		"town": town,
-		"home_name": "%s's House" % character.stats.character_name,
+		"home_name": get_default_name(town, character.stats.character_name),
 		"resident_id": character.id,
 		"resident_name": character.stats.character_name,
 		"start": int(GameServer.get_unix_time()),
@@ -422,7 +430,9 @@ func _save_management(session: ClientSession, message: Dictionary) -> void:
 		return
 	var house: Dictionary = get_house_here(session)
 	var name: String = str(message.get("home_name", house["home_name"])).strip_edges()
-	if name.is_empty() or name.to_utf8_buffer().size() > NAME_MAX_BYTES:
+	# The default name (the house map's) can be longer than an owner may type, so only a changed one is checked.
+	var changed: bool = name != str(house["home_name"])
+	if name.is_empty() or changed and name.to_utf8_buffer().size() > NAME_MAX_BYTES:
 		_result(session, Housing.RESULT_BAD_NAME)
 		return
 	var access: int = clampi(int(message.get("access", house["access"])), Housing.ACCESS_LOCKED, Housing.ACCESS_OPEN)

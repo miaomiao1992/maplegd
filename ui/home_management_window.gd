@@ -291,7 +291,10 @@ func _confirm() -> void:
 		var notice := NoticeDialog.show_text(NO_PASSWORD)
 		get_parent().add_child(notice)
 		return
-	var fields: Dictionary = { "home_name": _name_edit.text.strip_edges(), "access": access, "pet": _pet.selected }
+	var fields: Dictionary = { "access": access, "pet": _pet.selected }
+	# The name goes only when edited: the box holds 20 bytes, and the default (the house map's name) can be longer.
+	if _name_edit.visible:
+		fields["home_name"] = _name_edit.text.strip_edges()
 	if not _new_password.is_empty():
 		fields["password"] = _new_password
 	if _resident.selected < _characters.size():
