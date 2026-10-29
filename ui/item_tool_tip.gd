@@ -350,20 +350,39 @@ static func add_frame2(holder: Control, frame: UiLayoutData, rect: Rect2) -> voi
 	if corner_sprite == null:
 		return
 	var corner: Vector2 = corner_sprite.texture.get_size()
-	var columns: Array[float] = [0.0, corner.x, rect.size.x - corner.x]
-	var rows: Array[float] = [0.0, corner.y, rect.size.y - corner.y]
-	var widths: Array[float] = [corner.x, rect.size.x - corner.x * 2.0, corner.x]
-	var heights: Array[float] = [corner.y, rect.size.y - corner.y * 2.0, corner.y]
+	# A box smaller than two corners (the 21-px name box) shares its size between them, each cut to its outer part,
+	# so the translucent fill is drawn once (live: one layer of α 181; overlapping corners doubled it).
+	var top: float = minf(corner.y, ceilf(rect.size.y / 2.0))
+	var bottom: float = minf(corner.y, rect.size.y - top)
+	var left: float = minf(corner.x, ceilf(rect.size.x / 2.0))
+	var right: float = minf(corner.x, rect.size.x - left)
+	var columns: Array[float] = [0.0, left, rect.size.x - right]
+	var rows: Array[float] = [0.0, top, rect.size.y - bottom]
+	var widths: Array[float] = [left, rect.size.x - left - right, right]
+	var heights: Array[float] = [top, rect.size.y - top - bottom, bottom]
 	for index: int in NINE_PIECES.size():
 		var piece: SpriteData = frame.get_canvas("%s/%s" % [FRAME2, NINE_PIECES[index]])
 		@warning_ignore("integer_division")
 		var row: int = index / 3
-		if piece != null:
-			UiNodeCanvas.stretched(
-				holder,
-				piece.texture,
-				Rect2(rect.position + Vector2(columns[index % 3], rows[row]), Vector2(widths[index % 3], heights[row])),
-			)
+		var column: int = index % 3
+		if piece == null or widths[column] <= 0.0 or heights[row] <= 0.0:
+			continue
+		var area := Rect2(rect.position + Vector2(columns[column], rows[row]), Vector2(widths[column], heights[row]))
+		var piece_size: Vector2 = piece.texture.get_size()
+		# A cut corner shows its outer part: the top rows of a top piece, the bottom rows of a bottom one.
+		var cut_x: bool = column != 1 and widths[column] < piece_size.x
+		var cut_y: bool = row != 1 and heights[row] < piece_size.y
+		if not cut_x and not cut_y:
+			UiNodeCanvas.stretched(holder, piece.texture, area)
+			continue
+		var source := Rect2(Vector2.ZERO, piece_size)
+		if cut_x:
+			source.size.x = widths[column]
+			source.position.x = piece_size.x - widths[column] if column == 2 else 0.0
+		if cut_y:
+			source.size.y = heights[row]
+			source.position.y = piece_size.y - heights[row] if row == 2 else 0.0
+		UiNodeCanvas.region(holder, piece.texture, area, source)
 
 
 func _is_equip() -> bool:

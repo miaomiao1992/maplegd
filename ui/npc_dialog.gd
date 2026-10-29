@@ -564,6 +564,7 @@ func _set_buttons(extra: Dictionary, height: int) -> void:
 
 func _process(delta: float) -> void:
 	_step_portrait(delta)
+	_follow_tips()
 	if _is_input():
 		_blink_ms += delta * 1000.0
 		_show_input()
@@ -665,6 +666,17 @@ func _show_tip(piece: DialogText.Piece) -> void:
 	tip.add_to_group(&"npc_dialog_tip")
 	add_child(tip)
 	tip.show_name(shown, cursor)
+
+
+## The hover box follows the cursor at + (20, 20), kept on the screen (live 2026-10-25_09-43-44).
+func _follow_tips() -> void:
+	var cursor: Vector2 = get_global_mouse_position()
+	for tip: Node in get_tree().get_nodes_in_group(&"npc_dialog_tip"):
+		var shown := tip as Control
+		if shown == null or shown.is_queued_for_deletion():
+			continue
+		shown.global_position = (cursor + TextToolTip.CURSOR_OFFSET * shown.scale).floor()
+		LineToolTip.keep_on_screen(shown)
 
 
 func _exit_tree() -> void:
