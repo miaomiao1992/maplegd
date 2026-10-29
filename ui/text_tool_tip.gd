@@ -52,7 +52,7 @@ func show_text(text: String, cursor: Vector2) -> void:
 		size = Vector2(width + SINGLE_WIDTH_ROOM, font_height + SINGLE_HEIGHT_ROOM)
 	else:
 		size = Vector2(width + BOX_WIDTH_ROOM, LINE_PITCH * (_lines.size() - 1) + font_height + BOX_HEIGHT_ROOM)
-	global_position = (cursor + CURSOR_OFFSET).floor()
+	_place(cursor, CURSOR_OFFSET)
 	visible = true
 	queue_repaint()
 
@@ -65,7 +65,7 @@ func show_name(text: String, cursor: Vector2, offset: Vector2 = CURSOR_OFFSET) -
 	var font_height: float = font.get_height(FONT_SIZE) if font != null else 15.0
 	_single = true
 	size = Vector2(maxf(_get_width(font) + NAME_WIDTH_ROOM, NAME_MIN_WIDTH), font_height + SINGLE_HEIGHT_ROOM)
-	global_position = (cursor + offset).floor()
+	_place(cursor, offset)
 	visible = true
 	queue_repaint()
 
@@ -81,9 +81,17 @@ func show_box(text: String, at: Vector2, margin: float = DEFAULT_MARGIN) -> void
 		Vector2(_get_width(font), LINE_PITCH * (_lines.size() - 1) + font_height)
 		+ Vector2(2 * margin, 2 * margin) + BOX_ROOM
 	)
-	global_position = at.floor()
+	_place(at, Vector2.ZERO)
 	visible = true
 	queue_repaint()
+
+
+## Puts the box at [param at] + [param offset] (canvas coordinates). Being top-level, it skips its parents' scale, so
+## it takes it back: inside the Cash Shop's view, drawn at 3x, it came out a third of its size (the user, 2026-10-29).
+func _place(at: Vector2, offset: Vector2) -> void:
+	var parent := get_parent() as CanvasItem
+	scale = parent.get_global_transform().get_scale() if parent != null else Vector2.ONE
+	global_position = (at + offset * scale).floor()
 
 
 func _get_width(font: Font) -> float:
