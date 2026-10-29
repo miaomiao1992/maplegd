@@ -112,11 +112,19 @@ func close_cash_shop() -> void:
 	_cash_shop_hidden.clear()
 
 
-## Shows Cash Shop dialog [param dialog] centered over the stage at its scale, closing with Esc.
+## Shows Cash Shop dialog [param dialog] centered over the stage, closing with Esc. It is drawn in the stage's own
+## view, at the stage's whole multiple, so it scales as smoothly as the stage (scaled on its own at 2.8x it came out
+## crunchy at 4K; the user, 2026-10-29).
 func show_cash_shop_dialog(dialog: Control) -> void:
-	_layer.add_child(dialog)
-	dialog.scale = get_cash_shop_scale()
-	dialog.position = ((_root.size - dialog.size * dialog.scale) / 2.0).floor()
+	if is_instance_valid(_cash_shop_view) and is_instance_valid(cash_shop_stage):
+		var viewport: SubViewport = _cash_shop_view.get_node(^"Viewport")
+		viewport.add_child(dialog)
+		dialog.scale = cash_shop_stage.scale
+		dialog.position = ((Vector2(viewport.size) - dialog.size * dialog.scale) / 2.0).floor()
+	else:
+		_layer.add_child(dialog)
+		dialog.scale = get_cash_shop_scale()
+		dialog.position = ((_root.size - dialog.size * dialog.scale) / 2.0).floor()
 	_hud.escape_stack.push(dialog, dialog.queue_free, false)
 
 
@@ -128,8 +136,9 @@ func place_cash_shop() -> void:
 		return
 	var stage_scale: Vector2 = get_cash_shop_scale()
 	var window_scale: float = stage_scale.x * _hud.scale.x
-	# The view's pixels per stage pixel: the whole multiple at or below the window's scale.
-	var drawn: int = maxi(floori(window_scale + 0.0001), 1)
+	# The view's pixels per stage pixel: the whole multiple at or above the window's scale, so the view only ever
+	# shrinks a little (3x shrunk to 2.81x at 4K). Drawn at 2x and stretched it looked crunchy (the user, 2026-10-29).
+	var drawn: int = maxi(ceili(window_scale - 0.0001), 1)
 	var viewport: SubViewport = _cash_shop_view.get_node(^"Viewport")
 	viewport.size = Vector2i(CashShopStage.STAGE_SIZE) * drawn
 	_cash_shop_view.size = Vector2(viewport.size)
