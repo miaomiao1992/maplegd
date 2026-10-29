@@ -183,3 +183,16 @@ func test_citizenship_panel_rides_with_the_card() -> void:
 	window.call(&"_on_button", "showCitizenship")
 	window.call(&"_on_button", "showCitizenship")
 	assert_false(panel.visible, "the button closes it again")
+
+
+## The context bar's Mesos box shows the character's mesos (the user's nodes, 2026-10-29).
+func test_cash_shop_shows_mesos() -> void:
+	var stage: CashShopStage = CashShopStage.create()
+	stage.get_stats = func() -> CharacterStats:
+		return _character["stats"]
+	stage.get_inventory = func() -> Dictionary:
+		return _character["inventory"]
+	await UiFixtures.show(self, stage)
+	stage.set_mesos(1234567)
+	assert_eq((stage.get_node(^"context/Mesos") as UiText).text, "1,234,567")
+	assert_eq((stage.get_node(^"context/MesosLabel") as UiText).text, "Mesos")

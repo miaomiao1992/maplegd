@@ -1309,6 +1309,13 @@ func set_points(new_points: int) -> void:
 		(get_node(CONTEXT).get_node(^"Points") as UiText).text = TextFormat.group_digits(points)
 
 
+## Shows the character's mesos in the context bar's "Mesos" box (the user's node, 2026-10-29).
+func set_mesos(mesos: int) -> void:
+	var shown := get_node_or_null(^"context/Mesos") as UiText
+	if shown != null:
+		shown.text = TextFormat.group_digits(mesos)
+
+
 ## Opens tab [param new_tab] (sub-tab 0, page 0).
 func select_tab(new_tab: int, new_sub: int = 0) -> void:
 	tab = clampi(new_tab, 0, CART_TAB)

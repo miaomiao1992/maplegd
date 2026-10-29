@@ -1,28 +1,27 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://8qfu05lktuqc"]
 
-[ext_resource type="Script" path="res://ui/cash_shop_stage.gd" id="1_rqhpl"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/CashShopUI.png" id="2_dq8td"]
-[ext_resource type="Script" path="res://ui/ui_animation.gd" id="3_yu24v"]
-[ext_resource type="Script" path="res://core/sprite_data.gd" id="4_awo5b"]
-[ext_resource type="Script" path="res://core/sprite_animation_data.gd" id="5_7jme0"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_5ro4u"]
+[ext_resource type="Script" uid="uid://xvxqsdil6alm" path="res://ui/cash_shop_stage.gd" id="1_rqhpl"]
+[ext_resource type="Texture2D" uid="uid://csw8b1idvb4p7" path="res://assets_cw/ui/CashShopUI.png" id="2_dq8td"]
+[ext_resource type="Script" uid="uid://bd0uoud0ljsgs" path="res://ui/ui_animation.gd" id="3_yu24v"]
+[ext_resource type="Script" uid="uid://bamruj57toxrp" path="res://core/sprite_data.gd" id="4_awo5b"]
+[ext_resource type="Script" uid="uid://bofippjgux3ye" path="res://core/sprite_animation_data.gd" id="5_7jme0"]
+[ext_resource type="FontFile" uid="uid://c5uvhtqflb2s4" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_5ro4u"]
+[ext_resource type="Theme" uid="uid://b4etbibmdg2y6" path="res://ui/cw/theme/theme.tres" id="6_ps5q8"]
 [ext_resource type="PackedScene" path="res://ui/cw/CashShopEntry.tscn" id="7_ps5q8"]
-[ext_resource type="Script" path="res://ui/cash_shop_entry.gd" id="8_10ifj"]
-[ext_resource type="Script" path="res://ui/ui_text.gd" id="9_4ixek"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_14.fnt" id="10_w6skf"]
-[ext_resource type="Script" path="res://avatar/avatar.gd" id="11_bmgfy"]
-[ext_resource type="Script" path="res://ui/name_tag.gd" id="12_1co31"]
-[ext_resource type="Script" path="res://core/sprite_animation_player.gd" id="13_bflgf"]
-[ext_resource type="Script" path="res://ui/item_slot.gd" id="14_0ywae"]
-[ext_resource type="Script" path="res://ui/cash_shop_item_grid.gd" id="15_hweca"]
-[ext_resource type="Script" path="res://ui/ui_scroll_bar.gd" id="16_p2g0u"]
-[ext_resource type="Script" path="res://ui/cash_shop_combo.gd" id="17_h18u4"]
-[ext_resource type="Script" path="res://ui/cash_shop_beauty_preview.gd" id="18_2hb07"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12_bold.fnt" id="19_ekcqp"]
-[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="20_mhpjd"]
-[ext_resource type="Script" path="res://ui/cash_shop_crate_list.gd" id="21_co7on"]
-[ext_resource type="Texture2D" path="res://assets_cw/ui/Item.png" id="22_nbxjd"]
-[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="6_ps5q8"]
+[ext_resource type="Script" uid="uid://buf3kqji30ls5" path="res://ui/ui_text.gd" id="9_4ixek"]
+[ext_resource type="FontFile" uid="uid://c4yq05gm252wf" path="res://assets_cw/ui/fonts/arial_14.fnt" id="10_w6skf"]
+[ext_resource type="Script" uid="uid://cy5t2kbydqimj" path="res://avatar/avatar.gd" id="11_bmgfy"]
+[ext_resource type="Script" uid="uid://kbqgt77fv6v" path="res://ui/name_tag.gd" id="12_1co31"]
+[ext_resource type="Script" uid="uid://df5a0n1dhisfc" path="res://core/sprite_animation_player.gd" id="13_bflgf"]
+[ext_resource type="Script" uid="uid://c8k6vru3klvvl" path="res://ui/item_slot.gd" id="14_0ywae"]
+[ext_resource type="Script" uid="uid://bhuwa17tj8trk" path="res://ui/cash_shop_item_grid.gd" id="15_hweca"]
+[ext_resource type="Script" uid="uid://cvx1oe43yk0it" path="res://ui/ui_scroll_bar.gd" id="16_p2g0u"]
+[ext_resource type="Script" uid="uid://c8fl21ayuad4o" path="res://ui/cash_shop_combo.gd" id="17_h18u4"]
+[ext_resource type="Script" uid="uid://75gcbr5suwqr" path="res://ui/cash_shop_beauty_preview.gd" id="18_2hb07"]
+[ext_resource type="FontFile" uid="uid://daoqtuepqhad3" path="res://assets_cw/ui/fonts/arial_12_bold.fnt" id="19_ekcqp"]
+[ext_resource type="FontFile" uid="uid://djg8twyuaarbu" path="res://assets_cw/ui/fonts/arial_11.fnt" id="20_mhpjd"]
+[ext_resource type="Script" uid="uid://cv07w4gc7wwbw" path="res://ui/cash_shop_crate_list.gd" id="21_co7on"]
+[ext_resource type="Texture2D" uid="uid://be3f4cv3lgnfj" path="res://assets_cw/ui/Item.png" id="22_nbxjd"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("2_dq8td")
@@ -2932,6 +2931,7 @@ offset_bottom = 119.0
 mouse_filter = 2
 
 [node name="button_help" type="TextureButton" parent="context" unique_id=2094154178]
+visible = false
 layout_mode = 0
 offset_left = 450.0
 offset_top = 715.0
@@ -2945,6 +2945,7 @@ texture_disabled = SubResource("AtlasTexture_29")
 metadata/id = 5001
 
 [node name="button_checkCash" type="TextureButton" parent="context" unique_id=1507470461]
+visible = false
 layout_mode = 0
 offset_left = 483.0
 offset_top = 705.0
@@ -2958,6 +2959,7 @@ texture_disabled = SubResource("AtlasTexture_33")
 metadata/id = 5002
 
 [node name="button_chargeCash" type="TextureButton" parent="context" unique_id=1702126005]
+visible = false
 layout_mode = 0
 offset_left = 527.0
 offset_top = 702.0
@@ -2985,6 +2987,7 @@ texture_disabled = SubResource("AtlasTexture_41")
 metadata/id = 5004
 
 [node name="button_probability" type="TextureButton" parent="context" unique_id=694079920]
+visible = false
 layout_mode = 0
 offset_left = 951.0
 offset_top = 697.0
@@ -2999,6 +3002,7 @@ texture_disabled = SubResource("AtlasTexture_45")
 metadata/id = 5005
 
 [node name="button_coupon" type="TextureButton" parent="context" unique_id=1487822258]
+visible = false
 layout_mode = 0
 offset_left = 888.0
 offset_top = 698.0
@@ -3251,125 +3255,110 @@ context_menu_enabled = false
 anchors_preset = 0
 mouse_filter = 2
 
-[node name="Entry0" type="Control" parent="context/Grid" unique_id=923788858 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry0" parent="context/Grid" unique_id=923788858 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 458.0
 offset_top = 181.0
 offset_right = 693.0
 offset_bottom = 268.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry1" type="Control" parent="context/Grid" unique_id=1599336916 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry1" parent="context/Grid" unique_id=1599336916 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 696.0
 offset_top = 181.0
 offset_right = 931.0
 offset_bottom = 268.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry2" type="Control" parent="context/Grid" unique_id=231317043 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry2" parent="context/Grid" unique_id=231317043 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 934.0
 offset_top = 181.0
 offset_right = 1169.0
 offset_bottom = 268.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry3" type="Control" parent="context/Grid" unique_id=69723 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry3" parent="context/Grid" unique_id=69723 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 458.0
 offset_top = 271.0
 offset_right = 693.0
 offset_bottom = 358.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry4" type="Control" parent="context/Grid" unique_id=513291219 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry4" parent="context/Grid" unique_id=513291219 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 696.0
 offset_top = 271.0
 offset_right = 931.0
 offset_bottom = 358.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry5" type="Control" parent="context/Grid" unique_id=1280211464 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry5" parent="context/Grid" unique_id=1280211464 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 934.0
 offset_top = 271.0
 offset_right = 1169.0
 offset_bottom = 358.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry6" type="Control" parent="context/Grid" unique_id=1488970244 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry6" parent="context/Grid" unique_id=1488970244 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 458.0
 offset_top = 361.0
 offset_right = 693.0
 offset_bottom = 448.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry7" type="Control" parent="context/Grid" unique_id=1667916892 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry7" parent="context/Grid" unique_id=1667916892 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 696.0
 offset_top = 361.0
 offset_right = 931.0
 offset_bottom = 448.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry8" type="Control" parent="context/Grid" unique_id=940492877 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry8" parent="context/Grid" unique_id=940492877 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 934.0
 offset_top = 361.0
 offset_right = 1169.0
 offset_bottom = 448.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry9" type="Control" parent="context/Grid" unique_id=793408074 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry9" parent="context/Grid" unique_id=793408074 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 458.0
 offset_top = 451.0
 offset_right = 693.0
 offset_bottom = 538.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry10" type="Control" parent="context/Grid" unique_id=1728332039 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry10" parent="context/Grid" unique_id=1728332039 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 696.0
 offset_top = 451.0
 offset_right = 931.0
 offset_bottom = 538.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry11" type="Control" parent="context/Grid" unique_id=158995293 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry11" parent="context/Grid" unique_id=158995293 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 934.0
 offset_top = 451.0
 offset_right = 1169.0
 offset_bottom = 538.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry12" type="Control" parent="context/Grid" unique_id=809370830 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry12" parent="context/Grid" unique_id=809370830 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 458.0
 offset_top = 541.0
 offset_right = 693.0
 offset_bottom = 628.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry13" type="Control" parent="context/Grid" unique_id=1554091695 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry13" parent="context/Grid" unique_id=1554091695 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 696.0
 offset_top = 541.0
 offset_right = 931.0
 offset_bottom = 628.0
-script = ExtResource("8_10ifj")
 
-[node name="Entry14" type="Control" parent="context/Grid" unique_id=30762028 instance=ExtResource("7_ps5q8")]
-anchors_preset = 0
+[node name="Entry14" parent="context/Grid" unique_id=30762028 instance=ExtResource("7_ps5q8")]
+layout_mode = 0
 offset_left = 934.0
 offset_top = 541.0
 offset_right = 1169.0
 offset_bottom = 628.0
-script = ExtResource("8_10ifj")
 
 [node name="NoResultText" type="Control" parent="context" unique_id=1316105835]
 anchors_preset = 0
@@ -3405,6 +3394,30 @@ offset_bottom = 748.0
 mouse_filter = 2
 script = ExtResource("9_4ixek")
 text = "Maple Points"
+font = ExtResource("6_5ro4u")
+color = Color(0.07450981, 0.40784314, 0.72156864, 1)
+
+[node name="Mesos" type="Control" parent="context" unique_id=1013037823]
+anchors_preset = 0
+offset_left = 519.0
+offset_top = 704.0
+offset_right = 679.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("9_4ixek")
+font = ExtResource("6_5ro4u")
+color = Color(0, 0, 0, 1)
+align_right = true
+
+[node name="MesosLabel" type="Control" parent="context" unique_id=2014793317]
+anchors_preset = 0
+offset_left = 484.0
+offset_top = 704.0
+offset_right = 644.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("9_4ixek")
+text = "Mesos"
 font = ExtResource("6_5ro4u")
 color = Color(0.07450981, 0.40784314, 0.72156864, 1)
 

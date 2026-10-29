@@ -133,6 +133,11 @@ func enter() -> void:
 ## The Cash Shop button, key and Escape, and the inventory window's crates, stamps and palettes.
 func bind_hud() -> void:
 	hud.cash_shop_leave_requested.connect(ask_leave)
+	field.stats_changed.connect(
+		func(keys: Array) -> void:
+			if stage != null and is_instance_valid(stage) and "meso" in keys:
+				stage.set_mesos(field.player_stats.meso),
+	)
 	hud.status_bar.button_clicked.connect(
 		func(button_name: String) -> void:
 			if button_name == "CashShop":
@@ -564,6 +569,7 @@ func _open() -> void:
 	field.set_world_hidden(true)
 	hud.show_cash_shop(stage)
 	stage.set_points(points)
+	stage.set_mesos(field.player_stats.meso)
 	stage.set_locker(locker)
 
 
