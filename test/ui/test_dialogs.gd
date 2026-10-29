@@ -52,10 +52,7 @@ func test_meso_drop_number_dialog() -> void:
 
 
 func test_name_prompt() -> void:
-	await _pin(
-		"name_prompt",
-		NamePromptDialog.ask("Enter the name of the character to whisper to."),
-	)
+	await _pin("name_prompt", NamePromptDialog.ask("Enter the name of the character to whisper to."))
 
 
 func test_megaphone_dialogs() -> void:
@@ -69,10 +66,7 @@ func test_item_megaphone_dialogs() -> void:
 
 
 func test_buddy_dialogs() -> void:
-	await _pin(
-		"buddy_add",
-		BuddyDialog.open(BuddyDialog.Kind.ADD, ["Default Group", "Guild"], "Friend"),
-	)
+	await _pin("buddy_add", BuddyDialog.open(BuddyDialog.Kind.ADD, ["Default Group", "Guild"], "Friend"))
 	await _pin("buddy_memo", BuddyDialog.open(BuddyDialog.Kind.MEMO, [], "Friend"))
 	await _pin("blacklist_add", BuddyDialog.open(BuddyDialog.Kind.BLACKLIST, [], "Rude"))
 
@@ -114,13 +108,30 @@ func test_request_notice_texts() -> void:
 
 
 func test_quest_complete_notice_texts() -> void:
-	var notice: QuestCompleteNotice = QuestCompleteNotice.create(
-		"Olaf's First Training",
-		UiFixtures.SCREEN,
-		0,
-	)
+	var notice: QuestCompleteNotice = QuestCompleteNotice.create("Olaf's First Training", UiFixtures.SCREEN, 0)
 	await UiFixtures.show(self, notice)
 	# The quest's name is cut with "..." to fit the box.
 	var texts: PackedStringArray = UiHelpers.visible_texts(notice)
 	assert_has(texts, "Olaf's First Traini...")
 	assert_has(texts, "Quest Complete!")
+
+
+## Enter held as a yes / no popup appears answers Yes on the next frame (the user, live 2026-10-29).
+func test_held_enter_answers_a_question_at_once() -> void:
+	var held := InputEventKey.new()
+	held.keycode = KEY_ENTER
+	held.physical_keycode = KEY_ENTER
+	held.pressed = true
+	Input.parse_input_event(held)
+	Input.flush_buffered_events()
+	var dialog: NoticeDialog = NoticeDialog.ask_yes_no(ShopWindow.SELL_CONFIRM)
+	var answers: Array = []
+	dialog.answered.connect(answers.append)
+	add_child_autofree(dialog)
+	await wait_process_frames(2)
+	var released: InputEventKey = held.duplicate()
+	released.pressed = false
+	Input.parse_input_event(released)
+	Input.flush_buffered_events()
+	assert_eq(answers, [true], "answered Yes")
+	assert_false(is_instance_valid(dialog) and dialog.is_inside_tree() and not dialog.is_queued_for_deletion())
