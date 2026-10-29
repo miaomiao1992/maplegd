@@ -138,8 +138,7 @@ static func touches(character_area: Rect2i, mob_area: Rect2i) -> bool:
 
 
 ## Returns the knockback impulse for a touch: away from the mob's motion relative to the character since the
-## frame before (to the right when neither moved), on a ladder or rope too, even climbing up (Classic World
-## 0x142939E60; v83 gave none while climbing up).
+## frame before (to the right when neither moved). The caller drops it while the character climbs (combat.md 49a).
 static func get_knockback(
 	character_shown: Vector2i,
 	character_previous: Vector2i,

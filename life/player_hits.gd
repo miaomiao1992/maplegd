@@ -127,7 +127,7 @@ func _on_mob_touched(mob: Mob) -> void:
 		mob.shown_position,
 		mob.shown_previous,
 	)
-	if knockback != Vector2.ZERO and not _rolls_stance():
+	if knockback != Vector2.ZERO and not _rolls_stance() and not _holds_on(mob):
 		_player.controller.add_impact(knockback.x, knockback.y)
 
 
@@ -146,6 +146,13 @@ func _roll_reflect(mob: Mob) -> Array:
 		mob.temporary,
 		ClientRandom.damage_taken.next() % 100,
 	)
+
+
+## Whether a hit from [param mob] leaves a climbing character on its ladder or rope: the knockback is zeroed there,
+## except for fixed-damage mobs (their own damage path has no ladder check; combat.md 49a, CUserLocal::SetDamaged
+## 0x14295EE70 / SetDamagedFixed 0x142940170). v83 only spared climbing up; CW spares any climbing.
+func _holds_on(mob: Mob) -> bool:
+	return _player.controller.ladder_rope != null and int(mob.data.get_info("fixedDamage", 0)) == 0
 
 
 ## Whether a hit's knockback is canceled by stance (combat.md 48: Dagger Mastery for bandits with a dagger, Iron
@@ -220,7 +227,7 @@ func _land_mob_attack(mob: Mob, hit: MobAttacks.Hit, index: int = 0, line_count:
 	if hit.attack.hit == null:
 		Sfx.play(_player, "Mob/%07d/CharDam%d" % [mob.data.id, hit.attack.index + 1], 0, mob.position)
 	OneShotEffect.play(_player, hit.attack.hit, Vector2.ZERO, hit.direction > 0)
-	if _rolls_stance():
+	if _rolls_stance() or _holds_on(mob):
 		return
 	if hit.attack.knockback:
 		var speed: float = (

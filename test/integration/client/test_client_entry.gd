@@ -60,3 +60,20 @@ func test_the_trail_follows_the_weapon_mastery() -> void:
 	add_child_autofree(remote)
 	remote.play_attack({ "mastery": 10 }, { }, 0)
 	assert_eq(remote._get_afterimage_set(), 10)
+
+
+## A mob's hit leaves a climbing character on its ladder or rope; only fixed-damage mobs still knock it off (CW
+## combat.md 49a; the user, 2026-10-30).
+func test_a_hit_keeps_a_climber_on_the_ladder() -> void:
+	await client.start("Climber", 10001002)
+	var player: Player = client.field.player
+	var mob: Mob = client.field.mobs[0]
+	assert_false(player.hits._holds_on(mob), "standing: knocked back")
+	player.controller.ladder_rope = LadderRopeData.new()
+	assert_true(player.hits._holds_on(mob), "climbing: stays on")
+	var fixed: MobData = mob.data.duplicate()
+	fixed.info = mob.data.info.duplicate()
+	fixed.info["fixedDamage"] = 1
+	mob.data = fixed
+	assert_false(player.hits._holds_on(mob), "a fixed-damage mob knocks it off")
+	player.controller.ladder_rope = null
