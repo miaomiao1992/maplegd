@@ -84,6 +84,9 @@ func add_equipment_window(inventory: Dictionary[int, Dictionary]) -> void:
 	_hud.escape_stack.track(equipment_window, toggle_equipment_window)
 	equipment_window.move_requested.connect(
 		func(tab: int, source: int, destination: int) -> void:
+			# Taking equipment off waits out the battle lock too.
+			if item_window != null and bool(item_window.is_battle_locked.call()):
+				return
 			if _hud.exclusive_gate.begin(true):
 				item_window.move_requested.emit(tab, source, destination, 1),
 	)

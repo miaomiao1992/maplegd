@@ -158,6 +158,7 @@ func bind_hud() -> void:
 		return Citizenship.get_active_town(field.quests.records.ex.get(Citizenship.RECORD, ""))
 	hud.item_window.is_in_house = func() -> bool:
 		return field.housing_client != null and field.housing_client.is_in_house()
+	hud.item_window.is_battle_locked = field.is_battle_locked
 	hud.item_window.is_dead = func() -> bool:
 		return field.player != null and MoveAction.get_action(field.player.controller.move_action) == MoveAction.DEAD
 

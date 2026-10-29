@@ -182,3 +182,20 @@ func test_summoned_pet_slot_fill() -> void:
 	window.select_tab(ItemData.Tab.CASH)
 	await wait_process_frames(1)
 	assert_false(frame.visible, "no pet out")
+
+
+## Equipment can't be put on during the battle lock (the 5 s after an attack or hit; the user, 2026-10-29).
+func test_no_equipping_during_the_battle_lock() -> void:
+	var window: ItemWindow = await _open()
+	var equips: Dictionary = window.inventory.get(ItemData.Tab.EQUIP, { })
+	var slot: int = 0
+	for at: int in equips:
+		if at > 0:
+			slot = at
+			break
+	assert_gt(slot, 0, "the fixture has an equip in the bag")
+	window.is_battle_locked = func() -> bool:
+		return true
+	watch_signals(window)
+	window.try_equip(slot)
+	assert_signal_not_emitted(window, "move_requested", "refused while locked")

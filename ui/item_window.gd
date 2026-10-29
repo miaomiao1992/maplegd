@@ -281,6 +281,10 @@ var get_morph_refusal: Callable = func() -> int:
 var tool_tip_layer: Control
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
+## The battle lock (a recent attack or hit): equipment can't be put on or taken off meanwhile; it tells the player
+## how long (the field's; the user, 2026-10-29: changing equipment in the 5 s after an attack).
+var is_battle_locked: Callable = func() -> bool:
+	return false
 ## The equipment window's held worn item as [tab, position] (empty for none) and how to let it go (set by the HUD).
 var equipment_held: Callable = func() -> Array:
 	return []
@@ -899,6 +903,8 @@ func try_equip(slot: int, destination: int = 0) -> void:
 	var item: ItemData = Assets.item(int(entry[0])) if not entry.is_empty() else null
 	if item == null or stats == null or EquipSlots.get_slot(item.id) == 0:
 		return
+	if bool(is_battle_locked.call()):
+		return
 	var cash: bool = tab == ItemData.Tab.DECO
 	# A wrong gender, or a drop on a slot that isn't the item's, is refused silently (items.md "Equipping"); a ring
 	# may go in any ring slot, a double-click puts it in the first empty one.
@@ -1174,7 +1180,7 @@ func _click_slot(slot: int) -> void:
 	if _held_slot == 0 and not worn.is_empty():
 		# A worn item from the equipment window, taken off onto this slot of its tab.
 		release_equipment_held.call()
-		if int(worn[0]) == current_tab and _can_request():
+		if int(worn[0]) == current_tab and not bool(is_battle_locked.call()) and _can_request():
 			gate.pending = true
 			move_requested.emit(current_tab, int(worn[1]), slot, 1)
 		return
