@@ -37,7 +37,8 @@ const COUPON_TEXTS: Dictionary = {
 const ALL_BOUGHT: String = "You have successfully made the purchase."
 const SOME_BOUGHT: String = "You have purchased the following items.\r\n(Some items weren't purchased)"
 const NONE_BOUGHT: String = "The purchase has failed."
-const NOT_ENOUGH: String = "You don't have enough cash."
+## The live "You don't have enough cash." with the clone's only currency (the user, 2026-10-29).
+const NOT_ENOUGH: String = "You don't have enough Maple Points."
 ## SP 3085: a cooldown commodity bought too recently.
 const ONCE_A_MONTH: String = "This item can only be purchased once a month."
 ## Leaving with Esc (spec "Cash Shop" 5).
@@ -624,9 +625,29 @@ func _show_detail(sn: int) -> void:
 		hud.show_cash_shop_dialog(dialog)
 
 
+## A notice over the Cash Shop, drawn in its view like its other dialogs.
+func _show_shop_notice(text: String) -> void:
+	if stage == null:
+		hud.show_notice(text)
+		return
+	var notice: NoticeDialog = NoticeDialog.show_text(text)
+	hud.show_cash_shop_dialog(notice)
+	# The notice sound, as the HUD's own notices play (audio.md 11).
+	Sfx.play(notice, "UI/DlgNotice")
+
+
 ## The check-out for [param sns]; its Buy sends the units.
 func _check_out(sns: Array[int]) -> void:
 	if sns.is_empty():
+		return
+	# Too few points for one of each refuses at once, before the check-out (live 2026-10-29).
+	var shop_catalog: CashShopData = CashShopData.get_catalog()
+	var least: int = 0
+	for sn: int in sns:
+		var commodity: Dictionary = shop_catalog.commodities.get(sn, { }) if shop_catalog != null else { }
+		least += int(commodity.get("Price", 0))
+	if least > points:
+		_show_shop_notice(NOT_ENOUGH)
 		return
 	var dialog: CashShopCheckout = CashShopCheckout.create()
 	dialog.show_items(sns)
@@ -637,7 +658,7 @@ func _check_out(sns: Array[int]) -> void:
 			for sn: Variant in counts:
 				total += int((catalog.commodities.get(sn, { }) as Dictionary).get("Price", 0)) * int(counts[sn])
 			if total > points:
-				hud.show_notice(NOT_ENOUGH)
+				_show_shop_notice(NOT_ENOUGH)
 				return
 			for sn: Variant in counts:
 				if CashShopRules.is_cooling_down(
