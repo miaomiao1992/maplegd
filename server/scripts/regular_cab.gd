@@ -4,7 +4,8 @@
 ## "cab00" is a guess from CW's town maps). No ends with a parting line; too few mesos with another. A town's own cab
 ## gives its citizens the grade's shop discount (cw-systems.md §19 and §25; on top of the Beginner fare, assumed). Each
 ## cab extends this with its destinations. CW's server scripts aren't public, so the lines are tagged TODO_DIALOG until
-## the live dialog is transcribed.
+## the live dialog is transcribed; the layout follows the live Sleepywood cab (docs/dialogue/600.md): the destinations
+## in the default gray as "Henesys(2,500 mesos)", the question's fare without a comma, Next on the parting line.
 class_name RegularCab
 extends NpcScript
 
@@ -26,6 +27,10 @@ var beginner_menu: String = todo(
 	+ "will change from place to place."
 )
 var menu: String = todo("Choose your destination, for fees will change from place to place.")
+## The Yes / No, with the destination map id and the fare.
+var question: String = todo(
+	"You don't have anything else to do here, huh? Do you really want to go to #b#m%d##k? It'll cost you #b%d mesos#k."
+)
 var declined: String = todo(
 	"There's a lot to see in this town, too. Come back and find us when you need to go to " + "a different town."
 )
@@ -38,9 +43,9 @@ func talk() -> void:
 	if await say(greeting, false, true) != NEXT:
 		return
 	var beginner: bool = get_job() == 0
-	var text: String = (beginner_menu if beginner else menu) + "#b"
+	var text: String = beginner_menu if beginner else menu
 	for index: int in destinations.size():
-		text += "\r\n#L%d##m%d# (%s mesos)#l" % [
+		text += "\r\n#L%d##m%d#(%s mesos)#l" % [
 			index,
 			destinations[index][0],
 			TextFormat.group_digits(_fare(index, beginner)),
@@ -50,14 +55,9 @@ func talk() -> void:
 		return
 	var fare: int = _fare(choice, beginner)
 	var map_id: int = destinations[choice][0]
-	var answer: int = await ask_yes_no(
-		todo(
-			"You don't have anything else to do here, huh? Do you really want to go "
-			+ "to #b#m%d##k? It'll cost you #b%s mesos#k." % [map_id, TextFormat.group_digits(fare)]
-		)
-	)
+	var answer: int = await ask_yes_no(question % [map_id, fare])
 	if answer == NO:
-		await say(declined)
+		await say(declined, false, true)
 	elif answer == YES:
 		if not gain_mesos(-fare):
 			await say(no_mesos)
