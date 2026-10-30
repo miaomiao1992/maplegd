@@ -5,12 +5,13 @@
 ## Crafting Station counts at y 292 / 311 / 330 (right at 149) and its grid (9, 353)–(149, 419). Placed cells have a
 ## delete button at the cell + (24, −2); the selected cell a 1 px #FFFF00 border. Texts Arial 11 #24476B (the section
 ## titles bold, assumed). Remove All (decor (9, 247), functional (9, 422)), the expand buttons (the registrar), Save
-## (39, 450), Cancel (107, 450) and the close button at (160, 7). Its scene
+## (39, 450), Cancel (107, 450) and the close button at (160, 7). It is dragged by its title strip (the top
+## [constant DRAG_HEIGHT] px, assumed like the other windows'). Its scene
 ## (res://ui/<client>/HomeDecorationWindow.tscn, made by [method build_extras]) holds the art, the titles and counts,
 ## the three grids' cells (icon, count digits, selection border), the scroll bars, the buttons and each placed cell's
 ## delete button.
 class_name HomeDecorationWindow
-extends Control
+extends MapleWindow
 
 signal stored_picked(item_id: int)
 signal placed_picked(serial_index: int)
@@ -31,6 +32,7 @@ const CELL_PITCH := Vector2(36, 34)
 const CELL_SIZE := Vector2(32, 32)
 const DELETE_AT := Vector2(24, -2)
 const COUNT_DIGITS: int = 4
+const DRAG_HEIGHT: float = 20.0
 const TITLES: Array[Array] = [
 	["STORED DECO", "vector:posSecStoredDeco"],
 	["PLACED DECO", "vector:posSecPlacedDeco"],
@@ -58,7 +60,7 @@ const CLOSE: NodePath = ^"BtClose"
 
 ## [item id, count] the Set Up tab offers, the placed pieces (index → piece) and the limits.
 var stored: Array = []
-var placed: Array = []
+var placed_pieces: Array = []
 var limits: Array = Housing.START_LIMITS.duplicate()
 var selected: int = -1
 var _layout: UiLayoutData
@@ -66,6 +68,10 @@ var _grids: Dictionary[String, Dictionary] = { }
 var _remove_buttons: Dictionary[String, TextureButton] = { }
 var _tips: Array[ItemToolTip] = []
 var _tip_key: String = ""
+
+
+func _init() -> void:
+	drag_height = DRAG_HEIGHT
 
 
 static func create() -> HomeDecorationWindow:
@@ -197,7 +203,7 @@ func _ready() -> void:
 
 func set_contents(new_stored: Array, new_placed: Array, new_limits: Array, new_selected: int) -> void:
 	stored = new_stored
-	placed = new_placed
+	placed_pieces = new_placed
 	limits = new_limits
 	selected = new_selected
 	refresh()
@@ -237,8 +243,8 @@ func refresh() -> void:
 func _get_lists() -> Dictionary:
 	var deco: Array = []
 	var functional: Array = []
-	for index: int in placed.size():
-		var category: int = Housing.get_category(int((placed[index] as Dictionary)["item"]))
+	for index: int in placed_pieces.size():
+		var category: int = Housing.get_category(int((placed_pieces[index] as Dictionary)["item"]))
 		if category == Housing.CATEGORY_DECOR:
 			deco.append(index)
 		elif category >= 0:
@@ -314,7 +320,7 @@ func _update_cell(key: String, cell: int, index: int, list: Array) -> void:
 		item_id = int((stored[index] as Array)[0])
 		count = int((stored[index] as Array)[1])
 	else:
-		item_id = int((placed[int(list[index])] as Dictionary)["item"])
+		item_id = int((placed_pieces[int(list[index])] as Dictionary)["item"])
 	var icon: SpriteData = ItemSlot.get_icon(item_id)
 	var icon_rect: TextureRect = cell_node.get_node(^"Icon")
 	icon_rect.visible = icon != null
@@ -349,7 +355,7 @@ func _update_count(digits: Control, count: int) -> void:
 func _update_counts(lists: Dictionary) -> void:
 	var category_counts: Array[int] = [(lists["deco"] as Array).size(), 0, 0, 0]
 	for index: int in lists["functional"]:
-		category_counts[Housing.get_category(int((placed[index] as Dictionary)["item"]))] += 1
+		category_counts[Housing.get_category(int((placed_pieces[index] as Dictionary)["item"]))] += 1
 	_set_right_text(
 		get_node(DECO_COUNT),
 		"%d/%d" % [category_counts[0], int(limits[0])],
@@ -381,10 +387,20 @@ func _on_delete(key: String, cell: int) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
+	if drag_to(motion):
+		accept_event()
+		return
 	if motion != null:
 		_update_tip(motion.position)
 	var click := event as InputEventMouseButton
-	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
+	if click == null or click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	end_drag()
+	if not click.pressed:
+		accept_event()
+		return
+	if try_start_drag(click.position):
+		accept_event()
 		return
 	var lists: Dictionary = _get_lists()
 	for key: String in _grids:
@@ -422,7 +438,7 @@ func _update_tip(at: Vector2) -> void:
 				item_id = (
 					int((stored[index] as Array)[0])
 					if key == "stored"
-					else int((placed[int((lists[key] as Array)[index])] as Dictionary)["item"])
+					else int((placed_pieces[int((lists[key] as Array)[index])] as Dictionary)["item"])
 				)
 	var host: Control = get_parent_control()
 	if host == null:

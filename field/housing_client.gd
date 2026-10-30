@@ -48,7 +48,7 @@ const SEAT_ACTIONS: Dictionary[int, StringName] = { MoveAction.PRONE: &"prone", 
 const MAILBOXES: Array[int] = [237, 433]
 
 ## The house the character is in ({} elsewhere): "owner", "home_name", "resident_name", "town", "access", "likes",
-## "is_owner", "limits".
+## "is_owner", "limits", "pet".
 var house: Dictionary = { }
 var pieces: Array = []
 var _layer: Node2D
@@ -79,6 +79,11 @@ func is_owner() -> bool:
 	return bool(house.get("is_owner", false))
 
 
+## Whether pets roam freely here: a house whose PET BEHAVIOR is Roam Freely (housing.md 11).
+func is_pet_roaming() -> bool:
+	return int(house.get("pet", Housing.PET_DEFAULT)) == Housing.PET_ROAM
+
+
 ## A map change: the house (and its furniture) goes; the new map's info comes again if it is one.
 func on_map_left() -> void:
 	_end_visit()
@@ -105,6 +110,9 @@ func _on_housing_event(message: Dictionary) -> void:
 		Housing.EVENT_HOUSE_INFO:
 			house = (message.get("house", { }) as Dictionary).duplicate(true)
 			_refresh_post_box()
+			# An expansion comes back as new house info: Home Decoration shows the new limits at once.
+			if editor != null and editor.active:
+				editor.refresh_window()
 		Housing.EVENT_LAYOUT:
 			pieces = (message.get("pieces", []) as Array).duplicate(true)
 			if editor != null and editor.active:

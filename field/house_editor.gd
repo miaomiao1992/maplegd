@@ -303,7 +303,7 @@ func _select(index: int) -> void:
 		if layer != null:
 			layer.add_child(_panel)
 		_place_panel()
-	_refresh_window()
+	refresh_window()
 
 
 func _place_panel() -> void:
@@ -412,7 +412,8 @@ func _refresh() -> void:
 	_select(_selected if _selected < working.size() else -1)
 
 
-func _refresh_window() -> void:
+## Shows the stored furniture, the working layout and the house's current limits (again after an expansion).
+func refresh_window() -> void:
 	if is_instance_valid(_window):
 		_window.set_contents(get_stored(), working, _housing.house.get("limits", Housing.START_LIMITS), _selected)
 
