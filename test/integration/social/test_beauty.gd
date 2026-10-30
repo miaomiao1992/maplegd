@@ -141,6 +141,15 @@ func test_films_in_a_row_both_open_a_slot() -> void:
 	assert_eq(int(ServerBeautyAlbum.get_album(styler.character)["0"]["open"]), 5)
 
 
+## A film's description shows its tab's open slots in place of "%d" (the user, 2026-10-30).
+func test_a_film_description_shows_the_open_slots() -> void:
+	BeautyAlbum.remember_open_counts({ "0": { "open": 7 } })
+	assert_eq(BeautyAlbum.fill_film_text(5553000, "(currently: %d slots)"), "(currently: 7 slots)")
+	assert_eq(BeautyAlbum.fill_film_text(5552000, "(currently: %d slots)"), "(currently: 3 slots)", "face: the free 3")
+	assert_eq(BeautyAlbum.fill_film_text(2000000, "%d"), "%d", "other items as they are")
+	BeautyAlbum.remember_open_counts({ })
+
+
 ## Ms. Tan: her greeting (Next), the skin choice dialog without the current
 ## skin, then the coupon is used and the result shows before / after.
 func test_the_skin_care_salon_changes_the_skin_for_a_coupon() -> void:

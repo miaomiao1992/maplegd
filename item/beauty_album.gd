@@ -25,3 +25,19 @@ const FILMS_FULL: int = 6244
 const NO_ITEM: int = 6246
 const TOO_SOON: int = 261
 const FILM_USED: int = 6248
+
+## The client's open slot count per tab, from the last album message (the films' descriptions show it).
+static var open_counts: Array[int] = [FREE_SLOTS, FREE_SLOTS, FREE_SLOTS]
+
+
+## Keeps the open counts of [param album] (the album message's tabs).
+static func remember_open_counts(album: Dictionary) -> void:
+	for tab: int in TABS.size():
+		open_counts[tab] = maxi(FREE_SLOTS, int((album.get(str(tab), { }) as Dictionary).get("open", FREE_SLOTS)))
+
+
+## A film's description with its tab's open count in place of "%d" ("currently: %d slots"); other text as it is.
+static func fill_film_text(item_id: int, text: String) -> String:
+	if not FILMS.has(item_id):
+		return text
+	return text.replace("%d", str(open_counts[FILMS[item_id]]))

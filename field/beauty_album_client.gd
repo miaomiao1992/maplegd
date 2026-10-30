@@ -62,6 +62,7 @@ func register(router: MessageRouter) -> void:
 ## The album (on entering, after every request) and the request's result.
 func _on_album_state(message: Dictionary) -> void:
 	album = (message.get("album", { }) as Dictionary).duplicate(true)
+	BeautyAlbum.remember_open_counts(album)
 	_refresh()
 	var result: int = int(message.get("result", 0))
 	if result == BeautyAlbum.TOO_SOON:

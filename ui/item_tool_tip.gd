@@ -622,7 +622,7 @@ func _lay_out_item(name_text: String) -> void:
 	var name_width: float = _title_font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	var width: float = ITEM_MIN_WIDTH + maxf(0.0, name_width - ITEM_NAME_ROOM)
 	_description.clear()
-	var text: String = item.description
+	var text: String = BeautyAlbum.fill_film_text(item.id, item.description)
 	var wrap_width: float = width - ITEM_DESCRIPTION_MARGIN - ITEM_DESCRIPTION.x
 	var dead: bool = pet != null and not instance.is_empty() and Pets.is_dead(instance)
 	_until = get_usable_until(instance) if pet == null else ""
