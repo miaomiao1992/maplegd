@@ -23,13 +23,25 @@ var world_viewport: SubViewport
 ## The game's cursor (null headless).
 var cursor: GameCursor
 
+## When Enter (either one) last went down (Time.get_ticks_msec), polled every frame before the scene's nodes, so a
+## press a window took still counts ([method NoticeDialog.answers_held_enter]).
+var enter_down_ms: int = 0
+
 var _view: TextureRect
 var _quitting: bool = false
+var _enter_held: bool = false
 
 
 ## The autoload, or null where it isn't loaded.
 static func of(node: Node) -> ScreenScalerNode:
 	return node.get_node_or_null(^"/root/ScreenScaler") as ScreenScalerNode
+
+
+func _process(_delta: float) -> void:
+	var held: bool = Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)
+	if held and not _enter_held:
+		enter_down_ms = Time.get_ticks_msec()
+	_enter_held = held
 
 
 func _ready() -> void:

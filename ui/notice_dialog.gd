@@ -93,15 +93,22 @@ func _ready() -> void:
 	var cancel: TextureButton = get_node_or_null(CANCEL)
 	if cancel != null:
 		cancel.pressed.connect(_close.bind(false))
-	get_tree().process_frame.connect(_take_held_enter, CONNECT_ONE_SHOT)
 
 
-## Enter already held when the popup appears answers it on the next frame, so it shows for about a tick (the client
-## reads the key's state, not a new press; the user, live 2026-10-29: e.g. holding Enter through "Are you sure you
-## want to sell it?").
-func _take_held_enter() -> void:
-	if is_inside_tree() and (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)):
+## A held Enter answers the popup once the client's key repeat runs ([constant KeyRouter.REPEAT_DELAY_MS] after the
+## press): holding Enter through "Are you sure you want to sell it?" shows it for about a tick (the user, live
+## 2026-10-29), but a short press that closed one notice leaves the next open (the user, 2026-10-30).
+func _process(_delta: float) -> void:
+	if answers_held_enter(self):
 		_close(true)
+
+
+## Whether Enter is held and has been past the repeat delay (from [member ScreenScalerNode.enter_down_ms]).
+static func answers_held_enter(node: Node) -> bool:
+	if not (Input.is_key_pressed(KEY_ENTER) or Input.is_key_pressed(KEY_KP_ENTER)):
+		return false
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(node)
+	return scaler != null and Time.get_ticks_msec() - scaler.enter_down_ms >= KeyRouter.REPEAT_DELAY_MS
 
 
 ## Lays [param text] out: its lines (broken at its line breaks and at [constant WRAP_WIDTH]), the window's height,

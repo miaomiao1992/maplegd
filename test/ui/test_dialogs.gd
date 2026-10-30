@@ -116,14 +116,24 @@ func test_quest_complete_notice_texts() -> void:
 	assert_has(texts, "Quest Complete!")
 
 
-## Enter held as a yes / no popup appears answers Yes on the next frame (the user, live 2026-10-29).
-func test_held_enter_answers_a_question_at_once() -> void:
+## Enter held past the key repeat delay as a yes / no popup appears answers Yes on the next frame (the user, live
+## 2026-10-29); one pressed just now leaves it open (the user, 2026-10-30: a short press closed two notices).
+func test_held_enter_answers_a_question_after_the_repeat_delay() -> void:
+	assert_eq(await _answers_with_enter_held_for(KeyRouter.REPEAT_DELAY_MS + 100), [true], "held long: answered Yes")
+	assert_eq(await _answers_with_enter_held_for(0), [], "just pressed: still open")
+
+
+## The answers a yes / no popup gets within two frames while Enter has been held [param held_ms].
+func _answers_with_enter_held_for(held_ms: int) -> Array:
 	var held := InputEventKey.new()
 	held.keycode = KEY_ENTER
 	held.physical_keycode = KEY_ENTER
 	held.pressed = true
 	Input.parse_input_event(held)
 	Input.flush_buffered_events()
+	await wait_process_frames(1)
+	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
+	scaler.enter_down_ms = Time.get_ticks_msec() - held_ms
 	var dialog: NoticeDialog = NoticeDialog.ask_yes_no(ShopWindow.SELL_CONFIRM)
 	var answers: Array = []
 	dialog.answered.connect(answers.append)
@@ -133,5 +143,5 @@ func test_held_enter_answers_a_question_at_once() -> void:
 	released.pressed = false
 	Input.parse_input_event(released)
 	Input.flush_buffered_events()
-	assert_eq(answers, [true], "answered Yes")
-	assert_false(is_instance_valid(dialog) and dialog.is_inside_tree() and not dialog.is_queued_for_deletion())
+	await wait_process_frames(1)
+	return answers
