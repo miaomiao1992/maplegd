@@ -9,6 +9,8 @@
 ## keeps its parallax and scrolls the same way. Tiled axes repeat every cx/cy pixels (the sprite size when 0).
 ## CW measures the parallax from the view center the back was built at (decomp/spec/map-rendering.md 8); the
 ## clone takes that as 0 (the RE's recommendation, pending a live check), which is v83's absolute form.
+## Frame 0's motion keys ("moveType" ...) move the back like an object's (map-rendering.md 3): the Florina Beach and
+## login birds bob up and down (the user, live 2026-10-30).
 class_name MapBackground
 extends Node2D
 
@@ -27,6 +29,9 @@ var sprite: SpriteData
 var player: SpriteAnimationPlayer
 
 var _start_ms: int = 0
+var _motion: MapObject.Motion = MapObject.Motion.NONE
+var _move_size := Vector2i(MapObject.DEFAULT_MOVE_SIZE, MapObject.DEFAULT_MOVE_SIZE)
+var _move_period_ms: int = MapObject.DEFAULT_MOVE_PERIOD_MS
 
 
 func _ready() -> void:
@@ -73,6 +78,8 @@ func _draw() -> void:
 			_scroll_offset(speed) if data.flow_x != 0 else 0,
 			_scroll_offset(speed) if data.flow_y != 0 else 0,
 		)
+	if _motion != MapObject.Motion.NONE and not Engine.is_editor_hint():
+		top_left += MapObject.get_motion_offset(_motion, _move_size, _move_period_ms, _get_time_ms() - _start_ms)
 	# The frame's a0 / a1 fade, lowered by 255 − the back's own "a" (map-rendering.md 7), under the whole back's alpha.
 	var lowered: int = 255 - data.alpha
 	var fade := Color(
@@ -184,6 +191,7 @@ func _update_sprite() -> void:
 		player.queue_free()
 		player = null
 	sprite = null
+	_motion = MapObject.Motion.NONE
 	MapScene.use_assets_of(self)
 	var background_set: MapBackgroundSetData = (
 		Assets.background_set(data.background_set_name)
@@ -203,7 +211,24 @@ func _update_sprite() -> void:
 	else:
 		sprite = background_set.get_sprite(data.number)
 		material = MapBlend.material_for(sprite.properties if sprite != null else { })
+	_read_motion()
 	queue_redraw()
+
+
+## Reads the motion keys from frame 0 (the sprite, or the animation's first frame).
+func _read_motion() -> void:
+	var first: SpriteData = sprite
+	if player != null and player.animation != null and not player.animation.frames.is_empty():
+		first = player.animation.frames[0]
+	_motion = MapObject.Motion.NONE
+	if first == null:
+		return
+	_motion = int(first.get_property("moveType", MapObject.Motion.NONE)) as MapObject.Motion
+	_move_size = Vector2i(
+		int(first.get_property("moveW", MapObject.DEFAULT_MOVE_SIZE)),
+		int(first.get_property("moveH", MapObject.DEFAULT_MOVE_SIZE)),
+	)
+	_move_period_ms = int(first.get_property("moveP", MapObject.DEFAULT_MOVE_PERIOD_MS))
 
 
 ## The game clock's time; the editor (without one) uses real time.
