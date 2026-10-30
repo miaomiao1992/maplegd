@@ -385,3 +385,13 @@ func test_pet_equip_speed_counts() -> void:
 	assert_eq(stats.total_speed, 120)
 	stats.compute_worn({ })
 	assert_eq(stats.total_speed, 100, "gone once taken off")
+
+
+## Fame stays between -30,000 and 30,000 (the user, 2026-10-30).
+func test_fame_is_capped() -> void:
+	var stats := CharacterStats.new()
+	stats.fame = 30000
+	stats.fame += 1
+	assert_eq(stats.fame, 30000)
+	stats.fame = -40000
+	assert_eq(stats.fame, -30000)

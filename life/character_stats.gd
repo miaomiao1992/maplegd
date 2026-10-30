@@ -112,6 +112,10 @@ const DATA_KEYS: Array[String] = [
 	"ap_max_mp",
 ]
 
+## Fame's bounds (the user, 2026-10-30; v83 servers kept it in a short).
+const MIN_FAME: int = -30000
+const MAX_FAME: int = 30000
+
 ## The character's name (shown on the status bar and the name tag).
 @export var character_name: String = ""
 @export var level: int = 1
@@ -137,8 +141,11 @@ const DATA_KEYS: Array[String] = [
 @export var hp_mp_ap: int = 0
 @export var ap_max_hp: int = 0
 @export var ap_max_mp: int = 0
-## Fame (shown in the stat window; nothing raises it yet).
-@export var fame: int = 0
+## Fame, kept between [constant MIN_FAME] and [constant MAX_FAME] (the user, 2026-10-30).
+@export var fame: int = 0:
+	set(value):
+		fame = clampi(value, MIN_FAME, MAX_FAME)
+
 ## 0 male, 1 female (equipment's gender rule; the clone's characters are male for now).
 @export var gender: int = 0
 ## The worn equipment's own stats by item id (item instances: their "inc" values); a part missing here counts
