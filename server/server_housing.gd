@@ -98,7 +98,7 @@ func buy(session: ClientSession, town: int) -> bool:
 		"start": int(GameServer.get_unix_time()),
 		"access": Housing.ACCESS_OPEN,
 		"password": "",
-		"pet": 0,
+		"pet": Housing.PET_DEFAULT,
 		"likes": 0,
 		"liked": { },
 		"layout": [],
@@ -125,10 +125,15 @@ func relinquish(session: ClientSession) -> int:
 	return Housing.RESULT_OK
 
 
+## The town of [param session]'s account's house, 0 without one.
+func get_house_town(session: ClientSession) -> int:
+	return int(get_house(get_owner_key(session)).get("town", 0))
+
+
 ## Tells [param session]'s client the town of the account's house (0 without one): its house portal shows only
 ## there (the user, live 2026-10-28).
 func send_home_town(session: ClientSession) -> void:
-	var town: int = int(get_house(get_owner_key(session)).get("town", 0))
+	var town: int = get_house_town(session)
 	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_HOME_TOWN, { "town": town }))
 
 
@@ -250,17 +255,7 @@ func on_enter(session: ClientSession) -> void:
 	if house.is_empty():
 		return
 	var owner: int = int(house["owner"])
-	var info: Dictionary = {
-		"owner": owner,
-		"home_name": house["home_name"],
-		"resident_name": house["resident_name"],
-		"town": house["town"],
-		"access": house["access"],
-		"likes": house["likes"],
-		"badge": get_badge(house),
-		"is_owner": owner == get_owner_key(session),
-		"limits": Housing.get_limits(house),
-	}
+	var info: Dictionary = get_info(house, owner == get_owner_key(session))
 	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_HOUSE_INFO, { "house": info }))
 	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_LAYOUT, { "pieces": house["layout"] }))
 	for serial: Variant in session.field.furniture_state:
@@ -277,6 +272,23 @@ func on_enter(session: ClientSession) -> void:
 					{ "character_id": other.character.id, "state": true },
 				)
 			)
+
+
+## The house info a character in [param house] gets ([param is_owner]: whether it is the owner's): the names, town,
+## access, likes, badge, limits and the pets' behavior (Roam Freely lets the pets in it wander).
+func get_info(house: Dictionary, is_owner: bool) -> Dictionary:
+	return {
+		"owner": house["owner"],
+		"home_name": house["home_name"],
+		"resident_name": house["resident_name"],
+		"town": house["town"],
+		"access": house["access"],
+		"likes": house["likes"],
+		"badge": get_badge(house),
+		"is_owner": is_owner,
+		"limits": Housing.get_limits(house),
+		"pet": int(house.get("pet", Housing.PET_DEFAULT)),
+	}
 
 
 ## A character left a house field (a map change or a disconnect): it stands up from any seat and stops decorating.
@@ -405,22 +417,7 @@ func _like(session: ClientSession) -> void:
 				on_enter(other)
 			else:
 				other.send_to_client(
-					HousingPackets.housing_event(
-						Housing.EVENT_HOUSE_INFO,
-						{
-							"house": {
-								"owner": house["owner"],
-								"home_name": house["home_name"],
-								"resident_name": house["resident_name"],
-								"town": house["town"],
-								"access": house["access"],
-								"likes": house["likes"],
-								"badge": get_badge(house),
-								"is_owner": false,
-								"limits": Housing.get_limits(house),
-							}
-						},
-					)
+					HousingPackets.housing_event(Housing.EVENT_HOUSE_INFO, { "house": get_info(house, false) })
 				)
 
 
@@ -452,7 +449,7 @@ func _save_management(session: ClientSession, message: Dictionary) -> void:
 	house["password"] = password if access == Housing.ACCESS_PASSWORD else str(house["password"])
 	house["resident_id"] = resident_id
 	house["resident_name"] = resident_name
-	house["pet"] = clampi(int(message.get("pet", house["pet"])), 0, 1)
+	house["pet"] = clampi(int(message.get("pet", house["pet"])), Housing.PET_DEFAULT, Housing.PET_ROAM)
 	save(int(house["owner"]))
 	_result(session, Housing.RESULT_OK)
 	for other: ClientSession in session.field.sessions:

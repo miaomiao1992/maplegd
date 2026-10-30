@@ -244,3 +244,68 @@ func test_walking_npc_chunk_runs_until_ready() -> void:
 	npc.simulate_chunk()
 	assert_lte(npc.path.time_ms, NpcMovementController.MAX_CHUNK_TICKS * 30)
 	assert_true(npc.path.time_ms >= MovePath.FLUSH_MS or npc.path.time_ms == 0)
+
+
+## Roam Freely (a house's PET BEHAVIOR): the pet leaves its standing owner and wanders its platform, resting
+## (idle or jumping in place) between targets, never off its ledges.
+func test_a_roaming_pet_wanders_away_from_a_still_owner() -> void:
+	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
+	var pet: PetMovementController = _pet_for(pet_owner)
+	pet.roaming = true
+	pet.random.seed = 7
+	var run: Vector2 = PetMovementController._get_run_range(_ground(150))
+	var farthest: float = 0.0
+	var states: Dictionary = { }
+	for tick: int in 1000:
+		pet_owner.work(Helpers.TICK_MS)
+		pet.work(Helpers.TICK_MS)
+		farthest = maxf(farthest, absf(pet.x - pet_owner.x))
+		states[pet.roam_state] = true
+		if pet.foothold != null:
+			assert_eq(
+				PetMovementController._get_run_start(pet.foothold),
+				PetMovementController._get_run_start(_ground(150)),
+				"stays on its platform",
+			)
+			assert_between(pet.x, run.x, run.y)
+	assert_gt(farthest, 100.0, "it wandered off (following stops within 100 px)")
+	assert_true(states.has(PetMovementController.RoamState.WALK), "walked")
+	assert_true(states.has(PetMovementController.RoamState.IDLE), "idled")
+
+
+## A roaming pet comes back by a warp once its owner has been over 1000 px away for 5 s (follow/maxDist, graceTime),
+## not at once like a following pet.
+func test_a_roaming_pet_is_called_back_after_the_grace_time() -> void:
+	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
+	var pet: PetMovementController = _pet_for(pet_owner)
+	pet.roaming = true
+	pet.random.seed = 7
+	var warps: Array = [0]
+	pet.warped.connect(
+		func() -> void:
+			warps[0] += 1,
+	)
+	# Far enough that walking toward the owner can't bring the pet within 1000 px in 5 s.
+	var far: Foothold = _ground(173)
+	pet_owner.place(3398, far.height_at(3398), 0.0, 0.0, 0, far)
+	var grace_ticks: int = ceili(float(PetMovementController.ROAM_FOLLOW_GRACE_MS) / Helpers.TICK_MS)
+	for tick: int in grace_ticks - 1:
+		pet.work(Helpers.TICK_MS)
+	assert_eq(warps[0], 0, "still roaming")
+	for tick: int in 2:
+		pet.work(Helpers.TICK_MS)
+	assert_eq(warps[0], 1)
+	assert_eq(pet.x, 3398.0)
+
+
+## Leaving a Roam Freely house (roaming off) makes it a following pet again.
+func test_a_pet_follows_again_once_roaming_ends() -> void:
+	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
+	var pet: PetMovementController = _pet_for(pet_owner)
+	pet.roaming = true
+	pet.random.seed = 7
+	_run_both(pet_owner, pet, 300)
+	pet.roaming = false
+	_run_both(pet_owner, pet, 120, 1)
+	assert_eq(pet.roam_state, PetMovementController.RoamState.PICK)
+	assert_lt(absf(pet.x - pet_owner.x), 200.0, "back by its owner")

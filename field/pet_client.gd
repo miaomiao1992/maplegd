@@ -498,10 +498,13 @@ func on_map_left() -> void:
 	_pick_retry_ms.clear()
 
 
-## One logic tick (after the player's): the local pet follows and picks up; every pet plays its action.
+## One logic tick (after the player's): the local pet follows (or roams) and picks up; every pet plays its action.
 func tick(elapsed_ms: int, now_ms: int) -> void:
 	_now_ms = now_ms
 	if local_view != null and _controller != null:
+		# In a house set to Roam Freely the pet wanders on its own (housing.md 11).
+		_controller.roaming = field.housing_client != null and field.housing_client.is_pet_roaming()
+		_controller.hungry = local_view.hungry
 		_controller.work(elapsed_ms)
 		_stood_ms = _stood_ms + elapsed_ms if MoveAction.get_action(_controller.move_action) == MoveAction.STAND else 0
 		_pick_drop_target(now_ms)

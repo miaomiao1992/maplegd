@@ -428,3 +428,75 @@ func test_a_like_the_next_day_counts_again() -> void:
 	request(guest, Housing.LIKE)
 	assert_eq(int(housing().get_house(owner_key())["likes"]), 2, "past midnight UTC")
 	assert_eq(guest.character.social["house_like_day"], "2026-10-27")
+
+
+## Kerning City's house portal (in10, individual/housingTownID 2) works like Henesys's for a Kerning house.
+func test_the_kerning_house_portal_leads_into_a_kerning_house() -> void:
+	var kerner: ClientSession = harness.join("Kerner", 10003000, Social.stats("Kerner", 10, 20000), [], { }, 0)
+	Social.drain(harness, [kerner])
+	ServerCitizenship.set_town(
+		kerner,
+		Citizenship.KERNING,
+		{ "state": Citizenship.ACTIVE, "grade": 2, "contribution": 0 },
+	)
+	assert_true(housing().buy(kerner, Citizenship.KERNING), "bought")
+	var told: Dictionary = Social.event(harness.step(kerner), EVENT, Housing.EVENT_HOME_TOWN)
+	assert_eq(int(told.get("town", -1)), Citizenship.KERNING)
+	var portal: PortalData = kerner.field.data.find_portal("in10")
+	assert_eq(Housing.get_portal_town(portal), Citizenship.KERNING)
+	harness.send(kerner, TransferPackets.transfer_field("in10", portal.x, portal.y))
+	var moved: Dictionary = Harness.first_op(harness.step(kerner), Packet.SET_FIELD)
+	assert_between(int(moved.get("map_id", 0)), 88001000, 88001999, "into the house")
+
+
+## Roam Freely reaches everyone in the house: the house info carries the pets' behavior, again after a save.
+func test_the_pet_behavior_goes_out_with_the_house_info() -> void:
+	buy_house()
+	var entry: Array[Dictionary] = go_in(owner_session, owner_key())
+	var info: Dictionary = Social.event(entry, EVENT, Housing.EVENT_HOUSE_INFO)["house"]
+	assert_eq(int(info["pet"]), Housing.PET_DEFAULT)
+	go_in(guest, owner_key())
+	Social.drain(harness, [owner_session, guest])
+	request(owner_session, Housing.MANAGE_SAVE, { "pet": Housing.PET_ROAM })
+	var seen: Dictionary = Social.event(Harness.take(guest), EVENT, Housing.EVENT_HOUSE_INFO)
+	assert_eq(int(seen["house"]["pet"]), Housing.PET_ROAM, "the visitor's client hears it too")
+
+
+## An expansion (the registrar's dialog from Home Decoration's +) answers with the house info and its new limits
+## (the client's Home Decoration redraws from it).
+func test_an_expansion_sends_the_new_limits() -> void:
+	buy_house()
+	make_citizen(owner_session, 3)
+	go_in(owner_session, owner_key())
+	Social.drain(harness, [owner_session, guest])
+	request(owner_session, Housing.EXPAND, { "category": Housing.CATEGORY_DECOR })
+	harness.send(owner_session, NpcPackets.npc_dialog_reply(NpcDialogs.YES_NO, NpcDialogs.YES))
+	var info: Dictionary = Social.event(harness.step(owner_session), EVENT, Housing.EVENT_HOUSE_INFO)
+	assert_eq(info["house"]["limits"], [16, 0, 0, 0])
+
+
+## CW keeps the house in the active town: the clerk refuses a transfer away from it ("House exists in the user's
+## current town - cannot inactivate."), so the house portal never ends up in a town the character left.
+func test_the_house_town_cannot_be_left() -> void:
+	buy_house()
+	owner_session.character.stats.level = 30
+	var clerk := CitizenClerkScript.new()
+	clerk.town = Citizenship.KERNING
+	ServerNpcs.run_script(harness.server, owner_session, clerk, 425)
+	var refusal: Dictionary = Harness.first_op(Harness.take(owner_session), Packet.NPC_DIALOG)
+	assert_true(str(refusal.get("text", "")).contains("Relinquish your house"))
+	assert_eq(ServerCitizenship.get_active_town(owner_session.character), Citizenship.HENESYS, "still Henesys")
+
+
+## The user's case: renouncing the house's town (Henesys) is refused while the house is there, so the house can't be
+## stranded in a town the character left (where its portal would never show again).
+func test_the_house_town_cannot_be_renounced() -> void:
+	buy_house()
+	var clerk := CitizenClerkScript.new()
+	clerk.town = Citizenship.HENESYS
+	ServerNpcs.run_script(harness.server, owner_session, clerk, 229)
+	Harness.take(owner_session)
+	harness.send(owner_session, NpcPackets.npc_dialog_reply(NpcDialogs.ASK_MENU, 1))
+	var refusal: Dictionary = Harness.first_op(harness.step(owner_session), Packet.NPC_DIALOG)
+	assert_true(str(refusal.get("text", "")).contains("Relinquish your house"))
+	assert_eq(ServerCitizenship.get_active_town(owner_session.character), Citizenship.HENESYS, "still Henesys")

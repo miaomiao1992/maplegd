@@ -1,8 +1,11 @@
 ## The citizenship town clerks (Arthur 229 Henesys, Roxy 425 Kerning City; characters.md "Citizenship" 5, 9): the
 ## oath for a newcomer, the transfer from the other town (free: the old one freezes), the reactivation of a town left
 ## before (for [constant ServerCitizenship.REACTIVATION_FEE]), the promotion once the level and contribution allow
-## it, and the renunciation. Each goes through the contract dialog, then its result. CW's clerk lines are
-## server-side: the menu and refusals are stand-ins (TODO_DIALOG).
+## it, and the renunciation. Each goes through the contract dialog, then its result. A transfer, reactivation or
+## renunciation that would leave the active town is refused while the account's house is in it (CW's server: "House
+## exists in the user's current town - cannot inactivate.", the GM command's text at 0x1420F4A60): the house and its
+## portal belong to the active town. CW's clerk lines are server-side: the menu and refusals are stand-ins
+## (TODO_DIALOG).
 class_name CitizenClerkScript
 extends NpcScript
 
@@ -16,6 +19,9 @@ const TOP_GRADE: String = "You already hold the highest grade. Thank you for eve
 const NO_FEE: String = "You need %s mesos to reactivate your citizenship."
 ## The clerk's line after a signed contract (CW's is server-side; a stand-in).
 const WELCOME: String = "Welcome, citizen of %s! May your deeds bring honor to our town."
+const HOUSE_HELD: String = (
+	"You own a house in %s, so you can't leave its citizenship. Relinquish your house at the housing registrar first."
+)
 
 ## The clerk's town ([constant Citizenship.HENESYS] or [constant Citizenship.KERNING]).
 var town: int = 0
@@ -31,6 +37,8 @@ func talk() -> void:
 		return
 	if active == town:
 		await _serve_citizen(record)
+		return
+	if await _is_held_by_house(active):
 		return
 	if int(record["state"]) != Citizenship.NEVER:
 		if get_mesos() < ServerCitizenship.REACTIVATION_FEE:
@@ -48,6 +56,15 @@ func talk() -> void:
 		return
 	if await contract(Citizenship.CONTRACT_OATH, { "town": town }) == YES:
 		await _welcome(ServerCitizenship.join(session, town, false))
+
+
+## Whether the account's house in [param active] (the active town, 0 for none) keeps the character from leaving it:
+## then the clerk says so.
+func _is_held_by_house(active: int) -> bool:
+	if active == 0 or server.get_housing().get_house_town(session) != active:
+		return false
+	await say(todo(HOUSE_HELD % Citizenship.TOWN_NAMES[active]))
+	return true
 
 
 ## A signed oath / transfer / reactivation ([param joined]): the stamp, then the clerk's welcome line once the
@@ -83,6 +100,8 @@ func _serve_citizen(record: Dictionary) -> void:
 		if await contract(Citizenship.CONTRACT_GRADE_UPDATE, { "town": town, "grade": grade + 1 }) == YES:
 			contract_result(ServerCitizenship.promote(server, session))
 	elif choice == 1:
+		if await _is_held_by_house(town):
+			return
 		if await contract(Citizenship.CONTRACT_RENUNCIATION, { "town": town, "grade": grade }) == YES:
 			ServerCitizenship.renounce(session)
 			contract_result(true)

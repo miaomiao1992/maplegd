@@ -8,6 +8,9 @@ extends RefCounted
 const ACCESS_LOCKED: int = 0
 const ACCESS_PASSWORD: int = 1
 const ACCESS_OPEN: int = 2
+## The house's PET BEHAVIOR (Home Management): pets follow their owners, or roam the house freely.
+const PET_DEFAULT: int = 0
+const PET_ROAM: int = 1
 ## The furniture categories (0 decor 300xxxx, 1 storage 302xxxx, 2 training 304xxxx, 3 crafting 303xxxx): a new
 ## house's limits (live: 14 decor, no functional slots), raised by the registrar's expansions ([constant EXPANSIONS]),
 ## at most 120 pieces in all.
