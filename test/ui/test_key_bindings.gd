@@ -110,3 +110,27 @@ func test_quick_slot_item_shows_its_cooldown() -> void:
 			return digit.visible,
 	).size()
 	assert_eq(shown, 2, "two seconds digits")
+
+
+## Hovering a quick slot shows its skill's or item's tooltip, and leaving hides it (the user, live 2026-10-30).
+func test_quick_slot_shows_tool_tips() -> void:
+	var window: QuickSlotWindow = await _open_quick_slot(false)
+	var layer: Control = add_child_autofree(UiFixtures.make_screen())
+	window.tool_tip_layer = layer
+	var first: KeySlot = window.get_node(QuickSlotWindow.SLOTS).get_child(0)
+	var second: KeySlot = window.get_node(QuickSlotWindow.SLOTS).get_child(1)
+	var map: KeyMapData = window.settings.get_active()
+	map.bindings[window.call(&"_get_code_at", first.position + Vector2(5, 5))] = [KeyMapData.Type.SKILL, 1001000]
+	map.bindings[window.call(&"_get_code_at", second.position + Vector2(5, 5))] = [KeyMapData.Type.ITEM, 2000000]
+	var motion := InputEventMouseMotion.new()
+	motion.position = first.position + Vector2(5, 5)
+	window.call(&"_gui_input", motion)
+	assert_is(layer.get_child(0), SkillToolTip, "the skill's")
+	motion.position = second.position + Vector2(5, 5)
+	window.call(&"_gui_input", motion)
+	await wait_process_frames(1)
+	assert_eq(layer.get_child_count(), 1)
+	assert_is(layer.get_child(0), ItemToolTip, "the item's")
+	window.mouse_exited.emit()
+	await wait_process_frames(1)
+	assert_eq(layer.get_child_count(), 0, "gone on leaving")

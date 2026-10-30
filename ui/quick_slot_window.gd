@@ -66,6 +66,8 @@ const TRIGGER_NAMES: Dictionary[int, String] = { KeyMapData.PAD_LT_LAYER: "LT", 
 const TRIGGER_COLOR := UiColors.HIGHLIGHT
 const NO_TRIGGER: String = "-"
 const TRIGGER_FONT_SIZE: int = 12
+## A hovered slot's tooltip sits at the cursor + this, kept on the screen (as the skill window's).
+const TOOL_TIP_FROM_MOUSE := Vector2(0, 20)
 
 @export var layout: UiLayoutData
 var settings: KeySettingsData
@@ -82,6 +84,10 @@ var cross_style: bool = false
 var pad_layer: int = 0
 ## Shown (or sliding in).
 var shown: bool = true
+## Where the hovered slot's skill or item tooltip goes (the HUD's popups).
+var tool_tip_layer: Control
+var _tool_tip: Control
+var _tool_tip_binding: Array = []
 
 ## The slide's progress: 0 fully in, 1 fully out.
 var _slide: float = 0.0
@@ -161,6 +167,9 @@ func get_cursor_state(at: Vector2) -> int:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	mouse_exited.connect(_hide_tool_tip)
+	visibility_changed.connect(_hide_tool_tip)
+	tree_exiting.connect(_hide_tool_tip)
 	var key_bindings: UiLayoutData = Assets.ui_layout(KEY_BINDINGS_UI)
 	for slot: Node in get_node(SLOTS).get_children() + get_node(PAD_SLOTS).get_children():
 		if slot is KeySlot:
@@ -220,9 +229,14 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		_update_tool_tip(motion.position)
+		return
 	var button := event as InputEventMouseButton
 	if button == null:
 		return
+	_hide_tool_tip()
 	# Right-click (on button up) unbinds a filled slot at once.
 	if not button.pressed and button.button_index == MOUSE_BUTTON_RIGHT and not KeyDrag.is_carrying():
 		var code: int = _get_code_at(button.position)
@@ -408,3 +422,52 @@ func _get_trigger_point() -> Vector2:
 	var background: SpriteData = layout.get_canvas("layer:controller_background")
 	var corner: Vector2 = -Vector2(background.origin) if background != null else Vector2.ZERO
 	return corner + Vector2(layout.get_vector(TRIGGER_POINT))
+
+
+## Shows the tooltip of the skill or item bound to the slot under [param at] (the user, live 2026-10-30), at the
+## cursor; nothing while carrying a binding.
+func _update_tool_tip(at: Vector2) -> void:
+	var code: int = _get_code_at(at)
+	var binding: Array = _get_map().get_binding(code) if code >= 0 and not KeyDrag.is_carrying() else []
+	if binding != _tool_tip_binding:
+		_hide_tool_tip()
+		_tool_tip_binding = binding
+		_tool_tip = _make_tool_tip(binding)
+		if _tool_tip != null:
+			tool_tip_layer.add_child(_tool_tip)
+	if is_instance_valid(_tool_tip):
+		_place_tool_tip()
+
+
+func _make_tool_tip(binding: Array) -> Control:
+	if tool_tip_layer == null or binding.is_empty():
+		return null
+	match int(binding[0]):
+		KeyMapData.Type.SKILL:
+			var skill: SkillData = Assets.skill(int(binding[1]))
+			if skill != null:
+				var level: int = int(stats.skills.get(skill.id, 0)) if stats != null else 0
+				return SkillToolTip.show_skill(skill, level)
+		KeyMapData.Type.ITEM:
+			var item: ItemData = Assets.item(int(binding[1]))
+			if item != null:
+				return ItemToolTip.show_item(item, { }, stats)
+	return null
+
+
+## Puts the tooltip at the cursor + (0, 20), kept on the screen (CUIToolTip's clamp).
+func _place_tool_tip() -> void:
+	var screen: Vector2 = tool_tip_layer.get_viewport_rect().size
+	var at: Vector2 = tool_tip_layer.get_local_mouse_position() + TOOL_TIP_FROM_MOUSE
+	at = Vector2(
+		clampf(at.x, 0.0, maxf(screen.x - _tool_tip.size.x - 1.0, 0.0)),
+		clampf(at.y, 0.0, maxf(screen.y - _tool_tip.size.y - 1.0, 0.0)),
+	)
+	_tool_tip.position = at.floor()
+
+
+func _hide_tool_tip() -> void:
+	if is_instance_valid(_tool_tip):
+		_tool_tip.queue_free()
+	_tool_tip = null
+	_tool_tip_binding = []

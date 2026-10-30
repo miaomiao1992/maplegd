@@ -184,6 +184,7 @@ func add_quick_slot(
 	quick_slot.inventory = inventory
 	quick_slot.stats = stats
 	quick_slot.cooldowns = cooldowns
+	quick_slot.tool_tip_layer = _popups
 	if item_window != null:
 		quick_slot.item_cooldowns = item_window.cooldowns
 	_bar_layer.add_child(quick_slot)
