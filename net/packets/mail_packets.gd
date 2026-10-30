@@ -18,8 +18,9 @@ static func mail(mail_id: int, action: int) -> Dictionary:
 	return { "op": Packet.MAIL, "mail_id": mail_id, "action": action }
 
 
-static func mail_list(mails: Array[Dictionary], append: bool) -> Dictionary:
-	return { "op": Packet.MAIL_LIST, "mails": mails.duplicate(true), "append": append }
+## The list, or new mail to [param append]; [param open] also opens the Mailbox window (an NPC that opens it).
+static func mail_list(mails: Array[Dictionary], append: bool, open: bool = false) -> Dictionary:
+	return { "op": Packet.MAIL_LIST, "mails": mails.duplicate(true), "append": append, "open": open }
 
 
 static func mail_result(result: int, mail_id: int, sent_mail: Dictionary = { }) -> Dictionary:

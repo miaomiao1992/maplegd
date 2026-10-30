@@ -146,7 +146,8 @@
 "item_id": 2000000,
 "sender": "Maple Admin"
 }]),
-"op": 100134
+"op": 100134,
+"open": false
 }, 100134],
 "mail_result": [{
 "mail": {

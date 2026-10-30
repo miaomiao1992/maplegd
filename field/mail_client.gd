@@ -59,6 +59,8 @@ func _on_mail_list(message: Dictionary) -> void:
 	else:
 		mails = (message.get("mails", []) as Array).duplicate(true)
 	_refresh(append)
+	if bool(message.get("open", false)) and not is_instance_valid(_window):
+		toggle()
 
 
 func _refresh(keep_selection: bool) -> void:

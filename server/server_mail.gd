@@ -52,6 +52,11 @@ static func send_list(session: ClientSession) -> void:
 	session.send_to_client(MailPackets.mail_list(session.character.mail, false))
 
 
+## The whole list with the Mailbox window opened (Fredrick, the Store Banker; the user, live 2026-10-30).
+static func open(session: ClientSession) -> void:
+	session.send_to_client(MailPackets.mail_list(session.character.mail, false, true))
+
+
 ## A Mailbox request ([constant Packet.MAIL]: "mail_id", "action" claim / delete).
 static func handle(server: GameServer, session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character

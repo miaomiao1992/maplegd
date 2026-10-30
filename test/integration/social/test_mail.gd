@@ -5,6 +5,7 @@ extends "res://test/fixtures/cw_test.gd"
 
 const Social = preload("res://test/integration/social/social_helpers.gd")
 const Harness = preload("res://test/fixtures/server_harness.gd")
+const FieldHelpers = preload("res://test/integration/field/field_helpers.gd")
 
 var harness: Harness
 var ann: ClientSession
@@ -17,11 +18,7 @@ func before_each() -> void:
 
 
 func send_mail(mail_type: int, contents: Dictionary) -> int:
-	ServerMail.send(
-		ann.character,
-		ServerMail.make(mail_type, "Maple Admin", "Gift", "Enjoy", contents),
-		ann,
-	)
+	ServerMail.send(ann.character, ServerMail.make(mail_type, "Maple Admin", "Gift", "Enjoy", contents), ann)
 	return int(ann.character.mail[-1]["id"])
 
 
@@ -35,13 +32,7 @@ func mail_result(messages: Array[Dictionary]) -> int:
 
 
 func test_a_new_mail_record_has_every_field_and_lasts_30_days() -> void:
-	var mail: Dictionary = ServerMail.make(
-		Mail.TYPE_ITEM,
-		"Sender",
-		"Title",
-		"Body",
-		{ "item_id": 4000001 },
-	)
+	var mail: Dictionary = ServerMail.make(Mail.TYPE_ITEM, "Sender", "Title", "Body", { "item_id": 4000001 })
 	assert_eq(int(mail["expires"]) - int(mail["received"]), 30 * 24 * 60 * 60)
 	mail.erase("received")
 	mail.erase("expires")
@@ -158,3 +149,15 @@ func test_mail_dates_follow_the_server_clock() -> void:
 	var mail: Dictionary = ServerMail.make(Mail.TYPE_ITEM, "S", "T", "B", { }, 7)
 	assert_eq(int(mail["received"]), 1793030164)
 	assert_eq(int(mail["expires"]), 1793030164 + 7 * ServerMail.DAY_SECONDS)
+
+
+## Fredrick, the Store Banker, opens the Mailbox (the user, live 2026-10-30).
+func test_fredrick_opens_the_mailbox() -> void:
+	const FREE_MARKET_ENTRANCE: int = 80002000
+	const FREDRICK: int = 800008
+	var bob: ClientSession = harness.join("Bob", FREE_MARKET_ENTRANCE)
+	Harness.take(bob)
+	harness.send(bob, FieldHelpers.talk(FREE_MARKET_ENTRANCE, FREDRICK))
+	var listed: Dictionary = Harness.first_op(harness.step(bob), Packet.MAIL_LIST)
+	assert_true(bool(listed.get("open", false)), "the window opens")
+	assert_false(bool(listed["append"]), "with the whole list")
