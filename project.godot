@@ -36,7 +36,7 @@ mouse_cursor/stretch/scale_mode="fractional"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GDQuest_GDScript_formatter/plugin.cfg", "res://addons/data_browser/plugin.cfg", "res://addons/godot-sqlite/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/gut/plugin.cfg")
+enabled=PackedStringArray("res://addons/GDQuest_GDScript_formatter/plugin.cfg", "res://addons/compressed_export/plugin.cfg", "res://addons/data_browser/plugin.cfg", "res://addons/godot-sqlite/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/gut/plugin.cfg")
 
 [filesystem]
 
