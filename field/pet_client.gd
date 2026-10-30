@@ -502,8 +502,10 @@ func on_map_left() -> void:
 func tick(elapsed_ms: int, now_ms: int) -> void:
 	_now_ms = now_ms
 	if local_view != null and _controller != null:
-		# In a house set to Roam Freely the pet wanders on its own (housing.md 11).
-		_controller.roaming = field.housing_client != null and field.housing_client.is_pet_roaming()
+		# In a house set to Roam Freely the pet wanders on its own (pets.md "House roaming"); decorating, it stands.
+		var housing: HousingClient = field.housing_client
+		_controller.roaming = housing != null and housing.is_pet_roaming()
+		_controller.roam_paused = _controller.roaming and housing.is_decorating()
 		_controller.hungry = local_view.hungry
 		_controller.work(elapsed_ms)
 		_stood_ms = _stood_ms + elapsed_ms if MoveAction.get_action(_controller.move_action) == MoveAction.STAND else 0

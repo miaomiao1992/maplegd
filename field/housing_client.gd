@@ -46,6 +46,8 @@ const VISIT_GAP_MS: int = 1000
 const WAIT_CURSOR: int = 15
 const SEAT_ACTIONS: Dictionary[int, StringName] = { MoveAction.PRONE: &"prone", 10: &"sit" }
 const MAILBOXES: Array[int] = [237, 433]
+## A house map's info/fieldType.
+const HOUSE_FIELD_TYPE: int = 10
 
 ## The house the character is in ({} elsewhere): "owner", "home_name", "resident_name", "town", "access", "likes",
 ## "is_owner", "limits", "pet".
@@ -79,9 +81,18 @@ func is_owner() -> bool:
 	return bool(house.get("is_owner", false))
 
 
-## Whether pets roam freely here: a house whose PET BEHAVIOR is Roam Freely (housing.md 11).
+## Whether pets roam freely here (pets.md "House roaming" 1, 0x141F5AAF0): a house map (field type
+## [constant HOUSE_FIELD_TYPE]) whose house info is loaded and whose PET BEHAVIOR is Roam Freely (housing.md 11).
 func is_pet_roaming() -> bool:
+	var info: MapInfoData = field.data.info if field != null and field.data != null else null
+	if info == null or int(info.properties.get("fieldType", 0)) != HOUSE_FIELD_TYPE or not is_in_house():
+		return false
 	return int(house.get("pet", Housing.PET_DEFAULT)) == Housing.PET_ROAM
+
+
+## Whether the house is in decoration mode (edit mode): a roaming pet stands still (pets.md "House roaming" 1).
+func is_decorating() -> bool:
+	return editor != null and editor.active
 
 
 ## A map change: the house (and its furniture) goes; the new map's info comes again if it is one.
