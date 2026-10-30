@@ -258,6 +258,23 @@ func take_item(item_id: int, count: int = 1) -> bool:
 	return true
 
 
+## An NPC's crafting trade (Nexon's inventory.exchange): takes [param mesos] and [param materials] ([item, count]
+## pairs) and gives [param count] of [param product]; false, with nothing changed, when the character lacks any of
+## them or the product doesn't fit.
+func exchange(mesos: int, materials: Array, product: int, count: int = 1) -> bool:
+	if get_mesos() < mesos:
+		return false
+	for material: Array in materials:
+		if count_item(int(material[0])) < int(material[1]):
+			return false
+	if not give_item(product, count):
+		return false
+	for material: Array in materials:
+		take_item(int(material[0]), int(material[1]))
+	gain_mesos(-mesos)
+	return true
+
+
 ## Shows field effect [param subtype] with [param fields] to everyone in the character's map.
 func field_effect(subtype: int, fields: Dictionary = { }) -> void:
 	if session.field != null:
