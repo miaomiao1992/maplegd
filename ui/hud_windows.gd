@@ -313,14 +313,29 @@ func toggle_stat_window() -> void:
 	_toggle(stat_window)
 
 
-## Shows the Beauty Album beside the Equipment window (its subWndMargin (2, 0) to the right; items.md 10, M).
+## Shows the Beauty Album beside the Equipment window (its subWndMargin (2, 0) to the right; items.md 10, M), as part
+## of it, like the card's citizenship panel: it moves with it, and closing the Equipment window (Esc included, one
+## press) closes it too (the user, 2026-10-30).
 func show_beauty_album(window: BeautyAlbumWindow) -> void:
-	show_room(window)
-	if equipment_window != null:
-		window.position = equipment_window.position + Vector2(
-			equipment_window.size.x + BEAUTY_ALBUM_MARGIN.x,
-			BEAUTY_ALBUM_MARGIN.y,
-		)
+	window.tool_tip_layer = _popups
+	if equipment_window == null:
+		show_room(window)
+		return
+	# The Equipment window drags it along: it has no drag of its own.
+	window.drag_height = 0.0
+	equipment_window.add_child(window)
+	window.position = Vector2(equipment_window.size.x + BEAUTY_ALBUM_MARGIN.x, BEAUTY_ALBUM_MARGIN.y)
+	if not equipment_window.visibility_changed.is_connected(_close_beauty_album):
+		equipment_window.visibility_changed.connect(_close_beauty_album)
+
+
+## Closes the Beauty Album when the Equipment window it belongs to closes.
+func _close_beauty_album() -> void:
+	if equipment_window.visible:
+		return
+	for child: Node in equipment_window.get_children():
+		if child is BeautyAlbumWindow:
+			(child as BeautyAlbumWindow).close_requested.emit()
 
 
 ## Opens the buddy add dialog, with [param name_text] filled in (the user menu's Friend).

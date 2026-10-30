@@ -56,6 +56,8 @@ const CLOSE: NodePath = ^"BtClose"
 
 ## The album (tab → {"open", "slots"}) and the character's look and gender.
 var _tool_tip: TextToolTip
+## Where the locked-slot hint goes (the HUD's popups; the window itself without one).
+var tool_tip_layer: Control
 var album: Dictionary = { }
 var look: Array = []
 var gender: int = 0
@@ -447,21 +449,32 @@ func _gui_input(event: InputEvent) -> void:
 	if drag_to(motion):
 		accept_event()
 	elif motion != null:
-		_update_locked_tip(motion.position, motion.global_position)
+		_update_locked_tip(motion.position)
 
 
 ## A locked slot's hint under [param at] (audit HOME-31): SP 6236 where a Film can open it (hair, face), SP 6237 on
-## the skin tab, whose film isn't sold (M which slots say which).
-func _update_locked_tip(at: Vector2, global: Vector2) -> void:
+## the skin tab, whose film isn't sold (M which slots say which). It shows at the layer's own cursor (the user,
+## 2026-10-30: it sat far from the mouse).
+func _update_locked_tip(at: Vector2) -> void:
 	if _tool_tip == null:
 		_tool_tip = TextToolTip.new()
-		_tool_tip.name = "ToolTip"
-		add_child(_tool_tip)
+		_tool_tip.name = "AlbumToolTip"
+		(tool_tip_layer if tool_tip_layer != null else self).add_child(_tool_tip)
+		mouse_exited.connect(_hide_tool_tip)
+		tree_exiting.connect(_tool_tip.queue_free)
 	var opened: int = int((album.get(str(tab), { }) as Dictionary).get("open", BeautyAlbum.FREE_SLOTS))
 	for index: int in SLOTS_PER_PAGE:
 		var slot: int = page * SLOTS_PER_PAGE + index
 		var clip: Control = get_node("Clip%d" % index)
 		if slot >= opened and slot < BeautyAlbum.MAX_SLOTS[tab] and Rect2(clip.position, clip.size).has_point(at):
-			_tool_tip.show_text(LOCKED_FILM if tab != SKIN_TAB else LOCKED_FOR_GOOD, global)
+			_tool_tip.show_text(
+				LOCKED_FILM if tab != SKIN_TAB else LOCKED_FOR_GOOD,
+				_tool_tip.get_global_mouse_position(),
+			)
 			return
 	_tool_tip.visible = false
+
+
+func _hide_tool_tip() -> void:
+	if is_instance_valid(_tool_tip):
+		_tool_tip.visible = false

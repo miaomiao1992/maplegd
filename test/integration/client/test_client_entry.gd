@@ -77,3 +77,19 @@ func test_a_hit_keeps_a_climber_on_the_ladder() -> void:
 	mob.data = fixed
 	assert_false(player.hits._holds_on(mob), "a fixed-damage mob knocks it off")
 	player.controller.ladder_rope = null
+
+
+## The Beauty Album is part of the Equipment window: it rides along, and closing the Equipment window closes it too
+## (one Esc; the user, 2026-10-30).
+func test_the_beauty_album_closes_with_the_equipment_window() -> void:
+	await client.start("Styler", ServerHarness.HENESYS)
+	var hud: Hud = client.field.hud
+	hud.windows.toggle_equipment_window()
+	client.field.beauty_album_client.toggle()
+	var album: BeautyAlbumWindow = client.field.beauty_album_client._window
+	assert_eq(album.get_parent(), hud.equipment_window, "part of the Equipment window")
+	assert_eq(album.tool_tip_layer, hud.windows._popups, "its hint goes to the popups")
+	hud.windows.toggle_equipment_window()
+	assert_null(client.field.beauty_album_client._window, "closed with it")
+	await wait_process_frames(1)
+	assert_false(is_instance_valid(album))
