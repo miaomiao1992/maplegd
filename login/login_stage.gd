@@ -45,6 +45,9 @@ const WAIT_NOTICE_DELAY_MS: float = 200.0
 ## The converted client data (the game's asset root).
 @export_dir var asset_root: String = "res://assets_cw"
 
+## The messages received after the character was picked, handed to the Field (the user, 2026-10-30: the buddy
+## list's capacity was lost on login).
+var _held_messages: Array[Dictionary] = []
 var connection: ServerConnection
 ## After a logout (login-screens.md "Logout to character select"): the world and channel to go back to (−1: a
 ## fresh start). The stage then reuses [member connection], starts black on the title, asks for the world list,
@@ -159,7 +162,11 @@ func _process(delta: float) -> void:
 		return
 	connection.tick(int(delta * 1000.0))
 	for message: Dictionary in connection.receive():
-		_handle(message)
+		# Once a character is picked, the game's first messages (the buddy list, the mail…) wait for its Field.
+		if _entering:
+			_held_messages.append(message)
+		else:
+			_handle(message)
 	if _move_elapsed_ms >= 0.0:
 		_move_elapsed_ms += delta * 1000.0
 		var t: float = minf(_move_elapsed_ms / _move_ms, 1.0)
@@ -588,6 +595,7 @@ func _start_field(character_id: int, map_id: int, spawn_portal: int = -1) -> voi
 		if int(entry["id"]) == character_id:
 			field.player_stats.character_name = str(entry["name"])
 	field.connection = connection
+	field.held_messages = _held_messages
 	field.fade_in_on_start = true
 	# The channel window shows the login's world list.
 	field.world_id = _world

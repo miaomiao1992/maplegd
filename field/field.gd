@@ -110,6 +110,9 @@ var drops: Dictionary[int, DropView] = { }
 var reactors: Dictionary[int, ReactorView] = { }
 ## The connection to the server (in this process unless [member server_address] names one).
 var connection: ServerConnection
+## Messages received before this Field took the connection (the login stage's, after character select), handled
+## before the connection's own.
+var held_messages: Array[Dictionary] = []
 ## Hands each server message to its handlers ([method _register_handlers]).
 var router := MessageRouter.new()
 ## The field's parts in message order; their lifecycle hooks run in this order.
@@ -761,7 +764,7 @@ func _on_tick() -> void:
 	if _fade_out_ms >= 0.0 or data == null:
 		if connection != null:
 			if data != null:
-				for message: Dictionary in connection.receive():
+				for message: Dictionary in _receive():
 					router.dispatch(message)
 			connection.tick(GameClock.TICK_MS)
 		return
@@ -772,7 +775,7 @@ func _on_tick() -> void:
 	if hud.quest_helper != null and not hud.quest_helper.added_ms.is_empty():
 		hud.quest_helper.expire(Time.get_ticks_msec())
 	if connection != null:
-		for message: Dictionary in connection.receive():
+		for message: Dictionary in _receive():
 			router.dispatch(message)
 	if player != null:
 		player.keys_blocked = (
@@ -978,7 +981,7 @@ func _make_connection() -> ServerConnection:
 ## (the last map's objects are gone, so only the character's own changes apply).
 func _enter_server() -> void:
 	if connection != null and _changed_map:
-		for message: Dictionary in connection.receive():
+		for message: Dictionary in _receive():
 			router.dispatch(message)
 	elif connection == null:
 		var worn: Array[int] = []
@@ -1427,3 +1430,11 @@ func follow_layer(node: Node2D, controller: MovementController) -> void:
 func _move_to_layer(node: Node2D, container: Node2D) -> void:
 	node.reparent(container, false)
 	LifeDrawOrder.sort(container)
+
+
+## The held messages, then the connection's.
+func _receive() -> Array[Dictionary]:
+	var messages: Array[Dictionary] = held_messages
+	held_messages = []
+	messages.append_array(connection.receive())
+	return messages
