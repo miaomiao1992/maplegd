@@ -93,3 +93,29 @@ func test_the_beauty_album_closes_with_the_equipment_window() -> void:
 	assert_null(client.field.beauty_album_client._window, "closed with it")
 	await wait_process_frames(1)
 	assert_false(is_instance_valid(album))
+
+
+## After an Up-key teleport within the map, a held Up waits the key repeat delay before using a portal again, so a
+## two-way portal doesn't bounce the character straight back (the user, live 2026-10-30).
+func test_an_in_map_portal_waits_before_the_next() -> void:
+	await client.start("Walker", ServerHarness.HENESYS)
+	var field: Field = client.field
+	field._entered_ms = field.time_ms - Field.ENTER_GRACE_MS
+	var target: PortalData = field.portals.find_named("sp")
+	var source := PortalData.new()
+	source.type = PortalList.Type.VISIBLE
+	source.target_map = field.map_id
+	source.target_portal_name = target.portal_name
+	var mobility: PlayerMobility = field.player.mobility
+	# No exclusive request pending (entering may still hold one).
+	field.hud.exclusive_gate.clear()
+	field.hud.exclusive_gate._last_ms = -ExclusiveGate.DEFAULT_GAP_MS
+	field._on_portal_entered(source, false)
+	assert_eq(client.sent_with_op(Packet.TELEPORT_REPORT).size(), 1, "the first teleport")
+	# Landed, past the client's own 120 ms teleport lock.
+	mobility._teleport_pending = false
+	field._on_portal_entered(source, false)
+	assert_eq(client.sent_with_op(Packet.TELEPORT_REPORT).size(), 1, "held back within the gap")
+	field._in_map_teleport_ms -= Field.IN_MAP_PORTAL_GAP_MS
+	field._on_portal_entered(source, false)
+	assert_eq(client.sent_with_op(Packet.TELEPORT_REPORT).size(), 2, "allowed after it")

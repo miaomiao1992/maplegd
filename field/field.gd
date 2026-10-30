@@ -33,6 +33,10 @@ const FIELD_READY_WAIT_MS: float = 1000.0
 const ENTER_GRACE_MS: int = 750
 const EXCLUSIVE_GAP_MS: int = 500
 const RESERVED_TRANSFER_GAP_MS: int = 200
+## After an Up-key teleport within the map, a held Up uses no portal for this long, so a two-way portal doesn't send
+## the character straight back (the user, live 2026-10-30: there is a wait; assumed to be the client's key repeat
+## delay, [constant KeyRouter.REPEAT_DELAY_MS]: the client's own teleport lock is only 120 ms).
+const IN_MAP_PORTAL_GAP_MS: int = KeyRouter.REPEAT_DELAY_MS
 ## Transfer refusals (field.md "Portals and map transfer" 10).
 const PORTAL_CLOSED: String = "The portal is closed for now."
 const CANNOT_GO_THERE: String = "You cannot go to that place."
@@ -214,6 +218,8 @@ var _fade_in_from_ms: float = 0.0
 var _migration: bool = false
 ## When the current map was entered.
 var _entered_ms: int = 0
+## When the Up key last teleported the character within the map (field time, ms).
+var _in_map_teleport_ms: int = -IN_MAP_PORTAL_GAP_MS
 ## A portal the Up key reserved: its transfer goes out at the next movement flush if the character still stands
 ## on it.
 var _reserved_portal: PortalData
@@ -614,7 +620,7 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 	if (
 		not touched
 		and (
-			time_ms - _entered_ms < ENTER_GRACE_MS
+			time_ms - _entered_ms < ENTER_GRACE_MS or time_ms - _in_map_teleport_ms < IN_MAP_PORTAL_GAP_MS
 			or not hud.exclusive_gate.can_send(player.stats.hp > 0, EXCLUSIVE_GAP_MS)
 		)
 	):
@@ -646,6 +652,8 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 func _teleport_within(portal: PortalData, collision: bool) -> void:
 	var target: PortalData = portals.find_named(portal.target_portal_name)
 	if target != null and player.teleport_to(target):
+		if not collision:
+			_in_map_teleport_ms = time_ms
 		# An in-map teleport plays the Portal sound too (RE, 2026-10-23) and is reported (field.md Portals 6).
 		Sfx.play(self, "Game/Portal")
 		send(TransferPackets.teleport_report(portal, target, collision))
