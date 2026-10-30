@@ -37,10 +37,7 @@ func test_portal_out_of_reach_only_unlocks() -> void:
 	assert_eq(session.pending_map_id, -1)
 	# Exactly at the reach still counts.
 	harness.send(session, TransferPackets.transfer_field("in00", portal.x - ServerPortals.REACH_X, portal.y))
-	assert_eq(
-		harness.step(session),
-		[TransferPackets.set_field(Helpers.HENESYS_MARKET, "out00")] as Array[Dictionary],
-	)
+	assert_eq(harness.step(session), [TransferPackets.set_field(Helpers.HENESYS_MARKET, "out00")] as Array[Dictionary])
 
 
 func test_unknown_and_spawn_portals_only_unlock() -> void:
@@ -80,10 +77,7 @@ func test_portal_to_a_missing_map_is_closed() -> void:
 	data.portals = portals
 	session.field.data = data
 	harness.send(session, Helpers.through_portal(Helpers.HENESYS, "in00"))
-	assert_eq(
-		harness.step(session),
-		[TransferPackets.transfer_ignored(TransferPackets.CLOSED)] as Array[Dictionary],
-	)
+	assert_eq(harness.step(session), [TransferPackets.transfer_ignored(TransferPackets.CLOSED)] as Array[Dictionary])
 
 
 func test_transfer_request_on_a_script_portal_only_unlocks() -> void:
@@ -110,10 +104,8 @@ func test_free_market_script_portal_remembers_the_map() -> void:
 	replies = harness.step(session)
 	assert_eq(
 		replies,
-		[
-			UserEffectPackets.portal_sound_effect(),
-			TransferPackets.set_field(Helpers.HENESYS_MARKET, "market00"),
-		] as Array[Dictionary],
+		[UserEffectPackets.portal_sound_effect(), TransferPackets.set_field(Helpers.HENESYS_MARKET, "market00")]
+		as Array[Dictionary],
 	)
 	assert_false(session.character.saved_locations.has("free_market"))
 
@@ -122,10 +114,7 @@ func test_script_portal_without_a_script_says_todo() -> void:
 	var session: ClientSession = harness.join("Todo", 10004133)
 	var portal: PortalData = Assets.map(10004133).find_portal("pt00")
 	harness.send(session, TransferPackets.script_portal("pt00", portal.x, portal.y))
-	var expected: Dictionary = TransferPackets.transfer_ignored(
-		TransferPackets.TEXT,
-		"[TODO_PORTAL] s4hitman",
-	)
+	var expected: Dictionary = TransferPackets.transfer_ignored(TransferPackets.TEXT, "[TODO_PORTAL] s4hitman")
 	assert_eq(harness.step(session), [expected] as Array[Dictionary])
 
 
@@ -159,6 +148,8 @@ func test_channel_change_moves_the_character_to_the_other_channel() -> void:
 	var data: Dictionary = Harness.first_op(entered, Packet.CHARACTER_DATA)
 	assert_eq(int(data["channel"]), 1)
 	assert_eq(int(data["stats"]["meso"]), 1234)
+	# No welcome line: that is a login's (the user, 2026-10-30).
+	assert_eq(Harness.with_op(entered, Packet.CHAT_LINE), [] as Array[Dictionary], "no welcome line")
 	assert_eq(session.field.map_id, Helpers.HENESYS)
 	assert_same(session.field, harness.world.channels[1].fields[Helpers.HENESYS])
 

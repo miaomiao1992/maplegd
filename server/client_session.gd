@@ -22,6 +22,9 @@ var pending_map_id: int = -1
 var time_limit_end_ms: int = 0
 ## True while the character moves to another channel (leaving one and entering the next).
 var migrating: bool = false
+## True from a login until its first field entry sends the welcome line (not after a channel change or the Cash
+## Shop).
+var welcome_pending: bool = false
 ## The craft in progress ([ServerCrafting]): "key", "additive", "left", "started_ms"; empty when none.
 var crafting: Dictionary = { }
 ## True while the character is in the Cash Shop ([ServerCashShop]; out of every field).

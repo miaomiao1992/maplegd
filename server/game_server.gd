@@ -143,6 +143,7 @@ func join(
 func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 	# The channel it came from (a channel change), −1 for a login.
 	var previous_channel: int = session.channel if session.migrating else -1
+	session.welcome_pending = not session.migrating
 	session.character = character
 	session.field = null
 	session.pending_map_id = -1
@@ -875,8 +876,10 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	reports.send_state(session)
 	# Whether the dev tools are open to it, and its switches.
 	ServerDevTools.send_state(session)
-	# The welcome line, on login (the user's live capture 2026-10-29_20-47-22).
-	if first_stage:
+	# The welcome line, on login only: not after a channel change or the Cash Shop (the user's live capture
+	# 2026-10-29_20-47-22; the user, 2026-10-30).
+	if session.welcome_pending:
+		session.welcome_pending = false
 		session.send_to_client(ChatPackets.chat_line(WELCOME_LINE, ChatType.YELLOW))
 	# A GM's scrolling notice, on login.
 	if first_stage and world != null and not world.ticker.is_empty():
