@@ -119,6 +119,16 @@ func show_info(info: Dictionary, is_own: bool) -> void:
 		refresh()
 
 
+## Shows pet [param new_pet] ([method ServerPets.get_info]'s fields; empty: none out) while the card is open: the
+## owner's pet client calls it on every change (summoned, put away, renamed, fed, its closeness, level or equip).
+func set_pet(new_pet: Dictionary) -> void:
+	pet = new_pet
+	if pet.is_empty():
+		pet_shown = false
+	if is_inside_tree():
+		refresh()
+
+
 ## Adds the window's nodes (saved with its scene): the backgrounds, the avatar, the name, badge, labels and values,
 ## the buttons and Basic's close button.
 func build_extras() -> void:

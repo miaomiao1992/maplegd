@@ -125,6 +125,8 @@ const PICK_RETRY_MS: int = 3000
 ## The local pet's Cash slot (0 for none) and its record ([method ServerPets.make_pet]'s fields).
 var slot: int = 0
 var record: Dictionary = { }
+## The local pet's item id (0 with none out).
+var pet_item_id: int = 0
 ## The pouches' shared message timers, the MP pouch's last use, and which pouch watches every frame.
 var _none_left_ms: int = TIMER_RESET
 var _running_low_ms: int = TIMER_RESET
@@ -333,6 +335,30 @@ func bind_hud() -> void:
 	)
 	hud.item_window.pet_item_used.connect(use_pet_item)
 	hud.item_window.pet_food_used.connect(feed)
+	# The own Character Info card's pet panel follows the pet while it's open (the user, 2026-10-30).
+	pet_changed.connect(refresh_own_card)
+
+
+## The local pet as the Character Info card shows it ([method ServerPets.get_info]'s fields; empty with none out).
+func get_card_info() -> Dictionary:
+	if slot == 0 or pet_item_id == 0:
+		return { }
+	var worn: Array = field.inventory.get(ItemData.Tab.DECO, { }).get(-Pets.get_equip_position(), [])
+	return {
+		"item_id": pet_item_id,
+		"name": str(record.get("name", "")),
+		"level": int(record.get("level", 1)),
+		"closeness": int(record.get("closeness", 0)),
+		"fullness": int(record.get("fullness", 0)),
+		"equip": int(worn[0]) if not worn.is_empty() else 0,
+	}
+
+
+## Shows the local pet on the open card when it is the local character's own.
+func refresh_own_card() -> void:
+	var card: CharacterInfoWindow = hud.character_info_window
+	if card != null and card.own:
+		card.set_pet(get_card_info())
 
 
 func register(router: MessageRouter) -> void:
@@ -419,7 +445,10 @@ func on_deco_slots() -> void:
 	if local_view == null:
 		return
 	var worn: Array = field.inventory.get(ItemData.Tab.DECO, { }).get(-Pets.get_equip_position(), [])
-	local_view.set_equip(int(worn[0]) if not worn.is_empty() else 0)
+	var equip: int = int(worn[0]) if not worn.is_empty() else 0
+	if equip != local_view.equip_id:
+		local_view.set_equip(equip)
+		pet_changed.emit()
 
 
 ## Another player's pet, from their enter block's "pet" or a SHOWN event.
@@ -612,6 +641,7 @@ func _show_local(message: Dictionary) -> void:
 		local_view.queue_free()
 	slot = int(message.get("slot", 0))
 	record = message.get("pet", { })
+	pet_item_id = int(message.get("item_id", 0))
 	_controller = PetMovementController.new(field.space, field.player.controller)
 	_controller.pet_id = int(message.get("item_id", 0))
 	_controller.place_by_owner()
@@ -645,6 +675,7 @@ func _hide_local(reason: int, expired: bool = false) -> void:
 	_controller = null
 	slot = 0
 	record = { }
+	pet_item_id = 0
 	pet_changed.emit()
 	if reason == Pets.Hidden.HUNGER:
 		hud.chat_log.add_line(HUNGRY_HOME % shown_name, ChatType.SYSTEM)
