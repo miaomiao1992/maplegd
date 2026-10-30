@@ -62,12 +62,17 @@ func open_on(parent: Node, composed: Dictionary, duration_ms: float) -> void:
 
 
 ## Wraps [param text] into lines of at most [param width] pixels, breaking between words where it can
-## ([method ChatBalloonStyleData.get_fitting_count]), without the white space around each break (0x4890C4).
+## ([method ChatBalloonStyleData.get_fitting_count]), without the white space around each break (0x4890C4). A word
+## wider than a line stays whole on a line of its own (the user's choice, 2026-10-30; CW breaks it mid-word), so a
+## line can be wider than [param width].
 static func wrap_lines(style: ChatBalloonStyleData, text: String, width: int) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	var rest: String = text
 	while true:
 		var count: int = style.get_fitting_count(rest, width)
+		if count > 0 and count < rest.length() and not _has_whitespace(rest.left(count)):
+			while count < rest.length() and not WHITESPACE.contains(rest[count]):
+				count += 1
 		if count >= rest.length():
 			break
 		var end: int = count
@@ -80,6 +85,13 @@ static func wrap_lines(style: ChatBalloonStyleData, text: String, width: int) ->
 		rest = rest.substr(start)
 	lines.append(rest)
 	return lines
+
+
+static func _has_whitespace(text: String) -> bool:
+	for character: String in text:
+		if WHITESPACE.contains(character):
+			return true
+	return false
 
 
 ## Builds the balloon for [param text]: returns "image" and "top_left" (from the anchor), or an empty
@@ -114,6 +126,11 @@ static func compose(style: ChatBalloonStyleData, text: String) -> Dictionary:
 	if text_lines == 1:
 		@warning_ignore("integer_division")
 		columns = ((style.get_text_width(lines[0]) + tile_width - 1) / tile_width) | 1
+	else:
+		# A whole word wider than a line widens the balloon to fit it.
+		for line: String in lines:
+			@warning_ignore("integer_division")
+			columns = maxi(columns, ((style.get_text_width(line) + tile_width - 1) / tile_width) | 1)
 	var middle: int = tile_width * columns
 	var width: int = right + middle + left
 	var height: int = bottom + lines.size() * row_height + top
