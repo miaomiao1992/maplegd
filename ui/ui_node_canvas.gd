@@ -38,11 +38,7 @@ static func texture(holder: Control, picture: Texture2D, at: Vector2, tint: Colo
 ## [param baseline] (where draw_string would put it).
 static func text(holder: Control, font: Font, baseline: Vector2, shown: String, font_size: int, color: Color) -> UiText:
 	var label := UiText.new()
-	label.font = font
-	label.font_size = font_size
-	label.color = color
-	label.text = shown
-	label.position = baseline - Vector2(0, font.get_ascent(font_size))
+	show_text(label, font, baseline, shown, font_size, color)
 	holder.add_child(label)
 	return label
 
@@ -89,6 +85,12 @@ static func show_text(
 	label.color = color
 	label.text = shown
 	label.position = baseline - Vector2(0, font.get_ascent(font_size))
+	# A Control is culled by its own rect: sized to the text, it stays drawn while any of it is on the screen (a
+	# zero size vanished once its top-left left the view: NPC tags at the left edge, the user 2026-10-30).
+	label.size = Vector2(
+		font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x,
+		font.get_height(font_size),
+	)
 	label.visible = true
 
 

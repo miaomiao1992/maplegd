@@ -106,9 +106,7 @@ func test_apply_sets_the_theme_and_variation() -> void:
 ## makes.
 func test_pooled_nodes_show_what_the_helpers_make() -> void:
 	var holder: Control = add_child_autofree(Control.new())
-	var picture: Texture2D = ImageTexture.create_from_image(
-		Image.create(7, 5, false, Image.FORMAT_RGBA8)
-	)
+	var picture: Texture2D = ImageTexture.create_from_image(Image.create(7, 5, false, Image.FORMAT_RGBA8))
 	var tint := Color(1, 1, 1, 0.5)
 	var made: TextureRect = UiNodeCanvas.texture(holder, picture, Vector2(3, 4), tint)
 	var pooled: TextureRect = UiNodeCanvas.pooled_texture(holder)
@@ -174,19 +172,13 @@ static func describe_box(box: StyleBox) -> Array:
 	]
 	if box is StyleBoxFlat:
 		var flat := box as StyleBoxFlat
-		described.append_array(
-			[flat.bg_color.to_html(), flat.border_color.to_html(), flat.border_width_left]
-		)
+		described.append_array([flat.bg_color.to_html(), flat.border_color.to_html(), flat.border_width_left])
 	return described
 
 
 ## What a canvas node shows: its class, rect, visibility and look.
 static func describe_node(node: CanvasItem) -> Dictionary:
-	var described: Dictionary = {
-		"class": node.get_class(),
-		"visible": node.visible,
-		"modulate": node.modulate,
-	}
+	var described: Dictionary = { "class": node.get_class(), "visible": node.visible, "modulate": node.modulate }
 	if node is Control:
 		described["rect"] = Rect2((node as Control).position, (node as Control).size)
 	if node is TextureRect:
@@ -206,3 +198,13 @@ static func sorted_names(names: Variant) -> Array:
 		sorted.append(str(name_value))
 	sorted.sort()
 	return sorted
+
+
+## Helper text is sized to its string: Godot culls a Control by its rect, so a zero size vanished once its top-left
+## left the screen (NPC name tags at the left edge; the user, 2026-10-30).
+func test_helper_text_is_sized_to_its_string() -> void:
+	var holder: Control = add_child_autofree(Control.new())
+	var font: Font = Assets.ui_font(12)
+	var label: UiText = UiNodeCanvas.text(holder, font, Vector2(0, 12), "Regular Cab", 12, Color.WHITE)
+	assert_eq(label.size.x, font.get_string_size("Regular Cab", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
+	assert_gt(label.size.y, 0.0)
