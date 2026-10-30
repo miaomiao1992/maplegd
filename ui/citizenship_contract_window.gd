@@ -445,6 +445,24 @@ func _fill_grade() -> void:
 		group.add_child(value)
 
 
+## The wheel anywhere over the contract scrolls the terms a row a notch (the bar takes the wheel over itself; the user,
+## 2026-10-30: like the NPC dialog, whose wheel scrolls its text from anywhere over it).
+func _gui_input(event: InputEvent) -> void:
+	var wheel := event as InputEventMouseButton
+	if wheel == null or not wheel.pressed or not wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		return
+	if _terms_scroll != null and _terms_scroll.visible and _terms_scroll.is_scrollable():
+		scroll_terms_to(_terms_scroll.first + (1 if wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
+	accept_event()
+
+
+## Shows the terms from row [param first] (clamped), moving the bar's thumb with them.
+func scroll_terms_to(first: int) -> void:
+	_terms_scroll.set_range(_terms_scroll.total, _terms_scroll.page, first)
+	_terms_first = _terms_scroll.first
+	_show_term_lines()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		_answer(false)

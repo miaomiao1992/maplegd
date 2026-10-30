@@ -240,6 +240,52 @@ func test_grade_update_layout() -> void:
 	assert_eq((window.get_node(^"Content/Grade/Line0") as UiText).position, Vector2(155, 180))
 
 
+## The renunciation's terms run past the 5 rows: the wheel anywhere over the contract and the bar's arrow scroll them
+## (the user, 2026-10-30).
+func test_contract_terms_scroll() -> void:
+	var window: CitizenshipContractWindow = CitizenshipContractWindow.create(Citizenship.CONTRACT_RENUNCIATION)
+	window.town = Citizenship.HENESYS
+	await UiFixtures.show(self, window)
+	await wait_seconds(1.5)
+	var bar: UiScrollBar = window.get_node(CitizenshipContractWindow.SCROLL)
+	assert_true(bar.visible and bar.is_scrollable(), "more terms than rows")
+	var wheel := InputEventMouseButton.new()
+	wheel.pressed = true
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.position = Vector2(200, 220)
+	wheel.global_position = wheel.position
+	_push_notch(window, wheel)
+	await wait_process_frames(1)
+	assert_eq(bar.first, 1, "the wheel over the terms steps a row")
+	var first_piece: UiText = window.get_node(^"Content/Terms").get_child(2)
+	assert_false(first_piece.visible, "the first row scrolled out")
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	_push_notch(window, wheel)
+	await wait_process_frames(1)
+	assert_eq(bar.first, 0)
+	assert_true(first_piece.visible)
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = bar.get_global_rect().end - Vector2(7, 3)
+	click.global_position = click.position
+	window.get_viewport().push_input(click)
+	click = click.duplicate()
+	click.pressed = false
+	window.get_viewport().push_input(click)
+	await wait_process_frames(1)
+	assert_eq(bar.first, 1, "the next arrow steps a row")
+	assert_false(first_piece.visible)
+
+
+## A wheel notch as the OS sends it: the press and its release.
+func _push_notch(window: Control, wheel: InputEventMouseButton) -> void:
+	window.get_viewport().push_input(wheel)
+	var release: InputEventMouseButton = wheel.duplicate()
+	release.pressed = false
+	window.get_viewport().push_input(release)
+
+
 ## The count edit's rect reaches under the + button; the buttons sit above it, so the whole + takes clicks (the user,
 ## 2026-10-29).
 func test_crafting_buttons_sit_above_the_count_edit() -> void:
