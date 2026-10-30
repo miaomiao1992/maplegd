@@ -1,6 +1,6 @@
 ## The "Quest Complete!" notice (decomp/spec/quests.md 16; ui-drawing.md "FadeYesNo"): UI/FadeYesNo.img's
 ## "backgrnd3" (173 × 44) with "icon6", the quest's name at (29, 5) cut to the width − 70 and "Quest Complete!"
-## (SP 1088) at (29, 18), both Arial 12 white. It sits at (W / 2 + 23, H − 98 − 5 × the notices already open), fades
+## (SP 1088) at (29, 18), both Arial 12 white. It sits at (W / 2 + 23, H − 98, raised a notice height + 5 px per notice already open), fades
 ## in over 1000 ms, stays 6000 ms and fades out over 1000 ms. No buttons. Its scene
 ## (res://ui/<client>/QuestCompleteNotice.tscn, made by [method build_extras]) holds the art and both lines.
 class_name QuestCompleteNotice
@@ -19,9 +19,10 @@ const FONT_SIZE: int = 12
 const FADE_IN_MS: float = 1000.0
 const HOLD_MS: float = 6000.0
 const FADE_OUT_MS: float = 1000.0
-## Where it sits: x W / 2 + 23, y H − 98, 5 px higher per notice already open.
+## Where it sits: x W / 2 + 23, y H − 98, a notice higher (its 44 px + 5) per notice already open. The spec has only
+## 5 px (ui.md 31d), but live stacks them above each other (the user, 2026-10-30); the full step is an assumption.
 const OFFSET := Vector2(23, -98)
-const STACK_STEP: float = 5.0
+const STACK_STEP: float = 49.0
 
 var quest_name: String = ""
 var _elapsed_ms: float = 0.0

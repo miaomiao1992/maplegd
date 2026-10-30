@@ -116,6 +116,15 @@ func test_quest_complete_notice_texts() -> void:
 	assert_has(texts, "Quest Complete!")
 
 
+## A second notice sits above the first, not over it (the user, live 2026-10-30).
+func test_fade_notices_stack_above_each_other() -> void:
+	var first: QuestCompleteNotice = QuestCompleteNotice.create("A", UiFixtures.SCREEN, 0)
+	var second: QuestCompleteNotice = QuestCompleteNotice.create("B", UiFixtures.SCREEN, 1)
+	await UiFixtures.show(self, first)
+	await UiFixtures.show(self, second)
+	assert_lte(second.position.y + second.size.y, first.position.y, "no overlap")
+
+
 ## Enter held past the key repeat delay as a yes / no popup appears answers Yes on the next frame (the user, live
 ## 2026-10-29); one pressed just now leaves it open (the user, 2026-10-30: a short press closed two notices).
 func test_held_enter_answers_a_question_after_the_repeat_delay() -> void:

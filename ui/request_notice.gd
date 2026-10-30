@@ -1,6 +1,6 @@
 ## A request notice (ui.md "Request notices" 31a-31f): UI/FadeYesNo.img's "backgrnd0" (173 × 44) with a request icon,
 ## two lines at (29, 5) and (29, 18) in Arial 12 white, and 12 × 12 OK / Cancel buttons at (154, 7) and (154, 21).
-## It sits at (W / 2 + 23, H − 98 − 5 × the notices already open), fades in over 1 s, stays 180 s and fades out over
+## It sits at (W / 2 + 23, H − 98, raised a notice height + 5 px per notice already open), fades in over 1 s, stays 180 s and fades out over
 ## 1 s. A button answers ([signal answered]); letting it expire answers nothing. A buddy's login notice uses
 ## "backgrnd1" with "icon3", no buttons, for 6 s (social.md Buddy 5). Its scene
 ## (res://ui/<client>/RequestNotice.tscn, made by [method build_extras]) holds the art, the lines and the buttons.
@@ -35,7 +35,7 @@ const FADE_IN_MS: float = 1000.0
 const HOLD_MS: float = 180000.0
 const FADE_OUT_MS: float = 1000.0
 const OFFSET := Vector2(23, -98)
-const STACK_STEP: float = 5.0
+const STACK_STEP: float = 49.0
 
 var first_line: String = ""
 var second_line: String = ""
