@@ -1,11 +1,14 @@
-## A cab driver's conversation, following Nexon's taxi scripts (OpenMG v12, Scripts/taxi.s, translated from the
-## Portuguese): the greeting, a menu of destinations with their fares (Beginners pay a tenth), a Yes / No question, then
-## the fare is paid and the character goes to the destination's "cab00" portal (the spawn point when the map has none;
-## "cab00" is a guess from CW's town maps). No ends with a parting line; too few mesos with another. A town's own cab
-## gives its citizens the grade's shop discount (cw-systems.md §19 and §25; on top of the Beginner fare, assumed). Each
-## cab extends this with its destinations. CW's server scripts aren't public, so the lines are tagged TODO_DIALOG until
-## the live dialog is transcribed; the layout follows the live Sleepywood cab (docs/dialogue/600.md): the destinations
-## in the default gray as "Henesys(2,500 mesos)", the question's fare without a comma, Next on the parting line.
+## A cab driver's conversation: the greeting, a menu of destinations with their fares (Beginners pay a tenth), a
+## Yes / No question, then the fare is paid and the character goes to the destination's "cab00" portal (the spawn
+## point when the map has none; "cab00" is a guess from CW's town maps). No ends with a parting line; too few mesos
+## with another. A town's own cab gives its citizens the grade's shop discount (cw-systems.md §19 and §25; on top of
+## the Beginner fare, assumed) and says so after the menu line. Each cab extends this with its destinations.
+## The greeting, menu, citizen discount, question, parting and too-few-mesos lines are CW's (the user's screenshots of
+## the town cabs, 2026-10-30; docs/dialogue/regular_cab.md), as is the layout: the destinations in blue as
+## "Lith Harbor(1200 mesos)", the fares without a comma, Next on the parting and too-few-mesos lines. The Sleepywood
+## cab lists its destinations in the default gray with grouped fares ([member blue_items], [member grouped_fares]).
+## The Beginner menu wasn't recorded and is still a stand-in (tagged TODO_DIALOG; Nexon's taxi scripts, OpenMG v12
+## Scripts/taxi.s, translated from the Portuguese).
 class_name RegularCab
 extends NpcScript
 
@@ -18,38 +21,53 @@ const BEGINNER_DIVISOR: int = 10
 var destinations: Array = []
 ## The citizenship town whose citizens ride at a discount (0 for none).
 var town: int = 0
-var greeting: String = todo(
-	"Hi, I drive the Regular Cab. If you want to go from town to town safely and fast, then "
-	+ "ride our cab. We'll gladly take you to your destination with an affordable price."
+## The destinations in blue (the town cabs) or the default gray (the Sleepywood cab).
+var blue_items: bool = true
+## Fares in the menu as "2,500" (the Sleepywood cab) rather than "2500".
+var grouped_fares: bool = false
+var greeting: String = (
+	"Hi! I drive the Regular Cab. If you want to go from town to town safely and fast, then ride our cab. We'll "
+	+ "gladly take you to your destination for an affordable price."
 )
 var beginner_menu: String = todo(
-	"We have a special 90% discount for beginners. Choose your destination, for fees "
-	+ "will change from place to place."
+	"We have a special 90% discount for beginners. Choose your destination, for fees will change from place to place."
 )
-var menu: String = todo("Choose your destination, for fees will change from place to place.")
+var menu: String = "Choose your destination, for fees will change from place to place."
+## Follows the menu line for the town's citizens, with the discount percent.
+var citizen_line: String = (
+	" Oh, by the way, #h #, aren't you a resident of this town? Based on your Citizen Rank, I'll give you a "
+	+ "#r%d%%#k discount!"
+)
 ## The Yes / No, with the destination map id and the fare.
-var question: String = todo(
+var question: String = (
 	"You don't have anything else to do here, huh? Do you really want to go to #b#m%d##k? It'll cost you #b%d mesos#k."
 )
-var declined: String = todo(
-	"There's a lot to see in this town, too. Come back and find us when you need to go to " + "a different town."
+var declined: String = (
+	"There's a lot to see in this town, too. Come back and find us when you need to go to a different town."
 )
-var no_mesos: String = todo(
-	"You don't have enough mesos. Sorry to say this, but without them, you won't be able to " + "ride the cab."
+var no_mesos: String = (
+	"You don't have enough mesos. Sorry to say this, but without them, you won't be able to ride the cab."
 )
 
 
 func talk() -> void:
 	if await say(greeting, false, true) != NEXT:
 		return
+	await ride()
+
+
+## The destination menu, the Yes / No and the ride.
+func ride() -> void:
 	var beginner: bool = get_job() == 0
 	var text: String = beginner_menu if beginner else menu
+	var discount: int = _citizen_discount()
+	if discount > 0:
+		text += citizen_line % discount
 	for index: int in destinations.size():
-		text += "\r\n#L%d##m%d#(%s mesos)#l" % [
-			index,
-			destinations[index][0],
-			TextFormat.group_digits(_fare(index, beginner)),
-		]
+		var item_fare: int = _fare(index, beginner)
+		var shown: String = TextFormat.group_digits(item_fare) if grouped_fares else str(item_fare)
+		var item: String = "#L%d##b#m%d#(%s mesos)#k#l" if blue_items else "#L%d##m%d#(%s mesos)#l"
+		text += "\r\n" + item % [index, destinations[index][0], shown]
 	var choice: int = await ask_menu(text)
 	if choice < 0 or choice >= destinations.size():
 		return
@@ -60,7 +78,7 @@ func talk() -> void:
 		await say(declined, false, true)
 	elif answer == YES:
 		if not gain_mesos(-fare):
-			await say(no_mesos)
+			await say(no_mesos, false, true)
 			return
 		travel(map_id)
 
@@ -74,7 +92,11 @@ func travel(map_id: int) -> void:
 func _fare(index: int, beginner: bool) -> int:
 	@warning_ignore("integer_division")
 	var fare: int = int(destinations[index][1]) / BEGINNER_DIVISOR if beginner else int(destinations[index][1])
-	if town != 0 and ServerCitizenship.get_active_town(get_character()) == town:
-		var grade: int = int(ServerCitizenship.get_town(get_character(), town)["grade"])
-		fare = Citizenship.apply_discount(fare, Citizenship.get_shop_discount(grade))
-	return fare
+	return Citizenship.apply_discount(fare, _citizen_discount())
+
+
+## The citizen's discount percent at this cab (0 when the character isn't the town's citizen).
+func _citizen_discount() -> int:
+	if town == 0 or ServerCitizenship.get_active_town(get_character()) != town:
+		return 0
+	return Citizenship.get_shop_discount(int(ServerCitizenship.get_town(get_character(), town)["grade"]))

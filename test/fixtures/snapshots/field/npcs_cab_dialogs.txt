@@ -3,20 +3,21 @@ Array[Dictionary]([{
 "npc_id": 200,
 "op": 100033,
 "prev": false,
-"text": "#r[TODO_DIALOG]#k Hi, I drive the Regular Cab. If you want to go from town to town safely and fast, then ride our cab. We'll gladly take you to your destination with an affordable price.",
+"text": "Hi! I drive the Regular Cab. If you want to go from town to town safely and fast, then ride our cab. We'll gladly take you to your destination for an affordable price.",
 "type": 1
 }, {
 "npc_id": 200,
 "op": 100033,
 "text": "#r[TODO_DIALOG]#k We have a special 90% discount for beginners. Choose your destination, for fees will change from place to place.
-#L0##m10000000#(80 mesos)#l
-#L1##m10004000#(100 mesos)#l
-#L2##m10002000#(100 mesos)#l
-#L3##m10003000#(120 mesos)#l",
+#L0##b#m10000000#(80 mesos)#k#l
+#L1##b#m10004000#(120 mesos)#k#l
+#L2##b#m10002000#(100 mesos)#k#l
+#L3##b#m10003000#(120 mesos)#k#l
+#L4##b#m10005000#(250 mesos)#k#l",
 "type": 6
 }, {
 "npc_id": 200,
 "op": 100033,
-"text": "#r[TODO_DIALOG]#k You don't have anything else to do here, huh? Do you really want to go to #b#m10000000##k? It'll cost you #b80 mesos#k.",
+"text": "You don't have anything else to do here, huh? Do you really want to go to #b#m10000000##k? It'll cost you #b80 mesos#k.",
 "type": 3
 }])
