@@ -2,8 +2,8 @@
 ## open slot count (3 at first, max 24 / 24 / 12) and the saved looks. Requests ([constant Packet.BEAUTY_ALBUM]):
 ## SAVE the current look into an open empty slot, APPLY a saved look (a swap: the current one takes its slot),
 ## DELETE, and FILM (a film from the Cash tab opens one more slot of its tab). Town maps only (SP 6240), 3 s apart
-## (SP 261). Every answer sends the album ([constant Packet.BEAUTY_ALBUM_STATE]) with its result. The album lives in
-## [member ServerCharacter.social] ("beauty_album").
+## (SP 261; films aren't held). Every answer sends the album ([constant Packet.BEAUTY_ALBUM_STATE]) with its
+## result. The album lives in [member ServerCharacter.social] ("beauty_album").
 class_name ServerBeautyAlbum
 extends RefCounted
 
@@ -29,14 +29,15 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 	var tab: int = int(message.get("tab", 0))
 	var slot: int = int(message.get("slot", 0))
 	var character: ServerCharacter = session.character
+	# A film is an item use, not an album request: the 3 s gap doesn't hold it (the user, 2026-10-30).
+	if action == BeautyAlbum.FILM:
+		send(session, action, _use_film(session, slot), tab)
+		return
 	var last: int = int(character.social.get("beauty_album_ms", -BeautyAlbum.GAP_MS))
 	if server.now_ms - last < BeautyAlbum.GAP_MS:
 		send(session, action, BeautyAlbum.TOO_SOON, tab)
 		return
 	character.social["beauty_album_ms"] = server.now_ms
-	if action == BeautyAlbum.FILM:
-		send(session, action, _use_film(session, slot), tab)
-		return
 	if tab < 0 or tab >= BeautyAlbum.TABS.size():
 		return
 	if session.field == null or session.field.data.info == null or not session.field.data.info.town:

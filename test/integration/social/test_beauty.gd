@@ -131,6 +131,16 @@ func test_a_film_opens_a_slot_until_the_tab_is_full() -> void:
 	assert_eq(int(album_request(BeautyAlbum.FILM, 0, 29)["result"]), BeautyAlbum.NO_ITEM)
 
 
+## Films aren't held by the album's 3 s gap: two in a row both open a slot (the user, 2026-10-30).
+func test_films_in_a_row_both_open_a_slot() -> void:
+	var slot: int = Social.give(styler, 5553000, 2)
+	harness.send(styler, BeautyAlbumPackets.beauty_album(BeautyAlbum.FILM, 0, slot))
+	harness.send(styler, BeautyAlbumPackets.beauty_album(BeautyAlbum.FILM, 0, slot))
+	var states: Array[Dictionary] = Harness.with_op(harness.step(styler), Packet.BEAUTY_ALBUM_STATE)
+	assert_eq(states.map(func(state: Dictionary) -> int: return int(state["result"])), [6248, 6248])
+	assert_eq(int(ServerBeautyAlbum.get_album(styler.character)["0"]["open"]), 5)
+
+
 ## Ms. Tan: her greeting (Next), the skin choice dialog without the current
 ## skin, then the coupon is used and the result shows before / after.
 func test_the_skin_care_salon_changes_the_skin_for_a_coupon() -> void:
