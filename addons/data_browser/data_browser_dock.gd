@@ -53,7 +53,13 @@ const MAX_FACET_VALUES: int = 40
 ## A filter token: a column key or title, an operator, a value.
 const FILTER_PATTERN: String = "^([A-Za-z_.%]+)(>=|<=|!=|=|:|>|<)(.+)$"
 
-enum MenuId { INSPECT, OPEN_SCENE, SHOW_FILE, COPY_ID, COPY_NAME, COPY_PATH, REMOVE_DROP = 7 }
+enum MenuId { INSPECT, OPEN_SCENE, SHOW_FILE, COPY_ID, COPY_NAME, COPY_PATH, REMOVE_DROP = 7, SHOW_DROPS = 9 }
+
+## The Drops page filter that "Show Drops" / "Show Who Drops This" types, by the row's category.
+const RELATED_DROPS_FILTERS: Dictionary[String, String] = {
+	"mobs": "from=mob ownerid=%d", "reactors": "from=reactor ownerid=%d", "equips": "itemid=%d",
+	"items": "itemid=%d",
+}
 
 ## The drops removed by hand, beside the data tools/build_drop_table.py builds the drop table from (it skips them);
 ## relative to the project folder.
@@ -719,6 +725,20 @@ func _set_column_hidden(key: String, hidden_now: bool) -> void:
 
 #region Signals
 
+## Opens the Drops page filtered to a mob's or reactor's drops, or to the drops of an item.
+func _show_related_drops(row: Dictionary) -> void:
+	if row.is_empty() or not RELATED_DROPS_FILTERS.has(_category):
+		return
+	_search.text = RELATED_DROPS_FILTERS[_category] % int(row["id"])
+	# The Drops page's own filter buttons would hide rows the filter asks for.
+	_set_setting("facets/drops", {})
+	for item: int in _categories.item_count:
+		if _categories.get_item_metadata(item) == "drops":
+			_categories.select(item)
+			_on_categories_item_selected(item)
+			return
+
+
 func _on_categories_item_selected(item: int) -> void:
 	_player.stop()
 	AudioCellType.playing = ""
@@ -827,6 +847,9 @@ func _on_table_cell_right_selected(row_id: StringName, _col: StringName, _mouse_
 	var scene: String = _menu_row.get("scene", "")
 	_menu.set_item_disabled(_menu.get_item_index(MenuId.OPEN_SCENE), scene == "" or not ResourceLoader.exists(scene))
 	_menu.set_item_disabled(_menu.get_item_index(MenuId.REMOVE_DROP), not _can_remove(_menu_row))
+	var show_drops: int = _menu.get_item_index(MenuId.SHOW_DROPS)
+	_menu.set_item_text(show_drops, "Show Who Drops This" if _category in ["equips", "items"] else "Show Drops")
+	_menu.set_item_disabled(show_drops, not RELATED_DROPS_FILTERS.has(_category))
 	_popup_at_mouse(_menu)
 
 
@@ -845,6 +868,8 @@ func _on_row_menu_id_pressed(id: int) -> void:
 			DisplayServer.clipboard_set(str(_menu_row["name"]))
 		MenuId.COPY_PATH:
 			DisplayServer.clipboard_set(str(_menu_row["path"]))
+		MenuId.SHOW_DROPS:
+			_show_related_drops(_menu_row)
 		MenuId.REMOVE_DROP:
 			_ask_remove(_menu_row)
 

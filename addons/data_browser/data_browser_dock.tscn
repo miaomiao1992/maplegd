@@ -105,25 +105,27 @@ autowrap_mode = 3
 
 [node name="RowMenu" type="PopupMenu" parent="."]
 unique_name_in_owner = true
-item_count = 9
+item_count = 10
 item_0/text = "Inspect"
 item_0/id = 0
 item_1/text = "Open Scene"
 item_1/id = 1
 item_2/text = "Show in FileSystem"
 item_2/id = 2
-item_3/id = 6
-item_3/separator = true
-item_4/text = "Copy ID"
-item_4/id = 3
-item_5/text = "Copy Name"
-item_5/id = 4
-item_6/text = "Copy Path"
-item_6/id = 5
-item_7/id = 8
-item_7/separator = true
-item_8/text = "Remove Drop…"
-item_8/id = 7
+item_3/text = "Show Drops"
+item_3/id = 9
+item_4/id = 6
+item_4/separator = true
+item_5/text = "Copy ID"
+item_5/id = 3
+item_6/text = "Copy Name"
+item_6/id = 4
+item_7/text = "Copy Path"
+item_7/id = 5
+item_8/id = 8
+item_8/separator = true
+item_9/text = "Remove Drop…"
+item_9/id = 7
 
 [node name="HeaderMenu" type="PopupMenu" parent="."]
 unique_name_in_owner = true
