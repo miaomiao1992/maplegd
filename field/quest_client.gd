@@ -309,19 +309,7 @@ func show_quest_effect(text: String, effect: int) -> void:
 	var art: SpriteAnimationSetData = Assets.effect(QUEST_EFFECT) if effect >= 0 else null
 	if art == null or field.player == null:
 		return
-	var shown: OneShotEffect = OneShotEffect.play(
-		field.free_effect_layer,
-		art.get_animation(str(effect)),
-		Vector2(field.player.shown_position),
-	)
-	if shown == null:
-		return
-	var follow := RemoteTransform2D.new()
-	follow.update_rotation = false
-	follow.update_scale = false
-	field.player.add_child(follow)
-	follow.remote_path = follow.get_path_to(shown)
-	shown.tree_exiting.connect(follow.queue_free)
+	field.play_on_player(art.get_animation(str(effect)))
 
 
 ## The items a quest gave and took, one gray chat line each: "%s x%d earned. (%s)" / "%s x%d has been lost. (%s)"

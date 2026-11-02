@@ -30,7 +30,8 @@ func register(router: MessageRouter) -> void:
 				var target := PortalData.new()
 				target.x = int(message.get("x", 0))
 				target.y = int(message.get("y", 0))
-				field.player.teleport_to(target),
+				if field.player.teleport_to(target):
+					field.play_teleport_effect(),
 	)
 	# The map's contents are in: the fade-in can show them.
 	router.on(

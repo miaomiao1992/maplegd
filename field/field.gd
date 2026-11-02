@@ -659,6 +659,7 @@ func _teleport_within(portal: PortalData, collision: bool) -> void:
 			_in_map_teleport_ms = time_ms
 		# An in-map teleport plays the Portal sound too (RE, 2026-10-23) and is reported (field.md Portals 6).
 		Sfx.play(self, "Game/Portal")
+		play_teleport_effect()
 		send(TransferPackets.teleport_report(portal, target, collision))
 
 
@@ -1438,3 +1439,28 @@ func _receive() -> Array[Dictionary]:
 	held_messages = []
 	messages.append_array(connection.receive())
 	return messages
+
+
+## A portal teleport's BasicEff Teleport flash on the character, as a free effect: above the portals and the
+## character, following it to the landing spot (the user's live clip, 2026-11-02; map-rendering.md 13b).
+func play_teleport_effect() -> void:
+	var effects: SpriteAnimationSetData = Assets.basic_effects()
+	if effects != null:
+		play_on_player(effects.get_animation(PlayerMobility.TELEPORT_EFFECT))
+
+
+## Plays [param shown] as a free effect (z 398500: above balloons, under damage numbers) on the character, following
+## it (map-rendering.md 13b). Returns the effect, or null.
+func play_on_player(shown: SpriteAnimationData) -> OneShotEffect:
+	if player == null or shown == null:
+		return null
+	var effect: OneShotEffect = OneShotEffect.play(free_effect_layer, shown, Vector2(player.shown_position))
+	if effect == null:
+		return null
+	var follow := RemoteTransform2D.new()
+	follow.update_rotation = false
+	follow.update_scale = false
+	player.add_child(follow)
+	follow.remote_path = follow.get_path_to(effect)
+	effect.tree_exiting.connect(follow.queue_free)
+	return effect

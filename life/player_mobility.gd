@@ -153,7 +153,8 @@ func _find_teleport_target(distance: int, dx: int, dy: int) -> Variant:
 
 ## Starts a teleport to [param target] (a portal of this map), landing on the next update unless one is
 ## already waiting or the last ended under [constant TELEPORT_COOLDOWN_MS] ago, or nothing lies below it
-## (CUserLocal 0x957B74). Returns true when it started.
+## (CUserLocal 0x957B74). Returns true when it started; the caller plays the teleport effect (a free effect above
+## the portals: [method Field.play_on_player]).
 func teleport_to(target: PortalData) -> bool:
 	if target == null or _teleport_pending or _player.field_time_ms - _teleport_cooldown_until_ms < 0:
 		return false
@@ -162,9 +163,6 @@ func teleport_to(target: PortalData) -> bool:
 		return false
 	_teleport_pending = true
 	_teleport_target = landing
-	var effects: SpriteAnimationSetData = Assets.basic_effects()
-	if effects != null:
-		OneShotEffect.play(_player, effects.get_animation(TELEPORT_EFFECT), Vector2.ZERO)
 	return true
 
 

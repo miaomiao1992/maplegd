@@ -119,3 +119,20 @@ func test_an_in_map_portal_waits_before_the_next() -> void:
 	field._in_map_teleport_ms -= Field.IN_MAP_PORTAL_GAP_MS
 	field._on_portal_entered(source, false)
 	assert_eq(client.sent_with_op(Packet.TELEPORT_REPORT).size(), 2, "allowed after it")
+
+
+## An in-map portal's Teleport flash is a free effect above the portals, not the character's own (the user's live
+## clip, 2026-11-02: it covers the portal and the character).
+func test_an_in_map_portal_flash_draws_above_the_portals() -> void:
+	await client.start("Walker", ServerHarness.HENESYS)
+	var field: Field = client.field
+	field._entered_ms = field.time_ms - Field.ENTER_GRACE_MS
+	var source := PortalData.new()
+	source.type = PortalList.Type.VISIBLE
+	source.target_map = field.map_id
+	source.target_portal_name = field.portals.find_named("sp").portal_name
+	field.hud.exclusive_gate.clear()
+	field.hud.exclusive_gate._last_ms = -ExclusiveGate.DEFAULT_GAP_MS
+	field._on_portal_entered(source, false)
+	assert_eq(field.free_effect_layer.find_children("*", "OneShotEffect", false, false).size(), 1, "a free effect")
+	assert_eq(field.player.find_children("*", "OneShotEffect", true, false).size(), 0, "not the character's own")
