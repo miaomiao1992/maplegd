@@ -134,3 +134,24 @@ func test_quick_slot_shows_tool_tips() -> void:
 	window.mouse_exited.emit()
 	await wait_process_frames(1)
 	assert_eq(layer.get_child_count(), 0, "gone on leaving")
+
+
+## Cross style: LT / RT copies of Jump draw gray (CW's washed-out copy) and stay locked; taking Jump off A and putting
+## it back keeps them (the user, live 2026-11-02: they vanished).
+func test_quick_slot_jump_copies() -> void:
+	var window: QuickSlotWindow = await _open_quick_slot(false)
+	var pad: KeyMapData = window.settings.controller
+	var jump: Array = [KeyMapData.Type.ACTION, KeyMapData.ACTION_JUMP]
+	var lt_a: int = KeyMapData.get_pad_code(KeyMapData.Pad.A, KeyMapData.PAD_LT_LAYER)
+	assert_eq(pad.get_binding(lt_a), jump, "precondition: LT+A is Jump by default")
+	window.show_pad(true, KeyMapData.PAD_LT_LAYER)
+	var slot: KeySlot = window.get_node(QuickSlotWindow.PAD_SLOTS).get_node("Pad%d" % KeyMapData.Pad.A)
+	assert_true(slot.gray_copy, "the LT copy is gray")
+	window.show_pad(true, 0)
+	KeyDrag.start(jump.duplicate())
+	window.call(&"_drop_on_pad", KeyMapData.Pad.A)
+	KeyDrag.end()
+	assert_eq(pad.get_binding(KeyMapData.Pad.A), jump)
+	assert_eq(pad.get_binding(lt_a), jump, "the LT copy stays")
+	assert_eq(pad.get_binding(KeyMapData.get_pad_code(KeyMapData.Pad.A, KeyMapData.PAD_RT_LAYER)), jump, "and RT")
+	assert_true(KeyMapData.is_locked_jump(pad, lt_a), "locked under its base")

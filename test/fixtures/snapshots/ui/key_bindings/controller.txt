@@ -21,9 +21,9 @@
 403,95 32x32 texture res://assets_cw/ui/KeyBindings.png@1585,1479,32x32
 471,95 32x32 texture res://assets_cw/ui/KeyBindings.png@1625,448,32x32
 67,111 32x32 texture res://assets_cw/ui/KeyBindings.png@1695,750,32x32
-170,111 32x32 texture res://assets_cw/ui/KeyBindings.png@69,1585,32x32 tint #808080
+170,111 32x32 texture res://assets_cw/ui/KeyBindings.png@69,1585,32x32
 437,111 32x32 texture res://assets_cw/ui/KeyBindings.png@1665,1373,32x32
-540,111 32x32 texture res://assets_cw/ui/KeyBindings.png@69,1585,32x32 tint #808080
+540,111 32x32 texture res://assets_cw/ui/KeyBindings.png@69,1585,32x32
 170,153 32x32 texture res://assets_cw/ui/KeyBindings.png@1,1585,32x32
 437,153 32x32 texture res://assets_cw/ui/KeyBindings.png@1721,1479,32x32
 125,192 32x32 texture res://assets_cw/ui/KeyBindings.png@1704,1,32x32

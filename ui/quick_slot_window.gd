@@ -249,6 +249,10 @@ func _gui_input(event: InputEvent) -> void:
 	if not KeyDrag.is_carrying():
 		# A press on a filled slot picks its binding up; it stays on its key until dropped.
 		var code: int = _get_code_at(button.position)
+		# A locked Jump copy stays (it follows its base button; assumed, like Key Bindings refusing a drop on it).
+		if cross_style and KeyMapData.is_locked_jump(settings.controller, code):
+			accept_event()
+			return
 		if code >= 0 and int(_get_map().get_binding(code)[0]) != KeyMapData.Type.NONE:
 			_pick_up(_get_map().get_binding(code), code, cross_style)
 			accept_event()
@@ -340,6 +344,9 @@ func _drop_on(index: int) -> void:
 ## the controller map, sent at once as controller-map changes).
 func _drop_on_pad(button: int) -> void:
 	var pad_map: KeyMapData = settings.controller
+	# A layer slot holding Jump under a Jump base button refuses the drop (ui.md "Controller" 7f).
+	if KeyMapData.is_locked_jump(pad_map, KeyMapData.get_pad_code(button, pad_layer)):
+		return
 	var carried: Array = KeyDrag.take()
 	var changes: Dictionary = { }
 	for other: int in pad_map.find(int(carried[0]), int(carried[1])):
@@ -349,6 +356,10 @@ func _drop_on_pad(button: int) -> void:
 	var old: Array = pad_map.get_binding(code)
 	pad_map.bindings[code] = carried
 	changes[code] = carried.duplicate()
+	# Jump on a base button also goes on its LT and RT slots (ui.md "Controller" 7f; the user, 2026-11-02).
+	if pad_layer == 0 and carried == [KeyMapData.Type.ACTION, KeyMapData.ACTION_JUMP]:
+		for copy: int in KeyMapData.put_jump_copies(pad_map, button):
+			changes[copy] = carried.duplicate()
 	pad_bindings_dropped.emit(changes)
 	refresh()
 	if int(old[0]) != KeyMapData.Type.NONE and old != carried:
@@ -404,7 +415,9 @@ func _refresh_pad() -> void:
 		slot.stats = stats
 		slot.cooldowns = cooldowns
 		slot.item_cooldowns = item_cooldowns
-		slot.binding = settings.controller.get_binding(KeyMapData.get_pad_code(button, pad_layer))
+		var code: int = KeyMapData.get_pad_code(button, pad_layer)
+		slot.binding = settings.controller.get_binding(code)
+		slot.gray_copy = KeyMapData.is_gray_jump(settings.controller, code)
 	var text: UiText = get_node(PAD_SLOTS).get_node(TRIGGER_TEXT)
 	text.text = TRIGGER_NAMES.get(pad_layer, NO_TRIGGER)
 	# Centered on the trigger point's x (live), its top at the point.

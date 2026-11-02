@@ -22,7 +22,6 @@ const COUNT_AT := Vector2(0, 20)
 const MAX_COUNT: int = 9999
 const DIGITS_UI: String = "Basic"
 const DIGITS: String = "ItemNo"
-const GRAYED := Color(0.5, 0.5, 0.5)
 const SWEEP_UI: String = "SkillIcon"
 const SWEEP: String = "CoolTime"
 const SWEEP_LAST_FRAME: int = 15
@@ -159,12 +158,10 @@ func _repaint() -> void:
 		return
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
 	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
-	UiNodeCanvas.show_texture(
-		_icon,
-		sprite.texture,
-		Vector2(0, SIZE.y) - Vector2(sprite.origin),
-		GRAYED if grayed else Color.WHITE,
-	)
+	UiNodeCanvas.show_texture(_icon, sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin))
+	# The client's gray copy: the icon at alpha 100 / 255, light and washed out (the crafting icons' gray; the user
+	# saw CW's quick-slot Jump copy gray, not darkened, 2026-11-02).
+	_icon.material = _get_gray() if grayed else null
 	if count >= 0 and not grayed and not gray_copy:
 		_add_count(mini(count, MAX_COUNT))
 	# Cash items carry the "C" badge here too (KeySlotRenderer draws through the shared icon drawer).
@@ -312,3 +309,12 @@ func _add_count(count: int) -> void:
 		UiNodeCanvas.show_texture(_count_digits[shown], glyph.texture, Vector2(x, COUNT_AT.y) - Vector2(glyph.origin))
 		shown += 1
 		x += glyph.texture.get_width()
+
+
+static var _gray: ShaderMaterial
+
+
+static func _get_gray() -> ShaderMaterial:
+	if _gray == null:
+		_gray = CraftingEntry.make_gray_material()
+	return _gray

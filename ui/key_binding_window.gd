@@ -481,18 +481,13 @@ func refresh() -> void:
 			else [KeyMapData.Type.NONE, 0]
 		)
 	# A layer slot repeating Jump from an earlier code (normally its base button) draws grayed.
-	var jump_codes: Array[int] = []
-	for code: int in settings.controller.bindings:
-		if settings.controller.get_binding(code) == JUMP:
-			jump_codes.append(code)
-	var first_jump: int = jump_codes.min() if not jump_codes.is_empty() else -1
 	for slot: Node in get_node(PAD_SLOTS).get_children():
 		var pad_slot := slot as KeySlot
 		var code: int = int(String(slot.name).trim_prefix("Pad"))
 		pad_slot.inventory = inventory
 		pad_slot.stats = stats
 		pad_slot.binding = settings.controller.get_binding(code)
-		pad_slot.gray_copy = code >= KeyMapData.PAD_LT_LAYER and pad_slot.binding == JUMP and code > first_jump
+		pad_slot.gray_copy = KeyMapData.is_gray_jump(settings.controller, code)
 	for slot: Node in get_node(PALETTE).get_children():
 		var index: int = slot.get_index()
 		var function: Array = _get_palette_function(index)
@@ -615,16 +610,15 @@ func _click_key(scan: int) -> void:
 		Sfx.play(self, ItemWindow.DRAG_START_SOUND)
 	else:
 		# A trigger-layer slot holding Jump can't be overwritten while its base button is Jump.
-		if view == View.CONTROLLER and _is_locked_jump(target):
+		if view == View.CONTROLLER and KeyMapData.is_locked_jump(key_map, target):
 			return
 		# One key per binding: it leaves every other key first.
 		for other: int in key_map.find(int(_held[0]), int(_held[1])):
 			key_map.bindings.erase(other)
 		key_map.bindings[target] = _held.duplicate()
 		# Jump on a layered base button also goes on its LT and RT slots.
-		if view == View.CONTROLLER and _held == JUMP and target in KeyMapData.PAD_LAYERED:
-			for layer: int in [KeyMapData.PAD_LT_LAYER, KeyMapData.PAD_RT_LAYER]:
-				key_map.bindings[KeyMapData.get_pad_code(target, layer)] = JUMP.duplicate()
+		if view == View.CONTROLLER and _held == JUMP:
+			KeyMapData.put_jump_copies(key_map, target)
 		_held = current.duplicate() if int(current[0]) != KeyMapData.Type.NONE else []
 		_held_from = target if not _held.is_empty() else -1
 	_after_edit()
@@ -859,15 +853,6 @@ func _ask_preset(preset: int) -> void:
 			bindings_changed.emit()
 			preset_wanted.emit(preset),
 	)
-
-
-## Whether pad [param code] is a trigger-layer slot holding Jump under a base button that holds Jump.
-func _is_locked_jump(code: int) -> bool:
-	var layer: int = KeyMapData.PAD_RT_LAYER if code >= KeyMapData.PAD_RT_LAYER else KeyMapData.PAD_LT_LAYER
-	if code < KeyMapData.PAD_LT_LAYER:
-		return false
-	var base: int = KeyMapData.PAD_LAYERED[code - layer] if code - layer < KeyMapData.PAD_LAYERED.size() else -1
-	return base >= 0 and settings.controller.get_binding(code) == JUMP and settings.controller.get_binding(base) == JUMP
 
 
 ## The key (scan code; a pad code in the controller view) whose slot is under [param at], −1 for none.

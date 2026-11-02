@@ -393,6 +393,41 @@ static func get_pad_code(button: int, layer: int) -> int:
 	return button if layer == 0 or index < 0 else layer + index
 
 
+## Whether pad [param code] of controller map [param map] is a trigger-layer slot holding Jump drawn gray: Jump
+## already sits on an earlier code (ui.md "Controller" 7e; the user saw it gray in the cross-style quick slot too).
+static func is_gray_jump(map: KeyMapData, code: int) -> bool:
+	if code < PAD_LT_LAYER or map.get_binding(code) != [Type.ACTION, ACTION_JUMP]:
+		return false
+	var codes: Array[int] = map.find(Type.ACTION, ACTION_JUMP)
+	return not codes.is_empty() and codes.min() < code
+
+
+## Whether pad [param code] of [param map] is a trigger-layer Jump under a base button holding Jump: it can't be
+## overwritten (ui.md "Controller" 7f).
+static func is_locked_jump(map: KeyMapData, code: int) -> bool:
+	if code < PAD_LT_LAYER:
+		return false
+	var layer: int = PAD_RT_LAYER if code >= PAD_RT_LAYER else PAD_LT_LAYER
+	var index: int = code - layer
+	if index >= PAD_LAYERED.size():
+		return false
+	var jump: Array = [Type.ACTION, ACTION_JUMP]
+	return map.get_binding(code) == jump and map.get_binding(PAD_LAYERED[index]) == jump
+
+
+## Binds Jump on [param button] of [param map] in its base layer and its LT / RT copies (ui.md "Controller" 7f);
+## returns the codes written.
+static func put_jump_copies(map: KeyMapData, button: int) -> Array[int]:
+	var written: Array[int] = []
+	if button not in PAD_LAYERED:
+		return written
+	for layer: int in [PAD_LT_LAYER, PAD_RT_LAYER]:
+		var code: int = get_pad_code(button, layer)
+		map.bindings[code] = [Type.ACTION, ACTION_JUMP]
+		written.append(code)
+	return written
+
+
 ## Default set [param default_set]'s quick-slot keys.
 static func get_default_quick_slots(default_set: int) -> Array[int]:
 	var keys: Array[int] = []
