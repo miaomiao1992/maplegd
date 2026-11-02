@@ -8,9 +8,12 @@
 ##   up to 1000 px, else 40 (also with no character).
 ## - Settings (rule 16, Formulas): BGM, general / skill / mob SE each 0–19 (default 15) under a master (default 19);
 ##   the effective volume is 5 · (⌊v · m / 20⌋ + 1), 0 when muted.
+## - Output gain (Formulas "Output gain"): a level L (0–100; 128 is full scale) becomes DirectSound's attenuation,
+##   625 − ⌊1280000 / (15 L + 128)⌋ hundredths of a dB ([method get_gain_db]); far steeper than linear at the low end.
 ## - Buses (default_bus_layout.tres): each category plays on its own bus (BGM, General, Skill, Mob, all sent to
-##   Master), whose volume is its effective volume ([method apply_buses], on every options change), so a change
-##   reaches sounds already playing. The master setting is already inside each effective volume: Master stays at
+##   Master). The BGM bus is at the gain of the BGM's effective volume ([method apply_buses], on every options
+##   change), so a change reaches the playing track. A sound effect's own player takes the gain of its whole level
+##   (call × distance × category volume), so a change reaches the next sounds; its bus only mutes. Master stays at
 ##   0 dB.
 class_name Sfx
 extends RefCounted
@@ -30,6 +33,8 @@ const BUSES: Dictionary[Category, StringName] = {
 const BGM_BUS: StringName = &"BGM"
 ## The quietest a bus is set (a 0 volume mutes it instead).
 const MIN_LINEAR: float = 0.0001
+## The output level at 0 dB (Formulas "Output gain").
+const FULL_SCALE: float = 128.0
 
 const DEFAULT_SETTING: int = 15
 const DEFAULT_MASTER: int = 19
@@ -63,7 +68,19 @@ static func effective(setting: int, mute_key: String = "") -> int:
 	return 5 * (setting * master / 20 + 1)
 
 
-## Sets each category bus to its effective volume (muted at 0). Buses missing from the layout are skipped.
+## The output gain (dB) of level [param level] (0–100 the settings' scale; 128 or more is 0 dB), as Sound.dll's
+## DirectSound SetVolume: 625 − ⌊1280000 / (15 L + 128)⌋ hundredths of a dB; 0 or less is silent (audio.md
+## Formulas "Output gain").
+static func get_gain_db(level: float) -> float:
+	if level <= 0.0:
+		return linear_to_db(MIN_LINEAR)
+	if level >= FULL_SCALE:
+		return 0.0
+	return (625 - floori(1280000.0 / (15.0 * level + 128.0))) / 100.0
+
+
+## Sets the BGM bus to its effective volume's gain and each SE bus on or muted (muted at 0). Buses missing from the
+## layout are skipped.
 static func apply_buses() -> void:
 	var volumes: Dictionary[StringName, int] = {
 		BGM_BUS: effective(bgm_setting, "bgm"),
@@ -75,9 +92,8 @@ static func apply_buses() -> void:
 		var index: int = AudioServer.get_bus_index(bus)
 		if index < 0:
 			continue
-		var volume: float = volumes[bus] / 100.0
-		AudioServer.set_bus_mute(index, volume <= 0.0)
-		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, MIN_LINEAR)))
+		AudioServer.set_bus_mute(index, volumes[bus] <= 0)
+		AudioServer.set_bus_volume_db(index, get_gain_db(volumes[bus]) if bus == BGM_BUS else 0.0)
 	# The Master bus carries everything: silent while the window is in the background, when the option asks.
 	AudioServer.set_bus_mute(0, mute_unfocused and not window_focused)
 
@@ -95,8 +111,10 @@ static func play(node: Node, sound_name: String, gap_ms: int = 0, at: Variant = 
 	if stream == null:
 		return
 	_last_played[sound_name] = now
-	# A muted category plays nothing; else the category's volume is its bus's.
-	if _category_volume(sound_name) <= 0:
+	# A muted category plays nothing; else the level is call × distance × category volume (0–100), through the gain
+	# curve.
+	var category: int = _category_volume(sound_name)
+	if category <= 0:
 		return
 	var volume: float = scale
 	if at != null:
@@ -106,7 +124,7 @@ static func play(node: Node, sound_name: String, gap_ms: int = 0, at: Variant = 
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.bus = BUSES[_get_category(sound_name)]
-	player.volume_db = linear_to_db(volume)
+	player.volume_db = get_gain_db(volume * category)
 	player.finished.connect(player.queue_free)
 	# Deferred, with autoplay: the root may be busy adding children (a sound asked for while a map loads).
 	player.autoplay = true
