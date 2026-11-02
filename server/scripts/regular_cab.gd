@@ -7,8 +7,9 @@
 ## the town cabs, 2026-10-30; docs/dialogue/regular_cab.md), as is the layout: the destinations in blue as
 ## "Lith Harbor(1200 mesos)", the fares without a comma, Next on the parting and too-few-mesos lines. The Sleepywood
 ## cab lists its destinations in the default gray with grouped fares ([member blue_items], [member grouped_fares]).
-## The Beginner menu wasn't recorded and is still a stand-in (tagged TODO_DIALOG; Nexon's taxi scripts, OpenMG v12
-## Scripts/taxi.s, translated from the Portuguese).
+## The town cabs' Beginner menu wasn't recorded and is still a stand-in (tagged TODO_DIALOG; Nexon's taxi scripts,
+## OpenMG v12 Scripts/taxi.s, translated from the Portuguese). Phil's Beginner menu (live, 2026-11-02) writes the
+## items as "Perion(120 Mesos)" ([member beginner_unit]).
 class_name RegularCab
 extends NpcScript
 
@@ -32,6 +33,8 @@ var greeting: String = (
 var beginner_menu: String = todo(
 	"We have a special 90% discount for beginners. Choose your destination, for fees will change from place to place."
 )
+## The fare's unit in the Beginner menu's items ("Mesos" in Phil's, live; the town cabs' wasn't recorded).
+var beginner_unit: String = "mesos"
 var menu: String = "Choose your destination, for fees will change from place to place."
 ## Follows the menu line for the town's citizens, with the discount percent.
 var citizen_line: String = (
@@ -66,8 +69,8 @@ func ride() -> void:
 	for index: int in destinations.size():
 		var item_fare: int = _fare(index, beginner)
 		var shown: String = TextFormat.group_digits(item_fare) if grouped_fares else str(item_fare)
-		var item: String = "#L%d##b#m%d#(%s mesos)#k#l" if blue_items else "#L%d##m%d#(%s mesos)#l"
-		text += "\r\n" + item % [index, destinations[index][0], shown]
+		var item: String = "#L%d##b#m%d#(%s %s)#k#l" if blue_items else "#L%d##m%d#(%s %s)#l"
+		text += "\r\n" + item % [index, destinations[index][0], shown, beginner_unit if beginner else "mesos"]
 	var choice: int = await ask_menu(text)
 	if choice < 0 or choice >= destinations.size():
 		return

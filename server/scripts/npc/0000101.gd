@@ -1,7 +1,7 @@
 ## Phil, Lith Harbor's cab driver (CW script "npc_101"): a menu of the town guide, the ride and the job guide. Every
-## line, the destinations and fares are CW's (the user's screenshots, 2026-10-30; docs/dialogue/101.md) except the
-## Beginner destination menu, which wasn't recorded and is still Nexon's "rithTeleport" line (OpenMG v12
-## Scripts/victoria0.s, translated; tagged TODO_DIALOG). The ride is [RegularCab]'s with Phil's own lines.
+## line, the destinations and fares are CW's (the user's screenshots, 2026-10-30 and 2026-11-02; docs/dialogue/101.md),
+## the Beginner destination menu included. The job guide turns characters under level 10 away (assumed: the level, not
+## the job, as the line says). The ride is [RegularCab]'s with Phil's own lines.
 extends RegularCab
 
 const MAIN_MENU: String = (
@@ -105,6 +105,9 @@ const JOB_MENU: String = (
 	+ "particular job you'd like to learn more about?\r\n#L0##bSwordsman#k#l\r\n#L1##bMagician#k#l\r\n"
 	+ "#L2##bArcher#k#l\r\n#L3##bRogue#k#l"
 )
+## The job guide below this level says [constant LEVEL_TOO_LOW] instead of [constant JOB_MENU].
+const JOB_LEVEL: int = 10
+const LEVEL_TOO_LOW: String = "You need to reach at least level 10 for job advancement."
 ## The job guide's line per [constant JOB_MENU] item.
 const JOBS: Array[String] = [
 	"If you want to become a Swordsman, head to #bPerion#k, the village of the Warriors, and meet #bDances with Balrog#k.",
@@ -119,7 +122,8 @@ const JOBS: Array[String] = [
 
 func _init() -> void:
 	destinations = [[10004000, 1200], [10002000, 1200], [10001000, 800], [10003000, 1000]]
-	beginner_menu = todo("There's a special 90% discount for all beginners. Alright, where would you want to go?")
+	beginner_menu = "There's a special 90% discount for all beginners. All right, where would you want to go?"
+	beginner_unit = "Mesos"
 	menu = (
 		"Oh you aren't a beginner, huh? Then I'm afraid I may have to charge you full price. Where would you like to "
 		+ "go?"
@@ -141,6 +145,9 @@ func talk() -> void:
 		1:
 			await ride()
 		2:
+			if get_level() < JOB_LEVEL:
+				await say(LEVEL_TOO_LOW, false, true)
+				return
 			var job: int = await ask_menu(JOB_MENU)
 			if job >= 0 and job < JOBS.size():
 				await say(JOBS[job], false, true)
