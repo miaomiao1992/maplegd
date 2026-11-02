@@ -1,8 +1,0 @@
-{
-"next": false,
-"npc_id": 6,
-"op": 100033,
-"prev": false,
-"text": "#r[TODO_DIALOG]#k Are you having a pleasant journey so far?",
-"type": 1
-}

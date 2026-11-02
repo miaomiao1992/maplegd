@@ -1,4 +1,5 @@
-## NPC conversations (server_npcs.gd, npc_script.gd: a String-talk NPC and the Henesys cab),
+## NPC conversations (server_npcs.gd, npc_script.gd: a String-talk NPC, Peter's send-off, Shanks's ship and the
+## Henesys cab),
 ## quests (server_quests.gd: start, mob-kill progress, completion rewards, forfeit) and the
 ## recurring quest picks (server_recurring_quests.gd).
 extends "res://test/fixtures/cw_test.gd"
@@ -6,9 +7,23 @@ extends "res://test/fixtures/cw_test.gd"
 const Helpers = preload("res://test/integration/field/field_helpers.gd")
 const Harness = preload("res://test/fixtures/server_harness.gd")
 
-## Mushroom Town's east entrance NPCs: Peter (6, a String talk; Todd's quest end) and Todd (7).
+## Mushroom Town's east entrance NPCs: Peter (6, the weather or, after Todd's quest, the send-off; Todd's quest end)
+## and Todd (7).
 const PETER: int = 6
 const TODD: int = 7
+## Peter sends the character on to Snail Hunting Ground I.
+const SNAIL_GROUND: int = 40
+## JM From tha Streetz in Kerning City (a String talk).
+const STRING_TALK_NPC: int = 401
+## Shanks at Southperry: 150 mesos to Lith Harbor's "maple00".
+const SOUTHPERRY: int = 60
+const SHANKS: int = 15
+## Roger's Apple (1002): Roger (3) on map 10; his scripts give Roger's Apple, then 3 Apples and 2 EXP.
+const ROGER_MAP: int = 10
+const ROGER: int = 3
+const ROGERS_APPLE_QUEST: int = 1002
+const ROGERS_APPLE: int = 2010000
+const APPLE: int = 2010001
 ## Todd's How-to-Hunt: 3 kills of mob 1 and 3 of its item 4000000; 10 EXP and 3 of 2010002.
 const TODD_QUEST: int = 1005
 const QUEST_REWARD: int = 2010002
@@ -31,13 +46,13 @@ func _quest(action: int, quest_id: int, npc_id: int) -> Dictionary:
 
 
 func test_string_talk_npc_says_its_line() -> void:
-	var session: ClientSession = harness.join("Listener", Helpers.MUSHROOM_EAST)
-	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	var session: ClientSession = harness.join("Listener", Helpers.KERNING)
+	harness.send(session, Helpers.talk(Helpers.KERNING, STRING_TALK_NPC))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(Harness.ops(replies), [Packet.NPC_DIALOG] as Array[int])
 	assert_eq(int(replies[0]["type"]), NpcDialogs.SAY)
 	assert_true(str(replies[0]["text"]).begins_with("#r[TODO_DIALOG]#k "))
-	assert_snapshot("field/npcs_peter_dialog", replies[0])
+	assert_snapshot("field/npcs_string_talk_dialog", replies[0])
 	assert_not_null(session.character.conversation)
 	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.ASK_MENU, 1))
 	harness.step(session)
@@ -80,6 +95,107 @@ func test_map_change_stops_the_conversation() -> void:
 	Helpers.enter(harness, session, Helpers.HENESYS)
 	assert_null(session.character.conversation)
 	assert_true(script.ended)
+
+
+func test_peter_sends_the_character_on_after_todds_quest() -> void:
+	var session: ClientSession = harness.join("Traveler", Helpers.MUSHROOM_EAST)
+	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	var weather: Array[Dictionary] = harness.step(session)
+	assert_eq(str(weather[0]["text"]), "Great weather today!", "before Todd's quest")
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
+	harness.step(session)
+	session.character.quests.apply(TODD_QUEST, QuestRecords.State.COMPLETED, 0)
+	harness.send(session, Helpers.talk(Helpers.MUSHROOM_EAST, PETER))
+	var first: Dictionary = harness.step(session)[0]
+	assert_eq([first["prev"], first["next"]], [false, true])
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
+	var second: Dictionary = harness.step(session)[0]
+	assert_eq([second["prev"], second["next"]], [true, true])
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
+	var last: Array[Dictionary] = harness.step(session)
+	assert_eq(int(last[-1]["op"]), Packet.SET_FIELD)
+	assert_eq(int(last[-1]["map_id"]), SNAIL_GROUND)
+	assert_eq(session.pending_map_id, SNAIL_GROUND)
+
+
+## Talks to Shanks with [param meso] mesos and answers Yes and Next; returns the session and the last page.
+func _board_ship(meso: int) -> Array:
+	var stats: CharacterStats = Helpers.make_stats("Sailor", 7, 0, meso)
+	var session: ClientSession = harness.join("Sailor", SOUTHPERRY, stats)
+	harness.send(session, Helpers.talk(SOUTHPERRY, SHANKS))
+	harness.step(session)
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.YES_NO, NpcDialogs.YES))
+	harness.step(session)
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
+	return [session, harness.step(session)[0]]
+
+
+func test_shanks_takes_the_fare_on_the_last_next() -> void:
+	var boarding: Array = _board_ship(200)
+	var session: ClientSession = boarding[0]
+	var page: Dictionary = boarding[1]
+	assert_eq([page["prev"], page["next"]], [true, true])
+	assert_eq(session.character.stats.meso, 200, "not taken yet")
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.PREV))
+	assert_eq(str(harness.step(session)[0]["text"]), "Bored of this place? Here...give me #e150 mesos#n first...")
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
+	harness.step(session)
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
+	var last: Array[Dictionary] = harness.step(session)
+	assert_eq(session.character.stats.meso, 50)
+	assert_eq(int(last[-1]["op"]), Packet.SET_FIELD)
+	assert_eq(int(last[-1]["map_id"]), LITH_HARBOR)
+
+
+func test_shanks_without_the_fare_says_so() -> void:
+	var boarding: Array = _board_ship(149)
+	var session: ClientSession = boarding[0]
+	var page: Dictionary = boarding[1]
+	assert_eq([page["prev"], page["next"]], [true, false], "Back and OK")
+	harness.send(session, NpcPackets.npc_dialog_reply(NpcDialogs.SAY, NpcDialogs.NEXT))
+	assert_eq(harness.step(session), [] as Array[Dictionary])
+	assert_eq(session.character.stats.meso, 149)
+	assert_eq(session.pending_map_id, -1)
+	assert_null(session.character.conversation)
+
+
+## Answers [param answers] (dialog type, value) in turn; returns the last tick's replies.
+func _answer(session: ClientSession, answers: Array) -> Array[Dictionary]:
+	var replies: Array[Dictionary] = []
+	for answer: Array in answers:
+		harness.send(session, NpcPackets.npc_dialog_reply(answer[0], answer[1]))
+		replies = harness.step(session)
+	return replies
+
+
+func test_rogers_apple_scripts() -> void:
+	var session: ClientSession = harness.join("Apple", ROGER_MAP)
+	var at: Vector2i = Helpers.npc_position(ROGER_MAP, ROGER)
+	harness.send(session, QuestPackets.quest_action(QuestPackets.START_SCRIPT, ROGERS_APPLE_QUEST, ROGER, at.x, at.y))
+	harness.step(session)
+	var next: Array = [NpcDialogs.SAY, NpcDialogs.NEXT]
+	var question: Array[Dictionary] = _answer(session, [next, next])
+	assert_eq(int(question[0]["type"]), NpcDialogs.ACCEPT)
+	var max_hp: int = session.character.stats.max_hp
+	_answer(session, [[NpcDialogs.ACCEPT, NpcDialogs.YES]])
+	assert_eq(session.character.quests.get_state(ROGERS_APPLE_QUEST), QuestRecords.State.STARTED, "on Accept")
+	assert_eq(session.character.inventory.count_item(ROGERS_APPLE), 1)
+	assert_eq(session.character.stats.hp, max_hp - floori(max_hp / 2.0))
+	_answer(session, [next, next])
+	assert_null(session.character.conversation)
+	session.character.inventory.take_item(ROGERS_APPLE, 1)
+	harness.send(session, QuestPackets.quest_action(QuestPackets.END_SCRIPT, ROGERS_APPLE_QUEST, ROGER, at.x, at.y))
+	assert_eq(int(harness.step(session)[0]["next"]), 1, "not at full HP: one page")
+	_answer(session, [next])
+	assert_eq(session.character.quests.get_state(ROGERS_APPLE_QUEST), QuestRecords.State.STARTED)
+	session.character.stats.hp = max_hp
+	var experience: int = session.character.stats.experience
+	harness.send(session, QuestPackets.quest_action(QuestPackets.END_SCRIPT, ROGERS_APPLE_QUEST, ROGER, at.x, at.y))
+	harness.step(session)
+	_answer(session, [next, next, next])
+	assert_eq(session.character.quests.get_state(ROGERS_APPLE_QUEST), QuestRecords.State.COMPLETED)
+	assert_eq(session.character.inventory.count_item(APPLE), 3)
+	assert_eq(session.character.stats.experience, experience + 2)
 
 
 func _ride_cab(meso: int) -> Array:

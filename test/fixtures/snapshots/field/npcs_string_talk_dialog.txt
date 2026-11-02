@@ -1,0 +1,8 @@
+{
+"next": false,
+"npc_id": 401,
+"op": 100033,
+"prev": false,
+"text": "#r[TODO_DIALOG]#k What do I do for a living? Heh. Believe it or not, I'm a leatherworking master that people actually know around these streets. Judging by that look on your face, you don't buy it, huh? Tch.",
+"type": 1
+}
