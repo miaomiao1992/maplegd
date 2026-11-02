@@ -126,13 +126,13 @@ func test_closing_the_dialog_ends_the_conversation() -> void:
 	assert_eq(client.sent_with_op(Packet.NPC_TALK).size(), 2)
 
 
-## Peter's String talk: his one line in a Say with OK; OK ends it.
+## Peter before Todd's How-to-Hunt: his one live line in a Say with OK; OK ends it.
 func test_string_talk_npc_shows_its_line() -> void:
 	await _start(Helpers.MUSHROOM_EAST, 0, 1)
 	assert_true(Helpers.chat_with(client, Helpers.PETER))
 	var shown: Array = _dialog()
 	assert_eq(shown[0], NpcDialogs.SAY)
-	assert_true(str(shown[2]).begins_with("[TODO_DIALOG] "), str(shown[2]))
+	assert_eq(str(shown[2]), "Great weather today!")
 	assert_snapshot("client/hud/peter_line", shown)
 	var from: int = client.sent.size()
 	Helpers.press(client, str((shown[1] as Array)[0]))
