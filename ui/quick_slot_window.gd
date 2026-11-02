@@ -61,7 +61,8 @@ const PAD_SLOT_AT: Dictionary[int, Vector2] = {
 ## The slots sit this far from their points over the background (fitted to a live 2x capture, M).
 const PAD_SLOT_SHIFT := Vector2(0, -10)
 const TRIGGER_POINT: String = "vector:trigger"
-const TRIGGER_NAMES: Dictionary[int, String] = { KeyMapData.PAD_LT_LAYER: "LT", KeyMapData.PAD_RT_LAYER: "RT" }
+## The trigger names shown for the LT / RT layers (the pad's own: [method ControllerInput.get_trigger_names]).
+var trigger_names: Array = ["LT", "RT"]
 ## The trigger label (fType 11): #FF9900 Arial 12, centered on the trigger point; "-" with no layer.
 const TRIGGER_COLOR := UiColors.HIGHLIGHT
 const NO_TRIGGER: String = "-"
@@ -180,7 +181,8 @@ func _ready() -> void:
 
 
 ## Shows the cross style ([param cross]) with trigger layer [param layer]'s bindings, or the key style.
-func show_pad(cross: bool, layer: int) -> void:
+func show_pad(cross: bool, layer: int, names: Array = ["LT", "RT"]) -> void:
+	trigger_names = names
 	cross_style = cross
 	pad_layer = layer
 	refresh()
@@ -418,7 +420,13 @@ func _refresh_pad() -> void:
 		slot.binding = settings.controller.get_binding(code)
 		slot.gray_copy = KeyMapData.is_gray_jump(settings.controller, code)
 	var text: UiText = get_node(PAD_SLOTS).get_node(TRIGGER_TEXT)
-	text.text = TRIGGER_NAMES.get(pad_layer, NO_TRIGGER)
+	match pad_layer:
+		KeyMapData.PAD_LT_LAYER:
+			text.text = str(trigger_names[0])
+		KeyMapData.PAD_RT_LAYER:
+			text.text = str(trigger_names[1])
+		_:
+			text.text = NO_TRIGGER
 	# Centered on the trigger point's x (live), its top at the point.
 	var center: Vector2 = _get_trigger_point()
 	var width: float = (

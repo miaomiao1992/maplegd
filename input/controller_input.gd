@@ -14,14 +14,31 @@
 ##   confirms the open dialog (Enter); Cancel (B) over a filled item slot right-clicks, else it's Esc. With a window
 ##   open, LB / RB cycle its tabs.
 ## - Controller mode ([member controller_mode]): on once a pad button or stick is used, off at a keyboard key.
+## - The pad's family ([method get_family], from its name) names the triggers on the quick slot (a clone-only
+##   addition: CW always shows LT / RT).
 class_name ControllerInput
 extends Node
+
+## The pad families whose trigger names differ.
+enum PadFamily {
+	XBOX,
+	PLAYSTATION,
+	SWITCH,
+	JOY_CON,
+}
 
 ## Controller mode turned on or off (the quick slot's cross style, the controller cursor and quest icons follow).
 signal mode_changed(on: bool)
 ## The trigger layer changed (0, [constant KeyMapData.PAD_LT_LAYER] or [constant KeyMapData.PAD_RT_LAYER]).
 signal layer_changed(layer: int)
 
+## Each family's trigger names (LT / RT layers), as printed on its pad.
+const TRIGGER_NAMES: Dictionary[PadFamily, Array] = {
+	PadFamily.XBOX: ["LT", "RT"],
+	PadFamily.PLAYSTATION: ["L2", "R2"],
+	PadFamily.SWITCH: ["ZL", "ZR"],
+	PadFamily.JOY_CON: ["SL", "SR"],
+}
 const STICK_DEAD_ZONE: float = 0.5
 const TRIGGER_DOWN: float = 0.5
 const CURSOR_SPEED: float = 48.0
@@ -373,3 +390,30 @@ func _release_all() -> void:
 		layer = 0
 		layer_changed.emit(layer)
 	_set_mode(false)
+
+
+## The family of a pad named [param joy_name] (Godot's / SDL's controller name): PlayStation and Nintendo pads by
+## their names, a lone sideways Joy-Con apart from a pair or a Pro Controller; anything else is Xbox-style.
+static func get_family(joy_name: String) -> PadFamily:
+	var lowered: String = joy_name.to_lower()
+	if _has_any(lowered, ["playstation", "dualshock", "dualsense", "ps3", "ps4", "ps5"]):
+		return PadFamily.PLAYSTATION
+	if lowered.contains("joy-con") and not _has_any(lowered, ["l/r", "left & right"]):
+		return PadFamily.JOY_CON
+	if _has_any(lowered, ["nintendo", "switch", "joy-con"]):
+		return PadFamily.SWITCH
+	return PadFamily.XBOX
+
+
+static func _has_any(text: String, parts: Array[String]) -> bool:
+	for part: String in parts:
+		if text.contains(part):
+			return true
+	return false
+
+
+## The trigger names of the first connected pad (LT / RT without one).
+func get_trigger_names() -> Array:
+	var pads: Array[int] = Input.get_connected_joypads()
+	var family: PadFamily = get_family(Input.get_joy_name(pads[0])) if not pads.is_empty() else PadFamily.XBOX
+	return TRIGGER_NAMES[family]

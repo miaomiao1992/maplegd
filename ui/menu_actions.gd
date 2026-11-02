@@ -158,7 +158,7 @@ func show_pad_style() -> void:
 	var slots: int = GameOptions.get_options().get_value(GameOptions.DPAD_SLOTS)
 	var active: bool = GameOptions.get_options().is_on(GameOptions.CONTROLLER) and _hud.controller.is_pad_connected()
 	var cross: bool = active and (slots == DPAD_CROSS or (slots != DPAD_STANDARD and _hud.controller.controller_mode))
-	_hud.quick_slot.show_pad(cross, _hud.controller.layer)
+	_hud.quick_slot.show_pad(cross, _hud.controller.layer, _hud.controller.get_trigger_names())
 
 
 ## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
