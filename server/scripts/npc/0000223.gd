@@ -1,31 +1,34 @@
-## Trainer Frod, at the top of the Pet-Walking Road (CW script "trainer_frod_223"), following Nexon's "pet_letter"
-## (OpenMG v12 Scripts/victoria2.s, translated): Bartos's letter, with a pet out, gives that pet 2 closeness.
-## Lines tagged TODO_DIALOG.
+## Trainer Frod, at the top of the Pet-Walking Road (CW script "trainer_frod_223"): Bartos's letter, with a pet out,
+## gives that pet 8 closeness (the user's note) and is taken. Live lines: no letter, the letter's two pages (the user's
+## screenshots, 2026-11-02; docs/dialogue/223.md). Stand-ins (Nexon's "pet_letter", OpenMG v12 Scripts/victoria2.s,
+## translated; tagged TODO_DIALOG): no pet out, the letter missing at the end.
 extends NpcScript
 
 const LETTER: int = 4031035
-const CLOSENESS: int = 2
+const CLOSENESS: int = 8
+const NO_LETTER: String = (
+	"My brother told me to take care of the pet obstacle course, but...since I'm so far away from him, I can't help "
+	+ "but want to goof around... Hehe, since I don't see him, might as well just chill for a few minutes."
+)
+## The letter's pages: the closeness is raised between them.
+const LETTER_PAGES: Array[String] = [
+	(
+		"Eh, that's my brother's letter! Probably scolding me, because he thinks I'm being lazy or something... Eh? "
+		+ "Ahhh... You followed my brother's advice and trained your pet and got up here, huh? Nice!! Since you worked "
+		+ "hard to get here, I'll raise your closeness level with your pet."
+	),
+	(
+		"What do you think? Wouldn't you say you've gotten much closer with your pet? If you have time, train your pet "
+		+ "again on this obstacle course...with my brother's permission, of course."
+	),
+]
 
 
 func talk() -> void:
 	if count_item(LETTER) == 0:
-		await say(
-			todo(
-				"My brother told me to take care of the obstacle course, but... since I'm so far away from "
-				+ "him, I can't resist goofing off... hehe. He doesn't see me in person anyway, so I think I can just "
-				+ "relax for a few minutes."
-			)
-		)
+		await say(NO_LETTER)
 		return
-	if await say(
-		todo(
-			"Yay, it's a letter from my brother! Probably scolding me for thinking I'm not working... hm? "
-			+ "Ahhh... you followed my brother's advice, trained your pet and came up here, huh? Nice! Since you "
-			+ "worked hard to get here, I'll raise your closeness with your pet."
-		),
-		false,
-		true,
-	) != NEXT:
+	if await say(LETTER_PAGES[0], false, true) != NEXT:
 		return
 	if ServerPets.get_pet(session.character).is_empty():
 		await say(
@@ -44,9 +47,14 @@ func talk() -> void:
 		)
 		return
 	ServerPets.add_closeness(server, session, CLOSENESS)
-	await say(
-		todo(
-			"What do you think? Don't you feel much closer to your pet? If you have time, train your pet on "
-			+ "this obstacle course again... with my brother's permission, of course."
-		)
-	)
+	# Live, the second page has Back and Next; Back shows the first page again (without another raise) and Next on
+	# the second ends the chat (neither is recorded).
+	var index: int = 1
+	while true:
+		var answer: int = await say(LETTER_PAGES[index], index > 0, true)
+		if answer == PREV:
+			index = 0
+		elif answer == NEXT and index == 0:
+			index = 1
+		else:
+			return
