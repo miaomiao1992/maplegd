@@ -52,11 +52,12 @@ func say(text: String, has_prev: bool = false, has_next: bool = false) -> int:
 
 ## Shows [param pages] in turn, Back going to the one before (the first has none) and Next to the one after; Next on
 ## the last returns [constant NEXT], [constant CLOSED] when the player closes one. With [param first_prev] the first
-## page has Back too, returning [constant PREV].
-func say_pages(pages: Array, first_prev: bool = false) -> int:
+## page has Back too, returning [constant PREV]. Without [param last_next] the last page has OK instead of Next.
+func say_pages(pages: Array, first_prev: bool = false, last_next: bool = true) -> int:
 	var index: int = 0
 	while index < pages.size():
-		var answer: int = await say(str(pages[index]), index > 0 or first_prev, true)
+		var has_next: bool = last_next or index < pages.size() - 1
+		var answer: int = await say(str(pages[index]), index > 0 or first_prev, has_next)
 		if answer == CLOSED:
 			return CLOSED
 		if answer == PREV:
