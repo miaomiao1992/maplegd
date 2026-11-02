@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://bd5exyvkwrjsv"]
 
-[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_whiteMarble.png" id="1_li6x4"]
+[ext_resource type="Texture2D" uid="uid://cc87gb4358wbp" path="res://assets_cw/map/tile/tile_whiteMarble.png" id="1_li6x4"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_whiteMarble/tile_map/enV1_0.res" id="2_uu132"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_whiteMarble/tile_map/enV1_1.res" id="3_p2342"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_whiteMarble/tile_map/slLD_0.res" id="4_tjiqm"]

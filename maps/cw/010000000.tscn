@@ -1,14 +1,14 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://b8rilsank74ha"]
 
-[ext_resource type="Script" path="res://field/map/map_scene.gd" id="1_rffna"]
-[ext_resource type="Script" path="res://field/data/map_info_data.gd" id="2_4pj1g"]
-[ext_resource type="Script" path="res://core/sprite_data.gd" id="3_b360i"]
-[ext_resource type="Texture2D" path="res://assets_cw/map/map/010000000.png" id="4_hxhwl"]
-[ext_resource type="Script" path="res://field/data/minimap_data.gd" id="5_30ddc"]
-[ext_resource type="Script" path="res://field/map_background.gd" id="6_trejt"]
-[ext_resource type="Script" path="res://field/data/background_data.gd" id="7_hfed8"]
-[ext_resource type="Script" path="res://field/map/map_layer.gd" id="8_n0hbh"]
-[ext_resource type="Script" path="res://field/map/map_object.gd" id="9_pc5cw"]
+[ext_resource type="Script" uid="uid://b5dqncw3ayqu0" path="res://field/map/map_scene.gd" id="1_rffna"]
+[ext_resource type="Script" uid="uid://dvuki6gluphkl" path="res://field/data/map_info_data.gd" id="2_4pj1g"]
+[ext_resource type="Script" uid="uid://bamruj57toxrp" path="res://core/sprite_data.gd" id="3_b360i"]
+[ext_resource type="Texture2D" uid="uid://c2irh32qf1brq" path="res://assets_cw/map/map/010000000.png" id="4_hxhwl"]
+[ext_resource type="Script" uid="uid://dwd0iinhe3o4j" path="res://field/data/minimap_data.gd" id="5_30ddc"]
+[ext_resource type="Script" uid="uid://d14w7tiem748m" path="res://field/map_background.gd" id="6_trejt"]
+[ext_resource type="Script" uid="uid://j2r2yw3yelj6" path="res://field/data/background_data.gd" id="7_hfed8"]
+[ext_resource type="Script" uid="uid://iyoucl1b6e4f" path="res://field/map/map_layer.gd" id="8_n0hbh"]
+[ext_resource type="Script" uid="uid://doc7osylbhof8" path="res://field/map/map_object.gd" id="9_pc5cw"]
 [ext_resource type="TileSet" path="res://maps/tilesets/cw/tile_whiteMarble.tres" id="10_35a8f"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000100.tscn" id="11_prdft"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000101.tscn" id="12_2k0j6"]
@@ -20,10 +20,9 @@
 [ext_resource type="PackedScene" path="res://npcs/cw/0000106.tscn" id="18_2tea5"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000111.tscn" id="19_0hu6i"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000112.tscn" id="20_3eeaw"]
-[ext_resource type="PackedScene" path="res://npcs/cw/0900010.tscn" id="21_ptbga"]
-[ext_resource type="Script" path="res://field/map/map_portal.gd" id="22_blqri"]
-[ext_resource type="Script" path="res://field/map/map_foothold.gd" id="23_w3m0m"]
-[ext_resource type="Script" path="res://field/map/map_ladder_rope.gd" id="24_fb53i"]
+[ext_resource type="Script" uid="uid://c8psyvn1e3qqe" path="res://field/map/map_portal.gd" id="22_blqri"]
+[ext_resource type="Script" uid="uid://3uol2aryc6wt" path="res://field/map/map_foothold.gd" id="23_w3m0m"]
+[ext_resource type="Script" uid="uid://rrmngmiohup8" path="res://field/map/map_ladder_rope.gd" id="24_fb53i"]
 
 [sub_resource type="Resource" id="Resource_4k1yr"]
 script = ExtResource("2_4pj1g")
@@ -358,51 +357,11 @@ tile_set_name = "tile_whiteMarble"
 
 [node name="Objects" type="Node2D" parent="Layer0" unique_id=1681902744]
 
-[node name="Object0" type="Sprite2D" parent="Layer0/Objects" unique_id=613933637]
-position = Vector2(62, -56)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_vehicle"
-animation_path = "ship/victoria/0"
-z = 1
-z_m = 44
-
-[node name="Object1" type="Sprite2D" parent="Layer0/Objects" unique_id=1600696101]
-position = Vector2(-111, -417)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_vehicle"
-animation_path = "ship/victoria/2"
-z = 3
-z_m = 44
-
-[node name="Object2" type="Sprite2D" parent="Layer0/Objects" unique_id=654462164]
-position = Vector2(214, -307)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_vehicle"
-animation_path = "ship/victoria/1"
-z = 2
-z_m = 44
-
-[node name="Object3" type="Sprite2D" parent="Layer0/Objects" unique_id=339839055]
-position = Vector2(-526, -224)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_vehicle"
-animation_path = "ship/victoria/3"
-z = 4
-z_m = 44
-
 [node name="Object4" type="Sprite2D" parent="Layer0/Objects" unique_id=2130645757]
 position = Vector2(2440, -166)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/9"
-z_m = 73
-
-[node name="Object5" type="Sprite2D" parent="Layer0/Objects" unique_id=568888441]
-position = Vector2(2372, -171)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/11"
-z = 1
 z_m = 73
 
 [node name="Object6" type="Sprite2D" parent="Layer0/Objects" unique_id=251389159]
@@ -412,21 +371,63 @@ object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/2"
 z_m = 30
 
-[node name="Object7" type="Sprite2D" parent="Layer0/Objects" unique_id=1760115485]
-position = Vector2(1204, 272)
+[node name="Object17" type="Sprite2D" parent="Layer0/Objects" unique_id=480487130]
+position = Vector2(4769, -208)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 3
-z_m = 39
+animation_path = "vicportTown/nature/11"
+z_m = 72
 
-[node name="Object8" type="Sprite2D" parent="Layer0/Objects" unique_id=1111300451]
-position = Vector2(1253, 279)
+[node name="Object32" type="Sprite2D" parent="Layer0/Objects" unique_id=1568477772]
+position = Vector2(2482, 494)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 4
-z_m = 39
+animation_path = "vicportTown/nature/11"
+z_m = 11
+
+[node name="Object33" type="Sprite2D" parent="Layer0/Objects" unique_id=1878469239]
+position = Vector2(2975, -416)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/23"
+z_m = 72
+
+[node name="Object57" type="Sprite2D" parent="Layer0/Objects" unique_id=1222788786]
+position = Vector2(2842, -308)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/21"
+z_m = 72
+
+[node name="Object59" type="Sprite2D" parent="Layer0/Objects" unique_id=1448902985]
+position = Vector2(5131, 317)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/1"
+z_m = 7
+
+[node name="Object67" type="Sprite2D" parent="Layer0/Objects" unique_id=288292815]
+position = Vector2(1813, -317)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/1"
+z_m = 69
+
+[node name="Object0" type="Sprite2D" parent="Layer0/Objects" unique_id=613933637]
+position = Vector2(62, -56)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_vehicle"
+animation_path = "ship/victoria/0"
+z = 1
+z_m = 44
+
+[node name="Object5" type="Sprite2D" parent="Layer0/Objects" unique_id=568888441]
+position = Vector2(2372, -171)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/11"
+z = 1
+z_m = 73
 
 [node name="Object9" type="Sprite2D" parent="Layer0/Objects" unique_id=1500510916]
 position = Vector2(1240, 254)
@@ -436,6 +437,30 @@ animation_path = "vicportTown/nature/11"
 z = 1
 z_m = 39
 
+[node name="Object23" type="Sprite2D" parent="Layer0/Objects" unique_id=1779360667]
+position = Vector2(4599, 295)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/23"
+z = 1
+z_m = 7
+
+[node name="Object40" type="Sprite2D" parent="Layer0/Objects" unique_id=935189876]
+position = Vector2(2354, -149)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/15"
+z = 1
+z_m = 73
+
+[node name="Object2" type="Sprite2D" parent="Layer0/Objects" unique_id=654462164]
+position = Vector2(214, -307)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_vehicle"
+animation_path = "ship/victoria/1"
+z = 2
+z_m = 44
+
 [node name="Object10" type="Sprite2D" parent="Layer0/Objects" unique_id=177006221]
 position = Vector2(1005, 311)
 script = ExtResource("9_pc5cw")
@@ -443,30 +468,6 @@ object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/9"
 z = 2
 z_m = 30
-
-[node name="Object11" type="Sprite2D" parent="Layer0/Objects" unique_id=622275427]
-position = Vector2(2708, 457)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/26"
-z = 4
-z_m = 11
-
-[node name="Object12" type="Sprite2D" parent="Layer0/Objects" unique_id=1313112199]
-position = Vector2(2770, 513)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 5
-z_m = 11
-
-[node name="Object13" type="Sprite2D" parent="Layer0/Objects" unique_id=1182434847]
-position = Vector2(3102, 509)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 6
-z_m = 14
 
 [node name="Object14" type="Sprite2D" parent="Layer0/Objects" unique_id=304022749]
 position = Vector2(2898, 350)
@@ -476,91 +477,12 @@ animation_path = "vicportTown/artificiality/23"
 z = 2
 z_m = 11
 
-[node name="Object15" type="Sprite2D" parent="Layer0/Objects" unique_id=1196292784]
-position = Vector2(2793, 454)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/21"
-z = 3
-z_m = 11
-
-[node name="Object16" type="Sprite2D" parent="Layer0/Objects" unique_id=418835596]
-position = Vector2(1303, -466)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/6"
-z = 4
-z_m = 69
-
-[node name="Object17" type="Sprite2D" parent="Layer0/Objects" unique_id=480487130]
-position = Vector2(4769, -208)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/11"
-z_m = 72
-
-[node name="Object18" type="Sprite2D" parent="Layer0/Objects" unique_id=1422723733]
-position = Vector2(4233, -297)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/30"
-z = 6
-z_m = 72
-
-[node name="Object19" type="Sprite2D" parent="Layer0/Objects" unique_id=529803157]
-position = Vector2(3439, -300)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/28"
-z = 5
-z_m = 72
-
-[node name="Object20" type="Sprite2D" parent="Layer0/Objects" unique_id=267408783]
-position = Vector2(3309, -300)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/29"
-z = 4
-z_m = 72
-
-[node name="Object21" type="Sprite2D" parent="Layer0/Objects" unique_id=904176615]
-position = Vector2(4142, 173)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house4/basic/0"
-z = 5
-z_m = 7
-
-[node name="Object22" type="Sprite2D" parent="Layer0/Objects" unique_id=1493092928]
-position = Vector2(4710, 368)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/24"
-z = 3
-z_m = 7
-
-[node name="Object23" type="Sprite2D" parent="Layer0/Objects" unique_id=1779360667]
-position = Vector2(4599, 295)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/23"
-z = 1
-z_m = 7
-
 [node name="Object24" type="Sprite2D" parent="Layer0/Objects" unique_id=1247423839]
 position = Vector2(4749, 321)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/21"
 z = 2
-z_m = 7
-
-[node name="Object25" type="Sprite2D" parent="Layer0/Objects" unique_id=671577330]
-position = Vector2(4287, 231)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/19"
-z = 3
 z_m = 7
 
 [node name="Object26" type="Sprite2D" parent="Layer0/Objects" unique_id=1924005020]
@@ -579,30 +501,6 @@ animation_path = "house2/basic/0"
 z = 2
 z_m = 72
 
-[node name="Object28" type="Sprite2D" parent="Layer0/Objects" unique_id=2018056264]
-position = Vector2(3812, -505)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house3/basic/0"
-z = 4
-z_m = 72
-
-[node name="Object29" type="Sprite2D" parent="Layer0/Objects" unique_id=340792917]
-position = Vector2(3360, -394)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house5/basic/0"
-z = 3
-z_m = 72
-
-[node name="Object30" type="Sprite2D" parent="Layer0/Objects" unique_id=1360765643]
-position = Vector2(4193, -417)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house8/basic/0"
-z = 5
-z_m = 72
-
 [node name="Object31" type="Sprite2D" parent="Layer0/Objects" unique_id=1035689327]
 position = Vector2(2757, -291)
 script = ExtResource("9_pc5cw")
@@ -611,26 +509,124 @@ animation_path = "vicportTown/artificiality/20"
 z = 2
 z_m = 72
 
-[node name="Object32" type="Sprite2D" parent="Layer0/Objects" unique_id=1568477772]
-position = Vector2(2482, 494)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/11"
-z_m = 11
-
-[node name="Object33" type="Sprite2D" parent="Layer0/Objects" unique_id=1878469239]
-position = Vector2(2975, -416)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/23"
-z_m = 72
-
 [node name="Object34" type="Sprite2D" parent="Layer0/Objects" unique_id=1352460614]
 position = Vector2(3935, -471)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/17"
 z = 2
+z_m = 72
+
+[node name="Object37" type="Sprite2D" parent="Layer0/Objects" unique_id=406232895]
+position = Vector2(2399, -147)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 73
+
+[node name="Object41" type="Sprite2D" parent="Layer0/Objects" unique_id=4932345]
+position = Vector2(1418, -311)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/7"
+z = 2
+z_m = 69
+
+[node name="Object49" type="Sprite2D" parent="Layer0/Objects" unique_id=1826520300]
+position = Vector2(3636, 462)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/18"
+z = 2
+z_m = 13
+
+[node name="Object53" type="Sprite2D" parent="Layer0/Objects" unique_id=1425152561]
+position = Vector2(2376, 388)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/4"
+z = 2
+z_m = 11
+
+[node name="Object62" type="Sprite2D" parent="Layer0/Objects" unique_id=2118861874]
+position = Vector2(5227, 481)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 7
+
+[node name="Object63" type="Sprite2D" parent="Layer0/Objects" unique_id=1183434819]
+position = Vector2(5324, 485)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 7
+
+[node name="Object68" type="Sprite2D" parent="Layer0/Objects" unique_id=14021865]
+position = Vector2(1814, -149)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 69
+
+[node name="Object70" type="Sprite2D" parent="Layer0/Objects" unique_id=1205411874]
+position = Vector2(2002, -150)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 2
+z_m = 69
+
+[node name="Object1" type="Sprite2D" parent="Layer0/Objects" unique_id=1600696101]
+position = Vector2(-111, -417)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_vehicle"
+animation_path = "ship/victoria/2"
+z = 3
+z_m = 44
+
+[node name="Object7" type="Sprite2D" parent="Layer0/Objects" unique_id=1760115485]
+position = Vector2(1204, 272)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 3
+z_m = 39
+
+[node name="Object15" type="Sprite2D" parent="Layer0/Objects" unique_id=1196292784]
+position = Vector2(2793, 454)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/21"
+z = 3
+z_m = 11
+
+[node name="Object22" type="Sprite2D" parent="Layer0/Objects" unique_id=1493092928]
+position = Vector2(4710, 368)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/24"
+z = 3
+z_m = 7
+
+[node name="Object25" type="Sprite2D" parent="Layer0/Objects" unique_id=671577330]
+position = Vector2(4287, 231)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/19"
+z = 3
+z_m = 7
+
+[node name="Object29" type="Sprite2D" parent="Layer0/Objects" unique_id=340792917]
+position = Vector2(3360, -394)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_houseVPT"
+animation_path = "house5/basic/0"
+z = 3
 z_m = 72
 
 [node name="Object35" type="Sprite2D" parent="Layer0/Objects" unique_id=659413344]
@@ -649,14 +645,6 @@ animation_path = "vicportTown/nature/12"
 z = 3
 z_m = 73
 
-[node name="Object37" type="Sprite2D" parent="Layer0/Objects" unique_id=406232895]
-position = Vector2(2399, -147)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 73
-
 [node name="Object38" type="Sprite2D" parent="Layer0/Objects" unique_id=95123031]
 position = Vector2(2481, -143)
 script = ExtResource("9_pc5cw")
@@ -664,30 +652,6 @@ object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/12"
 z = 3
 z_m = 73
-
-[node name="Object39" type="Sprite2D" parent="Layer0/Objects" unique_id=1513578509]
-position = Vector2(2452, -144)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/15"
-z = 4
-z_m = 73
-
-[node name="Object40" type="Sprite2D" parent="Layer0/Objects" unique_id=935189876]
-position = Vector2(2354, -149)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/15"
-z = 1
-z_m = 73
-
-[node name="Object41" type="Sprite2D" parent="Layer0/Objects" unique_id=4932345]
-position = Vector2(1418, -311)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/7"
-z = 2
-z_m = 69
 
 [node name="Object42" type="Sprite2D" parent="Layer0/Objects" unique_id=952045673]
 position = Vector2(1406, -299)
@@ -713,6 +677,206 @@ animation_path = "vicportTown/artificiality/15"
 z = 3
 z_m = 69
 
+[node name="Object51" type="Sprite2D" parent="Layer0/Objects" unique_id=1793408855]
+position = Vector2(803, 253)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_houseVPT"
+animation_path = "house0/basic/1"
+z = 3
+z_m = 30
+
+[node name="Object52" type="Sprite2D" parent="Layer0/Objects" unique_id=2020225633]
+position = Vector2(2477, 340)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/2"
+z = 3
+z_m = 11
+
+[node name="Object60" type="Sprite2D" parent="Layer0/Objects" unique_id=1551468223]
+position = Vector2(5287, 354)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/3"
+z = 3
+z_m = 7
+
+[node name="Object61" type="Sprite2D" parent="Layer0/Objects" unique_id=1938324071]
+position = Vector2(5133, 482)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 3
+z_m = 7
+
+[node name="Object66" type="Sprite2D" parent="Layer0/Objects" unique_id=1242068201]
+position = Vector2(1835, -191)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_guide"
+animation_path = "common/sign/1"
+z = 3
+z_m = 69
+
+[node name="Object69" type="Sprite2D" parent="Layer0/Objects" unique_id=378963841]
+position = Vector2(1906, -151)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 3
+z_m = 69
+
+[node name="Object3" type="Sprite2D" parent="Layer0/Objects" unique_id=339839055]
+position = Vector2(-526, -224)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_vehicle"
+animation_path = "ship/victoria/3"
+z = 4
+z_m = 44
+
+[node name="Object8" type="Sprite2D" parent="Layer0/Objects" unique_id=1111300451]
+position = Vector2(1253, 279)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 4
+z_m = 39
+
+[node name="Object11" type="Sprite2D" parent="Layer0/Objects" unique_id=622275427]
+position = Vector2(2708, 457)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/26"
+z = 4
+z_m = 11
+
+[node name="Object16" type="Sprite2D" parent="Layer0/Objects" unique_id=418835596]
+position = Vector2(1303, -466)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/6"
+z = 4
+z_m = 69
+
+[node name="Object20" type="Sprite2D" parent="Layer0/Objects" unique_id=267408783]
+position = Vector2(3309, -300)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/29"
+z = 4
+z_m = 72
+
+[node name="Object28" type="Sprite2D" parent="Layer0/Objects" unique_id=2018056264]
+position = Vector2(3812, -505)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_houseVPT"
+animation_path = "house3/basic/0"
+z = 4
+z_m = 72
+
+[node name="Object39" type="Sprite2D" parent="Layer0/Objects" unique_id=1513578509]
+position = Vector2(2452, -144)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/15"
+z = 4
+z_m = 73
+
+[node name="Object64" type="Sprite2D" parent="Layer0/Objects" unique_id=595364911]
+position = Vector2(5287, 487)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/15"
+z = 4
+z_m = 7
+
+[node name="Object12" type="Sprite2D" parent="Layer0/Objects" unique_id=1313112199]
+position = Vector2(2770, 513)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 5
+z_m = 11
+
+[node name="Object19" type="Sprite2D" parent="Layer0/Objects" unique_id=529803157]
+position = Vector2(3439, -300)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/28"
+z = 5
+z_m = 72
+
+[node name="Object21" type="Sprite2D" parent="Layer0/Objects" unique_id=904176615]
+position = Vector2(4142, 173)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_houseVPT"
+animation_path = "house4/basic/0"
+z = 5
+z_m = 7
+
+[node name="Object30" type="Sprite2D" parent="Layer0/Objects" unique_id=1360765643]
+position = Vector2(4193, -417)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_houseVPT"
+animation_path = "house8/basic/0"
+z = 5
+z_m = 72
+
+[node name="Object50" type="Sprite2D" parent="Layer0/Objects" unique_id=1657414821]
+position = Vector2(2413, 492)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/10"
+z = 5
+z_m = 11
+
+[node name="Object54" type="Sprite2D" parent="Layer0/Objects" unique_id=987892864]
+position = Vector2(2369, 510)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 5
+z_m = 11
+
+[node name="Object65" type="Sprite2D" parent="Layer0/Objects" unique_id=673395301]
+position = Vector2(5276, 487)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/15"
+z = 5
+z_m = 7
+
+[node name="Object13" type="Sprite2D" parent="Layer0/Objects" unique_id=1182434847]
+position = Vector2(3102, 509)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 6
+z_m = 14
+
+[node name="Object18" type="Sprite2D" parent="Layer0/Objects" unique_id=1422723733]
+position = Vector2(4233, -297)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/30"
+z = 6
+z_m = 72
+
+[node name="Object48" type="Sprite2D" parent="Layer0/Objects" unique_id=326623029]
+position = Vector2(4823, -219)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/10"
+z = 6
+z_m = 72
+
+[node name="Object55" type="Sprite2D" parent="Layer0/Objects" unique_id=1015044656]
+position = Vector2(2426, 513)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 6
+z_m = 11
+
 [node name="Object45" type="Sprite2D" parent="Layer0/Objects" unique_id=30521793]
 position = Vector2(2422, 511)
 script = ExtResource("9_pc5cw")
@@ -737,70 +901,6 @@ animation_path = "vicportTown/artificiality/29"
 z = 7
 z_m = 72
 
-[node name="Object48" type="Sprite2D" parent="Layer0/Objects" unique_id=326623029]
-position = Vector2(4823, -219)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/10"
-z = 6
-z_m = 72
-
-[node name="Object49" type="Sprite2D" parent="Layer0/Objects" unique_id=1826520300]
-position = Vector2(3636, 462)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/18"
-z = 2
-z_m = 13
-
-[node name="Object50" type="Sprite2D" parent="Layer0/Objects" unique_id=1657414821]
-position = Vector2(2413, 492)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/10"
-z = 5
-z_m = 11
-
-[node name="Object51" type="Sprite2D" parent="Layer0/Objects" unique_id=1793408855]
-position = Vector2(803, 253)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house0/basic/1"
-z = 3
-z_m = 30
-
-[node name="Object52" type="Sprite2D" parent="Layer0/Objects" unique_id=2020225633]
-position = Vector2(2477, 340)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/2"
-z = 3
-z_m = 11
-
-[node name="Object53" type="Sprite2D" parent="Layer0/Objects" unique_id=1425152561]
-position = Vector2(2376, 388)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/4"
-z = 2
-z_m = 11
-
-[node name="Object54" type="Sprite2D" parent="Layer0/Objects" unique_id=987892864]
-position = Vector2(2369, 510)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 5
-z_m = 11
-
-[node name="Object55" type="Sprite2D" parent="Layer0/Objects" unique_id=1015044656]
-position = Vector2(2426, 513)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 6
-z_m = 11
-
 [node name="Object56" type="Sprite2D" parent="Layer0/Objects" unique_id=875698423]
 position = Vector2(2671, 510)
 script = ExtResource("9_pc5cw")
@@ -809,13 +909,6 @@ animation_path = "vicportTown/nature/14"
 z = 7
 z_m = 11
 
-[node name="Object57" type="Sprite2D" parent="Layer0/Objects" unique_id=1222788786]
-position = Vector2(2842, -308)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/21"
-z_m = 72
-
 [node name="Object58" type="Sprite2D" parent="Layer0/Objects" unique_id=674727865]
 position = Vector2(4464, 374)
 script = ExtResource("9_pc5cw")
@@ -823,100 +916,6 @@ object_set_name = "obj_houseVPT"
 animation_path = "house4/deco/0"
 z = 7
 z_m = 7
-
-[node name="Object59" type="Sprite2D" parent="Layer0/Objects" unique_id=1448902985]
-position = Vector2(5131, 317)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/1"
-z_m = 7
-
-[node name="Object60" type="Sprite2D" parent="Layer0/Objects" unique_id=1551468223]
-position = Vector2(5287, 354)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/3"
-z = 3
-z_m = 7
-
-[node name="Object61" type="Sprite2D" parent="Layer0/Objects" unique_id=1938324071]
-position = Vector2(5133, 482)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 3
-z_m = 7
-
-[node name="Object62" type="Sprite2D" parent="Layer0/Objects" unique_id=2118861874]
-position = Vector2(5227, 481)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 7
-
-[node name="Object63" type="Sprite2D" parent="Layer0/Objects" unique_id=1183434819]
-position = Vector2(5324, 485)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 7
-
-[node name="Object64" type="Sprite2D" parent="Layer0/Objects" unique_id=595364911]
-position = Vector2(5287, 487)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/15"
-z = 4
-z_m = 7
-
-[node name="Object65" type="Sprite2D" parent="Layer0/Objects" unique_id=673395301]
-position = Vector2(5276, 487)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/15"
-z = 5
-z_m = 7
-
-[node name="Object66" type="Sprite2D" parent="Layer0/Objects" unique_id=1242068201]
-position = Vector2(1835, -191)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_guide"
-animation_path = "common/sign/1"
-z = 3
-z_m = 69
-
-[node name="Object67" type="Sprite2D" parent="Layer0/Objects" unique_id=288292815]
-position = Vector2(1813, -317)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/1"
-z_m = 69
-
-[node name="Object68" type="Sprite2D" parent="Layer0/Objects" unique_id=14021865]
-position = Vector2(1814, -149)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 69
-
-[node name="Object69" type="Sprite2D" parent="Layer0/Objects" unique_id=378963841]
-position = Vector2(1906, -151)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 3
-z_m = 69
-
-[node name="Object70" type="Sprite2D" parent="Layer0/Objects" unique_id=1205411874]
-position = Vector2(2002, -150)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 2
-z_m = 69
 
 [node name="Tiles" type="Node2D" parent="Layer0" unique_id=1458667170]
 
@@ -990,45 +989,52 @@ object_set_name = "obj_vehicle"
 animation_path = "ship/victoria/4"
 z_m = 1
 
-[node name="Object1" type="Sprite2D" parent="Layer1/Objects" unique_id=1138322650]
-position = Vector2(-18, 135)
+[node name="Object48" type="Sprite2D" parent="Layer1/Objects" unique_id=1287342173]
+position = Vector2(2951, 465)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_vehicle"
-animation_path = "ship/victoria/5"
-z = 5
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/27"
 z_m = 1
 
-[node name="Object2" type="Sprite2D" parent="Layer1/Objects" unique_id=723957921]
-position = Vector2(-259, 110)
+[node name="Object29" type="Sprite2D" parent="Layer1/Objects" unique_id=1136695579]
+position = Vector2(4127, 515)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_vehicle"
-animation_path = "ship/victoria/6"
-z = 6
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 1
+z_m = 16
+
+[node name="Object41" type="Sprite2D" parent="Layer1/Objects" unique_id=1188686877]
+position = Vector2(606, 297)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/6"
+z = 1
 z_m = 1
 
-[node name="Object3" type="Sprite2D" parent="Layer1/Objects" unique_id=19358986]
-position = Vector2(-136, 210)
+[node name="Object45" type="Sprite2D" parent="Layer1/Objects" unique_id=656662063]
+position = Vector2(3077, 316)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_vehicle"
-animation_path = "ship/victoria/6"
-z = 6
+object_set_name = "obj_houseVPT"
+animation_path = "house7/basic/0"
+z = 1
 z_m = 1
 
-[node name="Object4" type="Sprite2D" parent="Layer1/Objects" unique_id=451957630]
-position = Vector2(163, 56)
+[node name="Object47" type="Sprite2D" parent="Layer1/Objects" unique_id=1527200096]
+position = Vector2(648, 321)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/19"
-z = 5
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/9"
+z = 1
 z_m = 1
 
-[node name="Object5" type="Sprite2D" parent="Layer1/Objects" unique_id=1041574081]
-position = Vector2(118, 221)
+[node name="Object66" type="Sprite2D" parent="Layer1/Objects" unique_id=1043641547]
+position = Vector2(5109, -254)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/22"
-z = 6
-z_m = 1
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/19"
+z = 1
+z_m = 64
 
 [node name="Object6" type="Sprite2D" parent="Layer1/Objects" unique_id=297987893]
 position = Vector2(1552, 553)
@@ -1038,21 +1044,162 @@ animation_path = "portTown/artificiality/6"
 z = 2
 z_m = 1
 
-[node name="Object7" type="Sprite2D" parent="Layer1/Objects" unique_id=1997617807]
-position = Vector2(-441, 168)
+[node name="Object28" type="Sprite2D" parent="Layer1/Objects" unique_id=439501428]
+position = Vector2(4303, 511)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/18"
-z = 6
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 16
+
+[node name="Object36" type="Sprite2D" parent="Layer1/Objects" unique_id=1820319702]
+position = Vector2(4431, 511)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 16
+
+[node name="Object38" type="Sprite2D" parent="Layer1/Objects" unique_id=717389802]
+position = Vector2(4613, 510)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 2
+z_m = 16
+
+[node name="Object39" type="Sprite2D" parent="Layer1/Objects" unique_id=1077444611]
+position = Vector2(4767, 512)
+scale = Vector2(-1, 1)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 2
+z_m = 16
+
+[node name="Object44" type="Sprite2D" parent="Layer1/Objects" unique_id=633816297]
+position = Vector2(3371, 191)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_houseVPT"
+animation_path = "house6/basic/0"
+z = 2
 z_m = 1
 
-[node name="Object8" type="Sprite2D" parent="Layer1/Objects" unique_id=1588608663]
-position = Vector2(-282, 269)
+[node name="Object51" type="Sprite2D" parent="Layer1/Objects" unique_id=231691168]
+position = Vector2(-663, 144)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/4"
-z = 7
+animation_path = "portTown/artificiality/16"
+z = 2
 z_m = 1
+
+[node name="Object65" type="Sprite2D" parent="Layer1/Objects" unique_id=1993607064]
+position = Vector2(5325, 552)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/11"
+z = 2
+z_m = 1
+
+[node name="Object67" type="Sprite2D" parent="Layer1/Objects" unique_id=1138404208]
+position = Vector2(5091, 548)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/10"
+z = 2
+z_m = 1
+
+[node name="Object79" type="Sprite2D" parent="Layer1/Objects" unique_id=281662547]
+position = Vector2(3117, -208)
+scale = Vector2(-1, 1)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 64
+
+[node name="Object81" type="Sprite2D" parent="Layer1/Objects" unique_id=1855533153]
+position = Vector2(3335, -207)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 64
+
+[node name="Object85" type="Sprite2D" parent="Layer1/Objects" unique_id=581649425]
+position = Vector2(3724, -207)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 64
+
+[node name="Object86" type="Sprite2D" parent="Layer1/Objects" unique_id=1615353935]
+position = Vector2(3863, -207)
+scale = Vector2(-1, 1)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 64
+
+[node name="Object91" type="Sprite2D" parent="Layer1/Objects" unique_id=1177247658]
+position = Vector2(4196, -208)
+scale = Vector2(-1, 1)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 64
+
+[node name="Object93" type="Sprite2D" parent="Layer1/Objects" unique_id=1339443364]
+position = Vector2(4376, -209)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 2
+z_m = 64
+
+[node name="Object95" type="Sprite2D" parent="Layer1/Objects" unique_id=1518527324]
+position = Vector2(4516, -202)
+scale = Vector2(-1, 1)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 2
+z_m = 64
+
+[node name="Object104" type="Sprite2D" parent="Layer1/Objects" unique_id=1859038918]
+position = Vector2(4256, 453)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 16
+
+[node name="Object112" type="Sprite2D" parent="Layer1/Objects" unique_id=556016565]
+position = Vector2(1143, -150)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 2
+z_m = 63
+
+[node name="Object116" type="Sprite2D" parent="Layer1/Objects" unique_id=616601778]
+position = Vector2(1464, -149)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 2
+z_m = 63
+
+[node name="Object120" type="Sprite2D" parent="Layer1/Objects" unique_id=913891010]
+position = Vector2(1740, -149)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 2
+z_m = 63
 
 [node name="Object9" type="Sprite2D" parent="Layer1/Objects" unique_id=965306559]
 position = Vector2(1591, 560)
@@ -1060,22 +1207,6 @@ script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc1"
 animation_path = "portTown/artificiality/2"
 z = 3
-z_m = 1
-
-[node name="Object10" type="Sprite2D" parent="Layer1/Objects" unique_id=1106321150]
-position = Vector2(-578, 262)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/21"
-z = 7
-z_m = 1
-
-[node name="Object11" type="Sprite2D" parent="Layer1/Objects" unique_id=1492917504]
-position = Vector2(-337, 253)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/3"
-z = 7
 z_m = 1
 
 [node name="Object12" type="Sprite2D" parent="Layer1/Objects" unique_id=1829279194]
@@ -1086,68 +1217,12 @@ animation_path = "portTown/artificiality/2"
 z = 3
 z_m = 1
 
-[node name="Object13" type="Sprite2D" parent="Layer1/Objects" unique_id=21224291]
-position = Vector2(812, 263)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house0/basic/0"
-z = 4
-z_m = 1
-
-[node name="Object14" type="Sprite2D" parent="Layer1/Objects" unique_id=709529488]
-position = Vector2(4171, 517)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 4
-z_m = 16
-
-[node name="Object15" type="Sprite2D" parent="Layer1/Objects" unique_id=968946828]
-position = Vector2(1923, 535)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/12"
-z = 4
-z_m = 1
-
 [node name="Object16" type="Sprite2D" parent="Layer1/Objects" unique_id=477843131]
 position = Vector2(1924, 530)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/8"
 z = 3
-z_m = 1
-
-[node name="Object17" type="Sprite2D" parent="Layer1/Objects" unique_id=115187494]
-position = Vector2(1923, 535)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/11"
-z = 5
-z_m = 1
-
-[node name="Object18" type="Sprite2D" parent="Layer1/Objects" unique_id=438107236]
-position = Vector2(1410, 529)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/8"
-z = 4
-z_m = 1
-
-[node name="Object19" type="Sprite2D" parent="Layer1/Objects" unique_id=873327545]
-position = Vector2(1401, 524)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/9"
-z = 5
-z_m = 1
-
-[node name="Object20" type="Sprite2D" parent="Layer1/Objects" unique_id=1901432809]
-position = Vector2(1401, 523)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/10"
-z = 6
 z_m = 1
 
 [node name="Object21" type="Sprite2D" parent="Layer1/Objects" unique_id=248823662]
@@ -1190,36 +1265,12 @@ animation_path = "vicportTown/nature/3"
 z = 3
 z_m = 1
 
-[node name="Object26" type="Sprite2D" parent="Layer1/Objects" unique_id=517320185]
-position = Vector2(4329, 518)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 5
-z_m = 16
-
 [node name="Object27" type="Sprite2D" parent="Layer1/Objects" unique_id=1316311735]
 position = Vector2(4541, 510)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/14"
 z = 3
-z_m = 16
-
-[node name="Object28" type="Sprite2D" parent="Layer1/Objects" unique_id=439501428]
-position = Vector2(4303, 511)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 16
-
-[node name="Object29" type="Sprite2D" parent="Layer1/Objects" unique_id=1136695579]
-position = Vector2(4127, 515)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 1
 z_m = 16
 
 [node name="Object30" type="Sprite2D" parent="Layer1/Objects" unique_id=1522088507]
@@ -1230,52 +1281,12 @@ animation_path = "vicportTown/nature/12"
 z = 3
 z_m = 17
 
-[node name="Object31" type="Sprite2D" parent="Layer1/Objects" unique_id=1932283490]
-position = Vector2(2579, 511)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 5
-z_m = 1
-
 [node name="Object32" type="Sprite2D" parent="Layer1/Objects" unique_id=971493319]
 position = Vector2(4690, 509)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/14"
 z = 3
-z_m = 16
-
-[node name="Object33" type="Sprite2D" parent="Layer1/Objects" unique_id=2051373298]
-position = Vector2(4738, 453)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 4
-z_m = 17
-
-[node name="Object34" type="Sprite2D" parent="Layer1/Objects" unique_id=475346990]
-position = Vector2(2298, 514)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 5
-z_m = 1
-
-[node name="Object35" type="Sprite2D" parent="Layer1/Objects" unique_id=111953591]
-position = Vector2(2499, 516)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 5
-z_m = 1
-
-[node name="Object36" type="Sprite2D" parent="Layer1/Objects" unique_id=1820319702]
-position = Vector2(4431, 511)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
 z_m = 16
 
 [node name="Object37" type="Sprite2D" parent="Layer1/Objects" unique_id=2129638313]
@@ -1286,23 +1297,6 @@ animation_path = "vicportTown/nature/13"
 z = 3
 z_m = 16
 
-[node name="Object38" type="Sprite2D" parent="Layer1/Objects" unique_id=717389802]
-position = Vector2(4613, 510)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 2
-z_m = 16
-
-[node name="Object39" type="Sprite2D" parent="Layer1/Objects" unique_id=1077444611]
-position = Vector2(4767, 512)
-scale = Vector2(-1, 1)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 2
-z_m = 16
-
 [node name="Object40" type="Sprite2D" parent="Layer1/Objects" unique_id=204841537]
 position = Vector2(5250, 558)
 script = ExtResource("9_pc5cw")
@@ -1310,22 +1304,6 @@ object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/9"
 z = 3
 z_m = 1
-
-[node name="Object41" type="Sprite2D" parent="Layer1/Objects" unique_id=1188686877]
-position = Vector2(606, 297)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/6"
-z = 1
-z_m = 1
-
-[node name="Object42" type="Sprite2D" parent="Layer1/Objects" unique_id=1007828893]
-position = Vector2(4425, 457)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 4
-z_m = 16
 
 [node name="Object43" type="Sprite2D" parent="Layer1/Objects" unique_id=773558880]
 position = Vector2(5039, 549)
@@ -1335,22 +1313,6 @@ animation_path = "vicportTown/nature/11"
 z = 3
 z_m = 1
 
-[node name="Object44" type="Sprite2D" parent="Layer1/Objects" unique_id=633816297]
-position = Vector2(3371, 191)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house6/basic/0"
-z = 2
-z_m = 1
-
-[node name="Object45" type="Sprite2D" parent="Layer1/Objects" unique_id=656662063]
-position = Vector2(3077, 316)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_houseVPT"
-animation_path = "house7/basic/0"
-z = 1
-z_m = 1
-
 [node name="Object46" type="Sprite2D" parent="Layer1/Objects" unique_id=1010297247]
 position = Vector2(4346, 451)
 script = ExtResource("9_pc5cw")
@@ -1358,21 +1320,6 @@ object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/13"
 z = 3
 z_m = 16
-
-[node name="Object47" type="Sprite2D" parent="Layer1/Objects" unique_id=1527200096]
-position = Vector2(648, 321)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/9"
-z = 1
-z_m = 1
-
-[node name="Object48" type="Sprite2D" parent="Layer1/Objects" unique_id=1287342173]
-position = Vector2(2951, 465)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/27"
-z_m = 1
 
 [node name="Object49" type="Sprite2D" parent="Layer1/Objects" unique_id=617418125]
 position = Vector2(4495, 458)
@@ -1390,62 +1337,6 @@ animation_path = "portTown/artificiality/15"
 z = 3
 z_m = 1
 
-[node name="Object51" type="Sprite2D" parent="Layer1/Objects" unique_id=231691168]
-position = Vector2(-663, 144)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/16"
-z = 2
-z_m = 1
-
-[node name="Object52" type="Sprite2D" parent="Layer1/Objects" unique_id=2077885934]
-position = Vector2(400, 233)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/9"
-z = 5
-z_m = 1
-
-[node name="Object53" type="Sprite2D" parent="Layer1/Objects" unique_id=266809441]
-position = Vector2(349, 208)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/10"
-z = 6
-z_m = 1
-
-[node name="Object54" type="Sprite2D" parent="Layer1/Objects" unique_id=700772128]
-position = Vector2(384, 233)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/12"
-z = 6
-z_m = 1
-
-[node name="Object55" type="Sprite2D" parent="Layer1/Objects" unique_id=1984757032]
-position = Vector2(412, 199)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/13"
-z = 6
-z_m = 1
-
-[node name="Object56" type="Sprite2D" parent="Layer1/Objects" unique_id=2107060915]
-position = Vector2(341, 222)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "portTown/artificiality/11"
-z = 7
-z_m = 1
-
-[node name="Object57" type="Sprite2D" parent="Layer1/Objects" unique_id=52274710]
-position = Vector2(1043, 202)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/4"
-z = 4
-z_m = 1
-
 [node name="Object58" type="Sprite2D" parent="Layer1/Objects" unique_id=232547744]
 position = Vector2(2998, 449)
 script = ExtResource("9_pc5cw")
@@ -1454,117 +1345,12 @@ animation_path = "vicportTown/artificiality/28"
 z = 3
 z_m = 1
 
-[node name="Object59" type="Sprite2D" parent="Layer1/Objects" unique_id=877656633]
-position = Vector2(3415, 449)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/28"
-z = 4
-z_m = 1
-
-[node name="Object60" type="Sprite2D" parent="Layer1/Objects" unique_id=237926184]
-position = Vector2(4816, 517)
-scale = Vector2(-1, 1)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 4
-z_m = 16
-
-[node name="Object61" type="Sprite2D" parent="Layer1/Objects" unique_id=748470263]
-position = Vector2(4490, 517)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 4
-z_m = 16
-
-[node name="Object62" type="Sprite2D" parent="Layer1/Objects" unique_id=1403257734]
-position = Vector2(563, 331)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 5
-z_m = 1
-
 [node name="Object63" type="Sprite2D" parent="Layer1/Objects" unique_id=1188333816]
 position = Vector2(5144, 560)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/9"
 z = 3
-z_m = 1
-
-[node name="Object64" type="Sprite2D" parent="Layer1/Objects" unique_id=1439512943]
-position = Vector2(5052, 578)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 5
-z_m = 1
-
-[node name="Object65" type="Sprite2D" parent="Layer1/Objects" unique_id=1993607064]
-position = Vector2(5325, 552)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/11"
-z = 2
-z_m = 1
-
-[node name="Object66" type="Sprite2D" parent="Layer1/Objects" unique_id=1043641547]
-position = Vector2(5109, -254)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/19"
-z = 1
-z_m = 64
-
-[node name="Object67" type="Sprite2D" parent="Layer1/Objects" unique_id=1138404208]
-position = Vector2(5091, 548)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/10"
-z = 2
-z_m = 1
-
-[node name="Object68" type="Sprite2D" parent="Layer1/Objects" unique_id=1175289718]
-position = Vector2(5203, 571)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 4
-z_m = 1
-
-[node name="Object69" type="Sprite2D" parent="Layer1/Objects" unique_id=934664296]
-position = Vector2(5304, -192)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/27"
-z = 4
-z_m = 64
-
-[node name="Object70" type="Sprite2D" parent="Layer1/Objects" unique_id=1478528732]
-position = Vector2(5006, 572)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 4
-z_m = 1
-
-[node name="Object71" type="Sprite2D" parent="Layer1/Objects" unique_id=2043460241]
-position = Vector2(5308, 572)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 5
-z_m = 1
-
-[node name="Object72" type="Sprite2D" parent="Layer1/Objects" unique_id=648061469]
-position = Vector2(5100, 572)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 5
 z_m = 1
 
 [node name="Object73" type="Sprite2D" parent="Layer1/Objects" unique_id=745591570]
@@ -1583,14 +1369,6 @@ animation_path = "vicportTown/nature/13"
 z = 3
 z_m = 64
 
-[node name="Object75" type="Sprite2D" parent="Layer1/Objects" unique_id=1230041200]
-position = Vector2(2745, -210)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 4
-z_m = 64
-
 [node name="Object76" type="Sprite2D" parent="Layer1/Objects" unique_id=429508739]
 position = Vector2(2843, -210)
 scale = Vector2(-1, 1)
@@ -1600,53 +1378,12 @@ animation_path = "vicportTown/nature/14"
 z = 3
 z_m = 64
 
-[node name="Object77" type="Sprite2D" parent="Layer1/Objects" unique_id=976014180]
-position = Vector2(2932, -210)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 4
-z_m = 64
-
 [node name="Object78" type="Sprite2D" parent="Layer1/Objects" unique_id=1105033001]
 position = Vector2(3027, -203)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/13"
 z = 3
-z_m = 64
-
-[node name="Object79" type="Sprite2D" parent="Layer1/Objects" unique_id=281662547]
-position = Vector2(3117, -208)
-scale = Vector2(-1, 1)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 64
-
-[node name="Object80" type="Sprite2D" parent="Layer1/Objects" unique_id=1080717999]
-position = Vector2(3525, -209)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 4
-z_m = 64
-
-[node name="Object81" type="Sprite2D" parent="Layer1/Objects" unique_id=1855533153]
-position = Vector2(3335, -207)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 64
-
-[node name="Object82" type="Sprite2D" parent="Layer1/Objects" unique_id=828023813]
-position = Vector2(3269, -203)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 4
 z_m = 64
 
 [node name="Object83" type="Sprite2D" parent="Layer1/Objects" unique_id=753574808]
@@ -1664,23 +1401,6 @@ script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/14"
 z = 3
-z_m = 64
-
-[node name="Object85" type="Sprite2D" parent="Layer1/Objects" unique_id=581649425]
-position = Vector2(3724, -207)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 64
-
-[node name="Object86" type="Sprite2D" parent="Layer1/Objects" unique_id=1615353935]
-position = Vector2(3863, -207)
-scale = Vector2(-1, 1)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
 z_m = 64
 
 [node name="Object87" type="Sprite2D" parent="Layer1/Objects" unique_id=1170397919]
@@ -1716,15 +1436,6 @@ animation_path = "vicportTown/nature/12"
 z = 3
 z_m = 64
 
-[node name="Object91" type="Sprite2D" parent="Layer1/Objects" unique_id=1177247658]
-position = Vector2(4196, -208)
-scale = Vector2(-1, 1)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 64
-
 [node name="Object92" type="Sprite2D" parent="Layer1/Objects" unique_id=1813272247]
 position = Vector2(4286, -210)
 scale = Vector2(-1, 1)
@@ -1734,29 +1445,12 @@ animation_path = "vicportTown/nature/14"
 z = 3
 z_m = 64
 
-[node name="Object93" type="Sprite2D" parent="Layer1/Objects" unique_id=1339443364]
-position = Vector2(4376, -209)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 2
-z_m = 64
-
 [node name="Object94" type="Sprite2D" parent="Layer1/Objects" unique_id=945734882]
 position = Vector2(4461, -203)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/12"
 z = 3
-z_m = 64
-
-[node name="Object95" type="Sprite2D" parent="Layer1/Objects" unique_id=1518527324]
-position = Vector2(4516, -202)
-scale = Vector2(-1, 1)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 2
 z_m = 64
 
 [node name="Object96" type="Sprite2D" parent="Layer1/Objects" unique_id=1473375641]
@@ -1784,14 +1478,6 @@ animation_path = "vicportTown/nature/15"
 z = 3
 z_m = 64
 
-[node name="Object99" type="Sprite2D" parent="Layer1/Objects" unique_id=923184379]
-position = Vector2(962, 330)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 6
-z_m = 1
-
 [node name="Object100" type="Sprite2D" parent="Layer1/Objects" unique_id=424821631]
 position = Vector2(3180, -203)
 script = ExtResource("9_pc5cw")
@@ -1800,36 +1486,12 @@ animation_path = "vicportTown/nature/15"
 z = 3
 z_m = 64
 
-[node name="Object101" type="Sprite2D" parent="Layer1/Objects" unique_id=1703352337]
-position = Vector2(2624, 511)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/35"
-z = 6
-z_m = 1
-
-[node name="Object102" type="Sprite2D" parent="Layer1/Objects" unique_id=1915290962]
-position = Vector2(2522, 511)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "grassySoil/artificiality/35"
-z = 6
-z_m = 1
-
 [node name="Object103" type="Sprite2D" parent="Layer1/Objects" unique_id=393662911]
 position = Vector2(4175, 454)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/14"
 z = 3
-z_m = 16
-
-[node name="Object104" type="Sprite2D" parent="Layer1/Objects" unique_id=1859038918]
-position = Vector2(4256, 453)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
 z_m = 16
 
 [node name="Object105" type="Sprite2D" parent="Layer1/Objects" unique_id=729075315]
@@ -1872,35 +1534,12 @@ animation_path = "vicportTown/nature/12"
 z = 3
 z_m = 53
 
-[node name="Object110" type="Sprite2D" parent="Layer1/Objects" unique_id=493978785]
-position = Vector2(2174, -444)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 3
-z_m = 83
-properties = {
-"dynamic": 0,
-"move": 0,
-"piece": 110,
-"r": 0,
-"timeScale": 0
-}
-
 [node name="Object111" type="Sprite2D" parent="Layer1/Objects" unique_id=268484203]
 position = Vector2(1060, -148)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/13"
 z = 3
-z_m = 63
-
-[node name="Object112" type="Sprite2D" parent="Layer1/Objects" unique_id=556016565]
-position = Vector2(1143, -150)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 2
 z_m = 63
 
 [node name="Object113" type="Sprite2D" parent="Layer1/Objects" unique_id=853917527]
@@ -1927,14 +1566,6 @@ animation_path = "vicportTown/nature/12"
 z = 3
 z_m = 63
 
-[node name="Object116" type="Sprite2D" parent="Layer1/Objects" unique_id=616601778]
-position = Vector2(1464, -149)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/13"
-z = 2
-z_m = 63
-
 [node name="Object117" type="Sprite2D" parent="Layer1/Objects" unique_id=1457493329]
 position = Vector2(1564, -150)
 script = ExtResource("9_pc5cw")
@@ -1943,36 +1574,12 @@ animation_path = "vicportTown/nature/14"
 z = 3
 z_m = 63
 
-[node name="Object118" type="Sprite2D" parent="Layer1/Objects" unique_id=1468255264]
-position = Vector2(1636, -142)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 4
-z_m = 63
-
 [node name="Object119" type="Sprite2D" parent="Layer1/Objects" unique_id=696076887]
 position = Vector2(1684, -144)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/nature/12"
 z = 3
-z_m = 63
-
-[node name="Object120" type="Sprite2D" parent="Layer1/Objects" unique_id=913891010]
-position = Vector2(1740, -149)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/14"
-z = 2
-z_m = 63
-
-[node name="Object121" type="Sprite2D" parent="Layer1/Objects" unique_id=1161934660]
-position = Vector2(1208, -144)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/nature/12"
-z = 5
 z_m = 63
 
 [node name="Object122" type="Sprite2D" parent="Layer1/Objects" unique_id=1256327793]
@@ -2058,14 +1665,6 @@ properties = {
 "piece": 131
 }
 
-[node name="Object132" type="Sprite2D" parent="Layer1/Objects" unique_id=422611561]
-position = Vector2(4606, 504)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/4"
-z = 5
-z_m = 16
-
 [node name="Object133" type="Sprite2D" parent="Layer1/Objects" unique_id=795526382]
 position = Vector2(4968, 435)
 script = ExtResource("9_pc5cw")
@@ -2074,14 +1673,6 @@ animation_path = "ladder/3/0"
 z = 3
 z_m = 23
 
-[node name="Object134" type="Sprite2D" parent="Layer1/Objects" unique_id=2055275798]
-position = Vector2(4606, 472)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/1"
-z = 5
-z_m = 16
-
 [node name="Object135" type="Sprite2D" parent="Layer1/Objects" unique_id=978539229]
 position = Vector2(4968, 470)
 script = ExtResource("9_pc5cw")
@@ -2089,6 +1680,319 @@ object_set_name = "obj_connect"
 animation_path = "ladder/3/1"
 z = 3
 z_m = 18
+
+[node name="Object138" type="Sprite2D" parent="Layer1/Objects" unique_id=527431896]
+position = Vector2(4076, -224)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/0"
+z = 3
+z_m = 79
+
+[node name="Object140" type="Sprite2D" parent="Layer1/Objects" unique_id=1126465713]
+position = Vector2(3208, -224)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/0"
+z = 3
+z_m = 80
+
+[node name="Object142" type="Sprite2D" parent="Layer1/Objects" unique_id=2145183343]
+position = Vector2(4045, 440)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/0"
+z = 3
+z_m = 20
+
+[node name="Object143" type="Sprite2D" parent="Layer1/Objects" unique_id=83711919]
+position = Vector2(4045, 475)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/3"
+z = 3
+z_m = 16
+
+[node name="Object13" type="Sprite2D" parent="Layer1/Objects" unique_id=21224291]
+position = Vector2(812, 263)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_houseVPT"
+animation_path = "house0/basic/0"
+z = 4
+z_m = 1
+
+[node name="Object14" type="Sprite2D" parent="Layer1/Objects" unique_id=709529488]
+position = Vector2(4171, 517)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 4
+z_m = 16
+
+[node name="Object15" type="Sprite2D" parent="Layer1/Objects" unique_id=968946828]
+position = Vector2(1923, 535)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/12"
+z = 4
+z_m = 1
+
+[node name="Object18" type="Sprite2D" parent="Layer1/Objects" unique_id=438107236]
+position = Vector2(1410, 529)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/8"
+z = 4
+z_m = 1
+
+[node name="Object33" type="Sprite2D" parent="Layer1/Objects" unique_id=2051373298]
+position = Vector2(4738, 453)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 4
+z_m = 17
+
+[node name="Object42" type="Sprite2D" parent="Layer1/Objects" unique_id=1007828893]
+position = Vector2(4425, 457)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 4
+z_m = 16
+
+[node name="Object57" type="Sprite2D" parent="Layer1/Objects" unique_id=52274710]
+position = Vector2(1043, 202)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/4"
+z = 4
+z_m = 1
+
+[node name="Object59" type="Sprite2D" parent="Layer1/Objects" unique_id=877656633]
+position = Vector2(3415, 449)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/28"
+z = 4
+z_m = 1
+
+[node name="Object60" type="Sprite2D" parent="Layer1/Objects" unique_id=237926184]
+position = Vector2(4816, 517)
+scale = Vector2(-1, 1)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 4
+z_m = 16
+
+[node name="Object61" type="Sprite2D" parent="Layer1/Objects" unique_id=748470263]
+position = Vector2(4490, 517)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 4
+z_m = 16
+
+[node name="Object68" type="Sprite2D" parent="Layer1/Objects" unique_id=1175289718]
+position = Vector2(5203, 571)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 4
+z_m = 1
+
+[node name="Object69" type="Sprite2D" parent="Layer1/Objects" unique_id=934664296]
+position = Vector2(5304, -192)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/27"
+z = 4
+z_m = 64
+
+[node name="Object70" type="Sprite2D" parent="Layer1/Objects" unique_id=1478528732]
+position = Vector2(5006, 572)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 4
+z_m = 1
+
+[node name="Object75" type="Sprite2D" parent="Layer1/Objects" unique_id=1230041200]
+position = Vector2(2745, -210)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 4
+z_m = 64
+
+[node name="Object77" type="Sprite2D" parent="Layer1/Objects" unique_id=976014180]
+position = Vector2(2932, -210)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 4
+z_m = 64
+
+[node name="Object80" type="Sprite2D" parent="Layer1/Objects" unique_id=1080717999]
+position = Vector2(3525, -209)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 4
+z_m = 64
+
+[node name="Object82" type="Sprite2D" parent="Layer1/Objects" unique_id=828023813]
+position = Vector2(3269, -203)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 4
+z_m = 64
+
+[node name="Object118" type="Sprite2D" parent="Layer1/Objects" unique_id=1468255264]
+position = Vector2(1636, -142)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 4
+z_m = 63
+
+[node name="Object141" type="Sprite2D" parent="Layer1/Objects" unique_id=302316433]
+position = Vector2(3208, -208)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/4"
+z = 4
+z_m = 64
+
+[node name="Object1" type="Sprite2D" parent="Layer1/Objects" unique_id=1138322650]
+position = Vector2(-18, 135)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_vehicle"
+animation_path = "ship/victoria/5"
+z = 5
+z_m = 1
+
+[node name="Object4" type="Sprite2D" parent="Layer1/Objects" unique_id=451957630]
+position = Vector2(163, 56)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/19"
+z = 5
+z_m = 1
+
+[node name="Object17" type="Sprite2D" parent="Layer1/Objects" unique_id=115187494]
+position = Vector2(1923, 535)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/11"
+z = 5
+z_m = 1
+
+[node name="Object19" type="Sprite2D" parent="Layer1/Objects" unique_id=873327545]
+position = Vector2(1401, 524)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/9"
+z = 5
+z_m = 1
+
+[node name="Object26" type="Sprite2D" parent="Layer1/Objects" unique_id=517320185]
+position = Vector2(4329, 518)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 5
+z_m = 16
+
+[node name="Object31" type="Sprite2D" parent="Layer1/Objects" unique_id=1932283490]
+position = Vector2(2579, 511)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 5
+z_m = 1
+
+[node name="Object34" type="Sprite2D" parent="Layer1/Objects" unique_id=475346990]
+position = Vector2(2298, 514)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 5
+z_m = 1
+
+[node name="Object35" type="Sprite2D" parent="Layer1/Objects" unique_id=111953591]
+position = Vector2(2499, 516)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 5
+z_m = 1
+
+[node name="Object52" type="Sprite2D" parent="Layer1/Objects" unique_id=2077885934]
+position = Vector2(400, 233)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/9"
+z = 5
+z_m = 1
+
+[node name="Object62" type="Sprite2D" parent="Layer1/Objects" unique_id=1403257734]
+position = Vector2(563, 331)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 5
+z_m = 1
+
+[node name="Object64" type="Sprite2D" parent="Layer1/Objects" unique_id=1439512943]
+position = Vector2(5052, 578)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 5
+z_m = 1
+
+[node name="Object71" type="Sprite2D" parent="Layer1/Objects" unique_id=2043460241]
+position = Vector2(5308, 572)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 5
+z_m = 1
+
+[node name="Object72" type="Sprite2D" parent="Layer1/Objects" unique_id=648061469]
+position = Vector2(5100, 572)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/13"
+z = 5
+z_m = 1
+
+[node name="Object121" type="Sprite2D" parent="Layer1/Objects" unique_id=1161934660]
+position = Vector2(1208, -144)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/12"
+z = 5
+z_m = 63
+
+[node name="Object132" type="Sprite2D" parent="Layer1/Objects" unique_id=422611561]
+position = Vector2(4606, 504)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/4"
+z = 5
+z_m = 16
+
+[node name="Object134" type="Sprite2D" parent="Layer1/Objects" unique_id=2055275798]
+position = Vector2(4606, 472)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/1"
+z = 5
+z_m = 16
 
 [node name="Object136" type="Sprite2D" parent="Layer1/Objects" unique_id=1318887884]
 position = Vector2(4968, 521)
@@ -2106,14 +2010,6 @@ animation_path = "ladder/3/4"
 z = 5
 z_m = 1
 
-[node name="Object138" type="Sprite2D" parent="Layer1/Objects" unique_id=527431896]
-position = Vector2(4076, -224)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/0"
-z = 3
-z_m = 79
-
 [node name="Object139" type="Sprite2D" parent="Layer1/Objects" unique_id=1856622576]
 position = Vector2(4076, -208)
 script = ExtResource("9_pc5cw")
@@ -2122,37 +2018,125 @@ animation_path = "ladder/3/4"
 z = 5
 z_m = 64
 
-[node name="Object140" type="Sprite2D" parent="Layer1/Objects" unique_id=1126465713]
-position = Vector2(3208, -224)
+[node name="Object2" type="Sprite2D" parent="Layer1/Objects" unique_id=723957921]
+position = Vector2(-259, 110)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/0"
-z = 3
-z_m = 80
+object_set_name = "obj_vehicle"
+animation_path = "ship/victoria/6"
+z = 6
+z_m = 1
 
-[node name="Object141" type="Sprite2D" parent="Layer1/Objects" unique_id=302316433]
-position = Vector2(3208, -208)
+[node name="Object3" type="Sprite2D" parent="Layer1/Objects" unique_id=19358986]
+position = Vector2(-136, 210)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/4"
-z = 4
-z_m = 64
+object_set_name = "obj_vehicle"
+animation_path = "ship/victoria/6"
+z = 6
+z_m = 1
 
-[node name="Object142" type="Sprite2D" parent="Layer1/Objects" unique_id=2145183343]
-position = Vector2(4045, 440)
+[node name="Object5" type="Sprite2D" parent="Layer1/Objects" unique_id=1041574081]
+position = Vector2(118, 221)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/0"
-z = 3
-z_m = 20
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/22"
+z = 6
+z_m = 1
 
-[node name="Object143" type="Sprite2D" parent="Layer1/Objects" unique_id=83711919]
-position = Vector2(4045, 475)
+[node name="Object7" type="Sprite2D" parent="Layer1/Objects" unique_id=1997617807]
+position = Vector2(-441, 168)
 script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/3"
-z = 3
-z_m = 16
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/18"
+z = 6
+z_m = 1
+
+[node name="Object20" type="Sprite2D" parent="Layer1/Objects" unique_id=1901432809]
+position = Vector2(1401, 523)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/10"
+z = 6
+z_m = 1
+
+[node name="Object53" type="Sprite2D" parent="Layer1/Objects" unique_id=266809441]
+position = Vector2(349, 208)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/10"
+z = 6
+z_m = 1
+
+[node name="Object54" type="Sprite2D" parent="Layer1/Objects" unique_id=700772128]
+position = Vector2(384, 233)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/12"
+z = 6
+z_m = 1
+
+[node name="Object55" type="Sprite2D" parent="Layer1/Objects" unique_id=1984757032]
+position = Vector2(412, 199)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/13"
+z = 6
+z_m = 1
+
+[node name="Object99" type="Sprite2D" parent="Layer1/Objects" unique_id=923184379]
+position = Vector2(962, 330)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/nature/14"
+z = 6
+z_m = 1
+
+[node name="Object101" type="Sprite2D" parent="Layer1/Objects" unique_id=1703352337]
+position = Vector2(2624, 511)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/35"
+z = 6
+z_m = 1
+
+[node name="Object102" type="Sprite2D" parent="Layer1/Objects" unique_id=1915290962]
+position = Vector2(2522, 511)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "grassySoil/artificiality/35"
+z = 6
+z_m = 1
+
+[node name="Object8" type="Sprite2D" parent="Layer1/Objects" unique_id=1588608663]
+position = Vector2(-282, 269)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/4"
+z = 7
+z_m = 1
+
+[node name="Object10" type="Sprite2D" parent="Layer1/Objects" unique_id=1106321150]
+position = Vector2(-578, 262)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/21"
+z = 7
+z_m = 1
+
+[node name="Object11" type="Sprite2D" parent="Layer1/Objects" unique_id=1492917504]
+position = Vector2(-337, 253)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/3"
+z = 7
+z_m = 1
+
+[node name="Object56" type="Sprite2D" parent="Layer1/Objects" unique_id=2107060915]
+position = Vector2(341, 222)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "portTown/artificiality/11"
+z = 7
+z_m = 1
 
 [node name="Object144" type="Sprite2D" parent="Layer1/Objects" unique_id=1641941867]
 position = Vector2(-149, -714)
@@ -2172,22 +2156,22 @@ properties = {
 [node name="Tiles" type="Node2D" parent="Layer1" unique_id=899442706]
 
 [node name="TileLayer0" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1963013021]
-tile_map_data = PackedByteArray("AAAZAPn/BQAAAAAAAAAYAPn/BgAAAAAAAAAYAP//BgAAAAAAAAAZAP//BgAAAAAAAAAaAP//BQAAAAAAAAAcAP3/BwAAAAAAAAAaAP7/BwAAAAAAAAA2AP3/BgAAAAAAAAA5AP//CgAAAAAAAAA0AP//CwAAAAAAAAAyAP3/CAAAAAAAAAA2AP//CwAAAAAAAAAgAP3/CAAAAAAAAAAnAP//CgAAAAAAAAAgAP//CgAAAAAAAAAcAP//CgAAAAAAAAAeAP//CgAAAAAAAAAhAP//CgAAAAAAAAAhAP3/CQAAAAAAAAAiAP3/CQAAAAAAAAAsAP3/CAAAAAAAAAAeAP3/CAAAAAAAAAAjAP//CwAAAAAAAAAdAP3/CAAAAAAAAAAuAP//CwAAAAAAAAAqAP//CgAAAAAAAAArAP//CwAAAAAAAAAdAP//CwAAAAAAAAAiAP//CgAAAAAAAAAfAP//CgAAAAAAAAAnAP3/CAAAAAAAAAAkAP//CgAAAAAAAAAkAP3/CAAAAAAAAAAmAP//CgAAAAAAAAAtAP//CwAAAAAAAAAlAP//CwAAAAAAAAApAP3/CAAAAAAAAAAvAP3/CQAAAAAAAAAxAP3/CAAAAAAAAAAuAP3/CQAAAAAAAAAjAP3/CAAAAAAAAAAmAP3/CQAAAAAAAAAqAP3/CAAAAAAAAAAlAP3/CQAAAAAAAAAoAP3/CAAAAAAAAAA6AP//CgAAAAAAAAAzAP3/CQAAAAAAAAA0AP3/CAAAAAAAAAAyAP//CwAAAAAAAAAbAP//CwAAAAAAAAA1AP//CgAAAAAAAAA4AP//CwAAAAAAAAA3AP//CgAAAAAAAAAxAP//CwAAAAAAAAAbAP7/CAAAAAAAAAAsAP//CgAAAAAAAAA7AP7/CQAAAAAAAAApAP//CgAAAAAAAAAwAP3/CAAAAAAAAAAtAP3/CQAAAAAAAAAoAP//CwAAAAAAAAAfAP3/CQAAAAAAAAArAP3/CQAAAAAAAAAvAP//CwAAAAAAAAAzAP//CwAAAAAAAAAwAP//CgAAAAAAAAA7AP//CgAAAAAAAAA6AP7/CAAAAAAAAAA2AP7/CAAAAAAAAAA5AP7/CQAAAAAAAAA4AP7/CQAAAAAAAAA3AP7/CQAAAAAAAAAoAP7/BAAAAAAAAAAvAP7/AAAAAAAAAAAzAP7/AAAAAAAAAAAeAP7/AwAAAAAAAAA0AP7/AwAAAAAAAAAxAP7/AgAAAAAAAAAdAP7/AQAAAAAAAAAtAP7/AAAAAAAAAAAnAP7/AQAAAAAAAAAkAP7/AQAAAAAAAAAuAP7/AgAAAAAAAAAwAP7/AwAAAAAAAAAjAP7/AAAAAAAAAAAmAP7/AAAAAAAAAAAlAP7/AgAAAAAAAAApAP7/BAAAAAAAAAAsAP7/AgAAAAAAAAAqAP7/AgAAAAAAAAArAP7/AwAAAAAAAAA1AP7/AQAAAAAAAAAiAP7/BAAAAAAAAAAfAP7/AgAAAAAAAAAcAP7/AwAAAAAAAAA1AP3/AwAAAAAAAAAyAP7/AwAAAAAAAAAhAP7/AQAAAAAAAAAgAP7/AAAAAAAAAAALAP//BQAAAAAAAAALAP7/BwAAAAAAAAAXAP7/BgAAAAAAAAAXAP//BQAAAAAAAAAOAP//CwAAAAAAAAAPAP//CwAAAAAAAAANAP//CgAAAAAAAAAQAP//CgAAAAAAAAATAP//CgAAAAAAAAARAP//CwAAAAAAAAAMAP//CgAAAAAAAAAMAP7/CQAAAAAAAAANAP7/CQAAAAAAAAAPAP7/CAAAAAAAAAARAP7/CAAAAAAAAAAOAP7/CQAAAAAAAAAQAP7/CAAAAAAAAAASAP7/CQAAAAAAAAATAP7/CAAAAAAAAAAUAP7/CQAAAAAAAAAVAP7/CAAAAAAAAAAUAP//CwAAAAAAAAAVAP//CgAAAAAAAAASAP//CgAAAAAAAAAWAP7/BAAAAAAAAAAHAP//BwAAAAAAAAAKAP//BwAAAAAAAAAIAP//CQAAAAAAAAAkAAAABQAAAAAAAAAlAAAABwAAAAAAAAAcAAEABgAAAAAAAAAdAAEABwAAAAAAAAAgAAEABQAAAAAAAAAfAAEABgAAAAAAAAAaAAEABQAAAAAAAAAbAAEABgAAAAAAAAAiAAEABQAAAAAAAAAjAAEABwAAAAAAAAAiAAIABQAAAAAAAAAhAAIABwAAAAAAAAAYAAIABQAAAAAAAAAZAAIABQAAAAAAAAAeAAIABgAAAAAAAAAfAAIABQAAAAAAAAAcAAIABwAAAAAAAAAbAAIABwAAAAAAAAAYAAUABQAAAAAAAAAXAAUABQAAAAAAAAAOAAUABQAAAAAAAAANAAUABQAAAAAAAAA0AAgABgAAAAAAAAA2AAgABQAAAAAAAAAyAAgABQAAAAAAAAAuAAgABgAAAAAAAAAwAAgACwAAAAAAAAAvAAgACQAAAAAAAAAGAAUABwAAAAAAAAAXAA4ABQAAAAAAAAAMAAYABwAAAAAAAAAYAA4ABQAAAAAAAAASAA4ABQAAAAAAAAAZAAkABwAAAAAAAAATAA4ABQAAAAAAAAD//wUACQAAAAAAAAACAAUACQAAAAAAAAABAAUACQAAAAAAAAAAAAUACQAAAAAAAAADAAUACQAAAAAAAAD+/wUACQAAAAAAAAAMAA4ACwAAAAAAAAD3/wUACAAAAAAAAAD4/wUACQAAAAAAAAD5/wUACAAAAAAAAAD6/wUACAAAAAAAAAD7/wUACQAAAAAAAAD8/wUACQAAAAAAAAD9/wUACQAAAAAAAAAEAAUACAAAAAAAAAAGAAYACAAAAAAAAAAHAAYACAAAAAAAAAAJAAYACQAAAAAAAAAKAAYACAAAAAAAAAD4/w4ACgAAAAAAAAAXAAsACQAAAAAAAAAIAAYACQAAAAAAAAAkAA4ACgAAAAAAAAAKAA4ACwAAAAAAAAA6AA4ACgAAAAAAAAAIAA4ACgAAAAAAAAAJAA4ACwAAAAAAAAAQAAsACQAAAAAAAAAPAAsACQAAAAAAAAARAAsACAAAAAAAAAASAAsACAAAAAAAAAATAAsACAAAAAAAAAAVAAsACQAAAAAAAAAaAA4ACgAAAAAAAAAiAA4ACwAAAAAAAAAlAA4ACgAAAAAAAAAWAAsACAAAAAAAAAAUAAsACQAAAAAAAAAYAAsACAAAAAAAAAAbAAkACQAAAAAAAAAcAAkACAAAAAAAAAAPAA4ACgAAAAAAAAAMAAsACQAAAAAAAAA7AA4ACwAAAAAAAAA5AA4ACgAAAAAAAAAOAAsACQAAAAAAAAANAAsACAAAAAAAAAA4AA4ACwAAAAAAAAAjAA4ACgAAAAAAAAAcAA4ACgAAAAAAAAA3AA4ACwAAAAAAAAAdAA4ACwAAAAAAAAAVAA4ACgAAAAAAAAAUAA4ACgAAAAAAAAAqAAkACAAAAAAAAAAbAA4ACwAAAAAAAAAeAAkACAAAAAAAAAAaAAkACQAAAAAAAAAZAA4ACwAAAAAAAAAdAAkACAAAAAAAAAAgAAkACQAAAAAAAAAiAAkACQAAAAAAAAAfAAkACAAAAAAAAAAhAAkACAAAAAAAAAAjAAkACAAAAAAAAAAkAAkACQAAAAAAAAAlAAkACQAAAAAAAAAoAAkACQAAAAAAAAAnAAkACQAAAAAAAAAmAAkACQAAAAAAAAApAAkACAAAAAAAAAArAAkACQAAAAAAAAAsAAkACAAAAAAAAAAtAAkACAAAAAAAAAAuAAkACAAAAAAAAAAvAAkACQAAAAAAAAAwAAkACAAAAAAAAAAQAA4ACwAAAAAAAAAxAAkACAAAAAAAAAAyAAkACAAAAAAAAAAzAAkACQAAAAAAAAA1AAkACQAAAAAAAAA7AAoACQAAAAAAAAA0AAkACQAAAAAAAAD6/w4ACgAAAAAAAAD5/w4ACwAAAAAAAAA2AAoAFQAAAAAAAAD7/w4ACgAAAAAAAAA5AAoACAAAAAAAAAA3AAoACQAAAAAAAAA6AAoACAAAAAAAAAA4AAoACQAAAAAAAAANAA4ACwAAAAAAAAALAA4ACwAAAAAAAAAOAA4ACgAAAAAAAAD3/w4ACgAAAAAAAAD9/w4ACgAAAAAAAAD8/w4ACgAAAAAAAAD+/w4ACwAAAAAAAAAmAA4ACgAAAAAAAAApAA4ACgAAAAAAAAA2AA4ACgAAAAAAAAAzAA4ACgAAAAAAAAAyAA4ACgAAAAAAAAA1AA4ACgAAAAAAAAAwAA4ACgAAAAAAAAAuAA4ACgAAAAAAAAAvAA4ACgAAAAAAAAAsAA4ACwAAAAAAAAAxAA4ACgAAAAAAAAA0AA4ACwAAAAAAAAAtAA4ACwAAAAAAAAArAA4ACgAAAAAAAAAoAA4ACgAAAAAAAAAqAA4ACgAAAAAAAAAnAA4ACwAAAAAAAAAeAA4ACgAAAAAAAAAfAA4ACwAAAAAAAAAgAA4ACgAAAAAAAAAhAA4ACgAAAAAAAAAHAA4ACgAAAAAAAAACAA4ACgAAAAAAAAAGAA4ACwAAAAAAAAAFAA4ACgAAAAAAAAAEAA4ACgAAAAAAAAADAA4ACgAAAAAAAAABAA4ACgAAAAAAAAAAAA4ACwAAAAAAAAD//w4ACgAAAAAAAAAMAAgADgAAAAAAAAAMAAkADwAAAAAAAAAMAAcADwAAAAAAAAAAAAYAAQAAAAAAAAD9/wYAAgAAAAAAAAD6/wcAAwAAAAAAAAACAAYAAAAAAAAAAAABAAYAAwAAAAAAAAD//wYAAwAAAAAAAAD+/wYAAwAAAAAAAAADAAYAAgAAAAAAAAAFAAYAAQAAAAAAAAD3/wYABAAAAAAAAAD5/wYAAwAAAAAAAAD4/wYAAwAAAAAAAAD6/wYABAAAAAAAAAD8/wYAAwAAAAAAAAD7/wYAAgAAAAAAAAD4/w0ABAAAAAAAAAD3/wcAAAAAAAAAAAD7/wgAAQAAAAAAAAD3/w0ABAAAAAAAAAD3/woAAAAAAAAAAAD6/wgAAQAAAAAAAAD3/wkAAwAAAAAAAAD4/wkABAAAAAAAAAD9/wgAAQAAAAAAAAD6/wkAAgAAAAAAAAD4/wgAAgAAAAAAAAD8/woAAAAAAAAAAAD8/wkAAwAAAAAAAAD+/wkABAAAAAAAAAADAAoAAgAAAAAAAAD8/wgAAQAAAAAAAAD7/wkAAAAAAAAAAAD5/wkAAQAAAAAAAAD4/wcAAQAAAAAAAAD7/wcAAgAAAAAAAAD5/wgAAgAAAAAAAAD3/wgAAgAAAAAAAAD5/wcAAgAAAAAAAAD8/wcAAwAAAAAAAAD3/wsAAAAAAAAAAAD9/woABAAAAAAAAAD6/woAAQAAAAAAAAACAAcABAAAAAAAAAD4/woAAwAAAAAAAAD5/woAAQAAAAAAAAD7/woAAAAAAAAAAAD9/wcAAgAAAAAAAAAAAAcABAAAAAAAAAADAAcAAQAAAAAAAAD+/wgAAgAAAAAAAAD+/wcAAQAAAAAAAAAAAAgAAgAAAAAAAAD//wcAAwAAAAAAAAD//wgAAwAAAAAAAAAAAAkAAgAAAAAAAAD9/wkAAwAAAAAAAAACAAkABAAAAAAAAAADAAkAAAAAAAAAAAD//wkABAAAAAAAAAAAAAoAAQAAAAAAAAD//woAAwAAAAAAAAD+/woAAQAAAAAAAAACAAoAAgAAAAAAAAAFAAoABAAAAAAAAAABAAoAAwAAAAAAAAABAAgAAAAAAAAAAAAEAAgAAgAAAAAAAAABAAcAAQAAAAAAAAAJAAgAAgAAAAAAAAADAAgABAAAAAAAAAACAAgAAwAAAAAAAAABAAkAAwAAAAAAAAAEAAoAAAAAAAAAAAAFAAUAAwAAAAAAAAAEAAYAAgAAAAAAAAAHAAcAAwAAAAAAAAAIAAoAAAAAAAAAAAAFAAcAAAAAAAAAAAAEAAcABAAAAAAAAAAGAAcAAgAAAAAAAAAJAAoAAQAAAAAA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AAAoAAwAAAAAAAAAAAAnAAwAAwAAAAAAAAAvAAoAAwAAAAAAAAD9/w0AAQAAAAAAAAAtAAoAAQAAAAAAAAAtAAsAAAAAAAAAAAAuAAsAAgAAAAAAAAAqAAsAAgAAAAAAAAAsAAoAAQAAAAAAAAArAAoAAQAAAAAAAAApAAoAAQAAAAAAAAAuAAoAAgAAAAAAAAAwAAoABAAAAAAAAAApAAsABAAAAAAAAAArAAwAAAAAAAAAAAAvAAwAAAAAAAAAAAArAAsAAwAAAAAAAAAsAAwAAAAAAAAAAAAqAAwAAQAAAAAAAAAuAAwAAAAAAAAAAAAtAAwAAQAAAAAAAAAwAAsAAQAAAAAAAAAwAAwAAgAAAAAAAAAvAAsAAwAAAAAAAAAzAAwAAgAAAAAAAAA2AAsAAgAAAAAAAAAfAA0ABAAAAAAAAAAhAA0AAgAAAAAAAAAjAA0AAwAAAAAAAAAiAA0AAAAAAAAAAAAlAA0AAAAAAAAAAAAkAA0AAgAAAAAAAAAtAA0AAAAAAAAAAAAnAA0AAgAAAAAAAAApAA0ABAAAAAAAAAAmAA0AAwAAAAAAAAAoAA0AAwAAAAAAAAAwAA0AAQAAAAAAAAArAA0AAgAAAAAAAAAqAA0AAAAAAAAAAAAsAA0AAAAAAAAAAAAvAA0AAgAAAAAAAAAuAA0AAQAAAAAAAAAxAAoAAQAAAAAAAAA0AAoAAQAAAAAAAAAyAAoABAAAAAAAAAAzAAoAAQAAAAAAAAA1AAoAAwAAAAAAAAAzAAsAAwAAAAAAAAA1AAsABAAAAAAAAAAyAAsAAQAAAAAAAAA0AAsAAQAAAAAAAAAxAAsABAAAAAAAAAA0AAwAAwAAAAAAAAA2AAwAAwAAAAAAAAAxAA0AAQAAAAAAAAA2AA0AAwAAAAAAAAA4AA0ABAAAAAAAAAA3AA0AAAAAAAAAAAA1AA0AAgAAAAAAAAA3AAsAAQAAAAAAAAA0AA0AAwAAAAAAAAA4AAsAAAAAAAAAAAAzAA0ABAAAAAAAAAA1AAwAAgAAAAAAAAAyAA0AAwAAAAAAAAAyAAwABAAAAAAAAAA3AAwAAwAAAAAAAAA4AAwAAwAAAAAAAAA5AAsAAQAAAAAAAAAaAAoAAQAAAAAAAAD8/w0AAwAAAAAAAAA5AAwAAQAAAAAAAAA6AAsABAAAAAAAAAA6AAwAAgAAAAAAAAA7AAwAAwAAAAAAAAA7AAsAAAAAAAAAAAA5AA0AAwAAAAAAAAA6AA0ABAAAAAAAAAA7AA0AAwAAAAAAAAD5/w0AAwAAAAAAAAD7/w0AAgAAAAAAAAAJAA0AAAAAAAAAAAACAA0AAAAAAAAAAAAGAA0ABAAAAAAAAAAFAA0AAgAAAAAAAAADAA0AAwAAAAAAAAAAAA0AAwAAAAAAAAD//w0AAgAAAAAAAAABAA0AAgAAAAAAAAAEAA0AAQAAAAAAAAD+/w0AAQAAAAAAAAD6/w0AAQAAAAAAAAA9AP7/BwAAAAAAAAA9AP//BQAAAAAAAAA9AAoABwAAAAAAAAA9AA4ABQAAAAAAAAD2/wUABwAAAAAAAAD2/w4ABQAAAAAAAAD2/wsADQAAAAAAAAA9AAsADgAAAAAAAAA9AA0ADwAAAAAAAAA9AAwADgAAAAAAAAD2/w0ADAAAAAAAAAD2/wcADAAAAAAAAAD2/wgADQAAAAAAAAD2/wYADQAAAAAAAAD2/wkADAAAAAAAAAD2/wwADAAAAAAAAAD2/woADQAAAAAAAAA8AA0AAwAAAAAAAAA8AAsAAQAAAAAAAAA8AAwAAAAAAAAAAAA8AAoABAAAAAAAAAA8AP7/AwAAAAAAAAA=")
+tile_map_data = PackedByteArray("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AAAFAAYAAQAAAAAAAAD3/wYABAAAAAAAAAD5/wYAAwAAAAAAAAD4/wYAAwAAAAAAAAD6/wYABAAAAAAAAAD8/wYAAwAAAAAAAAD7/wYAAgAAAAAAAAD4/w0ABAAAAAAAAAD3/wcAAAAAAAAAAAD7/wgAAQAAAAAAAAD3/w0ABAAAAAAAAAD3/woAAAAAAAAAAAD6/wgAAQAAAAAAAAD3/wkAAwAAAAAAAAD4/wkABAAAAAAAAAD9/wgAAQAAAAAAAAD6/wkAAgAAAAAAAAD4/wgAAgAAAAAAAAD8/woAAAAAAAAAAAD8/wkAAwAAAAAAAAD+/wkABAAAAAAAAAADAAoAAgAAAAAAAAD8/wgAAQAAAAAAAAD7/wkAAAAAAAAAAAD5/wkAAQAAAAAAAAD4/wcAAQAAAAAAAAD7/wcAAgAAAAAAAAD5/wgAAgAAAAAAAAD3/wgAAgAAAAAAAAD5/wcAAgAAAAAAAAD8/wcAAwAAAAAAAAD3/wsAAAAAAAAAAAD9/woABAAAAAAAAAD6/woAAQAAAAAAAAACAAcABAAAAAAAAAD4/woAAwAAAAAAAAD5/woAAQAAAAAAAAD7/woAAAAAAAAAAAD9/wcAAgAAAAAAAAAAAAcABAAAAAAAAAADAAcAAQAAAAAAAAD+/wgAAgAAAAAAAAD+/wcAAQAAAAAAAAAAAAgAAgAAAAAAAAD//wcAAwAAAAAAAAD//wgAAwAAAAAAAAAAAAkAAgAAAAAAAAD9/wkAAwAAAAAAAAACAAkABAAAAAAAAAADAAkAAAAAAAAAAAD//wkABAAAAAAAAAAAAAoAAQAAAAAAAAD//woAAwAAAAAAAAD+/woAAQAAAAAAAAACAAoAAgAAAAAAAAAFAAoABAAAAAAAAAABAAoAAwAAAAAAAAABAAgAAAAAAAAAAAAEAAgAAgAAAAAAAAABAAcAAQAAAAAAAAAJAAgAAgAAAAAAAAADAAgABAAAAAAAAAACAAgAAwAAAAAAAAABAAkAAwAAAAAAAAAEAAoAAAAAAAAAAAAFAAUAAwAAAAAAAAAEAAYAAgAAAAAAAAAHAAcAAwAAAAAAAAAIAAoAAAAAAAAAAAAFAAcAAAAAAAAAAAAEAAcABAAAAAAAAAAGAAcAAgAAAAAAAAAJAAoAAQAAAAAAAAAKAAoABAAAAAAAAAAIAAkAAwAAAAAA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AAAvAAoAAwAAAAAAAAD9/w0AAQAAAAAAAAAtAAoAAQAAAAAAAAAtAAsAAAAAAAAAAAAuAAsAAgAAAAAAAAAqAAsAAgAAAAAAAAAsAAoAAQAAAAAAAAArAAoAAQAAAAAAAAApAAoAAQAAAAAAAAAuAAoAAgAAAAAAAAAwAAoABAAAAAAAAAApAAsABAAAAAAAAAArAAwAAAAAAAAAAAAvAAwAAAAAAAAAAAArAAsAAwAAAAAAAAAsAAwAAAAAAAAAAAAqAAwAAQAAAAAAAAAuAAwAAAAAAAAAAAAtAAwAAQAAAAAAAAAwAAsAAQAAAAAAAAAwAAwAAgAAAAAAAAAvAAsAAwAAAAAAAAAzAAwAAgAAAAAAAAA2AAsAAgAAAAAAAAAfAA0ABAAAAAAAAAAhAA0AAgAAAAAAAAAjAA0AAwAAAAAAAAAiAA0AAAAAAAAAAAAlAA0AAAAAAAAAAAAkAA0AAgAAAAAAAAAtAA0AAAAAAAAAAAAnAA0AAgAAAAAAAAApAA0ABAAAAAAAAAAmAA0AAwAAAAAAAAAoAA0AAwAAAAAAAAAwAA0AAQAAAAAAAAArAA0AAgAAAAAAAAAqAA0AAAAAAAAAAAAsAA0AAAAAAAAAAAAvAA0AAgAAAAAAAAAuAA0AAQAAAAAAAAAxAAoAAQAAAAAAAAA0AAoAAQAAAAAAAAAyAAoABAAAAAAAAAAzAAoAAQAAAAAAAAA1AAoAAwAAAAAAAAAzAAsAAwAAAAAAAAA1AAsABAAAAAAAAAAyAAsAAQAAAAAAAAA0AAsAAQAAAAAAAAAxAAsABAAAAAAAAAA0AAwAAwAAAAAAAAA2AAwAAwAAAAAAAAAxAA0AAQAAAAAAAAA2AA0AAwAAAAAAAAA4AA0ABAAAAAAAAAA3AA0AAAAAAAAAAAA1AA0AAgAAAAAAAAA3AAsAAQAAAAAAAAA0AA0AAwAAAAAAAAA4AAsAAAAAAAAAAAAzAA0ABAAAAAAAAAA1AAwAAgAAAAAAAAAyAA0AAwAAAAAAAAAyAAwABAAAAAAAAAA3AAwAAwAAAAAAAAA4AAwAAwAAAAAAAAA5AAsAAQAAAAAAAAAaAAoAAQAAAAAAAAD8/w0AAwAAAAAAAAA5AAwAAQAAAAAAAAA6AAsABAAAAAAAAAA6AAwAAgAAAAAAAAA7AAwAAwAAAAAAAAA7AAsAAAAAAAAAAAA5AA0AAwAAAAAAAAA6AA0ABAAAAAAAAAA7AA0AAwAAAAAAAAD5/w0AAwAAAAAAAAD7/w0AAgAAAAAAAAAJAA0AAAAAAAAAAAACAA0AAAAAAAAAAAAGAA0ABAAAAAAAAAAFAA0AAgAAAAAAAAADAA0AAwAAAAAAAAAAAA0AAwAAAAAAAAD//w0AAgAAAAAAAAABAA0AAgAAAAAAAAAEAA0AAQAAAAAAAAD+/w0AAQAAAAAAAAD6/w0AAQAAAAAAAAA9AP7/BwAAAAAAAAA9AP//BQAAAAAAAAA9AAoABwAAAAAAAAA9AA4ABQAAAAAAAAD2/wUABwAAAAAAAAD2/w4ABQAAAAAAAAD2/wsADQAAAAAAAAA9AAsADgAAAAAAAAA9AA0ADwAAAAAAAAA9AAwADgAAAAAAAAD2/w0ADAAAAAAAAAD2/wcADAAAAAAAAAD2/wgADQAAAAAAAAD2/wYADQAAAAAAAAD2/wkADAAAAAAAAAD2/wwADAAAAAAAAAD2/woADQAAAAAAAAA8AA0AAwAAAAAAAAA8AAsAAQAAAAAAAAA8AAwAAAAAAAAAAAA8AAoABAAAAAAAAAA8AP7/AwAAAAAAAAA=")
 tile_set = ExtResource("10_35a8f")
 rendering_quadrant_size = 1
 
 [node name="TileLayer1" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1621110944]
-tile_map_data = PackedByteArray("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")
+tile_map_data = PackedByteArray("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")
 tile_set = ExtResource("10_35a8f")
 rendering_quadrant_size = 1
 
 [node name="TileLayer2" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1691038667]
-tile_map_data = PackedByteArray("AAAYAPn/CwAAAAAAAAAYAP//CQAAAAAAAAAaAP7/DQAAAAAAAAAcAP3/DAAAAAAAAAALAP7/DQAAAAAAAAAHAP//CgAAAAAAAAAJAP//CwAAAAAAAAAkAAAACAAAAAAAAAAcAAEACgAAAAAAAAAfAAEACwAAAAAAAAAaAAEACQAAAAAAAAAiAAEACAAAAAAAAAAhAAIACQAAAAAAAAAYAAIACQAAAAAAAAAeAAIACwAAAAAAAAAbAAIACAAAAAAAAAAXAAUACwAAAAAAAAANAAUACQAAAAAAAAA0AAgACgAAAAAAAAA1AAgACQAAAAAAAAAuAAgACwAAAAAAAAAxAAgACQAAAAAAAAAZAAkADAAAAAAAAAD2/wUADQAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAYAP//CQAAAAAAAAAaAP7/DQAAAAAAAAAcAP3/DAAAAAAAAAALAP7/DQAAAAAAAAAHAP//CgAAAAAAAAAJAP//CwAAAAAAAAAkAAAACAAAAAAAAAAcAAEACgAAAAAAAAAfAAEACwAAAAAAAAAaAAEACQAAAAAAAAAiAAEACAAAAAAAAAAhAAIACQAAAAAAAAAYAAIACQAAAAAAAAAeAAIACwAAAAAAAAAbAAIACAAAAAAAAAAXAAUACwAAAAAAAAANAAUACQAAAAAAAAA0AAgACgAAAAAAAAA1AAgACQAAAAAAAAAuAAgACwAAAAAAAAAxAAgACQAAAAAAAAAZAAkADAAAAAAAAAD2/wUADQAAAAAAAAA=")
 tile_set = ExtResource("10_35a8f")
 rendering_quadrant_size = 1
 
 [node name="TileLayer3" type="TileMapLayer" parent="Layer1/Tiles" unique_id=1103282575]
-tile_map_data = PackedByteArray("AAAYAPn/CQAAAAAAAAAYAP//CgAAAAAAAAAcAP3/AQAAAAAAAAAaAP7/AwAAAAAAAAALAP7/AwAAAAAAAAAHAP//CQAAAAAAAAAkAAAACgAAAAAAAAAcAAEACQAAAAAAAAAfAAEACQAAAAAAAAAaAAEACgAAAAAAAAAiAAEACwAAAAAAAAAhAAIACwAAAAAAAAAYAAIACwAAAAAAAAAeAAIACQAAAAAAAAAbAAIACwAAAAAAAAAXAAUACQAAAAAAAAANAAUACwAAAAAAAAA0AAgACAAAAAAAAAAuAAgACAAAAAAAAAAZAAkAAAAAAAAAAAD2/wUAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAYAP//CgAAAAAAAAAcAP3/AQAAAAAAAAAaAP7/AwAAAAAAAAALAP7/AwAAAAAAAAAHAP//CQAAAAAAAAAkAAAACgAAAAAAAAAcAAEACQAAAAAAAAAfAAEACQAAAAAAAAAaAAEACgAAAAAAAAAiAAEACwAAAAAAAAAhAAIACwAAAAAAAAAYAAIACwAAAAAAAAAeAAIACQAAAAAAAAAbAAIACwAAAAAAAAAXAAUACQAAAAAAAAANAAUACwAAAAAAAAA0AAgACAAAAAAAAAAuAAgACAAAAAAAAAAZAAkAAAAAAAAAAAD2/wUAAAAAAAAAAAA=")
 tile_set = ExtResource("10_35a8f")
 rendering_quadrant_size = 1
 
@@ -2242,18 +2226,184 @@ foothold_id = 159
 range_left = 1750
 range_right = 1850
 
-[node name="Npc10" parent="Layer1/Life" unique_id=1938582874 instance=ExtResource("21_ptbga")]
-position = Vector2(2206, -433)
-spawn_id = 10
-spawn_y = -439
-foothold_id = 217
-range_left = 2156
-range_right = 2256
-
 [node name="Layer2" type="Node2D" parent="." unique_id=930181133]
 script = ExtResource("8_n0hbh")
 
 [node name="Objects" type="Node2D" parent="Layer2" unique_id=739505676]
+
+[node name="Object35" type="Sprite2D" parent="Layer2/Objects" unique_id=1337610692]
+position = Vector2(-310, 345)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 6
+
+[node name="Object37" type="Sprite2D" parent="Layer2/Objects" unique_id=1977437047]
+position = Vector2(0, 345)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 6
+
+[node name="Object39" type="Sprite2D" parent="Layer2/Objects" unique_id=687317649]
+position = Vector2(-620, 345)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 6
+
+[node name="Object41" type="Sprite2D" parent="Layer2/Objects" unique_id=1054147718]
+position = Vector2(310, 345)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 6
+
+[node name="Object49" type="Sprite2D" parent="Layer2/Objects" unique_id=526969863]
+position = Vector2(1320, 713)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 2
+
+[node name="Object51" type="Sprite2D" parent="Layer2/Objects" unique_id=377606334]
+position = Vector2(1565, 713)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 2
+
+[node name="Object53" type="Sprite2D" parent="Layer2/Objects" unique_id=840819936]
+position = Vector2(1810, 713)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 2
+
+[node name="Object55" type="Sprite2D" parent="Layer2/Objects" unique_id=91916937]
+position = Vector2(2065, 713)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/1"
+z_m = 2
+
+[node name="Object61" type="Sprite2D" parent="Layer2/Objects" unique_id=164689861]
+position = Vector2(2811, 805)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z_m = 2
+
+[node name="Object83" type="Sprite2D" parent="Layer2/Objects" unique_id=1155504021]
+position = Vector2(225, 386)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/5"
+z_m = 6
+
+[node name="Object36" type="Sprite2D" parent="Layer2/Objects" unique_id=1069557294]
+position = Vector2(-310, 399)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 6
+
+[node name="Object38" type="Sprite2D" parent="Layer2/Objects" unique_id=119434814]
+position = Vector2(0, 400)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 6
+
+[node name="Object40" type="Sprite2D" parent="Layer2/Objects" unique_id=77909036]
+position = Vector2(-620, 398)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 6
+
+[node name="Object42" type="Sprite2D" parent="Layer2/Objects" unique_id=90576846]
+position = Vector2(310, 399)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 6
+
+[node name="Object50" type="Sprite2D" parent="Layer2/Objects" unique_id=693458695]
+position = Vector2(1320, 767)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 2
+
+[node name="Object52" type="Sprite2D" parent="Layer2/Objects" unique_id=1757256053]
+position = Vector2(1565, 767)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 2
+
+[node name="Object54" type="Sprite2D" parent="Layer2/Objects" unique_id=226650993]
+position = Vector2(1810, 767)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 2
+
+[node name="Object56" type="Sprite2D" parent="Layer2/Objects" unique_id=2004775595]
+position = Vector2(2065, 767)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc1"
+animation_path = "woodMarble/artificiality/2"
+z = 1
+z_m = 2
+
+[node name="Object57" type="Sprite2D" parent="Layer2/Objects" unique_id=336940610]
+position = Vector2(1002, 805)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 1
+z_m = 2
+
+[node name="Object60" type="Sprite2D" parent="Layer2/Objects" unique_id=2058906649]
+position = Vector2(2306, 805)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 1
+z_m = 2
+
+[node name="Object23" type="Sprite2D" parent="Layer2/Objects" unique_id=1734966368]
+position = Vector2(-151, -133)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "rope/0/1"
+z = 2
+z_m = 66
+
+[node name="Object26" type="Sprite2D" parent="Layer2/Objects" unique_id=656801246]
+position = Vector2(-151, -65)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "rope/0/2"
+z = 2
+z_m = 66
+
+[node name="Object58" type="Sprite2D" parent="Layer2/Objects" unique_id=1378630811]
+position = Vector2(1415, 805)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 2
+z_m = 2
 
 [node name="Object0" type="Sprite2D" parent="Layer2/Objects" unique_id=1565193765]
 position = Vector2(-151, -829)
@@ -2272,21 +2422,6 @@ z = 3
 z_m = 45
 properties = {
 "piece": 1
-}
-
-[node name="Object2" type="Sprite2D" parent="Layer2/Objects" unique_id=264579082]
-position = Vector2(-151, -333)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "rope/0/0"
-z = 9
-z_m = 82
-properties = {
-"dynamic": 0,
-"move": 0,
-"piece": 2,
-"r": 0,
-"timeScale": 100
 }
 
 [node name="Object3" type="Sprite2D" parent="Layer2/Objects" unique_id=1597940237]
@@ -2383,44 +2518,6 @@ properties = {
 "piece": 13
 }
 
-[node name="Object14" type="Sprite2D" parent="Layer2/Objects" unique_id=1269923998]
-position = Vector2(-617, 511)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 5
-z_m = 6
-properties = {
-"dynamic": 0,
-"move": 0,
-"piece": 14,
-"r": 0,
-"timeScale": 0
-}
-
-[node name="Object15" type="Sprite2D" parent="Layer2/Objects" unique_id=556452880]
-position = Vector2(-151, -791)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "rope/0/2"
-z = 7
-z_m = 91
-
-[node name="Object16" type="Sprite2D" parent="Layer2/Objects" unique_id=1774610370]
-position = Vector2(-530, 541)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 6
-z_m = 6
-properties = {
-"dynamic": 0,
-"move": 0,
-"piece": 16,
-"r": 0,
-"timeScale": 0
-}
-
 [node name="Object17" type="Sprite2D" parent="Layer2/Objects" unique_id=409588580]
 position = Vector2(-151, -311)
 script = ExtResource("9_pc5cw")
@@ -2469,14 +2566,6 @@ animation_path = "rope/0/1"
 z = 3
 z_m = 66
 
-[node name="Object23" type="Sprite2D" parent="Layer2/Objects" unique_id=1734966368]
-position = Vector2(-151, -133)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "rope/0/1"
-z = 2
-z_m = 66
-
 [node name="Object24" type="Sprite2D" parent="Layer2/Objects" unique_id=1519955014]
 position = Vector2(-151, -118)
 script = ExtResource("9_pc5cw")
@@ -2493,14 +2582,6 @@ animation_path = "rope/0/1"
 z = 3
 z_m = 66
 
-[node name="Object26" type="Sprite2D" parent="Layer2/Objects" unique_id=656801246]
-position = Vector2(-151, -65)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "rope/0/2"
-z = 2
-z_m = 66
-
 [node name="Object27" type="Sprite2D" parent="Layer2/Objects" unique_id=1547431610]
 position = Vector2(-149, -464)
 script = ExtResource("9_pc5cw")
@@ -2515,114 +2596,6 @@ script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/0"
 z = 3
-z_m = 6
-
-[node name="Object29" type="Sprite2D" parent="Layer2/Objects" unique_id=106767589]
-position = Vector2(-54, 460)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 4
-z_m = 6
-
-[node name="Object30" type="Sprite2D" parent="Layer2/Objects" unique_id=1862311103]
-position = Vector2(249, 461)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 5
-z_m = 6
-
-[node name="Object31" type="Sprite2D" parent="Layer2/Objects" unique_id=1968226273]
-position = Vector2(312, 506)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 6
-z_m = 6
-
-[node name="Object32" type="Sprite2D" parent="Layer2/Objects" unique_id=1015230437]
-position = Vector2(343, 529)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 7
-z_m = 6
-
-[node name="Object33" type="Sprite2D" parent="Layer2/Objects" unique_id=292409344]
-position = Vector2(-103, 506)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 5
-z_m = 6
-
-[node name="Object34" type="Sprite2D" parent="Layer2/Objects" unique_id=736717034]
-position = Vector2(-16, 536)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 6
-z_m = 6
-
-[node name="Object35" type="Sprite2D" parent="Layer2/Objects" unique_id=1337610692]
-position = Vector2(-310, 345)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 6
-
-[node name="Object36" type="Sprite2D" parent="Layer2/Objects" unique_id=1069557294]
-position = Vector2(-310, 399)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 6
-
-[node name="Object37" type="Sprite2D" parent="Layer2/Objects" unique_id=1977437047]
-position = Vector2(0, 345)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 6
-
-[node name="Object38" type="Sprite2D" parent="Layer2/Objects" unique_id=119434814]
-position = Vector2(0, 400)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 6
-
-[node name="Object39" type="Sprite2D" parent="Layer2/Objects" unique_id=687317649]
-position = Vector2(-620, 345)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 6
-
-[node name="Object40" type="Sprite2D" parent="Layer2/Objects" unique_id=77909036]
-position = Vector2(-620, 398)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 6
-
-[node name="Object41" type="Sprite2D" parent="Layer2/Objects" unique_id=1054147718]
-position = Vector2(310, 345)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 6
-
-[node name="Object42" type="Sprite2D" parent="Layer2/Objects" unique_id=90576846]
-position = Vector2(310, 399)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
 z_m = 6
 
 [node name="Object43" type="Sprite2D" parent="Layer2/Objects" unique_id=2129243968]
@@ -2673,103 +2646,12 @@ animation_path = "ladder/3/2"
 z = 3
 z_m = 71
 
-[node name="Object49" type="Sprite2D" parent="Layer2/Objects" unique_id=526969863]
-position = Vector2(1320, 713)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 2
-
-[node name="Object50" type="Sprite2D" parent="Layer2/Objects" unique_id=693458695]
-position = Vector2(1320, 767)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 2
-
-[node name="Object51" type="Sprite2D" parent="Layer2/Objects" unique_id=377606334]
-position = Vector2(1565, 713)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 2
-
-[node name="Object52" type="Sprite2D" parent="Layer2/Objects" unique_id=1757256053]
-position = Vector2(1565, 767)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 2
-
-[node name="Object53" type="Sprite2D" parent="Layer2/Objects" unique_id=840819936]
-position = Vector2(1810, 713)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 2
-
-[node name="Object54" type="Sprite2D" parent="Layer2/Objects" unique_id=226650993]
-position = Vector2(1810, 767)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 2
-
-[node name="Object55" type="Sprite2D" parent="Layer2/Objects" unique_id=91916937]
-position = Vector2(2065, 713)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/1"
-z_m = 2
-
-[node name="Object56" type="Sprite2D" parent="Layer2/Objects" unique_id=2004775595]
-position = Vector2(2065, 767)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc1"
-animation_path = "woodMarble/artificiality/2"
-z = 1
-z_m = 2
-
-[node name="Object57" type="Sprite2D" parent="Layer2/Objects" unique_id=336940610]
-position = Vector2(1002, 805)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 1
-z_m = 2
-
-[node name="Object58" type="Sprite2D" parent="Layer2/Objects" unique_id=1378630811]
-position = Vector2(1415, 805)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 2
-z_m = 2
-
 [node name="Object59" type="Sprite2D" parent="Layer2/Objects" unique_id=668265361]
 position = Vector2(1863, 805)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/0"
 z = 3
-z_m = 2
-
-[node name="Object60" type="Sprite2D" parent="Layer2/Objects" unique_id=2058906649]
-position = Vector2(2306, 805)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
-z = 1
-z_m = 2
-
-[node name="Object61" type="Sprite2D" parent="Layer2/Objects" unique_id=164689861]
-position = Vector2(2811, 805)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/0"
 z_m = 2
 
 [node name="Object62" type="Sprite2D" parent="Layer2/Objects" unique_id=558590891]
@@ -2924,14 +2806,6 @@ animation_path = "rope/2/4"
 z = 3
 z_m = 41
 
-[node name="Object81" type="Sprite2D" parent="Layer2/Objects" unique_id=55030135]
-position = Vector2(3318, -160)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_connect"
-animation_path = "ladder/3/3"
-z = 8
-z_m = 75
-
 [node name="Object82" type="Sprite2D" parent="Layer2/Objects" unique_id=351617279]
 position = Vector2(3318, -194)
 script = ExtResource("9_pc5cw")
@@ -2940,12 +2814,114 @@ animation_path = "ladder/3/0"
 z = 3
 z_m = 75
 
-[node name="Object83" type="Sprite2D" parent="Layer2/Objects" unique_id=1155504021]
-position = Vector2(225, 386)
+[node name="Object29" type="Sprite2D" parent="Layer2/Objects" unique_id=106767589]
+position = Vector2(-54, 460)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/5"
+animation_path = "vicportTown/artificiality/0"
+z = 4
 z_m = 6
+
+[node name="Object14" type="Sprite2D" parent="Layer2/Objects" unique_id=1269923998]
+position = Vector2(-617, 511)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 5
+z_m = 6
+properties = {
+"dynamic": 0,
+"move": 0,
+"piece": 14,
+"r": 0,
+"timeScale": 0
+}
+
+[node name="Object30" type="Sprite2D" parent="Layer2/Objects" unique_id=1862311103]
+position = Vector2(249, 461)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 5
+z_m = 6
+
+[node name="Object33" type="Sprite2D" parent="Layer2/Objects" unique_id=292409344]
+position = Vector2(-103, 506)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 5
+z_m = 6
+
+[node name="Object16" type="Sprite2D" parent="Layer2/Objects" unique_id=1774610370]
+position = Vector2(-530, 541)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 6
+z_m = 6
+properties = {
+"dynamic": 0,
+"move": 0,
+"piece": 16,
+"r": 0,
+"timeScale": 0
+}
+
+[node name="Object31" type="Sprite2D" parent="Layer2/Objects" unique_id=1968226273]
+position = Vector2(312, 506)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 6
+z_m = 6
+
+[node name="Object34" type="Sprite2D" parent="Layer2/Objects" unique_id=736717034]
+position = Vector2(-16, 536)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 6
+z_m = 6
+
+[node name="Object15" type="Sprite2D" parent="Layer2/Objects" unique_id=556452880]
+position = Vector2(-151, -791)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "rope/0/2"
+z = 7
+z_m = 91
+
+[node name="Object32" type="Sprite2D" parent="Layer2/Objects" unique_id=1015230437]
+position = Vector2(343, 529)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/0"
+z = 7
+z_m = 6
+
+[node name="Object81" type="Sprite2D" parent="Layer2/Objects" unique_id=55030135]
+position = Vector2(3318, -160)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "ladder/3/3"
+z = 8
+z_m = 75
+
+[node name="Object2" type="Sprite2D" parent="Layer2/Objects" unique_id=264579082]
+position = Vector2(-151, -333)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_connect"
+animation_path = "rope/0/0"
+z = 9
+z_m = 82
+properties = {
+"dynamic": 0,
+"move": 0,
+"piece": 2,
+"r": 0,
+"timeScale": 100
+}
 
 [node name="Tiles" type="Node2D" parent="Layer2" unique_id=1688259525]
 
@@ -2956,19 +2932,19 @@ script = ExtResource("8_n0hbh")
 
 [node name="Objects" type="Node2D" parent="Layer3" unique_id=1975387797]
 
+[node name="Object8" type="Sprite2D" parent="Layer3/Objects" unique_id=2128407971]
+position = Vector2(1867, 623)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/2"
+z = 1
+
 [node name="Object0" type="Sprite2D" parent="Layer3/Objects" unique_id=1536187439]
 position = Vector2(1172, 623)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/2"
 z = 3
-
-[node name="Object1" type="Sprite2D" parent="Layer3/Objects" unique_id=882616548]
-position = Vector2(1262, 631)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/3"
-z = 4
 
 [node name="Object2" type="Sprite2D" parent="Layer3/Objects" unique_id=414945349]
 position = Vector2(1346, 623)
@@ -2977,13 +2953,6 @@ object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/2"
 z = 3
 
-[node name="Object3" type="Sprite2D" parent="Layer3/Objects" unique_id=945802071]
-position = Vector2(1435, 631)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/3"
-z = 4
-
 [node name="Object4" type="Sprite2D" parent="Layer3/Objects" unique_id=195958641]
 position = Vector2(1519, 623)
 script = ExtResource("9_pc5cw")
@@ -2991,40 +2960,12 @@ object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/2"
 z = 3
 
-[node name="Object5" type="Sprite2D" parent="Layer3/Objects" unique_id=1538315495]
-position = Vector2(1609, 631)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/3"
-z = 4
-
 [node name="Object6" type="Sprite2D" parent="Layer3/Objects" unique_id=1239292374]
 position = Vector2(1694, 623)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/2"
 z = 3
-
-[node name="Object7" type="Sprite2D" parent="Layer3/Objects" unique_id=1116828219]
-position = Vector2(1785, 631)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/3"
-z = 4
-
-[node name="Object8" type="Sprite2D" parent="Layer3/Objects" unique_id=2128407971]
-position = Vector2(1867, 623)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/2"
-z = 1
-
-[node name="Object9" type="Sprite2D" parent="Layer3/Objects" unique_id=2109857628]
-position = Vector2(1957, 631)
-script = ExtResource("9_pc5cw")
-object_set_name = "obj_acc2"
-animation_path = "vicportTown/artificiality/3"
-z = 4
 
 [node name="Object10" type="Sprite2D" parent="Layer3/Objects" unique_id=1531516092]
 position = Vector2(2039, 623)
@@ -3050,12 +2991,40 @@ animation_path = "vicportTown/artificiality/4"
 z = 3
 z_m = 36
 
-[node name="Object13" type="Sprite2D" parent="Layer3/Objects" unique_id=344913267]
-position = Vector2(1707, 558)
+[node name="Object1" type="Sprite2D" parent="Layer3/Objects" unique_id=882616548]
+position = Vector2(1262, 631)
 script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
-animation_path = "sandBeach/artificiality/20"
-z = 7
+animation_path = "vicportTown/artificiality/3"
+z = 4
+
+[node name="Object3" type="Sprite2D" parent="Layer3/Objects" unique_id=945802071]
+position = Vector2(1435, 631)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/3"
+z = 4
+
+[node name="Object5" type="Sprite2D" parent="Layer3/Objects" unique_id=1538315495]
+position = Vector2(1609, 631)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/3"
+z = 4
+
+[node name="Object7" type="Sprite2D" parent="Layer3/Objects" unique_id=1116828219]
+position = Vector2(1785, 631)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/3"
+z = 4
+
+[node name="Object9" type="Sprite2D" parent="Layer3/Objects" unique_id=2109857628]
+position = Vector2(1957, 631)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "vicportTown/artificiality/3"
+z = 4
 
 [node name="Object14" type="Sprite2D" parent="Layer3/Objects" unique_id=2054481316]
 position = Vector2(1985, 653)
@@ -3063,6 +3032,13 @@ script = ExtResource("9_pc5cw")
 object_set_name = "obj_acc2"
 animation_path = "vicportTown/artificiality/4"
 z = 5
+
+[node name="Object13" type="Sprite2D" parent="Layer3/Objects" unique_id=344913267]
+position = Vector2(1707, 558)
+script = ExtResource("9_pc5cw")
+object_set_name = "obj_acc2"
+animation_path = "sandBeach/artificiality/20"
+z = 7
 
 [node name="Tiles" type="Node2D" parent="Layer3" unique_id=1555423562]
 
@@ -3288,13 +3264,6 @@ position = Vector2(84, 12)
 script = ExtResource("22_blqri")
 id = 28
 portal_name = "maple00"
-type = 1
-
-[node name="Portal29" type="Sprite2D" parent="Portals" unique_id=1156296649]
-position = Vector2(2207, -434)
-script = ExtResource("22_blqri")
-id = 29
-portal_name = "gm00"
 type = 1
 
 [node name="Portal30" type="Sprite2D" parent="Portals" unique_id=1506483727]
@@ -6267,54 +6236,6 @@ layer = 1
 group = 1
 end = Vector2i(83, 0)
 prev_id = 474
-
-[node name="Foothold125" type="Node2D" parent="Footholds" unique_id=119790036]
-position = Vector2(2218, -433)
-script = ExtResource("23_w3m0m")
-id = 125
-layer = 1
-group = 83
-end = Vector2i(64, 0)
-prev_id = 217
-next_id = 126
-
-[node name="Foothold126" type="Node2D" parent="Footholds" unique_id=923505440]
-position = Vector2(2282, -433)
-script = ExtResource("23_w3m0m")
-id = 126
-layer = 1
-group = 83
-end = Vector2i(0, 13)
-prev_id = 125
-
-[node name="Foothold186" type="Node2D" parent="Footholds" unique_id=1738408334]
-position = Vector2(2128, -420)
-script = ExtResource("23_w3m0m")
-id = 186
-layer = 1
-group = 83
-end = Vector2i(0, -13)
-next_id = 187
-
-[node name="Foothold187" type="Node2D" parent="Footholds" unique_id=1275945165]
-position = Vector2(2128, -433)
-script = ExtResource("23_w3m0m")
-id = 187
-layer = 1
-group = 83
-end = Vector2i(64, 0)
-prev_id = 186
-next_id = 217
-
-[node name="Foothold217" type="Node2D" parent="Footholds" unique_id=228052165]
-position = Vector2(2192, -433)
-script = ExtResource("23_w3m0m")
-id = 217
-layer = 1
-group = 83
-end = Vector2i(26, 0)
-prev_id = 187
-next_id = 125
 
 [node name="Foothold137" type="Node2D" parent="Footholds" unique_id=1153409206]
 position = Vector2(2488, 107)
