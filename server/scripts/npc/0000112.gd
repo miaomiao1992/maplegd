@@ -1,10 +1,20 @@
 ## Pason, the tour guide to Florina Beach at Lith Harbor (CW script "pason_112"): 1,500 mesos to the beach's "st00",
 ## remembering Lith Harbor for Pison's way back. The menu, its two options and every line are CW's (the user's live
-## screenshots, 2026-10-30; docs/dialogue/112.md). Older servers' VIP-ticket option isn't in CW's menu.
+## screenshots, 2026-10-30 and 2026-11-02; docs/dialogue/112.md), as is the opening that turns characters under level
+## 10 away (recorded on a Beginner; gated on the level, as the line says, assumed). Older servers' VIP-ticket option
+## isn't in CW's menu.
 extends NpcScript
 
 const FLORINA_BEACH: int = 10007000
 const FARE: int = 1500
+## Below this level Pason says [constant TOO_WEAK] instead of [constant MENU].
+const MIN_LEVEL: int = 10
+## With Florina Beach and the map the character stands in.
+const TOO_WEAK: String = (
+	"Have you heard about the beach with a stunning ocean view called #b#m%d##k, located near #m%d#? I can take you "
+	+ "there right now for just a few Mesos. Hmm...but you look far too weak. Yeah...you'll need to be at least "
+	+ "level 10 to endure the voyage there. Come back once you've grown a bit stronger!"
+)
 ## With Florina Beach and the map the character stands in.
 const MENU: String = (
 	"Have you heard about the beach with a stunning ocean view called #b#m%d##k, located near #m%d#? I can take you "
@@ -31,6 +41,9 @@ const NO_MESOS: String = (
 
 
 func talk() -> void:
+	if get_level() < MIN_LEVEL:
+		await say(TOO_WEAK % [FLORINA_BEACH, get_map_id()], false, true)
+		return
 	var choice: int = await ask_menu(MENU % [FLORINA_BEACH, get_map_id()])
 	if choice == 1:
 		await say(NOT_INTERESTED)
