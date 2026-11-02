@@ -427,3 +427,62 @@ func test_first_job_instructors_give_beginner_weapons() -> void:
 			var item: ItemData = Assets.item(item_id)
 			assert_not_null(item, "%d exists" % item_id)
 			assert_true(item.item_name.begins_with("Beginner's"), item.item_name)
+
+
+## Casey (228, Henesys Park) sells a mini-game set again for 1,000 mesos once its quest is completed.
+func test_casey_sells_a_set_again_after_its_quest() -> void:
+	var park: int = 10001050
+	var casey: int = 228
+	var slime_and_pig: int = 4080001
+	var session: ClientSession = harness.join("Gamer", park, Helpers.make_stats("Gamer", 20, 0, 1500))
+	var buy_slime_and_pig: Callable = func() -> Array[Dictionary]:
+		harness.send(session, Helpers.talk(park, casey))
+		harness.step(session)
+		return _answer(session, [[NpcDialogs.ASK_MENU, 1], [NpcDialogs.ASK_MENU, 0], [NpcDialogs.ASK_MENU, 1]])
+	var refused: Array[Dictionary] = buy_slime_and_pig.call()
+	assert_true(str(refused[0]["text"]).begins_with("#r[TODO_DIALOG]#k "), "the quest isn't done")
+	_answer(session, [[NpcDialogs.SAY, NpcDialogs.NEXT]])
+	session.character.quests.apply(80003, QuestRecords.State.COMPLETED, 0)
+	var offer: Array[Dictionary] = buy_slime_and_pig.call()
+	assert_eq(int(offer[0]["type"]), NpcDialogs.YES_NO)
+	assert_string_contains(str(offer[0]["text"]), "#t%d# again" % slime_and_pig)
+	var bought: Array[Dictionary] = _answer(session, [[NpcDialogs.YES_NO, NpcDialogs.YES]])
+	assert_true(str(bought[-1]["text"]).begins_with("Here is your #t%d#." % slime_and_pig))
+	assert_eq(session.character.inventory.count_item(slime_and_pig), 1)
+	assert_eq(session.character.stats.meso, 500)
+	_answer(session, [[NpcDialogs.SAY, NpcDialogs.NEXT]])
+	assert_null(session.character.conversation)
+	buy_slime_and_pig.call()
+	var short: Array[Dictionary] = _answer(session, [[NpcDialogs.YES_NO, NpcDialogs.YES]])
+	assert_true(str(short[-1]["text"]).begins_with("Please check and see"), "500 mesos isn't enough")
+	assert_eq(session.character.inventory.count_item(slime_and_pig), 1)
+	assert_eq(session.character.stats.meso, 500)
+
+
+## Trainer Bartos (222): the Mar the Fairy item gets one line; the road's Yes gives his letter.
+func test_bartos_menu() -> void:
+	var road: int = 10001052
+	var bartos: int = 222
+	var letter: int = 4031035
+	var session: ClientSession = harness.join("Walker", road)
+	harness.send(session, Helpers.talk(road, bartos))
+	assert_eq(int(harness.step(session)[0]["type"]), NpcDialogs.ASK_MENU)
+	var lie: Array[Dictionary] = _answer(session, [[NpcDialogs.ASK_MENU, 1]])
+	assert_true(str(lie[0]["text"]).begins_with("Hey, are you sure you've met #b#p317##k?"))
+	assert_false(bool(lie[0]["next"]), "OK")
+	_answer(session, [[NpcDialogs.SAY, NpcDialogs.NEXT]])
+	harness.send(session, Helpers.talk(road, bartos))
+	harness.step(session)
+	_answer(session, [[NpcDialogs.ASK_MENU, 0], [NpcDialogs.YES_NO, NpcDialogs.YES]])
+	assert_eq(session.character.inventory.count_item(letter), 1)
+
+
+## Athena Pierce (221) has one line for a character of another class.
+func test_athena_to_another_class() -> void:
+	var school: int = 10001051
+	var athena: int = 221
+	var session: ClientSession = harness.join("Mage", school, Helpers.make_stats("Mage", 30, 200))
+	harness.send(session, Helpers.talk(school, athena))
+	var line: Dictionary = harness.step(session)[0]
+	assert_true(str(line["text"]).begins_with("Don't you want to feel the excitement"))
+	assert_false(bool(line["next"]), "OK")
