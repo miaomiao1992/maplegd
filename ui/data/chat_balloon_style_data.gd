@@ -42,7 +42,7 @@ func get_text_width(text: String) -> int:
 ## How many leading characters of [param text] go on a line [param width] pixels wide (Canvas.dll IWzFont
 ## 0x50005347): characters are added until the pen passes the width; the line then breaks before that
 ## character if no space came yet or it is a space, keeps it if it is a break character or the text ends
-## after it, and otherwise backs up to just after the last space or ". , ! ?".
+## after it, and otherwise backs up to just after the last space or ". , ! ?" before it.
 func get_fitting_count(text: String, width: int) -> int:
 	var pen: int = 0
 	var seen_space: bool = false
@@ -62,7 +62,9 @@ func get_fitting_count(text: String, width: int) -> int:
 		var next: int = text.unicode_at(index + 1) if index + 1 < text.length() else 0
 		if next < SPACE or char(code) in BREAK_CHARACTERS:
 			return index + 1
-		for back: int in range(index + 1, -1, -1):
+		# Back from the overflowing character itself: a space after it doesn't keep it on the line (live CW wraps
+		# "Do you have / any questions / about pets? / Ask me / anything!" in Cloy's balloon; the user, 2026-11-02).
+		for back: int in range(index, -1, -1):
 			if text[back] in BREAK_CHARACTERS:
 				return back + 1
 		return index
