@@ -16,6 +16,7 @@
 class_name KeySlot
 extends NodeCanvasControl
 
+const GRAY_SHADER: Shader = preload("res://ui/key_slot_gray.gdshader")
 const SIZE := Vector2(32, 32)
 const ICONS: String = "icon"
 const COUNT_AT := Vector2(0, 20)
@@ -159,8 +160,8 @@ func _repaint() -> void:
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
 	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
 	UiNodeCanvas.show_texture(_icon, sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin))
-	# The client's gray copy: the icon at alpha 100 / 255, light and washed out (the crafting icons' gray; the user
-	# saw CW's quick-slot Jump copy gray, not darkened, 2026-11-02).
+	# The client's gray copy: the icon's luma, opaque, cut to 4 bits a channel (the user's live screenshot of the gray
+	# Jump, 2026-10-25).
 	_icon.material = _get_gray() if grayed else null
 	if count >= 0 and not grayed and not gray_copy:
 		_add_count(mini(count, MAX_COUNT))
@@ -316,5 +317,6 @@ static var _gray: ShaderMaterial
 
 static func _get_gray() -> ShaderMaterial:
 	if _gray == null:
-		_gray = CraftingEntry.make_gray_material()
+		_gray = ShaderMaterial.new()
+		_gray.shader = GRAY_SHADER
 	return _gray
