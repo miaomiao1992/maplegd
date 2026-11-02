@@ -10,8 +10,8 @@
 ##   a ramp from 0.15 to 1 over 800 ms, a frame at 60 fps. Over the chat log's resize band its Y sends wheel notches
 ##   (down = wheel down), over a slider its X sends Shift+wheel notches (right = wheel down): each axis past ±0.5
 ##   adds axis × 0.15 × the ramp a poll, a notch per whole 1.0, reset back inside ±0.5; the other axis still moves.
-## - Confirm (X) over a window or while holding an item clicks at the cursor (a double click within 500 ms), else it
-##   confirms the open dialog (Enter); Cancel (B) over a filled item slot right-clicks, else it's Esc. With a window
+## - Confirm (X) over a window or an NPC, or while holding an item, clicks at the cursor (a double click within
+##   500 ms), else it confirms the open dialog (Enter); Cancel (B) over a filled item slot right-clicks, else it's Esc. With a window
 ##   open, LB / RB cycle its tabs.
 ## - Controller mode ([member controller_mode]): on once a pad button or stick is used, off at a keyboard key.
 ## - The pad's family ([method get_family], from its name) names the triggers on the quick slot (a clone-only
@@ -248,7 +248,10 @@ func _get_move(binding: Array) -> StringName:
 
 func _run(binding: Array) -> void:
 	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) == KeyMapData.MENU_CONFIRM:
-		if is_over_window.call() or is_holding_item.call():
+		# Over an NPC (its body or quest icon; the world-object cursor) it clicks too, which talks to it (the user,
+		# live 2026-11-02: Confirm on a quest icon did nothing).
+		var over_npc: bool = int(get_cursor_state.call()) == GameCursor.WORLD_OBJECT
+		if is_over_window.call() or is_holding_item.call() or over_npc:
 			_click(MOUSE_BUTTON_LEFT)
 		elif has_dialog.call():
 			_key(KEY_ENTER)
