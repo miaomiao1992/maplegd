@@ -1,4 +1,5 @@
 Dictionary[String, int]({
+"Controller": 9,
 "Equip": 0,
 "Inven": 1,
 "Key": 9,

@@ -41,6 +41,8 @@ const BUTTON_MENUS: Dictionary[String, int] = {
 	"Skill": KeyMapData.MENU_SKILL,
 	# The bar's Key button and Menu → Key Bindings open it like the Key Config function (ui.md 36).
 	"Key": KeyMapData.MENU_SET_KEY,
+	# In controller mode the Key button is the red controller one (the user's live screenshot, 2026-10-25).
+	"Controller": KeyMapData.MENU_SET_KEY,
 }
 const ENTRY_MENUS: Dictionary[String, int] = {
 	"shortcut/Item": KeyMapData.MENU_ITEM,
@@ -159,6 +161,20 @@ func show_pad_style() -> void:
 	var active: bool = GameOptions.get_options().is_on(GameOptions.CONTROLLER) and _hud.controller.is_pad_connected()
 	var cross: bool = active and (slots == DPAD_CROSS or (slots != DPAD_STANDARD and _hud.controller.controller_mode))
 	_hud.quick_slot.show_pad(cross, _hud.controller.layer, _hud.controller.get_trigger_names())
+	_show_key_button(active and _hud.controller.controller_mode)
+
+
+## The bar's Key button, or in controller mode the red controller button in its place (the user's live screenshot,
+## 2026-10-25).
+func _show_key_button(pad: bool) -> void:
+	if _hud.status_bar == null:
+		return
+	var key: CanvasItem = _hud.status_bar.get_piece("button:Key") as CanvasItem
+	var controller: CanvasItem = _hud.status_bar.get_piece("button:Controller") as CanvasItem
+	if key == null or controller == null:
+		return
+	key.visible = not pad
+	controller.visible = pad
 
 
 ## A menu function's key was pressed (decomp/spec/ui-windows.md 28): the windows and submenus the clone has.
