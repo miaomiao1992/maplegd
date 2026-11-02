@@ -234,6 +234,7 @@ func gain_exp(amount: int, table: ExpTableData) -> Array[String]:
 ## Works out the stats' totals again from what the character wears, its level, skills and buffs
 ## ([method CharacterStats.compute_worn]).
 func refresh_stats() -> void:
+	stats.pet_out = pet_slot != 0
 	stats.compute_worn(inventory.tabs)
 
 

@@ -441,6 +441,21 @@ func _refresh_hungry() -> void:
 
 
 ## The local pet's equip changed (an equip move in the Deco tab).
+## The pet equip counts only while the pet is out ([member CharacterStats.pet_out]): the totals, the stat window and
+## the Equipment window's red overlay follow a summon or a put-away.
+func _refresh_pet_equip() -> void:
+	if field.player == null:
+		return
+	var out: bool = slot != 0
+	if field.player.stats.pet_out == out:
+		return
+	field.player.stats.pet_out = out
+	field.player.wardrobe.compute_stats()
+	if hud.equipment_window != null:
+		hud.equipment_window.refresh()
+	field.character_client.refresh_stat_window()
+
+
 func on_deco_slots() -> void:
 	if local_view == null:
 		return
@@ -668,6 +683,7 @@ func _show_local(message: Dictionary) -> void:
 	if bool(message.get("summoned", false)):
 		greet(local_view)
 	on_deco_slots()
+	_refresh_pet_equip()
 	pet_changed.emit()
 
 
@@ -681,6 +697,7 @@ func _hide_local(reason: int, expired: bool = false) -> void:
 	slot = 0
 	record = { }
 	pet_item_id = 0
+	_refresh_pet_equip()
 	pet_changed.emit()
 	if reason == Pets.Hidden.HUNGER:
 		hud.chat_log.add_line(HUNGRY_HOME % shown_name, ChatType.SYSTEM)

@@ -375,9 +375,11 @@ func test_compute_worn_snapshot_table() -> void:
 	assert_snapshot("life/compute_worn_table", table)
 
 
-## A worn pet equip's scrolled speed is the character's too (Deco tab; the user, 2026-10-29: Red Ribbon +20).
+## A worn pet equip's scrolled speed is the character's too while its pet is out (Deco tab; the user, 2026-10-29: Red
+## Ribbon +20).
 func test_pet_equip_speed_counts() -> void:
 	var stats: CharacterStats = _new_character()
+	stats.pet_out = true
 	var tabs: Dictionary = {
 		ItemData.Tab.DECO: { -(EquipSlots.CASH_OFFSET + EquipSlots.PET_EQUIP): [1802000, 1, { "incSpeed": 20 }] }
 	}
@@ -395,3 +397,21 @@ func test_fame_is_capped() -> void:
 	assert_eq(stats.fame, 30000)
 	stats.fame = -40000
 	assert_eq(stats.fame, -30000)
+
+
+## A pet equip adds its stats only while the pet is out; put away, it adds nothing and shows red (unusable; the user,
+## live 2026-11-02).
+func test_a_pet_equip_counts_only_with_the_pet_out() -> void:
+	var stats := CharacterStats.new()
+	stats.strength = 4
+	var tabs: Dictionary = {
+		ItemData.Tab.EQUIP: { },
+		ItemData.Tab.DECO: { -Pets.get_equip_position(): [1802000, 1, { "incSTR": 3 }] },
+	}
+	stats.compute_worn(tabs)
+	assert_eq(stats.total_strength, 4, "pet in: nothing")
+	assert_has(stats.unusable_ids, 1802000, "shown red")
+	stats.pet_out = true
+	stats.compute_worn(tabs)
+	assert_eq(stats.total_strength, 7, "pet out: its STR")
+	assert_does_not_have(stats.unusable_ids, 1802000)

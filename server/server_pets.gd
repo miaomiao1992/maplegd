@@ -216,6 +216,8 @@ static func _toggle(server: GameServer, session: ClientSession, slot: int) -> vo
 	if character.pet_slot != 0:
 		put_away(session, Pets.Hidden.SILENT)
 	character.pet_slot = slot
+	# The pet equip counts again now the pet is out.
+	character.refresh_stats()
 	character.pet_x = character.x
 	character.pet_y = character.y
 	character.pet_foothold = character.foothold
@@ -257,6 +259,7 @@ static func put_away(session: ClientSession, reason: int, expired: bool = false)
 		"expired": expired,
 	}
 	character.pet_slot = 0
+	character.refresh_stats()
 	session.send_to_client(PetPackets.pet_event(Pets.Event.HIDDEN, hidden))
 	if session.field != null:
 		session.field.broadcast_others(session, PetPackets.pet_event(Pets.Event.HIDDEN, hidden))

@@ -172,8 +172,11 @@ var total_intelligence: int = 0
 var total_luck: int = 0
 ## Weapon attack ("TotalWATK", the damage multiplier) and attack power (added to the stat term).
 var weapon_attack: int = 0
-## Worn items whose requirements fail (they add nothing; [method compute]).
+## Worn items whose requirements fail (they add nothing; [method compute]), and a pet equip while its pet is in.
 var unusable_ids: Array[int] = []
+## Whether a pet is out: its pet equip adds its stats only then; put away, the equip shows red and adds nothing until
+## the pet comes back (the user, live 2026-11-02).
+var pet_out: bool = false
 var attack_power: int = 0
 var magic_attack: int = 0
 ## Defense: all equipment's, and the shield's own (for guarding).
@@ -242,6 +245,7 @@ func compute_worn(tabs: Dictionary) -> void:
 	var parts: Array[AvatarPartData] = []
 	var weapon: AvatarPartData
 	var shield: AvatarPartData
+	var resting: Array[int] = []
 	for tab: int in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
 		var slots: Dictionary = tabs.get(tab, { })
 		for slot: int in slots:
@@ -252,7 +256,10 @@ func compute_worn(tabs: Dictionary) -> void:
 			var category: String = EquipSlots.get_category(item_id)
 			var part: AvatarPartData = Assets.avatar_part(category, item_id) if not category.is_empty() else null
 			if part == null:
-				# Drawn on no avatar (a pet's equip): its stats count as they are.
+				# Drawn on no avatar (a pet's equip): its stats count as they are, while the pet is out.
+				if tab == ItemData.Tab.DECO and slot == -Pets.get_equip_position() and not pet_out:
+					resting.append(item_id)
+					continue
 				for key: String in BONUS_KEYS:
 					_flat_bonus[key] = int(_flat_bonus.get(key, 0)) + int(stats.get(key, 0))
 				continue
@@ -268,6 +275,7 @@ func compute_worn(tabs: Dictionary) -> void:
 		if weapon != null:
 			parts.append(weapon)
 	compute(parts, weapon, shield)
+	unusable_ids.append_array(resting)
 
 
 ## Works out the totals with [param equipment] worn (avatar parts; body, head, face and hair add nothing).
