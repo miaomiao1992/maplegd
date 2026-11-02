@@ -1,24 +1,22 @@
-## Rain, in Amherst (CW script "npc_19"), following Nexon's "rein" (OpenMG v12 Scripts/mapleIsland.s, translated).
-## Lines tagged TODO_DIALOG.
+## Rain, in Amherst (CW script "npc_19"): three pages about Amherst, Southperry and Perion. All are CW's lines (the
+## user's live screenshots, 2026-11-02; docs/dialogue/19.md).
 extends NpcScript
 
 const PAGES: Array[String] = [
-	"This town is called #b#m1010##k, and it's in the northeast part of Maple Island. You know Maple Island is only "
-	+ "for beginners, right? I'm glad there are only weak monsters around here.",
-	"If you want to get stronger, go to #b#m60##k, where there's a harbor. There you can board a giant ship and land "
-	+ "in a place called #bVictoria Island#k. It's much bigger than this tiny little island.",
-	"On Victoria Island you can choose your career. It's called #b#m10004000##k...? I heard there's a bare, "
-	+ "open-air town where the warriors live. What kind of place would that be?",
+	(
+		"This is the town called #bAmherst#k, located at the northeast part of the Maple Island. You know that Maple "
+		+ "Island is for Beginners, right? I'm glad there are only weak monsters around this place."
+	),
+	(
+		"If you want to get stronger, then go to #bSouthperry#k, where there's a harbor, ride on the gigantic ship "
+		+ "and head to the place called #bVictoria Island#k. It's incomparable in size compared to this tiny island."
+	),
+	(
+		"On Victoria Island, you can choose your job. There's a place...#bPerion#k, was it...? A bare, desolate town "
+		+ "where warriors live. They call it a 'highland'...what kind of a place could that be?"
+	),
 ]
 
 
 func talk() -> void:
-	var index: int = 0
-	while index < PAGES.size():
-		var answer: int = await say(todo(PAGES[index]), index > 0, index < PAGES.size() - 1)
-		if answer == PREV:
-			index -= 1
-		elif answer == NEXT and index < PAGES.size() - 1:
-			index += 1
-		else:
-			return
+	await say_pages(PAGES, false, false)
