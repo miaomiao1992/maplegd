@@ -20,8 +20,8 @@
 ## It is modal: the mouse and keys go only to it. A press inside it off the buttons reveals the whole text; the top
 ## strip (y 0–22) drags it. Keys (they never finish the reveal): Enter presses the focused button, else Say → Next,
 ## YesNo / Accept → End Chat, Menu → the selected item, the input kinds → OK; Esc → End Chat; Y / N → Yes / No; the
-## move-left / right keys move the button focus (wrapping), move-up / down the menu selection (stopping at the ends);
-## the NPC Chat key → the focused button or Next in a Say, the selected item in a Menu. Buttons and menu items work
+## move-left / right keys move the button focus in creation order (wrapping), move-up / down the menu selection
+## (stopping at the ends); the NPC Chat key → the focused button or Next in a Say, the selected item in a Menu. Buttons and menu items work
 ## while the text is still revealing (1 character per 30-ms update).
 ## Answers go out through [signal answered]: Say NEXT / PREV (OK = Next), YesNo and Accept YES / NO, Menu the item,
 ## AskNumber / AskText the value, and null when End Chat or Esc closed it.
@@ -50,6 +50,11 @@ const TEXT: NodePath = ^"Text"
 const INPUT: NodePath = ^"Input"
 const INPUT_BOX: NodePath = ^"InputBox"
 ## Buttons: node name, UtilDlgEx piece.
+## The keyboard focus order: the order the client creates the buttons in (npcs.md Script dialogs 8): Say [Prev,
+## Next or OK, End chat], Yes / No and Accept [Yes / Accept / Start, No / Decline / Later, End chat]; menus [End chat,
+## Next].
+const FOCUS_ORDER: Array[String] = ["Prev", "Next", "OK", "Yes", "Accept", "Start", "No", "Decline", "Later", "Close"]
+const MENU_FOCUS_ORDER: Array[String] = ["Close", "Next"]
 const BUTTONS: Dictionary[String, String] = {
 	"Prev": "BtPrev",
 	"Next": "BtNext",
@@ -172,6 +177,8 @@ var _reveal_ms: float = 0.0
 var _answered: bool = false
 ## The keyboard-focused button, or null.
 var _focused: TextureButton
+## The shown buttons in the order the client creates them ([constant FOCUS_ORDER]).
+var _focus_order: Array[TextureButton] = []
 ## The portrait's looping animation, the point its frames' origins sit on, the frame shown and the time into it.
 var _portrait_animation: SpriteAnimationData
 var _portrait_anchor := Vector2.ZERO
@@ -562,6 +569,11 @@ func _set_buttons(extra: Dictionary, height: int) -> void:
 		button.visible = shown.has(button_name)
 		if button.visible:
 			button.position = shown[button_name]
+	var order: Array[String] = MENU_FOCUS_ORDER if type == NpcDialogs.ASK_MENU else FOCUS_ORDER
+	_focus_order.clear()
+	for button_name: String in order:
+		if shown.has(button_name):
+			_focus_order.append(_button(button_name))
 
 
 func _process(delta: float) -> void:
@@ -799,19 +811,13 @@ func _type_key(key: InputEventKey) -> void:
 		_input_text += character
 
 
-## Moves the keyboard focus [param step] buttons along (left to right, wrapping); the focused one gets its
-## "keyFocused" frame on top.
+## Moves the keyboard focus [param step] buttons along the order the client made them in, not their x (npcs.md
+## Script dialogs 8): Right goes forward (the first press to the first), Left back (the first press to the last),
+## both wrapping, End chat included; the focused one gets its "keyFocused" frame on top.
 func _move_focus(step: int) -> void:
-	var buttons: Array[TextureButton] = []
-	for button_name: String in BUTTONS:
-		if _button(button_name).visible:
-			buttons.append(_button(button_name))
+	var buttons: Array[TextureButton] = _focus_order
 	if buttons.is_empty():
 		return
-	buttons.sort_custom(
-		func(a: TextureButton, b: TextureButton) -> bool:
-			return a.position.x < b.position.x,
-	)
 	var index: int = buttons.find(_focused)
 	if index < 0:
 		index = 0 if step > 0 else buttons.size() - 1

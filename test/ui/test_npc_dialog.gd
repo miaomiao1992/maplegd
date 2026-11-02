@@ -196,3 +196,27 @@ func test_text_just_past_the_limit_grows_the_dialog() -> void:
 		)
 		if not case[1]:
 			assert_gt(view.size.y, float(laid["height"]) - 2.0 * NpcDialog.CLIP_INSET, "the whole text shows")
+
+
+## Left / Right step through the buttons in the order the client makes them, not by x, wrapping (npcs.md Script
+## dialogs 8; the user, live 2026-11-02).
+func test_arrow_keys_follow_the_creation_order() -> void:
+	var cases: Array = [
+		[NpcDialogs.SAY, { "next": true }, ["Next", "Close"]],
+		[NpcDialogs.SAY, { "prev": true, "next": true }, ["Prev", "Next", "Close"]],
+		[NpcDialogs.YES_NO, { }, ["Yes", "No", "Close"]],
+		[NpcDialogs.ASK_MENU, { }, ["Close", "Next"]],
+	]
+	for case: Array in cases:
+		var dialog: NpcDialog = await _open(case[0], "Hello", case[1])
+		var order: Array = case[2]
+		dialog.call(&"_move_focus", 1)
+		assert_eq(String(dialog._focused.name), order[0], "first Right: the first")
+		dialog.call(&"_move_focus", 1)
+		assert_eq(String(dialog._focused.name), order[1])
+		dialog._focused = null
+		dialog.call(&"_move_focus", -1)
+		assert_eq(String(dialog._focused.name), order[-1], "first Left: the last")
+		dialog.call(&"_move_focus", -1)
+		assert_eq(String(dialog._focused.name), order[-2])
+		dialog.queue_free()
