@@ -415,6 +415,15 @@ static func is_locked_jump(map: KeyMapData, code: int) -> bool:
 	return map.get_binding(code) == jump and map.get_binding(PAD_LAYERED[index]) == jump
 
 
+## The base button of trigger-layer pad [param code] (the code itself when it isn't a layer slot).
+static func get_base_code(code: int) -> int:
+	if code < PAD_LT_LAYER:
+		return code
+	var layer: int = PAD_RT_LAYER if code >= PAD_RT_LAYER else PAD_LT_LAYER
+	var index: int = code - layer
+	return PAD_LAYERED[index] if index < PAD_LAYERED.size() else code
+
+
 ## Binds Jump on [param button] of [param map] in its base layer and its LT / RT copies (ui.md "Controller" 7f);
 ## returns the codes written.
 static func put_jump_copies(map: KeyMapData, button: int) -> Array[int]:

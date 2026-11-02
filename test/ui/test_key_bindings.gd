@@ -155,3 +155,16 @@ func test_quick_slot_jump_copies() -> void:
 	assert_eq(pad.get_binding(lt_a), jump, "the LT copy stays")
 	assert_eq(pad.get_binding(KeyMapData.get_pad_code(KeyMapData.Pad.A, KeyMapData.PAD_RT_LAYER)), jump, "and RT")
 	assert_true(KeyMapData.is_locked_jump(pad, lt_a), "locked under its base")
+	# Pressing the gray copy picks up the base button's Jump (the user, live 2026-11-02).
+	window.show_pad(true, KeyMapData.PAD_LT_LAYER)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = slot.position + Vector2(5, 5)
+	window.call(&"_gui_input", press)
+	assert_true(KeyDrag.is_carrying(), "picked up")
+	window.show_pad(true, 0)
+	window.call(&"_drop_on_pad", KeyMapData.Pad.B)
+	KeyDrag.end()
+	assert_eq(pad.get_binding(KeyMapData.Pad.B), jump, "moved to B")
+	assert_eq(pad.get_binding(KeyMapData.Pad.A), [KeyMapData.Type.NONE, 0], "off A, the base")

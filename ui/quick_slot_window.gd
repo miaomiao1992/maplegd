@@ -249,10 +249,9 @@ func _gui_input(event: InputEvent) -> void:
 	if not KeyDrag.is_carrying():
 		# A press on a filled slot picks its binding up; it stays on its key until dropped.
 		var code: int = _get_code_at(button.position)
-		# A locked Jump copy stays (it follows its base button; assumed, like Key Bindings refusing a drop on it).
+		# A locked Jump copy picks up its base button's Jump (the user, live 2026-11-02).
 		if cross_style and KeyMapData.is_locked_jump(settings.controller, code):
-			accept_event()
-			return
+			code = KeyMapData.get_base_code(code)
 		if code >= 0 and int(_get_map().get_binding(code)[0]) != KeyMapData.Type.NONE:
 			_pick_up(_get_map().get_binding(code), code, cross_style)
 			accept_event()
