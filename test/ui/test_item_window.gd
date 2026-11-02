@@ -199,3 +199,22 @@ func test_no_equipping_during_the_battle_lock() -> void:
 	watch_signals(window)
 	window.try_equip(slot)
 	assert_signal_not_emitted(window, "move_requested", "refused while locked")
+
+
+## A key bound to pet food feeds the pet, as a double-click does (the user, 2026-11-02: the key did nothing).
+func test_a_pet_food_key_feeds_the_pet() -> void:
+	var window: ItemWindow = await _open()
+	var use_tab: Dictionary = window.inventory[ItemData.Tab.USE]
+	var saved: Variant = use_tab.get(24, null)
+	use_tab[24] = [Pets.FOOD_FIRST, 5]
+	var fed: Array = []
+	window.pet_food_used.connect(
+		func(slot: int, item_id: int) -> void:
+			fed.append([slot, item_id]),
+	)
+	window.use_item_id(Pets.FOOD_FIRST)
+	assert_eq(fed, [[24, Pets.FOOD_FIRST]])
+	if saved == null:
+		use_tab.erase(24)
+	else:
+		use_tab[24] = saved

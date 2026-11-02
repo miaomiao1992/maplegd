@@ -1089,7 +1089,10 @@ func use_item_id(item_id: int) -> void:
 		ItemData.Tab.CASH:
 			_try_cash_item(slot)
 		_:
-			if ScriptItems.is_script_item(Assets.item(item_id)):
+			# Pet food feeds the pet, as a double-click does (the user, 2026-11-02).
+			if Pets.is_food(item_id):
+				pet_food_used.emit(slot, item_id)
+			elif ScriptItems.is_script_item(Assets.item(item_id)):
 				if _can_request(USE_GAP_MS):
 					script_item_used.emit(ItemData.Tab.USE, slot, item_id)
 			else:
