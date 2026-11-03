@@ -201,7 +201,7 @@ func test_no_equipping_during_the_battle_lock() -> void:
 	assert_signal_not_emitted(window, "move_requested", "refused while locked")
 
 
-## A key bound to pet food feeds the pet, as a double-click does (the user, 2026-11-02: the key did nothing).
+## A key bound to pet food feeds the pet, as a double-click does.
 func test_a_pet_food_key_feeds_the_pet() -> void:
 	var window: ItemWindow = await _open()
 	var use_tab: Dictionary = window.inventory[ItemData.Tab.USE]

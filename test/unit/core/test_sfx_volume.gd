@@ -77,8 +77,7 @@ func test_distance_volume_without_a_listener() -> void:
 	assert_eq(Sfx.get_distance_volume(Vector2.ZERO), 40)
 
 
-## The output gain curve (audio.md Formulas "Output gain"): far steeper than linear at the low end, so the sliders are
-## heard across their range (the user, 2026-11-02: the BGM slider seemed to do nothing).
+## The output gain curve (audio.md Formulas "Output gain"): far steeper than linear at the low end.
 func test_output_gain_follows_sound_dll() -> void:
 	var expected: Dictionary[int, float] = {
 		95: -1.99,

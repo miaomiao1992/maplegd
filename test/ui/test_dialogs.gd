@@ -126,7 +126,7 @@ func test_fade_notices_stack_above_each_other() -> void:
 
 
 ## Enter held past the key repeat delay as a yes / no popup appears answers Yes on the next frame (the user, live
-## 2026-10-29); one pressed just now leaves it open (the user, 2026-10-30: a short press closed two notices).
+## 2026-10-29); one pressed just now leaves it open.
 func test_held_enter_answers_a_question_after_the_repeat_delay() -> void:
 	assert_eq(await _answers_with_enter_held_for(KeyRouter.REPEAT_DELAY_MS + 100), [true], "held long: answered Yes")
 	assert_eq(await _answers_with_enter_held_for(0), [], "just pressed: still open")

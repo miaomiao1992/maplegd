@@ -2,7 +2,7 @@
 extends "res://test/fixtures/cw_test.gd"
 
 
-## A word wider than a line stays whole, and the balloon widens for it (the user, 2026-10-30: "Congratulation / s").
+## A word wider than a line stays whole, and the balloon widens for it (the user's choice, as for the chat log).
 func test_a_long_word_stays_whole() -> void:
 	var style: ChatBalloonStyleData = Assets.chat_balloon("0")
 	var text: String = "Congratulations on becoming a Citizen of Honor of our town."

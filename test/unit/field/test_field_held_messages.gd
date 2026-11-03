@@ -1,5 +1,4 @@
-## The Field handles the messages the login stage held after character select before the connection's own (the
-## user, 2026-10-30: the buddy list sent on entering was dropped, so it showed 50 slots after a login).
+## The Field handles the messages the login stage held after character select before the connection's own.
 extends "res://test/fixtures/cw_test.gd"
 
 

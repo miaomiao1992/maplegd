@@ -45,8 +45,8 @@ const WAIT_NOTICE_DELAY_MS: float = 200.0
 ## The converted client data (the game's asset root).
 @export_dir var asset_root: String = "res://assets_cw"
 
-## The messages received after the character was picked, handed to the Field (the user, 2026-10-30: the buddy
-## list's capacity was lost on login).
+## The messages received after the character was picked (the game's first ones: the buddy list, the mail…), handed
+## to the Field.
 var _held_messages: Array[Dictionary] = []
 var connection: ServerConnection
 ## After a logout (login-screens.md "Logout to character select"): the world and channel to go back to (−1: a

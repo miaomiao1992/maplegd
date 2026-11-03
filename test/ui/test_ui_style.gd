@@ -201,8 +201,8 @@ static func sorted_names(names: Variant) -> Array:
 	return sorted
 
 
-## Helper text is sized to its string: Godot culls a Control by its rect, so a zero size vanished once its top-left
-## left the screen (NPC name tags at the left edge; the user, 2026-10-30).
+## Helper text is sized to its string: Godot culls a Control by its rect, so text with a zero size disappears once
+## its top-left leaves the screen.
 func test_helper_text_is_sized_to_its_string() -> void:
 	var holder: Control = add_child_autofree(Control.new())
 	var font: Font = Assets.ui_font(12)

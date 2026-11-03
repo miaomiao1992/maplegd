@@ -248,8 +248,7 @@ func _get_move(binding: Array) -> StringName:
 
 func _run(binding: Array) -> void:
 	if int(binding[0]) == KeyMapData.Type.MENU and int(binding[1]) == KeyMapData.MENU_CONFIRM:
-		# Over an NPC (its body or quest icon; the world-object cursor) it clicks too, which talks to it (the user,
-		# live 2026-11-02: Confirm on a quest icon did nothing).
+		# Over an NPC (its body or quest icon; the world-object cursor) it clicks too, which talks to it.
 		var over_npc: bool = int(get_cursor_state.call()) == GameCursor.WORLD_OBJECT
 		if is_over_window.call() or is_holding_item.call() or over_npc:
 			_click(MOUSE_BUTTON_LEFT)

@@ -136,8 +136,8 @@ func test_quick_slot_shows_tool_tips() -> void:
 	assert_eq(layer.get_child_count(), 0, "gone on leaving")
 
 
-## Cross style: LT / RT copies of Jump draw gray (CW's washed-out copy) and stay locked; taking Jump off A and putting
-## it back keeps them (the user, live 2026-11-02: they vanished).
+## Cross style: LT / RT copies of Jump draw gray and stay locked; taking Jump off A and putting it back keeps them
+## (ui.md "Controller" 7f).
 func test_quick_slot_jump_copies() -> void:
 	var window: QuickSlotWindow = await _open_quick_slot(false)
 	var pad: KeyMapData = window.settings.controller
