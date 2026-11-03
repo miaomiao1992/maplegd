@@ -18,6 +18,7 @@ const VARIATIONS: Array[StringName] = [
 	UiTheme.CARET_ONLY_TEXT_EDIT,
 	UiTheme.BLACK_LABEL,
 	UiTheme.GRAY_NOTE_LABEL,
+	UiTheme.DEV_LIST,
 ]
 
 

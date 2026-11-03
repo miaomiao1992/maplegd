@@ -11,7 +11,7 @@ signal picked(id: int, entry_name: String)
 
 ## The fewest typed characters that show matches.
 const MIN_QUERY: int = 2
-const LIST_HEIGHT: float = 220.0
+const LIST_HEIGHT: float = 420.0
 const ROW_HEIGHT: float = 30.0
 const ICON_SIZE := Vector2i(28, 28)
 
@@ -49,6 +49,10 @@ func build() -> void:
 
 
 func _ready() -> void:
+	# The saved scenes predate the opaque style: it's applied here, and the icon size with it.
+	var matches: ItemList = get_node(^"Matches")
+	UiTheme.apply(matches, UiTheme.DEV_LIST)
+	matches.fixed_icon_size = ICON_SIZE
 	var edit: LineEdit = get_node(^"Edit")
 	TextFilter.guard(edit)
 	edit.text_changed.connect(_on_text_changed)
@@ -133,24 +137,29 @@ func _fill_icons(list: ItemList) -> void:
 
 
 ## A row's icon from the index's icon field: [path, x, y, w, h] (a region of an atlas), or {"layers": [[path, x, y,
-## w, h, ox, oy], …]} (a face, hair or skin drawn from stacked regions); null for none.
+## w, h, ox, oy], …]} (a face, hair or skin drawn from stacked regions); null for none. Every icon is the same
+## [constant ICON_SIZE] square: the art scaled down to fit (never up) and centered.
 static func make_icon(spec: Variant) -> Texture2D:
+	var image: Image = null
 	if spec is Array and (spec as Array).size() >= 5:
 		var region: Array = spec
-		var sheet: Texture2D = _get_sheet(str(region[0]))
-		if sheet == null:
-			return null
-		var atlas := AtlasTexture.new()
-		atlas.atlas = sheet
-		atlas.region = Rect2(region[1], region[2], region[3], region[4])
-		return atlas
-	if spec is Dictionary:
-		return _compose(((spec as Dictionary).get("layers", []) as Array))
-	return null
+		image = _compose([[region[0], region[1], region[2], region[3], region[4], 0, 0]])
+	elif spec is Dictionary:
+		image = _compose(((spec as Dictionary).get("layers", []) as Array))
+	if image == null:
+		return null
+	var fit: float = minf(1.0, minf(float(ICON_SIZE.x) / image.get_width(), float(ICON_SIZE.y) / image.get_height()))
+	var scaled := Vector2i(maxi(1, roundi(image.get_width() * fit)), maxi(1, roundi(image.get_height() * fit)))
+	if scaled != image.get_size():
+		image.resize(scaled.x, scaled.y, Image.INTERPOLATE_BILINEAR)
+	var square := Image.create_empty(ICON_SIZE.x, ICON_SIZE.y, false, Image.FORMAT_RGBA8)
+	@warning_ignore("integer_division")
+	square.blit_rect(image, Rect2i(Vector2i.ZERO, scaled), (ICON_SIZE - scaled) / 2)
+	return ImageTexture.create_from_image(square)
 
 
 ## The stacked layers as one image: each region at its offset, in order (later on top).
-static func _compose(layers: Array) -> Texture2D:
+static func _compose(layers: Array) -> Image:
 	var bounds := Rect2i()
 	var first: bool = true
 	for layer: Array in layers:
@@ -172,7 +181,7 @@ static func _compose(layers: Array) -> Texture2D:
 		source.convert(Image.FORMAT_RGBA8)
 		var region := Rect2i(int(layer[1]), int(layer[2]), int(layer[3]), int(layer[4]))
 		image.blend_rect(source, region, Vector2i(int(layer[5]), int(layer[6])) - bounds.position)
-	return ImageTexture.create_from_image(image)
+	return image
 
 
 static func _get_sheet(path: String) -> Texture2D:

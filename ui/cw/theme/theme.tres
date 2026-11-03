@@ -30,6 +30,20 @@ border_color = Color(0.64705884, 0.6313726, 0.59607846, 1)
 [sub_resource type="StyleBoxEmpty" id="CaretOnlyTextEdit"]
 content_margin_left = 0.0
 
+[sub_resource type="StyleBoxEmpty" id="DevListFocus"]
+
+[sub_resource type="StyleBoxFlat" id="DevList"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.13, 0.15, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.36, 0.45, 1)
+
 [sub_resource type="StyleBoxEmpty" id="GrayEdit"]
 content_margin_left = 0.0
 
@@ -100,6 +114,9 @@ CaretOnlyTextEdit/fonts/font = ExtResource("arial_11")
 CaretOnlyTextEdit/styles/focus = SubResource("CaretOnlyTextEdit")
 CaretOnlyTextEdit/styles/normal = SubResource("CaretOnlyTextEdit")
 CaretOnlyTextEdit/styles/read_only = SubResource("CaretOnlyTextEdit")
+DevList/base_type = &"ItemList"
+DevList/styles/focus = SubResource("DevListFocus")
+DevList/styles/panel = SubResource("DevList")
 GrayEdit/base_type = &"LineEdit"
 GrayEdit/colors/caret_color = Color(0, 0, 0, 1)
 GrayEdit/colors/font_color = Color(0.33333334, 0.33333334, 0.33333334, 1)

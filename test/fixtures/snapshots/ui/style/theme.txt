@@ -67,6 +67,11 @@
 "size/font_size": 11,
 "type": "CaretOnlyTextEdit"
 }, {
+"base": &"ItemList",
+"box/focus": ["StyleBoxEmpty", -1.0, -1.0, -1.0, -1.0],
+"box/panel": ["StyleBoxFlat", 4.0, 4.0, 4.0, 4.0, "212633ff", "525c73ff", 1],
+"type": "DevList"
+}, {
 "base": &"LineEdit",
 "box/focus": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
 "box/normal": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],

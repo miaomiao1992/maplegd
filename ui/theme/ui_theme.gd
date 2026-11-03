@@ -26,6 +26,10 @@ const GRAY_EDIT: StringName = &"GrayEdit"
 const HINT_EDIT: StringName = &"HintEdit"
 ## [constant HINT_EDIT] with the text 3 px in and Godot's own read-only box (the buddy group panel's name).
 const HINT_EDIT_NARROW: StringName = &"HintEditNarrow"
+## An ItemList on an opaque dark box (the dev tools' search matches, over whatever is under them).
+const DEV_LIST: StringName = &"DevList"
+const DEV_LIST_FILL := Color(0.13, 0.15, 0.2)
+const DEV_LIST_BORDER := Color(0.32, 0.36, 0.45)
 ## Black on its own #EEEEEE box with a 1 px #A5A198 border, the text 3 px in (the name prompt).
 const BOXED_EDIT: StringName = &"BoxedEdit"
 ## Arial 12 white with Godot's caret, on the login art, the text 6 px in, no minimum width (the login ID and password).
@@ -127,6 +131,17 @@ static func build_theme() -> Theme:
 		theme.clear_color(&"caret_color", variation)
 		theme.set_constant(&"minimum_character_width", variation, 0)
 	_add_caret_only(theme)
+	var dev_list := StyleBoxFlat.new()
+	dev_list.resource_scene_unique_id = String(DEV_LIST)
+	dev_list.bg_color = DEV_LIST_FILL
+	dev_list.border_color = DEV_LIST_BORDER
+	dev_list.set_border_width_all(1)
+	dev_list.set_content_margin_all(4.0)
+	theme.set_type_variation(DEV_LIST, &"ItemList")
+	theme.set_stylebox(&"panel", DEV_LIST, dev_list)
+	var no_focus := StyleBoxEmpty.new()
+	no_focus.resource_scene_unique_id = String(DEV_LIST) + "Focus"
+	theme.set_stylebox(&"focus", DEV_LIST, no_focus)
 	_add_label(theme, BLACK_LABEL, 12, Color.BLACK)
 	var note_font: Font = _add_label(theme, GRAY_NOTE_LABEL, NOTE_SIZE, NOTE_COLOR)
 	if note_font != null:
