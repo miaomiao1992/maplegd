@@ -1,7 +1,7 @@
 ## Athena Pierce, the Bowman Instructor (Bowman Instructional School, Henesys; CW script "bowman_221"). Her line to a
-## character of another class is CW's (the user's live screenshot, 2026-11-02; docs/dialogue/221.md); the rest are
-## v40b's (Development v40 Beta Edition, scripts/npc/1012100.js, AGPL-3.0), tagged TODO_DIALOG until the live CW dialog
-## is transcribed.
+## character of another class is CW's (a live screenshot, 2026-11-02; docs/dialogue/221.md); the rest are v40b's
+## (Development v40 Beta Edition, scripts/npc/1012100.js, AGPL-3.0), tagged TODO_DIALOG until the live CW dialog is
+## transcribed.
 extends FirstJobInstructor
 
 const NOT_BOWMAN_LINE: String = (

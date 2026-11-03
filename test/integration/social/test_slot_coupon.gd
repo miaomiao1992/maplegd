@@ -1,4 +1,4 @@
-## The Selective 5-slot Coupon (5680001; server/script_item_script.gd, the user's live screenshots 2026-10-28): a menu
+## The Selective 5-slot Coupon (5680001; server/script_item_script.gd, live screenshots): a menu
 ## of the four tabs and a way out, a Yes / No naming the tab, then the new size; the coupon is used up only on Yes.
 extends "res://test/fixtures/cw_test.gd"
 

@@ -717,7 +717,7 @@ func _roll_hit_action() -> int:
 func _die() -> void:
 	Sfx.play(self, "Mob/%07d/Die" % data.id, 0, _get_sound_point())
 	_dead = true
-	# The HP gauge and the name tag go as the death animation starts (the user, live 2026-10-28).
+	# The HP gauge and the name tag go as the death animation starts (live).
 	info_view.dismiss()
 	_hits.clear()
 	action = -1

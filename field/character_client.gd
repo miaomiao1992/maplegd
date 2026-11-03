@@ -466,7 +466,7 @@ func _on_user_effect(message: Dictionary) -> void:
 
 ## Citizenship effects 83 / 84 (characters.md "Citizenship" 4): BasicEff's CitizenshipGet / CitizenshipGradeUp with
 ## their sounds at the character on joining or a promotion; a contribution gain (83 with an amount) only shows "You
-## have gained %s Contribution (+%d)" (type 6; the user, live 2026-10-28: no effect for it).
+## have gained %s Contribution (+%d)" (type 6; live: no effect for it).
 func _show_citizenship_effect(message: Dictionary) -> void:
 	var grade_up: bool = int(message["type"]) == UserEffectPackets.CITIZENSHIP_GRADE_UP
 	var amount: int = int(message.get("amount", 0))

@@ -32,5 +32,5 @@ func talk() -> void:
 		elif answer == YES:
 			warp(int(path[2]))
 		return
-	# CW's line (the user's live recording, 2026-10-29: without any of John's flower quests).
+	# CW's line (a live recording, 2026-10-29: without any of John's flower quests).
 	await say("I laid my hand on the statue, but nothing happened.")

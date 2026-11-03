@@ -103,7 +103,7 @@ static func recolor(texture: Texture2D, dye: Dictionary) -> Texture2D:
 
 ## One pixel by [param dye] (items.md 10: RGB → HSV; the range gate; chroma, clamped; brightness (with the
 ## original S), clamped; the hue rotated; HSV → RGB). The result is stored with 4 bits a channel, ⌊value × 15⌋ × 17,
-## not the spec's ⌊value × 255⌋: the user's live image.png matches only so (243 of 244 pixels on both shirts).
+## not the spec's ⌊value × 255⌋: a live image.png matches only so (243 of 244 pixels on both shirts).
 ## Alpha is kept.
 static func recolor_pixel(pixel: Color, dye: Dictionary) -> Color:
 	var hue: float = pixel.h * 360.0

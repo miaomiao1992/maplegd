@@ -38,7 +38,7 @@ func test_the_inventory_sent_on_entering_marks_nothing_new() -> void:
 	assert_eq(mark.slot, 2, "a later gain still marks")
 
 
-## The character's saved Enable 3 Rows comes back on entering (the user, 2026-10-29: it didn't persist).
+## The character's saved Enable 3 Rows comes back on entering.
 func test_the_saved_three_rows_option_comes_back() -> void:
 	# start() points the options at this file.
 	DirAccess.make_dir_recursive_absolute(ClientFixture.UiFixtures.TMP_DIR)
@@ -50,7 +50,7 @@ func test_the_saved_three_rows_option_comes_back() -> void:
 
 
 ## The swing trail comes from the weapon mastery's afterimage set: the player's own, and a remote attacker's from
-## its attack message (the user, 2026-10-29: the trail didn't change with the mastery).
+## its attack message.
 func test_the_trail_follows_the_weapon_mastery() -> void:
 	await client.start("Hero", ServerHarness.HENESYS)
 	var player: Player = client.field.player
@@ -63,7 +63,7 @@ func test_the_trail_follows_the_weapon_mastery() -> void:
 
 
 ## A mob's hit leaves a climbing character on its ladder or rope; only fixed-damage mobs still knock it off (CW
-## combat.md 49a; the user, 2026-10-30).
+## combat.md 49a).
 func test_a_hit_keeps_a_climber_on_the_ladder() -> void:
 	await client.start("Climber", 10001002)
 	var player: Player = client.field.player
@@ -80,7 +80,7 @@ func test_a_hit_keeps_a_climber_on_the_ladder() -> void:
 
 
 ## The Beauty Album is part of the Equipment window: it rides along, and closing the Equipment window closes it too
-## (one Esc; the user, 2026-10-30).
+## (one Esc).
 func test_the_beauty_album_closes_with_the_equipment_window() -> void:
 	await client.start("Styler", ServerHarness.HENESYS)
 	var hud: Hud = client.field.hud
@@ -96,7 +96,7 @@ func test_the_beauty_album_closes_with_the_equipment_window() -> void:
 
 
 ## After an Up-key teleport within the map, a held Up waits the key repeat delay before using a portal again, so a
-## two-way portal doesn't bounce the character straight back (the user, live 2026-10-30).
+## two-way portal doesn't bounce the character straight back (live).
 func test_an_in_map_portal_waits_before_the_next() -> void:
 	await client.start("Walker", ServerHarness.HENESYS)
 	var field: Field = client.field
@@ -121,8 +121,8 @@ func test_an_in_map_portal_waits_before_the_next() -> void:
 	assert_eq(client.sent_with_op(Packet.TELEPORT_REPORT).size(), 2, "allowed after it")
 
 
-## An in-map portal's Teleport flash is a free effect above the portals, not the character's own (the user's live
-## clip, 2026-11-02: it covers the portal and the character).
+## An in-map portal's Teleport flash is a free effect above the portals, not the character's own (live: it
+## covers the portal and the character).
 func test_an_in_map_portal_flash_draws_above_the_portals() -> void:
 	await client.start("Walker", ServerHarness.HENESYS)
 	var field: Field = client.field

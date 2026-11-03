@@ -1,7 +1,7 @@
 ## Roger's Apple, the end (CW script "q1002e"): with no apple left (the complete check) and full HP, three pages,
 ## the last listing the rewards, and Next on it completes the quest for 3 Apples and 2 EXP (CW's Act/1 is empty, so
 ## the script gives them, as the page shows). Below full HP Roger asks whether the apple was eaten. Every line and
-## the rewards are CW's (the user's live screenshots, 2026-11-02; docs/dialogue/q1002.md).
+## the rewards are CW's (live screenshots, 2026-11-02; docs/dialogue/q1002.md).
 extends QuestScript
 
 const REWARD_EXP: int = 2

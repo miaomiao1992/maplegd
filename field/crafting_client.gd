@@ -125,7 +125,7 @@ func on_skills_changed(skills: Dictionary, previous: Dictionary) -> void:
 	for skill_id: Variant in skills:
 		var profession: int = Crafting.get_profession_of_skill(int(skill_id))
 		if profession >= 0 and not previous.has(int(skill_id)):
-			# Learning a profession plays Effect/BasicEff.img/CraftingUnlock with its sound (the user, 2026-10-28).
+			# Learning a profession plays Effect/BasicEff.img/CraftingUnlock with its sound (live).
 			if field.player != null:
 				field.player.play_basic_effect(UNLOCK_EFFECT, UNLOCK_SOUND, true)
 			open(profession)
@@ -144,7 +144,7 @@ func tick(now_ms: int) -> void:
 	var player: Player = field.player
 	if player != null and not player.avatar.is_playing_once():
 		player.avatar.play_once(&"craft", MoveAction.is_facing_left(player.controller.move_action))
-	# The profession's sound plays again each time it ends, as long as the craft runs (the user, 2026-10-28).
+	# The profession's sound plays again each time it ends, as long as the craft runs (live).
 	if player != null and now_ms >= _next_sound_ms:
 		_play_craft_sound(now_ms)
 	if _gauge != null and is_instance_valid(_gauge):
@@ -225,7 +225,7 @@ func _on_result(message: Dictionary) -> void:
 			# Instant crafts (dev tools) all finish in one go: one completion sound for the run.
 			if player != null and (not _is_instant() or int(message.get("left", 0)) <= 0):
 				Sfx.play(player, COMPLETED_SOUND)
-			# No expression on a finished item (live, the user 2026-10-28).
+			# No expression on a finished item (live).
 			_left = int(message.get("left", 0))
 			if is_instance_valid(_window):
 				# The box shows total − done, so "0" once the run ends (OnCraftResult; audit CIV-7).

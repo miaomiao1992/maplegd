@@ -167,7 +167,7 @@ func _on_blink() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# A click on the world closes the box (the user's live check); a click on any window (the chat log, the status
+	# A click on the world closes the box (live); a click on any window (the chat log, the status
 	# bar, the inventory...) keeps it open, as CW's windows never take the focus (decomp/spec/ui.md 47).
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:

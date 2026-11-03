@@ -1,9 +1,8 @@
 ## Trainer Bartos, at the start of the Pet-Walking Road (CW script "trainer_bartos_222"): a menu, about the road (a
 ## Yes / No on training the pet, Yes giving his letter for the obstacle course) or a word from Mar the Fairy (CW does
 ## pet revival with the Water of Life alone, so he calls it a lie). The menu, the question, both answers and the Mar
-## the Fairy line are CW's (the user's live screenshots, 2026-11-02; docs/dialogue/222.md); the lines with the letter
-## already held and with a full Etc tab follow Nexon's "pet_lifeitem" (OpenMG v12 Scripts/victoria2.s, translated;
-## TODO_DIALOG).
+## the Fairy line are CW's (live screenshots, 2026-11-02; docs/dialogue/222.md); the lines with the letter already held
+## and with a full Etc tab follow Nexon's "pet_lifeitem" (OpenMG v12 Scripts/victoria2.s, translated; TODO_DIALOG).
 extends NpcScript
 
 const LETTER: int = 4031035

@@ -1,5 +1,5 @@
 ## The local pet on the client-side Field (field/pet_client.gd): the own Character Info card's pet panel follows the
-## pet while the card is open (summoned, fed / closeness, put away; the user, 2026-10-30).
+## pet while the card is open (summoned, fed / closeness, put away).
 extends "res://test/fixtures/cw_test.gd"
 
 const ClientFixture := preload("res://test/integration/client/client_helpers.gd")

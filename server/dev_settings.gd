@@ -21,9 +21,9 @@ var god_mode: bool = false
 var sure_scrolls: bool = false
 ## The summoned pet's fullness doesn't drop.
 var freeze_pet: bool = false
-## Crafting works away from the crafting tools (the user, 2026-10-28).
+## Crafting works away from the crafting tools.
 var craft_anywhere: bool = false
-## Crafts finish at once, every item of the count, with no gauge, animation or craft sound (the user, 2026-10-28).
+## Crafts finish at once, every item of the count, with no gauge, animation or craft sound.
 var instant_craft: bool = false
 ## Final stat values that replace the computed ones ([member CharacterStats.overrides]): name → value.
 var stat_overrides: Dictionary = { }

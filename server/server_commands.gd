@@ -24,7 +24,7 @@ const PLACES: Dictionary = {
 	"zmushmom": [10005078, "The Grave of Mushmom (Zombie Mushmom)"],
 	"jrbalrog": [10005105, "The Cursed Sanctuary (Jr. Balrog)"],
 }
-## The place names the user's list spelled differently.
+## Other spellings of the place names, mapped to their keys.
 const PLACE_ALIASES: Dictionary = {
 	"henesys": "hene",
 	"flornia": "florina",
@@ -34,7 +34,7 @@ const PLACE_ALIASES: Dictionary = {
 }
 ## /buffme: [skill id, level 0 = its highest] for the party buffs, then the GM's Blessing items (Wind: speed and
 ## jump; the Keen Eye, which 5121001 calls the Blessing of Precision: critical rate; field.md Weather 1a) and Inkwell's
-## Blessing (attack and magic attack +50; the user, 2026-10-29).
+## Blessing (attack and magic attack +50).
 const BUFF_SKILLS: Array[Array] = [[4101001, 0], [2301003, 0], [1101004, 0], [1301004, 0], [2101000, 0]]
 const BUFF_ITEMS: Array[int] = [2023000, 2023001, 2023002]
 ## The NPC /goto's list speaks as (the Maple Administrator).
@@ -207,8 +207,7 @@ static func _buff(server: GameServer, session: ClientSession) -> void:
 	_reply(session, "Buffed.")
 
 
-## Sends [param session] to [param map_id] at one of its spawn points ("sp"), picked at random (the user,
-## 2026-10-29).
+## Sends [param session] to [param map_id] at one of its spawn points ("sp"), picked at random.
 static func go_to(server: GameServer, session: ClientSession, map_id: int) -> void:
 	var spawns: Array[int] = []
 	if Assets.has_map(map_id):

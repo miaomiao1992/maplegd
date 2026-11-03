@@ -59,7 +59,7 @@ func test_enter_on_an_empty_line_closes_the_box() -> void:
 	assert_false(input.typing)
 
 
-## Up after a send starts from the newest line again, though the box stayed open (the user, 2026-10-29).
+## Up after a send starts from the newest line again, though the box stayed open.
 func test_up_after_a_send_gives_the_newest_line() -> void:
 	press(KEY_ENTER)
 	input.call(&"_remember", "one")

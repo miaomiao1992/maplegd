@@ -1,6 +1,6 @@
 ## Arwen the Fairy, in Ellinia (CW script "arwen_304"), the fairies' master alchemist: she makes a Moon Rock, a Star
-## Rock or a Black Feather from their materials and mesos. Her lines, the trades and the pages' buttons are CW's (the
-## user's live screenshots, 2026-10-30; docs/dialogue/304.md) but for two stand-ins from Nexon's "owen" (OpenMG v12
+## Rock or a Black Feather from their materials and mesos. Her lines, the trades and the pages' buttons are CW's (live
+## screenshots, 2026-10-30; docs/dialogue/304.md) but for two stand-ins from Nexon's "owen" (OpenMG v12
 ## Scripts/victoria2.s, translated), tagged TODO_DIALOG: who gets the trades (a job and level 40 or more; anyone else
 ## gets one refusal) and the line after a successful trade.
 extends NpcScript

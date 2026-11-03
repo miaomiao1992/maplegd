@@ -1,5 +1,5 @@
 ## Mr. Thunder, Perion's Weaponcrafting master (CW script "mr_thunder_503"). Once his apprenticeship (quest 80011) is
-## done, his weaponcrafting questions menu and its five answers are CW's (the user's live screenshots, 2026-10-30;
+## done, his weaponcrafting questions menu and its five answers are CW's (live screenshots, 2026-10-30;
 ## docs/dialogue/503.md); before it he says his String line ([CraftingMaster]).
 extends CraftingMaster
 

@@ -1,7 +1,7 @@
 ## The Options window (decomp/spec/ui-windows.md 72–73d, ui-drawing.md "Options"; UI/Options.img): a modal, centered
 ## window opened from the System Menu's Game Options, draggable by its top 50 px, with five tabs (graphic, sound,
 ## game, social, controller), each a layout of combos, checks, sliders and texts over its `layer:backgrnd` at (9, 53).
-## The graphic-quality and memory rows aren't offered (the user's call): their controls are left out and their rows
+## The graphic-quality and memory rows aren't offered (by choice): their controls are left out and their rows
 ## cut out of the tab art (graphic window y [196, 292), game [306, 365)), the rows below moving up.
 ## OK (and Enter) saves every control; Cancel and Close ask SP 6051 (Yes saves), Esc cancels without asking. The sound
 ## tab and the game tab's warning, enemy-info and screenshot controls apply while the window is open; the rest on OK;

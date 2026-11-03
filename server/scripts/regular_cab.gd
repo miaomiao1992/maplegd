@@ -3,13 +3,13 @@
 ## point when the map has none; "cab00" is a guess from CW's town maps). No ends with a parting line; too few mesos
 ## with another. A town's own cab gives its citizens the grade's shop discount (cw-systems.md §19 and §25; on top of
 ## the Beginner fare, assumed) and says so after the menu line. Each cab extends this with its destinations.
-## The greeting, menu, citizen discount, question, parting and too-few-mesos lines are CW's (the user's screenshots of
-## the town cabs, 2026-10-30; docs/dialogue/regular_cab.md), as is the layout: the destinations in blue as
-## "Lith Harbor(1200 mesos)", the fares without a comma, Next on the parting and too-few-mesos lines. The Sleepywood
-## cab lists its destinations in the default gray with grouped fares ([member blue_items], [member grouped_fares]).
-## The town cabs' Beginner menu wasn't recorded and is still a stand-in (tagged TODO_DIALOG; Nexon's taxi scripts,
-## OpenMG v12 Scripts/taxi.s, translated from the Portuguese). Phil's Beginner menu (live, 2026-11-02) writes the
-## items as "Perion(120 Mesos)" ([member beginner_unit]).
+## The greeting, menu, citizen discount, question, parting and too-few-mesos lines are CW's (live screenshots of the
+## town cabs, 2026-10-30; docs/dialogue/regular_cab.md), as is the layout: the destinations in blue as
+## "Lith Harbor(1200 mesos)", the fares without a comma, Next on the parting and too-few-mesos lines. The Sleepywood cab
+## lists its destinations in the default gray with grouped fares ([member blue_items], [member grouped_fares]). The town
+## cabs' Beginner menu wasn't recorded and is still a stand-in (tagged TODO_DIALOG; Nexon's taxi scripts, OpenMG v12
+## Scripts/taxi.s, translated from the Portuguese). Phil's Beginner menu (live, 2026-11-02) writes the items as
+## "Perion(120 Mesos)" ([member beginner_unit]).
 class_name RegularCab
 extends NpcScript
 

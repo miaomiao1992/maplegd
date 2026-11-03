@@ -1,6 +1,6 @@
 ## Dances with Balrog, the Warrior Instructor (Warriors' Sanctuary, Perion; CW script "warrior_511"). His line to a
-## Fighter is CW's (the user's live screenshot, 2026-10-30; docs/dialogue/511.md); the rest are v40b's (Development v40
-## Beta Edition, scripts/npc/1022000.js, AGPL-3.0), tagged TODO_DIALOG until the live CW dialog is transcribed.
+## Fighter is CW's (a live screenshot, 2026-10-30; docs/dialogue/511.md); the rest are v40b's (Development v40 Beta
+## Edition, scripts/npc/1022000.js, AGPL-3.0), tagged TODO_DIALOG until the live CW dialog is transcribed.
 extends FirstJobInstructor
 
 const FIGHTER: int = 110

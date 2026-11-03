@@ -1,12 +1,12 @@
 ## Player houses on the server (decomp/spec/housing.md): one house per account (the owner key: the account id, or
-## −character id without one), bought from the town's estate agent for [constant PRICE] mesos (the user, live) by an
-## active citizen of grade 2 or more there. A house is an instance of its town's house map (088000000 Henesys,
-## 088001000 Kerning City; 1000 copies from FieldGenerator.img) given to its owner while anyone is in it. Visits go by
-## access (Locked: owner only; Password: the 4-character password; Open), the visitor limit, the owner's settings
-## (Home Management through the mailbox), likes (one a day per account, never one's own), the neighbor lists, the
-## owner's decoration (validated: the placement grid, the floor under functional items, the category limits, the Set
-## Up tab's items), seats and toggles, and the house NPCs / training dummy the functional furniture places. One
-## registry per world; records are saved through the store ([method CharacterStore.save_house]).
+## −character id without one), bought from the town's estate agent for [constant PRICE] mesos (live) by an active
+## citizen of grade 2 or more there. A house is an instance of its town's house map (088000000 Henesys, 088001000
+## Kerning City; 1000 copies from FieldGenerator.img) given to its owner while anyone is in it. Visits go by access
+## (Locked: owner only; Password: the 4-character password; Open), the visitor limit, the owner's settings (Home
+## Management through the mailbox), likes (one a day per account, never one's own), the neighbor lists, the owner's
+## decoration (validated: the placement grid, the floor under functional items, the category limits, the Set Up tab's
+## items), seats and toggles, and the house NPCs / training dummy the functional furniture places. One registry per
+## world; records are saved through the store ([method CharacterStore.save_house]).
 class_name ServerHousing
 extends RefCounted
 
@@ -69,8 +69,8 @@ func save(owner: int) -> void:
 		store.save_house(owner, world_id, houses.get(owner, { }))
 
 
-## A new house's name: its town's house map name (e.g. "Yellow Mushroom House"; the user, live 2026-10-29), or
-## "<name>'s House" when that map isn't there.
+## A new house's name: its town's house map name (e.g. "Yellow Mushroom House"; live, 2026-10-29), or "<name>'s House"
+## when that map isn't there.
 static func get_default_name(town: int, character_name: String) -> String:
 	var map_id: int = TOWN_MAPS.get(town, 0)
 	var map_name: String = Assets.map_data(map_id).map_name if map_id != 0 and Assets.has_map(map_id) else ""
@@ -131,7 +131,7 @@ func get_house_town(session: ClientSession) -> int:
 
 
 ## Tells [param session]'s client the town of the account's house (0 without one): its house portal shows only
-## there (the user, live 2026-10-28).
+## there (live, 2026-10-28).
 func send_home_town(session: ClientSession) -> void:
 	var town: int = get_house_town(session)
 	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_HOME_TOWN, { "town": town }))

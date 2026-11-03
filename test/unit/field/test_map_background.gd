@@ -2,7 +2,7 @@
 extends "res://test/fixtures/cw_test.gd"
 
 
-## The Florina Beach birds (back_sandBeach 7) bob 10 px up and down every 4 s (the user, live 2026-10-30).
+## The Florina Beach birds (back_sandBeach 7) bob 10 px up and down every 4 s (live).
 func test_a_bird_back_bobs_up_and_down() -> void:
 	var data := BackgroundData.new()
 	data.background_set_name = "back_sandBeach"

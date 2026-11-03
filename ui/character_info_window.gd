@@ -76,7 +76,7 @@ var can_invite: bool = true
 var _avatar: Avatar
 var _item_list: CharacterItemList
 ## The citizenship panel ([method attach_side_panel]): it sits where the item list does, moves with the card, and only
-## one of the two shows (the user, live 2026-10-29).
+## one of the two shows (live).
 var side_panel: Control
 var _background: TextureRect
 var _pet_panel: PetInfoPanel
@@ -193,7 +193,7 @@ static func _make_text(text_name: String, font_size: int, color: Color, at: Vect
 	return text
 
 
-## The avatar plays its stand animation (and blinks), like live's card (the user, 2026-10-28).
+## The avatar plays its stand animation (and blinks), like live's card.
 func _process(delta: float) -> void:
 	if _avatar != null:
 		_avatar.advance(delta * 1000.0)

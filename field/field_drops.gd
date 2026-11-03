@@ -79,8 +79,7 @@ func _on_drop_leave_field(message: Dictionary) -> void:
 ## to the server.
 func try_pick_up() -> void:
 	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms since the
-	# last request (not since its answer, which the shared gate times from: that lost every other key repeat, so a
-	# held key picked up at about half its repeat rate; the user, 2026-10-28).
+	# last request (not since its answer, which the shared gate times from: that would lose every other key repeat).
 	if not hud.exclusive_gate.can_send(field.player.stats.hp > 0, 0):
 		return
 	if field.time_ms - _last_pickup_ms < PICKUP_GAP_MS:

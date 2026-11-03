@@ -20,7 +20,7 @@ var world: WorldServer
 
 ## A world with [param channel_count] channels; channel 0 is [member server].
 func _init(channel_count: int = 1, seed_value: int = 1) -> void:
-	# Pin the switchable rules instead of reading the user's server_rules.cfg
+	# Pin the switchable rules instead of reading the local server_rules.cfg
 	# (a missing file marks the rules loaded and keeps the defaults).
 	ServerRules.load_file(NO_RULES_FILE)
 	ServerRules.randomize_hp_mp = true

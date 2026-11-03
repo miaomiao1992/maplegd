@@ -1,7 +1,7 @@
-## The registrar's expansion dialog (an expand button in HomeDecoration; the user's live screenshots, Bianca 231): the
-## category's next step, refused below its citizenship grade ("Citizenship Grade %s or higher is required to expand
-## %s slots to %d.") or past its most; else "Expand %s slots to %d for %d mesos?" (Yes / No) and the mesos are paid.
-## The texts are live; the free steps' wording ("Expand %s slots to %d?") and every later step are assumed.
+## The registrar's expansion dialog (an expand button in HomeDecoration; live screenshots, Bianca 231): the category's
+## next step, refused below its citizenship grade ("Citizenship Grade %s or higher is required to expand %s slots to
+## %d.") or past its most; else "Expand %s slots to %d for %d mesos?" (Yes / No) and the mesos are paid. The texts are
+## live; the free steps' wording ("Expand %s slots to %d?") and every later step are assumed.
 class_name HousingExpansionScript
 extends NpcScript
 

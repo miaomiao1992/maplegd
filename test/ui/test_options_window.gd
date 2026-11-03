@@ -1,5 +1,5 @@
 ## The Options window (ui/options_window.gd, Options.tscn) on the default
-## options (read from a temporary file, never the user's options.cfg): each
+## options (read from a temporary file, never the real options.cfg): each
 ## tab's look, the tab strip and the resolution rows' names.
 extends "res://test/fixtures/cw_test.gd"
 

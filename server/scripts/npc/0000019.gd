@@ -1,5 +1,5 @@
-## Rain, in Amherst (CW script "npc_19"): three pages about Amherst, Southperry and Perion. All are CW's lines (the
-## user's live screenshots, 2026-11-02; docs/dialogue/19.md).
+## Rain, in Amherst (CW script "npc_19"): three pages about Amherst, Southperry and Perion. All are CW's lines (live
+## screenshots, 2026-11-02; docs/dialogue/19.md).
 extends NpcScript
 
 const PAGES: Array[String] = [

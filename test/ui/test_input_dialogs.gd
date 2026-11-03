@@ -1,6 +1,6 @@
 ## The text inputs of the HUD's dialogs and custom-drawn inputs take printable
 ## ASCII only (codes 32-126, TextFilter) and the number inputs the digits 0-9
-## only (the user's rule of 2026-10-27), typed and pasted (LineEdit / TextEdit
+## only (by choice), typed and pasted (LineEdit / TextEdit
 ## only), within their limits: the status bar's chat input, the NPC dialog's
 ## ask_text / ask_number, the number dialog (and its 64-bit storage-mesos
 ## kind), the house password keypad, the Options window's burst count, the

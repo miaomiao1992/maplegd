@@ -41,7 +41,7 @@ func test_world_size_default_ratio() -> void:
 	assert_eq(ScreenResolution.get_world_size(Vector2i(2560, 1080)), Vector2i(1366, 576))
 
 
-## Ideal Ratio rescales only the UI: the world view is the Default Ratio's (live, the user, 2026-10-27).
+## Ideal Ratio rescales only the UI: the world view is the Default Ratio's (live).
 func test_world_size_ignores_ideal_ratio() -> void:
 	ScreenResolution.ui_size = ScreenResolution.UiSize.IDEAL
 	assert_eq(ScreenResolution.get_world_size(Vector2i(1920, 1080)), Vector2i(1366, 768))

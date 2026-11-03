@@ -23,12 +23,12 @@ var quests := QuestRecords.new()
 ## Stacks sold to shops today (see [member buy_back_day]), newest last: {"entry": the inventory entry sold, "price":
 ## what it paid}.
 var buy_back: Array[Dictionary] = []
-## The UTC day [member buy_back] belongs to: it empties when the day ends (live, the user 2026-10-23).
+## The UTC day [member buy_back] belongs to: it empties when the day ends (live, 2026-10-23).
 var buy_back_day: int = 0
 ## The map the character is in, or was saved in (0: none yet; a loaded character starts there).
 var map_id: int = 0
 ## The spawn point (portal id) it logs back in at: the one nearest to where it was saved, -1 for the map's default
-## (the user, 2026-10-28: live, logging out and back in lands at the nearest spawn point).
+## (live: logging out and back in lands at the nearest spawn point).
 var spawn_portal: int = -1
 ## The look that isn't equipment: {"skin": 0-3, "face": id, "hair": id} (empty for a character made without one).
 var appearance: Dictionary = { }

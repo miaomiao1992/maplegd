@@ -41,7 +41,7 @@ const BUTTON_MENUS: Dictionary[String, int] = {
 	"Skill": KeyMapData.MENU_SKILL,
 	# The bar's Key button and Menu → Key Bindings open it like the Key Config function (ui.md 36).
 	"Key": KeyMapData.MENU_SET_KEY,
-	# In controller mode the Key button is the red controller one (the user's live screenshot, 2026-10-25).
+	# In controller mode the Key button is the red controller one (a live screenshot, 2026-10-25).
 	"Controller": KeyMapData.MENU_SET_KEY,
 }
 const ENTRY_MENUS: Dictionary[String, int] = {
@@ -164,7 +164,7 @@ func show_pad_style() -> void:
 	_show_key_button(active and _hud.controller.controller_mode)
 
 
-## The bar's Key button, or in controller mode the red controller button in its place (the user's live screenshot,
+## The bar's Key button, or in controller mode the red controller button in its place (a live screenshot,
 ## 2026-10-25).
 func _show_key_button(pad: bool) -> void:
 	if _hud.status_bar == null:

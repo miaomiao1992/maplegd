@@ -354,7 +354,7 @@ func test_recurring_picks_hold_for_their_period() -> void:
 	assert_eq(int(picked[0]["quest_id"]), 510001)
 
 
-## A pick the character can't start is made again once another of the pool can (the user, 2026-10-28): a new character's
+## A pick the character can't start is made again once another of the pool can: a new character's
 ## crafting weekly becomes Silas's "in Need of Help" once it has his apprenticeship and Smithing level 2.
 func test_a_fallback_pick_is_made_again_once_a_quest_can_start() -> void:
 	var session: ClientSession = Helpers.connect_to(harness, "Smith")
@@ -412,7 +412,7 @@ func test_recurring_pools_repick_when_their_period_passes() -> void:
 		assert_eq(repicked, expected, "%d day(s) later" % days)
 
 
-## Each 1st-job instructor hands out its class's "Beginner's" weapons (the user, 2026-10-28: live gives one).
+## Each 1st-job instructor hands out its class's "Beginner's" weapons (live).
 func test_first_job_instructors_give_beginner_weapons() -> void:
 	var expected: Dictionary = {
 		"0000511": [1302016],

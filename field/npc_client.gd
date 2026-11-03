@@ -163,8 +163,7 @@ func _talk_to(npc: Npc) -> bool:
 ## 72 its result.
 func _show_npc_dialog(message: Dictionary) -> void:
 	var type: int = int(message["type"])
-	# While a signed contract shows its stamp, the clerk's next dialog waits for the window to close (the user, live
-	# 2026-10-28).
+	# While a signed contract shows its stamp, the clerk's next dialog waits for the window to close (live).
 	if is_contract_closing() and type != NpcDialogs.CONTRACT_RESULT:
 		await _contract.tree_exited
 	_show_npc_dialog_now(message, type)

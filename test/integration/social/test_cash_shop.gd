@@ -114,7 +114,7 @@ func test_leaving_sends_the_character_back_to_its_map() -> void:
 	assert_false(shopper.in_cash_shop)
 	assert_eq(replies, [TransferPackets.set_field(Harness.HENESYS)])
 	assert_eq(act(CashShopRules.Action.LEAVE), [] as Array[Dictionary], "only from inside")
-	# Back in the map, no welcome line: that is a login's (the user, 2026-10-30).
+	# Back in the map, no welcome line: that is a login's.
 	shopper.send_to_server(TransferPackets.enter_field(Harness.HENESYS))
 	harness.tick()
 	assert_eq(Harness.with_op(Harness.take(shopper), Packet.CHAT_LINE), [] as Array[Dictionary], "no welcome line")
@@ -369,7 +369,7 @@ func test_opening_crates_in_the_field_gives_exchangeable_deco_items() -> void:
 		assert_true(bool(entry[2][Crates.EXCHANGEABLE_KEY]))
 
 
-## Only the Aurora crate's prizes carry the Aurora badge; the other crates' (dyeable too) don't (the user, 2026-10-28).
+## Only the Aurora crate's prizes carry the Aurora badge; the other crates' (dyeable too) don't.
 func test_only_aurora_crate_prizes_show_the_aurora_badge() -> void:
 	seed(4321)
 	var plain: int = Social.give(shopper, CRATE, 1)

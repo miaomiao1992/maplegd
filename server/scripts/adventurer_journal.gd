@@ -1,4 +1,4 @@
-## The Marks We Leave Behind's lines and trail (event quests 600004-600010; the user's live recordings 2026-10-29,
+## The Marks We Leave Behind's lines and trail (event quests 600004-600010; live recordings, 2026-10-29,
 ## todo-dialogue/marks_we_leave_behind): Jay's talk, each Adventurer's Journal page read (the player speaks), what
 ## each hidden portal finds, and Mong from Kong's sale of page 5. Reading a page completes its mark's quest when no
 ## NPC ends it (the Fourth Mark ends at Mong) and opens that mark's yellow portal; the portal swaps the page for the

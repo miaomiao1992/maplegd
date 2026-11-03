@@ -1,4 +1,4 @@
-## Confirm over an NPC clicks it (the world-object cursor), so it talks to it (the user, live 2026-11-02).
+## Confirm over an NPC clicks it (the world-object cursor), so it talks to it (live).
 extends "res://test/fixtures/cw_test.gd"
 
 

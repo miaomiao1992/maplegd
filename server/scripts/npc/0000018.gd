@@ -1,6 +1,6 @@
 ## Pio, in Amherst (CW script "npc_18"): before his Collecting Recycled Goods (quest 1012) is completed, two pages
-## about Amherst and Southperry and Sid's hammer, CW's lines (the user's live screenshots, 2026-11-02;
-## docs/dialogue/18.md); after it, his String "d1" ([NpcStringTalk], tagged TODO_DIALOG: not recorded yet).
+## about Amherst and Southperry and Sid's hammer, CW's lines (live screenshots, 2026-11-02; docs/dialogue/18.md); after
+## it, his String "d1" ([NpcStringTalk], tagged TODO_DIALOG: not recorded yet).
 extends NpcStringTalk
 
 const PAGES: Array[String] = [

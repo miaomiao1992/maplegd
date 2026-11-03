@@ -39,7 +39,7 @@ func test_attack_with_no_lines_sends_no_indicator() -> void:
 	assert_eq(mob.hp, mob.max_hp)
 
 
-## A miss shows no HP bar or name until the attacker has hit the mob (the user, live 2026-10-30).
+## A miss shows no HP bar or name until the attacker has hit the mob (live).
 func test_miss_sends_no_indicator_until_a_hit() -> void:
 	var session: ClientSession = harness.join("Misser", Helpers.EMPTY_HOUSE)
 	var mob: ServerMob = Helpers.first_mob(session)

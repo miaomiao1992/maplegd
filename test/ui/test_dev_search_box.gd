@@ -1,5 +1,5 @@
 ## The dev tools' search box (ui/dev_search_box.gd): every match from 2 characters, the list following its edit, and
-## each match's index icon (the user, 2026-11-03).
+## each match's index icon.
 extends "res://test/fixtures/cw_test.gd"
 
 

@@ -68,8 +68,8 @@ func _is_held_by_house(active: int) -> bool:
 
 
 ## A signed oath / transfer / reactivation ([param joined]): the stamp, then the clerk's welcome line once the
-## contract has closed, and only then the CitizenshipGet effect and sound (the user, live 2026-10-28; the client
-## holds both until the contract window closes). A refusal just closes the contract.
+## contract has closed, and only then the CitizenshipGet effect and sound (live, 2026-10-28; the client holds both until
+## the contract window closes). A refusal just closes the contract.
 func _welcome(joined: bool) -> void:
 	contract_result(joined)
 	if not joined:

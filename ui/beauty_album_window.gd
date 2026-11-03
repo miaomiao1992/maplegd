@@ -453,8 +453,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 ## A locked slot's hint under [param at] (audit HOME-31): SP 6236 where a Film can open it (hair, face), SP 6237 on
-## the skin tab, whose film isn't sold (M which slots say which). It shows at the layer's own cursor (the user,
-## 2026-10-30: it sat far from the mouse).
+## the skin tab, whose film isn't sold (M which slots say which). It shows at the layer's own cursor.
 func _update_locked_tip(at: Vector2) -> void:
 	if _tool_tip == null:
 		_tool_tip = TextToolTip.new()

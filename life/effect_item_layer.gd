@@ -1,9 +1,8 @@
 ## An effect item's layer on a character (cash 501xxxx; decomp/spec/ui-windows.md item keys, "501xxxx effects"):
-## Item/Cash/0501.img/<id>/effect/default looping behind the body (z −1) at the head (pos 1), in every action
-## (prone, ladder, rope, sit, jump): the frame origin (+4, −53) from a standing character's feet (the RE's template
-## match on the live capture 17-33-38), moving with the current frame's brow point. It doesn't flip with the
-## character (the user, live; the code would mirror it). Hidden while transformed (M: CW hides it for morphs with
-## morphEffect, and on mounts).
+## Item/Cash/0501.img/<id>/effect/default looping behind the body (z −1) at the head (pos 1), in every action (prone,
+## ladder, rope, sit, jump): the frame origin (+4, −53) from a standing character's feet (the RE's template match on the
+## live capture 17-33-38), moving with the current frame's brow point. It doesn't flip with the character (live; the
+## code would mirror it). Hidden while transformed (M: CW hides it for morphs with morphEffect, and on mounts).
 @tool
 class_name EffectItemLayer
 extends SpriteAnimationPlayer

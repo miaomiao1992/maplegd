@@ -37,7 +37,7 @@ const COUPON_TEXTS: Dictionary = {
 const ALL_BOUGHT: String = "You have successfully made the purchase."
 const SOME_BOUGHT: String = "You have purchased the following items.\r\n(Some items weren't purchased)"
 const NONE_BOUGHT: String = "The purchase has failed."
-## The live "You don't have enough cash." with the clone's only currency (the user, 2026-10-29).
+## The live "You don't have enough cash." with the clone's only currency.
 const NOT_ENOUGH: String = "You don't have enough Maple Points."
 ## SP 3085: a cooldown commodity bought too recently.
 const ONCE_A_MONTH: String = "This item can only be purchased once a month."
@@ -71,7 +71,7 @@ const INVENTORY_FULL: String = "Your inventory is full."
 const CANNOT_MOVE: String = "This item cannot be moved."
 const PET_EQUIPPED: String = "This pet cannot be moved to the locker while equipped."
 const BGM_BACK_MS: int = 500
-## The Cash Shop's music (Sound/BgmUI.img/ShopBgm; the user, 2026-10-27). Leaving fades it out; the map plays its own.
+## The Cash Shop's music (Sound/BgmUI.img/ShopBgm). Leaving fades it out; the map plays its own.
 const SHOP_BGM: String = "BgmUI/ShopBgm"
 
 var stage: CashShopStage
@@ -493,8 +493,7 @@ func _leave_queued_now() -> void:
 		_send_leave()
 
 
-## Asks to leave; the shop's music fades out with the screen (live, the user 2026-10-28), and the map's starts on
-## arrival.
+## Asks to leave; the shop's music fades out with the screen (live), and the map's starts on arrival.
 func _send_leave() -> void:
 	field.bgm.play("", int(Field.FADE_OUT_MS))
 	send(CashShopPackets.cash_shop(CashShopRules.Action.LEAVE))

@@ -69,7 +69,7 @@ func test_pet_creeps_to_the_side_its_owner_faces_after_3_s() -> void:
 
 
 ## Turning in place moves the target 120 px: the pet walks only until it's within the 100 px stop distance, and
-## crosses to the new side after 3 s (the user, live 2026-10-28).
+## crosses to the new side after 3 s (live).
 func test_pet_crosses_over_only_after_3_s_when_the_owner_turns() -> void:
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
 	var pet: PetMovementController = _pet_for(pet_owner)
@@ -105,7 +105,7 @@ func test_pet_speeds_up_by_distance() -> void:
 
 
 ## When the owner stops, the pet stops once and stays stopped: a standing pet restarts only once it's still, so it
-## doesn't flicker between walk and stand while it slides (the user, 2026-10-28).
+## doesn't flicker between walk and stand while it slides.
 func test_pet_stops_without_flickering() -> void:
 	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, 400, _ground(150))
 	var pet: PetMovementController = _pet_for(pet_owner)

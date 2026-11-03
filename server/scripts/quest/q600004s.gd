@@ -1,6 +1,6 @@
 ## The Marks We Leave Behind, the start (CW script "q600004s"): Jay hands over the Adventurer's Journal, which starts
 ## and finishes the quest as its "OBTAINED!" page shows. A permanent event quest (docs/roadmap/features.md §18); the
-## lines are the user's live recordings (2026-10-29, [AdventurerJournal]) but the No answer's (TODO_DIALOG).
+## lines are from live recordings (2026-10-29, [AdventurerJournal]) but the No answer's (TODO_DIALOG).
 extends EventQuestScript
 
 const JOURNAL: int = AdventurerJournal.JOURNAL

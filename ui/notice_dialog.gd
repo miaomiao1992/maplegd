@@ -96,8 +96,8 @@ func _ready() -> void:
 
 
 ## A held Enter answers the popup once the client's key repeat runs ([constant KeyRouter.REPEAT_DELAY_MS] after the
-## press): holding Enter through "Are you sure you want to sell it?" shows it for about a tick (the user, live
-## 2026-10-29), but a short press that closed one notice leaves the next open (the user, 2026-10-30).
+## press): holding Enter through "Are you sure you want to sell it?" shows it for about a tick (live), but a short
+## press that closed one notice leaves the next open.
 func _process(_delta: float) -> void:
 	if answers_held_enter(self):
 		_close(true)

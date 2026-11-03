@@ -33,9 +33,9 @@ const START_NOT_OFFERED: int = 81
 const PERMANENT_EVENTS: Array[int] = [500000, 500001, 500002, 500008]
 const JOURNAL_FIRST: int = 600004
 const JOURNAL_LAST: int = 600010
-## Event quests held back until their content is in the clone (the user, 2026-10-27), never offered or startable:
-## Arwen's chain until Forgotten Hollow (A Strange and Familiar Wood 500000, and after it Beyond the Unknown 500001 and
-## The One Who Sealed the Darkness 500002), and A New Adventure Awaits (500008, also after 500001) until Ossyria.
+## Event quests held back until their content is in the clone (by choice), never offered or startable: Arwen's chain
+## until Forgotten Hollow (A Strange and Familiar Wood 500000, and after it Beyond the Unknown 500001 and The One Who
+## Sealed the Darkness 500002), and A New Adventure Awaits (500008, also after 500001) until Ossyria.
 const HELD_BACK: Array[int] = [500000, 500001, 500002, 500008]
 ## The name tag of CW's event quests.
 const EVENT_TAG: String = "[Event]"
@@ -80,7 +80,7 @@ class Context:
 	var journal_open: bool = false
 
 
-## Whether [param quest_id] is one of the event quests the clone keeps as permanent content (the user, 2026-10-19;
+## Whether [param quest_id] is one of the event quests the clone keeps as permanent content (by choice;
 ## docs/roadmap/features.md §18): their 2026 date windows are ignored.
 static func is_permanent_event(quest_id: int) -> bool:
 	return quest_id in PERMANENT_EVENTS or (quest_id >= JOURNAL_FIRST and quest_id <= JOURNAL_LAST)
@@ -94,9 +94,9 @@ static func is_excluded(quest_id: int) -> bool:
 	)
 
 
-## Whether [param quest_id] is one of CW's events the clone skips (the user, 2026-10-19): an "[Event]" quest that
-## isn't kept as permanent content. Their date windows are live dates, so without this the current ones would show
-## (Halloween Candies, The Journey Begins; the user, 2026-10-28).
+## Whether [param quest_id] is one of CW's events the clone skips (by choice): an "[Event]" quest that isn't kept as
+## permanent content. Their date windows are live dates, so without this the current ones would show (Halloween Candies,
+## The Journey Begins).
 static func is_skipped_event(quest_id: int) -> bool:
 	if is_permanent_event(quest_id):
 		return false
@@ -105,7 +105,7 @@ static func is_skipped_event(quest_id: int) -> bool:
 
 
 ## Whether [param quest_id] is one of The Marks We Leave Behind's quests (600004-600010): beta accounts only, one
-## character per account (the user, 2026-10-27).
+## character per account (by choice).
 static func is_journal(quest_id: int) -> bool:
 	return quest_id >= JOURNAL_FIRST and quest_id <= JOURNAL_LAST
 

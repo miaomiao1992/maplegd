@@ -148,7 +148,7 @@ func test_channel_change_moves_the_character_to_the_other_channel() -> void:
 	var data: Dictionary = Harness.first_op(entered, Packet.CHARACTER_DATA)
 	assert_eq(int(data["channel"]), 1)
 	assert_eq(int(data["stats"]["meso"]), 1234)
-	# No welcome line: that is a login's (the user, 2026-10-30).
+	# No welcome line: that is a login's.
 	assert_eq(Harness.with_op(entered, Packet.CHAT_LINE), [] as Array[Dictionary], "no welcome line")
 	assert_eq(session.field.map_id, Helpers.HENESYS)
 	assert_same(session.field, harness.world.channels[1].fields[Helpers.HENESYS])

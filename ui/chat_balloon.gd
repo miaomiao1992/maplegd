@@ -63,7 +63,7 @@ func open_on(parent: Node, composed: Dictionary, duration_ms: float) -> void:
 
 ## Wraps [param text] into lines of at most [param width] pixels, breaking between words where it can
 ## ([method ChatBalloonStyleData.get_fitting_count]), without the white space around each break (0x4890C4). A word
-## wider than a line stays whole on a line of its own (the user's choice, 2026-10-30; CW breaks it mid-word), so a
+## wider than a line stays whole on a line of its own (by choice; CW breaks it mid-word), so a
 ## line can be wider than [param width].
 static func wrap_lines(style: ChatBalloonStyleData, text: String, width: int) -> PackedStringArray:
 	var lines: PackedStringArray = []

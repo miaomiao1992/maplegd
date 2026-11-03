@@ -49,7 +49,7 @@ const ENTRY_HEIGHT: int = 35
 const ENTRY_PITCH: int = 40
 const ENTRY_MARGIN: int = 3
 ## The rows drawn (first .. first + 5, inclusive), which the scroll bar also pages by: a book of six skills doesn't
-## scroll (live, the user 2026-10-28: a warrior's six; the RE read a page of five).
+## scroll (live: a warrior's six; the RE read a page of five).
 const DRAWN_ROWS: int = 6
 const ROWS: int = DRAWN_ROWS
 const NAME_AT: String = "entry/posName"

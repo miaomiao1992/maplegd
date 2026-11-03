@@ -3,7 +3,7 @@
 ## format (1 .jpg, 2 .png) and folder (0 user://screenshots, 1 the Desktop, 2 "C:"), with no feedback. A press within
 ## 500 ms of the last does nothing; the 4th press in a row each within 1000 ms of the one before is refused (SP 2047).
 ## Burst mode takes the count's shots 300 ms apart as Maple_C_<time>_<n> (one timestamp); a press during a burst is
-## refused. A shot is the whole window, the UI and the game cursor included (live shots, per the user). Auto shots
+## refused. A shot is the whole window, the UI and the game cursor included (live shots). Auto shots
 ## (Maple_A_<time>) come from the server (on a level up or a job change) after its delay. Assumed (M): the local clock
 ## stands in for the server's.
 class_name Screenshots
@@ -91,7 +91,7 @@ static func get_free_path(base: String, extension: String) -> String:
 
 
 ## The folder of Screenshot Location [param location]: "MapleStory Folder" is the clone's own
-## [constant GAME_FOLDER] (made when missing; the user's choice), else the Desktop or C:.
+## [constant GAME_FOLDER] (made when missing; by choice), else the Desktop or C:.
 static func get_folder(location: int) -> String:
 	if location == LOCATION_DESKTOP:
 		return OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP)

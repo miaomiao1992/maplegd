@@ -65,7 +65,7 @@ func test_npc_script_gain_mesos_is_capped() -> void:
 
 
 ## An NPC's item exchanges show their gray chat lines: "earned" for what it gives, "has been lost" for what it takes
-## (live, the user 2026-10-28).
+## (live).
 func test_npc_script_item_exchanges_show_their_lines() -> void:
 	var session: ClientSession = harness.join("Trader")
 	var script := NpcScript.new()

@@ -1,6 +1,6 @@
 ## Mr. Goldstein, the Buddy List Admin in Lith Harbor (CW script "goldstein_111"): 100,000 mesos for 5 more buddy
-## slots, up to [constant ServerBuddies.MAX_CAPACITY] (100, as his line says). The lines are CW's (the user's live
-## screenshots, 2026-10-30; docs/dialogue/111.md) but the success line, which follows Nexon's "friend00" (OpenMG v12
+## slots, up to [constant ServerBuddies.MAX_CAPACITY] (100, as his line says). The lines are CW's (live screenshots,
+## 2026-10-30; docs/dialogue/111.md) but the success line, which follows Nexon's "friend00" (OpenMG v12
 ## Scripts/friend.s, translated) and is tagged TODO_DIALOG.
 extends NpcScript
 

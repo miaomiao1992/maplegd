@@ -1,6 +1,6 @@
 ## Vicious, Henesys's carpenter and the Woodcrafting master (CW script "vicious_208"). Once his apprenticeship (quest
-## 80017) is done, his woodcrafting questions menu and its five answers are CW's (the user's live screenshots,
-## 2026-10-30; docs/dialogue/208.md); before it he says his String line ([CraftingMaster]).
+## 80017) is done, his woodcrafting questions menu and its five answers are CW's (live screenshots, 2026-10-30;
+## docs/dialogue/208.md); before it he says his String line ([CraftingMaster]).
 extends CraftingMaster
 
 

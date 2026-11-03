@@ -147,7 +147,7 @@ var _sub_skills: Array[SubSkill] = []
 var _shots: Array[ShotFlight] = []
 ## When the last attack or skill started (-1 before the first).
 var _last_request_ms: int = -1
-## A GM (admin) account skips the same-spot limiter (the user, 2026-10-28); the dev tools set it from DEV_STATE.
+## A GM (admin) account skips the same-spot limiter (by choice); the dev tools set it from DEV_STATE.
 static var same_spot_exempt: bool = false
 ## Classic World's same-spot counters (see [SpotCounter]).
 var _spot_attacks := SpotCounter.new(SAME_SPOT_LIMIT)
@@ -242,8 +242,8 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		return
 	var skill_level: int = _player.stats.get_skill_level(skill_id)
 	var skill: SkillData = Assets.skill(skill_id) if skill_level > 0 else null
-	# Attack skills wait for a playing attack to finish (the user, live 2026-10-29: Power Strike and Slash Blast can't
-	# be used again before their animation ends; skills.md 5.7's table reads them cutting it short).
+	# Attack skills wait for a playing attack to finish (live: Power Strike and Slash Blast can't be used again before
+	# their animation ends; skills.md 5.7's table reads them cutting it short).
 	if skill == null or not passes_field_gate(skill, now_ms) or not _can_attack(now_ms, true):
 		return
 	var kind: SkillData.AttackKind = skill.get_attack_kind()
@@ -763,13 +763,13 @@ func _can_attack(now_ms: int, rope_allowed: bool = false) -> bool:
 
 
 ## [constant REQUEST_GAP_MS], shortened (or lengthened) like the swings under an admin's attack speed override, so a
-## quick override attacks quickly too (the dev tools; the user, 2026-10-28).
+## quick override attacks quickly too (the dev tools).
 func _get_request_gap_ms() -> float:
 	return REQUEST_GAP_MS * get_override_factor()
 
 
 ## [param skill]'s reuse delay at [param level], scaled like the swings under an admin's attack speed override, so a
-## quick override uses Power Strike or Slash Blast as fast as it attacks (the user, 2026-10-29). A cooldown's isn't.
+## quick override uses Power Strike or Slash Blast as fast as it attacks. A cooldown's isn't.
 static func get_skill_reuse_delay(skill: SkillData, level: int) -> int:
 	var delay: int = skill.get_reuse_delay(level)
 	if level > 0 and skill.get_value(level, "cooltimeMS") > 0:

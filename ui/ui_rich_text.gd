@@ -37,7 +37,7 @@ func _draw() -> void:
 ## [param text]'s paragraphs (split at its literal "\n"), each a list of [character, color] in [param color] with
 ## the highlights in [param highlight] (ui-drawing.md "Tooltip rich-text # rules"): "#c" starts one (the c
 ## consumed), "#" + any other letter starts one keeping that letter as its first glyph, the next "#" ends it (on a
-## later line too: "#cAttack Power +50\nMagic Attack +50#" highlights both; the user, live 2026-10-29); "#l"
+## later line too: "#cAttack Power +50\nMagic Attack +50#" highlights both; live); "#l"
 ## (consumed) changes no color; "#23" / "#5C" / "#3C" / "#3E" / "#26" draw # \ < > &. A "#" is never drawn.
 static func parse(text: String, color: Color, highlight: Color = HIGHLIGHT) -> Array[Array]:
 	var paragraphs: Array[Array] = []
@@ -122,8 +122,7 @@ static func _fit(characters: Array, start: int, text_font: Font, text_size: int,
 	return characters.size()
 
 
-## Whether the mark at [param index] sits between digits ("1.5x", "1,000"): no break there (the user, 2026-10-29: live
-## keeps "1.5x" whole).
+## Whether the mark at [param index] sits between digits ("1.5x", "1,000"): no break there (live keeps "1.5x" whole).
 static func _is_in_number(characters: Array, index: int) -> bool:
 	return (
 		index > 0 and index + 1 < characters.size() and (characters[index - 1][0] as String).is_valid_int()

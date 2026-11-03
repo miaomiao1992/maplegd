@@ -20,9 +20,9 @@ const TRUTH_BOOTH_FIELD_TYPE: int = 218
 ## Cash Shop) the fade-in's 300 ms ramp shows what is left of it after the load (map-rendering.md 21, RE 2026-10-28).
 const FADE_OUT_MS: float = 300.0
 const FADE_IN_MS: float = 300.0
-## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms), and so does
-## the map after a same-channel change, from black over about 150 ms (the user's live recording 2026-10-29: about
-## 10 % at 0 ms, full by about 140 ms; RE read it as already over, so the map cut straight in).
+## The first map after the login screen fades in faster (login-screens.md "Entering the game": ~150 ms), and so does the
+## map after a same-channel change, from black over about 150 ms (a live recording, 2026-10-29: about 10 % at 0 ms, full
+## by about 140 ms; RE read it as already over).
 const LOGIN_FADE_IN_MS: float = 150.0
 const MAP_FADE_IN_MS: float = 150.0
 ## The fade-in waits for the server's FIELD_READY (the map's mobs and drops are in by then), at most this long.
@@ -33,9 +33,9 @@ const FIELD_READY_WAIT_MS: float = 1000.0
 const ENTER_GRACE_MS: int = 750
 const EXCLUSIVE_GAP_MS: int = 500
 const RESERVED_TRANSFER_GAP_MS: int = 200
-## After an Up-key teleport within the map, a held Up uses no portal for this long, so a two-way portal doesn't send
-## the character straight back (the user, live 2026-10-30: there is a wait; assumed to be the client's key repeat
-## delay, [constant KeyRouter.REPEAT_DELAY_MS]: the client's own teleport lock is only 120 ms).
+## After an Up-key teleport within the map, a held Up uses no portal for this long, so a two-way portal doesn't send the
+## character straight back (live: there is a wait; assumed to be the client's key repeat delay,
+## [constant KeyRouter.REPEAT_DELAY_MS]: the client's own teleport lock is only 120 ms).
 const IN_MAP_PORTAL_GAP_MS: int = KeyRouter.REPEAT_DELAY_MS
 ## Transfer refusals (field.md "Portals and map transfer" 10).
 const PORTAL_CLOSED: String = "The portal is closed for now."
@@ -426,8 +426,7 @@ func set_physics_overlay(on: bool) -> void:
 ## Loads map [param id], spawns the player at [member spawn_portal] and enters the map on the server (which then
 ## sends its mobs and drops).
 func load_map(id: int) -> void:
-	# A map change ends Picture Mode and the old map's weather, and takes the keyboard from the chat box (the user,
-	# 2026-10-29).
+	# A map change ends Picture Mode and the old map's weather, and takes the keyboard from the chat box.
 	hud.set_picture_mode(false)
 	hud.clear_weather()
 	if hud.status_bar != null and hud.status_bar.chat_input != null:
@@ -644,7 +643,7 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 	else:
 		# Checked on the next update (field.md Portals 4), so a character walking through with Up held is still on
 		# the portal (live CW enters it; the 510 ms flush alone would miss it: accuracy.md P3-07). The sound plays now,
-		# as Up is pressed, not when the request goes out (the user, live 2026-10-27).
+		# as Up is pressed, not when the request goes out (live).
 		if _reserved_portal != portal:
 			_play_portal_sound(portal)
 		_reserved_portal = portal
@@ -789,8 +788,7 @@ func _on_tick() -> void:
 			or hud.is_text_input_focused()
 			or crafting_client != null and crafting_client.is_crafting()
 			or housing_client != null and housing_client.editor != null and housing_client.editor.active
-			# The hidden field's character took the keys too: holding attack in the Cash Shop swung it unseen, its
-			# sound and all (the user, 2026-10-29).
+			# The hidden field's character takes no keys: holding attack in the Cash Shop would swing it unseen.
 			or cash_shop_client != null and cash_shop_client.is_open()
 		)
 		player.tick(elapsed_ms, time_ms, mobs)
@@ -916,7 +914,7 @@ func _add_windows() -> void:
 	hud.get_map_id = func() -> int:
 		return map_id
 	hud.minimap.world_map_requested.connect(hud.toggle_world_map)
-	# An NPC hidden in the map's scene (the user hides unreleased ones in the editor) has no minimap marker.
+	# An NPC hidden in the map's scene (unreleased ones are hidden in the editor) has no minimap marker.
 	hud.minimap.is_npc_hidden = func(template_id: int) -> bool:
 		var found: bool = false
 		for npc: Npc in npcs:
@@ -1069,7 +1067,7 @@ func _on_set_field(message: Dictionary) -> void:
 
 
 ## Closes the portals the character can't see or use now: a house portal without the account's house in its town,
-## a journal portal outside its quest (the user, live 2026-10-28). Again on a house or quest change.
+## a journal portal outside its quest (live). Again on a house or quest change.
 func refresh_portal_gates() -> void:
 	if portals == null or map == null:
 		return
@@ -1130,7 +1128,7 @@ func _on_action_key(id: int, _repeat: bool) -> void:
 		KeyMapData.ACTION_ATTACK:
 			player.request_attack()
 		KeyMapData.ACTION_PICK_UP:
-			# Dead, the key does nothing: SP 4794 sits behind HP > 0 in CW's per-drop path (live, the user 2026-10-27).
+			# Dead, the key does nothing: SP 4794 sits behind HP > 0 in CW's per-drop path (live).
 			if (
 				not player.controller.dead and not player.keys_blocked
 				and not player.is_stunned() and not player.frozen_field
@@ -1442,7 +1440,7 @@ func _receive() -> Array[Dictionary]:
 
 
 ## A portal teleport's BasicEff Teleport flash on the character, as a free effect: above the portals and the
-## character, following it to the landing spot (the user's live clip, 2026-11-02; map-rendering.md 13b).
+## character, following it to the landing spot (a live recording; map-rendering.md 13b).
 func play_teleport_effect() -> void:
 	var effects: SpriteAnimationSetData = Assets.basic_effects()
 	if effects != null:

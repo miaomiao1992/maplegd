@@ -161,8 +161,7 @@ func _show_rows() -> void:
 		(row_node.get_node(^"Level") as UiText).text = str(int(item.info.get("reqLevel", 0)) if item != null else 0)
 
 
-## The hovered row's item tooltip at the cursor, with the equip's own stats (the user, 2026-10-28: live shows the
-## character's real equips here).
+## The hovered row's item tooltip at the cursor, with the equip's own stats (live: the character's real equips).
 func _process(_delta: float) -> void:
 	if tool_tip_layer == null or _layout == null:
 		return

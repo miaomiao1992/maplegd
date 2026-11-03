@@ -629,7 +629,7 @@ func _lay_out_item(name_text: String) -> void:
 	_pet_rows.clear()
 	_flag_rows.clear()
 	if pet == null:
-		# The flags share one line, comma-separated, as an equip's do (the user, live 2026-10-29).
+		# The flags share one line, comma-separated, as an equip's do (live).
 		var flags: Array[String] = []
 		for flag: Array in FLAGS:
 			if int(item.info.get(flag[0], 0)) != 0:

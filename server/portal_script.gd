@@ -20,8 +20,8 @@ func enter() -> void:
 ## Sends the character to map [param map_id], at [param portal_name] (the spawn point when empty).
 func warp(map_id: int, portal_name: String = "") -> void:
 	answered = true
-	# A script portal's own sound, sent by the script as it moves the character (the user, 2026-10-28: the Free
-	# Market's portals play it live).
+	# A script portal's own sound, sent by the script as it moves the character (the Free Market's portals play it
+	# live).
 	session.send_to_client(UserEffectPackets.portal_sound_effect())
 	server.set_field(session, map_id, portal_name)
 

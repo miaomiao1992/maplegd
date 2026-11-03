@@ -1,7 +1,7 @@
 ## Phil, Lith Harbor's cab driver (CW script "npc_101"): a menu of the town guide, the ride and the job guide. Every
-## line, the destinations and fares are CW's (the user's screenshots, 2026-10-30 and 2026-11-02; docs/dialogue/101.md),
-## the Beginner destination menu included. The job guide turns characters under level 10 away (assumed: the level, not
-## the job, as the line says). The ride is [RegularCab]'s with Phil's own lines.
+## line, the destinations and fares are CW's (live screenshots, 2026-10-30 and 2026-11-02; docs/dialogue/101.md), the
+## Beginner destination menu included. The job guide turns characters under level 10 away (assumed: the level, not the
+## job, as the line says). The ride is [RegularCab]'s with Phil's own lines.
 extends RegularCab
 
 const MAIN_MENU: String = (

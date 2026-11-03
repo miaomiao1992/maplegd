@@ -3,9 +3,9 @@
 ## when checked, the mesos and the cooldown), each item finishes after the recipe's ProcessTimeMS (the client asks),
 ## takes its ingredients, fee and additive, gives the result and its crafting EXP, and the next one waits for the
 ## next finish until the count is done. Cancelling (or leaving the map) stops it. Crafted equipment has its base
-## stats; with the catalyst (the additive) checked its stats vary like a dropped item's (the user, from live).
-## Profession EXP fills toward the next level; at the cap of the character's level it stops at 100 % and the rest
-## is lost; the level rises on the next EXP once the character level allows it (cw-systems.md §26, "observed").
+## stats; with the catalyst (the additive) checked its stats vary like a dropped item's (live). Profession EXP fills
+## toward the next level; at the cap of the character's level it stops at 100 % and the rest is lost; the level rises on
+## the next EXP once the character level allows it (cw-systems.md §26, "observed").
 class_name ServerCrafting
 extends RefCounted
 

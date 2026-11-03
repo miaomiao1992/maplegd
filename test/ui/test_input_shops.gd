@@ -170,7 +170,7 @@ func test_dev_tools_pet_name_accepts_only_ascii() -> void:
 
 
 ## Craft All shows the most craftable at once, and while crafting the count box takes no input but keeps its look
-## (editable, so its text isn't grayed; the user, live 2026-10-28).
+## (editable, so its text isn't grayed; live).
 func test_crafting_count_on_craft_all_and_while_crafting() -> void:
 	var window: CraftingWindow = CraftingWindow.create(0)
 	window.mesos = 2000000000
@@ -198,7 +198,7 @@ func test_crafting_count_on_craft_all_and_while_crafting() -> void:
 	assert_eq(edit.mouse_filter, Control.MOUSE_FILTER_STOP)
 
 
-## The recipe list's entries show their item's tooltip; the blue result bar doesn't (the user, live 2026-10-29).
+## The recipe list's entries show their item's tooltip; the blue result bar doesn't (live).
 func test_crafting_entries_show_item_tooltips() -> void:
 	var window: CraftingWindow = CraftingWindow.create(0)
 	window.levels = { Crafting.get_skill(0): 1 }

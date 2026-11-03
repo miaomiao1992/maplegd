@@ -20,7 +20,7 @@ const FADE_IN_MS: float = 1000.0
 const HOLD_MS: float = 6000.0
 const FADE_OUT_MS: float = 1000.0
 ## Where it sits: x W / 2 + 23, y H − 98, a notice higher (its 44 px + 5) per notice already open. The spec has only
-## 5 px (ui.md 31d), but live stacks them above each other (the user, 2026-10-30); the full step is an assumption.
+## 5 px (ui.md 31d), but live stacks them above each other; the full step is an assumption.
 const OFFSET := Vector2(23, -98)
 const STACK_STEP: float = 49.0
 

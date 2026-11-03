@@ -184,7 +184,7 @@ func test_summoned_pet_slot_fill() -> void:
 	assert_false(frame.visible, "no pet out")
 
 
-## Equipment can't be put on during the battle lock (the 5 s after an attack or hit; the user, 2026-10-29).
+## Equipment can't be put on during the battle lock (the 5 s after an attack or hit).
 func test_no_equipping_during_the_battle_lock() -> void:
 	var window: ItemWindow = await _open()
 	var equips: Dictionary = window.inventory.get(ItemData.Tab.EQUIP, { })

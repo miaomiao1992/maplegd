@@ -112,7 +112,7 @@ const DATA_KEYS: Array[String] = [
 	"ap_max_mp",
 ]
 
-## Fame's bounds (the user, 2026-10-30; v83 servers kept it in a short).
+## Fame's bounds (by choice; v83 servers kept it in a short).
 const MIN_FAME: int = -30000
 const MAX_FAME: int = 30000
 
@@ -141,7 +141,7 @@ const MAX_FAME: int = 30000
 @export var hp_mp_ap: int = 0
 @export var ap_max_hp: int = 0
 @export var ap_max_mp: int = 0
-## Fame, kept between [constant MIN_FAME] and [constant MAX_FAME] (the user, 2026-10-30).
+## Fame, kept between [constant MIN_FAME] and [constant MAX_FAME].
 @export var fame: int = 0:
 	set(value):
 		fame = clampi(value, MIN_FAME, MAX_FAME)
@@ -175,7 +175,7 @@ var weapon_attack: int = 0
 ## Worn items whose requirements fail (they add nothing; [method compute]), and a pet equip while its pet is in.
 var unusable_ids: Array[int] = []
 ## Whether a pet is out: its pet equip adds its stats only then; put away, the equip shows red and adds nothing until
-## the pet comes back (the user, live 2026-11-02).
+## the pet comes back (live).
 var pet_out: bool = false
 var attack_power: int = 0
 var magic_attack: int = 0
@@ -234,11 +234,10 @@ func apply_data(data: Dictionary) -> void:
 	mp = int(data.get("mp", mp))
 
 
-## Works out the totals from the equipment worn in [param tabs] (an inventory's tabs: the Equip tab's negative
-## slots, each with its own stats when it has them, and the Deco tab's worn cash items: rings, cash clothes and
-## the pet's equip, whose scrolled speed or jump is the character's too; the user, 2026-10-29), bare hands when no
-## weapon is worn. Both the server and the client keep their totals current this way, so a normal item hidden under
-## a cash cover still counts.
+## Works out the totals from the equipment worn in [param tabs] (an inventory's tabs: the Equip tab's negative slots,
+## each with its own stats when it has them, and the Deco tab's worn cash items: rings, cash clothes and the pet's
+## equip, whose scrolled speed or jump is the character's too), bare hands when no weapon is worn. Both the server and
+## the client keep their totals current this way, so a normal item hidden under a cash cover still counts.
 func compute_worn(tabs: Dictionary) -> void:
 	equip_stats.clear()
 	_flat_bonus.clear()

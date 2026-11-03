@@ -4,11 +4,11 @@
 class_name Inventory
 extends RefCounted
 
-## Slots per tab a new character starts with (Classic World, per the user); the Selective 5-slot Coupon adds 5 to
-## Equip, Use, Set-up or Etc, up to [constant MAX_SLOTS] (items.md "Special consumables" 5).
+## Slots per tab a new character starts with (Classic World); the Selective 5-slot Coupon adds 5 to Equip, Use, Set-up
+## or Etc, up to [constant MAX_SLOTS] (items.md "Special consumables" 5).
 const SLOTS_PER_TAB: int = 30
 const MAX_SLOTS: int = 150
-## The Cash and Deco tabs start with every slot (the user, live 2026-10-28).
+## The Cash and Deco tabs start with every slot (live, 2026-10-28).
 const FULL_TABS: Array[int] = [ItemData.Tab.CASH, ItemData.Tab.DECO]
 
 ## Tab → slot index (1-based; negative for worn equipment) → [item id, count] or [item id, 1, stats]. Empty slots

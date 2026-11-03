@@ -394,7 +394,7 @@ static func get_pad_code(button: int, layer: int) -> int:
 
 
 ## Whether pad [param code] of controller map [param map] is a trigger-layer slot holding Jump drawn gray: Jump
-## already sits on an earlier code (ui.md "Controller" 7e; the user saw it gray in the cross-style quick slot too).
+## already sits on an earlier code (ui.md "Controller" 7e; live, it's gray in the cross-style quick slot too).
 static func is_gray_jump(map: KeyMapData, code: int) -> bool:
 	if code < PAD_LT_LAYER or map.get_binding(code) != [Type.ACTION, ACTION_JUMP]:
 		return false

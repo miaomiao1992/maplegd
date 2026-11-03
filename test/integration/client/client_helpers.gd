@@ -1,5 +1,5 @@
 ## A client-side Field (field/field.gd) on a real CW map, connected to the
-## in-memory ServerHarness (never the user's database), stepped by hand: the
+## in-memory ServerHarness (never the local database), stepped by hand: the
 ## GameClock autoload is paused and each step emits its ticked signal, so one
 ## step is exactly one 30 ms game tick on the client and the server.
 ##

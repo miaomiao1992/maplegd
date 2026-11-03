@@ -52,7 +52,7 @@ static func send_list(session: ClientSession) -> void:
 	session.send_to_client(MailPackets.mail_list(session.character.mail, false))
 
 
-## The whole list with the Mailbox window opened (Fredrick, the Store Banker; the user, live 2026-10-30).
+## The whole list with the Mailbox window opened (Fredrick, the Store Banker; live, 2026-10-30).
 static func open(session: ClientSession) -> void:
 	session.send_to_client(MailPackets.mail_list(session.character.mail, false, true))
 

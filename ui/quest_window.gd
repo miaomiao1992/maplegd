@@ -889,7 +889,7 @@ func _show_info(row: Row) -> void:
 
 
 ## The quest whose detail is open (0 for none): saved as the window's option (uiOpt6), so the next session opens it
-## again (the user, 2026-10-29). Closing the list keeps it; only BtDetail closes it for good.
+## again. Closing the list keeps it; only BtDetail closes it for good.
 func get_saved_option() -> Variant:
 	return info_window.quest.id if info_window.visible and info_window.quest != null else 0
 

@@ -164,8 +164,7 @@ func test_citizenship_footer() -> void:
 			assert_has(UiHelpers.visible_texts(equip), text, "the template's stats stay")
 
 
-## A text box near the window's edge stays inside it, in a scaled layer too (the HUD's; the user, 2026-10-29: the EXP
-## box ran off the right edge).
+## A text box near the window's edge stays inside it, in a scaled layer too (the HUD's).
 func test_text_box_stays_on_screen() -> void:
 	var layer: CanvasLayer = add_child_autofree(CanvasLayer.new())
 	layer.scale = Vector2(2, 2)
@@ -181,7 +180,7 @@ func test_text_box_stays_on_screen() -> void:
 	assert_gte(tip.global_position.x, screen.position.x)
 
 
-## A non-equip item's flags share one comma-separated line (the user, live 2026-10-29: Adventurer's Journal - Page 2).
+## A non-equip item's flags share one comma-separated line (live: Adventurer's Journal - Page 2).
 func test_item_flags_share_a_line() -> void:
 	var tip: ItemToolTip = await _show(ItemToolTip.show_item(Assets.item(2430048), { }, _character["stats"]))
 	var flags: Array = Array(UiHelpers.visible_texts(tip)).filter(
@@ -192,7 +191,7 @@ func test_item_flags_share_a_line() -> void:
 	assert_string_contains(str(flags[0]), ", ")
 
 
-## A ". , : ;" between digits is no break: "1.5x" stays whole (the user, 2026-10-29: Blue Sauna Robe (M)).
+## A ". , : ;" between digits is no break: "1.5x" stays whole.
 func test_wrap_keeps_a_decimal_number_whole() -> void:
 	var font: Font = Assets.ui_font(12)
 	var text: String = "increased by 1.5x"

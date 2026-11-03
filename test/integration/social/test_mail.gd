@@ -151,7 +151,7 @@ func test_mail_dates_follow_the_server_clock() -> void:
 	assert_eq(int(mail["expires"]), 1793030164 + 7 * ServerMail.DAY_SECONDS)
 
 
-## Fredrick, the Store Banker, opens the Mailbox (the user, live 2026-10-30).
+## Fredrick, the Store Banker, opens the Mailbox (live).
 func test_fredrick_opens_the_mailbox() -> void:
 	const FREE_MARKET_ENTRANCE: int = 80002000
 	const FREDRICK: int = 800008

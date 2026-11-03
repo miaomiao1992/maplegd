@@ -4,7 +4,7 @@
 ## (29, 3) with the icon at posIcon (35, 11), the name at posName (81, 3), the count box (93, 31)-(128, 46) between
 ## minus (79, 33) and plus (131, 33), the price right-aligned at posPrice (429, 35). The tail (from the bottom piece's
 ## top): "Final Cost" at (14, 20), leafPointBackgrnd without CW's currency check and label (80, 21) / (105, 21):
-## Maple Points are the clone's only currency (the user's choice), the total right-aligned at (429, 20), "Attention" (8, 43)
+## Maple Points are the clone's only currency (by choice), the total right-aligned at (429, 20), "Attention" (8, 43)
 ## and its text in (8, 59)-(429, 117), the question (9, 127), Buy (233, 154), Gift (301, 154; disabled: no gifting)
 ## and Cancel (369, 154). The texts are the live screenshot's (their StringPool ids aren't known). Its scene
 ## (res://ui/<client>/CashShopCheckout.tscn, made by [method build_extras]) holds one row, copied per commodity.

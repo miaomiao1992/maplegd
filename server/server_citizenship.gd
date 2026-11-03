@@ -126,7 +126,7 @@ static func promote(server: GameServer, session: ClientSession) -> bool:
 	var grade: int = int(record["grade"])
 	if not Citizenship.can_promote(grade, character.stats.level, int(record["contribution"])):
 		return false
-	# The contribution starts again from 0 at the new grade (the user, live 2026-10-29).
+	# The contribution starts again from 0 at the new grade (live, 2026-10-29).
 	set_town(session, town, { "grade": grade + 1, "contribution": 0 })
 	session.send_to_client(UserEffectPackets.citizenship_effect(UserEffectPackets.CITIZENSHIP_GRADE_UP, town, 0))
 	if grade + 1 == Citizenship.MAX_GRADE and server.world != null:

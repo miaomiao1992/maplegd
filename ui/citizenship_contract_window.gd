@@ -445,8 +445,8 @@ func _fill_grade() -> void:
 		group.add_child(value)
 
 
-## The wheel anywhere over the contract scrolls the terms a row a notch (the bar takes the wheel over itself; the user,
-## 2026-10-30: like the NPC dialog, whose wheel scrolls its text from anywhere over it).
+## The wheel anywhere over the contract scrolls the terms a row a notch, like the NPC dialog, whose wheel scrolls its
+## text from anywhere over it (the bar takes the wheel over itself).
 func _gui_input(event: InputEvent) -> void:
 	var wheel := event as InputEventMouseButton
 	if wheel == null or not wheel.pressed or not wheel.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:

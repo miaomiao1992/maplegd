@@ -1,6 +1,6 @@
 ## Chrishrama, Sleepywood's Arcforge master (CW script "chrishrama_602"). Once her apprenticeship (quest 80023) is
-## done, her Arcforge questions menu and its five answers are CW's (the user's live recordings, 2026-10-29;
-## docs/dialogue/602.md); before it she says her String line ([NpcStringTalk], tagged TODO_DIALOG).
+## done, her Arcforge questions menu and its five answers are CW's (live recordings, 2026-10-29; docs/dialogue/602.md);
+## before it she says her String line ([NpcStringTalk], tagged TODO_DIALOG).
 extends NpcStringTalk
 
 const APPRENTICE_QUEST: int = 80023

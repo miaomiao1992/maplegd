@@ -20,7 +20,7 @@ const OBSTACLE_IMPULSE: float = 400.0
 const DEFAULT_MOVE_SIZE: int = 100
 const DEFAULT_MOVE_PERIOD_MS: int = 5000
 ## Obstacle art whose damage the clone sets itself, by art path prefix: the Kerning lasers all hurt for 1, laserV's
-## data value of 10 aside (the user's call, 2026-10-24; field.md Obstacles 8).
+## data value of 10 aside (by choice; field.md Obstacles 8).
 const DAMAGE_OVERRIDES: Dictionary[String, int] = { "laser/laserV": 1 }
 
 ## Object set (WZ "oS"), i.e. the Map/Obj image the animation lives in.

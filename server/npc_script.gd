@@ -174,8 +174,8 @@ func get_mesos() -> int:
 	return session.character.stats.meso
 
 
-## Advances the character to [param job] ([method CharacterGrowth.advance_job]), fully healed (the user's call), and
-## tells the client (a job change plays the JobChanged effect and opens the skill window on the new book there).
+## Advances the character to [param job] ([method CharacterGrowth.advance_job]), fully healed (by choice), and tells the
+## client (a job change plays the JobChanged effect and opens the skill window on the new book there).
 func change_job(job: int) -> void:
 	var stats: CharacterStats = session.character.stats
 	var sp_before: int = int(stats.sp.get(job, 0))
@@ -223,8 +223,8 @@ func give_quest_item(item_id: int, count: int = 1) -> bool:
 
 
 ## Gives (or, negative, takes) [param amount] mesos, with the gray chat line "You have gained mesos (+N)" / "You
-## have lost mesos (-N)" (live, the user 2026-10-28: a cab fare shows it); false (and nothing changes) when the
-## character can't pay or would pass the meso cap ([method ServerCharacter.add_mesos]).
+## have lost mesos (-N)" (live, 2026-10-28: a cab fare shows it); false (and nothing changes) when the character can't
+## pay or would pass the meso cap ([method ServerCharacter.add_mesos]).
 func gain_mesos(amount: int) -> bool:
 	if not session.character.add_mesos(amount):
 		return false
@@ -240,7 +240,7 @@ func get_quest_state(quest_id: int) -> QuestRecords.State:
 
 
 ## Gives [param count] of [param item_id] (equipment as new items), with the gray chat line "X xN earned. (Tab)"
-## (live, the user 2026-10-28); false when it doesn't fit.
+## (live, 2026-10-28); false when it doesn't fit.
 func give_item(item_id: int, count: int = 1) -> bool:
 	if GameServer.give_item(session, item_id, count).is_empty():
 		return false
@@ -248,8 +248,8 @@ func give_item(item_id: int, count: int = 1) -> bool:
 	return true
 
 
-## Takes [param count] of [param item_id], with the gray chat line "X xN has been lost. (Tab)" (live, the user
-## 2026-10-28: handing items to an NPC shows it); false (and nothing taken) when the character has fewer.
+## Takes [param count] of [param item_id], with the gray chat line "X xN has been lost. (Tab)" (live, 2026-10-28:
+## handing items to an NPC shows it); false (and nothing taken) when the character has fewer.
 func take_item(item_id: int, count: int = 1) -> bool:
 	var changed: Dictionary = session.character.inventory.take_item(item_id, count)
 	if changed.is_empty():

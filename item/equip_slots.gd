@@ -183,11 +183,11 @@ static func get_bonus(tabs: Dictionary, excluded: Array) -> Dictionary:
 	return bonus
 
 
-## A new instance's stats from [param info] (the item's "info"): its nonzero stats, each varied by [param random]
-## when given (a drop, a craft) by up to ±(floor(stat / 10) + 1), at most ±[constant VARIANCE_CAP], never below 1;
-## the crit rate ([constant FIXED_KEYS]) stays as it is. MeowDB's stat roll estimator (the user, 2026-10-29), which
-## the reported live rolls fit (docs/research/meowdb-equip-rolls-2026-10-29.json: base-10 HP at ±2); its upgrade
-## slots. [param best]: every stat at the top of its variance (the dev tools' item maker).
+## A new instance's stats from [param info] (the item's "info"): its nonzero stats, each varied by [param random] when
+## given (a drop, a craft) by up to ±(floor(stat / 10) + 1), at most ±[constant VARIANCE_CAP], never below 1; the crit
+## rate ([constant FIXED_KEYS]) stays as it is. MeowDB's stat roll estimator, which the reported live rolls fit
+## (docs/research/meowdb-equip-rolls-2026-10-29.json: base-10 HP at ±2); its upgrade slots. [param best]: every stat at
+## the top of its variance (the dev tools' item maker).
 static func make_stats(info: Dictionary, random: RandomNumberGenerator = null, best: bool = false) -> Dictionary:
 	var stats: Dictionary = { }
 	for key: String in STAT_KEYS:
@@ -195,7 +195,7 @@ static func make_stats(info: Dictionary, random: RandomNumberGenerator = null, b
 		if value > 0 and (random != null or best) and key not in FIXED_KEYS:
 			@warning_ignore("integer_division")
 			var reach: int = mini(value / VARIANCE_STEP + 1, VARIANCE_CAP)
-			# A stat the item has never rolls away: at least 1 (the user, 2026-10-29, as in CW).
+			# A stat the item has never rolls away: at least 1 (as in CW).
 			value = maxi(value + (reach if best else random.randi_range(-reach, reach)), 1)
 		if value != 0:
 			stats[key] = value

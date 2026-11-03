@@ -71,7 +71,7 @@ func test_contribution_goes_to_the_active_town_with_its_effect() -> void:
 	)
 
 
-## Contribution stops at the next grade's requirement until a promotion (the user, live 2026-10-29).
+## Contribution stops at the next grade's requirement until a promotion (live).
 func test_contribution_stops_at_the_grade_maximum() -> void:
 	ServerCitizenship.join(ann, HENESYS)
 	var top: int = Citizenship.get_required_contribution(2)

@@ -488,7 +488,7 @@ func test_the_house_town_cannot_be_left() -> void:
 	assert_eq(ServerCitizenship.get_active_town(owner_session.character), Citizenship.HENESYS, "still Henesys")
 
 
-## The user's case: renouncing the house's town (Henesys) is refused while the house is there, so the house can't be
+## Renouncing the house's town (Henesys) is refused while the house is there, so the house can't be
 ## stranded in a town the character left (where its portal would never show again).
 func test_the_house_town_cannot_be_renounced() -> void:
 	buy_house()

@@ -42,7 +42,7 @@ const KEY_HALF_HEIGHT: int = 50
 const DEFAULT_RANGE: int = 100
 
 ## The Adventurer's Journal portals (The Marks We Leave Behind): each one is there only while its quest is started
-## (the user, live 2026-10-28).
+## (live).
 const JOURNAL_PORTALS: Dictionary[String, int] = {
 	"pt_600005": 600005,
 	"pt_600006": 600006,

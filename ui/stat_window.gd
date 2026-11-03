@@ -313,7 +313,7 @@ func _place_first_time() -> void:
 
 
 ## Shows or hides the Detail page; whether it's open is saved (uiOpt2, the window's option), so it opens that way
-## again next time (live, the user 2026-10-28).
+## again next time (live).
 func toggle_detail() -> void:
 	var detail: Control = get_node(DETAIL)
 	detail.visible = not detail.visible

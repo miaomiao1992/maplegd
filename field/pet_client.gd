@@ -335,7 +335,7 @@ func bind_hud() -> void:
 	)
 	hud.item_window.pet_item_used.connect(use_pet_item)
 	hud.item_window.pet_food_used.connect(feed)
-	# The own Character Info card's pet panel follows the pet while it's open (the user, 2026-10-30).
+	# The own Character Info card's pet panel follows the pet while it's open.
 	pet_changed.connect(refresh_own_card)
 
 

@@ -164,7 +164,7 @@ func test_make_stats_never_goes_below_one() -> void:
 		assert_true(int(stats.get("incSTR", 0)) >= 1, "a +1 stat never rolls away")
 
 
-## MeowDB's estimator (the user, 2026-10-29): ±(floor(stat / 10) + 1) up to ±5, never below 1, the crit rate fixed:
+## MeowDB's estimator (by choice): ±(floor(stat / 10) + 1) up to ±5, never below 1, the crit rate fixed:
 ## Work Gloves keep +1 crit and roll 5-7 W.DEF; 10 HP rolls 8-12; 190 W.DEF at most ±5.
 func test_rolled_stats_keep_at_least_one() -> void:
 	var random := RandomNumberGenerator.new()

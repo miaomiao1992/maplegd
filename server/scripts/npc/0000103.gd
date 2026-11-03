@@ -1,6 +1,6 @@
 ## Jane, in Lith Harbor (CW script "jane_103"; CW moved her potion trades into quests 10002-10005). Before quest 10002
-## is done she says CW's line about her dream (the user's live screenshot, 2026-10-30; docs/dialogue/103.md); after
-## it her String "d1" ([NpcStringTalk], tagged TODO_DIALOG: not recorded yet).
+## is done she says CW's line about her dream (a live screenshot, 2026-10-30; docs/dialogue/103.md); after it her String
+## "d1" ([NpcStringTalk], tagged TODO_DIALOG: not recorded yet).
 extends NpcStringTalk
 
 const DREAM: String = (

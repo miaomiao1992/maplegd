@@ -282,7 +282,7 @@ var tool_tip_layer: Control
 var _tool_tips: Array[ItemToolTip] = []
 var _tool_tip_key: String = ""
 ## The battle lock (a recent attack or hit): equipment can't be put on or taken off meanwhile; it tells the player
-## how long (the field's; the user, 2026-10-29: changing equipment in the 5 s after an attack).
+## how long (the field's; live: changing equipment in the 5 s after an attack).
 var is_battle_locked: Callable = func() -> bool:
 	return false
 ## The equipment window's held worn item as [tab, position] (empty for none) and how to let it go (set by the HUD).
@@ -1089,7 +1089,7 @@ func use_item_id(item_id: int) -> void:
 		ItemData.Tab.CASH:
 			_try_cash_item(slot)
 		_:
-			# Pet food feeds the pet, as a double-click does (the user, 2026-11-02).
+			# Pet food feeds the pet, as a double-click does.
 			if Pets.is_food(item_id):
 				pet_food_used.emit(slot, item_id)
 			elif ScriptItems.is_script_item(Assets.item(item_id)):
@@ -1209,8 +1209,7 @@ func _request(source: int, destination: int, count: int) -> void:
 	if not _can_request():
 		return
 	gate.pending = true
-	# A drop on the field plays no DragEnd: the drop's own DropItem sound is the only one (the user, 2026-10-28: it
-	# played twice).
+	# A drop on the field plays no DragEnd: the drop's own DropItem sound is the only one.
 	move_requested.emit(current_tab, source, destination, count)
 	_let_go()
 

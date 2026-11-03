@@ -139,7 +139,7 @@ func test_a_drop_taken_by_someone_else_leaves_and_frees_itself() -> void:
 
 
 ## The pickup gap counts 30 ms from the last request, not from its answer (drops.md 10): a key repeat right as the
-## answer arrives goes out at once (the user, 2026-10-28: holding the key picked up at about half the repeat rate).
+## answer arrives goes out at once.
 func test_a_pickup_goes_out_as_soon_as_the_last_one_is_answered() -> void:
 	await client.start("Picker", World.HENESYS)
 	var feet := Vector2i(int(client.field.player.controller.x), int(client.field.player.controller.y))

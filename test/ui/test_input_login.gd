@@ -1,5 +1,5 @@
 ## The login screens' text inputs take printable ASCII only (codes 32-126,
-## TextFilter; the user's rule of 2026-10-27), typed and pasted, and keep
+## TextFilter; by choice), typed and pasted, and keep
 ## their length limits: the title's ID and password boxes and the new
 ## character's name box. These pin the intended rule: a failure names the
 ## input that still lets other characters in.

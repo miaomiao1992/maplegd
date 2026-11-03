@@ -1,7 +1,7 @@
 ## Cloy, the Pet Master in Henesys Park (CW script "cloy_219"): a greeting, then a menu of twelve questions about
 ## pets, each answered in a few pages; the last one sells the Pet Ability Transfer Scroll for 250,000 mesos. Every
-## line is CW's (the user's live screenshots, 2026-11-02; docs/dialogue/219.md). Not recorded: what Next on an
-## answer's last page does (the clone ends the chat), and what follows a bought scroll or No (the chat ends).
+## line is CW's (live screenshots, 2026-11-02; docs/dialogue/219.md). Not recorded: what Next on an answer's last page
+## does (the clone ends the chat), and what follows a bought scroll or No (the chat ends).
 extends NpcScript
 
 const TRANSFER_SCROLL: int = 4160000

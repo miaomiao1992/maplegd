@@ -1,7 +1,6 @@
 ## The Hotel Receptionist at the Sleepywood Hotel (CW script "hotel_receptionist_606"): the Regular Sauna for 499
-## mesos, the VIP Sauna for 999. The lines are CW's (the user's live recordings, 2026-10-29; docs/dialogue/606.md),
-## but the too-few-mesos line, which follows Nexon's "hotel1" (OpenMG v12 Scripts/victoria3.s) and is tagged
-## TODO_DIALOG.
+## mesos, the VIP Sauna for 999. The lines are CW's (live recordings, 2026-10-29; docs/dialogue/606.md), but the
+## too-few-mesos line, which follows Nexon's "hotel1" (OpenMG v12 Scripts/victoria3.s) and is tagged TODO_DIALOG.
 extends NpcScript
 
 ## [map, price] per menu item.

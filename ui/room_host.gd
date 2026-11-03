@@ -83,8 +83,7 @@ func show_cash_shop(stage: CashShopStage) -> void:
 			item.visible = false
 	cash_shop_stage = stage
 	# The stage draws into its own view at a whole multiple of its pixels (point-sampled), and that view is stretched
-	# over the window like CW's frame: CW draws 2732x1536 on a 4K screen and stretches it (the user, 2026-10-28:
-	# straight from 1x, smoothed 2.8x, it looked soft).
+	# over the window like CW's frame: CW draws 2732x1536 on a 4K screen and stretches it (live).
 	_cash_shop_view = SubViewportContainer.new()
 	_cash_shop_view.name = "CashShopView"
 	var viewport := SubViewport.new()
@@ -113,8 +112,7 @@ func close_cash_shop() -> void:
 
 
 ## Shows Cash Shop dialog [param dialog] centered over the stage, closing with Esc. It is drawn in the stage's own
-## view, at the stage's whole multiple, so it scales as smoothly as the stage (scaled on its own at 2.8x it came out
-## crunchy at 4K; the user, 2026-10-29).
+## view, at the stage's whole multiple, so it scales as smoothly as the stage.
 func show_cash_shop_dialog(dialog: Control) -> void:
 	if is_instance_valid(_cash_shop_view) and is_instance_valid(cash_shop_stage):
 		var viewport: SubViewport = _cash_shop_view.get_node(^"Viewport")
@@ -129,7 +127,7 @@ func show_cash_shop_dialog(dialog: Control) -> void:
 
 
 ## Centers the Cash Shop stage on the screen (after a resolution change too), filling it: the 1366x768 stage
-## stretches over the window like the world view, whatever the UI size (the user, 2026-10-28), smoothly at a
+## stretches over the window like the world view, whatever the UI size, smoothly at a
 ## fractional scale.
 func place_cash_shop() -> void:
 	if not is_instance_valid(cash_shop_stage) or not is_instance_valid(_cash_shop_view):
@@ -137,7 +135,7 @@ func place_cash_shop() -> void:
 	var stage_scale: Vector2 = get_cash_shop_scale()
 	var window_scale: float = stage_scale.x * _hud.scale.x
 	# The view's pixels per stage pixel: the whole multiple at or above the window's scale, so the view only ever
-	# shrinks a little (3x shrunk to 2.81x at 4K). Drawn at 2x and stretched it looked crunchy (the user, 2026-10-29).
+	# shrinks a little (3x shrunk to 2.81x at 4K).
 	var drawn: int = maxi(ceili(window_scale - 0.0001), 1)
 	var viewport: SubViewport = _cash_shop_view.get_node(^"Viewport")
 	viewport.size = Vector2i(CashShopStage.STAGE_SIZE) * drawn

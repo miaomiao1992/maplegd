@@ -90,7 +90,7 @@ func get_idle(state: int) -> Array[SpriteData]:
 
 
 ## How long after its removal a reactor broken out of [param state] finishes its hit animation (its drops wait
-## for it: the user, live 2026-10-27).
+## for it: live).
 func get_leave_ms(state: int) -> int:
 	var hit: SpriteAnimationData = get_hit(state, 0)
 	var total: int = LEAVE_HIT_MS

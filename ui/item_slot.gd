@@ -165,7 +165,7 @@ static func is_cash(id: int) -> bool:
 
 
 ## Whether item [param id] with [param item_data] shows the Aurora badge: an equip won from the Aurora Mystery
-## Fashion Crate ([constant Crates.AURORA_KEY]; the user, 2026-10-28: the other crates' prizes, dyeable too, don't
+## Fashion Crate ([constant Crates.AURORA_KEY]; the other crates' prizes, dyeable too, don't
 ## show it; ui-drawing.md read it as any bound `colorvar` item, M).
 static func has_aurora_badge(id: int, item_data: Dictionary) -> bool:
 	if id < 1000000 or id >= 2000000:

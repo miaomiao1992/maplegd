@@ -113,7 +113,7 @@ func test_a_portal_request_changes_the_map_after_the_fade() -> void:
 	await wait_process_frames(2)
 	assert_eq(field.data.portals.size(), Assets.map(World.EMPTY_HOUSE).portals.size())
 	assert_not_null(field.player, "the character stands in the new map")
-	# A same-channel change fades in over 150 ms (the user's live recording, 2026-10-29).
+	# A same-channel change fades in over 150 ms (a live recording).
 	assert_eq(field._fade_in_length_ms, Field.MAP_FADE_IN_MS, "the short fade-in")
 	assert_ne(field.map, old_map)
 	assert_false(is_instance_valid(old_map), "the old map is freed")
@@ -240,7 +240,7 @@ func test_field_effects_play_their_animations() -> void:
 	assert_eq(_one_shots(field.hud), on_hud + 1, "the effect screen plays")
 
 
-## Mouse 5 picks up your own character without the pickup armed, and letting go throws it (the user, 2026-10-29).
+## Mouse 5 picks up your own character without the pickup armed, and letting go throws it.
 func test_mouse5_holds_your_own_character() -> void:
 	await client.start("Hero", World.REACTOR_MAP)
 	var tools: DevToolsClient = client.field.dev_tools
@@ -257,7 +257,7 @@ func test_mouse5_holds_your_own_character() -> void:
 	assert_false(bool(tools.get(&"_held_local")), "let go")
 
 
-## Arriving at another map takes the keyboard from the chat box (the user, 2026-10-29).
+## Arriving at another map takes the keyboard from the chat box.
 func test_map_change_closes_the_chat_box() -> void:
 	await client.start("Hero", World.REACTOR_MAP)
 	var chat: ChatInput = client.field.hud.status_bar.chat_input

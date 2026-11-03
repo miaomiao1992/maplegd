@@ -33,9 +33,9 @@ static func make_context(session: ClientSession) -> QuestChecks.Context:
 	return context
 
 
-## Whether The Marks We Leave Behind is open to [param session]'s character (the user, 2026-10-27): its account's
-## beta column is set, and no other character of the account has taken it. A character that already holds one of
-## its records takes it for the account when no one has.
+## Whether The Marks We Leave Behind is open to [param session]'s character (by choice): its account's beta column is
+## set, and no other character of the account has taken it. A character that already holds one of its records takes it
+## for the account when no one has.
 static func is_journal_open(session: ClientSession) -> bool:
 	if not bool(session.account_data.get("beta", false)) or session.character == null:
 		return false
@@ -308,7 +308,7 @@ static func complete(
 		var grade: int = int(ServerCitizenship.get_town(character, town)["grade"])
 		ServerCitizenship.add_contribution(session, Citizenship.get_reward(contribution, grade), town)
 	_give_skills(session, act)
-	# Every completion plays the quest-clear sound (type 15) and no art on the character (live, the user 2026-10-23).
+	# Every completion plays the quest-clear sound (type 15) and no art on the character (live, 2026-10-23).
 	session.send_to_client(UserEffectPackets.quest_clear_effect())
 	session.send_to_client(
 		QuestPackets.quest_result(QuestPackets.SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0)))

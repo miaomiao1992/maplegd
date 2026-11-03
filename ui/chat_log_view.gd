@@ -1,7 +1,7 @@
 ## The expanded chat log window over the status bar's chat strip (decomp/spec/ui.md 48): the strip's
 ## "chatbackgrnd1" stretched over it, then a row per [constant ROW_HEIGHT] px from the top, each line with its type's
 ## background and text color (decomp/spec/ui-drawing.md "Chat") after its "[HH:MM]", and UI/ChatLog.img's "scroll"
-## bar on the right. Long lines wrap onto continuation rows at whole words (CW breaks mid-word; the user's choice).
+## bar on the right. Long lines wrap onto continuation rows at whole words (by choice; CW breaks mid-word).
 ## Measured on live CW screenshots (UI at 2×): GDI Arial 14, rows 16 px (font height + 2) from the window's top,
 ## text 1 px below the row's top; the window spans x 4-570 of the bar and ends at y 4, 65 px tall by default (4
 ## rows); line backgrounds span x 11-551, the time starts at x 13 and the text 3 px after it. A row breaks before a

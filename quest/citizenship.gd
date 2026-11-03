@@ -76,14 +76,14 @@ static func get_required_level(grade: int) -> int:
 	return 5 * grade + 7
 
 
-## The contribution grade [param grade] needs, counted from the last promotion (it resets to 0 then: the user, live
-## 2026-10-29): CW 1.1.0's table ([constant REQUIRED_CONTRIBUTION]; before it, (g + 4) × (250g − 250), + 500 at 10).
+## The contribution grade [param grade] needs, counted from the last promotion (it resets to 0 then: live): CW 1.1.0's
+## table ([constant REQUIRED_CONTRIBUTION]; before it, (g + 4) × (250g − 250), + 500 at 10).
 static func get_required_contribution(grade: int) -> int:
 	return REQUIRED_CONTRIBUTION[clampi(grade, 1, MAX_GRADE) - 1]
 
 
 ## The most contribution a grade-[param grade] citizen can hold: the next grade's requirement (the top grade's own
-## at grade 10); more is lost until a promotion (the user, live 2026-10-29).
+## at grade 10); more is lost until a promotion (live).
 static func get_max_contribution(grade: int) -> int:
 	return get_required_contribution(mini(maxi(grade, 1) + 1, MAX_GRADE))
 

@@ -375,7 +375,7 @@ func test_compute_worn_snapshot_table() -> void:
 	assert_snapshot("life/compute_worn_table", table)
 
 
-## A worn pet equip's scrolled speed is the character's too while its pet is out (Deco tab; the user, 2026-10-29: Red
+## A worn pet equip's scrolled speed is the character's too while its pet is out (Deco tab; Red
 ## Ribbon +20).
 func test_pet_equip_speed_counts() -> void:
 	var stats: CharacterStats = _new_character()
@@ -389,7 +389,7 @@ func test_pet_equip_speed_counts() -> void:
 	assert_eq(stats.total_speed, 100, "gone once taken off")
 
 
-## Fame stays between -30,000 and 30,000 (the user, 2026-10-30).
+## Fame stays between -30,000 and 30,000.
 func test_fame_is_capped() -> void:
 	var stats := CharacterStats.new()
 	stats.fame = 30000
@@ -399,8 +399,7 @@ func test_fame_is_capped() -> void:
 	assert_eq(stats.fame, -30000)
 
 
-## A pet equip adds its stats only while the pet is out; put away, it adds nothing and shows red (unusable; the user,
-## live 2026-11-02).
+## A pet equip adds its stats only while the pet is out; put away, it adds nothing and shows red (unusable; live).
 func test_a_pet_equip_counts_only_with_the_pet_out() -> void:
 	var stats := CharacterStats.new()
 	stats.strength = 4

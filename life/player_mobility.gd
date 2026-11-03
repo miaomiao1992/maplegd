@@ -75,8 +75,8 @@ func try_teleport_skill(skill_id: int, now_ms: int) -> void:
 	var at: Vector2i = _player.controller.get_position()
 	var distance: int = skill.get_value(skill_level, "range")
 	var target: Variant = null
-	# With a horizontal and a vertical key held, up / down wins when it has a landing (the user's choice; CW always
-	# goes horizontally, skills.md 45); a vertical move that would land in place doesn't count.
+	# With a horizontal and a vertical key held, up / down wins when it has a landing (by choice; CW always goes
+	# horizontally, skills.md 45); a vertical move that would land in place doesn't count.
 	if dx != 0 and dy != 0:
 		target = _find_teleport_target(distance, 0, dy)
 		if target != null and (target as Vector2i).y == at.y - 1:

@@ -251,7 +251,7 @@ func _gui_input(event: InputEvent) -> void:
 	if not KeyDrag.is_carrying():
 		# A press on a filled slot picks its binding up; it stays on its key until dropped.
 		var code: int = _get_code_at(button.position)
-		# A locked Jump copy picks up its base button's Jump (the user, live 2026-11-02).
+		# A locked Jump copy picks up its base button's Jump (live).
 		if cross_style and KeyMapData.is_locked_jump(settings.controller, code):
 			code = KeyMapData.get_base_code(code)
 		if code >= 0 and int(_get_map().get_binding(code)[0]) != KeyMapData.Type.NONE:
@@ -357,7 +357,7 @@ func _drop_on_pad(button: int) -> void:
 	var old: Array = pad_map.get_binding(code)
 	pad_map.bindings[code] = carried
 	changes[code] = carried.duplicate()
-	# Jump on a base button also goes on its LT and RT slots (ui.md "Controller" 7f; the user, 2026-11-02).
+	# Jump on a base button also goes on its LT and RT slots (ui.md "Controller" 7f).
 	if pad_layer == 0 and carried == [KeyMapData.Type.ACTION, KeyMapData.ACTION_JUMP]:
 		for copy: int in KeyMapData.put_jump_copies(pad_map, button):
 			changes[copy] = carried.duplicate()
@@ -444,7 +444,7 @@ func _get_trigger_point() -> Vector2:
 	return corner + Vector2(layout.get_vector(TRIGGER_POINT))
 
 
-## Shows the tooltip of the skill or item bound to the slot under [param at] (the user, live 2026-10-30), at the
+## Shows the tooltip of the skill or item bound to the slot under [param at] (live), at the
 ## cursor; nothing while carrying a binding.
 func _update_tool_tip(at: Vector2) -> void:
 	var code: int = _get_code_at(at)

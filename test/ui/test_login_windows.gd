@@ -1,9 +1,9 @@
 ## The login screens' windows (login/*.gd on ui/cw/Login*.tscn): the frame
 ## per step, the title sign-in (its saved-ID box and check masked: they come
-## from the user's own user://login.cfg), the world list, character select
+## from the local user://login.cfg), the world list, character select
 ## with two characters, character creation (seeded rolls), and the notices.
 ## The login stage itself is not run: its _ready opens a connection
-## (LocalConnection.open_login() on the user's local.db).
+## (LocalConnection.open_login() on local.db).
 extends "res://test/fixtures/cw_test.gd"
 
 const UiHelpers: GDScript = preload("res://test/ui/ui_helpers.gd")

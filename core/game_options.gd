@@ -2,7 +2,7 @@
 ## ConfigFile ([constant CONFIG_PATH]) like the client's local settings. The social toggles are per character (their
 ## own section). Values are the client's raw ones (a volume 0-19, a skill opacity 0-80 / 0-100, the HP / MP warning
 ## 0-19, …). [method apply] pushes the ones other systems read (the volumes into [Sfx], the resolution into the
-## screen scaler). The graphic quality and memory options aren't kept (the user's call).
+## screen scaler). The graphic quality and memory options aren't kept (by choice).
 class_name GameOptions
 extends RefCounted
 
@@ -41,7 +41,7 @@ const MUTE_BGM: StringName = &"mute_bgm"
 const MUTE_SE: StringName = &"mute_se"
 const MUTE_MOB: StringName = &"mute_mob"
 const MUTE_SKILL: StringName = &"mute_skill"
-## Clone-only: the game is silent while its window isn't focused (the user, 2026-10-27; Options' Sound tab).
+## Clone-only: the game is silent while its window isn't focused (Options' Sound tab).
 const MUTE_UNFOCUSED: StringName = &"mute_unfocused"
 # Game.
 const MOB_INFO: StringName = &"mob_info"
@@ -107,7 +107,7 @@ const DEFAULTS: Dictionary[String, Array] = {
 	SHOT_COUNT: [5, 2, 10],
 	SHOT_AUTO: [1, 0, 1],
 	LANGUAGE: [0, 0, 0],
-	# Clone-only: Discord Rich Presence, off by default (the user, 2026-10-25; Options' Social tab).
+	# Clone-only: Discord Rich Presence, off by default (Options' Social tab).
 	DISCORD_PRESENCE: [0, 0, 1],
 	# Controller.
 	CONTROLLER: [0, 0, 1],
@@ -192,14 +192,14 @@ func apply_display() -> void:
 	var ui_size_changed: bool = ui_size != ScreenResolution.ui_size
 	ScreenResolution.ui_size = ui_size
 	# The window mode first: the scaler fits the window (or the screen) to the mode it finds.
-	# Exclusive: Windows' multi-window full screen can leave the taskbar over the game (the user, 2026-10-27).
+	# Exclusive: Windows' multi-window full screen can leave the taskbar over the game.
 	var mode: Window.Mode = Window.MODE_EXCLUSIVE_FULLSCREEN if is_on(FULLSCREEN) else Window.MODE_WINDOWED
 	var mode_changed: bool = tree.root.mode != mode
 	if mode_changed:
 		tree.root.mode = mode
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(tree.root)
 	# Leaving full screen, Windows restores the old window rectangle a moment later, over the size just set: the
-	# window is fitted again once that's done (the user, 2026-10-28: a windowed resolution stayed full screen).
+	# window is fitted again once that's done.
 	if mode_changed and mode == Window.MODE_WINDOWED and scaler != null:
 		scaler.refit_window_later()
 	if (
@@ -211,7 +211,7 @@ func apply_display() -> void:
 	):
 		scaler.set_resolution(resolution)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if is_on(VSYNC) else DisplayServer.VSYNC_DISABLED)
-	# A driver can ignore V-Sync (the user saw ~1800 FPS with it on): the monitor's refresh rate caps the frames too.
+	# A driver can ignore V-Sync: the monitor's refresh rate caps the frames too.
 	var refresh: float = DisplayServer.screen_get_refresh_rate()
 	Engine.max_fps = roundi(refresh) if is_on(VSYNC) and refresh > 0.0 else 0
 

@@ -49,7 +49,7 @@ func _next(session: ClientSession) -> void:
 	harness.step(session)
 
 
-## The trail (the user's live recordings, 2026-10-29): reading page 1 to its last Next completes The First Mark,
+## The trail (live recordings): reading page 1 to its last Next completes The First Mark,
 ## whose portal then swaps page 1 for page 2 once, as its "OBTAINED!" page shows.
 func test_reading_a_page_then_its_portal() -> void:
 	var session: ClientSession = _join("Trail", { "beta": true })

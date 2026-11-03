@@ -218,8 +218,7 @@ func test_a_cooldown_blocks_starting_until_it_ends() -> void:
 	assert_eq(code_of(start()), Crafting.SUCCESS)
 
 
-## The dev tools' "craft anywhere" switch skips the tool check (the user, 2026-10-28; the harness's local session
-## is an admin).
+## The dev tools' "craft anywhere" switch skips the tool check (the harness's local session is an admin).
 func test_craft_anywhere_skips_the_tool() -> void:
 	crafter.character.stats.skills[SMITHING_SKILL] = 1
 	Social.give(crafter, ORE, 10)
@@ -228,7 +227,7 @@ func test_craft_anywhere_skips_the_tool() -> void:
 	assert_eq(code_of(start()), Crafting.SUCCESS, "away from any tool")
 
 
-## The dev tools' instant crafts finish every item of the count at once, with the start (the user, 2026-10-28).
+## The dev tools' instant crafts finish every item of the count at once, with the start.
 func test_instant_craft_finishes_the_whole_count_at_once() -> void:
 	crafter.character.stats.skills[SMITHING_SKILL] = 1
 	crafter.character.dev.craft_anywhere = true

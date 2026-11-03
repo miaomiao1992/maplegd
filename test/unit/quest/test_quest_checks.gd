@@ -317,7 +317,7 @@ func test_quests_1200_to_1399_are_excluded() -> void:
 	assert_false(QuestChecks.is_excluded(1400))
 
 
-## Every "[Event]" quest but the permanent ones is skipped, whatever its date window (the user, 2026-10-28).
+## Every "[Event]" quest but the permanent ones is skipped, whatever its date window (by choice).
 func test_skipped_events_are_excluded() -> void:
 	for quest_id: int in [500010, 500011, 600000, 600002, 500005, 500006, 500009]:
 		assert_true(QuestChecks.is_excluded(quest_id), "%d is skipped" % quest_id)

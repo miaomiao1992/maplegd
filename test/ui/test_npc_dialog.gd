@@ -122,7 +122,7 @@ func test_the_player_speaks_with_param_0x10() -> void:
 
 
 ## A word split across runs ("#t…#" then "...", "#b…#k" then ",") breaks whole: the start of the word goes to the
-## next line with the rest (the user's choice, 2026-10-29).
+## next line with the rest (by choice).
 func test_a_word_across_runs_breaks_whole() -> void:
 	for text: String in [
 		"You're back... and with the pieces of #t4031007#... Thank you so much.",
@@ -173,7 +173,7 @@ func test_the_speaker_on_the_right() -> void:
 
 
 ## Text just past 240 px (less than two 8-px steps over) grows the dialog instead of cutting its last row; more
-## gets the scroll bar at 240 (the user, 2026-10-29: Rina's menu with "Looking for the Red Cape" lost its row).
+## gets the scroll bar at 240.
 func test_text_just_past_the_limit_grows_the_dialog() -> void:
 	var npc: NpcData = Assets.npc(201)
 	var header: String = str(npc.dialog_lines.get("d0", "")) + QuestDialogs.TURN_IN_HEADER
@@ -199,7 +199,7 @@ func test_text_just_past_the_limit_grows_the_dialog() -> void:
 
 
 ## Left / Right step through the buttons in the order the client makes them, not by x, wrapping (npcs.md Script
-## dialogs 8; the user, live 2026-11-02).
+## dialogs 8; live).
 func test_arrow_keys_follow_the_creation_order() -> void:
 	var cases: Array = [
 		[NpcDialogs.SAY, { "next": true }, ["Next", "Close"]],

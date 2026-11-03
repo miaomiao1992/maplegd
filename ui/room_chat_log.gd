@@ -11,7 +11,7 @@ const FONT_SIZE: int = 12
 var line_pitch: float = 14.0
 var wrap_prefix: String = "    "
 ## Whether a wrapped row breaks after its last space instead of at the last fitting character (CW breaks mid-word;
-## the clone keeps words whole by the user's choice).
+## the clone keeps words whole by choice).
 var wrap_words: bool = true
 ## Every line: [text, color].
 var _lines: Array[Array] = []

@@ -1,8 +1,7 @@
 ## The Sleepywood Regular Cab (CW script "cab_sleepywood_600"), new in CW; see [RegularCab]. Its destinations, fares
-## and lines are CW's (the user's live recording, 2026-10-29, and screenshot, 2026-10-30; docs/dialogue/600.md):
-## Henesys, Ellinia, Kerning City and Perion, 2,500 mesos each, listed in the default gray with grouped fares unlike
-## the town cabs. The Beginner menu wasn't recorded (still a stand-in); the too-few-mesos line is assumed to be the
-## town cabs'.
+## and lines are CW's (a live recording, 2026-10-29, and a screenshot, 2026-10-30; docs/dialogue/600.md): Henesys,
+## Ellinia, Kerning City and Perion, 2,500 mesos each, listed in the default gray with grouped fares unlike the town
+## cabs. The Beginner menu wasn't recorded (still a stand-in); the too-few-mesos line is assumed to be the town cabs'.
 extends RegularCab
 
 

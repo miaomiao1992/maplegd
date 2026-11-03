@@ -77,7 +77,7 @@ func _apply_overrides() -> void:
 
 
 ## F8: opens or closes the window (admins only, in the game).
-## Whether the dev tools window shows: gameplay keys are off meanwhile (the user, 2026-10-27; F8 still closes it).
+## Whether the dev tools window shows: gameplay keys are off meanwhile (F8 still closes it).
 func is_open() -> bool:
 	return window != null and window.visible
 
@@ -192,7 +192,7 @@ func set_debug_info(on: bool) -> void:
 
 ## Mouse 4 toggles the mob vacuum; with the pickup armed, a left press on a character grabs it and the release
 ## throws it. Mouse 5 does the same without the pickup armed, grabbing your own character when no one is under the
-## cursor (the user, 2026-10-29). True when the event was used.
+## cursor. True when the event was used.
 func handle_input(event: InputEvent) -> bool:
 	if not admin:
 		return false
@@ -229,8 +229,8 @@ func set_vacuum(on: bool) -> void:
 	send(DevPackets.dev(DevPackets.VACUUM, { "on": on }))
 
 
-## The vacuum lets go: every mob it held lands on the floor below the cursor, so walkers walk again (the user,
-## 2026-10-27); a flyer stays where it is.
+## The vacuum lets go: every mob it held lands on the floor below the cursor, so walkers walk again; a flyer stays where
+## it is.
 func _drop_vacuumed() -> void:
 	for mob: Mob in field.mobs:
 		if not mob.controlled or mob.controller == null or mob.is_dead() or mob.controller.foothold != null:

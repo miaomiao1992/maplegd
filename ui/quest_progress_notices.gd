@@ -97,7 +97,7 @@ func _show(key: String, is_mob: bool, line: String, icon_texture: Texture2D) -> 
 	var icon: TextureRect = slot.get_node(^"Group/Icon")
 	var text: UiText = slot.get_node(^"Group/Text")
 	# Loaded here: the HUD is made before the field picks its asset root.
-	# Antialiased: a live recording shows smoothed edges (the user, 2026-10-27).
+	# Antialiased: a live recording shows smoothed edges.
 	text.font = Assets.ui_font(FONT_SIZE, true, "arial", true)
 	text.text = line
 	icon.texture = icon_texture

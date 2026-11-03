@@ -316,7 +316,7 @@ func toggle_stat_window() -> void:
 
 ## Shows the Beauty Album beside the Equipment window (its subWndMargin (2, 0) to the right; items.md 10, M), as part
 ## of it, like the card's citizenship panel: it moves with it, and closing the Equipment window (Esc included, one
-## press) closes it too (the user, 2026-10-30).
+## press) closes it too.
 func show_beauty_album(window: BeautyAlbumWindow) -> void:
 	window.tool_tip_layer = _popups
 	if equipment_window == null:
@@ -408,7 +408,7 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		)
 		character_info_window.citizenship_requested.connect(show_citizenship_info)
 		WindowPlacement.register(character_info_window)
-		# Opening it plays no sound (live, the user 2026-10-28).
+		# Opening it plays no sound (live).
 		_hud.escape_stack.track(
 			character_info_window,
 			func() -> void:
@@ -425,8 +425,8 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 
 
 ## Opens the citizenship window for the Character Info window's character: part of the card, 317 px right of it and
-## top-aligned where the item list goes (measured; it moves with the card and replaces the item list; the user,
-## 2026-10-29). Esc closes the card with it, in one press.
+## top-aligned where the item list goes (measured; it moves with the card and replaces the item list).
+## Esc closes the card with it, in one press.
 func show_citizenship_info() -> void:
 	if citizenship_info_window == null:
 		citizenship_info_window = CitizenshipInfoWindow.create()

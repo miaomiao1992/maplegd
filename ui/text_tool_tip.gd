@@ -87,7 +87,7 @@ func show_box(text: String, at: Vector2, margin: float = DEFAULT_MARGIN) -> void
 
 
 ## Puts the box at [param at] + [param offset] (canvas coordinates). Being top-level, it skips its parents' scale, so
-## it takes it back: inside the Cash Shop's view, drawn at 3x, it came out a third of its size (the user, 2026-10-29).
+## it takes it back: inside the Cash Shop's view, drawn at 3x, it would come out a third of its size.
 func _place(at: Vector2, offset: Vector2) -> void:
 	var parent := get_parent() as CanvasItem
 	scale = parent.get_global_transform().get_scale() if parent != null else Vector2.ONE

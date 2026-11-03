@@ -22,7 +22,7 @@ static var _saved_ui_size: ScreenResolution.UiSize
 
 
 ## Points [GameOptions] and the quest helper's saves at temporary files (never
-## the user's options.cfg or quest_helper.cfg) and drops the loaded options, so
+## the real options.cfg or quest_helper.cfg) and drops the loaded options, so
 ## the windows read the defaults; pins the resolution to [constant RESOLUTION]
 ## at the default UI size.
 static func redirect_options() -> void:

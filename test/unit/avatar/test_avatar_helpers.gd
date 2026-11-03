@@ -181,7 +181,7 @@ func test_face_expression_runs_its_length_then_rests() -> void:
 
 
 ## A one-pass expression (duration −1) lasts FaceExpression.ONE_PASS_MS: CW's faces carry no delays, and live
-## emotes last 5 s (the user, 2026-10-27).
+## emotes last 5 s.
 func test_face_expression_default_length_is_one_pass() -> void:
 	seed(7)
 	var face: AvatarPartData = Assets.avatar_part("Face", FACE_ID)

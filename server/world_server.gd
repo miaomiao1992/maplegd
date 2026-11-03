@@ -5,7 +5,7 @@
 class_name WorldServer
 extends RefCounted
 
-## Live CW's one world: Windia (id 80, the only world with its own button art), 40 channels (the user's screenshots
+## Live CW's one world: Windia (id 80, the only world with its own button art), 40 channels (live screenshots,
 ## 2026-10-23). The in-process world (offline play) has fewer.
 const DEFAULT_ID: int = 80
 const DEFAULT_NAME: String = "Windia"
@@ -175,8 +175,8 @@ func change_channel(session: ClientSession, target: int) -> void:
 		return
 	var character: ServerCharacter = session.character
 	var map_id: int = session.field.map_id if session.field != null else character.map_id
-	# Live CW lands the character at the nearest spawn point (the user, 2026-10-24); spawn points mostly share the
-	# name "sp", so its position goes as the chase.
+	# Live CW lands the character at the nearest spawn point; spawn points mostly share the name "sp", so its position
+	# goes as the chase.
 	var spawn: PortalData = from.get_nearest_spawn_point(session)
 	var landing := Vector2i(spawn.x, spawn.y) if spawn != null else Vector2i(character.x, character.y)
 	# A migration isn't a disconnect: the party keeps the member online and its leader.

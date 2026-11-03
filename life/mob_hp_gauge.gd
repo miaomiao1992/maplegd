@@ -65,7 +65,7 @@ func is_alive() -> bool:
 
 
 ## Shows an indicator of [param value] percent received at [param now_ms] at once: the gauge follows every HP change
-## (the user, 2026-10-28: live doesn't space them out; mobs.md 14 reads them queued 500 ms apart).
+## (live doesn't space them out; mobs.md 14 reads them queued 500 ms apart).
 func add_indicator(value: int, now_ms: int) -> void:
 	_queue.append([now_ms, clampi(value, 0, 100)])
 

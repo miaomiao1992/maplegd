@@ -10,7 +10,7 @@
 ## CW measures the parallax from the view center the back was built at (decomp/spec/map-rendering.md 8); the
 ## clone takes that as 0 (the RE's recommendation, pending a live check), which is v83's absolute form.
 ## Frame 0's motion keys ("moveType" ...) move the back like an object's (map-rendering.md 3): the Florina Beach and
-## login birds bob up and down (the user, live 2026-10-30).
+## login birds bob up and down (live).
 class_name MapBackground
 extends Node2D
 

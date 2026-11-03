@@ -1,8 +1,8 @@
 ## Shanks, the ship to Victoria Island at Southperry (CW script "npc_15"): 150 mesos (CW's fare, as his lines say)
 ## to Lith Harbor at "maple00". The question, the No line, the fare page and the paid and too-few-mesos pages are CW's
-## (the user's live screenshots, 2026-11-02; docs/dialogue/15.md): Back on the last two goes to the fare page, and the
-## fare is taken on the last Next. The level 7 check and its line are still Nexon's "begin7" (OpenMG v12
-## Scripts/mapleIsland.s, translated; tagged TODO_DIALOG: not recorded).
+## (live screenshots, 2026-11-02; docs/dialogue/15.md): Back on the last two goes to the fare page, and the fare is
+## taken on the last Next. The level 7 check and its line are still Nexon's "begin7" (OpenMG v12 Scripts/mapleIsland.s,
+## translated; tagged TODO_DIALOG: not recorded).
 extends NpcScript
 
 const LITH_HARBOR: int = 10000000

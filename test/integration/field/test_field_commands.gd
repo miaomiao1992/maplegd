@@ -95,7 +95,7 @@ func test_goto_a_place_or_a_list() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	var went: Dictionary = Harness.first_op(_run(admin, "/goto lith harbor"), Packet.SET_FIELD)
 	assert_eq(int(went["map_id"]), 10000000)
-	# At a random spawn point (the user, 2026-10-29).
+	# At a random spawn point.
 	assert_eq(Assets.map_data(10000000).portals[int(went["portal_id"])].portal_name, "sp")
 	for spelling: String in ["sleepy", "sleepywood"]:
 		var sleepy: Dictionary = Harness.first_op(_run(admin, "/goto " + spelling), Packet.SET_FIELD)
@@ -261,7 +261,7 @@ func test_dev_spawn_and_item() -> void:
 	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 1302000, "count": 2, "drop": true }))
 	harness.step(admin)
 	assert_eq(admin.field.drops.size(), 2, "equips one per piece, dropped")
-	# An equip comes unrolled, with the template's stats (the user, 2026-10-29).
+	# An equip comes unrolled, with the template's stats.
 	harness.send(admin, DevPackets.dev(DevPackets.ITEM, { "item_id": 1302000, "count": 1 }))
 	harness.step(admin)
 	var made: Dictionary = (admin.character.inventory.tabs[ItemData.Tab.EQUIP] as Dictionary).values()[0][2]

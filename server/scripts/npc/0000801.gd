@@ -1,6 +1,6 @@
 ## Pison, the tour guide at Florina Beach (CW script "pison_801"): back to where Pason picked the character up (Lith
-## Harbor when unknown), at "set00" there. The menu, its two options and every line are CW's (the user's live
-## screenshots, 2026-10-30; docs/dialogue/801.md).
+## Harbor when unknown), at "set00" there. The menu, its two options and every line are CW's (live screenshots,
+## 2026-10-30; docs/dialogue/801.md).
 extends NpcScript
 
 const FLORINA_BEACH: int = 10007000

@@ -734,10 +734,10 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 		var chair_hp: int = _get_chair_recovery(character, "recoveryHP")
 		stats.hp = mini(stats.hp + int(HP_REGEN_AMOUNT * rate) + chair_hp, character.get_max_hp())
 		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["hp"])))
-		# Live CW shows the healed amount as a blue number over the character (seen by the user, 2026-10-23).
+		# Live CW shows the healed amount as a blue number over the character.
 		session.send_to_client(UserEffectPackets.user_effect_heal(stats.hp - before))
 		return
-	# MP regenerates only once HP is full (live, user 2026-10-23: while both are short, only HP recovers; then +3 MP
+	# MP regenerates only once HP is full (live, 2026-10-23: while both are short, only HP recovers; then +3 MP
 	# every 10 s, with no number shown).
 	if stats.mp >= character.get_max_mp() or stats.hp < character.get_max_hp():
 		return
@@ -876,8 +876,8 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 	reports.send_state(session)
 	# Whether the dev tools are open to it, and its switches.
 	ServerDevTools.send_state(session)
-	# The welcome line, on login only: not after a channel change or the Cash Shop (the user's live capture
-	# 2026-10-29_20-47-22; the user, 2026-10-30).
+	# The welcome line, on login only: not after a channel change or the Cash Shop (a live capture,
+	# 2026-10-29_20-47-22).
 	if session.welcome_pending:
 		session.welcome_pending = false
 		session.send_to_client(ChatPackets.chat_line(WELCOME_LINE, ChatType.YELLOW))
@@ -1061,8 +1061,7 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 					ServerPassives.on_avoid(self, session)
 				return
 			session.character.last_active_ms = now_ms
-			# A hit closes a player shop: the owner's shop closes, a visitor is put out of it (live, the user's test
-			# 2026-10-26).
+			# A hit closes a player shop: the owner's shop closes, a visitor is put out of it (live, 2026-10-26).
 			player_shops.leave(session)
 			var alive: bool = session.character.stats.hp > 0
 			var changed: Array[String] = session.character.take_damage(int(message.get("damage", 0)))

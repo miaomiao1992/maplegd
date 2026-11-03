@@ -1,6 +1,6 @@
 ## The Fourth Mark, the end (CW script "q600008e"): Mong from Kong sells the fifth page for 10 mesos, taking the
-## fourth. A permanent event quest (docs/roadmap/features.md §18); the lines are the user's live recordings
-## (2026-10-29, [AdventurerJournal]) but the too-few-mesos and full-inventory ones (TODO_DIALOG).
+## fourth. A permanent event quest (docs/roadmap/features.md §18); the lines are from live recordings (2026-10-29,
+## [AdventurerJournal]) but the too-few-mesos and full-inventory ones (TODO_DIALOG).
 extends EventQuestScript
 
 const PRICE: int = 10

@@ -131,7 +131,7 @@ func test_a_film_opens_a_slot_until_the_tab_is_full() -> void:
 	assert_eq(int(album_request(BeautyAlbum.FILM, 0, 29)["result"]), BeautyAlbum.NO_ITEM)
 
 
-## Films aren't held by the album's 3 s gap: two in a row both open a slot (the user, 2026-10-30).
+## Films aren't held by the album's 3 s gap: two in a row both open a slot.
 func test_films_in_a_row_both_open_a_slot() -> void:
 	var slot: int = Social.give(styler, 5553000, 2)
 	harness.send(styler, BeautyAlbumPackets.beauty_album(BeautyAlbum.FILM, 0, slot))
@@ -141,7 +141,7 @@ func test_films_in_a_row_both_open_a_slot() -> void:
 	assert_eq(int(ServerBeautyAlbum.get_album(styler.character)["0"]["open"]), 5)
 
 
-## A film's description shows its tab's open slots in place of "%d" (the user, 2026-10-30).
+## A film's description shows its tab's open slots in place of "%d".
 func test_a_film_description_shows_the_open_slots() -> void:
 	BeautyAlbum.remember_open_counts({ "0": { "open": 7 } })
 	assert_eq(BeautyAlbum.fill_film_text(5553000, "(currently: %d slots)"), "(currently: 7 slots)")

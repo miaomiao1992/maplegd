@@ -63,8 +63,7 @@ func note(changed_tab: int, before: Dictionary, after: Dictionary, changed: Arra
 	clear()
 
 
-## How many of [param id] the tab holds, worn ones included: taking an equip off or swapping one gains nothing
-## (the user, 2026-10-29).
+## How many of [param id] the tab holds, worn ones included: taking an equip off or swapping one gains nothing.
 static func _total(slots: Dictionary, id: int) -> int:
 	var total: int = 0
 	for at: int in slots:

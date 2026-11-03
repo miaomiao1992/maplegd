@@ -1,5 +1,5 @@
 ## The social windows' text inputs take printable ASCII only (codes 32-126,
-## TextFilter; the user's rule of 2026-10-27), typed and pasted, within their
+## TextFilter; by choice), typed and pasted, within their
 ## limits: the buddy dialog's edits (add, memo, blacklist), the buddy group
 ## panel's name, the MapleChat input and the trade window's chat. These pin
 ## the intended rule: a failure names the input that still lets other

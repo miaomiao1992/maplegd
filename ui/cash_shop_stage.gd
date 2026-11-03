@@ -18,7 +18,7 @@
 ## - the Cash Inventory (the account's locker; 2 rows, sorted Newest / NameDesc / NameAsc, searched by name) and the
 ##   Item Inventory (the Cash and Deco tabs, 3 rows, in slot order) as [CashShopItemGrid]s at their list_lt, with
 ##   moveToInven / destroy (asking SP 540) / moveToLocker, disabled while nothing is selected; a double-click moves the
-##   item to the other panel, with no confirmation and no dragging (live, the user 2026-10-25; the image's askMove art
+##   item to the other panel, with no confirmation and no dragging (live 2026-10-25; the image's askMove art
 ##   is unused); the locker shows a count only above 1, the inventory every stackable's (live 2026-10-25_20-47-52);
 ## - the preview: the job (#1368B8) and name (black) centered on jobName / charName (Arial 12), the character
 ##   standing with its feet at (319, 244) and its pet by it at (399, 241) under its kind's name (live; M).
@@ -29,8 +29,8 @@
 ##   brings back your own look and pet, takeoff leaves only the hair and face (no pet), buyall buys the tried
 ##   commodities (more than 5: SP 6007 and the first 5; one: its Buy; more: the cart's check-out).
 ##   The pet (your summoned one, or a tried pet) shows with petOn (a click hides it and shows petOff; no pet: petOff
-##   disabled); a pet picked to try says "Hello!" (SP 3009) once, over itself (your own pet on entering doesn't:
-##   the user, 2026-10-29). preview_back opens the picker (layer:preview_back
+##   disabled); a pet picked to try says "Hello!" (SP 3009) once, over itself (your own pet on entering doesn't).
+##   preview_back opens the picker (layer:preview_back
 ##   and its 5 buttons; a pick shows layer:preview_backN, index 0 each visit); zoom (while the picker is closed)
 ##   opens layer:zoom_frame with zoomIn / zoomOut, a 2× magnify of the head (head point − magOffset (0, 26)). The
 ##   chat box (chatinput, Enter or "chat") puts a balloon over the character for 5 s in its own style, local only.
@@ -778,7 +778,7 @@ func _show_inventory() -> void:
 
 
 ## The panel's "No items found." cover (the icon and its text at noResultText), the slot art hidden: only for a
-## search that matches nothing. An empty panel still shows its slots (the user, live 2026-10-27).
+## search that matches nothing. An empty panel still shows its slots (live).
 func _show_no_result(group: Control, empty: bool) -> void:
 	var filter: LineEdit = group.get_node_or_null(^"Search") as LineEdit
 	empty = empty and filter != null and not filter.text.strip_edges().is_empty()
@@ -1352,7 +1352,7 @@ func set_points(new_points: int) -> void:
 		(get_node(CONTEXT).get_node(^"Points") as UiText).text = TextFormat.group_digits(points)
 
 
-## Shows the character's mesos in the context bar's "Mesos" box (the user's node, 2026-10-29).
+## Shows the character's mesos in the context bar's "Mesos" box.
 func set_mesos(mesos: int) -> void:
 	var shown := get_node_or_null(^"context/Mesos") as UiText
 	if shown != null:
@@ -1595,7 +1595,7 @@ func _toggle_cart(sn: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		# The wheel flips the catalog's pages, without a sound (the user, live 2026-10-29); the locker and inventory
+		# The wheel flips the catalog's pages, without a sound (live); the locker and inventory
 		# lists take their own wheel first.
 		var step: int = 1 if click.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
 		var flipped: int = clampi(page + step, 0, get_page_count() - 1)

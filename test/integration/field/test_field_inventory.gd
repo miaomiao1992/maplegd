@@ -280,7 +280,7 @@ func test_seeded_scroll_outcomes() -> void:
 	assert_true(Scrolls.Result.DESTROYED not in outcomes, "no cursed rate: never destroyed")
 
 
-## Rings go in any of the four ring slots: two different rings are worn side by side (the user, 2026-10-29).
+## Rings go in any of the four ring slots: two different rings are worn side by side.
 func test_two_rings_wear_side_by_side() -> void:
 	var session: ClientSession = harness.join("Ringer", Helpers.HENESYS)
 	var deco: int = ItemData.Tab.DECO

@@ -15,7 +15,7 @@ extends Node
 ## The Discord application id (Developer Portal → the app → General Information). Empty turns presence off.
 const APP_ID: String = "1563494125100339200"
 ## The player's choice: the Options Social tab's "Discord" check ([constant GameOptions.DISCORD_PRESENCE]), off by
-## default (the user, 2026-10-25); a change turns presence on or off at once. Off until the options are loaded.
+## default (a clone addition); a change turns presence on or off at once. Off until the options are loaded.
 const OPTION_KEY: StringName = GameOptions.DISCORD_PRESENCE
 const MIN_SEND_INTERVAL_S: float = 4.0
 const SETTLE_S: float = 0.5

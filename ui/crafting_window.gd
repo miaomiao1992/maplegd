@@ -312,7 +312,7 @@ func refresh() -> void:
 
 
 ## While crafting the count box takes no clicks or keys but keeps its look: an uneditable LineEdit grays its text,
-## live's box stays black (the user, live 2026-10-28).
+## live's box stays black (live).
 func _lock_count(locked: bool) -> void:
 	if locked and _count_edit.has_focus():
 		_count_edit.release_focus()
@@ -329,7 +329,7 @@ func _build_tabs(layout: UiLayoutData, content: Control) -> void:
 	var tabs: Control = _add_group(content, "Tabs")
 	tabs.position = Vector2(layout.get_vector("tab:category/lt"))
 	# Each tab clicks over its 88 px of the strip (tab:category/lt to rb), its looks bottom-aligned to TAB_BOTTOM;
-	# switching plays the tab sound (live, the user 2026-10-28).
+	# switching plays the tab sound (live).
 	var strip_height: float = layout.get_vector("tab:category/rb").y - tabs.position.y
 	for index: int in Crafting.PROFESSION_NAMES.size():
 		var tab := UiTab.new()
@@ -441,8 +441,7 @@ func _make_count_edit(layout: UiLayoutData) -> LineEdit:
 	edit.context_menu_enabled = false
 	UiTheme.apply(edit, UiTheme.BLACK_EDIT)
 	var lt := Vector2(layout.get_vector("edit:count/lt"))
-	# At edit:count's lt itself: the digit's top lands 3 px below it and its left 1 px in (measured; an older -8 px
-	# shift put the digit on the box's top edge, the user 2026-10-28).
+	# At edit:count's lt itself: the digit's top lands 3 px below it and its left 1 px in (measured).
 	edit.position = lt
 	edit.size = Vector2(layout.get_vector("edit:count/rb")) - lt
 	return edit
@@ -482,7 +481,7 @@ func _on_button(button_name: String) -> void:
 				craft_requested.emit(profession, int(recipe["key"]), _additive.button_pressed, maxi(get_count(), 1))
 		"craftAll":
 			if not recipe.is_empty():
-				# The box shows the count at once, before the craft starts (the user, live 2026-10-28).
+				# The box shows the count at once, before the craft starts (live).
 				var most: int = maxi(Crafting.get_max_count(recipe, count_of, mesos, _additive.button_pressed), 1)
 				_count_edit.text = str(mini(most, Crafting.MAX_COUNT))
 				craft_requested.emit(profession, int(recipe["key"]), _additive.button_pressed, -1)
@@ -779,7 +778,7 @@ func _update_tool_tip(at: Vector2) -> void:
 
 
 ## The item tooltip of the entry under the mouse: the recipe list's, the catalyst's and the required items' (not the
-## blue result bar; the user, live 2026-10-29) at [param mouse] (global). [param allowed] false: another tooltip shows.
+## blue result bar; live) at [param mouse] (global). [param allowed] false: another tooltip shows.
 func _update_item_tip(allowed: bool, mouse: Vector2) -> void:
 	var key: String = ""
 	var entry: Array = []

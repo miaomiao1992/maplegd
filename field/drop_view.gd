@@ -71,7 +71,7 @@ var _spins: bool = false
 ## How long since it entered (the spin's clock).
 var _flight_ms: int = 0
 ## The spin's angle clock: [member _flight_ms] advanced every rendered frame between ticks, so the turn is smooth
-## rather than one step per 30 ms tick (the user, 2026-10-28).
+## rather than one step per 30 ms tick.
 var _spin_ms: float = 0.0
 ## Where a leaving drop flies to, or null.
 var _leave_target: Node2D
@@ -233,7 +233,7 @@ func _is_spinning() -> bool:
 
 
 ## Turns the icon to the spin clock's angle. A turned icon is sampled smoothly: point-sampled, its outline breaks
-## into jagged dots once the world view is stretched (the user, 2026-10-28: "crunchy"); upright it's sharp again.
+## into jagged dots once the world view is stretched; upright it's sharp again.
 func _turn() -> void:
 	_spin.rotation = TAU * fposmod(_spin_ms, SPIN_TURN_MS) / SPIN_TURN_MS
 	_spin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR

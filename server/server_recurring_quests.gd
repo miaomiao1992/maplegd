@@ -4,8 +4,7 @@
 ## is done, then its "Asking After" (the next id); a done First Greeting is never offered again (all live-confirmed).
 ## The pick is random among the quests the character could start (any of the group when none could, assumed), made
 ## when it enters the game or a map. A pick the character hasn't taken up (started, done or able to start) is made
-## again once another of the group can start (the user, 2026-10-28: reaching crafting level 2 mid-week showed no "in
-## Need of Help" quest).
+## again once another of the group can start.
 class_name ServerRecurringQuests
 extends RefCounted
 

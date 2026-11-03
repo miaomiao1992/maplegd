@@ -1,8 +1,7 @@
 ## A rainbow snail shell that makes wishes come true!?, the end (CW script "q10130e", new in CW with no older
-## script): placeholder text (TODO_DIALOG, the user's call 2026-10-23). It runs when the character holds the shell
-## (the complete check): NPC 218 takes it, the quest completes, and gives 2,021 EXP, 658 mesos and a Shoes Speed
-## Scroll: Chaos (players' reports on MeowDB's quest tracker, 2026-10-29; CW's Act is empty). CW's real lines are
-## unknown.
+## script): placeholder text (TODO_DIALOG, by choice). It runs when the character holds the shell (the complete check):
+## NPC 218 takes it, the quest completes, and gives 2,021 EXP, 658 mesos and a Shoes Speed Scroll: Chaos (players'
+## reports on MeowDB's quest tracker, 2026-10-29; CW's Act is empty). CW's real lines are unknown.
 extends QuestScript
 
 const RAINBOW_SHELL: int = 2210000

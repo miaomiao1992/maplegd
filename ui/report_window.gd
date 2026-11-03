@@ -141,7 +141,7 @@ func build_extras() -> void:
 			row += 1
 		combo.items.assign(items if combo_name == "Reason" else PackedStringArray())
 		combo.disabled = combo_name != "Reason"
-		# A full map's names scroll (CW's list runs off the screen; the user's call).
+		# A full map's names scroll (by choice; CW's list runs off the screen).
 		combo.max_rows = CHARACTER_ROWS if combo_name == "CharacterList" else 0
 		add_child(combo)
 	# The character combo's typed name (chat reasons), over its text: a flat black Arial 11 edit with no box of its

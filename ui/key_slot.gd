@@ -3,10 +3,10 @@
 ## with its caption) at the slot; a skill its icon and an item its icon, each at the slot + (0, 32) − its origin,
 ## an item with its total count in Basic's ItemNo digits at (0, 20), capped at 9999. [member quick_slot] draws an
 ## unusable skill with its disabled icon and an item the inventory has none of grayed, and a skill on its server
-## cooldown (an item on its own, the user's live capture 2026-10-30) with SkillIcon's "CoolTime" sweep (frame (int)((total − left) / total × 15)) and what is left: whole
-## minutes in ItemNo digits from 60 s (right-aligned to x 31 at y 1), else whole seconds in QuickSlot's
-## "skillCooldownNumber" style [constant COOLDOWN_STYLE] (centered at (1 + (32 − w) / 2, (32 − h) / 2 + 1), two
-## digits overlapping 2 px; ui-drawing.md "Quick slot").
+## cooldown (an item on its own, a live capture 2026-10-30) with SkillIcon's "CoolTime" sweep (frame
+## (int)((total − left) / total × 15)) and what is left: whole minutes in ItemNo digits from 60 s (right-aligned to
+## x 31 at y 1), else whole seconds in QuickSlot's "skillCooldownNumber" style [constant COOLDOWN_STYLE] (centered
+## at (1 + (32 − w) / 2, (32 − h) / 2 + 1), two digits overlapping 2 px; ui-drawing.md "Quick slot").
 ## A Final Attack skill (in the quick slot and Key Bindings alike) shows QuickSlot's looping "triggerEffect" outline
 ## while the Final Attack proc (CTS 101's n) is that skill, else SkillIcon's "Disable/1" red tint; re-checked every
 ## frame, and a re-shown outline continues its loop (ui.md "Controller" 6). [member gray_copy] draws a grayed copy
@@ -160,7 +160,7 @@ func _repaint() -> void:
 	# At 0 only chairs and emotion items gray out, without a count; the rest show "0" (ui.md 43).
 	var grayed: bool = gray_copy or count == 0 and _grays_when_empty(int(binding[1]))
 	UiNodeCanvas.show_texture(_icon, sprite.texture, Vector2(0, SIZE.y) - Vector2(sprite.origin))
-	# The client's gray copy: the icon's luma, opaque, cut to 4 bits a channel (the user's live screenshot of the gray
+	# The client's gray copy: the icon's luma, opaque, cut to 4 bits a channel (a live screenshot of the gray
 	# Jump, 2026-10-25).
 	_icon.material = _get_gray() if grayed else null
 	if count >= 0 and not grayed and not gray_copy:

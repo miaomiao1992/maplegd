@@ -29,7 +29,7 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 	var tab: int = int(message.get("tab", 0))
 	var slot: int = int(message.get("slot", 0))
 	var character: ServerCharacter = session.character
-	# A film is an item use, not an album request: the 3 s gap doesn't hold it (the user, 2026-10-30).
+	# A film is an item use, not an album request: the 3 s gap doesn't hold it.
 	if action == BeautyAlbum.FILM:
 		send(session, action, _use_film(session, slot), tab)
 		return

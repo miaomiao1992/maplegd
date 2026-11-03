@@ -1,6 +1,6 @@
 ## Peter, on Maple Island (CW script "quest_1005"). Once Todd's How-to-Hunt (1005) is completed he sends the
 ## character on to Snail Hunting Ground I (its spawn points, all at the map's bottom-left); before that he only
-## talks about the weather. Both are CW's lines (the user's live screenshots, 2026-11-02; docs/dialogue/6.md).
+## talks about the weather. Both are CW's lines (live screenshots, 2026-11-02; docs/dialogue/6.md).
 extends NpcScript
 
 const TODDS_HOW_TO_HUNT: int = 1005

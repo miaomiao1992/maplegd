@@ -1,5 +1,5 @@
 ## Silas Irons, Perion's Smithing master (CW script "silas_irons_504"; new in CW). Once his apprenticeship (quest 80008)
-## is done, his Smithing questions menu and its five answers are CW's (the user's live screenshots, 2026-10-30;
+## is done, his Smithing questions menu and its five answers are CW's (live screenshots, 2026-10-30;
 ## docs/dialogue/504.md); before it he says his String line ([CraftingMaster]).
 extends CraftingMaster
 

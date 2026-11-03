@@ -1,7 +1,7 @@
 ## The VIP Cab to the Ant Tunnel Park (CW script "cab_ant_104", also NPC 302 in Ellinia): 10,000 mesos, 1,000 for
-## Beginners, who are warned once more before they go. Every line is CW's (the user's live screenshots, 2026-10-30 and
-## 2026-11-02; docs/dialogue/104.md). No on the Beginner's warning says the parting line (assumed), and the fare is
-## paid after the warning (assumed).
+## Beginners, who are warned once more before they go. Every line is CW's (live screenshots, 2026-10-30 and 2026-11-02;
+## docs/dialogue/104.md). No on the Beginner's warning says the parting line (assumed), and the fare is paid after the
+## warning (assumed).
 extends NpcScript
 
 const ANT_TUNNEL_PARK: int = 10005070

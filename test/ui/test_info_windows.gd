@@ -81,7 +81,7 @@ func test_character_info_own_and_other() -> void:
 	await wait_process_frames(1)
 	assert_true(UiHelpers.shows_text(window, "Friend"))
 	_pin("character_info_other", window)
-	# The avatar animates (the user, 2026-10-28): its stand frames step on.
+	# The avatar animates: its stand frames step on.
 	var avatar: Avatar = window.get_node(CharacterInfoWindow.AVATAR)
 	var seen: Dictionary[int, bool] = { }
 	for step: int in 20:
@@ -106,7 +106,7 @@ func test_crafting_journal_per_profession() -> void:
 	var window: CraftingWindow = CraftingWindow.create(0)
 	window.mesos = 1234567
 	await UiFixtures.show(self, window)
-	# The saved tabs play the tab sound (the user, live 2026-10-29).
+	# The saved tabs play the tab sound (live).
 	for tab: UiTab in window.get_node(CraftingWindow.TABS).get_children():
 		assert_true(tab.sound, tab.name)
 	for profession: int in Crafting.PROFESSION_NAMES.size():
@@ -135,7 +135,7 @@ func test_cash_shop_stage() -> void:
 
 
 ## The item list's rows show their item's tooltip on hover: the row under a point gives its entry, and the tooltip
-## shows the equip's own stats (the user, 2026-10-28).
+## shows the equip's own stats.
 func test_character_item_list_rows_give_their_items() -> void:
 	var list: CharacterItemList = CharacterItemList.create()
 	var sword: Array = [1302000, 1, { "PAD": 21, "tuc": 7 }]
@@ -188,7 +188,7 @@ func test_citizenship_panel_rides_with_the_card() -> void:
 	assert_false(panel.visible, "closing the card (one Esc) closes it too")
 
 
-## The context bar's Mesos box shows the character's mesos (the user's nodes, 2026-10-29).
+## The context bar's Mesos box shows the character's mesos.
 func test_cash_shop_shows_mesos() -> void:
 	var stage: CashShopStage = CashShopStage.create()
 	stage.get_stats = func() -> CharacterStats:
@@ -201,7 +201,7 @@ func test_cash_shop_shows_mesos() -> void:
 	assert_eq((stage.get_node(^"context/MesosLabel") as UiText).text, "Mesos")
 
 
-## The wheel flips the catalog's pages (the user, live 2026-10-29), stopping at the ends.
+## The wheel flips the catalog's pages (live), stopping at the ends.
 func test_cash_shop_wheel_flips_pages() -> void:
 	var stage: CashShopStage = CashShopStage.create()
 	stage.get_stats = func() -> CharacterStats:
@@ -240,8 +240,7 @@ func test_grade_update_layout() -> void:
 	assert_eq((window.get_node(^"Content/Grade/Line0") as UiText).position, Vector2(155, 180))
 
 
-## The renunciation's terms run past the 5 rows: the wheel anywhere over the contract and the bar's arrow scroll them
-## (the user, 2026-10-30).
+## The renunciation's terms run past the 5 rows: the wheel anywhere over the contract and the bar's arrow scroll them.
 func test_contract_terms_scroll() -> void:
 	var window: CitizenshipContractWindow = CitizenshipContractWindow.create(Citizenship.CONTRACT_RENUNCIATION)
 	window.town = Citizenship.HENESYS
@@ -286,8 +285,7 @@ func _push_notch(window: Control, wheel: InputEventMouseButton) -> void:
 	window.get_viewport().push_input(release)
 
 
-## The count edit's rect reaches under the + button; the buttons sit above it, so the whole + takes clicks (the user,
-## 2026-10-29).
+## The count edit's rect reaches under the + button; the buttons sit above it, so the whole + takes clicks.
 func test_crafting_buttons_sit_above_the_count_edit() -> void:
 	var window: CraftingWindow = CraftingWindow.create(0)
 	await UiFixtures.show(self, window)
@@ -296,7 +294,7 @@ func test_crafting_buttons_sit_above_the_count_edit() -> void:
 		assert_gt(window.get_node(NodePath(button_name)).get_index(), edit_index, button_name)
 
 
-## The result's count draws over its icon (the user, 2026-10-30).
+## The result's count draws over its icon.
 func test_crafting_result_count_draws_over_the_icon() -> void:
 	var window: CraftingWindow = CraftingWindow.create(0)
 	await UiFixtures.show(self, window)
@@ -304,8 +302,7 @@ func test_crafting_result_count_draws_over_the_icon() -> void:
 	assert_gt(window.get_node(CraftingWindow.RESULT_COUNT).get_index(), icon_index)
 
 
-## The card's item tooltips check requirements against the viewer's own stats, not none (every one red; the user,
-## 2026-10-30).
+## The card's item tooltips check requirements against the viewer's own stats, not none.
 func test_character_card_tooltips_use_the_viewer_stats() -> void:
 	var window: CharacterInfoWindow = CharacterInfoWindow.create()
 	var stats := CharacterStats.new()

@@ -502,7 +502,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		_on_hit_passives(session, mob, skill_id, dealt, magic)
 		if killed:
 			# The drops start where the attacker saw the mob (its path reaches the server only every flush), so a
-			# lone drop lands straight below it (the user, live 2026-10-27).
+			# lone drop lands straight below it (live, 2026-10-27).
 			if target.has("x") and target.has("y"):
 				mob.x = int(target["x"])
 				mob.y = int(target["y"])
@@ -525,7 +525,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			var bleed: Array = MobDebuffs.apply_bleed(mob, session, weapon_type, _server.now_ms, _server.random)
 			if not bleed.is_empty():
 				_broadcast(MobPackets.mob_stat_set(mob.id, { }, { }, { }, bleed))
-		# A miss shows nothing until the attacker has landed a hit on the mob (the user, live 2026-10-30).
+		# A miss shows nothing until the attacker has landed a hit on the mob (live, 2026-10-30).
 		if int(mob.damage_by.get(character.id, 0)) > 0 and not mob.data.is_boss():
 			session.send_to_client(MobPackets.mob_hp_indicator(mob.id, mob.get_hp_percent()))
 	# A critical line can trigger Critical Recovery (the flag is the client's).
@@ -560,8 +560,8 @@ func _on_hit_passives(session: ClientSession, mob: ServerMob, skill_id: int, dea
 ## The server's Final Attack proc (skills.md 40-41): after a melee or shot attack skill that reached a mob (never a
 ## basic attack), other than a Final Attack itself, a learned Final Attack fitting the worn weapon procs on its
 ## "prop" and CTS 101 is set to its id for its "time" (60 s) at once; a proc while it runs starts it again. The
-## character then casts the skill by hand while it lasts, which uses it up (live: the user's recording 2026-10-23;
-## no auto-cast). Assumed (M): one roll per attack, the first fitting skill in id order, only when a target was sent.
+## character then casts the skill by hand while it lasts, which uses it up (a live recording, 2026-10-23; no auto-cast).
+## Assumed (M): one roll per attack, the first fitting skill in id order, only when a target was sent.
 func _roll_final_attack(session: ClientSession, message: Dictionary, skill_id: int) -> void:
 	if int(message.get("op", 0)) == Packet.MAGIC_ATTACK or (message.get("targets", []) as Array).is_empty():
 		return
@@ -1023,8 +1023,8 @@ func _award_exp(session: ClientSession, share: int, bonus: int, best: bool) -> v
 
 
 ## A non-boss mob's meso drop at [param level]: floor((floor(2.1 × level) + 3) × roll / 100), roll 90-110 (MeowDB's
-## estimate from live drops, levels 1-22, extended; the user, 2026-10-29: the v83 table's amounts ran far too high).
-## Bosses keep their table's amounts.
+## estimate from live drops, levels 1-22, extended; the v83 table's amounts run far too high). Bosses keep their table's
+## amounts.
 static func get_meso_drop(level: int, random: RandomNumberGenerator) -> int:
 	var base: int = floori(2.1 * level) + 3
 	@warning_ignore("integer_division")
@@ -1166,7 +1166,7 @@ func _drop_reactor_loot(reactor: Dictionary, owner: ServerCharacter, start_ms: i
 
 
 ## [param x] kept within the map's left and right bounds, the same ones the characters walk within: a drop never
-## lands past the map's edge (the user, 2026-10-28).
+## lands past the map's edge.
 func _clamp_drop_x(x: int) -> int:
 	if space == null or space.left > space.right:
 		return x

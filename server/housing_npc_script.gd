@@ -1,8 +1,7 @@
 ## The housing NPCs (decomp/spec/housing.md "Data"; CW's scripts are server-side, the lines are stand-ins tagged
 ## TODO_DIALOG): the estate agents (Tommy 230, Jack 426) sell the town's house for [constant ServerHousing.PRICE]
-## mesos (the user, live), the registrars (Bianca 231, Scarlett 427) give it up again (every item unplaced first), the
-## doorbells (236, 432) open Visit Neighbors (the user, live), and a house mailbox (237, 433) opens Home Management for
-## the owner (the user, live).
+## mesos (live), the registrars (Bianca 231, Scarlett 427) give it up again (every item unplaced first), the doorbells
+## (236, 432) open Visit Neighbors (live), and a house mailbox (237, 433) opens Home Management for the owner (live).
 class_name HousingNpcScript
 extends NpcScript
 

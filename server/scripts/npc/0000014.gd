@@ -1,5 +1,5 @@
 ## Bari, on Maple Island (CW script "npc_14"; new in CW): two pages about Southperry and the ship's fare. Both are CW's
-## lines (the user's live screenshots, 2026-11-02; docs/dialogue/14.md).
+## lines (live screenshots, 2026-11-02; docs/dialogue/14.md).
 extends NpcScript
 
 const PAGES: Array[String] = [

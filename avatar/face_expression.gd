@@ -103,7 +103,7 @@ func set_expression(new_expression: int, duration_ms: int, face: AvatarPartData)
 		_schedule_blink()
 		return
 	# One pass (a negative duration: the emote keys, chat words) is the sum of the frames' delays, but CW's face
-	# expressions carry no delays at all: live, they last 5 s (the user, 2026-10-27).
+	# expressions carry no delays at all: live, they last 5 s.
 	if duration_ms < 0:
 		duration_ms = ONE_PASS_MS
 	_end_ms = _time_ms + duration_ms

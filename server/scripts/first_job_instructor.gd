@@ -10,8 +10,8 @@ extends NpcScript
 
 ## The job the instructor teaches (100 Warrior, 200 Magician, 300 Bowman, 400 Thief).
 var job: int = 0
-## The weapons given on advancing: the class's "Beginner's" weapon (the user, 2026-10-28: live gives one; the
-## Thief gets both the dagger and the claw, and which ones each class gets is assumed from the item names).
+## The weapons given on advancing: the class's "Beginner's" weapon (live gives one; the Thief gets both the dagger and
+## the claw, and which ones each class gets is assumed from the item names).
 var starting_items: Array[int] = []
 ## The lines: the greeting, too low a level, the final-choice line, the Yes / No question, after No, the Equip tab
 ## full, after advancing, and to characters who already have a job.

@@ -18,7 +18,7 @@ func slot_max_of(item_id: int) -> int:
 	return 200 if item_id == SNAIL_SHELL else 100
 
 
-## Six empty tabs: 30 slots each, the Cash and Deco tabs every slot (150; the user, live 2026-10-28).
+## Six empty tabs: 30 slots each, the Cash and Deco tabs every slot (150; live).
 func test_new_inventory_has_six_empty_tabs() -> void:
 	var inventory := Inventory.new()
 	assert_eq(inventory.tabs.keys(), [1, 2, 3, 4, 5, 6])

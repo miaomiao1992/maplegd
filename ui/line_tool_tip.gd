@@ -53,8 +53,7 @@ func _repaint() -> void:
 
 
 ## Moves top-level [param tool_tip] (placed by its global position) back inside the window, in its canvas's
-## coordinates (the HUD's layer is scaled, so the window's pixels aren't its units; the user, 2026-10-29: the EXP box
-## ran off the right edge).
+## coordinates (the HUD's layer is scaled, so the window's pixels aren't its units).
 static func keep_on_screen(tool_tip: Control) -> void:
 	if not tool_tip.is_inside_tree():
 		return

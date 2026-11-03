@@ -1,6 +1,6 @@
 ## Robin, on Maple Island (CW script "npc_8"; Nexon's "begin5" is the built-in help): a menu of 17 questions, each
-## answered in a few pages, after which the menu comes back. The menu and every answer are CW's (the user's live
-## screenshots, 2026-11-02; docs/dialogue/8.md).
+## answered in a few pages, after which the menu comes back. The menu and every answer are CW's (live screenshots,
+## 2026-11-02; docs/dialogue/8.md).
 extends NpcScript
 
 ## The items from "What should I do to become a Warrior?" on have a space after their "#L<n>#" (live: their text

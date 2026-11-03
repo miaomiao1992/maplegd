@@ -312,7 +312,7 @@ func test_drop_all_switch_drops_every_row() -> void:
 	)
 
 
-## Drops never land past the map's left or right edge, the bounds the characters walk within (the user, 2026-10-28).
+## Drops never land past the map's left or right edge, the bounds the characters walk within.
 func test_drops_stay_within_the_map_edges() -> void:
 	var session: ClientSession = harness.join("Edger", Helpers.EMPTY_HOUSE)
 	session.character.dev.drop_all = true

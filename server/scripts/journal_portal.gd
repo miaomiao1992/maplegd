@@ -1,7 +1,7 @@
 ## A hidden script portal on the Adventurer's Journal trail (pt_600005-pt_600010, type 11; [AdventurerJournal]): it
 ## shows once its mark's quest is completed (reading the page) and its find isn't taken. Using it, the player finds
 ## the next page (the last portal the Mark of the Beta): the page held goes, the find comes as its "OBTAINED!" page
-## shows, and the portal closes (its quest-ex record "1"). The lines are the user's live recordings (2026-10-29).
+## shows, and the portal closes (its quest-ex record "1"). The lines are from live recordings (2026-10-29).
 class_name JournalPortal
 extends PortalScript
 

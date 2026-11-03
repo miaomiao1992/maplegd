@@ -112,12 +112,12 @@ static func _spawn(session: ClientSession, mob_id: int, count: int) -> void:
 		_notice(session, "Mob %d doesn't exist." % mob_id)
 		return
 	var character: ServerCharacter = session.character
-	# Every mob right where the character stands (the user, 2026-10-28).
+	# Every mob right where the character stands.
 	for index: int in count:
 		var x: int = character.x
 		var below: Array = field.space.find_foothold_below(x, character.y - 10)
 		var foothold: Foothold = below[0]
-		# Faded in like a natural respawn (the user, 2026-10-28).
+		# Faded in like a natural respawn.
 		var y: int = int(below[1]) if foothold != null else character.y
 		field.spawn_mob(mob_id, x, y, foothold, index % 2 == 0, -1, MobPackets.APPEAR_REGEN)
 
@@ -136,7 +136,7 @@ static func _make_item(session: ClientSession, item_id: int, count: int, best: b
 	var per_piece: int = 1 if pieces > 1 else count
 	for index: int in pieces:
 		var stats: Dictionary = (
-			# Unrolled: the template's clean stats (the user, 2026-10-29), or the top of each roll with "best".
+			# Unrolled: the template's clean stats, or the top of each roll with "best".
 			EquipSlots.make_stats(item.info, null, best) if equip else { }
 		)
 		if not drop:

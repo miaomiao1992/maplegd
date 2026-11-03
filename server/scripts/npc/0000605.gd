@@ -1,8 +1,8 @@
 ## Eurek the Alchemist, in Sleepywood (CW script "eureh_the_alchemist_605"): he makes 5 Magic Rocks or 5 Summoning
 ## Rocks, four ways each, from mob drops, a jewel or an ingot and 5,000 mesos. His lines, the recipes and the pages'
-## buttons are CW's (the user's live screenshots, 2026-10-30; docs/dialogue/605.md), as is the flow, which follows
-## Nexon's "make_ston" (OpenMG v12 Scripts/make7.s); the line after a successful trade wasn't recorded and is that
-## script's, translated and tagged TODO_DIALOG.
+## buttons are CW's (live screenshots, 2026-10-30; docs/dialogue/605.md), as is the flow, which follows Nexon's
+## "make_ston" (OpenMG v12 Scripts/make7.s); the line after a successful trade wasn't recorded and is that script's,
+## translated and tagged TODO_DIALOG.
 extends NpcScript
 
 const MESOS: int = 5000

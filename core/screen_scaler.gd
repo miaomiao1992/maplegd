@@ -12,8 +12,7 @@ signal resolution_changed
 
 ## Drawn below anything else added to the window.
 const VIEW_LAYER: int = -100
-## Closing the game freezes the last frame and fades it to black over this long, then exits (the user, live
-## 2026-10-27; 1000 ms felt too long, 500 ms tried 2026-10-28).
+## Closing the game freezes the last frame and fades it to black over this long, then exits (live; 500 ms by choice).
 const QUIT_FADE_MS: float = 500.0
 ## Frames to wait after a window mode change before fitting the window again.
 const REFIT_FRAMES: int = 3
@@ -235,7 +234,7 @@ func refit_window_later() -> void:
 
 
 ## Sizes a windowed game to the resolution, as far as the screen allows, and centers it. A resolution the size of
-## the screen (or larger) takes the whole screen in a borderless window, over the taskbar (the user, 2026-10-27).
+## the screen (or larger) takes the whole screen in a borderless window, over the taskbar.
 func _fit_window() -> void:
 	var window: Window = get_tree().root
 	if window.mode != Window.MODE_WINDOWED:

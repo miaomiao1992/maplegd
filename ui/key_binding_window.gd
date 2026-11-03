@@ -603,7 +603,7 @@ func _click_key(scan: int) -> void:
 	if _held.is_empty():
 		if int(current[0]) == KeyMapData.Type.NONE:
 			return
-		# A locked Jump copy picks up its base button's Jump (the user, live 2026-11-02).
+		# A locked Jump copy picks up its base button's Jump (live).
 		if view == View.CONTROLLER and KeyMapData.is_locked_jump(key_map, target):
 			target = KeyMapData.get_base_code(target)
 		_held = current.duplicate()

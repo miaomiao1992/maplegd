@@ -63,7 +63,7 @@ func get_fitting_count(text: String, width: int) -> int:
 		if next < SPACE or char(code) in BREAK_CHARACTERS:
 			return index + 1
 		# Back from the overflowing character itself: a space after it doesn't keep it on the line (live CW wraps
-		# "Do you have / any questions / about pets? / Ask me / anything!" in Cloy's balloon; the user, 2026-11-02).
+		# "Do you have / any questions / about pets? / Ask me / anything!" in Cloy's balloon).
 		for back: int in range(index, -1, -1):
 			if text[back] in BREAK_CHARACTERS:
 				return back + 1

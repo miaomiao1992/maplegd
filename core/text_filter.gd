@@ -1,6 +1,6 @@
-## What can be typed (user report, 2026-10-23: CW takes English and symbols only): printable ASCII, codes 32-126.
-## Every text input keeps to it and every number input to the digits 0-9 (the user's rule, 2026-10-27), typed or
-## pasted: [method guard] holds a LineEdit or TextEdit to it.
+## What can be typed (live: CW takes English and symbols only): printable ASCII, codes 32-126. Every text input keeps to
+## it and every number input to the digits 0-9 (by choice), typed or pasted: [method guard] holds a LineEdit or TextEdit
+## to it.
 class_name TextFilter
 extends RefCounted
 

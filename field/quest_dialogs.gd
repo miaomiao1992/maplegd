@@ -394,7 +394,7 @@ static func reward_text(
 	var skills: Array[Dictionary] = QuestData.get_entries(act, "skill")
 	if not random.is_empty() or not given.is_empty() or not skills.is_empty():
 		text += "\r\n\r\n#fUI/QuestIcon.img/4/0#\r\n"
-		# Random items show only as the "?" box: live, Lucas's Reply lists none of its helmets (the user, 2026-10-27).
+		# Random items show only as the "?" box: live, Lucas's Reply lists none of its helmets.
 		if not random.is_empty():
 			text += "#FUI/QuestIcon.img/5/0#\r\n"
 		for entry: Dictionary in given:

@@ -1,4 +1,4 @@
-## The pad family from its name names the quick slot's triggers (a clone-only addition; the user, 2026-11-02).
+## The pad family from its name names the quick slot's triggers (a clone addition).
 extends "res://test/fixtures/cw_test.gd"
 
 

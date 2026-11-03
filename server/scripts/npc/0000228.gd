@@ -1,8 +1,8 @@
 ## Casey, the Master of MiniGame in Henesys Park (CW script "casey_228"): a menu of the mini-game rules (Omok, Match
 ## Cards) and of buying a mini-game set again for 1,000 mesos. The first set of each kind comes from her quests
 ## 80001 (Match Cards) and 80002-80007 (the six Omok sets); the clone offers the 1,000-meso set once its quest is
-## completed. Every line is CW's (the user's live screenshots, 2026-11-02; docs/dialogue/228.md) except the refusal
-## before the quest is done, which isn't recorded (TODO_DIALOG).
+## completed. Every line is CW's (live screenshots, 2026-11-02; docs/dialogue/228.md) except the refusal before the
+## quest is done, which isn't recorded (TODO_DIALOG).
 extends NpcScript
 
 const PRICE: int = 1000

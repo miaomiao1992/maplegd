@@ -19,9 +19,8 @@ enum Kind {
 const ICON_UI: String = "QuestIcon"
 ## The quest icons controller mode swaps (ui.md "Controller" 6).
 const CONTROLLER_ICONS: Dictionary[int, int] = { 0: 40, 12: 41, 2: 42 }
-## The kinds that show an icon over the NPC, in priority order: a quest to hand in, then a new one, then one in
-## progress (the user, live 2026-10-28; quests.md 365 read new first; in progress shows the open book, live-confirmed
-## 2026-10-23).
+## The kinds that show an icon over the NPC, in priority order: a quest to hand in, then a new one, then one in progress
+## (live 2026-10-28; quests.md 365 read new first; in progress shows the open book, live-confirmed 2026-10-23).
 const ICON_KINDS: Array[Kind] = [Kind.COMPLETABLE, Kind.STARTABLE, Kind.IN_PROGRESS]
 ## The icon's anchor relative to the NPC: x + 20, y − 15 − the NPC's height (quests.md 3).
 const ICON_OFFSET := Vector2(20, -15)
@@ -152,7 +151,7 @@ func get_npc_icon(npc_id: int) -> int:
 
 
 ## [param quest_ids] without the repeatable quests done before: they still start from their NPC's menu, but show no
-## bulb and stay out of the quest window's Available tab (the user's choice, 2026-10-29: e.g. Arwen's Glass Shoe).
+## bulb and stay out of the quest window's Available tab (by choice: e.g. Arwen's Glass Shoe).
 func get_shown_startable(quest_ids: Array) -> Array:
 	return quest_ids.filter(
 		func(quest_id: int) -> bool:

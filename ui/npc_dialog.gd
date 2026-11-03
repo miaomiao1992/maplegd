@@ -368,7 +368,7 @@ func set_up(npc_id: int, dialog_type: int, text: String, extra: Dictionary, cont
 		not input_kind and text_height > MAX_TEXT_HEIGHT and (text_height - MAX_TEXT_HEIGHT) / SCROLL_STEP > 1
 	)
 	# Only a scrolled text is cut to 240: one just past it (less than two 8-px steps over) grows the dialog instead
-	# (ui-drawing.md "Text area height"; the user, Rina's menu at 255 px).
+	# (ui-drawing.md "Text area height"; live: Rina's menu at 255 px).
 	if scrolled:
 		visible_height = MAX_TEXT_HEIGHT
 	var height: int = visible_height + (INPUT_HEIGHT_EXTRA if input_kind else HEIGHT_EXTRA)
@@ -827,8 +827,7 @@ func _move_focus(step: int) -> void:
 
 
 ## The "keyFocused" art is a frame drawn on top of the button, which keeps its own look (ui-drawing.md: a layer added
-## over the button; UtilDlgEx's is 2 px larger each way, so centered on it). It used to replace the button's art,
-## leaving only the outline (the user, 2026-10-29).
+## over the button; UtilDlgEx's is 2 px larger each way, so centered on it).
 func _set_focused(button: TextureButton) -> void:
 	_focused = button
 	var frame: TextureRect = get_node(FOCUS_FRAME)

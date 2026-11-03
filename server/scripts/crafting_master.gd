@@ -1,8 +1,8 @@
 ## A profession master's talk once its apprenticeship quest ([member NpcStringTalk.done_quest]) is done, as CW's
-## Vicious, Francois, Mr. Thunder and Silas Irons do it (the user's live screenshots, 2026-10-30; docs/dialogue/208.md,
-## 303.md, 503.md, 504.md): a menu of five questions in blue, each answered on one page with Next, which ends the chat
-## (as recorded for Chrishrama, docs/dialogue/602.md; the screenshots stop at the answer). Before the apprenticeship
-## the master says its String line ([NpcStringTalk], tagged TODO_DIALOG). Each master extends this with its lines.
+## Vicious, Francois, Mr. Thunder and Silas Irons do it (live screenshots, 2026-10-30; docs/dialogue/208.md, 303.md,
+## 503.md, 504.md): a menu of five questions in blue, each answered on one page with Next, which ends the chat (as
+## recorded for Chrishrama, docs/dialogue/602.md; the screenshots stop at the answer). Before the apprenticeship the
+## master says its String line ([NpcStringTalk], tagged TODO_DIALOG). Each master extends this with its lines.
 class_name CraftingMaster
 extends NpcStringTalk
 

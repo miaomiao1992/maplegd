@@ -95,7 +95,7 @@ func test_default_key_dialog() -> void:
 
 
 ## An item on its cooldown shows the sweep and the seconds left on the quick slot, looked up by its shared group
-## (the user's live capture 2026-10-30: "24" over a potion).
+## (live: "24" over a potion).
 func test_quick_slot_item_shows_its_cooldown() -> void:
 	var slot := KeySlot.new()
 	slot.quick_slot = true
@@ -112,7 +112,7 @@ func test_quick_slot_item_shows_its_cooldown() -> void:
 	assert_eq(shown, 2, "two seconds digits")
 
 
-## Hovering a quick slot shows its skill's or item's tooltip, and leaving hides it (the user, live 2026-10-30).
+## Hovering a quick slot shows its skill's or item's tooltip, and leaving hides it (live).
 func test_quick_slot_shows_tool_tips() -> void:
 	var window: QuickSlotWindow = await _open_quick_slot(false)
 	var layer: Control = add_child_autofree(UiFixtures.make_screen())
@@ -155,7 +155,7 @@ func test_quick_slot_jump_copies() -> void:
 	assert_eq(pad.get_binding(lt_a), jump, "the LT copy stays")
 	assert_eq(pad.get_binding(KeyMapData.get_pad_code(KeyMapData.Pad.A, KeyMapData.PAD_RT_LAYER)), jump, "and RT")
 	assert_true(KeyMapData.is_locked_jump(pad, lt_a), "locked under its base")
-	# Pressing the gray copy picks up the base button's Jump (the user, live 2026-11-02).
+	# Pressing the gray copy picks up the base button's Jump (live).
 	window.show_pad(true, KeyMapData.PAD_LT_LAYER)
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT

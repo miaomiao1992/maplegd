@@ -320,8 +320,8 @@ func _handle(message: Dictionary) -> void:
 				return
 			if _window is ServerSelectWindow:
 				(_window as ServerSelectWindow).set_worlds(message["worlds"])
-				# The most recently selected world opens by itself, as if clicked (the user's choice, 2026-10-28; live
-				# keeps the list rolled up until a world is clicked).
+				# The most recently selected world opens by itself, as if clicked (by choice; live keeps the list rolled
+				# up until a world is clicked).
 				var last_world: int = int(message.get("last_world", -1))
 				if _worlds.any(
 					func(world: Dictionary) -> bool:
@@ -343,7 +343,7 @@ func _handle(message: Dictionary) -> void:
 			_entries = message["characters"]
 			if message.has("server_time"):
 				_server_offset_s = int(message["server_time"]) - int(Time.get_unix_time_from_system())
-			# The last used character is preselected, after a logout too (the user, live; the spec says none).
+			# The last used character is preselected, after a logout too (live; the spec says none).
 			_last_selected = int(message["last_selected"])
 			_enter_step(Step.CHAR_SELECT, MOVE_MS[Step.CHAR_SELECT])
 			if relogin_world >= 0:
@@ -497,8 +497,8 @@ func _set_entry_reserved(character_id: int, reserved_at: int) -> void:
 			entry["reserved_at"] = reserved_at
 
 
-## Back: server select → the title (at once: the user skips CW's "Return to the login screen?", 2026-10-29); character
-## select → server select; creation → character select.
+## Back: server select → the title (at once: by choice, without CW's "Return to the login screen?"); character select →
+## server select; creation → character select.
 func _on_back() -> void:
 	if _move_elapsed_ms >= 0.0:
 		return
@@ -513,8 +513,7 @@ func _on_back() -> void:
 
 
 ## A world click: SelectWorld goes out and the connecting dialog shows until the server answers (login-screens.md
-## "Server select" 4), only once [constant WAIT_NOTICE_DELAY_MS] have passed: a quick answer never shows it (the user,
-## 2026-10-29).
+## "Server select" 4), only once [constant WAIT_NOTICE_DELAY_MS] have passed: a quick answer never shows it.
 func _select_world(world: int) -> void:
 	connection.send(LoginPackets.world_select(world))
 	_close_wait()
@@ -523,7 +522,7 @@ func _select_world(world: int) -> void:
 	_wait_notice = notice
 	_notices.add_child(notice)
 	# By id, not a lambda holding the notice: a quick answer frees it first, and a freed capture logs "Lambda capture
-	# at index 0 was freed" (the user, 2026-10-29).
+	# at index 0 was freed".
 	get_tree().create_timer(WAIT_NOTICE_DELAY_MS / 1000.0).timeout.connect(_reveal_wait.bind(notice.get_instance_id()))
 
 
@@ -548,7 +547,7 @@ func _on_world_select() -> void:
 	connection.send(LoginPackets.world_list_request())
 
 
-## Quit game: at once (the user skips CW's "Are you ready to exit?", 2026-10-29).
+## Quit game: at once (by choice, without CW's "Are you ready to exit?").
 func _quit() -> void:
 	var scaler: ScreenScalerNode = ScreenScalerNode.of(self)
 	if scaler != null:

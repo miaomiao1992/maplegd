@@ -6,7 +6,7 @@ extends Resource
 
 ## The item (a Classic World id), its chance per kill (0..1; 0 when no source gives a rate, so it never drops)
 ## and how many drop at once. The chance takes steps of one in ten million: a plain float field rounds what is typed
-## in the inspector to 0.001, so rarer rates became 0 (the user, 2026-10-29).
+## in the inspector to 0.001, which would turn rarer rates into 0.
 @export var item_id: int = 0
 @export_range(0.0, 1.0, 0.0000001) var chance: float = 0.0
 @export var min_count: int = 1

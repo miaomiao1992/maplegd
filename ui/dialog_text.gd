@@ -358,8 +358,8 @@ class _Layout:
 
 
 	## A run continuing the line's last word (a colored name, then "..." or ","): when the word's rest doesn't fit, the
-	## start of the word goes to the next line with it, so the whole word breaks (the user's choice over CW's break
-	## at the run's start or its last '.', 2026-10-29). False when there's nothing to carry (the word started the
+	## start of the word goes to the next line with it, so the whole word breaks (by choice, over CW's break
+	## at the run's start or its last '.'). False when there's nothing to carry (the word started the
 	## line, or the run starts a new word).
 	func _carry_word(rest: String, bold: bool) -> bool:
 		if rest.begins_with(" ") or _line.is_empty():

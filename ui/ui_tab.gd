@@ -2,8 +2,8 @@
 ## [TextureRect]s saved at their own places, [member normal_look] and [member selected_look] (CW's selected tab
 ## art sits higher and is taller), shown by the pressed state. A press emits [signal chosen] (a press on the shown
 ## tab too); when the window kept it (it may refuse and show another tab), the tab sound plays here, for a press on
-## the tab already shown too (live; the user, 2026-10-29). The window shows the current tab with [method show_selected] (no signal, no sound). Tabs have no
-## hover or click button sounds.
+## the tab already shown too (live). The window shows the current tab with [method show_selected] (no signal, no
+## sound). Tabs have no hover or click button sounds.
 class_name UiTab
 extends TextureButton
 

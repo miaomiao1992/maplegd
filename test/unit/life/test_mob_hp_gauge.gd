@@ -1,5 +1,4 @@
-## MobHpGauge (life/mob_hp_gauge.gd): every HP indicator shows on the next update, so the gauge follows each HP
-## change (the user, 2026-10-28).
+## MobHpGauge (life/mob_hp_gauge.gd): every HP indicator shows on the next update, so the gauge follows each HP change.
 extends "res://test/fixtures/cw_test.gd"
 
 

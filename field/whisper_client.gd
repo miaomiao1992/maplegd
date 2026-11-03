@@ -60,7 +60,7 @@ func run_command(line: String) -> bool:
 				# The whole rest is the name ("/w Name text" fails the name check).
 				choose(rest)
 		"/find":
-			# Open to everyone (the user's call; CW keeps it for GMs, players use the buddy list).
+			# Open to everyone (by choice; CW keeps it for GMs, players use the buddy list).
 			if not rest.is_empty():
 				send(FindPackets.find(rest))
 		_:

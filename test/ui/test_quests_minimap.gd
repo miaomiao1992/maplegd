@@ -102,8 +102,7 @@ func test_minimap_states() -> void:
 		assert_snapshot("ui/minimap/henesys_%d" % state, summary + UiHelpers.summarize(minimap))
 
 
-## The open detail is the window's saved option, so the next session opens it again; BtDetail clears it (the user,
-## 2026-10-29).
+## The open detail is the window's saved option, so the next session opens it again; BtDetail clears it.
 func test_open_detail_is_remembered() -> void:
 	var window: QuestWindow = await _open_quest_window()
 	window.show_quest_detail(STARTED_QUEST)
@@ -112,7 +111,7 @@ func test_open_detail_is_remembered() -> void:
 	next_session.apply_saved_option(STARTED_QUEST)
 	assert_true(next_session.info_window.visible, "opened again")
 	assert_eq(next_session.info_window.quest.id, STARTED_QUEST)
-	# Closing the list and opening it again keeps the detail open (the user, 2026-10-29).
+	# Closing the list and opening it again keeps the detail open.
 	next_session.visible = false
 	next_session.visible = true
 	next_session.refresh()
@@ -126,7 +125,7 @@ func test_open_detail_is_remembered() -> void:
 
 
 ## A repeatable quest done before (Arwen's Glass Shoe, 10200 at NPC 304) still starts from its NPC's menu but shows
-## no bulb and isn't in the Available tab (the user's choice, 2026-10-29).
+## no bulb and isn't in the Available tab (by choice).
 func test_a_repeat_done_before_shows_no_bulb() -> void:
 	var quests: ClientQuests = _make_quests()
 	quests.context.level = 30

@@ -274,7 +274,7 @@ func test_logout_returns_to_the_login_server() -> void:
 	assert_eq(int(saved["data"]["stats"]["meso"]), 777, "saved on logout")
 
 
-## Entering the game starts the chat log with the welcome line (the user's live capture, 2026-10-29).
+## Entering the game starts the chat log with the welcome line (a live capture).
 func test_entering_the_game_sends_the_welcome_line() -> void:
 	var session: ClientSession = _logged_in()
 	var character_id: int = _create(session, "Greeted")
@@ -285,7 +285,7 @@ func test_entering_the_game_sends_the_welcome_line() -> void:
 	assert_eq(line, ChatPackets.chat_line(GameServer.WELCOME_LINE, ChatType.YELLOW))
 
 
-## The character list after a logout preselects the character just played (the user, 2026-10-29, live).
+## The character list after a logout preselects the character just played (live).
 func test_the_list_after_a_logout_names_the_last_character() -> void:
 	var session: ClientSession = _logged_in()
 	_create(session, "Other")
@@ -303,8 +303,7 @@ func test_the_list_after_a_logout_names_the_last_character() -> void:
 	assert_eq(int(Harness.first_op(listed, Packet.CHARACTER_LIST)["last_selected"]), character_id)
 
 
-## Logging out keeps the spawn point nearest to the character; selecting it again spawns there (the user,
-## 2026-10-28: live lands at the nearest spawn point, not the map's default).
+## Logging out keeps the spawn point nearest to the character; selecting it again spawns there (live).
 func test_logging_back_in_spawns_at_the_nearest_spawn_point() -> void:
 	var session: ClientSession = _logged_in()
 	var character_id: int = _create(session, "Wanderer")

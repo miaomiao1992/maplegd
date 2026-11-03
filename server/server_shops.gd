@@ -209,7 +209,7 @@ static func _sell(session: ClientSession, message: Dictionary) -> int:
 
 
 ## [param character]'s buy-back list, emptied first when its day has ended (it resets at the end of the day, UTC;
-## live, the user 2026-10-23).
+## live, 2026-10-23).
 static func get_buy_back(character: ServerCharacter) -> Array[Dictionary]:
 	@warning_ignore("integer_division")
 	var today: int = int(Time.get_unix_time_from_system()) / SECONDS_PER_DAY

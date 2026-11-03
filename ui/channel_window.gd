@@ -243,7 +243,7 @@ func _input(event: InputEvent) -> void:
 
 
 ## Left / Right ([param step] ±1): the previous / next channel in order, running across rows and wrapping from the
-## last to the first and back (live, the user 2026-10-24). Up / Down (±8): a row up or down in the same column,
+## last to the first and back (live). Up / Down (±8): a row up or down in the same column,
 ## wrapping within the column (a short last row is pulled back to the last channel). Cells that can't be picked
 ## are skipped; with none to go to, the selection stays (ui-windows.md 77).
 func _move(step: int) -> void:

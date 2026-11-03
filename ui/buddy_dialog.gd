@@ -3,7 +3,7 @@
 ##   the group combo at (18, 57), 229 × 20 (Basic "ComboBox2" with "BtComboBox"; "Default Group" first); UserList's
 ##   "textBox" and the name edit at (17, 78), 230 × 19, hint "Please enter a character name." (SP 4685); the
 ##   "Account Friend" box at (17, 118) with its label (SP 4681, #CC3366) at (36, 118): unchecked and disabled, as
-##   the clone has character buddies only (the user's choice); OK (160, 151), Cancel (210, 151).
+##   the clone has character buddies only (by choice); OK (160, 151), Cancel (210, 151).
 ## - MEMO (Notice5, 266 × 141): "Enter a nickname and memo." (SP 4682) at (22, 19); the nickname at (17, 44), disabled
 ##   and showing the name; the memo at (17, 66), hint "Please enter a memo." (SP 4684), at most 200; OK (160, 110),
 ##   Cancel (210, 110).

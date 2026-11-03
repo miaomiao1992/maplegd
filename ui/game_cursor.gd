@@ -70,8 +70,7 @@ func _load_layout() -> void:
 
 
 ## Hides the system cursor over the window: a transparent image for every cursor shape. The hidden mouse mode isn't
-## used: on Windows it only hides the cursor while the window has focus, so it showed over an unfocused game window
-## (the user, 2026-10-28).
+## used: on Windows it only hides the cursor while the window has focus, so it showed over an unfocused game window.
 static func hide_system_cursor() -> void:
 	var image := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
@@ -133,7 +132,7 @@ func _get_wanted_state(mouse: Vector2) -> int:
 	if hovered == null:
 		return WORLD_OBJECT if world_hover.call(mouse) else NORMAL
 	var button := hovered as BaseButton
-	# Window tabs are CW's tab controls, not buttons: no button cursor (the user, live 2026-10-29).
+	# Window tabs are CW's tab controls, not buttons: no button cursor (live).
 	if button != null and not button.disabled and button is not UiTab:
 		return BUTTON
 	return over

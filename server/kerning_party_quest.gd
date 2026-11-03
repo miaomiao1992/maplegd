@@ -2,7 +2,7 @@
 ## docs/roadmap/cw-systems.md 16 and meowdb's KPQ guide, the community's account of CW): a party of exactly 4
 ## members of level 21+ enters from Lakelis, with 30 minutes for the whole run (the bonus stage included), through
 ## copies of the six stage maps sharing one instance number. Any channel works: CW's limit to channels 3-12 is a
-## server-load measure the clone doesn't copy (the user, 2026-10-24).
+## server-load measure the clone doesn't copy.
 ## - Stage 1: Cloto asks every member but the leader a question; collecting as many coupons as the answer earns a
 ##   pass; the leader hands in a pass per other member.
 ## - Stages 2-4: three members stand on the right three of the map's `area` spots (a random combination per run);
@@ -10,8 +10,8 @@
 ## - Stage 5: the leader hands in the 10 passes the bosses dropped.
 ## - A clear plays quest/party/clear with Party1/Clear and opens the stage's gate; a wrong answer plays
 ##   quest/party/wrong with Party1/Failed. The next00 portal leads on once the stage is cleared.
-## - The bonus stage runs on the run's clock (the user, 2026-10-24); when it's up everyone goes to the exit map, where
-##   Nella sends them back to Kerning City.
+## - The bonus stage runs on the run's clock; when it's up everyone goes to the exit map, where Nella sends them back to
+##   Kerning City.
 ## - A member who leaves the run's maps drops out: the run ends with fewer than 2, or with 2 before stage 4 is
 ##   cleared (puzzles need three).
 class_name KerningPartyQuest

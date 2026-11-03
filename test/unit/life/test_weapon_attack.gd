@@ -131,13 +131,13 @@ func test_speed_override() -> void:
 	assert_eq(WeaponAttack.get_speed_scale(9), 0.0625)
 	WeaponAttack.override_speed = 22
 	assert_eq(WeaponAttack.get_speed_scale(9), 2.0)
-	# Buffs and the request gates follow it, against the default speed (the user, 2026-10-28).
+	# Buffs and the request gates follow it, against the default speed.
 	assert_eq(PlayerCombat.get_override_factor(), 2.0)
 	WeaponAttack.override_speed = WeaponAttack.MIN_OVERRIDE_SPEED
 	assert_eq(PlayerCombat.get_override_factor(), 0.0625)
 	WeaponAttack.override_speed = WeaponAttack.SPEED_OVERRIDE_OFF
 	assert_eq(PlayerCombat.get_override_factor(), 1.0)
-	# Attack skills' reuse delay too, so Power Strike keeps up with plain attacks (the user, 2026-10-29).
+	# Attack skills' reuse delay too, so Power Strike keeps up with plain attacks.
 	var power_strike: SkillData = Assets.skill(1001001)
 	assert_eq(PlayerCombat.get_skill_reuse_delay(power_strike, 1), 300)
 	WeaponAttack.override_speed = WeaponAttack.MIN_OVERRIDE_SPEED

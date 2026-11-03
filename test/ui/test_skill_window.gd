@@ -70,8 +70,7 @@ func test_cycle_tab_wraps() -> void:
 	assert_eq(window.book, 0, "after the last book comes the first")
 
 
-## Click to pick up, click to drop: a second press on the window drops the carried skill instead of picking up
-## another (the user, 2026-10-29).
+## Click to pick up, click to drop: a second press on the window drops the carried skill instead of picking up another.
 func test_a_press_while_carrying_drops_the_skill() -> void:
 	var window: SkillWindow = await _open()
 	var rows: Array = []

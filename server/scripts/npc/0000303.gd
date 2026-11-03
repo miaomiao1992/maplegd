@@ -1,5 +1,5 @@
 ## Francois, Ellinia's tailor and the Tailoring master (CW script "francois_303"). Once the apprenticeship (quest 80014)
-## is done, the tailoring questions menu and its five answers are CW's (the user's live screenshots, 2026-10-30;
+## is done, the tailoring questions menu and its five answers are CW's (live screenshots, 2026-10-30;
 ## docs/dialogue/303.md); before it Francois says the String line ([CraftingMaster]).
 extends CraftingMaster
 

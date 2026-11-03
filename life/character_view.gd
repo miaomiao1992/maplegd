@@ -127,7 +127,7 @@ static func get_skill_hit_sound(skill_id: int) -> String:
 
 
 ## The transformation puff (BasicEff's Transform, TransformOnLadder on a rope or ladder: [param on_ladder]), on
-## the character and flipped with it, with Game.img/Transform (live, changing back too: the user, 2026-10-29; the
+## the character and flipped with it, with Game.img/Transform (live, changing back too; the
 ## spec has morph items silent).
 func play_transform_puff(on_ladder: bool) -> void:
 	Sfx.play(self, TRANSFORM_SOUND, 0, _sound_at())
@@ -221,7 +221,7 @@ func play_scroll_result(succeeded: bool, local: bool) -> void:
 
 
 ## BasicEff's [param effect_name] with [param sound]: just behind the character (the citizenship effects), or in
-## front of it with [param in_front] (the crafting ones; the user, 2026-10-28), unless its art sets its own z.
+## front of it with [param in_front] (the crafting ones; live), unless its art sets its own z.
 func play_basic_effect(effect_name: String, sound: String, in_front: bool = false) -> void:
 	Sfx.play(self, sound)
 	var effects: SpriteAnimationSetData = Assets.basic_effects()

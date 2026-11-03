@@ -1,8 +1,8 @@
 ## Roger's Apple, the start (CW script "q1002s"): two pages, then Accept / Decline; on Accept the quest starts, Roger
 ## halves the character's HP and gives a Roger's Apple to eat. The pages, the question, the Decline line and the two
-## pages after Accept are CW's (the user's live screenshots, 2026-11-02; docs/dialogue/q1002.md). The female
-## opening is still Nexon's "begin2" (OpenMG v12 Scripts/mapleIsland.s, translated; tagged TODO_DIALOG): the
-## recording's character's gender wasn't noted, and its opening matches Nexon's male one.
+## pages after Accept are CW's (live screenshots, 2026-11-02; docs/dialogue/q1002.md). The female opening is still
+## Nexon's "begin2" (OpenMG v12 Scripts/mapleIsland.s, translated; tagged TODO_DIALOG): the recording's character's
+## gender wasn't noted, and its opening matches Nexon's male one.
 extends QuestScript
 
 const ROGERS_APPLE: int = 2010000

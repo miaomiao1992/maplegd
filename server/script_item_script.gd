@@ -8,8 +8,8 @@ const INVENTORY_FULL: String = "Please check if your inventory is full."
 const STORAGE_FULL: String = "Your Storage Room slots have already been expanded."
 const STORAGE_DONE: String = "You've increased your Storage Room slots."
 const TAB_FULL: String = "That tab can't be expanded any further."
-## The Selective 5-slot Coupon's dialogs (the user's live screenshots, 2026-10-28): a menu of the tabs and a way out,
-## a Yes / No for the tab, then the new size (Next only).
+## The Selective 5-slot Coupon's dialogs (live screenshots, 2026-10-28): a menu of the tabs and a way out, a Yes / No
+## for the tab, then the new size (Next only).
 const TAB_PICK: String = (
 	"The Slot Coupon can add #e#b5 slots#k#n to the tab of your choice. Which tab do you want to expand?\r\n\r\n#e"
 )

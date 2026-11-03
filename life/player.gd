@@ -139,7 +139,7 @@ func spawn(space: PhysicalSpace, x: int, y: int) -> void:
 	avatar.show_move_action(controller.move_action)
 	avatar.once_frame_reached.connect(_on_attack_frame)
 	controller.landed_hard.connect(hits.on_landed_hard)
-	# CW plays the jump sound (live, confirmed by the user).
+	# CW plays the jump sound (live).
 	controller.jumped.connect(
 		func() -> void:
 			Sfx.play(self, "Game/Jump"),

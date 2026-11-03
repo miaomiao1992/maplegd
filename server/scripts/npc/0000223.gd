@@ -1,7 +1,7 @@
 ## Trainer Frod, at the top of the Pet-Walking Road (CW script "trainer_frod_223"): Bartos's letter, with a pet out,
-## gives that pet 8 closeness (the user's note) and is taken. Live lines: no letter, the letter's two pages (the user's
-## screenshots, 2026-11-02; docs/dialogue/223.md). Stand-ins (Nexon's "pet_letter", OpenMG v12 Scripts/victoria2.s,
-## translated; tagged TODO_DIALOG): no pet out, the letter missing at the end.
+## gives that pet 8 closeness (live) and is taken. Live lines: no letter, the letter's two pages (live screenshots,
+## 2026-11-02; docs/dialogue/223.md). Stand-ins (Nexon's "pet_letter", OpenMG v12 Scripts/victoria2.s, translated;
+## tagged TODO_DIALOG): no pet out, the letter missing at the end.
 extends NpcScript
 
 const LETTER: int = 4031035
