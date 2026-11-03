@@ -115,6 +115,17 @@ func test_skill_tool_tips() -> void:
 		assert_snapshot("ui/tool_tips/skill_%d_level_%d" % case, summary + UiHelpers.summarize(tip))
 
 
+func test_buff_skill_tool_tip() -> void:
+	# A buff icon's tooltip: the name, icon and description only (Iron Body).
+	var tip: SkillToolTip = SkillToolTip.show_skill(Assets.skill(1001000), 0, false)
+	await _show(tip)
+	assert_false(UiHelpers.shows_text(tip, "Level"), "no level blocks")
+	assert_eq(tip.get_node(^"Separator").get_child_count(), 0, "no separator")
+	var summary: String = "size %dx%d
+" % [tip.size.x, tip.size.y]
+	assert_snapshot("ui/tool_tips/skill_buff", summary + UiHelpers.summarize(tip))
+
+
 func test_text_tool_tip() -> void:
 	var tip: UiToolTip = UiToolTip.show_text("Consolidate Items")
 	await _show(tip)

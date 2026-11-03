@@ -1329,7 +1329,6 @@ func _spawn_player() -> void:
 	# Each map's new character: its party skills and Heal reach the party members.
 	player.get_party_mask = remotes.get_party_mask
 	hud.buff_tray.temporary = player_stats.temporary
-	hud.buff_tray.stats = player_stats
 	hud.buff_tray.get_now = func() -> int:
 		return time_ms
 	if not _player_look.is_empty():

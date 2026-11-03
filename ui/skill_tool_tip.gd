@@ -3,7 +3,7 @@
 ## UI/Tooltip.img's "Equip/Dot/0" raw at (10, 15) before the name (Arial 14 bold white, cell at (18, 10), one line),
 ## the 72 × 72 "iconBackgrnd" raw at (13, 31) holding the skill's icon doubled (nearest) at (17, 35), the
 ## description (Arial 12 white, "#c…#" in #FFCC00, 16 px lines) from (92, 33) wrapped where the pen would pass
-## W − 13, a dotted separator at the description block's bottom (114, or 33 + its height + 8 when that is taller
+## W − 13; with the level blocks (the skill window and quick slot, not buff icons) a dotted separator at the description block's bottom (114, or 33 + its height + 8 when that is taller
 ## than 81), then from 10 px below it "[Current Level n]" with that level's line (from 1) and "[Next Level n + 1]"
 ## with its line (below the max), 5 px apart, at x 13 wrapped the same way. W = max(430, the name's width + 10);
 ## the height ends 8 px below the last line. The host shows it at once at the cursor + (0, 20), kept on screen.
@@ -48,12 +48,14 @@ const NEXT_LEVEL: String = "[Next Level %d]"
 
 
 ## A tooltip for [param skill] at learned level [param level].
-static func show_skill(skill: SkillData, level: int) -> SkillToolTip:
+## Buff icons pass [param show_levels] false: CW's buff tooltip has only the name, icon and description
+## (spec/ui.md rule 54).
+static func show_skill(skill: SkillData, level: int, show_levels: bool = true) -> SkillToolTip:
 	var tool_tip := UiSceneBuilder.instantiate(UI_NAME) as SkillToolTip
 	if tool_tip == null:
 		tool_tip = SkillToolTip.new()
 		tool_tip.build_extras()
-	tool_tip.set_skill(skill, level)
+	tool_tip.set_skill(skill, level, show_levels)
 	return tool_tip
 
 
@@ -103,8 +105,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Lays the tooltip out for [param skill] at [param level].
-func set_skill(skill: SkillData, level: int) -> void:
+## Lays the tooltip out for [param skill] at [param level], with the separator and level blocks when
+## [param show_levels].
+func set_skill(skill: SkillData, level: int, show_levels: bool = true) -> void:
 	var title: UiText = get_node(TITLE)
 	title.text = skill.skill_name
 	var title_width: float = (
@@ -132,6 +135,11 @@ func set_skill(skill: SkillData, level: int) -> void:
 	var separator_y: int = BLOCK_BOTTOM
 	if description_height > TALL_DESCRIPTION:
 		separator_y = int(DESCRIPTION_AT.y) + description_height + LINE_OFFSET
+	if not show_levels:
+		_clear_separator()
+		size = Vector2(width, separator_y + BOTTOM_PADDING)
+		_lay_frame()
+		return
 	_lay_separator(width, separator_y)
 	var y: float = separator_y + SEPARATOR_HEIGHT + LINE_OFFSET
 	var blocks: Array[int] = []
@@ -171,12 +179,18 @@ func _add_lines(parent: Node, lines: Array[Array], at: Vector2, font: Font) -> v
 		parent.add_child(line)
 
 
-## The separator at [param y]: "dotline_w" at x −1, n = (W − 12) / 5 "dotline_c" tiles from (W − 5n) / 2 − 1 and
-## "dotline_e" at W − 5, each copied raw (so an end piece replaces the tile under it; live x 7–420 at W 430).
-func _lay_separator(width: int, y: int) -> void:
+## Empties the separator group and returns it.
+func _clear_separator() -> Node:
 	var group: Node = get_node(SEPARATOR)
 	for child: Node in group.get_children():
 		child.queue_free()
+	return group
+
+
+## The separator at [param y]: "dotline_w" at x −1, n = (W − 12) / 5 "dotline_c" tiles from (W − 5n) / 2 − 1 and
+## "dotline_e" at W − 5, each copied raw (so an end piece replaces the tile under it; live x 7–420 at W 430).
+func _lay_separator(width: int, y: int) -> void:
+	var group: Node = _clear_separator()
 	var frame: UiLayoutData = Assets.ui_layout(FRAME_UI)
 	if frame == null:
 		return

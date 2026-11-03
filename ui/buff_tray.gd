@@ -71,9 +71,8 @@ const CANCEL_GAP_MS: int = 200
 const ITEM_BASE_UI: String = "BuffIcon"
 const ITEM_BASE: String = "IconBase/0"
 
-## The character's temporary stats and skill levels (the tooltip's level).
+## The character's temporary stats.
 var temporary: TemporaryStats
-var stats: CharacterStats
 ## The field's time (ms), which the stats' ends are in.
 var get_now: Callable = func() -> int:
 	return 0
@@ -329,7 +328,7 @@ func _update_tool_tip() -> void:
 		var skill: SkillData = Assets.skill(reason) if reason > 0 else null
 		var item: ItemData = Assets.item(-reason) if reason < 0 else null
 		if skill != null and tool_tip_layer != null:
-			_tool_tip = SkillToolTip.show_skill(skill, stats.get_skill_level(reason) if stats != null else 1)
+			_tool_tip = SkillToolTip.show_skill(skill, 0, false)
 			tool_tip_layer.add_child(_tool_tip)
 		elif item != null and tool_tip_layer != null:
 			_tool_tip = ItemToolTip.show_item(item)
