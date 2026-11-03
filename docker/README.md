@@ -69,6 +69,15 @@ in-process server.
 
 The target must have no accounts or characters yet; ids are kept.
 
+## Copying the Docker data to the editor's local server
+
+```
+"$G" --headless --path .. --script res://server/storage/copy_to_sqlite.gd -- postgres://user:password@127.0.0.1:5432/maplestory user://local_from_docker.db
+```
+
+It copies into a new SQLite file (it refuses one with accounts or characters); then replace `local.db` in the
+project's user data folder (`%APPDATA%/Godot/app_userdata/MapleStory`) with it while the game isn't running.
+
 ## Known issue
 
 Godot 4.8-beta1's Linux export template aborts while shutting down, so after saving, the server ends itself at
