@@ -516,7 +516,11 @@ func _update_tool_tip() -> void:
 	var slot: ItemSlot = null
 	if visible and _held_position == 0 and get_viewport().gui_get_hovered_control() == self:
 		slot = _get_slot_at(get_local_mouse_position())
-	if slot != null and slot.item_id != 0:
+	if slot != null and slot.item_id != 0 and String(slot.name) in PET_POTION_SLOTS:
+		# A pet potion slot shows a Use-tab potion, not a worn item: its own tooltip (it crashed looking it up as
+		# a worn slot; the user, 2026-11-03).
+		entry = [slot.item_id, 1]
+	elif slot != null and slot.item_id != 0:
 		var tab: int = ItemData.Tab.DECO if current_tab == 1 else ItemData.Tab.EQUIP
 		entry = inventory.get(tab, { }).get(get_position_of(String(slot.name), current_tab), [])
 	var key: String = "%s:%s" % [String(slot.name) if slot != null else "", str(entry)]
