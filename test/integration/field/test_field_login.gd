@@ -241,7 +241,9 @@ func test_selecting_enters_the_game_on_the_chosen_channel() -> void:
 	var session: ClientSession = _logged_in("tester", 1)
 	var character_id: int = _create(session, "Player")
 	var selected: Array[Dictionary] = _ask(session, LoginPackets.select_character(character_id))
-	assert_eq(selected[-1], LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, LoginServer.START_MAP))
+	# The result comes first: the client holds what follows (the buddy list…) for the game.
+	assert_eq(selected[0], LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, LoginServer.START_MAP))
+	assert_false(Harness.first_op(selected, Packet.BUDDY_LIST).is_empty(), "the buddy list after it")
 	assert_eq(session.character.id, character_id)
 	assert_true(session in harness.world.channels[1].sessions)
 	# The client loads the start map; the channel's server takes its ENTER_FIELD.
@@ -323,7 +325,8 @@ func test_logging_back_in_spawns_at_the_nearest_spawn_point() -> void:
 	login.tick()
 	Harness.take(session)
 	var selected: Array[Dictionary] = _ask(session, LoginPackets.select_character(character_id))
-	assert_eq(int(selected[-1]["spawn_portal"]), nearest.id, "the client spawns there")
+	var result: Dictionary = Harness.first_op(selected, Packet.SELECT_RESULT)
+	assert_eq(int(result["spawn_portal"]), nearest.id, "the client spawns there")
 
 
 func test_disconnect_frees_the_account() -> void:

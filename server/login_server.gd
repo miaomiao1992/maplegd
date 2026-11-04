@@ -352,10 +352,11 @@ func _select(session: ClientSession, character_id: int) -> void:
 	session.account_data["last_selected"] = last_selected
 	_world.store.save_account(session.account_id, session.account_data)
 	var character: ServerCharacter = ServerCharacter.from_data(character_id, record["data"])
-	_get_channel(session.channel).enter_game(session, character)
+	# The result goes first: the client holds what follows (the buddy list, the mail…) for the game.
 	session.send_to_client(
 		LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, character.map_id, character.spawn_portal)
 	)
+	_get_channel(session.channel).enter_game(session, character)
 
 
 ## [param character_id]'s record when it belongs to [param session]'s account and world, else an empty dictionary.
