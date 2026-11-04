@@ -13,7 +13,7 @@ const GM_SLOTS: int = 15
 const DELETE_WAIT_HIGH_S: int = 24 * 60 * 60
 const DELETE_WAIT_LOW_S: int = 5 * 60
 const DELETE_WAIT_LEVEL: int = 10
-## Where a new character starts (assumed: Mushroom Town's west entrance; not in the client data).
+## Where a new character starts.
 const START_MAP: int = 1
 ## A channel's load is drawn as a gauge fill of up to this many pixels (login-screens.md "Server select" 8).
 const LOAD_GAUGE_PX: int = 58
