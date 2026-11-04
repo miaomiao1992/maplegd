@@ -35,6 +35,9 @@ const CREATION_MOVE_MS: float = 495.0
 const BGM: String = "BgmUI/TitleClassic"
 ## Entering the game fades the stage to black linearly (live recording 2026-10-24: ~300 ms), then the field fades in.
 const ENTER_FADE_MS: float = 300.0
+## The most a frame advances the enter fade: the frame that takes the character (the in-process server's work, the
+## first sound loads) runs long, and a fade timed by it would skip most of its steps.
+const ENTER_FADE_STEP_MS: float = 1000.0 / 30.0
 ## The login music fades out over this long when the character is accepted.
 const BGM_FADE_OUT_MS: int = 1000
 const FRAME_LAYER: int = 5
@@ -79,6 +82,9 @@ var _last_selected: int = 0
 ## The server's clock minus this one (seconds), set by each character list.
 var _server_offset_s: int = 0
 var _entering: bool = false
+## The enter fade's elapsed time (−1 while it isn't running), and the character it enters.
+var _enter_fade_ms: float = -1.0
+var _enter_args: Array = []
 var _fade := ScreenFade.new()
 ## The connecting dialog while a world click waits for the server (null otherwise).
 var _wait_notice: LoginWaitNotice
@@ -169,6 +175,8 @@ func _process(delta: float) -> void:
 			_held_messages.append(message)
 		else:
 			_handle(message)
+	if _enter_fade_ms >= 0.0:
+		_advance_enter_fade(delta)
 	if _move_elapsed_ms >= 0.0:
 		_move_elapsed_ms += delta * 1000.0
 		var t: float = minf(_move_elapsed_ms / _move_ms, 1.0)
@@ -573,15 +581,17 @@ func _enter_game(character_id: int, map_id: int, spawn_portal: int = -1) -> void
 	_bgm.play("", BGM_FADE_OUT_MS)
 	get_tree().create_timer(BGM_FADE_OUT_MS / 1000.0).timeout.connect(_bgm.queue_free)
 	_show_fade()
-	var tween: Tween = create_tween()
-	tween.tween_method(
-		func(brightness: float) -> void:
-			_fade.set_brightness(int(brightness)),
-		float(ScreenFade.MAX_BRIGHTNESS),
-		0.0,
-		ENTER_FADE_MS / 1000.0,
-	)
-	tween.tween_callback(_start_field.bind(character_id, map_id, spawn_portal))
+	_enter_args = [character_id, map_id, spawn_portal]
+	_enter_fade_ms = 0.0
+
+
+## One frame of the enter fade (at most [constant ENTER_FADE_STEP_MS] of it); the field starts at black.
+func _advance_enter_fade(delta: float) -> void:
+	_enter_fade_ms += minf(delta * 1000.0, ENTER_FADE_STEP_MS)
+	_fade.set_brightness(int(ScreenFade.MAX_BRIGHTNESS * (1.0 - minf(_enter_fade_ms / ENTER_FADE_MS, 1.0))))
+	if _enter_fade_ms >= ENTER_FADE_MS:
+		_enter_fade_ms = -1.0
+		_start_field.callv(_enter_args)
 
 
 ## The selected character enters the game: a [Field] on its map takes over this connection.
