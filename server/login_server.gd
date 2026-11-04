@@ -1,12 +1,14 @@
 ## The login side of the server (Phase 5 step 4; login-and-channels.md, characters.md): it owns every connection
 ## until a character is selected, then hands it to the [GameServer]; a logout hands it back. It logs accounts in
-## (one login per account), lists the worlds, a channel's characters (3 per world), checks names, makes characters
+## (one login per account), lists the worlds, a channel's characters (3 per world, more for a GM), checks names, makes characters
 ## from the creation rules, runs the two-step deletion and enters the selected character in the game.
 class_name LoginServer
 extends RefCounted
 
 ## At most this many characters per account and world (characters.md "Character list" 1).
 const SLOTS: int = 3
+## A GM account's slots per world (a clone addition; the character select pages through them 3 at a time).
+const GM_SLOTS: int = 15
 ## The deletion wait: 24 hours above level 10, else 5 minutes (characters.md "Deletion" 2).
 const DELETE_WAIT_HIGH_S: int = 24 * 60 * 60
 const DELETE_WAIT_LOW_S: int = 5 * 60
@@ -169,7 +171,7 @@ func _login(session: ClientSession, account_name: String, password: String) -> v
 ## Picks a world and channel and sends its character list.
 func _select_channel(session: ClientSession, world: int, channel: int) -> void:
 	if not _has_channel(world, channel):
-		session.send_to_client(LoginPackets.character_list(LoginCodes.SelectResult.FAILED, [], 0, SLOTS))
+		session.send_to_client(LoginPackets.character_list(LoginCodes.SelectResult.FAILED, [], 0, get_slots(session)))
 		return
 	session.world = world
 	session.channel = channel
@@ -209,6 +211,11 @@ func get_user_count(world: int, channel: int) -> int:
 	return _world.get_user_count(channel) if world == _world.id else 0
 
 
+## How many characters [param session]'s account may have per world: [constant GM_SLOTS] for a GM account.
+static func get_slots(session: ClientSession) -> int:
+	return GM_SLOTS if bool(session.account_data.get("gm", false)) else SLOTS
+
+
 func _send_character_list(session: ClientSession) -> void:
 	var entries: Array = []
 	for record: Dictionary in _world.store.list_characters(session.account_id, session.world):
@@ -219,7 +226,7 @@ func _send_character_list(session: ClientSession) -> void:
 			LoginCodes.SelectResult.OK,
 			entries,
 			int(last_selected.get(session.world, 0)),
-			SLOTS,
+			get_slots(session),
 		)
 	)
 
@@ -239,7 +246,7 @@ func _create(session: ClientSession, choice: Dictionary) -> void:
 	if session.world < 0:
 		session.send_to_client(LoginPackets.create_result(LoginCodes.CreateResult.RESTRICTED))
 		return
-	if _world.store.list_characters(session.account_id, session.world).size() >= SLOTS:
+	if _world.store.list_characters(session.account_id, session.world).size() >= get_slots(session):
 		session.send_to_client(LoginPackets.create_result(LoginCodes.CreateResult.NO_SLOTS))
 		return
 	var character_name: String = str(choice.get("name", ""))

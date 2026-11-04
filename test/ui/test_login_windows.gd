@@ -98,6 +98,53 @@ func test_character_select() -> void:
 	_pin("char_select_two", window)
 
 
+## A GM account's longer list: three per page, flipped by Left / Right past the page's edge and the wheel.
+func test_character_select_pages() -> void:
+	var window: CharSelectWindow = CharSelectWindow.create()
+	window.slots = 15
+	await UiFixtures.show(self, window)
+	var list: Array = []
+	for index: int in 7:
+		list.append(_character(20 + index, "Char%d" % index, index == 4))
+	window.set_characters(list, 25)
+	await _settle()
+	assert_true(UiHelpers.shows_text(window, "Char5"), "the preselected one's page")
+	assert_false(UiHelpers.shows_text(window, "Char2"))
+	assert_eq(_selected_id(window), 25)
+	_press(window, KEY_RIGHT)
+	assert_eq(_selected_id(window), 26, "Right past the edge: the next page's first")
+	assert_true(UiHelpers.shows_text(window, "Char6"))
+	_press(window, KEY_RIGHT)
+	assert_eq(_selected_id(window), 26, "no page after the last")
+	_press(window, KEY_LEFT)
+	assert_eq(_selected_id(window), 25, "Left: the previous page's last, past the one waiting for deletion")
+	_wheel(window, MOUSE_BUTTON_WHEEL_UP)
+	assert_eq(_selected_id(window), 22, "the wheel flips too")
+	assert_true(UiHelpers.shows_text(window, "Char0"))
+	assert_true(window.has_free_slot())
+	window.slots = 7
+	assert_false(window.has_free_slot(), "the slots count the whole list")
+	await _settle()
+
+
+func _selected_id(window: CharSelectWindow) -> int:
+	return int(window._entries[window._selected]["id"]) if window._selected >= 0 else -1
+
+
+func _press(window: CharSelectWindow, keycode: Key) -> void:
+	var key := InputEventKey.new()
+	key.keycode = keycode
+	key.pressed = true
+	window._input(key)
+
+
+func _wheel(window: CharSelectWindow, button: MouseButton) -> void:
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = button
+	wheel.pressed = true
+	window._input(wheel)
+
+
 func test_character_select_empty() -> void:
 	var window: CharSelectWindow = CharSelectWindow.create()
 	await UiFixtures.show(self, window)

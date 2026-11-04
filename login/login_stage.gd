@@ -69,6 +69,8 @@ var _move_ms: float = 0.0
 var _move_elapsed_ms: float = -1.0
 var _frame_ui: LoginFrame
 var _entries: Array = []
+## The account's character slots in this world, from the character list.
+var _slots: int = CharSelectWindow.SLOTS
 ## The world list as the server sent it, and the world and channel chosen.
 var _worlds: Array = []
 var _world: int = 0
@@ -256,6 +258,7 @@ func _make_window(step: Step) -> Control:
 		Step.CHAR_SELECT:
 			var characters: CharSelectWindow = CharSelectWindow.create()
 			characters.server_offset_s = _server_offset_s
+			characters.slots = _slots
 			characters.set_characters(_entries, _last_selected)
 			characters.select_pressed.connect(
 				func(character_id: int) -> void:
@@ -341,6 +344,7 @@ func _handle(message: Dictionary) -> void:
 				show_notice("cannotProcessRequest")
 				return
 			_entries = message["characters"]
+			_slots = int(message.get("slots", CharSelectWindow.SLOTS))
 			if message.has("server_time"):
 				_server_offset_s = int(message["server_time"]) - int(Time.get_unix_time_from_system())
 			# The last used character is preselected, after a logout too (live; the spec says none).

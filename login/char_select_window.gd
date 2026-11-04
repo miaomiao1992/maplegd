@@ -1,5 +1,6 @@
 ## The character select step (decomp/spec/login-screens.md "Character select"; UI/Login.img/CharSelect): up to three
-## characters standing on the stage, their name tags, the select effects and stat board of the selected one, the
+## characters standing on the stage (a GM account's longer list is paged three at a time: the mouse wheel, or Left /
+## Right past the page's edge, flips the page; a clone addition), their name tags, the select effects and stat board of the selected one, the
 ## Select / New / Delete signposts and, under a character waiting to be deleted, its countdown box. Its scene
 ## (res://ui/<client>/LoginCharSelect.tscn, made by [method build_extras]) holds the fixed parts.
 class_name CharSelectWindow
@@ -24,6 +25,7 @@ const DELETE: NodePath = ^"Delete"
 const EFFECT0: NodePath = ^"SelectEffect0"
 const EFFECT1: NodePath = ^"SelectEffect1"
 const WINDOW_SIZE := Vector2(800, 600)
+## Characters per page (the stage's character points).
 const SLOTS: int = 3
 const TAG_SIZE: int = 12
 const TAG_COLOR := Color(0xAAAAAAFF)
@@ -44,7 +46,12 @@ const DELETE_WAIT_LEVEL: int = 10
 const DEAD_ACTION: StringName = &"dead"
 
 var _art: UiLayoutData
+## Every character in the list, and the shown page's ones (what the slot indexes count in).
+var _all: Array = []
 var _entries: Array = []
+var _page: int = 0
+## The account's character slots (from the server's list): more than [constant SLOTS] for a GM account.
+var slots: int = SLOTS
 var _last_selected: int = 0
 ## The server's clock minus this one (seconds), from the character list: the countdowns use server time.
 var server_offset_s: int = 0
@@ -103,16 +110,42 @@ func _ready() -> void:
 				new_pressed.emit(),
 	)
 	_delete.pressed.connect(_on_delete)
-	set_characters(_entries, _last_selected)
+	set_characters(_all, _last_selected)
 
 
-## Shows [param entries] (the server's list entries, display order) and preselects [param last_selected].
+## Shows [param entries] (the server's list entries, display order) and preselects [param last_selected] (the
+## first character when it isn't listed), on its page.
 func set_characters(entries: Array, last_selected: int) -> void:
-	_entries = entries
+	_all = entries
 	_last_selected = last_selected
+	var preselect: int = maxi(
+		entries.find_custom(
+			func(entry: Dictionary) -> bool:
+				return int(entry["id"]) == last_selected,
+		),
+		0,
+	)
+	@warning_ignore("integer_division")
+	var page: int = preselect / SLOTS
 	# Before the scene's nodes are ready the list waits for [method _ready].
 	if not is_node_ready():
+		_page = page
 		return
+	# A negative last_selected preselects nothing.
+	_show_page(page, preselect - page * SLOTS if not entries.is_empty() and last_selected >= 0 else -1, false)
+
+
+## The last page with characters.
+func _get_last_page() -> int:
+	@warning_ignore("integer_division")
+	return maxi(_all.size() - 1, 0) / SLOTS
+
+
+## Lays page [param page] out and selects its slot [param slot] (−1: none).
+func _show_page(page: int, slot: int, with_sound: bool) -> void:
+	_select_slot(-1, false)
+	_page = page
+	_entries = _all.slice(page * SLOTS, page * SLOTS + SLOTS)
 	for node: Node in _avatars + _tags:
 		if node != null:
 			node.queue_free()
@@ -121,8 +154,8 @@ func set_characters(entries: Array, last_selected: int) -> void:
 	for box: Control in _countdowns.values():
 		box.queue_free()
 	_countdowns.clear()
-	for index: int in mini(entries.size(), SLOTS):
-		var entry: Dictionary = entries[index]
+	for index: int in _entries.size():
+		var entry: Dictionary = _entries[index]
 		var avatar: Avatar = LoginArt.avatar(entry["look"])
 		avatar.position = _slot(index)
 		add_child(avatar)
@@ -132,23 +165,21 @@ func set_characters(entries: Array, last_selected: int) -> void:
 			avatar.show_action(DEAD_ACTION, false)
 			_add_countdown(index)
 	_selected = -1
-	var preselect: int = entries.find_custom(
-		func(entry: Dictionary) -> bool:
-			return int(entry["id"]) == last_selected,
-	)
-	# A negative last_selected preselects nothing.
-	_select_slot(maxi(preselect, 0) if not entries.is_empty() and last_selected >= 0 else -1, false)
+	_select_slot(slot if slot < _entries.size() else -1, with_sound)
 	_refresh_tags()
 	_refresh_buttons()
 
 
 ## Whether there is a free slot for a new character.
 func has_free_slot() -> bool:
-	return _entries.size() < SLOTS
+	return _all.size() < slots
 
 
 ## Updates the deletion state of [param character_id] ([param reserved_at]: 0 when canceled).
 func set_reserved(character_id: int, reserved_at: int) -> void:
+	for entry: Dictionary in _all:
+		if int(entry["id"]) == character_id:
+			entry["reserved_at"] = reserved_at
 	for index: int in _entries.size():
 		var entry: Dictionary = _entries[index]
 		if int(entry["id"]) != character_id:
@@ -216,6 +247,10 @@ func _input(event: InputEvent) -> void:
 	if locked or not is_visible_in_tree() or LoginNotice.open_count > 0:
 		return
 	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_flip(1 if click.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+		get_viewport().set_input_as_handled()
+		return
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		var at: Vector2 = get_global_transform_with_canvas().affine_inverse() * click.position
 		var slot: int = _slot_at(at)
@@ -257,7 +292,7 @@ func _slot_at(at: Vector2) -> int:
 	return -1
 
 
-## Left / Right: the next non-empty slot that isn't waiting for deletion.
+## Left / Right: the next non-empty slot that isn't waiting for deletion; past the page's edge, the adjacent page.
 func _step(direction: int) -> void:
 	var index: int = _selected + direction
 	while index >= 0 and index < _entries.size():
@@ -265,6 +300,23 @@ func _step(direction: int) -> void:
 			_select_slot(index, true)
 			return
 		index += direction
+	_flip(direction)
+
+
+## Shows the page after ([param direction] 1) or before (−1) this one, if there is one, selecting its first
+## character (not waiting for deletion) from the side it was entered from.
+func _flip(direction: int) -> void:
+	var page: int = _page + direction
+	if page < 0 or page > _get_last_page():
+		return
+	var shown: Array = _all.slice(page * SLOTS, page * SLOTS + SLOTS)
+	var slot: int = -1
+	var order: Array = range(shown.size()) if direction > 0 else range(shown.size() - 1, -1, -1)
+	for index: int in order:
+		if int(shown[index].get("reserved_at", 0)) == 0:
+			slot = index
+			break
+	_show_page(page, slot, true)
 
 
 func _select_slot(index: int, with_sound: bool) -> void:

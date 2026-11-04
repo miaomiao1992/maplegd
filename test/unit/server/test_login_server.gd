@@ -246,6 +246,14 @@ func test_create_refusals() -> void:
 		LoginCodes.CreateResult.NO_SLOTS,
 		"3 per world",
 	)
+	store.set_account_gm(session.account_id, true)
+	session.account_data["gm"] = true
+	assert_eq(
+		exchange(session, LoginPackets.create_character(make_choice("Hers")))[0]["result"],
+		LoginCodes.CreateResult.OK,
+		"a GM account has more slots",
+	)
+	assert_eq(exchange(session, LoginPackets.channel_select(harness.world.id, 0))[0]["slots"], LoginServer.GM_SLOTS)
 
 
 ## characters.md "Deletion": reserve, cancel, and delete only after the wait (5 min to level 10).
