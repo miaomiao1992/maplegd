@@ -976,13 +976,16 @@ func _make_connection() -> ServerConnection:
 
 
 ## Connects to the server (once) and enters this map on it. What a new connection was told on joining is dropped
-## (the server sends the character's stats again on entering); after a map change, what is left is still handled
-## (the last map's objects are gone, so only the character's own changes apply).
+## (the server sends the character's stats again on entering); after a login, what is pending is kept for the first
+## tick (the buddy list, the mail…); after a map change, what is left is still handled (the last map's objects are
+## gone, so only the character's own changes apply).
 func _enter_server() -> void:
+	var joined: bool = false
 	if connection != null and _changed_map:
 		for message: Dictionary in _receive():
 			router.dispatch(message)
 	elif connection == null:
+		joined = true
 		var worn: Array[int] = []
 		for entry: Array in player.look:
 			if EquipSlots.get_slot(int(entry[1])) != 0:
@@ -993,8 +996,10 @@ func _enter_server() -> void:
 			items[player_bullet] = ammo.get_slot_max()
 		connection = _make_connection()
 		connection.join(player_stats, worn, items)
-	if not _changed_map:
+	if joined and not _changed_map:
 		connection.receive()
+	elif not _changed_map:
+		held_messages.append_array(connection.receive())
 	_changed_map = false
 	player.send_message = connection.send
 	Mob.local_character_id = connection.character_id
