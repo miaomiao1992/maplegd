@@ -164,8 +164,9 @@ func _return_to_select(world: int, last_channel: int) -> void:
 
 func _on_go_to_select(message: Dictionary) -> void:
 	# Only a non-empty re-login token goes back (an empty one does nothing).
+	# The field fades out like a map change first (live); the stage then starts black and fades in.
 	if not str(message.get("token", "")).is_empty():
-		_return_to_select(int(message.get("world", 0)), int(message.get("channel", 0)))
+		field.fade_through(_return_to_select.bind(int(message.get("world", 0)), int(message.get("channel", 0))))
 
 
 func _on_shutdown(_message: Dictionary) -> void:
