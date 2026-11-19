@@ -287,6 +287,15 @@ func warp(map_id: int, portal_name: String = "") -> void:
 	server.set_field(session, map_id, portal_name)
 
 
+## Sends the character to map [param map_id], landing at [param spot] of it (a position teleport within the
+## character's own map).
+func warp_to_spot(map_id: int, spot: Vector2i) -> void:
+	if session.field != null and session.field.map_id == map_id:
+		session.send_to_client(TransferPackets.position_teleport(spot.x, spot.y))
+	else:
+		server.set_field(session, map_id, "", -1, spot)
+
+
 ## Sends the character into a free copy of instanced map [param base_map_id] ([method GameServer.allocate_instance]);
 ## false when every copy is taken.
 func warp_to_instance(base_map_id: int) -> bool:
