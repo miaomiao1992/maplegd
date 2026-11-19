@@ -60,7 +60,7 @@ anchor_right = 1.0
 offset_bottom = 40.0
 grow_horizontal = 2
 mouse_filter = 2
-color = Color(0.08, 0.08, 0.1, 0.95)
+color = Color(0.18740466, 0.18742281, 0.22948068, 0.9490196)
 
 [node name="Bar" type="HBoxContainer" parent="." unique_id=382617608]
 layout_mode = 1
@@ -82,22 +82,22 @@ custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 placeholder_text = "Find a map: name or id"
 
+[node name="Status" type="Label" parent="Bar" unique_id=1885129810]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "Drag to move, wheel to zoom, click a spot on a map to teleport there."
+
 [node name="Home" type="Button" parent="Bar" unique_id=1885129811]
 layout_mode = 2
 tooltip_text = "Back to 100% zoom, at your character"
 text = "My position"
 
 [node name="Zoom" type="Label" parent="Bar" unique_id=1885129812]
-custom_minimum_size = Vector2(48, 0)
+custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 text = "100%"
-horizontal_alignment = 2
-
-[node name="Status" type="Label" parent="Bar" unique_id=1885129810]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "Drag to move, wheel to zoom, click a spot on a map to teleport there."
+horizontal_alignment = 1
 
 [node name="Close" type="Button" parent="Bar" unique_id=2144957664]
 layout_mode = 2
