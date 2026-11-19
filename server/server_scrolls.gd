@@ -3,6 +3,8 @@
 ## left), takes the scroll, rolls success then, on a failure with "cursed", destruction, and answers with the
 ## inventory updates and the result to the whole map. Any result but "can't use" spends one upgrade slot; a success
 ## also adds the scroll's stats and counts one upgrade (the classic rule; the client never changes the item).
+## An equip with no upgrade slot left gets no result at all: the request is only released, so nothing plays and
+## nothing is said (live).
 class_name ServerScrolls
 extends RefCounted
 
@@ -21,6 +23,9 @@ static func use(field: ServerField, session: ClientSession, message: Dictionary)
 	if position >= 0 or not _can_use(character, tab, scroll_entry, equip_entry):
 		session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true))
 		session.send_to_client(InventoryPackets.scroll_result(character.id, Scrolls.Result.CANNOT_USE, 0, 0))
+		return
+	if int((equip_entry[2] as Dictionary).get(EquipSlots.UPGRADE_SLOTS, 0)) <= 0:
+		session.send_to_client(InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true))
 		return
 	var scroll_id: int = int(scroll_entry[0])
 	var equip_id: int = int(equip_entry[0])
@@ -61,7 +66,7 @@ static func roll(success: int, cursed: int, random: RandomNumberGenerator) -> Sc
 
 
 ## The server's re-check: a scroll (204xxxx) and an equip with its stats, the category match ((scroll id % 10000)
-## / 100 = (equip id / 10000) % 100), the equip's reqLevel within the scroll's range and an upgrade slot left.
+## / 100 = (equip id / 10000) % 100) and the equip's reqLevel within the scroll's range.
 static func _can_use(character: ServerCharacter, tab: int, scroll_entry: Array, equip_entry: Array) -> bool:
 	if character.stats.hp <= 0 or not tab in [ItemData.Tab.EQUIP, ItemData.Tab.DECO]:
 		return false
@@ -80,8 +85,4 @@ static func _can_use(character: ServerCharacter, tab: int, scroll_entry: Array, 
 	var required: int = int(equip.info.get("reqLevel", 0))
 	var low: int = int(scroll.info.get("reqEquipLevelMin", 0))
 	var high: int = int(scroll.info.get("reqEquipLevelMax", 0))
-	if (low > 0 and required < low) or (high > 0 and required > high):
-		return false
-	if int((equip_entry[2] as Dictionary).get(EquipSlots.UPGRADE_SLOTS, 0)) <= 0:
-		return false
-	return true
+	return not ((low > 0 and required < low) or (high > 0 and required > high))

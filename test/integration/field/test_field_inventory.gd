@@ -253,12 +253,15 @@ func test_scroll_needs_a_worn_equip_with_slots_left() -> void:
 	var stats: Dictionary = Helpers.slots(session, ItemData.Tab.EQUIP)[position][2]
 	stats[EquipSlots.UPGRADE_SLOTS] = 0
 	harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, position))
-	var result: Dictionary = harness.step(session)[-1]
-	assert_eq(int(result["result"]), Scrolls.Result.CANNOT_USE, "no slots left")
+	# No slots left: the request is released and nothing else comes (no result, so no effect or line).
+	assert_eq(
+		harness.step(session),
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { }, true)] as Array[Dictionary],
+	)
 	stats[EquipSlots.UPGRADE_SLOTS] = 7
 	Helpers.give(session, HELMET)
 	harness.send(session, InventoryPackets.scroll(1, ItemData.Tab.EQUIP, 1))
-	result = harness.step(session)[-1]
+	var result: Dictionary = harness.step(session)[-1]
 	assert_eq(int(result["result"]), Scrolls.Result.CANNOT_USE, "not worn")
 	assert_eq(session.character.inventory.count_item(HELMET_HP_SCROLL), 1)
 
