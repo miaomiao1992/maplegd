@@ -75,7 +75,7 @@ mouse_filter = 2
 
 [node name="Title" type="Label" parent="Bar"]
 layout_mode = 2
-text = "Map Viewer (F9)"
+text = "Map Viewer (Shift+F8)"
 
 [node name="Search" type="LineEdit" parent="Bar"]
 custom_minimum_size = Vector2(220, 0)

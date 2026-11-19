@@ -34,7 +34,7 @@ var _hold_samples: Array[Array] = []
 var cursor := Vector2.ZERO
 var _vacuum_send_ms: int = 0
 var window: DevToolsWindow
-## The map viewer (F9), and the time until it asks the server again who is where.
+## The map viewer (Shift+F8), and the time until it asks the server again who is where.
 var map_viewer: MapViewer
 var _players_ask_ms: int = 0
 var _info: Label
@@ -89,7 +89,7 @@ func is_open() -> bool:
 	return window != null and window.visible or map_viewer != null and map_viewer.visible
 
 
-## F9: opens or closes the map viewer (admins only). It shows every map and who is in it, and a click on a spot of
+## Shift+F8: opens or closes the map viewer (admins only). It shows every map and who is in it, and a click on a spot of
 ## a map teleports there.
 func toggle_map_viewer() -> void:
 	if not admin:

@@ -271,7 +271,7 @@ static func _build_world(tabs: Control) -> void:
 	_add_label(warp, "Teleport to a map")
 	_add_search(warp, "map", ["maps"], "Map name or id")
 	_add_button(warp, "warp", "Teleport")
-	_add_button(warp, "map_viewer", "Map Viewer (F9)")
+	_add_button(warp, "map_viewer", "Map Viewer (Shift+F8)")
 	_add_label(warp, "Talk to an NPC")
 	_add_search(warp, "npc", ["npcs"], "NPC name or id")
 	_add_button(warp, "talk", "Talk")

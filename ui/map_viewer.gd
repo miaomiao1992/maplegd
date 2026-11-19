@@ -1,4 +1,4 @@
-## The dev tools' map viewer (F9 in the game, admins only; clone-only, after Rain World's dev map), on its scene
+## The dev tools' map viewer (Shift+F8 in the game, admins only; clone-only, after Rain World's dev map), on its scene
 ## (res://ui/<client>/MapViewer.tscn): every map as its minimap picture ([MapViewerBox]) on one canvas, joined by a
 ## line per portal ([MapGraph] reads and places them; the first opening loads every map, a slice per frame). Drag
 ## moves the canvas, the wheel zooms about the cursor, pointing at a map lists its portals, NPCs, mobs and players,

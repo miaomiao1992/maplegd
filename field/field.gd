@@ -357,15 +357,14 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# F8: the admin dev tools, F9: their map viewer; with them, Mouse 4 (the mob vacuum) and the player pickup's
-	# clicks.
+	# F8: the admin dev tools, Shift+F8: their map viewer (F9 and F10 suspend and step a game the Godot editor
+	# embeds); with them, Mouse 4 (the mob vacuum) and the player pickup's clicks.
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F8 and dev_tools != null:
-		dev_tools.toggle()
-		get_viewport().set_input_as_handled()
-		return
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F9 and dev_tools != null:
-		dev_tools.toggle_map_viewer()
+		if key.shift_pressed:
+			dev_tools.toggle_map_viewer()
+		else:
+			dev_tools.toggle()
 		get_viewport().set_input_as_handled()
 		return
 	if dev_tools != null and event is InputEventMouse:

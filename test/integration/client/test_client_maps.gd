@@ -274,7 +274,7 @@ func test_map_change_closes_the_chat_box() -> void:
 	assert_false(chat.typing, "closed on arrival")
 
 
-## F9 opens the admin's map viewer on the character's map; it asks the server who is where, and a click on a spot
+## Shift+F8 opens the admin's map viewer on the character's map; it asks the server who is where, and a click on a spot
 ## of another map teleports the character there.
 func test_the_map_viewer_teleports_to_the_clicked_spot() -> void:
 	await client.start("Hero", World.HENESYS)
