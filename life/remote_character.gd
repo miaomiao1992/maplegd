@@ -252,10 +252,10 @@ func show_hurt(message: Dictionary, mob: Mob) -> void:
 	show_damage_taken(damage, guard)
 
 
-## The worn weapon, or null.
+## The worn weapon (not the cash weapon drawn over it), or null.
 func _get_weapon() -> AvatarPartData:
 	for entry: Array in look:
-		if entry[0] == "Weapon":
+		if entry[0] == "Weapon" and not CashWeaponSkin.is_skin(int(entry[1])):
 			return Assets.avatar_part("Weapon", int(entry[1]))
 	return null
 

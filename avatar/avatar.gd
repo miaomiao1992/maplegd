@@ -116,6 +116,10 @@ var _step: int = 0
 var _elapsed_ms: float = 0.0
 ## The face part, or null.
 var _face: AvatarPartData
+## The worn cash weapon ([CashWeaponSkin]; drawn instead of the weapon, by the weapon's type), or null.
+var _weapon_skin: AvatarPartData
+## The type code of the weapon under [member _weapon_skin] (0 without a weapon).
+var _skinned_weapon_type: int = 0
 ## True while a one-time action (an attack) plays; move actions don't replace it until it ends.
 var _playing_once: bool = false
 ## Walking frames last 100 × delay / this (Classic World: the speed stat + 20, at least 70; 100 leaves them
@@ -184,7 +188,7 @@ static func implicit_parts(look: Array) -> Array:
 		implied.append(["Pants", DEFAULT_PANTS])
 	if not look.any(
 		func(entry: Array) -> bool:
-			return entry[0] == "Weapon",
+			return entry[0] == "Weapon" and not CashWeaponSkin.is_skin(int(entry[1])),
 	):
 		implied.append(["Weapon", BAREHANDS])
 	return implied
@@ -212,17 +216,23 @@ static func get_look_dyes(look: Array) -> Dictionary:
 
 
 ## Sets the parts to draw and rebuilds the current frame. A weapon picks the standing and walking actions
-## ([member stand_action], [member walk_action]) when the body has them.
+## ([member stand_action], [member walk_action]) when the body has them; a cash weapon is drawn in its place
+## ([CashWeaponSkin]) and picks nothing.
 func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) -> void:
 	parts = new_parts
 	layers = new_layers
 	_face = null
+	_weapon_skin = null
+	_skinned_weapon_type = 0
 	stand_action = &"stand1"
 	walk_action = &"walk1"
 	for part: AvatarPartData in parts:
 		if _is_face(part):
 			_face = part
+		elif CashWeaponSkin.is_skin(part.id):
+			_weapon_skin = part
 		elif _is_weapon(part):
+			_skinned_weapon_type = CashWeaponSkin.get_weapon_type(part.id)
 			stand_action = _body_action("stand%d" % int(part.info.get("stand", 1)), stand_action)
 			walk_action = _body_action("walk%d" % int(part.info.get("walk", 1)), walk_action)
 	_rebuild()
@@ -596,6 +606,12 @@ func _frame_of(part: AvatarPartData, of_action: StringName, index: int) -> Avata
 		var face_frame: AvatarFrameData = part.get_frame(face_expression.get_action_name(), face_expression.frame_index)
 		return face_frame if face_frame != null else part.get_frame(FaceExpression.FALLBACK_NAME, 0)
 	var frames: Array = part.get_frames(of_action)
+	# Under a cash weapon the weapon isn't drawn, whether or not the cash weapon has frames for its type
+	# (avatar.md 33).
+	if part == _weapon_skin:
+		frames = CashWeaponSkin.get_frames(part, _skinned_weapon_type, of_action, Assets.cash_weapon_links())
+	elif _weapon_skin != null and _is_weapon(part):
+		return null
 	if frames.is_empty():
 		return null
 	return frames[mini(index, frames.size() - 1)] as AvatarFrameData

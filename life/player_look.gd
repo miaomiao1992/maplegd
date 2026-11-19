@@ -36,7 +36,7 @@ func dress() -> void:
 	var avatar_parts: Array[AvatarPartData] = []
 	_player.barehanded = look.all(
 		func(entry: Array) -> bool:
-			return entry[0] != "Weapon",
+			return entry[0] != "Weapon" or CashWeaponSkin.is_skin(int(entry[1])),
 	)
 	_player.weapon = null
 	_player.shield = null
@@ -46,7 +46,8 @@ func dress() -> void:
 		var part: AvatarPartData = Avatar.resolve_part(entry[0], int(entry[1]), found_mixes)
 		if part != null:
 			avatar_parts.append(part)
-			if entry[0] == "Weapon":
+			# A cash weapon is only drawn ([CashWeaponSkin]); the weapon under it is the one held.
+			if entry[0] == "Weapon" and not CashWeaponSkin.is_skin(part.id):
 				_player.weapon = part
 				_player.afterimage = Assets.afterimage(str(part.info.get("afterImage", "")))
 			elif entry[0] == "Shield":

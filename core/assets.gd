@@ -318,6 +318,11 @@ static func avatar_layers() -> AvatarLayerData:
 	return _load("%s/character/avatar_layers.tres" % root) as AvatarLayerData
 
 
+## The weapon types cash weapons link to (LinkCashWeaponData.img), or null when the asset root has none.
+static func cash_weapon_links() -> CashWeaponLinkData:
+	return _load("%s/character/cash_weapon_links.tres" % root) as CashWeaponLinkData
+
+
 static func _map_data_path(map_id: int) -> String:
 	return "%s/map/map/%09d.tres" % [root, map_id]
 

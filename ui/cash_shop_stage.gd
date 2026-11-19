@@ -906,9 +906,11 @@ func get_preview_look() -> Array:
 				func(worn: Array) -> bool:
 					return not (worn[0] == WEAPON_CATEGORY and EquipSlots.is_two_handed(int(worn[1]))),
 			)
+		# A cash weapon goes over the worn weapon and only replaces another cash weapon ([CashWeaponSkin]).
+		var skin: bool = CashWeaponSkin.is_skin(item_id)
 		look = look.filter(
 			func(worn: Array) -> bool:
-				return not str(worn[0]) in cleared,
+				return not str(worn[0]) in cleared or (skin and not CashWeaponSkin.is_skin(int(worn[1]))),
 		)
 		look.append([category, item_id])
 	for category: Variant in tried_styles:
@@ -1134,7 +1136,7 @@ func _start_playing() -> void:
 static func _get_weapon(avatar: Avatar) -> AvatarPartData:
 	var weapon: AvatarPartData = null
 	for part: AvatarPartData in avatar.parts:
-		if EquipSlots.is_weapon(part.id):
+		if EquipSlots.is_weapon(part.id) and not CashWeaponSkin.is_skin(part.id):
 			weapon = part
 	return weapon
 

@@ -34,7 +34,8 @@ static func get_base_parts(appearance: Dictionary) -> Array:
 
 ## The worn items of inventory tabs [param tabs] (the negative Equip / Deco positions) as look entries
 ## ([method EquipSlots.look_entry]): a cash item hides the normal one of its slot, and the pet's equip is left out
-## (it's drawn on the pet).
+## (it's drawn on the pet). The weapon under a cash weapon stays, ahead of it: the cash weapon is drawn by the
+## weapon's type ([CashWeaponSkin]) and the weapon keeps its stance, attacks and afterimage.
 static func get_worn_parts(tabs: Dictionary) -> Array:
 	var parts: Array = []
 	var covers: Dictionary = tabs.get(ItemData.Tab.DECO, { })
@@ -43,7 +44,10 @@ static func get_worn_parts(tabs: Dictionary) -> Array:
 		for slot: Variant in slots:
 			if int(slot) >= 0:
 				continue
-			if tab == ItemData.Tab.EQUIP and covers.has(int(slot) - EquipSlots.CASH_OFFSET):
+			if (
+				tab == ItemData.Tab.EQUIP and int(slot) != -EquipSlots.WEAPON
+				and covers.has(int(slot) - EquipSlots.CASH_OFFSET)
+			):
 				continue
 			var item_id: int = int((slots[slot] as Array)[0])
 			if EquipSlots.get_slot(item_id) == EquipSlots.PET_EQUIP:

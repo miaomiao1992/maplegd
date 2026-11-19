@@ -147,12 +147,14 @@ func show_change(item_id: int, look: Array, old_dye: Dictionary, new_dye: Dictio
 			avatar.show_action(avatar.stand_action, true)
 
 
-## [param look] with [param item_id] in its slot, dyed [param dye].
+## [param look] with [param item_id] in its slot, dyed [param dye]. A cash weapon and the weapon under it are both in
+## the look ([CashWeaponSkin]): each only replaces its own kind.
 static func wearing(look: Array, item_id: int, dye: Dictionary) -> Array:
 	var category: String = EquipSlots.get_category(item_id)
+	var skin: bool = CashWeaponSkin.is_skin(item_id)
 	var worn: Array = look.filter(
 		func(entry: Array) -> bool:
-			return entry[0] != category,
+			return entry[0] != category or CashWeaponSkin.is_skin(int(entry[1])) != skin,
 	)
 	worn.append([category, item_id, dye.duplicate()] if Dye.is_dyed(dye) else [category, item_id])
 	return worn
