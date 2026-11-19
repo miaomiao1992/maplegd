@@ -8,7 +8,12 @@ extends "res://test/fixtures/cw_test.gd"
 const ClientFixture := preload("res://test/integration/client/client_helpers.gd")
 const World := preload("res://test/integration/client/world_helpers.gd")
 
-const PRIMROSE_HILL: int = MoonBunnyPartyQuest.STAGE_MAP
+## Primrose Hill of CW's Moon Bunny event (left out of the clone; its map, reactors and friendly mob are data).
+const PRIMROSE_HILL: int = 80003000
+const MOON: int = 1000000
+const FIRST_FLOWER: int = 1000007
+const MOON_FULL_STATE: int = 6
+const MOON_BUNNY: int = 800019
 
 var client: ClientFixture
 
@@ -24,16 +29,9 @@ func after_each() -> void:
 ## Spawns the Moon Bunny below the full moon and returns the client's copy.
 func _spawn_bunny() -> Mob:
 	var server: ServerField = World.server_field(client)
-	var moon: Dictionary = server.find_reactor(MoonBunnyPartyQuest.MOON)
+	var moon: Dictionary = server.find_reactor(MOON)
 	var below: Array = server.space.find_foothold_below(int(moon["x"]), int(moon["y"]))
-	var placed: ServerMob = server.spawn_mob(
-		MoonBunnyPartyQuest.MOON_BUNNY,
-		int(moon["x"]),
-		int(below[1]),
-		below[0],
-		false,
-		-1,
-	)
+	var placed: ServerMob = server.spawn_mob(MOON_BUNNY, int(moon["x"]), int(below[1]), below[0], false, -1)
 	client.step(2)
 	return World.find_mob(client.field, placed.id)
 
@@ -162,8 +160,8 @@ func test_the_bunnys_death_frees_its_chasers() -> void:
 func test_server_driven_reactors_play_their_state_changes() -> void:
 	await client.start("Hero", PRIMROSE_HILL)
 	var server: ServerField = World.server_field(client)
-	var flower: Dictionary = server.find_reactor(MoonBunnyPartyQuest.FIRST_FLOWER)
-	var moon: Dictionary = server.find_reactor(MoonBunnyPartyQuest.MOON)
+	var flower: Dictionary = server.find_reactor(FIRST_FLOWER)
+	var moon: Dictionary = server.find_reactor(MOON)
 	var flower_view: ReactorView = client.field.reactors[int(flower["object_id"])]
 	var moon_view: ReactorView = client.field.reactors[int(moon["object_id"])]
 	assert_false(flower_view.can_be_hit(client.field.time_ms + 1000), "a blank state has no hit event")
@@ -177,9 +175,9 @@ func test_server_driven_reactors_play_their_state_changes() -> void:
 	client.step(12 * 130 / GameClock.TICK_MS + 3)
 	assert_eq(flower_view.state, 1, "then it holds the grown flower")
 	assert_eq(flower_view.get_box().size, Vector2i(39, 43))
-	for state: int in range(1, MoonBunnyPartyQuest.MOON_FULL_STATE + 1):
+	for state: int in range(1, MOON_FULL_STATE + 1):
 		server.set_reactor_state(moon, state)
 		@warning_ignore("integer_division")
-		client.step((1350 if state == MoonBunnyPartyQuest.MOON_FULL_STATE else 150) / GameClock.TICK_MS + 3)
+		client.step((1350 if state == MOON_FULL_STATE else 150) / GameClock.TICK_MS + 3)
 		assert_eq(moon_view.state, state)
 	assert_eq(moon_view.get_box().size, Vector2i(321, 324), "the full moon stays")

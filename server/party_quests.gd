@@ -1,4 +1,4 @@
-## A channel's party quest runs ([KerningPartyQuest] from Lakelis, [MoonBunnyPartyQuest] from Tory): starting one,
+## A channel's party quest runs ([KerningPartyQuest] from Lakelis): starting one,
 ## finding the run of a map, passing a field's events to it, and ticking each run until it ends. Any number of runs
 ## go on at once, one per free instance number: CW's limits on concurrent runs are server-load measures the clone
 ## doesn't copy.
@@ -43,26 +43,6 @@ func start_kpq(session: ClientSession) -> StartResult:
 	return StartResult.STARTED
 
 
-## Starts a Moon Bunny's Rice Cake run for [param session]'s party ([MoonBunnyPartyQuest]): the leader, with exactly
-## 3 members here, all level 11+. Everyone's leftover seeds and rice cakes are taken and they enter the run's
-## Shortcut, where Tory starts the stage.
-func start_moon_bunny(session: ClientSession) -> StartResult:
-	var here: Array[ClientSession] = []
-	var result: StartResult = _check_party(session, MoonBunnyPartyQuest.MEMBERS, MoonBunnyPartyQuest.MIN_LEVEL, here)
-	if result != StartResult.STARTED:
-		return result
-	var instance: int = _find_free_instance(MoonBunnyPartyQuest.INSTANCED_MAPS)
-	if instance < 0:
-		return StartResult.FULL
-	var party: ServerParty = _server.world.parties.get_party(session.character.id)
-	var run := MoonBunnyPartyQuest.new(_server, party, instance)
-	_runs.append(run)
-	for member: ClientSession in here:
-		MoonBunnyPartyQuest.take_quest_items(member)
-		_server.set_field(member, run.get_lobby_map())
-	return StartResult.STARTED
-
-
 ## The run one of whose map copies is [param map_id], or null.
 func find_run(map_id: int) -> PartyQuestRun:
 	for run: PartyQuestRun in _runs:
@@ -74,11 +54,6 @@ func find_run(map_id: int) -> PartyQuestRun:
 ## The Kerning run whose stage map is [param map_id], or null.
 func get_run_of_map(map_id: int) -> KerningPartyQuest:
 	return find_run(map_id) as KerningPartyQuest
-
-
-## The Moon Bunny run one of whose maps is [param map_id], or null.
-func get_moon_bunny_run(map_id: int) -> MoonBunnyPartyQuest:
-	return find_run(map_id) as MoonBunnyPartyQuest
 
 
 func on_field_entered(session: ClientSession) -> void:

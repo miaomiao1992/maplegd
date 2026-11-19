@@ -1,6 +1,6 @@
 ## One run of a party quest ([PartyQuests] holds them): the party, the instance number its map copies share, the
-## members still in it, and the hooks a field calls for the run of its map. [KerningPartyQuest] and
-## [MoonBunnyPartyQuest] are the runs.
+## members still in it, and the hooks a field calls for the run of its map. [KerningPartyQuest] is the one run; the
+## friendly-mob and fed-reactor hooks are for runs like CW's Moon Bunny event, which the clone leaves out.
 class_name PartyQuestRun
 extends RefCounted
 

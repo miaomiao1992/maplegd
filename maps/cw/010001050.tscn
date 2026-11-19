@@ -11,7 +11,6 @@
 [ext_resource type="Script" path="res://field/map/map_object.gd" id="9_tg45g"]
 [ext_resource type="TileSet" path="res://maps/tilesets/cw/tile_woodMarble.tres" id="10_c1np7"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000220.tscn" id="11_5jfgf"]
-[ext_resource type="PackedScene" path="res://npcs/cw/0800019.tscn" id="12_c00mo"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000218.tscn" id="13_0cvj7"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000219.tscn" id="14_npld4"]
 [ext_resource type="PackedScene" path="res://npcs/cw/0000228.tscn" id="15_63o7d"]
@@ -676,14 +675,6 @@ spawn_y = 423
 foothold_id = 33
 range_left = 989
 range_right = 1089
-
-[node name="Npc4" parent="Layer0/Life" unique_id=558309945 instance=ExtResource("12_c00mo")]
-position = Vector2(1425, 364)
-spawn_id = 4
-spawn_y = 358
-foothold_id = 78
-range_left = 1377
-range_right = 1475
 
 [node name="Layer1" type="Node2D" parent="." unique_id=258285863]
 script = ExtResource("8_lenjl")

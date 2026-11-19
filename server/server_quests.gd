@@ -281,12 +281,7 @@ static func complete(
 	if QuestChecks.check_complete(quest, context, QuestChecks.ANY_NPC if self_completed else npc_id) != QuestChecks.OK:
 		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
 		return false
-	# A script-tracked event quest (quests.md "Script-tracked event quests"): its data has no completion condition, so
-	# the client offers the completion at any time; the server refuses until its own record is set.
-	if not _is_script_condition_met(session.character, quest.id):
-		session.send_to_client(QuestPackets.quest_result(QuestPackets.UNKNOWN_ERROR))
-		return false
-	var act: Dictionary = _with_script_rewards(quest)
+	var act: Dictionary = quest.complete_act
 	var character: ServerCharacter = session.character
 	var money: int = int(act.get("money", 0))
 	if not _can_pay(session, money):
@@ -319,26 +314,6 @@ static func complete(
 		QuestPackets.quest_result(QuestPackets.SUCCESS, quest.id, npc_id, int(act.get("nextQuest", 0)))
 	)
 	return true
-
-
-## Whether the server's own condition of script-tracked quest [param quest_id] is met (true for every other
-## quest): Moon Bunny's Rice Cake needs one clear of its party quest ([method MoonBunnyPartyQuest.has_cleared]).
-static func _is_script_condition_met(character: ServerCharacter, quest_id: int) -> bool:
-	if quest_id == MoonBunnyPartyQuest.QUEST:
-		return MoonBunnyPartyQuest.has_cleared(character.quests)
-	return true
-
-
-## [param quest]'s Act/1 with the reward the server gives for a script-tracked quest (its Act is empty; assumed (M)
-## from the quest's reward summary): one Moon Bunny's Rice Cake for quest 500015.
-static func _with_script_rewards(quest: QuestData) -> Dictionary:
-	if quest.id != MoonBunnyPartyQuest.QUEST:
-		return quest.complete_act
-	var act: Dictionary = quest.complete_act.duplicate(true)
-	var items: Dictionary = act.get("item", { }) if act.get("item") is Dictionary else { }
-	items[str(items.size())] = { "id": MoonBunnyPartyQuest.QUEST_REWARD, "count": 1 }
-	act["item"] = items
-	return act
 
 
 ## Whether the character can pay (or take) [param money] mesos; else the quest result says why.

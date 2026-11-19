@@ -115,7 +115,8 @@ func test_end_minute_is_inclusive() -> void:
 
 func test_permanent_events_ignore_their_window() -> void:
 	# 600004 runs 2026-10-21..11-19; the clone keeps it.
-	assert_true(QuestChecks.is_permanent_event(500015))
+	assert_true(QuestChecks.is_permanent_event(500008))
+	assert_false(QuestChecks.is_permanent_event(500015))
 	assert_true(QuestChecks.is_permanent_event(600007))
 	assert_false(QuestChecks.is_permanent_event(500005))
 	var context: QuestChecks.Context = _context(25)
