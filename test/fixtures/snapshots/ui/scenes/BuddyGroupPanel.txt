@@ -1,9 +1,11 @@
-"size 255x348
-0,0 255x348 texture res://assets_cw/ui/UserList.png@317,1,255x348
-8,15 221x27 texture res://assets_cw/ui/UserList.png@1,478,221x27
-7,44 222x18 texture res://assets_cw/ui/UserList.png@453,530,222x18
-8,45 220x23 edit arial_12.fnt 12 #000000 max 16 placeholder 'Please enter a group name.'
-8,64 218x21 texture res://assets_cw/ui/UserList.png@1,530,218x21
-6,274 0x0 text 'Selected buddies will be moved to the group.' arial_12.fnt 12 #000000
-78,310 47x18 texture_button res://assets_cw/ui/UserList.png@589,653,47x18 disabled
-130,310 47x18 texture_button res://assets_cw/ui/UserList.png@1,673,47x18 enabled"
+"size 253x325
+0,0 253x325 texture res://assets_cw/ui/UserList.png@315,1,253x325
+14,48 225x23 edit arial_12.fnt 12 #000000 max 16 placeholder 'Please enter a group name.'
+8,81 0x0 text 'Selected buddies will be moved to the group.' arial_12.fnt 12 #000000
+8,100 218x21 texture res://assets_cw/ui/UserList.png@1,803,218x21
+231,100 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+231,113 15x156 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+231,269 15x2 texture res://assets_cw/ui/Basic.png@35,403,15x2
+231,271 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13
+114,299 65x19 texture_button res://assets_cw/ui/UserList.png@68,826,65x19 disabled
+182,299 65x19 texture_button res://assets_cw/ui/UserList.png@202,826,65x19 enabled"

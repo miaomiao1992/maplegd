@@ -1,7 +1,8 @@
 ## The user list's Blacklist tab (social.md Buddy 8; ui-windows.md 52; UI/UserList.img/Blacklist), in window
-## coordinates: add (89, 353) and delete (178, 353) (delete with a selection, no confirmation); "layer:backgrnd2" under
-## the buttons (the window shows it on this tab); the list (8, 57)–(289, 327) (its VScr4 bar at (292, 57), 270 long):
-## "title_blacklist", "[n/100]" right-aligned at (272, 10), "list_head", then rows of 18 in two columns (entries 2k at
+## coordinates (v2.0.0 layout, ui-drawing.md "User List"): its bottom panel "layer:back_blacklist" (308 × 34) at
+## (2, 353) under add (194, 366) and delete (251, 366), 54 × 16 (delete with a selection, no confirmation); the list
+## (8, 57)–(289, 327) (its VScr4 bar at (292, 57), 292 long):
+## "title_blacklist", "[n/100]" right-aligned at (272, 5), "list_head", then rows of 18 in two columns (entries 2k at
 ## x 2 and 2k + 1 at x 141), each over "list_body", the highlight "Member/selected" (136 × 18) on the selected entry
 ## and its name at (column + 7, y + 2) cut to 130 px, then "list_tail". A right-click opens MEMO. Assumed: rows start
 ## under the head at y 51. Hovering an entry shows the "Blacklist Information" tooltip (SP 953) with its name and
@@ -19,7 +20,7 @@ signal add_wanted
 
 const ROOT: String = "Blacklist/"
 const LIST_RECT := Rect2(8, 57, 281, 270)
-const COUNT_RIGHT := Vector2(272, 10)
+const COUNT_RIGHT := Vector2(272, 5)
 const HEAD_TOP: float = 30.0
 const ROWS_TOP: float = 51.0
 const ROW_HEIGHT: float = 18.0
@@ -32,6 +33,8 @@ const TIP_TITLE: String = "Blacklist Information"
 const FONT_SIZE: int = 12
 const BUTTONS: Array[String] = ["add", "delete"]
 const ROWS: NodePath = ^"Rows"
+const PANEL: String = "layer:back_blacklist"
+const SCROLL_LENGTH: int = 292
 const SCROLL: NodePath = ^"ScrollBar"
 ## The count's glyphs: "[", up to three digits, "slash", the capacity's three and "]".
 const COUNT_GLYPHS: int = 9
@@ -53,7 +56,12 @@ var _names: Array[UiText] = []
 
 func build_extras(layout: UiLayoutData) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size = Vector2(314, 390)
+	size = get_parent_control().size
+	# The page's own bottom panel, under its buttons.
+	var panel: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + PANEL)
+	panel.name = "Panel"
+	panel.position = -Vector2(layout.get_canvas(ROOT + PANEL).origin)
+	add_child(panel)
 	var rows := Control.new()
 	rows.name = String(ROWS)
 	rows.position = LIST_RECT.position
@@ -76,7 +84,7 @@ func build_extras(layout: UiLayoutData) -> void:
 	scroll.name = String(SCROLL)
 	scroll.pieces = "VScr4"
 	scroll.position = Vector2(layout.get_vector(ROOT + "scroll:list_scroll/lt"))
-	scroll.size = Vector2(15, int(layout.get_value(ROOT + "scroll:list_scroll/length", 270)))
+	scroll.size = Vector2(15, int(layout.get_value(ROOT + "scroll:list_scroll/length", SCROLL_LENGTH)))
 	add_child(scroll)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:" + button_name)

@@ -1,24 +1,29 @@
-## The user list's Buddy tab (ui-windows.md 52; UI/UserList.img/Buddy), in window coordinates:
-## - buttons: add (28, 353) always; delete (87, 353) and whisper (239, 342) with a buddy selected; mystatus (146, 342)
-##   always (appear offline); creategroup (146, 363) when some group has an entry and the group panel is closed; talk
-##   (239, 363) never;
-## - the list (8, 57)–(289, 315) (its VScr4 bar at (292, 57), 258 long): "title_buddy", "[n/max]" in the number font
-##   right-aligned at (272, 10) (n leaves out requests still waiting); from y 30 each group: its header "title_group"
+## The user list's Buddy tab (ui-windows.md 52; v2.0.0 layout in ui-drawing.md "User List"; UI/UserList.img/Buddy),
+## in window coordinates:
+## - its bottom panel "layer:back_buddy" (308 × 57) at (2, 330) under the buttons: add (24, 355) always; delete
+##   (88, 355) and whisper (236, 345) with a buddy selected; mystatus (152, 345) always (appear offline); creategroup
+##   (152, 364) when some group has an entry and the group panel is closed; talk (236, 364) never (add, delete,
+##   whisper and talk 54 × 16, mystatus and creategroup 74 × 16);
+## - the list (8, 57)–(289, 315) (its VScr4 bar at (292, 57), 250 long): "title_buddy", "[n/max]" in the number font
+##   right-aligned at (272, 5) (n leaves out requests still waiting); from y 30 each group: its header "title_group"
 ##   with Basic BtMin (−, expanded) / BtMax (+) at (3, y + 3) and "%s (%d/%d)" in white over a #4A82BC shadow at
 ##   (19, y + 2); expanded, "list_head", rows of 18 over "list_body" (the highlight "Member/selected" at (2, y),
 ##   "Member/sameChannel" at (4, y + 2), the name at (23, y + 2) cut to 94 px, the job at (122, y + 2) cut to 86, the
 ##   level at (224, y + 2); online black, offline #A5A5A5, selected white; an empty group one gray "none"), then
 ##   "list_tail". "Default Group" first, then the saved order; in a group same channel, other channel, offline, then
 ##   by name;
-## - the footer: "My Status: Online / Offline" right-aligned at (286, 316); at (8, 316) "My Location - <map>", or for
-##   a selected online buddy "<name> - Checking location" until its location arrives;
+## - the footer, Arial 12 #24476B over the strip "mystatus_back" (298 × 20) at (7, 310): "My Status: Online /
+##   Offline" right-aligned at (288, 313) ("my_status_offset" from the tab page's origin (7, 50)); in the box
+##   (10, 313)–(188, 329) ("location_lt" / "location_rb") "My Location - <map>", or for a selected online buddy
+##   "<name> - Checking location" until its location arrives, cut to the box;
 ## - a click selects (an online buddy's location is asked), on a header toggles it, elsewhere clears; a double-click
 ##   whispers an online buddy or opens an offline one's memo; a right-click opens the buddy or group menu.
 ## - the tooltips ([TextToolTip]): a row "(Same Channel) Double-click to send a whisper." / "Double-click to send
 ##   whispers." / "Double-click to send notes." (offline), then "Right-click to open Buddy Options." and its memo; a
 ##   header "Right-click to edit the group." (live 2026-10-25_09-37-15 / 09-37-38). The account friend's
 ##   "Online:<character>" line doesn't show: the clone has character buddies only.
-## Assumed: rows scroll by the bar 18 px a step; INFO and PARTY wait for their windows.
+## Assumed: rows scroll by the bar 18 px a step; INFO and PARTY wait for their windows; the footer strip draws over
+## the list's last 5 px.
 ## The list's nodes are made once on its "Rows" layer: the title, the count's glyphs and a pool of
 ## [BuddyTab.ItemView]s that only the items in sight fill (more made when more show).
 class_name BuddyTab
@@ -122,7 +127,7 @@ class ItemView:
 
 const ROOT: String = "Buddy/"
 const LIST_RECT := Rect2(8, 57, 281, 258)
-const COUNT_RIGHT := Vector2(272, 10)
+const COUNT_RIGHT := Vector2(272, 5)
 const GROUPS_TOP: float = 30.0
 const HEADER_HEIGHT: float = 21.0
 const ROW_HEIGHT: float = 18.0
@@ -140,10 +145,14 @@ const NAME_WIDTH: float = 94.0
 const JOB_WIDTH: float = 86.0
 const FONT_SIZE: int = 12
 const OFFLINE_COLOR := UiColors.TEXT_DISABLED
-const STATUS_RIGHT: float = 286.0
-const FOOTER_TOP: float = 316.0
-const LOCATION_LEFT: float = 8.0
-const SCROLL_LENGTH: float = 258.0
+## The tab page's origin in the window ("vector:childwnd_lt"): the footer's vectors are relative to it.
+const PAGE_AT := Vector2(7, 50)
+const PANEL: String = "layer:back_buddy"
+const FOOTER_STRIP: String = "mystatus_back"
+const FOOTER_COLOR := UiColors.TEXT_DARK
+const SCROLL_LENGTH: int = 250
+## The group panel's place from the window's top-right corner when the layout has no "Group/wndOffset".
+const GROUP_OFFSET := Vector2i(-3, 41)
 const BUTTONS: Array[String] = ["add", "delete", "mystatus", "creategroup", "whisper", "talk"]
 const HEADER_FORMAT: String = "%s (%d/%d)"
 const NONE_TEXT: String = "none"
@@ -203,7 +212,12 @@ var _clicks := DoubleClick.new()
 ## Adds the tab's nodes (saved with the window's scene).
 func build_extras(layout: UiLayoutData) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size = Vector2(314, 390)
+	size = get_parent_control().size
+	# The page's own bottom panel, under its buttons.
+	var panel: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + PANEL)
+	panel.name = "Panel"
+	panel.position = -Vector2(layout.get_canvas(ROOT + PANEL).origin)
+	add_child(panel)
 	var rows := Control.new()
 	rows.name = String(ROWS)
 	rows.position = LIST_RECT.position
@@ -214,21 +228,37 @@ func build_extras(layout: UiLayoutData) -> void:
 	scroll.name = String(SCROLL)
 	scroll.pieces = "VScr4"
 	scroll.position = Vector2(layout.get_vector(ROOT + "scroll:list_scroll/lt"))
-	scroll.size = Vector2(15, SCROLL_LENGTH)
+	scroll.size = Vector2(15, int(layout.get_value(ROOT + "scroll:list_scroll/length", SCROLL_LENGTH)))
 	add_child(scroll)
+	# The footer strip, under the footer's texts.
+	var strip: TextureRect = UiSceneBuilder.make_canvas(layout, ROOT + FOOTER_STRIP)
+	strip.name = "FooterStrip"
+	strip.position = -Vector2(layout.get_canvas(ROOT + FOOTER_STRIP).origin)
+	add_child(strip)
 	for button_name: String in BUTTONS:
 		var button: TextureButton = UiSceneBuilder.make_button(layout, ROOT + "button:" + button_name)
 		button.name = button_name.capitalize()
 		add_child(button)
+	# "My Status" ends at "my_status_offset"; the location is cut to its box "location_lt"–"location_rb".
+	var status_right: Vector2 = PAGE_AT + Vector2(layout.get_vector(ROOT + "my_status_offset"))
+	var location_box := Rect2(
+		PAGE_AT + Vector2(layout.get_vector(ROOT + "location_lt")),
+		Vector2(layout.get_vector(ROOT + "location_rb") - layout.get_vector(ROOT + "location_lt")),
+	)
 	for entry: Array in [[String(STATUS_LABEL), true], [String(LOCATION_LABEL), false]]:
 		var label := UiText.new()
 		label.name = entry[0]
 		label.font = Assets.ui_font(FONT_SIZE)
 		label.font_size = FONT_SIZE
-		label.color = Color.BLACK
+		label.color = FOOTER_COLOR
 		label.align_right = entry[1]
-		label.position = Vector2(0.0 if entry[1] else LOCATION_LEFT, FOOTER_TOP)
-		label.size = Vector2(STATUS_RIGHT, FONT_SIZE)
+		if entry[1]:
+			label.position = Vector2(0, status_right.y)
+			label.size = Vector2(status_right.x, FONT_SIZE)
+		else:
+			label.position = location_box.position
+			label.size = Vector2(location_box.size.x, FONT_SIZE)
+			label.max_width = int(location_box.size.x)
 		add_child(label)
 
 
@@ -283,13 +313,6 @@ func refresh() -> void:
 		location.text = MY_LOCATION % get_map_name.call()
 	else:
 		location.text = LOCATION % [selected["name"], _location if not _location.is_empty() else CHECKING]
-	var status_text: String = (get_node(STATUS_LABEL) as UiText).text
-	var status_width: float = (
-		location.font.get_string_size(status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		if location.font != null
-		else 0.0
-	)
-	location.max_width = int(STATUS_RIGHT - status_width - LOCATION_LEFT - 6)
 	var bottom: float = 0.0
 	if not _layout_items.is_empty():
 		bottom = _layout_items[-1].top + ROW_HEIGHT + TAIL_STEP
@@ -440,7 +463,7 @@ func _show_text(label: UiText, font: Font, text: String, at: Vector2, width: flo
 	UiNodeCanvas.show_text(label, font, at + Vector2(0, font.get_ascent(FONT_SIZE)), shown, FONT_SIZE, color)
 
 
-## "[n/max]" in the number font, right-aligned at (272, 10).
+## "[n/max]" in the number font, right-aligned at [constant COUNT_RIGHT].
 func _show_count(layout: UiLayoutData, count: int, capacity: int) -> void:
 	var glyphs: Array[String] = ["["]
 	for digit: String in str(count):
@@ -698,7 +721,11 @@ func _open_panel(group: String) -> void:
 	_panel.closed.connect(refresh)
 	_panel.tree_exited.connect(refresh)
 	# Beside the window (Buddy/Group/wndOffset from its right edge).
-	_panel.position = Vector2(size.x - 3, 42)
+	var layout: UiLayoutData = Assets.ui_layout("UserList")
+	var offset := Vector2(GROUP_OFFSET)
+	if layout != null:
+		offset = Vector2(layout.get_vector(ROOT + "Group/wndOffset", GROUP_OFFSET))
+	_panel.position = Vector2(size.x + offset.x, offset.y)
 	add_child(_panel)
 	refresh()
 

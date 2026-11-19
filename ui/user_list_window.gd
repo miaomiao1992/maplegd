@@ -1,18 +1,23 @@
-## The User List window (ui-windows.md 51-56; UI/UserList.img): 314 × 390, window id 7, tabs Buddy / Party /
-## Blacklist (mainTab frames 0 / 1 / 2 at x 7 / 66 / 125: a normal tab 59 × 20 at y 24, the selected one 59 × 21 at
-## y 23), Basic's BtClose at (293, 8), dragged by its top 24 px; Tab / Shift+Tab cycle the tabs. The Buddy and
-## Blacklist tabs are [BuddyTab] and [BlacklistTab]; the Blacklist tab also shows "backgrnd2".
+## The User List window "MAPLE SOCIAL" (ui-drawing.md "User List"; ui-windows.md 51-56 for the rows and rules;
+## UI/UserList.img): 312 × 389, window id 7, Basic's BtClose at (291, 8), dragged by its top 24 px. Its tabs are
+## "tab:mainTab" frames 0 Buddy, 1 Party, 2 Guild and 3 Blacklist, 73 px apart from x 10 (a normal tab 73 × 20 at
+## y 24, the selected one 73 × 21 at y 23). The Guild tab is off in CW's client: it has no node, can't be selected
+## and Tab / Shift+Tab skip it. Assumed: the Blacklist tab keeps its own slot ([constant BLACKLIST_SLOT]), leaving
+## the Guild slot empty. The Buddy and Blacklist tabs are [BuddyTab] and [BlacklistTab]. Each tab page owns its
+## bottom panel, buttons and footer, so they always show with the page.
 ## The Party tab (every position in window coordinates):
+## - the bottom panel "layer:back_partry" (308 × 57) at (2, 330);
 ## - the list from (8, 57): "title" at (0, 0), "list_head" at (0, 30), one 18 px row per member from y 51 over
-##   "list_body", then "list_tail"; "[n/6]" in the UserList number font right-aligned at (272, 10);
+##   "list_body", then "list_tail"; "[n/6]" in the UserList number font right-aligned at (272, 5);
 ## - rows: online members first, then offline, each by character id; a gray "none" row without a party. Each row:
 ##   the selected highlight (Buddy/Member/selected at (2, 0)), the leader's PartyHP bossOff (bossOn when selected)
 ##   at (3, 3), the name at (19, 3) cut to 95 px, the job at (122, 2) cut to 89 px, the level at (223, 2); Arial 12,
 ##   online black, offline #A5A5A5, selected white;
 ## - "Pick-Up Rights: Party Leader / All" right-aligned at x 286, top 294 (in a party); "Display HP" right-aligned at
 ##   (287, 310) with its check box in (208, 310)-(296, 326), enabled in a party;
-## - the buttons create / invite / expel / leave / pickup / leader (whisper and talk always disabled), enabled as in
-##   ui-windows.md 53. A click selects a row, a click on empty list space clears the selection.
+## - the buttons create (24, 345), invite (24, 364), expel (88, 345), leave (88, 364), whisper (236, 345) and talk
+##   (236, 364), 54 × 16, and pickup (152, 345) and leader (152, 364), 74 × 16 (whisper and talk always disabled),
+##   enabled as in ui-windows.md 53. A click selects a row, a click on empty list space clears the selection.
 ## The list's VScr4 scroll bar sits at (292, 57), 270 long, disabled (a party fits). Assumed: the check box art is
 ## Basic's CheckBox at the box's left. A cut-off name or job shows in full as a tooltip on hover. Its scene
 ## (res://ui/<client>/UserListWindow.tscn, made by [method build_extras]) holds the art, tabs, buttons and labels;
@@ -24,26 +29,35 @@ signal close_requested
 ## The Display HP box was toggled.
 signal show_hp_toggled(shown: bool)
 
+## The tabs by their "tab:mainTab" frame.
 enum Tab {
 	BUDDY = 0,
 	PARTY = 1,
-	BLACKLIST = 2,
+	GUILD = 2,
+	BLACKLIST = 3,
 }
 
 const UI_NAME: String = "UserList"
 const SCENE_NAME: String = "UserListWindow"
-const TAB_X: Array[int] = [7, 66, 125]
+## The tabs shown, in Tab / Shift+Tab order: the Guild tab is off in CW's client (ui-drawing.md "User List").
+const SHOWN_TABS: Array[Tab] = [Tab.BUDDY, Tab.PARTY, Tab.BLACKLIST]
+## The strip slot the Blacklist tab draws in. Its data position is 3 (x 229), which leaves the hidden Guild tab's
+## slot 2 (x 156) empty; live CW may pack it into slot 2 instead (not read from the tab control).
+const BLACKLIST_SLOT: int = 3
+const TAB_SLOTS: Dictionary[Tab, int] = { Tab.BUDDY: 0, Tab.PARTY: 1, Tab.BLACKLIST: BLACKLIST_SLOT }
+const TAB_LEFT: int = 10
 const TAB_TOP: int = 24
 const SELECTED_TAB_TOP: int = 23
-const TAB_SIZE := Vector2(59, 21)
-const CLOSE_AT := Vector2(293, 8)
+const TAB_SIZE := Vector2(73, 21)
+## The close button, from the window's top-right corner.
+const CLOSE_FROM_RIGHT := Vector2(21, 8)
 const DRAG_HEIGHT: float = 24.0
 const LIST_AT := Vector2(8, 57)
 const LIST_SIZE := Vector2(281, 240)
 const HEAD_AT := Vector2(0, 30)
 const ROWS_TOP: float = 51.0
 const ROW_HEIGHT: float = 18.0
-const COUNT_RIGHT := Vector2(272, 10)
+const COUNT_RIGHT := Vector2(272, 5)
 const HIGHLIGHT_AT := Vector2(2, 0)
 const LEADER_AT := Vector2(3, 3)
 const NAME_AT := Vector2(19, 3)
@@ -74,7 +88,7 @@ const ROWS: NodePath = ^"Party/Rows"
 const PICKUP_LABEL: NodePath = ^"Party/PickUpRights"
 const SHOW_HP_LABEL: NodePath = ^"Party/DisplayHp"
 const SHOW_HP_BOX: NodePath = ^"Party/DisplayHpBox"
-const BACKGROUND2: NodePath = ^"Background2"
+const TAB_NODE: String = "Tab%d"
 const CLOSE: NodePath = ^"BtClose"
 const BUTTONS: Array[String] = ["create", "invite", "expel", "leave", "pickup", "leader", "whisper", "talk"]
 
@@ -111,25 +125,21 @@ func build_extras() -> void:
 	var hp_art: UiLayoutData = Assets.ui_layout("PartyHP")
 	if layout == null or basic == null:
 		return
-	size = Vector2(314, 390)
 	var background: TextureRect = UiSceneBuilder.make_canvas(layout, "backgrnd")
 	background.name = "Background"
 	add_child(background)
-	var second: TextureRect = UiSceneBuilder.make_canvas(layout, "layer:backgrnd2")
-	second.name = String(BACKGROUND2)
-	second.position = -Vector2(layout.get_canvas("layer:backgrnd2").origin)
-	add_child(second)
+	size = background.size
 	var tabs: Array[UiTab] = []
-	for slot: int in TAB_X.size():
-		# The click area is the selected tab's (59 × 21 at y 23); no tab sound here.
+	for shown: Tab in SHOWN_TABS:
+		# The click area is the selected tab's (73 × 21 at y 23); no tab sound here.
 		var tab_button := UiTab.new()
-		tab_button.name = "Tab%d" % slot
-		tab_button.index = slot
+		tab_button.name = TAB_NODE % shown
+		tab_button.index = shown
 		tab_button.sound = false
-		tab_button.position = Vector2(TAB_X[slot], SELECTED_TAB_TOP)
+		tab_button.position = Vector2(TAB_LEFT + TAB_SIZE.x * TAB_SLOTS[shown], SELECTED_TAB_TOP)
 		tab_button.size = TAB_SIZE
 		for state: String in ["normal", "selected"]:
-			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "tab:mainTab/%s/%d" % [state, slot])
+			var rect: TextureRect = UiSceneBuilder.make_canvas(layout, "tab:mainTab/%s/%d" % [state, shown])
 			rect.name = state.capitalize()
 			rect.position = Vector2(0, (SELECTED_TAB_TOP if state == "selected" else TAB_TOP) - SELECTED_TAB_TOP)
 			tab_button.add_child(rect)
@@ -138,7 +148,7 @@ func build_extras() -> void:
 	UiTab.group(tabs)
 	var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
 	close.name = String(CLOSE)
-	close.position = CLOSE_AT
+	close.position = Vector2(size.x - CLOSE_FROM_RIGHT.x, CLOSE_FROM_RIGHT.y)
 	add_child(close)
 	var buddy := BuddyTab.new()
 	buddy.name = String(BUDDY)
@@ -153,6 +163,11 @@ func build_extras() -> void:
 	party.size = size
 	party.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(party)
+	# The page's own bottom panel, under its buttons.
+	var panel: TextureRect = UiSceneBuilder.make_canvas(layout, "Party/layer:back_partry")
+	panel.name = "Panel"
+	panel.position = -Vector2(layout.get_canvas("Party/layer:back_partry").origin)
+	party.add_child(panel)
 	for entry: Array in [["Title", "Party/title", Vector2.ZERO], ["ListHead", "Party/list_head", HEAD_AT]]:
 		var piece: TextureRect = UiSceneBuilder.make_canvas(layout, entry[1])
 		piece.name = entry[0]
@@ -206,8 +221,8 @@ func _ready() -> void:
 			if _tool_tip != null:
 				_tool_tip.visible = false,
 	)
-	for slot: int in TAB_X.size():
-		(get_node("Tab%d" % slot) as UiTab).chosen.connect(
+	for shown: Tab in SHOWN_TABS:
+		(get_node(TAB_NODE % shown) as UiTab).chosen.connect(
 			func(index: int) -> void:
 				select_tab(index as Tab),
 		)
@@ -232,10 +247,13 @@ func _ready() -> void:
 ## Opens or brings the window forward on [param new_tab].
 ## The controller's LB / RB (ui.md "Controller" 5): the next or previous tab, wrapping.
 func cycle_tab(step: int) -> void:
-	select_tab(posmod(tab + step, Tab.size()) as Tab)
+	select_tab(SHOWN_TABS[posmod(SHOWN_TABS.find(tab) + step, SHOWN_TABS.size())])
 
 
+## Shows [param new_tab]; a tab that isn't shown (Guild) is ignored.
 func select_tab(new_tab: Tab) -> void:
+	if new_tab not in SHOWN_TABS:
+		return
 	tab = new_tab
 	refresh()
 
@@ -244,9 +262,8 @@ func select_tab(new_tab: Tab) -> void:
 func refresh() -> void:
 	if not is_inside_tree():
 		return
-	for slot: int in TAB_X.size():
-		(get_node("Tab%d" % slot) as UiTab).show_selected(slot == tab)
-	(get_node(BACKGROUND2) as CanvasItem).visible = tab == Tab.BLACKLIST
+	for shown: Tab in SHOWN_TABS:
+		(get_node(TAB_NODE % shown) as UiTab).show_selected(shown == tab)
 	(get_node(PARTY) as CanvasItem).visible = tab == Tab.PARTY
 	var buddy: BuddyTab = get_node(BUDDY)
 	var blacklist: BlacklistTab = get_node(BLACKLIST)
@@ -355,7 +372,7 @@ func _show_rows() -> void:
 		_add_text(rows, str(int(member["level"])), top + LEVEL_AT, 0.0, color)
 
 
-## "[n/6]" in the UserList number image font, right-aligned at (272, 10).
+## "[n/6]" in the UserList number image font, right-aligned at [constant COUNT_RIGHT].
 func _add_count(rows: Control, members: int) -> void:
 	var glyphs: Array[String] = ["["]
 	for digit: String in str(members):
@@ -434,8 +451,7 @@ func _gui_input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if visible and key != null and key.pressed and key.keycode == KEY_TAB:
-		var step: int = -1 if key.shift_pressed else 1
-		select_tab(posmod(tab + step, TAB_X.size()) as Tab)
+		cycle_tab(-1 if key.shift_pressed else 1)
 		get_viewport().set_input_as_handled()
 
 
