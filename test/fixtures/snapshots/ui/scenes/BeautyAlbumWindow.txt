@@ -13,18 +13,18 @@
 196,29 0x0 text '03' arial_12_bold_aa.fnt 12 #ffffff
 286,29 0x0 text '00' arial_12_bold_aa.fnt 12 #ffffff
 307,29 0x0 text '03' arial_12_bold_aa.fnt 12 #ffffff
-14,58 108x145 texture res://assets_cw/ui/Equipment.png@535,1,108x145
-124,58 108x145 texture res://assets_cw/ui/Equipment.png@535,1,108x145
-234,58 108x145 texture res://assets_cw/ui/Equipment.png@535,1,108x145
+14,58 108x145 texture res://assets_cw/ui/Equipment.png@572,384,108x145
+124,58 108x145 texture res://assets_cw/ui/Equipment.png@572,384,108x145
+234,58 108x145 texture res://assets_cw/ui/Equipment.png@572,384,108x145
 51,165 0x0 text 'Empty' arial_12.fnt 12 #000000
 161,165 0x0 text 'Empty' arial_12.fnt 12 #000000
 271,165 0x0 text 'Empty' arial_12.fnt 12 #000000
 22,180 92x16 texture_button res://assets_cw/ui/Equipment.png@296,671,92x16 enabled
 132,180 92x16 texture_button res://assets_cw/ui/Equipment.png@296,671,92x16 enabled
 242,180 92x16 texture_button res://assets_cw/ui/Equipment.png@296,671,92x16 enabled
-14,203 108x145 texture res://assets_cw/ui/Equipment.png@513,384,108x145
-124,203 108x145 texture res://assets_cw/ui/Equipment.png@513,384,108x145
-234,203 108x145 texture res://assets_cw/ui/Equipment.png@513,384,108x145
+14,203 108x145 texture res://assets_cw/ui/Equipment.png@1,641,108x145
+124,203 108x145 texture res://assets_cw/ui/Equipment.png@1,641,108x145
+234,203 108x145 texture res://assets_cw/ui/Equipment.png@1,641,108x145
 151,354 0x0 text '1' arial_12_bold.fnt 12 #000000
 158,354 0x0 text ' / ' arial_12.fnt 12 #000000
 167,354 0x0 text '2' arial_12.fnt 12 #000000

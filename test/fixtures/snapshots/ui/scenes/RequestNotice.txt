@@ -1,5 +1,5 @@
 "size 173x44
-0,0 173x44 texture res://assets_cw/ui/FadeYesNo.png@1,1,173x44
+0,0 173x44 texture res://assets_cw/ui/FadeYesNo.png@1,59,173x44
 154,7 12x12 texture_button res://assets_cw/ui/FadeYesNo.png@53,185,12x12 enabled
-9,12 14x14 texture res://assets_cw/ui/FadeYesNo.png@20,185,14x14
+9,12 14x14 texture res://assets_cw/ui/FadeYesNo.png@176,105,14x14
 154,21 12x12 texture_button res://assets_cw/ui/FadeYesNo.png@109,185,12x12 enabled"
