@@ -5,8 +5,8 @@
 22,37 0x0 text 'to add.' arial_12.fnt 12 #ffffff
 0,61 266x100 texture res://assets_cw/ui/PopupWindow.png@1,1,266x100
 17,64 230x19 edit 'Rude' arial_12.fnt 12 #000000 max 12 placeholder 'Please enter a character name.'
-17,64 230x19 texture res://assets_cw/ui/UserList.png@221,530,230x19
+17,64 230x19 texture res://assets_cw/ui/UserList.png@671,803,230x19
 17,86 230x19 edit arial_12.fnt 12 #000000 max 12 placeholder 'Please enter a nickname.'
-17,86 230x19 texture res://assets_cw/ui/UserList.png@221,530,230x19
+17,86 230x19 texture res://assets_cw/ui/UserList.png@671,803,230x19
 160,130 47x18 texture_button res://assets_cw/ui/Basic.png@130,325,47x18 enabled
 210,130 47x18 texture_button res://assets_cw/ui/Basic.png@326,325,47x18 enabled"

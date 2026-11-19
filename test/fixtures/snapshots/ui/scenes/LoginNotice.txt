@@ -1,4 +1,4 @@
 "size 1366x768
 558,293 249x142 texture res://assets_cw/ui/Login.png@2458,3702,249x142
 575,306 215x86 texture res://assets_cw/ui/Login_1.png@1086,617,215x86
-657,399 50x23 texture_button res://assets_cw/ui/Login_1.png@2425,1380,50x23 enabled"
+657,399 50x23 texture_button res://assets_cw/ui/Login_1.png@4045,1319,50x23 enabled"

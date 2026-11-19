@@ -4,9 +4,9 @@
 11,20 111x25 texture_button <none> enabled on
 122,20 111x25 texture_button <none> enabled off
 233,20 109x25 texture_button <none> enabled off
-11,24 111x21 texture res://assets_cw/ui/Equipment.png@112,642,111x21
-122,25 111x20 texture res://assets_cw/ui/Equipment.png@564,642,111x20
-233,25 111x20 texture res://assets_cw/ui/Equipment.png@1,671,111x20
+11,24 111x21 texture res://assets_cw/ui/Equipment.png@112,788,111x21
+122,25 111x20 texture res://assets_cw/ui/Equipment.png@564,788,111x20
+233,25 111x20 texture res://assets_cw/ui/Equipment.png@1,817,111x20
 64,28 0x0 text '00' arial_12_bold_aa.fnt 12 #ffffff
 85,28 0x0 text '03' arial_12_bold_aa.fnt 12 #ffffff
 175,29 0x0 text '00' arial_12_bold_aa.fnt 12 #ffffff
@@ -19,9 +19,9 @@
 51,165 0x0 text 'Empty' arial_12.fnt 12 #000000
 161,165 0x0 text 'Empty' arial_12.fnt 12 #000000
 271,165 0x0 text 'Empty' arial_12.fnt 12 #000000
-22,180 92x16 texture_button res://assets_cw/ui/Equipment.png@296,671,92x16 enabled
-132,180 92x16 texture_button res://assets_cw/ui/Equipment.png@296,671,92x16 enabled
-242,180 92x16 texture_button res://assets_cw/ui/Equipment.png@296,671,92x16 enabled
+22,180 92x16 texture_button res://assets_cw/ui/Equipment.png@71,839,92x16 enabled
+132,180 92x16 texture_button res://assets_cw/ui/Equipment.png@71,839,92x16 enabled
+242,180 92x16 texture_button res://assets_cw/ui/Equipment.png@71,839,92x16 enabled
 14,203 108x145 texture res://assets_cw/ui/Equipment.png@1,641,108x145
 124,203 108x145 texture res://assets_cw/ui/Equipment.png@1,641,108x145
 234,203 108x145 texture res://assets_cw/ui/Equipment.png@1,641,108x145

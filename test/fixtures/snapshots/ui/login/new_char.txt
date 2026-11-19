@@ -1,21 +1,21 @@
 "size 800x600
-672,158 64x31 texture_button res://assets_cw/ui/Login_1.png@3183,1286,64x31 enabled
+672,158 64x31 texture_button res://assets_cw/ui/Login_1.png@4028,1147,64x31 enabled
 552,202 180x15 edit arial_12.fnt 12 #ffffff max 12
-47,220 311x41 animation 4 frames res://assets_cw/ui/Login_1.png@3531,1058,311x41
+47,220 311x41 animation 4 frames res://assets_cw/ui/Login_1.png@3662,1058,311x41
 549,271 184x92 texture res://assets_cw/ui/Login.png@2684,3868,184x92
-597,275 16x17 texture_button res://assets_cw/ui/Login_1.png@1435,1449,16x17 enabled
+597,275 16x17 texture_button res://assets_cw/ui/Login_1.png@1963,1451,16x17 enabled
 626,275 0x0 text '5' arial_12.fnt 12 #000000
-645,275 16x17 texture_button res://assets_cw/ui/Login_1.png@1543,1449,16x17 disabled
-597,298 16x17 texture_button res://assets_cw/ui/Login_1.png@1579,1449,16x17 enabled
+645,275 16x17 texture_button res://assets_cw/ui/Login_1.png@2071,1451,16x17 disabled
+597,298 16x17 texture_button res://assets_cw/ui/Login_1.png@2107,1451,16x17 enabled
 623,298 0x0 text '10' arial_12.fnt 12 #000000
-645,298 16x17 texture_button res://assets_cw/ui/Login_1.png@1687,1449,16x17 disabled
-597,321 16x17 texture_button res://assets_cw/ui/Login_1.png@1723,1449,16x17 enabled
+645,298 16x17 texture_button res://assets_cw/ui/Login_1.png@2215,1451,16x17 disabled
+597,321 16x17 texture_button res://assets_cw/ui/Login_1.png@2251,1451,16x17 enabled
 626,321 0x0 text '6' arial_12.fnt 12 #000000
-645,321 16x17 texture_button res://assets_cw/ui/Login_1.png@1831,1449,16x17 disabled
+645,321 16x17 texture_button res://assets_cw/ui/Login_1.png@2359,1451,16x17 disabled
 694,325 0x0 text '0' arial_24.fnt 24 #000000
-597,345 16x17 texture_button res://assets_cw/ui/Login_1.png@1903,1449,16x17 disabled
+597,345 16x17 texture_button res://assets_cw/ui/Login_1.png@2431,1451,16x17 disabled
 626,345 0x0 text '4' arial_12.fnt 12 #000000
-645,345 16x17 texture_button res://assets_cw/ui/Login_1.png@1975,1449,16x17 disabled
+645,345 16x17 texture_button res://assets_cw/ui/Login_1.png@2503,1451,16x17 disabled
 395,383 0x0 custom Avatar
-546,440 104x52 texture_button res://assets_cw/ui/Login_1.png@1354,854,104x52 enabled
-640,440 104x52 texture_button res://assets_cw/ui/Login_1.png@1778,854,104x52 enabled"
+546,440 104x52 texture_button res://assets_cw/ui/Login_1.png@1494,854,104x52 enabled
+640,440 104x52 texture_button res://assets_cw/ui/Login_1.png@1918,854,104x52 enabled"

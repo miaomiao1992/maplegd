@@ -1,5 +1,5 @@
 "size 1366x768
 557,292 251x144 texture res://assets_cw/ui/Login.png@1699,3702,251x144
 607,336 0x0 text 'Connecting to the server...' arial_11_bold.fnt 11 #52290f
-648,399 72x23 texture_button res://assets_cw/ui/Login_1.png@613,1380,72x23 enabled
+648,399 72x23 texture_button res://assets_cw/ui/Login_1.png@4012,1351,72x23 enabled
 661,403 0x0 text 'Confirm' arial_11_bold.fnt 11 #6d492b"

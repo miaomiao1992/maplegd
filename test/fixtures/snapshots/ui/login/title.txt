@@ -8,10 +8,10 @@
 640,237 122x61 texture_button res://assets_cw/ui/Login_1.png@3334,705,122x61 enabled
 446,239 1x1 masked
 446,280 186x28 edit arial_12.fnt 12 #ffffff max 16 secret
-584,324 90x29 texture_button res://assets_cw/ui/Login_1.png@505,1319,90x29 enabled
-677,324 74x29 texture_button res://assets_cw/ui/Login_1.png@873,1319,74x29 enabled
+584,324 90x29 texture_button res://assets_cw/ui/Login_1.png@652,1319,90x29 enabled
+677,324 74x29 texture_button res://assets_cw/ui/Login_1.png@1020,1319,74x29 enabled
 420,325 1x1 masked
-450,328 101x29 texture_button res://assets_cw/ui/Login_1.png@93,1319,101x29 enabled
+450,328 101x29 texture_button res://assets_cw/ui/Login_1.png@240,1319,101x29 enabled
 391,389 118x56 texture_button res://assets_cw/ui/Login_1.png@1308,793,118x56 enabled
 518,389 119x55 texture_button res://assets_cw/ui/Login_1.png@2312,793,119x55 enabled
 645,389 108x55 texture_button res://assets_cw/ui/Login_1.png@2796,793,108x55 enabled"

@@ -8,7 +8,7 @@
 229,57 18x17 texture res://assets_cw/ui/Basic.png@136,366,18x17
 24,59 0x0 text 'Default Group' arial_12.fnt 12 #000000
 17,78 230x19 edit 'Friend' arial_12.fnt 12 #000000 max 12 placeholder 'Please enter a character name.'
-17,78 230x19 texture res://assets_cw/ui/UserList.png@221,530,230x19
+17,78 230x19 texture res://assets_cw/ui/UserList.png@671,803,230x19
 0,100 266x81 texture res://assets_cw/ui/PopupWindow.png@1,103,266x81
 17,118 12x12 texture res://assets_cw/ui/Basic.png@429,418,12x12
 36,118 0x0 text 'Account Friend' arial_12.fnt 12 #cc3366

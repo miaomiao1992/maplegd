@@ -1,4 +1,4 @@
 "size 800x600
-626,123 129x41 texture_button res://assets_cw/ui/Login_1.png@576,1104,129x41 disabled
-626,172 129x45 texture_button res://assets_cw/ui/Login_1.png@204,1011,129x45 enabled
+626,123 129x41 texture_button res://assets_cw/ui/Login_1.png@770,1104,129x41 disabled
+626,172 129x45 texture_button res://assets_cw/ui/Login_1.png@3937,960,129x45 enabled
 626,235 129x55 texture_button res://assets_cw/ui/Login_1.png@2050,793,129x55 disabled"
