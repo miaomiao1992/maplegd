@@ -164,14 +164,13 @@ const TAB_SELECTED: String = "chat/tab/selected"
 const TAB_LEFT: int = 2
 const TAB_GAP: int = 1
 const TAB_BOTTOM: int = 13
-## A tab's name ("chat/tab/font:normal" and "font:selected": Arial 12 bold), centered in the piece both ways with
-## integer division, the font's height taken as its size.
+## A tab's name ("chat/tab/font:normal" and "font:selected": Arial 12 bold, antialiased as every bold UI font; live
+## 2026-11-19), centered in the piece both ways with integer division, the font's height taken as its size.
 const TAB_FONT_SIZE: int = 12
 const TAB_COLOR := Color8(0xDB, 0xDB, 0xDB)
 const TAB_SELECTED_COLOR := Color.WHITE
-## The name's cell starts this far below the centered position: none by the code's reading (the caps then sit 4 px
-## from the normal piece's top and bottom). To be set from a live capture of the tabs, like the log rows'
-## [constant TEXT_TOP].
+## The name's cell starts this far below the centered position: none. The capitals then start 5 px below the top
+## of either piece, as in a live capture (2026-11-19).
 const TAB_LABEL_SHIFT: int = 0
 const PREVIEW_COLOR := Color(0, 0, 0, 0.5)
 const RESIZE_CURSOR: int = GameCursor.RESIZE_BAND
@@ -297,7 +296,7 @@ func _build_tabs(layout: UiLayoutData, canvas: Control) -> void:
 			width = piece.size.x
 		var label := UiText.new()
 		label.name = "Label"
-		label.font = Assets.ui_font(TAB_FONT_SIZE, true)
+		label.font = Assets.ui_font(TAB_FONT_SIZE, true, "arial", true)
 		label.font_size = TAB_FONT_SIZE
 		label.text = ChatLog.TAB_NAMES[index]
 		tab.add_child(label)

@@ -125,7 +125,7 @@ func test_the_strip_and_the_resize_bar_sit_on_the_window() -> void:
 	assert_eq(all_label.color, Color.WHITE)
 	assert_eq(social_label.text, "Social")
 	assert_eq(social_label.color, Color8(0xDB, 0xDB, 0xDB))
-	assert_eq(all_label.font, Assets.ui_font(12, true))
+	assert_eq(all_label.font, Assets.ui_font(12, true, "arial", true), "bold and antialiased")
 	# The chat edit starts at y 13 (ui.md 44).
 	assert_eq(bar.chat_input.position, Vector2(93, 13))
 	assert_eq(bar.chat_input.size, Vector2(420, 14))
