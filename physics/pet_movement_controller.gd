@@ -12,7 +12,7 @@
 ## leaves it, the pet stays on it [constant LADDER_WAIT_MS] (in the jump action) and jumps off the way the owner did. With the auto-move skill it walks to
 ## [member drop_x] instead while one is set (pets.md "Pickup" 3). Like the player's, it records its path for the
 ## others. In a house set to Roam Freely ([member roaming]) it wanders the house's platforms on its own instead
-## ([PetRoamGraph], [method _run_roam_tree]).
+## ([PetRoamGraph]), led by the house pets' behavior tree ([PetBehaviorTree]).
 class_name PetMovementController
 extends MovementController
 
@@ -34,6 +34,10 @@ const CREEP_DISTANCE: int = 10
 const CREEP_RESTART_MOVED: float = 5.0
 ## The target is clamped to the owner's platform when the ground under it is this far below the owner.
 const TARGET_DROP_LIMIT: int = 30
+## That clamp keeps the target this far inside the platform's ends (half its width on a narrower one).
+const TARGET_RUN_MARGIN: int = 30
+## The target stays, and the pet stops, this far inside the map's left / right bounds.
+const MAP_EDGE: int = 1
 const WALL_AHEAD: int = 40
 const WATER_BELOW: int = 50
 const WARP_X: int = 800
@@ -48,47 +52,9 @@ const LEDGE_MARGIN: float = 4.0
 ## The hop off a ladder toward the owner (px/s; assumed).
 const LADDER_HOP_VX: float = 120.0
 const LADDER_HOP_VY: float = -200.0
-## Roam Freely (decomp/spec/pets.md "House roaming (Roam Freely)", RE 2026-10-30): Etc/HousingPetBehavior.img's
-## live values. The roam only sets the inputs; the pet moves on its owner's shoe like a following pet.
-const ROAM_EDGE_MARGIN: int = PetRoamGraph.EDGE_MARGIN
-const ROAM_MIN_TARGET_DIST: int = 40
-const ROAM_ARRIVE_DIST: float = 4.0
-const ROAM_MOVE_TIMEOUT_MS: int = 20000
-const ROAM_OWNER_TARGET_CHANCE: int = 10
-const ROAM_OWNER_TARGET_RANGE: int = 80
-const ROAM_HUNGRY_OWNER_TARGET_CHANCE: int = 60
-const ROAM_HUNGRY_MAX_TARGET_DIST: int = 150
-## A random target takes up to this many tries.
+## Roam Freely (decomp/spec/pets.md "House roaming"): a random target takes up to this many tries. The roam only
+## sets the inputs; the pet moves on its owner's shoe like a following pet.
 const ROAM_TARGET_TRIES: int = 8
-const ROAM_IDLE_WEIGHT: int = 70
-const ROAM_IDLE_MIN_MS: int = 1000
-const ROAM_IDLE_MAX_MS: int = 3000
-const ROAM_HOP_WEIGHT: int = 30
-const ROAM_HOP_MIN_COUNT: int = 2
-const ROAM_HOP_MAX_COUNT: int = 4
-const ROAM_HOP_INTERVAL_MS: int = 300
-const ROAM_HOP_HUNGRY_RATE: int = 10
-
-## The roam's behavior-tree steps: a sequence; a failure anywhere starts again at [constant PICK] next tick.
-enum RoamStep {
-	PICK,
-	MOVE,
-	REST,
-}
-
-## A behavior-tree node's result.
-enum RoamResult {
-	RUNNING,
-	SUCCESS,
-	FAILURE,
-}
-
-## The rest picked for this visit.
-enum RoamRest {
-	NONE,
-	IDLE,
-	HOP,
-}
 
 ## The owner's movement.
 var followed: MovementController
@@ -113,10 +79,12 @@ var _last_x: float = NAN
 var roaming: bool = false
 ## Whether the roam is paused (the house in decoration mode): the pet stands still.
 var roam_paused: bool = false
-## Whether the pet is hungry (CPet::IsHungry): it heads for its owner more, roams closer and hops less.
-var hungry: bool = false
-var roam_step: RoamStep = RoamStep.PICK
-var roam_rest: RoamRest = RoamRest.NONE
+## The pet's fullness (the behavior tree's variable 0).
+var fullness: int = 100
+## The house pets' behavior tree data (null: the client's built-in default tree) and the tree built from it on the
+## first roaming tick.
+var roam_behavior: PetBehaviorData
+var roam_tree: PetBehaviorTree
 ## The house's platforms and links, built on the first roaming tick in a map.
 var roam_graph: PetRoamGraph
 ## The target: a platform index and an x on it.
@@ -127,11 +95,8 @@ var roam_to_owner: bool = false
 ## The link being performed (its direction is held in the air, a ladder's is climbed), or null.
 var _roam_link: PetRoamGraph.Link
 var _was_roaming: bool = false
-## How long the move step has run, the rest's wait, the hops left and whether a hop is in the air.
-var _roam_move_ms: int = 0
-var _roam_wait_ms: int = 0
-var _roam_hops: int = 0
-var _roam_hop_in_air: bool = false
+## The roam's clock: the time the behavior tree has run (it stands still while the roam is paused; assumed).
+var _roam_now_ms: int = 0
 
 
 func _init(physical_space: PhysicalSpace, owner_movement: MovementController) -> void:
@@ -178,6 +143,7 @@ func update(elapsed_ms: int) -> void:
 	# The pet moves on its owner's shoe (pets.md "Movement" 3).
 	attributes.walk_jump = followed.attributes.walk_jump
 	var walk_off: bool = _steer()
+	_stop_at_map_edge()
 	if not walk_off:
 		_brake_at_ledge(elapsed_ms)
 	super.update(elapsed_ms)
@@ -185,24 +151,46 @@ func update(elapsed_ms: int) -> void:
 	move_action = _resolve_move_action(input_x, 0, move_action)
 
 
-## Forgets the roam's target, link and rest: the next roaming tick picks a new target.
+## Forgets the roam's target and link and starts the behavior tree over: the next roaming tick picks a new target.
 func reset_roam() -> void:
-	roam_step = RoamStep.PICK
-	roam_rest = RoamRest.NONE
+	_restart_roam_tree()
+	_air_ms = 0
+
+
+## The tree ended (or the roam is reset): it starts over without a target or a link.
+func _restart_roam_tree() -> void:
+	if roam_tree != null:
+		roam_tree.reset()
 	roam_target_platform = -1
 	roam_to_owner = false
 	_roam_link = null
-	_roam_move_ms = 0
-	_roam_hop_in_air = false
-	_air_ms = 0
+
+
+## A behavior-tree condition's [param variable] ([enum PetBehaviorTree.Variable]; pets.md "House roaming" 11).
+func get_roam_variable(variable: int) -> int:
+	match variable:
+		PetBehaviorTree.Variable.FULLNESS:
+			return fullness
+		PetBehaviorTree.Variable.ON_LADDER:
+			return int(ladder_rope != null)
+		PetBehaviorTree.Variable.IN_AIR:
+			return int(foothold == null and ladder_rope == null)
+		PetBehaviorTree.Variable.OWNER_DISTANCE:
+			return int(Vector2(followed.x - x, followed.y - y).length())
+		PetBehaviorTree.Variable.OWNER_ON_FOOTHOLD:
+			return int(followed.foothold != null)
+	return 0
 
 
 ## A roaming update (pets.md "House roaming" 6, 8): put back at the owner after [constant AIR_WARP_MS] in the air (no
 ## foothold, no ladder) unless the owner is on a ladder; there's no owner-distance warp. Else the behavior tree sets
-## the inputs (none while [member roam_paused]) and the pet moves on its owner's shoe at the owner's walk speed.
+## the inputs (none while [member roam_paused]) and the pet moves on its owner's shoe at the owner's walk speed. A
+## tree that ends, either way, starts over on the next tick.
 func _update_roaming(elapsed_ms: int) -> void:
 	if roam_graph == null or roam_graph.space != space:
 		roam_graph = PetRoamGraph.new(space)
+	if roam_tree == null:
+		roam_tree = PetBehaviorTree.build(roam_behavior)
 	_air_ms = _air_ms + elapsed_ms if foothold == null and ladder_rope == null else 0
 	if _air_ms >= AIR_WARP_MS and followed.ladder_rope == null:
 		_warp()
@@ -215,7 +203,16 @@ func _update_roaming(elapsed_ms: int) -> void:
 	input_y = 0
 	var walk_off: bool = false
 	if not roam_paused:
-		walk_off = _run_roam_tree(elapsed_ms)
+		_roam_now_ms += elapsed_ms
+		var result: PetBehaviorTree.Result = roam_tree.tick(self, _roam_now_ms)
+		if result == PetBehaviorTree.Result.RUNNING:
+			# Heading for or walking off a walk-off link's edge, it doesn't brake there.
+			walk_off = _roam_link != null and _roam_link.type == PetRoamGraph.LinkType.WALK_OFF
+		else:
+			if result == PetBehaviorTree.Result.FAILURE:
+				input_x = 0
+				input_y = 0
+			_restart_roam_tree()
 	if ladder_rope != null:
 		_climb_roam_ladder()
 		move_action = _resolve_move_action(input_x, input_y, move_action)
@@ -227,47 +224,9 @@ func _update_roaming(elapsed_ms: int) -> void:
 	move_action = _resolve_move_action(input_x, 0, move_action)
 
 
-## One tick of the roam's root sequence: pick a target, move (timed out after [constant ROAM_MOVE_TIMEOUT_MS]),
-## rest. A step's success moves on in the same tick; a failure resets the sequence for the next tick; the rest's
-## success ends the round. True when the pet walks off a ledge on purpose this tick (no braking).
-func _run_roam_tree(elapsed_ms: int) -> bool:
-	if roam_step == RoamStep.PICK:
-		var picked: RoamResult = _roam_pick()
-		if picked == RoamResult.FAILURE:
-			reset_roam()
-			return false
-		if picked == RoamResult.RUNNING:
-			return _roam_link != null and _roam_link.type == PetRoamGraph.LinkType.WALK_OFF
-		roam_step = RoamStep.MOVE
-		_roam_move_ms = 0
-	if roam_step == RoamStep.MOVE:
-		_roam_move_ms += elapsed_ms
-		if _roam_move_ms >= ROAM_MOVE_TIMEOUT_MS:
-			input_x = 0
-			input_y = 0
-			reset_roam()
-			return false
-		var moved: RoamResult = _roam_move()
-		if moved == RoamResult.FAILURE:
-			input_x = 0
-			input_y = 0
-			reset_roam()
-			return false
-		if moved == RoamResult.RUNNING:
-			return _roam_link != null and _roam_link.type == PetRoamGraph.LinkType.WALK_OFF
-		input_x = 0
-		roam_step = RoamStep.REST
-		roam_rest = RoamRest.NONE
-	var rested: RoamResult = _roam_rest(elapsed_ms)
-	if rested != RoamResult.RUNNING:
-		reset_roam()
-	return false
-
-
-## Step 1 (0x142931230): on a ladder it keeps climbing and in the air it waits for the landing; else a target near
-## the owner ([constant ROAM_OWNER_TARGET_CHANCE] %, hungry [constant ROAM_HUNGRY_OWNER_TARGET_CHANCE] %) or a random
-## one.
-func _roam_pick() -> RoamResult:
+## Before a target is picked (pets.md "House roaming" 11): on a ladder the pet keeps climbing and in the air it waits
+## for the landing; true while it does either.
+func _roam_wait_for_ground() -> bool:
 	if ladder_rope != null:
 		if _roam_link == null or not _roam_link.is_ladder():
 			# A ladder without a link (the roam began on one): off at its upper foothold.
@@ -275,91 +234,106 @@ func _roam_pick() -> RoamResult:
 			_roam_link.type = PetRoamGraph.LinkType.LADDER_UP
 			_roam_link.direction = -1 if ladder_rope.has_upper_foothold else 1
 		input_y = _roam_link.direction
-		return RoamResult.RUNNING
+		return true
 	if foothold == null:
 		input_x = _get_air_direction()
-		return RoamResult.RUNNING
+		return true
 	_roam_link = null
-	var own: int = roam_graph.get_platform_index(foothold)
-	var reachable: Array[int] = roam_graph.get_reachable(own)
-	var chance: int = ROAM_HUNGRY_OWNER_TARGET_CHANCE if hungry else ROAM_OWNER_TARGET_CHANCE
-	if random.randi() % 100 < chance and _pick_owner_target(reachable):
-		return RoamResult.SUCCESS
-	roam_to_owner = false
-	return RoamResult.SUCCESS if _pick_random_target(own, reachable) else RoamResult.FAILURE
+	return false
 
 
-## The owner target (0x14292EA00): the owner's platform must be reachable; x is the owner's ±
-## [constant ROAM_OWNER_TARGET_RANGE], kept inside that platform's edge margins.
-func _pick_owner_target(reachable: Array[int]) -> bool:
+## Pick owner target (node type 6): the owner's platform must be the pet's or reachable from it; x is the owner's ±
+## [param owner_range], kept [param margin] inside that platform's ends (no room: its center).
+func roam_pick_owner(owner_range: int, margin: int) -> PetBehaviorTree.Result:
+	if _roam_wait_for_ground():
+		return PetBehaviorTree.Result.RUNNING
+	var reachable: Array[int] = roam_graph.get_reachable(roam_graph.get_platform_index(foothold))
 	var target: int = roam_graph.get_platform_index(followed.foothold)
 	if target < 0 or not target in reachable:
-		return false
+		return PetBehaviorTree.Result.FAILURE
 	var platform: PetRoamGraph.Platform = roam_graph.platforms[target]
-	var offset: int = random.randi_range(-ROAM_OWNER_TARGET_RANGE, ROAM_OWNER_TARGET_RANGE)
 	roam_target_platform = target
-	roam_target_x = platform.clamp_inside(int(followed.x) + offset)
+	roam_target_x = platform.clamp_inside(int(followed.x) + random.randi_range(-owner_range, owner_range), margin)
 	roam_to_owner = true
-	return true
+	return PetBehaviorTree.Result.SUCCESS
 
 
-## The random target (0x14292E740): up to [constant ROAM_TARGET_TRIES] spots on random reachable platforms, none
-## within [constant ROAM_MIN_TARGET_DIST] of the pet on its own platform and, hungry, none farther than
-## [constant ROAM_HUNGRY_MAX_TARGET_DIST] in a straight line. All failing, a hungry pet takes a spot on its own
-## platform within that distance; a fed one fails (and tries again next tick).
-func _pick_random_target(own: int, reachable: Array[int]) -> bool:
+## Pick random target (node type 7; pets.md "House roaming" 12): up to [constant ROAM_TARGET_TRIES] spots on random
+## reachable platforms, [param margin] inside their ends. A spot is rejected within [param min_distance] of the pet
+## on its own platform, farther than [param max_straight] in a straight line, or with a path longer than
+## [param max_path] (each limit only when over 0). All rejected: a spot on the pet's own platform within the smaller
+## limit of the pet, [param margin] inside the ends; failure with no limit or no such spot.
+func roam_pick_random(margin: int, min_distance: int, max_path: int, max_straight: int) -> PetBehaviorTree.Result:
+	if _roam_wait_for_ground():
+		return PetBehaviorTree.Result.RUNNING
+	roam_to_owner = false
+	var own: int = roam_graph.get_platform_index(foothold)
+	var reachable: Array[int] = roam_graph.get_reachable(own)
+	if reachable.is_empty():
+		return PetBehaviorTree.Result.FAILURE
+	var from := Vector2i(int(x), int(y))
 	for attempt: int in ROAM_TARGET_TRIES:
 		var index: int = reachable[random.randi_range(0, reachable.size() - 1)]
 		var platform: PetRoamGraph.Platform = roam_graph.platforms[index]
 		var at: int = platform.get_center()
-		if not platform.is_narrow():
-			at = random.randi_range(platform.min_x + ROAM_EDGE_MARGIN, platform.max_x - ROAM_EDGE_MARGIN)
-		if index == own and absf(at - x) < ROAM_MIN_TARGET_DIST:
+		if not platform.is_narrow(margin):
+			at = random.randi_range(platform.min_x + margin, platform.max_x - margin)
+		if index == own and absf(at - x) < min_distance:
 			continue
-		if hungry and Vector2(at - x, platform.height_at(at) - y).length() > ROAM_HUNGRY_MAX_TARGET_DIST:
+		if max_straight > 0 and Vector2(at - x, platform.height_at(at) - y).length() > max_straight:
 			continue
+		if max_path > 0:
+			var length: int = roam_graph.get_path_length(from, own, index, at)
+			if length < 0 or length > max_path:
+				continue
 		roam_target_platform = index
 		roam_target_x = at
-		return true
-	if not hungry:
-		return false
+		return PetBehaviorTree.Result.SUCCESS
+	var limit: int = max_path if max_path > 0 else max_straight
+	if max_path > 0 and max_straight > 0:
+		limit = mini(max_path, max_straight)
+	if limit <= 0:
+		return PetBehaviorTree.Result.FAILURE
 	var current: PetRoamGraph.Platform = roam_graph.platforms[own]
-	var near: int = int(x) + random.randi_range(-ROAM_HUNGRY_MAX_TARGET_DIST, ROAM_HUNGRY_MAX_TARGET_DIST)
+	var low: int = maxi(from.x - limit, current.min_x + margin)
+	var high: int = mini(from.x + limit, current.max_x - margin)
+	if low > high:
+		return PetBehaviorTree.Result.FAILURE
 	roam_target_platform = own
-	roam_target_x = current.clamp_inside(near)
-	return true
+	roam_target_x = random.randi_range(low, high)
+	return PetBehaviorTree.Result.SUCCESS
 
 
-## Step 2: climbing (a ladder link's direction), in the air (the link's horizontal direction held), or walking: to
-## the target on its platform (arrived within [constant ROAM_ARRIVE_DIST]), else to the route's first link, which it
-## performs within the link's start distance.
-func _roam_move() -> RoamResult:
+## Move to target (node type 8): climbing (a ladder link's direction), in the air (the link's horizontal direction
+## held), or walking: to the target on its platform (arrived within [param arrive_distance]), else to the route's
+## first link, which it performs within the link's start distance. Failure when the target is out of reach.
+func roam_move(arrive_distance: int) -> PetBehaviorTree.Result:
 	if ladder_rope != null:
 		input_y = _roam_link.direction if _roam_link != null and _roam_link.is_ladder() else -1
-		return RoamResult.RUNNING
+		return PetBehaviorTree.Result.RUNNING
 	if foothold == null:
 		input_x = _get_air_direction()
-		return RoamResult.RUNNING
+		return PetBehaviorTree.Result.RUNNING
 	_roam_link = null
 	var own: int = roam_graph.get_platform_index(foothold)
 	if own == roam_target_platform:
 		var dx: float = roam_target_x - x
-		if absf(dx) <= ROAM_ARRIVE_DIST:
-			return RoamResult.SUCCESS
+		if absf(dx) <= arrive_distance:
+			return PetBehaviorTree.Result.SUCCESS
 		input_x = 1 if dx > 0.0 else -1
-		return RoamResult.RUNNING
+		return PetBehaviorTree.Result.RUNNING
 	var link: PetRoamGraph.Link = roam_graph.find_first_link(own, roam_target_platform)
 	if link == null:
-		return RoamResult.FAILURE
+		return PetBehaviorTree.Result.FAILURE
 	var spot: float = link.get_spot(x)
 	if absf(spot - x) > link.get_start_distance():
 		input_x = 1 if spot > x else -1
 		# Heading for a walk-off spot by the edge, it doesn't brake there.
 		if link.type == PetRoamGraph.LinkType.WALK_OFF:
 			_roam_link = link
-		return RoamResult.RUNNING
+		return PetBehaviorTree.Result.RUNNING
 	_perform_link(link)
-	return RoamResult.RUNNING
+	return PetBehaviorTree.Result.RUNNING
 
 
 ## Performs [param link] (the leaf's outputs are an assumption, pets.md "House roaming" 6.2: M): a jump straight up,
@@ -390,44 +364,6 @@ func _get_air_direction() -> int:
 	if _roam_link == null or _roam_link.is_ladder():
 		return 0
 	return _roam_link.direction
-
-
-## Step 3: a weighted pick made once per visit: idle [constant ROAM_IDLE_MIN_MS]–[constant ROAM_IDLE_MAX_MS] ms
-## (weight [constant ROAM_IDLE_WEIGHT]) or hop [constant ROAM_HOP_MIN_COUNT]–[constant ROAM_HOP_MAX_COUNT] times
-## (weight [constant ROAM_HOP_WEIGHT], hungry × [constant ROAM_HOP_HUNGRY_RATE] %), the first hop at once and each
-## next one [constant ROAM_HOP_INTERVAL_MS] ms after the landing. Hopping fails on a ladder.
-func _roam_rest(elapsed_ms: int) -> RoamResult:
-	if roam_rest == RoamRest.NONE:
-		@warning_ignore("integer_division")
-		var hop_weight: int = ROAM_HOP_WEIGHT * ROAM_HOP_HUNGRY_RATE / 100 if hungry else ROAM_HOP_WEIGHT
-		if random.randi() % (ROAM_IDLE_WEIGHT + hop_weight) < ROAM_IDLE_WEIGHT:
-			roam_rest = RoamRest.IDLE
-			_roam_wait_ms = random.randi_range(ROAM_IDLE_MIN_MS, ROAM_IDLE_MAX_MS)
-		else:
-			roam_rest = RoamRest.HOP
-			_roam_hops = random.randi_range(ROAM_HOP_MIN_COUNT, ROAM_HOP_MAX_COUNT)
-			_roam_wait_ms = 0
-			_roam_hop_in_air = false
-	if roam_rest == RoamRest.IDLE:
-		_roam_wait_ms -= elapsed_ms
-		return RoamResult.SUCCESS if _roam_wait_ms <= 0 else RoamResult.RUNNING
-	if ladder_rope != null:
-		return RoamResult.FAILURE
-	if foothold == null:
-		return RoamResult.RUNNING
-	if _roam_hop_in_air:
-		_roam_hop_in_air = false
-		if _roam_hops <= 0:
-			return RoamResult.SUCCESS
-		_roam_wait_ms = ROAM_HOP_INTERVAL_MS
-	if _roam_wait_ms > 0:
-		_roam_wait_ms -= elapsed_ms
-		if _roam_wait_ms > 0:
-			return RoamResult.RUNNING
-	request_jump()
-	_roam_hops -= 1
-	_roam_hop_in_air = true
-	return RoamResult.RUNNING
 
 
 ## Takes hold of [param ladder] at [param grab_y] (the roam's ladder links).
@@ -589,17 +525,30 @@ func _steer() -> bool:
 	return _jump_at_ledge(level_or_above)
 
 
-## The follow target: [constant AHEAD] px to the side the owner faces, kept on the owner's platform when the ground
-## under it is more than [constant TARGET_DROP_LIMIT] px below the owner. Also times how long it has stood still.
+## The follow target (pets.md "Movement" 1): [constant AHEAD] px to the side the owner faces. When the ground under
+## it is more than [constant TARGET_DROP_LIMIT] px below the owner, it is kept on the owner's platform,
+## [constant TARGET_RUN_MARGIN] inside its ends (half its width on a narrower one). It always stays
+## [constant MAP_EDGE] inside the map's bounds. Also times how long it has stood still.
 func _get_follow_target() -> float:
 	var target: float = followed.x + (-AHEAD if MoveAction.is_facing_left(followed.move_action) else AHEAD)
 	var ground: Array = space.find_foothold_below(int(target), int(followed.y))
 	if followed.foothold != null and (ground[0] == null or int(ground[1]) - followed.y > TARGET_DROP_LIMIT):
 		var platform: Vector2 = _get_run_range(followed.foothold)
-		target = clampf(target, platform.x, platform.y)
+		@warning_ignore("integer_division")
+		var margin: int = mini(TARGET_RUN_MARGIN, int(platform.y - platform.x) / 2)
+		target = clampf(target, platform.x + margin, platform.y - margin)
+	if space.left + MAP_EDGE <= space.right - MAP_EDGE:
+		target = clampf(target, space.left + MAP_EDGE, space.right - MAP_EDGE)
 	_target_still_ms = _target_still_ms + _tick_ms if target == _target_x else 0
 	_target_x = target
 	return target
+
+
+## At the map's edge the pet's input toward it is dropped for the tick (pets.md "Movement" 1, Map edge): a left
+## input at or left of the left bound + [constant MAP_EDGE], a right one at or right of the right bound − it.
+func _stop_at_map_edge() -> void:
+	if (input_x < 0 and x <= space.left + MAP_EDGE) or (input_x > 0 and x >= space.right - MAP_EDGE):
+		input_x = 0
 
 
 ## The walking speed: the owner's walk speed × (1 + r) / 2, r = max(1, [param distance] / [param stop]). CW scales
@@ -648,11 +597,14 @@ static func _get_run_range(on: Foothold) -> Vector2:
 	return Vector2(low, high)
 
 
-## Whether a wall rising above the pet ends its floor within [constant WALL_AHEAD] px [param toward].
+## Whether a wall rising above the pet ends its floor within [constant WALL_AHEAD] px [param toward]. A wall at or
+## outside the map's left / right bound doesn't count (pets.md "Movement" 1, Map edge).
 func _is_wall_ahead(toward: int) -> bool:
 	var forward: bool = (toward > 0) == (foothold.x2 >= foothold.x1)
 	var ahead: Foothold = foothold.next if forward else foothold.prev
 	if ahead == null or not ahead.is_wall() or mini(ahead.y1, ahead.y2) >= y:
+		return false
+	if ahead.x1 <= space.left or ahead.x1 >= space.right:
 		return false
 	return (foothold.length - foothold_distance if forward else foothold_distance) <= WALL_AHEAD
 

@@ -5,6 +5,8 @@
 extends "res://test/fixtures/cw_test.gd"
 
 const Helpers: GDScript = preload("res://test/unit/physics/physics_helpers.gd")
+## The live tree's arrive distance (Move to target's argument).
+const ARRIVE: int = 4
 
 var _henesys: PhysicalSpace
 ## A house (88001000): shelves, two ladders, gaps (Roam Freely).
@@ -257,24 +259,44 @@ func _house_platform(foothold_id: int) -> int:
 	return _house_graph.get_platform_index(_house.get_foothold(foothold_id))
 
 
-## A roaming pet in the house with its owner on the ground at [param owner_x], one tick run (the graph built).
-func _house_pet(owner_x: int = 0, seed_value: int = 7) -> PetMovementController:
+## A roaming pet in the house with its owner on the ground at [param owner_x], one tick run (the graph built). It
+## runs the tree of [param root] (the converted house tree when empty).
+func _house_pet(owner_x: int = 0, seed_value: int = 7, root: Dictionary = { }) -> PetMovementController:
 	var ground: Foothold = _house.find_foothold_below(owner_x, 100)[0]
 	var pet_owner: PlayerMovementController = Helpers.player_at(_house, owner_x, ground)
 	var pet := PetMovementController.new(_house, pet_owner)
 	pet.place_by_owner()
 	pet.random.seed = seed_value
+	pet.roam_behavior = Assets.housing_pet_behavior()
+	if not root.is_empty():
+		pet.roam_tree = PetBehaviorTree.build_root(root)
 	pet.roaming = true
 	pet.work(Helpers.TICK_MS)
 	return pet
 
 
-## Sends the roaming pet to [param at] on platform [param platform] (step 2, as if just picked).
+## A tree that only moves to the target set by [method _roam_to] (12 s at most), then rests for good.
+func _move_tree() -> Dictionary:
+	var types := PetBehaviorTree.Type
+	var move: Dictionary = { "type": types.MOVE_TO_TARGET, "args": { 0: ARRIVE } }
+	return {
+		"type": types.SEQUENCE,
+		"children": [
+			{ "type": types.TIMEOUT, "args": { 0: 12000 }, "children": [move] },
+			{ "type": types.IDLE, "args": { 0: 600000, 1: 600000 } },
+		],
+	}
+
+
+## Sends the roaming pet to [param at] on platform [param platform] (as if just picked).
 func _roam_to(pet: PetMovementController, platform: int, at: int) -> void:
 	pet.reset_roam()
-	pet.roam_step = PetMovementController.RoamStep.MOVE
 	pet.roam_target_platform = platform
 	pet.roam_target_x = at
+
+
+func _is_resting(pet: PetMovementController) -> bool:
+	return pet.roam_tree.last_leaf != null and pet.roam_tree.last_leaf.type == PetBehaviorTree.Type.IDLE
 
 
 ## Runs the pet until it reaches its target's rest (or [param ticks] run out); returns whether it climbed a ladder.
@@ -283,7 +305,7 @@ func _run_to_rest(pet: PetMovementController, ticks: int) -> bool:
 	for tick: int in ticks:
 		pet.work(Helpers.TICK_MS)
 		climbed = climbed or pet.ladder_rope != null
-		if pet.roam_step == PetMovementController.RoamStep.REST:
+		if _is_resting(pet):
 			break
 	return climbed
 
@@ -312,159 +334,52 @@ func test_the_house_graph_links_its_platforms() -> void:
 	assert_eq(_house_graph.get_reachable(ground).size(), _house_graph.platforms.size(), "the whole house is reachable")
 
 
+## A platform's x range stays inside the map's bounds (pets.md "House roaming" 15).
+func test_house_platforms_stay_inside_the_map_bounds() -> void:
+	for platform: PetRoamGraph.Platform in _house_graph.platforms:
+		assert_gte(platform.min_x, _house.left)
+		assert_lte(platform.max_x, _house.right)
+
+
 ## The pet crosses platforms by the links: a jump up, the ladder, a side jump across the gap and the second ladder
 ## to the top shelf, arriving within 4 px.
 func test_a_roaming_pet_paths_across_platforms() -> void:
-	var pet: PetMovementController = _house_pet(0)
+	var pet: PetMovementController = _house_pet(0, 7, _move_tree())
 	var top: int = _house_platform(27)
 	_roam_to(pet, top, 330)
 	var climbed: bool = _run_to_rest(pet, 600)
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.REST, "arrived")
+	assert_true(_is_resting(pet), "arrived")
 	assert_true(climbed, "it took the ladders")
 	assert_eq(_house_graph.get_platform_index(pet.foothold), top)
-	assert_lte(absf(pet.x - 330.0), PetMovementController.ROAM_ARRIVE_DIST + 1.0)
+	assert_lte(absf(pet.x - 330.0), ARRIVE + 1.0)
 
 
 ## Down again: off the top shelf to the ground.
 func test_a_roaming_pet_comes_down_by_its_links() -> void:
-	var pet: PetMovementController = _house_pet(0)
+	var pet: PetMovementController = _house_pet(0, 7, _move_tree())
 	var top: int = _house_platform(27)
 	_roam_to(pet, top, 330)
 	_run_to_rest(pet, 600)
 	var ground: int = _house_platform(1)
 	_roam_to(pet, ground, -500)
 	_run_to_rest(pet, 600)
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.REST, "arrived")
+	assert_true(_is_resting(pet), "arrived")
 	assert_eq(_house_graph.get_platform_index(pet.foothold), ground)
 
 
-## A target that can't be reached in 20 s is given up (the move step's timeout): the tree starts again.
+## A target that isn't reached within the Timeout node's 12 s is given up: the tree starts again (pets.md "House
+## roaming" 11, 14).
 func test_a_roam_move_times_out() -> void:
-	var pet: PetMovementController = _house_pet(0)
+	var pet: PetMovementController = _house_pet(0, 7, _move_tree())
 	_roam_to(pet, _house_platform(1), 2000)
-	var ticks: int = ceili(float(PetMovementController.ROAM_MOVE_TIMEOUT_MS) / Helpers.TICK_MS)
-	for tick: int in ticks - 1:
-		pet.work(Helpers.TICK_MS)
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.MOVE, "still trying")
 	pet.work(Helpers.TICK_MS)
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.PICK, "gave up")
-
-
-## The owner target is 10 % (hungry 60 %): x within the owner's ± 80 on the owner's platform, inside its edge
-## margins. A random target is a reachable platform's x inside its margins, never within 40 px on the pet's own
-## platform; hungry, within 150 px in a straight line.
-func test_roam_targets_follow_the_rules() -> void:
-	for hungry: bool in [false, true]:
-		var pet: PetMovementController = _house_pet(0, 11)
-		pet.hungry = hungry
-		var own: int = _house_graph.get_platform_index(pet.foothold)
-		var owner_picks: int = 0
-		var platforms: Dictionary = { }
-		for pick: int in 1000:
-			pet.reset_roam()
-			assert_eq(pet._roam_pick(), PetMovementController.RoamResult.SUCCESS)
-			var platform: PetRoamGraph.Platform = _house_graph.platforms[pet.roam_target_platform]
-			assert_between(
-				pet.roam_target_x,
-				platform.min_x + PetMovementController.ROAM_EDGE_MARGIN,
-				platform.max_x - PetMovementController.ROAM_EDGE_MARGIN,
-			)
-			if pet.roam_to_owner:
-				owner_picks += 1
-				assert_eq(pet.roam_target_platform, own, "the owner's platform")
-				assert_lte(
-					absf(pet.roam_target_x - pet.followed.x),
-					float(PetMovementController.ROAM_OWNER_TARGET_RANGE),
-				)
-				continue
-			platforms[pet.roam_target_platform] = true
-			if pet.roam_target_platform == own and not hungry:
-				assert_gte(absf(pet.roam_target_x - pet.x), float(PetMovementController.ROAM_MIN_TARGET_DIST))
-			if hungry:
-				var spot := Vector2(pet.roam_target_x, platform.height_at(pet.roam_target_x))
-				# (+ 1: the fallback spot is measured from the pet's whole-pixel x.)
-				var reach: float = PetMovementController.ROAM_HUNGRY_MAX_TARGET_DIST + 1.0
-				assert_lte(spot.distance_to(Vector2(pet.x, pet.y)), reach)
-		if hungry:
-			assert_between(owner_picks, 540, 660, "60 % hungry")
-		else:
-			assert_between(owner_picks, 70, 130, "10 %")
-			assert_gt(platforms.size(), 5, "targets all over the house")
-
-
-## An owner on a platform the pet can't reach is never the target (88000000's top shelf has no way up).
-func test_an_unreachable_owner_is_not_a_target() -> void:
-	var room: PhysicalSpace = Helpers.space_of(88000000)
-	var graph := PetRoamGraph.new(room)
-	var floor_fh: Foothold = room.find_foothold_below(0, 200)[0]
-	var shelf: Foothold = room.find_foothold_below(0, -200)[0]
-	var pet_owner: PlayerMovementController = Helpers.player_at(room, 0, shelf)
-	var pet := PetMovementController.new(room, pet_owner)
-	pet.place(0, floor_fh.height_at(0), 0.0, 0.0, 0, floor_fh)
-	pet.random.seed = 3
-	pet.roaming = true
-	pet.hungry = true
-	pet.work(Helpers.TICK_MS)
-	assert_false(graph.get_platform_index(shelf) in graph.get_reachable(graph.get_platform_index(floor_fh)))
-	for pick: int in 200:
-		pet.reset_roam()
-		pet._roam_pick()
-		assert_false(pet.roam_to_owner)
-		assert_ne(pet.roam_target_platform, graph.get_platform_index(shelf))
-
-
-## The rest: idle 1–3 s (weight 70) or 2–4 hops (weight 30; hungry 3), each next hop 300 ms after the landing.
-func test_roam_rest_choices() -> void:
-	for hungry: bool in [false, true]:
-		var pet: PetMovementController = _house_pet(0, 5)
-		pet.hungry = hungry
-		var hops: int = 0
-		for rest: int in 1000:
-			pet.roam_rest = PetMovementController.RoamRest.NONE
-			pet._roam_rest(0)
-			if pet.roam_rest == PetMovementController.RoamRest.HOP:
-				hops += 1
-				assert_between(pet._roam_hops, PetMovementController.ROAM_HOP_MIN_COUNT - 1, 3, "the first hop at once")
-			else:
-				assert_between(
-					pet._roam_wait_ms,
-					PetMovementController.ROAM_IDLE_MIN_MS,
-					PetMovementController.ROAM_IDLE_MAX_MS,
-				)
-		if hungry:
-			assert_between(hops, 15, 70, "3 / 73")
-		else:
-			assert_between(hops, 250, 350, "30 / 100")
-
-
-## Hopping in place: the hops land where they started, each next one at least 300 ms after the landing.
-func test_roam_hops_wait_after_each_landing() -> void:
-	var pet: PetMovementController = _house_pet(0, 5)
-	var ground: Foothold = pet.followed.foothold
-	pet.place(0, ground.height_at(0), 0.0, 0.0, 0, ground)
-	pet.reset_roam()
-	pet.roam_step = PetMovementController.RoamStep.REST
-	pet.roam_rest = PetMovementController.RoamRest.HOP
-	pet.set(&"_roam_hops", 3)
-	pet.set(&"_roam_wait_ms", 0)
-	var start_x: float = pet.x
-	var jumps: Array[int] = []
-	var landings: Array[int] = []
-	var airborne: bool = false
-	for tick: int in 200:
+	@warning_ignore("integer_division")
+	for tick: int in 12000 / Helpers.TICK_MS:
 		pet.work(Helpers.TICK_MS)
-		if pet.foothold == null and not airborne:
-			jumps.append(tick)
-		elif pet.foothold != null and airborne:
-			landings.append(tick)
-		airborne = pet.foothold == null
-		if pet.roam_step != PetMovementController.RoamStep.REST:
-			break
-	assert_eq(jumps.size(), 3)
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.PICK, "done after the last landing")
-	for index: int in range(1, jumps.size()):
-		assert_gte((jumps[index] - landings[index - 1]) * Helpers.TICK_MS, PetMovementController.ROAM_HOP_INTERVAL_MS)
-	assert_almost_eq(pet.x, start_x, 1.0, "in place")
+	assert_eq(pet.roam_target_platform, _house_platform(1), "still trying at 12 s")
+	pet.work(Helpers.TICK_MS)
+	assert_eq(pet.roam_target_platform, -1, "gave up past 12 s")
+	assert_eq(pet.input_x, 0)
 
 
 ## No owner-distance warp while roaming: only 5 s in the air (no foothold, no ladder) puts the pet back at its owner,
@@ -480,7 +395,7 @@ func test_a_roaming_pet_warps_only_after_5_s_in_the_air() -> void:
 	pet.place(-600, far.height_at(-600), 0.0, 0.0, 0, far)
 	for tick: int in 400:
 		pet.work(Helpers.TICK_MS)
-	assert_eq(warps[0], 0, "1300 px from its owner for 12 s: no warp")
+	assert_eq(warps[0], 0, "far from its owner for 12 s: no warp")
 	# Below every floor it falls for good.
 	var owner_movement: PlayerMovementController = pet.followed
 	var ladder: LadderRopeData = _house.ladder_ropes[0]
@@ -495,12 +410,12 @@ func test_a_roaming_pet_warps_only_after_5_s_in_the_air() -> void:
 	pet.work(Helpers.TICK_MS)
 	assert_eq(warps[0], 1, "off the ladder: put back")
 	assert_eq(Vector2(pet.x, pet.y), Vector2(owner_movement.x, owner_movement.y))
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.PICK, "the roam starts over")
+	assert_eq(pet.roam_target_platform, -1, "the roam starts over")
 
 
 ## Decoration mode pauses the roam: no input, the pet stands still.
 func test_decorating_pauses_the_roam() -> void:
-	var pet: PetMovementController = _house_pet(0)
+	var pet: PetMovementController = _house_pet(0, 7, _move_tree())
 	_roam_to(pet, _house_platform(1), -500)
 	pet.roam_paused = true
 	_run_n(pet, 40)
@@ -517,13 +432,12 @@ func test_decorating_pauses_the_roam() -> void:
 ## Switching off (leaving the house, another pet setting) resets the roam and the pet follows its owner again;
 ## switching back on starts a fresh roam.
 func test_switching_roaming_resets_it() -> void:
-	var pet: PetMovementController = _house_pet(0)
+	var pet: PetMovementController = _house_pet(0, 7, _move_tree())
 	_roam_to(pet, _house_platform(27), 330)
 	_run_n(pet, 60)
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.MOVE)
+	assert_eq(pet.roam_target_platform, _house_platform(27))
 	pet.roaming = false
 	pet.work(Helpers.TICK_MS)
-	assert_eq(pet.roam_step, PetMovementController.RoamStep.PICK)
 	assert_eq(pet.roam_target_platform, -1)
 	var pet_owner: PlayerMovementController = pet.followed
 	for tick: int in 300:
@@ -531,10 +445,51 @@ func test_switching_roaming_resets_it() -> void:
 		pet.work(Helpers.TICK_MS)
 	assert_lt(absf(pet.x - pet_owner.x), 200.0, "back by its owner")
 	assert_eq(_house_graph.get_platform_index(pet.foothold), _house_graph.get_platform_index(pet_owner.foothold))
+	_roam_to(pet, _house_platform(27), 330)
 	pet.roaming = true
-	pet.roam_step = PetMovementController.RoamStep.REST
 	pet.work(Helpers.TICK_MS)
-	assert_ne(pet.roam_step, PetMovementController.RoamStep.REST, "a fresh roam")
+	assert_eq(pet.roam_target_platform, -1, "a fresh roam")
+
+
+## The follow target keeps 30 px inside the ends of the owner's platform when the ground past the end is more than
+## 30 px below (pets.md "Movement" 1).
+func test_the_follow_target_keeps_a_margin_on_the_owners_platform() -> void:
+	var shelf: Foothold = _house.get_foothold(32)
+	var run: Vector2 = PetMovementController._get_run_range(shelf)
+	assert_gt(run.y - run.x, 2.0 * PetMovementController.TARGET_RUN_MARGIN, "a wide shelf")
+	var pet_owner: PlayerMovementController = Helpers.player_at(_house, int(run.y) - 5, shelf)
+	pet_owner.move_action = MoveAction.make(MoveAction.STAND, false)
+	var pet := PetMovementController.new(_house, pet_owner)
+	pet.place_by_owner()
+	assert_eq(pet._get_follow_target(), run.y - PetMovementController.TARGET_RUN_MARGIN, "30 px inside the right end")
+	# Away from the end the target is the plain 60 px ahead.
+	pet_owner.move_action = MoveAction.make(MoveAction.STAND, true)
+	assert_eq(pet._get_follow_target(), pet_owner.x - PetMovementController.AHEAD)
+
+
+## The follow target stays 1 px inside the map's bounds, and a pet at the bound drops its input toward it.
+func test_a_following_pet_stops_at_the_map_edge() -> void:
+	var edge: int = _henesys.right
+	var ground: Foothold = _henesys.find_foothold_below(edge - 10, _henesys.top)[0]
+	assert_not_null(ground)
+	var pet_owner: PlayerMovementController = Helpers.player_at(_henesys, edge - 10, ground)
+	pet_owner.move_action = MoveAction.make(MoveAction.STAND, false)
+	var pet: PetMovementController = _pet_for(pet_owner)
+	assert_eq(pet._get_follow_target(), float(edge - PetMovementController.MAP_EDGE), "clamped to the right bound − 1")
+	pet.x = edge - PetMovementController.MAP_EDGE
+	pet.input_x = 1
+	pet._stop_at_map_edge()
+	assert_eq(pet.input_x, 0, "no input into the right bound")
+	pet.input_x = -1
+	pet._stop_at_map_edge()
+	assert_eq(pet.input_x, -1, "away from it is fine")
+	pet.x = _henesys.left + PetMovementController.MAP_EDGE
+	pet._stop_at_map_edge()
+	assert_eq(pet.input_x, 0, "nor into the left bound")
+	# A long run to the right never takes the pet past the bound.
+	var walker: PetMovementController = _pet_for(pet_owner)
+	_run_both(pet_owner, walker, 300)
+	assert_lte(walker.x, float(edge))
 
 
 func _run_n(pet: PetMovementController, ticks: int) -> void:

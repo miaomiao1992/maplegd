@@ -1,7 +1,7 @@
-## Roam Freely's platform graph (decomp/spec/pets.md "House roaming (Roam Freely)" 3–5; RE 2026-10-30, 0x14292EF90,
-## 0x14292F400, 0x14292E3F0): built on entering the house. A platform is a chain of connected floors; links join
-## platforms by a jump up, a down-jump, a walk off an end, a jump across a gap or a ladder with an upper foothold.
-## Routes are breadth-first (fewest links), taking the first link of the path; ties go to the link built first.
+## Roam Freely's platform graph (decomp/spec/pets.md "House roaming (Roam Freely)" 3–5, 15): built on entering the
+## house. A platform is a chain of connected floors, its x range kept inside the map's bounds; links join platforms
+## by a jump up, a down-jump, a walk off an end, a jump across a gap or a ladder with an upper foothold. Routes are
+## breadth-first (fewest links), taking the first link of the path; ties go to the link built first.
 class_name PetRoamGraph
 extends RefCounted
 
@@ -14,7 +14,7 @@ enum LinkType {
 	JUMP_ACROSS = 5,
 }
 
-## Etc/HousingPetBehavior.img's live values (pets.md "House roaming" 2).
+## The client's geometry constants (pets.md "House roaming" 15).
 const EDGE_MARGIN: int = 15
 const SCAN_STEP: int = 15
 const JUMP_REACH: int = 60
@@ -27,6 +27,11 @@ const CHAIN_LIMIT: int = 1024
 ## A walk-off link probes for the platform below this far past the end, and starts this far inside it.
 const WALK_OFF_PROBE: int = 8
 const WALK_OFF_SPOT: int = 2
+## A link is performed within this x of its spot.
+const LINK_START_DISTANCE: int = 3
+## A path's length counts a walk-off's landing this far past its spot, and a jump across's this far inside the next
+## platform's facing end (pets.md "House roaming" 12).
+const LANDING_OFFSET: int = 10
 
 
 ## A chain of connected floors.
@@ -54,16 +59,16 @@ class Platform:
 		return (min_x + max_x) / 2
 
 
-	## Whether there is room for a spot [constant EDGE_MARGIN] inside both ends.
-	func is_narrow() -> bool:
-		return max_x - min_x <= 2 * EDGE_MARGIN
+	## Whether there is no room for a spot [param margin] inside both ends.
+	func is_narrow(margin: int = EDGE_MARGIN) -> bool:
+		return max_x - min_x <= 2 * margin
 
 
-	## [param at] kept [constant EDGE_MARGIN] inside the ends (the center on a narrow platform).
-	func clamp_inside(at: int) -> int:
-		if is_narrow():
+	## [param at] kept [param margin] inside the ends (the center on a narrow platform).
+	func clamp_inside(at: int, margin: int = EDGE_MARGIN) -> int:
+		if is_narrow(margin):
 			return get_center()
-		return clampi(at, min_x + EDGE_MARGIN, max_x - EDGE_MARGIN)
+		return clampi(at, min_x + margin, max_x - margin)
 
 
 	func get_left_end() -> Foothold:
@@ -86,10 +91,9 @@ class Link:
 	var ladder_id: int = -1
 
 
-	## How close the pet must be to the link's range to perform it ([code]jump/startDist[/code],
-	## [code]fall/startDist[/code], [code]ladder/startDist[/code]: all 3).
+	## How close the pet must be to the link's range to perform it.
 	func get_start_distance() -> int:
-		return 3
+		return LINK_START_DISTANCE
 
 
 	## The spot in the range nearest [param at].
@@ -148,6 +152,39 @@ func find_first_link(from: int, to: int) -> Link:
 	return null
 
 
+## The length of the route from [param from] on platform [param start] to [param target_x] on platform
+## [param target] (pets.md "House roaming" 12): the sum of |dx| + |dy| between the pet, each link's start spot (the
+## x so far clamped into the link's range) and its landing spot on the next platform (the same x; a walk-off's
+## [constant LANDING_OFFSET] farther on; a jump across's that far inside the platform's facing end), and the target.
+## −1 when there's no route.
+func get_path_length(from: Vector2i, start: int, target: int, target_x: int) -> int:
+	if start < 0 or target < 0:
+		return -1
+	var total: int = 0
+	var at: Vector2i = from
+	var current: int = start
+	var steps: int = 0
+	while current != target:
+		var link: Link = find_first_link(current, target)
+		if link == null or steps >= platforms.size():
+			return -1
+		var spot_x: int = mini(maxi(at.x, link.low), link.high)
+		var spot := Vector2i(spot_x, platforms[current].height_at(spot_x))
+		var next: Platform = platforms[link.target]
+		var landing_x: int = spot_x
+		if link.type == LinkType.WALK_OFF:
+			landing_x += LANDING_OFFSET * link.direction
+		elif link.type == LinkType.JUMP_ACROSS:
+			landing_x = next.max_x - LANDING_OFFSET if link.direction < 0 else next.min_x + LANDING_OFFSET
+		var landing := Vector2i(landing_x, next.height_at(landing_x))
+		total += absi(spot.x - at.x) + absi(spot.y - at.y) + absi(landing.x - spot.x) + absi(landing.y - spot.y)
+		at = landing
+		current = link.target
+		steps += 1
+	var end := Vector2i(target_x, platforms[target].height_at(target_x))
+	return total + absi(end.x - at.x) + absi(end.y - at.y)
+
+
 ## Every platform reachable from [param from] (itself first), in breadth-first order.
 func get_reachable(from: int) -> Array[int]:
 	var result: Array[int] = []
@@ -193,6 +230,10 @@ func _build_platforms() -> void:
 			_platform_of[foothold.id] = platform.index
 			platform.min_x = mini(platform.min_x, foothold.x1)
 			platform.max_x = maxi(platform.max_x, foothold.x2)
+		# The x range stays inside the map's bounds (pets.md "House roaming" 15).
+		if maxi(platform.min_x, space.left) <= mini(platform.max_x, space.right):
+			platform.min_x = maxi(platform.min_x, space.left)
+			platform.max_x = mini(platform.max_x, space.right)
 		platforms.append(platform)
 
 

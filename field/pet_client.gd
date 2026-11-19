@@ -521,7 +521,7 @@ func tick(elapsed_ms: int, now_ms: int) -> void:
 		var housing: HousingClient = field.housing_client
 		_controller.roaming = housing != null and housing.is_pet_roaming()
 		_controller.roam_paused = _controller.roaming and housing.is_decorating()
-		_controller.hungry = local_view.hungry
+		_controller.fullness = int(record.get("fullness", Pets.MAX_FULLNESS))
 		_controller.work(elapsed_ms)
 		_stood_ms = _stood_ms + elapsed_ms if MoveAction.get_action(_controller.move_action) == MoveAction.STAND else 0
 		_pick_drop_target(now_ms)
@@ -664,6 +664,7 @@ func _show_local(message: Dictionary) -> void:
 	pet_item_id = int(message.get("item_id", 0))
 	_controller = PetMovementController.new(field.space, field.player.controller)
 	_controller.pet_id = int(message.get("item_id", 0))
+	_controller.roam_behavior = Assets.housing_pet_behavior()
 	_controller.place_by_owner()
 	_controller.path = MovePath.new()
 	_controller.path.begin(int(_controller.x), int(_controller.y), 0, 0)
@@ -840,7 +841,7 @@ func _try_pick_up(now_ms: int) -> void:
 	for drop: DropView in field.drops.values():
 		if not is_instance_valid(drop) or not drop.is_pickable() or not box.has_point(drop.get_pick_point()):
 			continue
-		if drop.meso == 0 and not skill & Pets.SKILL_PICKUP_ITEM:
+		if drop.meso == 0 and (not skill & Pets.SKILL_PICKUP_ITEM or _holds_quest_amount(drop)):
 			continue
 		if now_ms < int(_pick_retry_ms.get(drop.id, 0)) or not field.may_pick_up(drop):
 			continue
@@ -861,7 +862,9 @@ func _pick_drop_target(now_ms: int) -> void:
 	for drop: DropView in field.drops.values():
 		if not is_instance_valid(drop) or not drop.is_pickable() or now_ms < int(_pick_retry_ms.get(drop.id, 0)):
 			continue
-		if drop.meso == 0 and not skill & Pets.SKILL_PICKUP_ITEM or not field.may_pick_up(drop):
+		if drop.meso == 0 and (not skill & Pets.SKILL_PICKUP_ITEM or _holds_quest_amount(drop)):
+			continue
+		if not field.may_pick_up(drop):
 			continue
 		var at: Vector2i = drop.get_pick_point()
 		var dx: float = at.x - _controller.x
@@ -897,6 +900,12 @@ func _play_sound(view: PetView, action: String) -> void:
 	var sound: String = "Pet/%d/%s" % [view.pet_id, action] if view != null else ""
 	if not sound.is_empty() and Assets.has_exact_sound(sound):
 		Sfx.play(field, sound, 0, view.position)
+
+
+## Whether the owner already holds the amount of [param drop]'s item its quest asks for: the pet neither walks to
+## such a drop nor picks it up (pets.md "Pickup" 2, drops.md 23a; items only, never mesos).
+func _holds_quest_amount(drop: DropView) -> bool:
+	return QuestItemNeeds.is_enough(drop.item_id, _count_item(drop.item_id))
 
 
 func _count_item(item_id: int) -> int:

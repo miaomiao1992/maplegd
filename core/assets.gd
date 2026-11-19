@@ -210,6 +210,11 @@ static func pet(pet_id: int) -> PetData:
 	return _load("%s/pet/%07d.tres" % [root, pet_id]) as PetData
 
 
+## The house pets' Roam Freely behavior tree (Etc/HousingPetBehavior.img), or null when not converted.
+static func housing_pet_behavior() -> PetBehaviorData:
+	return _load("%s/pet/housing_behavior.tres" % root, false) as PetBehaviorData
+
+
 static func pet_equip(item_id: int) -> PetEquipData:
 	return _load("%s/pet_equip/%08d.tres" % [root, item_id]) as PetEquipData
 
