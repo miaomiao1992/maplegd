@@ -201,7 +201,7 @@ func _index_at(local: Vector2) -> int:
 func _on_rows_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		_update_tool_tip(_index_at(motion.position), motion.global_position)
+		_update_tool_tip(_index_at(motion.position), TextToolTip.get_cursor(self, motion.global_position))
 		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed:

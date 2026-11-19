@@ -410,8 +410,9 @@ func _on_rows_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
 		# The pick-up text's top rows lie over the list's bottom edge.
-		if not _show_pickup_tip(motion.position + LIST_AT, motion.global_position):
-			_update_tool_tip(motion.position, motion.global_position)
+		var cursor: Vector2 = TextToolTip.get_cursor(self, motion.global_position)
+		if not _show_pickup_tip(motion.position + LIST_AT, cursor):
+			_update_tool_tip(motion.position, cursor)
 		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
@@ -452,7 +453,11 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if drag_to(motion):
 		accept_event()
-	elif motion != null and not _show_pickup_tip(motion.position, motion.global_position) and _tool_tip != null:
+	elif (
+		motion != null
+		and not _show_pickup_tip(motion.position, TextToolTip.get_cursor(self, motion.global_position))
+		and _tool_tip != null
+	):
 		_tool_tip.visible = false
 
 

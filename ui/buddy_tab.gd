@@ -538,7 +538,7 @@ func get_row_tip(entry: Dictionary) -> String:
 func _on_rows_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		_update_tool_tip(motion.position, motion.global_position)
+		_update_tool_tip(motion.position, TextToolTip.get_cursor(self, motion.global_position))
 		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed:

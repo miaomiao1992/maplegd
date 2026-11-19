@@ -209,3 +209,18 @@ func test_wrap_keeps_a_decimal_number_whole() -> void:
 	var width: float = font.get_string_size("increased by 1.", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x - 1.0
 	var lines: Array[Array] = UiRichText.wrap(text, Color.WHITE, font, 12, width)
 	assert_eq(String((lines[-1] as Array)[0][0]), "1.5x")
+
+
+## In a layer drawn at twice the size (the HUD at 2x UI) a mouse event's window point is brought into the layer's
+## own pixels before a text tooltip opens there (else it lands twice as far out).
+func test_a_mouse_point_is_brought_into_a_scaled_layer() -> void:
+	var layer := CanvasLayer.new()
+	layer.scale = Vector2(2, 2)
+	add_child_autofree(layer)
+	var host := Control.new()
+	host.position = Vector2(30, 10)
+	layer.add_child(host)
+	await wait_process_frames(1)
+	assert_eq(TextToolTip.get_cursor(host, Vector2(400, 200)), Vector2(200, 100))
+	var plain: Control = add_child_autofree(Control.new())
+	assert_eq(TextToolTip.get_cursor(plain, Vector2(400, 200)), Vector2(400, 200), "no scale: the same point")

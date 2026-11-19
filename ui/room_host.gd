@@ -160,9 +160,10 @@ func get_cash_shop_scale() -> Vector2:
 	return Vector2(stage_scale, stage_scale)
 
 
-## Opens a right-click menu of [param items] ([art name, Callable] each) at the window point [param at].
+## Opens a right-click menu of [param items] ([art name, Callable] each) at [param at] (the window's pixels, as a
+## mouse event gives them).
 func show_context_menu(items: Array[Array], at: Vector2) -> void:
-	var menu := UiContextMenu.open(items, at - _root.get_global_rect().position)
+	var menu := UiContextMenu.open(items, _root.get_global_transform_with_canvas().affine_inverse() * at)
 	_menus.add_child(menu)
 
 

@@ -41,6 +41,12 @@ func _init() -> void:
 	visible = false
 
 
+## A mouse event's "global_position" as the canvas point of [param control]'s layer. The event's point is in the
+## window's pixels; inside the HUD, a layer drawn at the UI scale, the same number is a point twice as far out.
+static func get_cursor(control: Control, event_position: Vector2) -> Vector2:
+	return control.get_canvas_transform().affine_inverse() * event_position
+
+
 ## Shows [param text] (lines split at "\n") at [param cursor] (canvas coordinates).
 func show_text(text: String, cursor: Vector2) -> void:
 	_set_lines(text)

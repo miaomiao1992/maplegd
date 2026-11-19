@@ -436,7 +436,7 @@ func _on_slots_input(event: InputEvent) -> void:
 			var style_name: String = (
 				Beauty.get_style_name(kind.to_lower(), pool[hovered]) if style == null else style.item_name
 			)
-			_tip.show_text(style_name, motion.global_position + TIP_OFFSET)
+			_tip.show_text(style_name, TextToolTip.get_cursor(self, motion.global_position) + TIP_OFFSET)
 		_hovered = hovered
 		return
 	var click := event as InputEventMouseButton
