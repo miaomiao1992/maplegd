@@ -1,10 +1,10 @@
 "size 800x600
 74,186 659x189 texture res://assets_cw/ui/Login.png@3051,3287,659x189
-142,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1177,1319,105x28 enabled
-249,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1177,1319,105x28 enabled
-356,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1177,1319,105x28 enabled
-463,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1498,1319,105x28 disabled
-570,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1498,1319,105x28 disabled
+142,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1324,1319,105x28 enabled
+249,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1324,1319,105x28 enabled
+356,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1324,1319,105x28 enabled
+463,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1645,1319,105x28 disabled
+570,202 105x28 texture_button res://assets_cw/ui/Login_1.png@1645,1319,105x28 disabled
 177,209 0x0 text 'Scania' arial_11_bold_aa.fnt 11 #824f1c
 289,209 0x0 text 'Bera' arial_11_bold_aa.fnt 11 #824f1c
 387,209 0x0 text 'World 7' arial_11_bold_aa.fnt 11 #824f1c"

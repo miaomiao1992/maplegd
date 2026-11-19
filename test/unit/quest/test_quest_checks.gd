@@ -93,15 +93,15 @@ func test_fame() -> void:
 
 
 func test_date_window() -> void:
-	# 10617 Matters of the Heart opens 2026-12-09 00:00.
-	var quest: QuestData = Assets.quest(10617)
-	var context: QuestChecks.Context = _context(45)
-	context.records.apply(10616, QuestRecords.State.COMPLETED, _now)
-	assert_eq(QuestChecks.check_start(quest, context, 707), QuestChecks.START_TIME_WINDOW)
+	# 10429 Red Eyes Below opens 2026-12-09 00:00.
+	var quest: QuestData = Assets.quest(10429)
+	var context: QuestChecks.Context = _context(58)
+	context.records.apply(10428, QuestRecords.State.COMPLETED, _now)
+	assert_eq(QuestChecks.check_start(quest, context, 502), QuestChecks.START_TIME_WINDOW)
 	context.now = _unix("2026-12-08T23:59:59")
-	assert_eq(QuestChecks.check_start(quest, context, 707), QuestChecks.START_TIME_WINDOW)
+	assert_eq(QuestChecks.check_start(quest, context, 502), QuestChecks.START_TIME_WINDOW)
 	context.now = _unix("2026-12-09T00:00:00")
-	assert_eq(QuestChecks.check_start(quest, context, 707), QuestChecks.OK)
+	assert_eq(QuestChecks.check_start(quest, context, 502), QuestChecks.OK)
 
 
 func test_end_minute_is_inclusive() -> void:

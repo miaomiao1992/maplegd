@@ -8,7 +8,7 @@
 "luck": 4,
 "name": "",
 "shoes": 1072002,
-"skin": 1,
+"skin": 8,
 "strength": 5,
 "top": 1040001,
 "weapon": 1322000

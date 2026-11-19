@@ -1,6 +1,6 @@
 "size 800x600
 370,-25 1x274 animation 5 frames res://assets_cw/ui/Login.png@4091,1,1x274
-200,115 192x41 animation 4 frames res://assets_cw/ui/Login_1.png@3844,1058,192x41
+200,115 192x41 animation 4 frames res://assets_cw/ui/Login_1.png@314,1104,192x41
 626,123 129x41 texture_button res://assets_cw/ui/Login_1.png@314,1104,129x41 enabled
 231,150 141x147 texture res://assets_cw/ui/Login.png@1556,3702,141x147 tint #ffffff00
 304,155 0x0 text 'Fighter' arial_12.fnt 12 #000000 max_width 92 tint #ffffff00
@@ -14,9 +14,9 @@
 319,280 0x0 text '4' arial_12.fnt 12 #000000 tint #ffffff00
 210,375 0x0 custom Avatar
 370,375 0x0 custom Avatar
-185,378 8x20 texture res://assets_cw/ui/Login_1.png@4072,854,8x20
+185,378 8x20 texture res://assets_cw/ui/Login_1.png@4075,854,8x20
 193,378 35x20 tiled res://assets_cw/ui/Login_1.png@4081,617,9x20
-228,378 7x20 texture res://assets_cw/ui/Login_1.png@4082,854,7x20
+228,378 7x20 texture res://assets_cw/ui/Login_1.png@4085,854,7x20
 340,378 8x22 texture res://assets_cw/ui/Login_1.png@4071,617,8x22
 348,378 42x22 tiled res://assets_cw/ui/Login_1.png@4083,529,9x22
 390,378 10x22 texture res://assets_cw/ui/Login_1.png@4071,529,10x22

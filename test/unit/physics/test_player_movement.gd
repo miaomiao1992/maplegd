@@ -429,14 +429,14 @@ func test_climbs_a_rope_in_the_hunting_ground() -> void:
 
 
 func test_steep_floor_slides_the_player_down() -> void:
-	# Foothold 458 of map 10000000 is steeper than the 0.9 walk slant.
+	# Foothold 294 of map 10000000 is steeper than the 0.9 walk slant.
 	var space: PhysicalSpace = Helpers.space_of(Helpers.STEEP_MAP)
-	var steep: Foothold = space.get_foothold(458)
+	var steep: Foothold = space.get_foothold(294)
 	assert_gt(absf(steep.direction_y), 0.9)
 	var player: PlayerMovementController = Helpers.player_at(space, 2952, steep)
 	var trace: Array = Helpers.run_player(player, 10)
 	assert_gt(player.y, trace[0][1] - 0.0001)
-	assert_ne(player.get_path_foothold(), 458, "slid off the steep floor")
+	assert_ne(player.get_path_foothold(), 294, "slid off the steep floor")
 	assert_snapshot("physics/player_steep_slide", trace)
 
 

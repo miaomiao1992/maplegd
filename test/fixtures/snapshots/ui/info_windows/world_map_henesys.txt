@@ -40,6 +40,7 @@
 360,251 16x16 texture res://assets_cw/ui/MapHelper.png@412,913,16x16
 115,265 16x16 texture res://assets_cw/ui/MapHelper.png@412,913,16x16
 194,267 16x16 texture res://assets_cw/ui/MapHelper.png@412,913,16x16
+343,276 22x22 texture res://assets_cw/ui/MapHelper.png@726,865,22x22
 371,276 16x16 texture res://assets_cw/ui/MapHelper.png@412,913,16x16
 439,277 22x22 texture res://assets_cw/ui/MapHelper.png@702,865,22x22
 214,281 16x16 texture res://assets_cw/ui/MapHelper.png@412,913,16x16

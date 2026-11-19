@@ -15,7 +15,7 @@ const WEATHER_ID: int = 5120001
 const CHARM_SN: int = 130000003
 ## Brown Kitty: 3500 points.
 const PET_SN: int = 160000000
-## A package of 5 (Limit 3, LimitMax 1).
+## A package of 5 (Limit 3, LimitMax 1). CW v2.0.0 took it off sale; [method before_each] puts it back.
 const PACKAGE_SN: int = 170000000
 ## A package with a 720-hour cooldown kept in QuestEx 510005.
 const COOLDOWN_SN: int = 170000012
@@ -29,6 +29,7 @@ var other: ClientSession
 
 
 func before_each() -> void:
+	CashShopData.get_catalog().commodities[PACKAGE_SN]["OnSale"] = 1
 	harness = Harness.new()
 	var joined: Array[ClientSession] = Social.join_all(harness, ["Shopper", "Other"])
 	shopper = joined[0]
@@ -36,6 +37,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	CashShopData.get_catalog().commodities[PACKAGE_SN]["OnSale"] = 0
 	# The crate draws use the global generator.
 	randomize()
 

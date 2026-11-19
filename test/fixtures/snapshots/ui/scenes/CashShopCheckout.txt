@@ -2,8 +2,6 @@
 0,0 442x180 texture res://assets_cw/ui/CashShopUI.png@714,1484,442x180
 0,0 442x80 texture res://assets_cw/ui/CashShopUI.png@475,1941,442x80
 0,0 442x5 tiled res://assets_cw/ui/CashShopUI.png@476,2366,442x5
-78,18 93x20 texture res://assets_cw/ui/CashShopUI.png@1904,2187,93x20
-87,18 93x20 texture res://assets_cw/ui/CashShopUI.png@1904,2187,93x20
 14,20 0x0 text 'Final Cost' arial_12.fnt 12 #ffffff
 31,37 43x43 texture res://assets_cw/ui/CashShopUI.png@1376,2030,43x43
 8,43 0x0 text 'Attention' arial_12.fnt 12 #2b4e7a

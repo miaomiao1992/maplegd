@@ -17,6 +17,8 @@
 186,124 24x22 texture_button res://assets_cw/ui/CashShopUI.png@1646,2152,24x22 enabled
 213,124 24x22 texture_button res://assets_cw/ui/CashShopUI.png@1750,2152,24x22 enabled
 471,128 0x0 text 'Packages' arial_12_bold_aa.fnt 12 #000000
+528,128 0x0 text ' | ' arial_12.fnt 12 #000000
+537,128 0x0 text 'Chance Sale' arial_12.fnt 12 #000000
 459,157 104x19 texture res://assets_cw/ui/CashShopUI.png@1282,2222,104x19
 475,158 85x17 edit arial_12.fnt 12 #000000 max 20
 458,181 235x87 texture res://assets_cw/ui/CashShopUI.png@1,1941,235x87
@@ -29,8 +31,8 @@
 786,192 0x0 text 'Convenience Essentia...' arial_12.fnt 12 #000000
 1024,192 0x0 text 'Pet Booster Essential...' arial_12.fnt 12 #000000
 472,197 60x60 texture res://assets_cw/item/09100003.png@1,1,30x30
-710,197 60x60 texture res://assets_cw/item/09100000.png@1,1,30x30
-948,197 60x60 texture res://assets_cw/item/09100002.png@1,1,30x30
+710,197 60x60 texture res://assets_cw/item/09100004.png@1,1,30x30
+948,197 60x60 texture res://assets_cw/item/09100006.png@1,1,30x30
 622,217 0x0 text '28,600 MP' arial_12.fnt 12 #000000
 860,217 0x0 text '42,000 MP' arial_12.fnt 12 #000000
 1098,217 0x0 text '47,000 MP' arial_12.fnt 12 #000000
@@ -60,7 +62,7 @@
 404,273 19x16 texture_button res://assets_cw/ui/CashShopUI.png@335,2316,19x16 enabled
 466,277 29x13 texture res://assets_cw/ui/CashShopUI.png@1311,2350,29x13
 548,282 0x0 text 'Beauty Essentials Pack' arial_12.fnt 12 #000000
-472,287 60x60 texture res://assets_cw/item/09100001.png@1,1,30x30
+472,287 60x60 texture res://assets_cw/item/09100005.png@1,1,30x30
 391,299 37x16 texture_button res://assets_cw/ui/CashShopUI.png@1998,2278,37x16 enabled
 184,300 199x15 edit arial_12.fnt 12 #000000 max 70
 622,307 0x0 text '12,500 MP' arial_12.fnt 12 #000000
