@@ -3,7 +3,7 @@
 172,4 21x12 texture_button res://assets_cw/ui/Quest.png@1,752,21x12 enabled
 194,4 12x12 texture_button res://assets_cw/ui/Basic.png@457,418,12x12 enabled
 207,4 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
-10,23 0x0 text 'Olaf's Second Training' arial_11_bold.fnt 11 #000000
+10,23 0x0 text 'Olaf's Second Training' arial_11_bold_aa.fnt 11 #000000
 208,24 11x11 texture_button res://assets_cw/ui/Quest.png@727,494,11x11 enabled
 0,25 223x48 tiled res://assets_cw/ui/Quest.png@1,660,223x16
 10,39 0x0 text '0 / 8 ' arial_11.fnt 11 #000000

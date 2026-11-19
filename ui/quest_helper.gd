@@ -488,7 +488,8 @@ func _add_body() -> void:
 	if layout == null or size.y <= MIN_HEIGHT:
 		return
 	var font: Font = Assets.ui_font(FONT_SIZE)
-	var bold: Font = Assets.ui_font(FONT_SIZE, true)
+	# The name is antialiased, the requirement lines aren't (live, 2026-11-19).
+	var bold: Font = Assets.ui_font(FONT_SIZE, true, "arial", true)
 	var y: int = FIRST_LINE
 	for quest_id: int in listed:
 		var quest: QuestData = Assets.quest(quest_id)
