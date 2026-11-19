@@ -24,7 +24,7 @@ script = ExtResource("2_dvnsw")
 bgm = "Bgm00/RestNPeace"
 return_map = 1010
 forced_return = 999999999
-mob_rate = 1.1000003
+mob_rate = 0.9000002
 view_range_edges = 15
 view_range_left = -614
 view_range_top = -895
@@ -130,7 +130,7 @@ y = 241
 rx = -25
 ry = -10
 
-[node name="Map000001001" type="Node2D" unique_id=2127416846]
+[node name="Map000001001" type="Node2D" unique_id=787713425]
 script = ExtResource("1_5tqok")
 map_id = 1001
 info = SubResource("Resource_idkds")
@@ -139,39 +139,39 @@ street_name = "Rainbow Street"
 minimap = SubResource("Resource_831")
 asset_root = "res://assets_cw"
 
-[node name="Backgrounds" type="Node2D" parent="." unique_id=1806552961]
+[node name="Backgrounds" type="Node2D" parent="." unique_id=647066610]
 
-[node name="Background0" type="Node2D" parent="Backgrounds" unique_id=679399264]
+[node name="Background0" type="Node2D" parent="Backgrounds" unique_id=1302256570]
 script = ExtResource("6_tcj5e")
 data = SubResource("Resource_tds0n")
 
-[node name="Background1" type="Node2D" parent="Backgrounds" unique_id=686826613]
+[node name="Background1" type="Node2D" parent="Backgrounds" unique_id=299534095]
 script = ExtResource("6_tcj5e")
 data = SubResource("Resource_5e0kq")
 
-[node name="Background2" type="Node2D" parent="Backgrounds" unique_id=1911745427]
+[node name="Background2" type="Node2D" parent="Backgrounds" unique_id=989354350]
 script = ExtResource("6_tcj5e")
 data = SubResource("Resource_bnngg")
 
-[node name="Background3" type="Node2D" parent="Backgrounds" unique_id=2046729246]
+[node name="Background3" type="Node2D" parent="Backgrounds" unique_id=1777312601]
 script = ExtResource("6_tcj5e")
 data = SubResource("Resource_wfviy")
 
-[node name="Background4" type="Node2D" parent="Backgrounds" unique_id=1053530584]
+[node name="Background4" type="Node2D" parent="Backgrounds" unique_id=997045800]
 script = ExtResource("6_tcj5e")
 data = SubResource("Resource_yv0ro")
 
-[node name="Background5" type="Node2D" parent="Backgrounds" unique_id=1536596951]
+[node name="Background5" type="Node2D" parent="Backgrounds" unique_id=818330824]
 script = ExtResource("6_tcj5e")
 data = SubResource("Resource_be2ec")
 
-[node name="Layer0" type="Node2D" parent="." unique_id=1378189305]
+[node name="Layer0" type="Node2D" parent="." unique_id=659711321]
 script = ExtResource("8_c0ah6")
 tile_set_name = "tile_grassySoil"
 
-[node name="Objects" type="Node2D" parent="Layer0" unique_id=626733365]
+[node name="Objects" type="Node2D" parent="Layer0" unique_id=151533854]
 
-[node name="Object0" type="Sprite2D" parent="Layer0/Objects" unique_id=1759979514]
+[node name="Object0" type="Sprite2D" parent="Layer0/Objects" unique_id=527229925]
 position = Vector2(577, 446)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -179,7 +179,7 @@ animation_path = "midForest/nature/4"
 z = 3
 z_m = 2
 
-[node name="Object1" type="Sprite2D" parent="Layer0/Objects" unique_id=108648568]
+[node name="Object1" type="Sprite2D" parent="Layer0/Objects" unique_id=299971104]
 position = Vector2(360, 445)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -187,7 +187,7 @@ animation_path = "midForest/nature/3"
 z = 5
 z_m = 2
 
-[node name="Object2" type="Sprite2D" parent="Layer0/Objects" unique_id=1798552416]
+[node name="Object2" type="Sprite2D" parent="Layer0/Objects" unique_id=1134544971]
 position = Vector2(50, 449)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -195,7 +195,7 @@ animation_path = "midForest/nature/4"
 z = 3
 z_m = 2
 
-[node name="Object3" type="Sprite2D" parent="Layer0/Objects" unique_id=2034261485]
+[node name="Object3" type="Sprite2D" parent="Layer0/Objects" unique_id=774950045]
 position = Vector2(465, 587)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -203,7 +203,7 @@ animation_path = "grassySoil/nature/13"
 z = 4
 z_m = 2
 
-[node name="Object4" type="Sprite2D" parent="Layer0/Objects" unique_id=1666405471]
+[node name="Object4" type="Sprite2D" parent="Layer0/Objects" unique_id=800924863]
 position = Vector2(155, 592)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -211,7 +211,7 @@ animation_path = "grassySoil/nature/13"
 z = 4
 z_m = 2
 
-[node name="Object5" type="Sprite2D" parent="Layer0/Objects" unique_id=403642075]
+[node name="Object5" type="Sprite2D" parent="Layer0/Objects" unique_id=252886693]
 position = Vector2(-484, 561)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -219,7 +219,7 @@ animation_path = "grassySoil/nature/13"
 z = 3
 z_m = 1
 
-[node name="Object6" type="Sprite2D" parent="Layer0/Objects" unique_id=1742337667]
+[node name="Object6" type="Sprite2D" parent="Layer0/Objects" unique_id=676525796]
 position = Vector2(-507, 402)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -227,7 +227,7 @@ animation_path = "midForest/nature/0"
 z = 2
 z_m = 1
 
-[node name="Object7" type="Sprite2D" parent="Layer0/Objects" unique_id=512466393]
+[node name="Object7" type="Sprite2D" parent="Layer0/Objects" unique_id=1562502896]
 position = Vector2(-376, 545)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -235,7 +235,7 @@ animation_path = "midForest/nature/6"
 z = 4
 z_m = 1
 
-[node name="Object8" type="Sprite2D" parent="Layer0/Objects" unique_id=1392675790]
+[node name="Object8" type="Sprite2D" parent="Layer0/Objects" unique_id=9543469]
 position = Vector2(-295, 600)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -243,7 +243,7 @@ animation_path = "grassySoil/nature/13"
 z = 5
 z_m = 1
 
-[node name="Object9" type="Sprite2D" parent="Layer0/Objects" unique_id=1913797934]
+[node name="Object9" type="Sprite2D" parent="Layer0/Objects" unique_id=1336430279]
 position = Vector2(1045, 207)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -251,7 +251,7 @@ animation_path = "midForest/nature/3"
 z = 3
 z_m = 4
 
-[node name="Object10" type="Sprite2D" parent="Layer0/Objects" unique_id=2083268289]
+[node name="Object10" type="Sprite2D" parent="Layer0/Objects" unique_id=158261507]
 position = Vector2(1026, -199)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -259,7 +259,7 @@ animation_path = "midForest/nature/1"
 z = 3
 z_m = 31
 
-[node name="Object11" type="Sprite2D" parent="Layer0/Objects" unique_id=1742395472]
+[node name="Object11" type="Sprite2D" parent="Layer0/Objects" unique_id=742166813]
 position = Vector2(418, -123)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -267,7 +267,7 @@ animation_path = "midForest/nature/2"
 z = 3
 z_m = 29
 
-[node name="Object12" type="Sprite2D" parent="Layer0/Objects" unique_id=2046844888]
+[node name="Object12" type="Sprite2D" parent="Layer0/Objects" unique_id=180982875]
 position = Vector2(342, -165)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -275,7 +275,7 @@ animation_path = "midForest/nature/1"
 z = 2
 z_m = 29
 
-[node name="Object13" type="Sprite2D" parent="Layer0/Objects" unique_id=1114630680]
+[node name="Object13" type="Sprite2D" parent="Layer0/Objects" unique_id=1386474570]
 position = Vector2(-191, -32)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -283,7 +283,7 @@ animation_path = "midForest/nature/7"
 z = 3
 z_m = 22
 
-[node name="Object14" type="Sprite2D" parent="Layer0/Objects" unique_id=308780596]
+[node name="Object14" type="Sprite2D" parent="Layer0/Objects" unique_id=1700718783]
 position = Vector2(-455, -447)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -291,7 +291,7 @@ animation_path = "midForest/nature/5"
 z = 4
 z_m = 45
 
-[node name="Object15" type="Sprite2D" parent="Layer0/Objects" unique_id=102918286]
+[node name="Object15" type="Sprite2D" parent="Layer0/Objects" unique_id=465257681]
 position = Vector2(330, -39)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -299,7 +299,7 @@ animation_path = "grassySoil/nature/13"
 z = 4
 z_m = 29
 
-[node name="Object16" type="Sprite2D" parent="Layer0/Objects" unique_id=828732426]
+[node name="Object16" type="Sprite2D" parent="Layer0/Objects" unique_id=2026834402]
 position = Vector2(1077, -74)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -307,7 +307,7 @@ animation_path = "grassySoil/nature/0"
 z = 4
 z_m = 31
 
-[node name="Object17" type="Sprite2D" parent="Layer0/Objects" unique_id=771307373]
+[node name="Object17" type="Sprite2D" parent="Layer0/Objects" unique_id=984583808]
 position = Vector2(1253, -77)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -315,7 +315,7 @@ animation_path = "grassySoil/nature/0"
 z = 3
 z_m = 32
 
-[node name="Object18" type="Sprite2D" parent="Layer0/Objects" unique_id=574983896]
+[node name="Object18" type="Sprite2D" parent="Layer0/Objects" unique_id=40536410]
 position = Vector2(-494, -323)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -323,7 +323,7 @@ animation_path = "grassySoil/nature/13"
 z = 3
 z_m = 45
 
-[node name="Object19" type="Sprite2D" parent="Layer0/Objects" unique_id=1994247295]
+[node name="Object19" type="Sprite2D" parent="Layer0/Objects" unique_id=1771460646]
 position = Vector2(-252, 87)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -331,7 +331,7 @@ animation_path = "grassySoil/nature/13"
 z = 4
 z_m = 22
 
-[node name="Object20" type="Sprite2D" parent="Layer0/Objects" unique_id=438268119]
+[node name="Object20" type="Sprite2D" parent="Layer0/Objects" unique_id=1456273563]
 position = Vector2(526, -630)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -339,7 +339,7 @@ animation_path = "midForest/nature/3"
 z = 3
 z_m = 56
 
-[node name="Object21" type="Sprite2D" parent="Layer0/Objects" unique_id=477202264]
+[node name="Object21" type="Sprite2D" parent="Layer0/Objects" unique_id=1891954258]
 position = Vector2(685, -630)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -347,33 +347,33 @@ animation_path = "midForest/nature/4"
 z = 2
 z_m = 56
 
-[node name="Tiles" type="Node2D" parent="Layer0" unique_id=1134634655]
+[node name="Tiles" type="Node2D" parent="Layer0" unique_id=614735379]
 
-[node name="TileLayer0" type="TileMapLayer" parent="Layer0/Tiles" unique_id=2134551435]
+[node name="TileLayer0" type="TileMapLayer" parent="Layer0/Tiles" unique_id=680836843]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAAKAAYABgAAAAAAAAAJAAcABwAAAAAAAAAIAAgABgAAAAAAAAAHAAkABwAAAAAAAAAHAAoABQAAAAAAAAAKAAoACgAAAAAAAAAOAAoACwAAAAAAAAALAAYACQAAAAAAAAAMAAYACAAAAAAAAAANAAYACQAAAAAAAAAMAAoACgAAAAAAAAAIAAoACgAAAAAAAAANAAoACgAAAAAAAAALAAoACwAAAAAAAAAJAAoACwAAAAAAAAAOAAYACAAAAAAAAAAIAAkAAQAAAAAAAAAOAAkAAgAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAQAAAAAAAAAMAAgAAQAAAAAAAAAOAAgAAwAAAAAAAAAKAAcAAAAAAAAAAAAMAAcAAQAAAAAAAAAJAAgAAgAAAAAAAAALAAcAAwAAAAAAAAAKAAgABAAAAAAAAAALAAgAAwAAAAAAAAANAAgAAgAAAAAAAAANAAkAAwAAAAAAAAAMAAkAAAAAAAAAAAALAAkAAgAAAAAAAAAKAAkAAwAAAAAAAAAJAAkAAwAAAAAAAAAQAAYABgAAAAAAAAAQAAoABQAAAAAAAAAQAAkADgAAAAAAAAAQAAgADwAAAAAAAAAQAAcADwAAAAAAAAAPAAYAAgAAAAAAAAAPAAgAAgAAAAAAAAAPAAcAAgAAAAAAAAAPAAkAAwAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer1" type="TileMapLayer" parent="Layer0/Tiles" unique_id=898177337]
+[node name="TileLayer1" type="TileMapLayer" parent="Layer0/Tiles" unique_id=1447064120]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAAKAAYACQAAAAAAAAAJAAcACQAAAAAAAAAIAAgACQAAAAAAAAAHAAkACAAAAAAAAAAHAAoACwAAAAAAAAAOAAYABAAAAAAAAAALAAYAAQAAAAAAAAAMAAYAAwAAAAAAAAANAAYAAwAAAAAAAAAPAAYACAAAAAAAAAAPAAoACwAAAAAAAAAQAAYADgAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer2" type="TileMapLayer" parent="Layer0/Tiles" unique_id=336736088]
+[node name="TileLayer2" type="TileMapLayer" parent="Layer0/Tiles" unique_id=2082650832]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAAKAAYADAAAAAAAAAAJAAcADQAAAAAAAAAIAAgADAAAAAAAAAAHAAkADQAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer3" type="TileMapLayer" parent="Layer0/Tiles" unique_id=1299676796]
+[node name="TileLayer3" type="TileMapLayer" parent="Layer0/Tiles" unique_id=1936901481]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAAKAAYAAgAAAAAAAAAJAAcAAwAAAAAAAAAIAAgAAQAAAAAAAAAHAAkAAAAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="Life" type="Node2D" parent="Layer0" unique_id=385004270]
+[node name="Life" type="Node2D" parent="Layer0" unique_id=142055131]
 
 [node name="Mob12" parent="Layer0/Life" unique_id=595643620 instance=ExtResource("11_lhay8")]
 position = Vector2(983, 365)
@@ -383,7 +383,7 @@ foothold_id = 3
 range_left = 656
 range_right = 1414
 
-[node name="Mob13" parent="Layer0/Life" unique_id=666060671 instance=ExtResource("11_lhay8")]
+[node name="Mob13" parent="Layer0/Life" unique_id=940494699 instance=ExtResource("11_lhay8")]
 position = Vector2(1434, 365)
 spawn_id = 13
 spawn_y = 321
@@ -399,7 +399,7 @@ foothold_id = 6
 range_left = 656
 range_right = 1414
 
-[node name="Mob35" parent="Layer0/Life" unique_id=1487743834 instance=ExtResource("12_f3s40")]
+[node name="Mob35" parent="Layer0/Life" unique_id=1541518436 instance=ExtResource("12_f3s40")]
 position = Vector2(1298, 365)
 spawn_id = 35
 spawn_y = 328
@@ -407,12 +407,12 @@ foothold_id = 7
 range_left = 656
 range_right = 1414
 
-[node name="Layer1" type="Node2D" parent="." unique_id=753744680]
+[node name="Layer1" type="Node2D" parent="." unique_id=624913701]
 script = ExtResource("8_c0ah6")
 
-[node name="Objects" type="Node2D" parent="Layer1" unique_id=771580115]
+[node name="Objects" type="Node2D" parent="Layer1" unique_id=868174519]
 
-[node name="Object0" type="Sprite2D" parent="Layer1/Objects" unique_id=1593357771]
+[node name="Object0" type="Sprite2D" parent="Layer1/Objects" unique_id=1707519408]
 position = Vector2(879, 583)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -420,7 +420,7 @@ animation_path = "grassySoil/nature/13"
 z = 3
 z_m = 3
 
-[node name="Object1" type="Sprite2D" parent="Layer1/Objects" unique_id=200817571]
+[node name="Object1" type="Sprite2D" parent="Layer1/Objects" unique_id=726284401]
 position = Vector2(966, 559)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -428,7 +428,7 @@ animation_path = "grassySoil/nature/13"
 z = 4
 z_m = 3
 
-[node name="Object2" type="Sprite2D" parent="Layer1/Objects" unique_id=1828107449]
+[node name="Object2" type="Sprite2D" parent="Layer1/Objects" unique_id=1063092575]
 position = Vector2(1046, 492)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -436,7 +436,7 @@ animation_path = "midForest/nature/1"
 z = 3
 z_m = 3
 
-[node name="Object3" type="Sprite2D" parent="Layer1/Objects" unique_id=128421354]
+[node name="Object3" type="Sprite2D" parent="Layer1/Objects" unique_id=818940599]
 position = Vector2(1233, 480)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -444,7 +444,7 @@ animation_path = "midForest/nature/2"
 z = 3
 z_m = 3
 
-[node name="Object4" type="Sprite2D" parent="Layer1/Objects" unique_id=471541068]
+[node name="Object4" type="Sprite2D" parent="Layer1/Objects" unique_id=1060823745]
 position = Vector2(1189, 590)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -452,17 +452,17 @@ animation_path = "grassySoil/nature/13"
 z = 4
 z_m = 3
 
-[node name="Tiles" type="Node2D" parent="Layer1" unique_id=1271739304]
+[node name="Tiles" type="Node2D" parent="Layer1" unique_id=2144080396]
 
-[node name="Life" type="Node2D" parent="Layer1" unique_id=371668215]
+[node name="Life" type="Node2D" parent="Layer1" unique_id=1289719918]
 
-[node name="Layer2" type="Node2D" parent="." unique_id=2108338961]
+[node name="Layer2" type="Node2D" parent="." unique_id=846267099]
 script = ExtResource("8_c0ah6")
 tile_set_name = "tile_grassySoil"
 
-[node name="Objects" type="Node2D" parent="Layer2" unique_id=361679833]
+[node name="Objects" type="Node2D" parent="Layer2" unique_id=2048258905]
 
-[node name="Object0" type="Sprite2D" parent="Layer2/Objects" unique_id=571407386]
+[node name="Object0" type="Sprite2D" parent="Layer2/Objects" unique_id=978673713]
 position = Vector2(1142, 392)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -470,7 +470,7 @@ animation_path = "ladder/0/1"
 z = 3
 z_m = 11
 
-[node name="Object1" type="Sprite2D" parent="Layer2/Objects" unique_id=948180872]
+[node name="Object1" type="Sprite2D" parent="Layer2/Objects" unique_id=1530297658]
 position = Vector2(1142, 444)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -478,7 +478,7 @@ animation_path = "ladder/0/2"
 z = 3
 z_m = 10
 
-[node name="Object2" type="Sprite2D" parent="Layer2/Objects" unique_id=1401030530]
+[node name="Object2" type="Sprite2D" parent="Layer2/Objects" unique_id=875594629]
 position = Vector2(1142, 496)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -486,7 +486,7 @@ animation_path = "ladder/0/1"
 z = 3
 z_m = 7
 
-[node name="Object3" type="Sprite2D" parent="Layer2/Objects" unique_id=1015022220]
+[node name="Object3" type="Sprite2D" parent="Layer2/Objects" unique_id=1830732361]
 position = Vector2(1142, 527)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -494,7 +494,7 @@ animation_path = "ladder/0/3"
 z = 3
 z_m = 6
 
-[node name="Object4" type="Sprite2D" parent="Layer2/Objects" unique_id=1814991560]
+[node name="Object4" type="Sprite2D" parent="Layer2/Objects" unique_id=2089638106]
 position = Vector2(1142, 358)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -502,7 +502,7 @@ animation_path = "ladder/0/0"
 z = 2
 z_m = 11
 
-[node name="Object5" type="Sprite2D" parent="Layer2/Objects" unique_id=1755642200]
+[node name="Object5" type="Sprite2D" parent="Layer2/Objects" unique_id=504305634]
 position = Vector2(-160, -679)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -510,7 +510,7 @@ animation_path = "midForest/nature/1"
 z = 3
 z_m = 54
 
-[node name="Object6" type="Sprite2D" parent="Layer2/Objects" unique_id=1811351576]
+[node name="Object6" type="Sprite2D" parent="Layer2/Objects" unique_id=175359832]
 position = Vector2(-200, -540)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -518,7 +518,7 @@ animation_path = "darkWood/nature/20"
 z = 4
 z_m = 54
 
-[node name="Object7" type="Sprite2D" parent="Layer2/Objects" unique_id=1193332801]
+[node name="Object7" type="Sprite2D" parent="Layer2/Objects" unique_id=169913150]
 position = Vector2(-99, -540)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_acc1"
@@ -526,63 +526,63 @@ animation_path = "darkWood/nature/20"
 z = 3
 z_m = 54
 
-[node name="Tiles" type="Node2D" parent="Layer2" unique_id=1621634904]
+[node name="Tiles" type="Node2D" parent="Layer2" unique_id=724415722]
 
-[node name="TileLayer0" type="TileMapLayer" parent="Layer2/Tiles" unique_id=418267676]
+[node name="TileLayer0" type="TileMapLayer" parent="Layer2/Tiles" unique_id=122684433]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAD9//f/BgAAAAAAAAAAAPj/BQAAAAAAAAAAAPf/BgAAAAAAAAD9//j/BQAAAAAAAAD+//f/CAAAAAAAAAD+//j/CwAAAAAAAAD///f/BAAAAAAAAAABAPj/BwAAAAAAAAACAPj/BwAAAAAAAAACAPn/BQAAAAAAAAADAPn/BwAAAAAAAAAEAPj/BwAAAAAAAAAEAPn/BQAAAAAAAAAMAPn/BQAAAAAAAAAMAPj/BwAAAAAAAAAFAPj/CAAAAAAAAAAGAPj/CAAAAAAAAAAHAPj/CAAAAAAAAAAIAPn/CgAAAAAAAAAIAPj/CQAAAAAAAAAFAPn/CwAAAAAAAAAKAPn/CwAAAAAAAAAGAPn/CgAAAAAAAAAHAPn/CgAAAAAAAAAJAPn/CwAAAAAAAAAKAPj/CQAAAAAAAAAJAPj/CAAAAAAAAAABAPr/BgAAAAAAAAAAAPv/BwAAAAAAAAD+//z/BgAAAAAAAAD///z/BwAAAAAAAAAAAPz/BQAAAAAAAAABAPz/BQAAAAAAAAD9//v/BgAAAAAAAAD9//z/BQAAAAAAAAD7//v/CAAAAAAAAAD5//z/CwAAAAAAAAD5//v/CAAAAAAAAAD6//v/CQAAAAAAAAD6//z/CgAAAAAAAAD7//z/CgAAAAAAAAD8//v/AQAAAAAAAAAAAP3/BQAAAAAAAAD///7/BwAAAAAAAAAAAP//BQAAAAAAAAABAP//BgAAAAAAAAAIAAAABgAAAAAAAAAJAAAABwAAAAAAAAAKAP//BgAAAAAAAAAOAP//BgAAAAAAAAAKAAAABQAAAAAAAAAOAAAABQAAAAAAAAAMAAAACgAAAAAAAAALAP//CQAAAAAAAAAMAP//CAAAAAAAAAALAAAACgAAAAAAAAANAP//AQAAAAAAAAAAAAEABgAAAAAAAAABAAEABwAAAAAAAAAHAAEABgAAAAAAAAAGAAAABgAAAAAAAAACAAAABwAAAAAAAAACAAEABQAAAAAAAAAGAAEABQAAAAAAAAADAAAACAAAAAAAAAAEAAAACQAAAAAAAAAEAAEACwAAAAAAAAADAAEACwAAAAAAAAAFAAAAAgAAAAAAAAAJAAIABgAAAAAAAAAAAAMABQAAAAAAAAD//wMABQAAAAAAAAD6/wMABQAAAAAAAAD+/wMABQAAAAAAAAD6/wIABwAAAAAAAAD+/wIABwAAAAAAAAD7/wMACwAAAAAAAAD8/wMACwAAAAAAAAD7/wIACQAAAAAAAAD8/wIACAAAAAAAAAD+/wUABgAAAAAAAAD6/wYABwAAAAAAAAD9/wYABgAAAAAAAAD6/wcABQAAAAAAAAD9/wcABQAAAAAAAAD7/wYACQAAAAAAAAD7/wcACgAAAAAAAAD8/wYAAAAAAAAAAAD4/woABwAAAAAAAAD4/w8ABQAAAAAAAAD4//v/BwAAAAAAAAD4//z/BQAAAAAAAAAQAAoABgAAAAAAAAAQAA8ABQAAAAAAAAD7/woACQAAAAAAAAD5/woACAAAAAAAAAD6/woACQAAAAAAAAD8/woACQAAAAAAAAAMAA8ACgAAAAAAAAACAA8ACgAAAAAAAAD+/woACAAAAAAAAAAAAAoACAAAAAAAAAABAAoACQAAAAAAAAACAAoACAAAAAAAAAD9/woACQAAAAAAAAAEAAoACQAAAAAAAAD//woACAAAAAAAAAADAAoACAAAAAAAAAAFAAoACAAAAAAAAAAGAAoACAAAAAAAAAAHAAoACQAAAAAAAAAJAAoACAAAAAAAAAAKAAoACQAAAAAAAAAIAAoACAAAAAAAAAALAAoACAAAAAAAAAAMAAoACAAAAAAAAAANAAoACQAAAAAAAAAOAAoACQAAAAAAAAAIAA8ACwAAAAAAAAAHAA8ACwAAAAAAAAAGAA8ACgAAAAAAAAALAA8ACgAAAAAAAAANAA8ACwAAAAAAAAD6/w8ACgAAAAAAAAD5/w8ACwAAAAAAAAD7/w8ACwAAAAAAAAAAAA8ACgAAAAAAAAD8/w8ACwAAAAAAAAADAA8ACgAAAAAAAAD9/w8ACwAAAAAAAAABAA8ACgAAAAAAAAD+/w8ACgAAAAAAAAAEAA8ACwAAAAAAAAD//w8ACwAAAAAAAAAFAA8ACgAAAAAAAAAKAA8ACgAAAAAAAAAJAA8ACgAAAAAAAAAOAA8ACgAAAAAAAAD4/w4ADQAAAAAAAAD4/w0ADQAAAAAAAAD4/wsADAAAAAAAAAD4/wwADAAAAAAAAAAQAA0ADwAAAAAAAAAQAAsADwAAAAAAAAAQAAwADgAAAAAAAAAQAA4ADwAAAAAAAAD//wwABAAAAAAAAAAPAA4AAwAAAAAAAAD+/wwAAwAAAAAAAAAPAA0AAgAAAAAAAAD8/w0AAwAAAAAAAAD8/wsAAwAAAAAAAAD7/wsAAQAAAAAAAAD+/wsAAQAAAAAAAAD5/wsAAgAAAAAAAAD9/wsAAAAAAAAAAAAFAAsAAgAAAAAAAAD6/wsABAAAAAAAAAACAAsAAQAAAAAAAAD5/wwAAAAAAAAAAAD8/wwAAwAAAAAAAAD7/wwAAgAAAAAAAAD6/wwAAwAAAAAAAAD9/wwAAAAAAAAAAAD7/w0AAAAAAAAAAAD5/w4AAQAAAAAAAAD5/w0AAgAAAAAAAAD+/w0AAwAAAAAAAAD7/w4AAwAAAAAAAAD6/w0AAgAAAAAAAAD8/w4AAwAAAAAAAAD9/w0AAAAAAAAAAAD9/w4AAgAAAAAAAAD6/w4AAwAAAAAAAAD+/w4AAgAAAAAAAAADAAwAAQAAAAAAAAADAA4AAgAAAAAAAAD//w4ABAAAAAAAAAABAAsAAwAAAAAAAAAAAA4AAgAAAAAAAAAAAA0ABAAAAAAAAAABAA4ABAAAAAAAAAAGAAwAAwAAAAAAAAAAAAsAAwAAAAAAAAACAA4AAQAAAAAAAAADAA0AAAAAAAAAAAAEAA4AAAAAAAAAAAAEAA0AAgAAAAAAAAAEAAsAAQAAAAAAAAAFAA0AAQAAAAAAAAAGAA4AAwAAAAAAAAAHAAwAAAAAAAAAAAAAAAwAAwAAAAAAAAAKAAsAAQAAAAAAAAADAAsAAwAAAAAAAAACAAwABAAAAAAAAAD//wsAAwAAAAAAAAAJAAwAAAAAAAAAAAAFAAwAAwAAAAAAAAAFAA4AAQAAAAAAAAD//w0AAAAAAAAAAAAEAAwAAwAAAAAAAAABAA0ABAAAAAAAAAABAAwAAAAAAAAAAAACAA0ABAAAAAAAAAAMAAsAAwAAAAAAAAAHAAsAAgAAAAAAAAALAAsAAQAAAAAAAAAKAAwAAAAAAAAAAAALAA0AAgAAAAAAAAAHAA0ABAAAAAAAAAALAA4AAgAAAAAAAAAMAA0AAQAAAAAAAAAIAA4AAwAAAAAAAAAHAA4AAwAAAAAAAAAJAA0ABAAAAAAAAAAGAA0AAQAAAAAAAAAIAAwABAAAAAAAAAAIAA0ABAAAAAAAAAAKAA4AAgAAAAAAAAAJAA4AAQAAAAAAAAAIAAsABAAAAAAAAAAGAAsAAAAAAAAAAAAKAA0AAwAAAAAAAAAJAAsAAQAAAAAAAAAPAAoAAwAAAAAAAAALAAwABAAAAAAAAAAOAAsAAwAAAAAAAAANAAsAAwAAAAAAAAAOAAwAAgAAAAAAAAANAAwAAAAAAAAAAAAOAA0AAgAAAAAAAAANAA0AAgAAAAAAAAAOAA4AAQAAAAAAAAAMAAwAAAAAAAAAAAANAA4AAgAAAAAAAAAMAA4ABAAAAAAAAAAPAAsAAgAAAAAAAAAPAAwAAwAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer1" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1734463766]
+[node name="TileLayer1" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1617508983]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAD9//f/CQAAAAAAAAD///f/CAAAAAAAAAD9//j/CgAAAAAAAAD///j/CgAAAAAAAAAAAPf/DgAAAAAAAAD+//f/AQAAAAAAAAABAPj/BQAAAAAAAAACAPj/BQAAAAAAAAADAPn/BQAAAAAAAAAEAPn/CgAAAAAAAAAEAPj/CAAAAAAAAAALAPn/CwAAAAAAAAALAPj/CAAAAAAAAAAMAPj/DwAAAAAAAAAFAPj/AAAAAAAAAAAGAPj/AQAAAAAAAAAHAPj/AwAAAAAAAAAJAPj/BAAAAAAAAAAIAPj/AQAAAAAAAAAKAPj/BAAAAAAAAAABAPr/BQAAAAAAAAAAAPv/BQAAAAAAAAD+//z/BQAAAAAAAAD///z/BQAAAAAAAAAAAPz/CgAAAAAAAAD8//z/CgAAAAAAAAD8//v/CQAAAAAAAAD9//v/DwAAAAAAAAD7//v/BAAAAAAAAAD5//v/BAAAAAAAAAD6//v/AwAAAAAAAAAAAP3/BgAAAAAAAAABAP3/BwAAAAAAAAD///7/BQAAAAAAAAABAP//BQAAAAAAAAAIAAAABQAAAAAAAAAJAAAABQAAAAAAAAAKAP//CAAAAAAAAAANAP//CAAAAAAAAAAKAAAACwAAAAAAAAANAAAACgAAAAAAAAAOAP//DwAAAAAAAAALAP//AAAAAAAAAAAMAP//AgAAAAAAAAAAAAEABQAAAAAAAAABAAEABQAAAAAAAAAHAAEABQAAAAAAAAACAAAACQAAAAAAAAAFAAAACAAAAAAAAAAFAAEACgAAAAAAAAACAAEACwAAAAAAAAAGAAAADgAAAAAAAAADAAAAAwAAAAAAAAAEAAAAAQAAAAAAAAAJAAIABQAAAAAAAAD//wMABwAAAAAAAAD9/wMACgAAAAAAAAD6/wMACgAAAAAAAAD6/wIACAAAAAAAAAD9/wIACQAAAAAAAAD+/wIADwAAAAAAAAD7/wIAAQAAAAAAAAD8/wIAAgAAAAAAAAD+/wUABQAAAAAAAAD6/wcACgAAAAAAAAD6/wYACQAAAAAAAAD8/wYACAAAAAAAAAD8/wcACgAAAAAAAAD9/wYADwAAAAAAAAD7/wYAAwAAAAAAAAAPAA8ACgAAAAAAAAD4//z/CwAAAAAAAAD4/woACAAAAAAAAAD4/w8ACwAAAAAAAAD4//v/CAAAAAAAAAAPAAoACQAAAAAAAAAQAAoADwAAAAAAAAD7/woABAAAAAAAAAD5/woAAAAAAAAAAAD6/woAAwAAAAAAAAD8/woAAwAAAAAAAAD9/woAAAAAAAAAAAD+/woAAAAAAAAAAAAAAAoAAwAAAAAAAAABAAoAAwAAAAAAAAACAAoAAQAAAAAAAAAEAAoABAAAAAAAAAD//woAAwAAAAAAAAADAAoAAAAAAAAAAAAGAAoAAAAAAAAAAAAFAAoAAQAAAAAAAAAJAAoAAAAAAAAAAAAKAAoAAwAAAAAAAAALAAoAAgAAAAAAAAAIAAoAAAAAAAAAAAAHAAoAAwAAAAAAAAANAAoAAAAAAAAAAAAMAAoABAAAAAAAAAAOAAoAAwAAAAAAAAD4/wsAAQAAAAAAAAD4/wwAAgAAAAAAAAD4/w0AAwAAAAAAAAD4/w4ABAAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer2" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1545230248]
+[node name="TileLayer2" type="TileMapLayer" parent="Layer2/Tiles" unique_id=870376585]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAD9//f/DQAAAAAAAAABAPj/CQAAAAAAAAACAPn/CgAAAAAAAAAEAPj/DAAAAAAAAAALAPj/BAAAAAAAAAACAPr/BwAAAAAAAAD+//z/CQAAAAAAAAABAP3/BQAAAAAAAAAAAP3/CQAAAAAAAAAAAP//CgAAAAAAAAAIAAAACQAAAAAAAAAKAP//DAAAAAAAAAAAAAEACAAAAAAAAAACAAAADAAAAAAAAAD//wMACgAAAAAAAAD6/wIADAAAAAAAAAD9/wIAAwAAAAAAAAD//wQABwAAAAAAAAAAAAQABwAAAAAAAAD6/wYADQAAAAAAAAD4//v/DAAAAAAAAAD4/woADAAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer3" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1015007543]
+[node name="TileLayer3" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1690730861]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAD9//f/AwAAAAAAAAABAPj/CwAAAAAAAAACAPn/BgAAAAAAAAAEAPj/BAAAAAAAAAACAPr/BQAAAAAAAAABAPr/CAAAAAAAAAD+//z/CgAAAAAAAAAAAP3/CwAAAAAAAAAAAP7/BwAAAAAAAAAIAAAACgAAAAAAAAAKAP//BAAAAAAAAAAAAAEACgAAAAAAAAAIAAEABwAAAAAAAAACAAAAAwAAAAAAAAAAAAIABwAAAAAAAAABAAIABwAAAAAAAAD6/wIAAwAAAAAAAAD//wQABQAAAAAAAAAAAAQABQAAAAAAAAD6/wYABAAAAAAAAAD4//v/BAAAAAAAAAD4/woAAAAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer4" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1411902612]
+[node name="TileLayer4" type="TileMapLayer" parent="Layer2/Tiles" unique_id=687612304]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAACAPn/CQAAAAAAAAABAPr/CwAAAAAAAAABAPv/BwAAAAAAAAAAAP7/BQAAAAAAAAD///7/CAAAAAAAAAAIAAEABQAAAAAAAAAHAAEACQAAAAAAAAAAAAIABQAAAAAAAAABAAIABQAAAAAAAAD//wQACQAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer5" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1036635970]
+[node name="TileLayer5" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1628183184]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAABAPv/BQAAAAAAAAAAAPv/CQAAAAAAAAD///7/CgAAAAAAAAAAAP//BgAAAAAAAAAHAAEACgAAAAAAAAAIAAIABwAAAAAAAAAAAAIACAAAAAAAAAD//wQACwAAAAAAAAD//wUABwAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer6" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1405210135]
+[node name="TileLayer6" type="TileMapLayer" parent="Layer2/Tiles" unique_id=2004018888]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAAAAPv/CwAAAAAAAAAAAPz/BgAAAAAAAAABAPz/BgAAAAAAAAAAAP//CQAAAAAAAAAIAAIABQAAAAAAAAAAAAIACwAAAAAAAAAAAAMABgAAAAAAAAD//wUABQAAAAAAAAD+/wUACAAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer7" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1164593920]
+[node name="TileLayer7" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1224932467]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAAAAPz/CAAAAAAAAAAIAAIACQAAAAAAAAD//wMACQAAAAAAAAD+/wUACgAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="TileLayer8" type="TileMapLayer" parent="Layer2/Tiles" unique_id=1198101970]
+[node name="TileLayer8" type="TileMapLayer" parent="Layer2/Tiles" unique_id=385176450]
 position = Vector2(45, 30)
 tile_map_data = PackedByteArray("AAAIAAIACgAAAAAAAAA=")
 tile_set = ExtResource("10_x2cs5")
 rendering_quadrant_size = 1
 
-[node name="Life" type="Node2D" parent="Layer2" unique_id=2110718065]
+[node name="Life" type="Node2D" parent="Layer2" unique_id=1599050364]
 
 [node name="Mob0" parent="Layer2/Life" unique_id=1402250387 instance=ExtResource("13_atwhc")]
 position = Vector2(1022, 605)
@@ -591,7 +591,7 @@ foothold_id = 51
 range_left = -604
 range_right = 1414
 
-[node name="Mob1" parent="Layer2/Life" unique_id=1412787376 instance=ExtResource("13_atwhc")]
+[node name="Mob1" parent="Layer2/Life" unique_id=619211092 instance=ExtResource("13_atwhc")]
 position = Vector2(479, 605)
 spawn_id = 1
 spawn_y = 527
@@ -599,7 +599,7 @@ foothold_id = 44
 range_left = -604
 range_right = 1414
 
-[node name="Mob2" parent="Layer2/Life" unique_id=1944843500 instance=ExtResource("13_atwhc")]
+[node name="Mob2" parent="Layer2/Life" unique_id=580368293 instance=ExtResource("13_atwhc")]
 position = Vector2(76, 605)
 spawn_id = 2
 spawn_y = 529
@@ -607,7 +607,7 @@ foothold_id = 40
 range_left = -604
 range_right = 1414
 
-[node name="Mob3" parent="Layer2/Life" unique_id=1919287617 instance=ExtResource("13_atwhc")]
+[node name="Mob3" parent="Layer2/Life" unique_id=1951323006 instance=ExtResource("13_atwhc")]
 position = Vector2(-333, 605)
 spawn_id = 3
 spawn_y = 526
@@ -623,7 +623,7 @@ foothold_id = 52
 range_left = -604
 range_right = 1414
 
-[node name="Mob5" parent="Layer2/Life" unique_id=1161013038 instance=ExtResource("14_gy2rq")]
+[node name="Mob5" parent="Layer2/Life" unique_id=1160052241 instance=ExtResource("14_gy2rq")]
 position = Vector2(1272, 605)
 spawn_id = 5
 spawn_y = 539
@@ -631,7 +631,7 @@ foothold_id = 56
 range_left = -604
 range_right = 1414
 
-[node name="Mob6" parent="Layer2/Life" unique_id=1406860083 instance=ExtResource("14_gy2rq")]
+[node name="Mob6" parent="Layer2/Life" unique_id=601213712 instance=ExtResource("14_gy2rq")]
 position = Vector2(592, 605)
 spawn_id = 6
 spawn_y = 555
@@ -639,7 +639,7 @@ foothold_id = 48
 range_left = -604
 range_right = 1414
 
-[node name="Mob7" parent="Layer2/Life" unique_id=668880698 instance=ExtResource("14_gy2rq")]
+[node name="Mob7" parent="Layer2/Life" unique_id=1757231149 instance=ExtResource("14_gy2rq")]
 position = Vector2(350, 605)
 spawn_id = 7
 spawn_y = 546
@@ -647,7 +647,7 @@ foothold_id = 46
 range_left = -604
 range_right = 1414
 
-[node name="Mob8" parent="Layer2/Life" unique_id=986057213 instance=ExtResource("14_gy2rq")]
+[node name="Mob8" parent="Layer2/Life" unique_id=2071336473 instance=ExtResource("14_gy2rq")]
 position = Vector2(-65, 605)
 spawn_id = 8
 spawn_y = 529
@@ -655,7 +655,7 @@ foothold_id = 39
 range_left = -604
 range_right = 1414
 
-[node name="Mob9" parent="Layer2/Life" unique_id=1782073049 instance=ExtResource("11_lhay8")]
+[node name="Mob9" parent="Layer2/Life" unique_id=563992178 instance=ExtResource("11_lhay8")]
 position = Vector2(-215, 605)
 spawn_id = 9
 spawn_y = 521
@@ -663,7 +663,7 @@ foothold_id = 43
 range_left = -604
 range_right = 1414
 
-[node name="Mob10" parent="Layer2/Life" unique_id=1667209952 instance=ExtResource("11_lhay8")]
+[node name="Mob10" parent="Layer2/Life" unique_id=666583535 instance=ExtResource("11_lhay8")]
 position = Vector2(-487, 605)
 spawn_id = 10
 spawn_y = 519
@@ -671,7 +671,7 @@ foothold_id = 33
 range_left = -604
 range_right = 1414
 
-[node name="Mob11" parent="Layer2/Life" unique_id=455804279 instance=ExtResource("11_lhay8")]
+[node name="Mob11" parent="Layer2/Life" unique_id=1400964561 instance=ExtResource("11_lhay8")]
 position = Vector2(221, 605)
 spawn_id = 11
 spawn_y = 526
@@ -679,7 +679,7 @@ foothold_id = 41
 range_left = -604
 range_right = 1414
 
-[node name="Mob14" parent="Layer2/Life" unique_id=2027464916 instance=ExtResource("11_lhay8")]
+[node name="Mob14" parent="Layer2/Life" unique_id=1271364440 instance=ExtResource("11_lhay8")]
 position = Vector2(-523, 365)
 spawn_id = 14
 spawn_y = 330
@@ -687,7 +687,7 @@ foothold_id = 135
 range_left = -523
 range_right = -206
 
-[node name="Mob15" parent="Layer2/Life" unique_id=2097228154 instance=ExtResource("11_lhay8")]
+[node name="Mob15" parent="Layer2/Life" unique_id=1653206616 instance=ExtResource("11_lhay8")]
 position = Vector2(-507, 125)
 spawn_id = 15
 spawn_y = 80
@@ -695,7 +695,7 @@ foothold_id = 106
 range_left = -514
 range_right = -116
 
-[node name="Mob16" parent="Layer2/Life" unique_id=1001798091 instance=ExtResource("11_lhay8")]
+[node name="Mob16" parent="Layer2/Life" unique_id=865267594 instance=ExtResource("11_lhay8")]
 position = Vector2(-598, -295)
 spawn_id = 16
 spawn_y = -350
@@ -703,7 +703,7 @@ foothold_id = 168
 range_left = -604
 range_right = -206
 
-[node name="Mob17" parent="Layer2/Life" unique_id=1985883539 instance=ExtResource("11_lhay8")]
+[node name="Mob17" parent="Layer2/Life" unique_id=183988588 instance=ExtResource("11_lhay8")]
 position = Vector2(-235, -295)
 spawn_id = 17
 spawn_y = -351
@@ -711,7 +711,7 @@ foothold_id = 163
 range_left = -604
 range_right = -206
 
-[node name="Mob18" parent="Layer2/Life" unique_id=1031214602 instance=ExtResource("11_lhay8")]
+[node name="Mob18" parent="Layer2/Life" unique_id=1358568126 instance=ExtResource("11_lhay8")]
 position = Vector2(408, -475)
 spawn_id = 18
 spawn_y = -533
@@ -719,7 +719,7 @@ foothold_id = 194
 range_left = 386
 range_right = 1144
 
-[node name="Mob19" parent="Layer2/Life" unique_id=505255691 instance=ExtResource("11_lhay8")]
+[node name="Mob19" parent="Layer2/Life" unique_id=354906122 instance=ExtResource("11_lhay8")]
 position = Vector2(747, -475)
 spawn_id = 19
 spawn_y = -530
@@ -735,7 +735,7 @@ foothold_id = 136
 range_left = -514
 range_right = -206
 
-[node name="Mob21" parent="Layer2/Life" unique_id=1558137475 instance=ExtResource("15_oimqt")]
+[node name="Mob21" parent="Layer2/Life" unique_id=1767803791 instance=ExtResource("15_oimqt")]
 position = Vector2(-294, 365)
 spawn_id = 21
 spawn_y = 321
@@ -743,7 +743,7 @@ foothold_id = 141
 range_left = -514
 range_right = -206
 
-[node name="Mob22" parent="Layer2/Life" unique_id=649151632 instance=ExtResource("15_oimqt")]
+[node name="Mob22" parent="Layer2/Life" unique_id=1972974665 instance=ExtResource("15_oimqt")]
 position = Vector2(-395, 125)
 spawn_id = 22
 spawn_y = 81
@@ -751,7 +751,7 @@ foothold_id = 108
 range_left = -514
 range_right = -116
 
-[node name="Mob23" parent="Layer2/Life" unique_id=1444708256 instance=ExtResource("15_oimqt")]
+[node name="Mob23" parent="Layer2/Life" unique_id=1857535136 instance=ExtResource("15_oimqt")]
 position = Vector2(521, -475)
 spawn_id = 23
 spawn_y = -527
@@ -759,7 +759,7 @@ foothold_id = 196
 range_left = 386
 range_right = 1144
 
-[node name="Mob24" parent="Layer2/Life" unique_id=1416312422 instance=ExtResource("15_oimqt")]
+[node name="Mob24" parent="Layer2/Life" unique_id=1460294138 instance=ExtResource("15_oimqt")]
 position = Vector2(1097, -475)
 spawn_id = 24
 spawn_y = -530
@@ -767,7 +767,7 @@ foothold_id = 203
 range_left = 386
 range_right = 1144
 
-[node name="Mob25" parent="Layer2/Life" unique_id=306319467 instance=ExtResource("15_oimqt")]
+[node name="Mob25" parent="Layer2/Life" unique_id=769783246 instance=ExtResource("15_oimqt")]
 position = Vector2(-477, -295)
 spawn_id = 25
 spawn_y = -361
@@ -775,7 +775,7 @@ foothold_id = 170
 range_left = -604
 range_right = -206
 
-[node name="Mob26" parent="Layer2/Life" unique_id=30544620 instance=ExtResource("14_gy2rq")]
+[node name="Mob26" parent="Layer2/Life" unique_id=1658900894 instance=ExtResource("14_gy2rq")]
 position = Vector2(-357, -295)
 spawn_id = 26
 spawn_y = -363
@@ -783,7 +783,7 @@ foothold_id = 166
 range_left = -604
 range_right = -206
 
-[node name="Mob27" parent="Layer2/Life" unique_id=1042160797 instance=ExtResource("14_gy2rq")]
+[node name="Mob27" parent="Layer2/Life" unique_id=1453143240 instance=ExtResource("14_gy2rq")]
 position = Vector2(636, -475)
 spawn_id = 27
 spawn_y = -535
@@ -791,7 +791,7 @@ foothold_id = 197
 range_left = 386
 range_right = 1144
 
-[node name="Mob28" parent="Layer2/Life" unique_id=1383635270 instance=ExtResource("14_gy2rq")]
+[node name="Mob28" parent="Layer2/Life" unique_id=590099293 instance=ExtResource("14_gy2rq")]
 position = Vector2(982, -475)
 spawn_id = 28
 spawn_y = -534
@@ -799,7 +799,7 @@ foothold_id = 201
 range_left = 386
 range_right = 1144
 
-[node name="Mob29" parent="Layer2/Life" unique_id=1284252099 instance=ExtResource("14_gy2rq")]
+[node name="Mob29" parent="Layer2/Life" unique_id=1321463574 instance=ExtResource("14_gy2rq")]
 position = Vector2(263, 5)
 spawn_id = 29
 spawn_y = -21
@@ -807,7 +807,7 @@ foothold_id = 88
 range_left = 206
 range_right = 604
 
-[node name="Mob30" parent="Layer2/Life" unique_id=216582409 instance=ExtResource("14_gy2rq")]
+[node name="Mob30" parent="Layer2/Life" unique_id=1871178524 instance=ExtResource("14_gy2rq")]
 position = Vector2(-268, 125)
 spawn_id = 30
 spawn_y = 78
@@ -815,7 +815,7 @@ foothold_id = 109
 range_left = -514
 range_right = -116
 
-[node name="Mob31" parent="Layer2/Life" unique_id=1037967148 instance=ExtResource("12_f3s40")]
+[node name="Mob31" parent="Layer2/Life" unique_id=1735546259 instance=ExtResource("12_f3s40")]
 position = Vector2(-126, 125)
 spawn_id = 31
 spawn_y = 80
@@ -823,7 +823,7 @@ foothold_id = 110
 range_left = -514
 range_right = -116
 
-[node name="Mob32" parent="Layer2/Life" unique_id=1683697967 instance=ExtResource("12_f3s40")]
+[node name="Mob32" parent="Layer2/Life" unique_id=377464738 instance=ExtResource("12_f3s40")]
 position = Vector2(448, 5)
 spawn_id = 32
 spawn_y = -39
@@ -831,7 +831,7 @@ foothold_id = 94
 range_left = 206
 range_right = 604
 
-[node name="Mob33" parent="Layer2/Life" unique_id=1216420507 instance=ExtResource("12_f3s40")]
+[node name="Mob33" parent="Layer2/Life" unique_id=347484739 instance=ExtResource("12_f3s40")]
 position = Vector2(862, -475)
 spawn_id = 33
 spawn_y = -527
@@ -839,7 +839,7 @@ foothold_id = 202
 range_left = 386
 range_right = 1144
 
-[node name="Mob36" parent="Layer2/Life" unique_id=1828771765 instance=ExtResource("11_lhay8")]
+[node name="Mob36" parent="Layer2/Life" unique_id=277808265 instance=ExtResource("11_lhay8")]
 position = Vector2(-53, -535)
 spawn_id = 36
 spawn_y = -579
@@ -847,7 +847,7 @@ foothold_id = 220
 range_left = -244
 range_right = 64
 
-[node name="Mob37" parent="Layer2/Life" unique_id=1226343515 instance=ExtResource("14_gy2rq")]
+[node name="Mob37" parent="Layer2/Life" unique_id=1148325928 instance=ExtResource("14_gy2rq")]
 position = Vector2(-188, -535)
 spawn_id = 37
 spawn_y = -583
@@ -855,7 +855,7 @@ foothold_id = 218
 range_left = -244
 range_right = 64
 
-[node name="Mob38" parent="Layer2/Life" unique_id=982511701 instance=ExtResource("15_oimqt")]
+[node name="Mob38" parent="Layer2/Life" unique_id=1490701422 instance=ExtResource("15_oimqt")]
 position = Vector2(50, -535)
 spawn_id = 38
 spawn_y = -573
@@ -863,7 +863,7 @@ foothold_id = 221
 range_left = -244
 range_right = 64
 
-[node name="Mob39" parent="Layer2/Life" unique_id=682173764 instance=ExtResource("14_gy2rq")]
+[node name="Mob39" parent="Layer2/Life" unique_id=539181740 instance=ExtResource("14_gy2rq")]
 position = Vector2(576, 5)
 spawn_id = 39
 spawn_y = -42
@@ -871,12 +871,12 @@ foothold_id = 90
 range_left = 206
 range_right = 604
 
-[node name="Layer3" type="Node2D" parent="." unique_id=1184330445]
+[node name="Layer3" type="Node2D" parent="." unique_id=1457212621]
 script = ExtResource("8_c0ah6")
 
-[node name="Objects" type="Node2D" parent="Layer3" unique_id=1346996313]
+[node name="Objects" type="Node2D" parent="Layer3" unique_id=1108668668]
 
-[node name="Object0" type="Sprite2D" parent="Layer3/Objects" unique_id=15099723]
+[node name="Object0" type="Sprite2D" parent="Layer3/Objects" unique_id=1766273350]
 position = Vector2(-406, 366)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -884,7 +884,7 @@ animation_path = "rope/0/0"
 z = 3
 z_m = 12
 
-[node name="Object1" type="Sprite2D" parent="Layer3/Objects" unique_id=1913372064]
+[node name="Object1" type="Sprite2D" parent="Layer3/Objects" unique_id=1939161934]
 position = Vector2(-406, 451)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -892,7 +892,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 8
 
-[node name="Object2" type="Sprite2D" parent="Layer3/Objects" unique_id=205326115]
+[node name="Object2" type="Sprite2D" parent="Layer3/Objects" unique_id=515638755]
 position = Vector2(-406, 526)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -900,7 +900,7 @@ animation_path = "rope/0/2"
 z = 3
 z_m = 5
 
-[node name="Object3" type="Sprite2D" parent="Layer3/Objects" unique_id=1728247712]
+[node name="Object3" type="Sprite2D" parent="Layer3/Objects" unique_id=1076913735]
 position = Vector2(853, 126)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -908,7 +908,7 @@ animation_path = "rope/0/0"
 z = 3
 z_m = 23
 
-[node name="Object4" type="Sprite2D" parent="Layer3/Objects" unique_id=2061294486]
+[node name="Object4" type="Sprite2D" parent="Layer3/Objects" unique_id=1729821232]
 position = Vector2(853, 211)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -916,7 +916,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 17
 
-[node name="Object5" type="Sprite2D" parent="Layer3/Objects" unique_id=408335195]
+[node name="Object5" type="Sprite2D" parent="Layer3/Objects" unique_id=565813549]
 position = Vector2(853, 286)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -924,7 +924,7 @@ animation_path = "rope/0/1"
 z = 3
 z_m = 15
 
-[node name="Object6" type="Sprite2D" parent="Layer3/Objects" unique_id=1655914458]
+[node name="Object6" type="Sprite2D" parent="Layer3/Objects" unique_id=341025827]
 position = Vector2(853, 316)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -932,7 +932,7 @@ animation_path = "rope/0/2"
 z = 3
 z_m = 14
 
-[node name="Object7" type="Sprite2D" parent="Layer3/Objects" unique_id=1792744632]
+[node name="Object7" type="Sprite2D" parent="Layer3/Objects" unique_id=2051600716]
 position = Vector2(981, -435)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -940,7 +940,7 @@ animation_path = "rope/0/0"
 z = 3
 z_m = 52
 
-[node name="Object8" type="Sprite2D" parent="Layer3/Objects" unique_id=2079328869]
+[node name="Object8" type="Sprite2D" parent="Layer3/Objects" unique_id=1304536014]
 position = Vector2(981, -350)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -948,7 +948,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 46
 
-[node name="Object9" type="Sprite2D" parent="Layer3/Objects" unique_id=287704460]
+[node name="Object9" type="Sprite2D" parent="Layer3/Objects" unique_id=1871434117]
 position = Vector2(981, -230)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -956,7 +956,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 38
 
-[node name="Object10" type="Sprite2D" parent="Layer3/Objects" unique_id=69919389]
+[node name="Object10" type="Sprite2D" parent="Layer3/Objects" unique_id=1248168929]
 position = Vector2(981, -155)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -964,7 +964,7 @@ animation_path = "rope/0/2"
 z = 3
 z_m = 36
 
-[node name="Object11" type="Sprite2D" parent="Layer3/Objects" unique_id=215899848]
+[node name="Object11" type="Sprite2D" parent="Layer3/Objects" unique_id=572205869]
 position = Vector2(890, -430)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -972,7 +972,7 @@ animation_path = "rope/0/0"
 z = 3
 z_m = 51
 
-[node name="Object12" type="Sprite2D" parent="Layer3/Objects" unique_id=1930871121]
+[node name="Object12" type="Sprite2D" parent="Layer3/Objects" unique_id=1784062835]
 position = Vector2(890, -345)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -980,7 +980,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 37
 
-[node name="Object13" type="Sprite2D" parent="Layer3/Objects" unique_id=770793440]
+[node name="Object13" type="Sprite2D" parent="Layer3/Objects" unique_id=107984327]
 position = Vector2(890, -226)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -988,7 +988,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 37
 
-[node name="Object14" type="Sprite2D" parent="Layer3/Objects" unique_id=1742064126]
+[node name="Object14" type="Sprite2D" parent="Layer3/Objects" unique_id=2027769974]
 position = Vector2(890, -151)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -996,7 +996,7 @@ animation_path = "rope/0/2"
 z = 3
 z_m = 35
 
-[node name="Object15" type="Sprite2D" parent="Layer3/Objects" unique_id=188780404]
+[node name="Object15" type="Sprite2D" parent="Layer3/Objects" unique_id=1916934220]
 position = Vector2(811, -474)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -1004,7 +1004,7 @@ animation_path = "rope/0/0"
 z = 3
 z_m = 55
 
-[node name="Object16" type="Sprite2D" parent="Layer3/Objects" unique_id=1387285215]
+[node name="Object16" type="Sprite2D" parent="Layer3/Objects" unique_id=1926231835]
 position = Vector2(811, -389)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -1012,7 +1012,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 48
 
-[node name="Object17" type="Sprite2D" parent="Layer3/Objects" unique_id=1650201617]
+[node name="Object17" type="Sprite2D" parent="Layer3/Objects" unique_id=560427976]
 position = Vector2(811, -269)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -1020,7 +1020,7 @@ animation_path = "rope/0/3"
 z = 3
 z_m = 43
 
-[node name="Object18" type="Sprite2D" parent="Layer3/Objects" unique_id=178641723]
+[node name="Object18" type="Sprite2D" parent="Layer3/Objects" unique_id=1036075334]
 position = Vector2(811, -194)
 script = ExtResource("9_epf0t")
 object_set_name = "obj_connect"
@@ -1028,78 +1028,78 @@ animation_path = "rope/0/2"
 z = 3
 z_m = 39
 
-[node name="Tiles" type="Node2D" parent="Layer3" unique_id=1962887541]
+[node name="Tiles" type="Node2D" parent="Layer3" unique_id=1416977895]
 
-[node name="Life" type="Node2D" parent="Layer3" unique_id=1684421020]
+[node name="Life" type="Node2D" parent="Layer3" unique_id=419477763]
 
-[node name="Layer4" type="Node2D" parent="." unique_id=1943074973]
+[node name="Layer4" type="Node2D" parent="." unique_id=1132029862]
 script = ExtResource("8_c0ah6")
 
-[node name="Objects" type="Node2D" parent="Layer4" unique_id=1259087607]
+[node name="Objects" type="Node2D" parent="Layer4" unique_id=1253931037]
 
-[node name="Tiles" type="Node2D" parent="Layer4" unique_id=1594534904]
+[node name="Tiles" type="Node2D" parent="Layer4" unique_id=1833019885]
 
-[node name="Life" type="Node2D" parent="Layer4" unique_id=1981117655]
+[node name="Life" type="Node2D" parent="Layer4" unique_id=738179286]
 
-[node name="Layer5" type="Node2D" parent="." unique_id=675971445]
+[node name="Layer5" type="Node2D" parent="." unique_id=1990375085]
 script = ExtResource("8_c0ah6")
 
-[node name="Objects" type="Node2D" parent="Layer5" unique_id=420387083]
+[node name="Objects" type="Node2D" parent="Layer5" unique_id=1858062045]
 
-[node name="Tiles" type="Node2D" parent="Layer5" unique_id=849263995]
+[node name="Tiles" type="Node2D" parent="Layer5" unique_id=1165579965]
 
-[node name="Life" type="Node2D" parent="Layer5" unique_id=317949446]
+[node name="Life" type="Node2D" parent="Layer5" unique_id=1504979194]
 
-[node name="Layer6" type="Node2D" parent="." unique_id=817763905]
+[node name="Layer6" type="Node2D" parent="." unique_id=1993346906]
 script = ExtResource("8_c0ah6")
 
-[node name="Objects" type="Node2D" parent="Layer6" unique_id=1026899701]
+[node name="Objects" type="Node2D" parent="Layer6" unique_id=79536491]
 
-[node name="Tiles" type="Node2D" parent="Layer6" unique_id=1705404544]
+[node name="Tiles" type="Node2D" parent="Layer6" unique_id=1663340054]
 
-[node name="Life" type="Node2D" parent="Layer6" unique_id=1125446807]
+[node name="Life" type="Node2D" parent="Layer6" unique_id=1479025037]
 
-[node name="Layer7" type="Node2D" parent="." unique_id=1510755017]
+[node name="Layer7" type="Node2D" parent="." unique_id=1586656397]
 script = ExtResource("8_c0ah6")
 
-[node name="Objects" type="Node2D" parent="Layer7" unique_id=35205901]
+[node name="Objects" type="Node2D" parent="Layer7" unique_id=330335455]
 
-[node name="Tiles" type="Node2D" parent="Layer7" unique_id=303190269]
+[node name="Tiles" type="Node2D" parent="Layer7" unique_id=356643493]
 
-[node name="Life" type="Node2D" parent="Layer7" unique_id=1659902508]
+[node name="Life" type="Node2D" parent="Layer7" unique_id=2012676061]
 
-[node name="Portals" type="Node2D" parent="." unique_id=450501319]
+[node name="Portals" type="Node2D" parent="." unique_id=176410624]
 
-[node name="Portal0" type="Sprite2D" parent="Portals" unique_id=1256613000]
+[node name="Portal0" type="Sprite2D" parent="Portals" unique_id=1711231293]
 position = Vector2(947, -165)
 script = ExtResource("16_mlpjp")
 portal_name = "sp"
 
-[node name="Portal1" type="Sprite2D" parent="Portals" unique_id=1804571438]
+[node name="Portal1" type="Sprite2D" parent="Portals" unique_id=1460115803]
 position = Vector2(1011, -158)
 script = ExtResource("16_mlpjp")
 id = 1
 portal_name = "sp"
 
-[node name="Portal2" type="Sprite2D" parent="Portals" unique_id=378121000]
+[node name="Portal2" type="Sprite2D" parent="Portals" unique_id=1668832969]
 position = Vector2(1077, -168)
 script = ExtResource("16_mlpjp")
 id = 2
 portal_name = "sp"
 
-[node name="Portal3" type="Sprite2D" parent="Portals" unique_id=405990068]
+[node name="Portal3" type="Sprite2D" parent="Portals" unique_id=1717336778]
 position = Vector2(1232, -174)
 script = ExtResource("16_mlpjp")
 id = 3
 portal_name = "sp"
 
-[node name="Portal4" type="Sprite2D" parent="Portals" unique_id=854583809]
+[node name="Portal4" type="Sprite2D" parent="Portals" unique_id=1507284646]
 position = Vector2(1280, -171)
 script = ExtResource("16_mlpjp")
 id = 4
 portal_name = "sp"
 
-[node name="Portal5" type="Sprite2D" parent="Portals" unique_id=734207268]
+[node name="Portal5" type="Sprite2D" parent="Portals" unique_id=1903521751]
 position = Vector2(1153, -56)
 script = ExtResource("16_mlpjp")
 id = 5
@@ -1108,11 +1108,11 @@ type = 2
 target_map = 1000
 target_portal_name = "in00"
 
-[node name="Foregrounds" type="Node2D" parent="." unique_id=694256428]
+[node name="Foregrounds" type="Node2D" parent="." unique_id=1498182500]
 
-[node name="Footholds" type="Node2D" parent="." unique_id=713086123]
+[node name="Footholds" type="Node2D" parent="." unique_id=1647051846]
 
-[node name="Foothold1" type="Node2D" parent="Footholds" unique_id=1278391036]
+[node name="Foothold1" type="Node2D" parent="Footholds" unique_id=1055596100]
 position = Vector2(1434, 510)
 script = ExtResource("17_ja7ys")
 id = 1
@@ -1121,7 +1121,7 @@ end = Vector2i(0, 60)
 prev_id = 27
 next_id = 26
 
-[node name="Foothold2" type="Node2D" parent="Footholds" unique_id=348499943]
+[node name="Foothold2" type="Node2D" parent="Footholds" unique_id=756424530]
 position = Vector2(906, 390)
 script = ExtResource("17_ja7ys")
 id = 2
@@ -1130,7 +1130,7 @@ end = Vector2i(0, -25)
 prev_id = 11
 next_id = 3
 
-[node name="Foothold3" type="Node2D" parent="Footholds" unique_id=1319907050]
+[node name="Foothold3" type="Node2D" parent="Footholds" unique_id=1442143505]
 position = Vector2(906, 365)
 script = ExtResource("17_ja7ys")
 id = 3
@@ -1139,7 +1139,7 @@ end = Vector2i(78, 0)
 prev_id = 2
 next_id = 4
 
-[node name="Foothold4" type="Node2D" parent="Footholds" unique_id=132190111]
+[node name="Foothold4" type="Node2D" parent="Footholds" unique_id=2108717401]
 position = Vector2(984, 365)
 script = ExtResource("17_ja7ys")
 id = 4
@@ -1148,7 +1148,7 @@ end = Vector2i(51, 0)
 prev_id = 3
 next_id = 5
 
-[node name="Foothold5" type="Node2D" parent="Footholds" unique_id=371168422]
+[node name="Foothold5" type="Node2D" parent="Footholds" unique_id=1364375631]
 position = Vector2(1035, 365)
 script = ExtResource("17_ja7ys")
 id = 5
@@ -1157,7 +1157,7 @@ end = Vector2i(90, 0)
 prev_id = 4
 next_id = 6
 
-[node name="Foothold6" type="Node2D" parent="Footholds" unique_id=339620294]
+[node name="Foothold6" type="Node2D" parent="Footholds" unique_id=1089886638]
 position = Vector2(1125, 365)
 script = ExtResource("17_ja7ys")
 id = 6
@@ -1166,7 +1166,7 @@ end = Vector2i(90, 0)
 prev_id = 5
 next_id = 7
 
-[node name="Foothold7" type="Node2D" parent="Footholds" unique_id=2127309904]
+[node name="Foothold7" type="Node2D" parent="Footholds" unique_id=1436269916]
 position = Vector2(1215, 365)
 script = ExtResource("17_ja7ys")
 id = 7
@@ -1175,7 +1175,7 @@ end = Vector2i(90, 0)
 prev_id = 6
 next_id = 21
 
-[node name="Foothold8" type="Node2D" parent="Footholds" unique_id=2066273815]
+[node name="Foothold8" type="Node2D" parent="Footholds" unique_id=1894503958]
 position = Vector2(816, 450)
 script = ExtResource("17_ja7ys")
 id = 8
@@ -1184,7 +1184,7 @@ end = Vector2i(0, -25)
 prev_id = 15
 next_id = 9
 
-[node name="Foothold9" type="Node2D" parent="Footholds" unique_id=583570039]
+[node name="Foothold9" type="Node2D" parent="Footholds" unique_id=664856284]
 position = Vector2(816, 425)
 script = ExtResource("17_ja7ys")
 id = 9
@@ -1193,7 +1193,7 @@ end = Vector2i(78, 0)
 prev_id = 8
 next_id = 10
 
-[node name="Foothold10" type="Node2D" parent="Footholds" unique_id=1055291370]
+[node name="Foothold10" type="Node2D" parent="Footholds" unique_id=1677941959]
 position = Vector2(894, 425)
 script = ExtResource("17_ja7ys")
 id = 10
@@ -1202,7 +1202,7 @@ end = Vector2i(12, 0)
 prev_id = 9
 next_id = 11
 
-[node name="Foothold11" type="Node2D" parent="Footholds" unique_id=1568484279]
+[node name="Foothold11" type="Node2D" parent="Footholds" unique_id=82233728]
 position = Vector2(906, 425)
 script = ExtResource("17_ja7ys")
 id = 11
@@ -1211,7 +1211,7 @@ end = Vector2i(0, -35)
 prev_id = 10
 next_id = 2
 
-[node name="Foothold12" type="Node2D" parent="Footholds" unique_id=912499778]
+[node name="Foothold12" type="Node2D" parent="Footholds" unique_id=398181878]
 position = Vector2(726, 510)
 script = ExtResource("17_ja7ys")
 id = 12
@@ -1220,7 +1220,7 @@ end = Vector2i(0, -25)
 prev_id = 19
 next_id = 13
 
-[node name="Foothold13" type="Node2D" parent="Footholds" unique_id=591063699]
+[node name="Foothold13" type="Node2D" parent="Footholds" unique_id=1933404724]
 position = Vector2(726, 485)
 script = ExtResource("17_ja7ys")
 id = 13
@@ -1229,7 +1229,7 @@ end = Vector2i(78, 0)
 prev_id = 12
 next_id = 14
 
-[node name="Foothold14" type="Node2D" parent="Footholds" unique_id=1797369596]
+[node name="Foothold14" type="Node2D" parent="Footholds" unique_id=1962025859]
 position = Vector2(804, 485)
 script = ExtResource("17_ja7ys")
 id = 14
@@ -1238,7 +1238,7 @@ end = Vector2i(12, 0)
 prev_id = 13
 next_id = 15
 
-[node name="Foothold15" type="Node2D" parent="Footholds" unique_id=92539785]
+[node name="Foothold15" type="Node2D" parent="Footholds" unique_id=2071277705]
 position = Vector2(816, 485)
 script = ExtResource("17_ja7ys")
 id = 15
@@ -1247,7 +1247,7 @@ end = Vector2i(0, -35)
 prev_id = 14
 next_id = 8
 
-[node name="Foothold16" type="Node2D" parent="Footholds" unique_id=1589095685]
+[node name="Foothold16" type="Node2D" parent="Footholds" unique_id=940904720]
 position = Vector2(636, 570)
 script = ExtResource("17_ja7ys")
 id = 16
@@ -1256,7 +1256,7 @@ end = Vector2i(0, -25)
 prev_id = 20
 next_id = 17
 
-[node name="Foothold17" type="Node2D" parent="Footholds" unique_id=1502624810]
+[node name="Foothold17" type="Node2D" parent="Footholds" unique_id=717337464]
 position = Vector2(636, 545)
 script = ExtResource("17_ja7ys")
 id = 17
@@ -1265,7 +1265,7 @@ end = Vector2i(78, 0)
 prev_id = 16
 next_id = 18
 
-[node name="Foothold18" type="Node2D" parent="Footholds" unique_id=1522151896]
+[node name="Foothold18" type="Node2D" parent="Footholds" unique_id=1104744447]
 position = Vector2(714, 545)
 script = ExtResource("17_ja7ys")
 id = 18
@@ -1274,7 +1274,7 @@ end = Vector2i(12, 0)
 prev_id = 17
 next_id = 19
 
-[node name="Foothold19" type="Node2D" parent="Footholds" unique_id=1720111579]
+[node name="Foothold19" type="Node2D" parent="Footholds" unique_id=482250279]
 position = Vector2(726, 545)
 script = ExtResource("17_ja7ys")
 id = 19
@@ -1283,7 +1283,7 @@ end = Vector2i(0, -35)
 prev_id = 18
 next_id = 12
 
-[node name="Foothold20" type="Node2D" parent="Footholds" unique_id=1775036753]
+[node name="Foothold20" type="Node2D" parent="Footholds" unique_id=209997933]
 position = Vector2(636, 630)
 script = ExtResource("17_ja7ys")
 id = 20
@@ -1291,7 +1291,7 @@ group = 4
 end = Vector2i(0, -60)
 next_id = 16
 
-[node name="Foothold21" type="Node2D" parent="Footholds" unique_id=1977091609]
+[node name="Foothold21" type="Node2D" parent="Footholds" unique_id=353364107]
 position = Vector2(1305, 365)
 script = ExtResource("17_ja7ys")
 id = 21
@@ -1300,7 +1300,7 @@ end = Vector2i(51, 0)
 prev_id = 7
 next_id = 22
 
-[node name="Foothold22" type="Node2D" parent="Footholds" unique_id=173305733]
+[node name="Foothold22" type="Node2D" parent="Footholds" unique_id=569143727]
 position = Vector2(1356, 365)
 script = ExtResource("17_ja7ys")
 id = 22
@@ -1309,7 +1309,7 @@ end = Vector2i(39, 0)
 prev_id = 21
 next_id = 23
 
-[node name="Foothold23" type="Node2D" parent="Footholds" unique_id=2071095678]
+[node name="Foothold23" type="Node2D" parent="Footholds" unique_id=1422810539]
 position = Vector2(1395, 365)
 script = ExtResource("17_ja7ys")
 id = 23
@@ -1318,7 +1318,7 @@ end = Vector2i(39, 0)
 prev_id = 22
 next_id = 24
 
-[node name="Foothold24" type="Node2D" parent="Footholds" unique_id=2139552141]
+[node name="Foothold24" type="Node2D" parent="Footholds" unique_id=1257359017]
 position = Vector2(1434, 365)
 script = ExtResource("17_ja7ys")
 id = 24
@@ -1327,7 +1327,7 @@ end = Vector2i(0, 25)
 prev_id = 23
 next_id = 25
 
-[node name="Foothold25" type="Node2D" parent="Footholds" unique_id=1285341929]
+[node name="Foothold25" type="Node2D" parent="Footholds" unique_id=1176306706]
 position = Vector2(1434, 390)
 script = ExtResource("17_ja7ys")
 id = 25
@@ -1336,7 +1336,7 @@ end = Vector2i(0, 60)
 prev_id = 24
 next_id = 27
 
-[node name="Foothold26" type="Node2D" parent="Footholds" unique_id=972763899]
+[node name="Foothold26" type="Node2D" parent="Footholds" unique_id=1007903414]
 position = Vector2(1434, 570)
 script = ExtResource("17_ja7ys")
 id = 26
@@ -1345,7 +1345,7 @@ end = Vector2i(0, 35)
 prev_id = 1
 next_id = 30
 
-[node name="Foothold27" type="Node2D" parent="Footholds" unique_id=1148881992]
+[node name="Foothold27" type="Node2D" parent="Footholds" unique_id=1713787322]
 position = Vector2(1434, 450)
 script = ExtResource("17_ja7ys")
 id = 27
@@ -1354,7 +1354,7 @@ end = Vector2i(0, 60)
 prev_id = 25
 next_id = 1
 
-[node name="Foothold28" type="Node2D" parent="Footholds" unique_id=840266459]
+[node name="Foothold28" type="Node2D" parent="Footholds" unique_id=1848913715]
 position = Vector2(1356, 630)
 script = ExtResource("17_ja7ys")
 id = 28
@@ -1362,7 +1362,7 @@ group = 4
 end = Vector2i(0, -25)
 next_id = 29
 
-[node name="Foothold29" type="Node2D" parent="Footholds" unique_id=672138367]
+[node name="Foothold29" type="Node2D" parent="Footholds" unique_id=813624523]
 position = Vector2(1356, 605)
 script = ExtResource("17_ja7ys")
 id = 29
@@ -1371,7 +1371,7 @@ end = Vector2i(78, 0)
 prev_id = 28
 next_id = 30
 
-[node name="Foothold30" type="Node2D" parent="Footholds" unique_id=2126041619]
+[node name="Foothold30" type="Node2D" parent="Footholds" unique_id=287387702]
 position = Vector2(1434, 605)
 script = ExtResource("17_ja7ys")
 id = 30
@@ -1379,7 +1379,7 @@ group = 4
 end = Vector2i(0, 25)
 prev_id = 26
 
-[node name="Foothold31" type="Node2D" parent="Footholds" unique_id=168592827]
+[node name="Foothold31" type="Node2D" parent="Footholds" unique_id=1965150133]
 position = Vector2(-405, 605)
 script = ExtResource("17_ja7ys")
 id = 31
@@ -1388,7 +1388,7 @@ end = Vector2i(90, 0)
 prev_id = 33
 next_id = 34
 
-[node name="Foothold32" type="Node2D" parent="Footholds" unique_id=591630605]
+[node name="Foothold32" type="Node2D" parent="Footholds" unique_id=1709589546]
 position = Vector2(-585, 605)
 script = ExtResource("17_ja7ys")
 id = 32
@@ -1397,7 +1397,7 @@ end = Vector2i(39, 0)
 prev_id = 62
 next_id = 63
 
-[node name="Foothold33" type="Node2D" parent="Footholds" unique_id=433006341]
+[node name="Foothold33" type="Node2D" parent="Footholds" unique_id=2005498688]
 position = Vector2(-495, 605)
 script = ExtResource("17_ja7ys")
 id = 33
@@ -1406,7 +1406,7 @@ end = Vector2i(90, 0)
 prev_id = 63
 next_id = 31
 
-[node name="Foothold34" type="Node2D" parent="Footholds" unique_id=1768618130]
+[node name="Foothold34" type="Node2D" parent="Footholds" unique_id=1057683411]
 position = Vector2(-315, 605)
 script = ExtResource("17_ja7ys")
 id = 34
@@ -1415,7 +1415,7 @@ end = Vector2i(90, 0)
 prev_id = 31
 next_id = 43
 
-[node name="Foothold35" type="Node2D" parent="Footholds" unique_id=123041287]
+[node name="Foothold35" type="Node2D" parent="Footholds" unique_id=1474405611]
 position = Vector2(1434, 870)
 script = ExtResource("17_ja7ys")
 id = 35
@@ -1423,7 +1423,7 @@ layer = 2
 end = Vector2i(0, 60)
 prev_id = 36
 
-[node name="Foothold36" type="Node2D" parent="Footholds" unique_id=803963031]
+[node name="Foothold36" type="Node2D" parent="Footholds" unique_id=1053461447]
 position = Vector2(1434, 810)
 script = ExtResource("17_ja7ys")
 id = 36
@@ -1432,7 +1432,7 @@ end = Vector2i(0, 60)
 prev_id = 58
 next_id = 35
 
-[node name="Foothold37" type="Node2D" parent="Footholds" unique_id=1002317439]
+[node name="Foothold37" type="Node2D" parent="Footholds" unique_id=1749262211]
 position = Vector2(1356, 605)
 script = ExtResource("17_ja7ys")
 id = 37
@@ -1441,7 +1441,7 @@ end = Vector2i(78, 0)
 prev_id = 59
 next_id = 38
 
-[node name="Foothold38" type="Node2D" parent="Footholds" unique_id=1839238448]
+[node name="Foothold38" type="Node2D" parent="Footholds" unique_id=843895787]
 position = Vector2(1434, 605)
 script = ExtResource("17_ja7ys")
 id = 38
@@ -1450,7 +1450,7 @@ end = Vector2i(0, 25)
 prev_id = 37
 next_id = 55
 
-[node name="Foothold39" type="Node2D" parent="Footholds" unique_id=956083625]
+[node name="Foothold39" type="Node2D" parent="Footholds" unique_id=724318676]
 position = Vector2(-135, 605)
 script = ExtResource("17_ja7ys")
 id = 39
@@ -1459,7 +1459,7 @@ end = Vector2i(90, 0)
 prev_id = 43
 next_id = 45
 
-[node name="Foothold40" type="Node2D" parent="Footholds" unique_id=160803043]
+[node name="Foothold40" type="Node2D" parent="Footholds" unique_id=2059392217]
 position = Vector2(45, 605)
 script = ExtResource("17_ja7ys")
 id = 40
@@ -1468,7 +1468,7 @@ end = Vector2i(90, 0)
 prev_id = 45
 next_id = 41
 
-[node name="Foothold41" type="Node2D" parent="Footholds" unique_id=671827515]
+[node name="Foothold41" type="Node2D" parent="Footholds" unique_id=935574641]
 position = Vector2(135, 605)
 script = ExtResource("17_ja7ys")
 id = 41
@@ -1477,7 +1477,7 @@ end = Vector2i(90, 0)
 prev_id = 40
 next_id = 42
 
-[node name="Foothold42" type="Node2D" parent="Footholds" unique_id=325442436]
+[node name="Foothold42" type="Node2D" parent="Footholds" unique_id=1119501537]
 position = Vector2(225, 605)
 script = ExtResource("17_ja7ys")
 id = 42
@@ -1486,7 +1486,7 @@ end = Vector2i(90, 0)
 prev_id = 41
 next_id = 46
 
-[node name="Foothold43" type="Node2D" parent="Footholds" unique_id=701917828]
+[node name="Foothold43" type="Node2D" parent="Footholds" unique_id=1058697759]
 position = Vector2(-225, 605)
 script = ExtResource("17_ja7ys")
 id = 43
@@ -1495,7 +1495,7 @@ end = Vector2i(90, 0)
 prev_id = 34
 next_id = 39
 
-[node name="Foothold44" type="Node2D" parent="Footholds" unique_id=1502775725]
+[node name="Foothold44" type="Node2D" parent="Footholds" unique_id=1612863134]
 position = Vector2(405, 605)
 script = ExtResource("17_ja7ys")
 id = 44
@@ -1504,7 +1504,7 @@ end = Vector2i(90, 0)
 prev_id = 46
 next_id = 47
 
-[node name="Foothold45" type="Node2D" parent="Footholds" unique_id=1769561481]
+[node name="Foothold45" type="Node2D" parent="Footholds" unique_id=1693774119]
 position = Vector2(-45, 605)
 script = ExtResource("17_ja7ys")
 id = 45
@@ -1513,7 +1513,7 @@ end = Vector2i(90, 0)
 prev_id = 39
 next_id = 40
 
-[node name="Foothold46" type="Node2D" parent="Footholds" unique_id=917705597]
+[node name="Foothold46" type="Node2D" parent="Footholds" unique_id=957960723]
 position = Vector2(315, 605)
 script = ExtResource("17_ja7ys")
 id = 46
@@ -1522,7 +1522,7 @@ end = Vector2i(90, 0)
 prev_id = 42
 next_id = 44
 
-[node name="Foothold47" type="Node2D" parent="Footholds" unique_id=794711531]
+[node name="Foothold47" type="Node2D" parent="Footholds" unique_id=1202179437]
 position = Vector2(495, 605)
 script = ExtResource("17_ja7ys")
 id = 47
@@ -1531,7 +1531,7 @@ end = Vector2i(90, 0)
 prev_id = 44
 next_id = 48
 
-[node name="Foothold48" type="Node2D" parent="Footholds" unique_id=1112715272]
+[node name="Foothold48" type="Node2D" parent="Footholds" unique_id=2115074198]
 position = Vector2(585, 605)
 script = ExtResource("17_ja7ys")
 id = 48
@@ -1540,7 +1540,7 @@ end = Vector2i(90, 0)
 prev_id = 47
 next_id = 49
 
-[node name="Foothold49" type="Node2D" parent="Footholds" unique_id=2122931160]
+[node name="Foothold49" type="Node2D" parent="Footholds" unique_id=181878436]
 position = Vector2(675, 605)
 script = ExtResource("17_ja7ys")
 id = 49
@@ -1549,7 +1549,7 @@ end = Vector2i(90, 0)
 prev_id = 48
 next_id = 52
 
-[node name="Foothold50" type="Node2D" parent="Footholds" unique_id=2054323011]
+[node name="Foothold50" type="Node2D" parent="Footholds" unique_id=40739047]
 position = Vector2(855, 605)
 script = ExtResource("17_ja7ys")
 id = 50
@@ -1558,7 +1558,7 @@ end = Vector2i(90, 0)
 prev_id = 52
 next_id = 51
 
-[node name="Foothold51" type="Node2D" parent="Footholds" unique_id=1374383267]
+[node name="Foothold51" type="Node2D" parent="Footholds" unique_id=1902336841]
 position = Vector2(945, 605)
 script = ExtResource("17_ja7ys")
 id = 51
@@ -1567,7 +1567,7 @@ end = Vector2i(90, 0)
 prev_id = 50
 next_id = 53
 
-[node name="Foothold52" type="Node2D" parent="Footholds" unique_id=743713452]
+[node name="Foothold52" type="Node2D" parent="Footholds" unique_id=2145696276]
 position = Vector2(765, 605)
 script = ExtResource("17_ja7ys")
 id = 52
@@ -1576,7 +1576,7 @@ end = Vector2i(90, 0)
 prev_id = 49
 next_id = 50
 
-[node name="Foothold53" type="Node2D" parent="Footholds" unique_id=843381949]
+[node name="Foothold53" type="Node2D" parent="Footholds" unique_id=1242134516]
 position = Vector2(1035, 605)
 script = ExtResource("17_ja7ys")
 id = 53
@@ -1585,7 +1585,7 @@ end = Vector2i(90, 0)
 prev_id = 51
 next_id = 54
 
-[node name="Foothold54" type="Node2D" parent="Footholds" unique_id=1019114930]
+[node name="Foothold54" type="Node2D" parent="Footholds" unique_id=1062008782]
 position = Vector2(1125, 605)
 script = ExtResource("17_ja7ys")
 id = 54
@@ -1594,7 +1594,7 @@ end = Vector2i(90, 0)
 prev_id = 53
 next_id = 56
 
-[node name="Foothold55" type="Node2D" parent="Footholds" unique_id=1613287032]
+[node name="Foothold55" type="Node2D" parent="Footholds" unique_id=1948432608]
 position = Vector2(1434, 630)
 script = ExtResource("17_ja7ys")
 id = 55
@@ -1603,7 +1603,7 @@ end = Vector2i(0, 60)
 prev_id = 38
 next_id = 57
 
-[node name="Foothold56" type="Node2D" parent="Footholds" unique_id=463526213]
+[node name="Foothold56" type="Node2D" parent="Footholds" unique_id=1668430937]
 position = Vector2(1215, 605)
 script = ExtResource("17_ja7ys")
 id = 56
@@ -1612,7 +1612,7 @@ end = Vector2i(90, 0)
 prev_id = 54
 next_id = 59
 
-[node name="Foothold57" type="Node2D" parent="Footholds" unique_id=912057338]
+[node name="Foothold57" type="Node2D" parent="Footholds" unique_id=1332276773]
 position = Vector2(1434, 690)
 script = ExtResource("17_ja7ys")
 id = 57
@@ -1621,7 +1621,7 @@ end = Vector2i(0, 60)
 prev_id = 55
 next_id = 58
 
-[node name="Foothold58" type="Node2D" parent="Footholds" unique_id=272338979]
+[node name="Foothold58" type="Node2D" parent="Footholds" unique_id=322529910]
 position = Vector2(1434, 750)
 script = ExtResource("17_ja7ys")
 id = 58
@@ -1630,7 +1630,7 @@ end = Vector2i(0, 60)
 prev_id = 57
 next_id = 36
 
-[node name="Foothold59" type="Node2D" parent="Footholds" unique_id=376506819]
+[node name="Foothold59" type="Node2D" parent="Footholds" unique_id=902031934]
 position = Vector2(1305, 605)
 script = ExtResource("17_ja7ys")
 id = 59
@@ -1639,7 +1639,7 @@ end = Vector2i(51, 0)
 prev_id = 56
 next_id = 37
 
-[node name="Foothold60" type="Node2D" parent="Footholds" unique_id=142506837]
+[node name="Foothold60" type="Node2D" parent="Footholds" unique_id=1793524927]
 position = Vector2(-624, 690)
 script = ExtResource("17_ja7ys")
 id = 60
@@ -1648,7 +1648,7 @@ end = Vector2i(0, -60)
 prev_id = 64
 next_id = 61
 
-[node name="Foothold61" type="Node2D" parent="Footholds" unique_id=1176910879]
+[node name="Foothold61" type="Node2D" parent="Footholds" unique_id=378150660]
 position = Vector2(-624, 630)
 script = ExtResource("17_ja7ys")
 id = 61
@@ -1657,7 +1657,7 @@ end = Vector2i(0, -25)
 prev_id = 60
 next_id = 62
 
-[node name="Foothold62" type="Node2D" parent="Footholds" unique_id=519472115]
+[node name="Foothold62" type="Node2D" parent="Footholds" unique_id=569730680]
 position = Vector2(-624, 605)
 script = ExtResource("17_ja7ys")
 id = 62
@@ -1666,7 +1666,7 @@ end = Vector2i(39, 0)
 prev_id = 61
 next_id = 32
 
-[node name="Foothold63" type="Node2D" parent="Footholds" unique_id=208380620]
+[node name="Foothold63" type="Node2D" parent="Footholds" unique_id=256298341]
 position = Vector2(-546, 605)
 script = ExtResource("17_ja7ys")
 id = 63
@@ -1675,7 +1675,7 @@ end = Vector2i(51, 0)
 prev_id = 32
 next_id = 33
 
-[node name="Foothold64" type="Node2D" parent="Footholds" unique_id=982396540]
+[node name="Foothold64" type="Node2D" parent="Footholds" unique_id=1148945155]
 position = Vector2(-624, 750)
 script = ExtResource("17_ja7ys")
 id = 64
@@ -1684,7 +1684,7 @@ end = Vector2i(0, -60)
 prev_id = 65
 next_id = 60
 
-[node name="Foothold65" type="Node2D" parent="Footholds" unique_id=1894646918]
+[node name="Foothold65" type="Node2D" parent="Footholds" unique_id=61196471]
 position = Vector2(-624, 810)
 script = ExtResource("17_ja7ys")
 id = 65
@@ -1693,7 +1693,7 @@ end = Vector2i(0, -60)
 prev_id = 66
 next_id = 64
 
-[node name="Foothold66" type="Node2D" parent="Footholds" unique_id=1454346369]
+[node name="Foothold66" type="Node2D" parent="Footholds" unique_id=2006182543]
 position = Vector2(-624, 870)
 script = ExtResource("17_ja7ys")
 id = 66
@@ -1702,7 +1702,7 @@ end = Vector2i(0, -60)
 prev_id = 67
 next_id = 65
 
-[node name="Foothold67" type="Node2D" parent="Footholds" unique_id=101421849]
+[node name="Foothold67" type="Node2D" parent="Footholds" unique_id=1493010031]
 position = Vector2(-624, 930)
 script = ExtResource("17_ja7ys")
 id = 67
@@ -1710,7 +1710,7 @@ layer = 2
 end = Vector2i(0, -60)
 next_id = 66
 
-[node name="Foothold68" type="Node2D" parent="Footholds" unique_id=1809665877]
+[node name="Foothold68" type="Node2D" parent="Footholds" unique_id=343878132]
 position = Vector2(906, -30)
 script = ExtResource("17_ja7ys")
 id = 68
@@ -1720,7 +1720,7 @@ end = Vector2i(0, -25)
 prev_id = 77
 next_id = 69
 
-[node name="Foothold69" type="Node2D" parent="Footholds" unique_id=2137171563]
+[node name="Foothold69" type="Node2D" parent="Footholds" unique_id=1602928007]
 position = Vector2(906, -55)
 script = ExtResource("17_ja7ys")
 id = 69
@@ -1730,7 +1730,7 @@ end = Vector2i(78, 0)
 prev_id = 68
 next_id = 70
 
-[node name="Foothold70" type="Node2D" parent="Footholds" unique_id=1270708328]
+[node name="Foothold70" type="Node2D" parent="Footholds" unique_id=807236419]
 position = Vector2(984, -55)
 script = ExtResource("17_ja7ys")
 id = 70
@@ -1740,7 +1740,7 @@ end = Vector2i(51, 0)
 prev_id = 69
 next_id = 71
 
-[node name="Foothold71" type="Node2D" parent="Footholds" unique_id=1215572920]
+[node name="Foothold71" type="Node2D" parent="Footholds" unique_id=334538278]
 position = Vector2(1035, -55)
 script = ExtResource("17_ja7ys")
 id = 71
@@ -1750,7 +1750,7 @@ end = Vector2i(90, 0)
 prev_id = 70
 next_id = 72
 
-[node name="Foothold72" type="Node2D" parent="Footholds" unique_id=708564298]
+[node name="Foothold72" type="Node2D" parent="Footholds" unique_id=325891196]
 position = Vector2(1125, -55)
 script = ExtResource("17_ja7ys")
 id = 72
@@ -1760,7 +1760,7 @@ end = Vector2i(90, 0)
 prev_id = 71
 next_id = 76
 
-[node name="Foothold73" type="Node2D" parent="Footholds" unique_id=288802618]
+[node name="Foothold73" type="Node2D" parent="Footholds" unique_id=776511016]
 position = Vector2(1266, -55)
 script = ExtResource("17_ja7ys")
 id = 73
@@ -1770,7 +1770,7 @@ end = Vector2i(78, 0)
 prev_id = 76
 next_id = 74
 
-[node name="Foothold74" type="Node2D" parent="Footholds" unique_id=1620508746]
+[node name="Foothold74" type="Node2D" parent="Footholds" unique_id=1704700951]
 position = Vector2(1344, -55)
 script = ExtResource("17_ja7ys")
 id = 74
@@ -1780,7 +1780,7 @@ end = Vector2i(0, 25)
 prev_id = 73
 next_id = 75
 
-[node name="Foothold75" type="Node2D" parent="Footholds" unique_id=1578566462]
+[node name="Foothold75" type="Node2D" parent="Footholds" unique_id=49438579]
 position = Vector2(1344, -30)
 script = ExtResource("17_ja7ys")
 id = 75
@@ -1789,7 +1789,7 @@ group = 27
 end = Vector2i(0, 60)
 prev_id = 74
 
-[node name="Foothold76" type="Node2D" parent="Footholds" unique_id=1398477796]
+[node name="Foothold76" type="Node2D" parent="Footholds" unique_id=1770476169]
 position = Vector2(1215, -55)
 script = ExtResource("17_ja7ys")
 id = 76
@@ -1799,7 +1799,7 @@ end = Vector2i(51, 0)
 prev_id = 72
 next_id = 73
 
-[node name="Foothold77" type="Node2D" parent="Footholds" unique_id=1228111420]
+[node name="Foothold77" type="Node2D" parent="Footholds" unique_id=243072125]
 position = Vector2(906, 30)
 script = ExtResource("17_ja7ys")
 id = 77
@@ -1808,7 +1808,7 @@ group = 27
 end = Vector2i(0, -60)
 next_id = 68
 
-[node name="Foothold78" type="Node2D" parent="Footholds" unique_id=1420682500]
+[node name="Foothold78" type="Node2D" parent="Footholds" unique_id=1100880660]
 position = Vector2(726, 30)
 script = ExtResource("17_ja7ys")
 id = 78
@@ -1817,7 +1817,7 @@ group = 28
 end = Vector2i(0, -25)
 next_id = 79
 
-[node name="Foothold79" type="Node2D" parent="Footholds" unique_id=88409862]
+[node name="Foothold79" type="Node2D" parent="Footholds" unique_id=1036226616]
 position = Vector2(726, 5)
 script = ExtResource("17_ja7ys")
 id = 79
@@ -1827,7 +1827,7 @@ end = Vector2i(78, 0)
 prev_id = 78
 next_id = 82
 
-[node name="Foothold80" type="Node2D" parent="Footholds" unique_id=2102575559]
+[node name="Foothold80" type="Node2D" parent="Footholds" unique_id=351086775]
 position = Vector2(816, 5)
 script = ExtResource("17_ja7ys")
 id = 80
@@ -1837,7 +1837,7 @@ end = Vector2i(78, 0)
 prev_id = 82
 next_id = 81
 
-[node name="Foothold81" type="Node2D" parent="Footholds" unique_id=483628720]
+[node name="Foothold81" type="Node2D" parent="Footholds" unique_id=810918700]
 position = Vector2(894, 5)
 script = ExtResource("17_ja7ys")
 id = 81
@@ -1846,7 +1846,7 @@ group = 28
 end = Vector2i(0, 25)
 prev_id = 80
 
-[node name="Foothold82" type="Node2D" parent="Footholds" unique_id=1421629047]
+[node name="Foothold82" type="Node2D" parent="Footholds" unique_id=1457078646]
 position = Vector2(804, 5)
 script = ExtResource("17_ja7ys")
 id = 82
@@ -1856,7 +1856,7 @@ end = Vector2i(12, 0)
 prev_id = 79
 next_id = 80
 
-[node name="Foothold83" type="Node2D" parent="Footholds" unique_id=965496225]
+[node name="Foothold83" type="Node2D" parent="Footholds" unique_id=533093536]
 position = Vector2(636, 90)
 script = ExtResource("17_ja7ys")
 id = 83
@@ -1865,7 +1865,7 @@ group = 25
 end = Vector2i(0, -25)
 next_id = 84
 
-[node name="Foothold84" type="Node2D" parent="Footholds" unique_id=29283470]
+[node name="Foothold84" type="Node2D" parent="Footholds" unique_id=702136080]
 position = Vector2(636, 65)
 script = ExtResource("17_ja7ys")
 id = 84
@@ -1875,7 +1875,7 @@ end = Vector2i(78, 0)
 prev_id = 83
 next_id = 87
 
-[node name="Foothold85" type="Node2D" parent="Footholds" unique_id=187513825]
+[node name="Foothold85" type="Node2D" parent="Footholds" unique_id=325923947]
 position = Vector2(726, 65)
 script = ExtResource("17_ja7ys")
 id = 85
@@ -1885,7 +1885,7 @@ end = Vector2i(78, 0)
 prev_id = 87
 next_id = 86
 
-[node name="Foothold86" type="Node2D" parent="Footholds" unique_id=839797670]
+[node name="Foothold86" type="Node2D" parent="Footholds" unique_id=2127902510]
 position = Vector2(804, 65)
 script = ExtResource("17_ja7ys")
 id = 86
@@ -1894,7 +1894,7 @@ group = 25
 end = Vector2i(0, 25)
 prev_id = 85
 
-[node name="Foothold87" type="Node2D" parent="Footholds" unique_id=1290936981]
+[node name="Foothold87" type="Node2D" parent="Footholds" unique_id=1191564061]
 position = Vector2(714, 65)
 script = ExtResource("17_ja7ys")
 id = 87
@@ -1904,7 +1904,7 @@ end = Vector2i(12, 0)
 prev_id = 84
 next_id = 85
 
-[node name="Foothold88" type="Node2D" parent="Footholds" unique_id=170353260]
+[node name="Foothold88" type="Node2D" parent="Footholds" unique_id=53956837]
 position = Vector2(225, 5)
 script = ExtResource("17_ja7ys")
 id = 88
@@ -1914,7 +1914,7 @@ end = Vector2i(39, 0)
 prev_id = 96
 next_id = 97
 
-[node name="Foothold89" type="Node2D" parent="Footholds" unique_id=1210869838]
+[node name="Foothold89" type="Node2D" parent="Footholds" unique_id=219405116]
 position = Vector2(315, 5)
 script = ExtResource("17_ja7ys")
 id = 89
@@ -1924,7 +1924,7 @@ end = Vector2i(90, 0)
 prev_id = 97
 next_id = 94
 
-[node name="Foothold90" type="Node2D" parent="Footholds" unique_id=1067703706]
+[node name="Foothold90" type="Node2D" parent="Footholds" unique_id=37839988]
 position = Vector2(546, 5)
 script = ExtResource("17_ja7ys")
 id = 90
@@ -1934,7 +1934,7 @@ end = Vector2i(78, 0)
 prev_id = 93
 next_id = 91
 
-[node name="Foothold91" type="Node2D" parent="Footholds" unique_id=1157106359]
+[node name="Foothold91" type="Node2D" parent="Footholds" unique_id=1017346160]
 position = Vector2(624, 5)
 script = ExtResource("17_ja7ys")
 id = 91
@@ -1944,7 +1944,7 @@ end = Vector2i(0, 25)
 prev_id = 90
 next_id = 92
 
-[node name="Foothold92" type="Node2D" parent="Footholds" unique_id=1693058930]
+[node name="Foothold92" type="Node2D" parent="Footholds" unique_id=73271509]
 position = Vector2(624, 30)
 script = ExtResource("17_ja7ys")
 id = 92
@@ -1953,7 +1953,7 @@ group = 24
 end = Vector2i(0, 60)
 prev_id = 91
 
-[node name="Foothold93" type="Node2D" parent="Footholds" unique_id=405592034]
+[node name="Foothold93" type="Node2D" parent="Footholds" unique_id=1062841193]
 position = Vector2(495, 5)
 script = ExtResource("17_ja7ys")
 id = 93
@@ -1963,7 +1963,7 @@ end = Vector2i(51, 0)
 prev_id = 94
 next_id = 90
 
-[node name="Foothold94" type="Node2D" parent="Footholds" unique_id=1946462871]
+[node name="Foothold94" type="Node2D" parent="Footholds" unique_id=116213662]
 position = Vector2(405, 5)
 script = ExtResource("17_ja7ys")
 id = 94
@@ -1973,7 +1973,7 @@ end = Vector2i(90, 0)
 prev_id = 89
 next_id = 93
 
-[node name="Foothold95" type="Node2D" parent="Footholds" unique_id=130243769]
+[node name="Foothold95" type="Node2D" parent="Footholds" unique_id=2048733297]
 position = Vector2(186, 30)
 script = ExtResource("17_ja7ys")
 id = 95
@@ -1983,7 +1983,7 @@ end = Vector2i(0, -25)
 prev_id = 98
 next_id = 96
 
-[node name="Foothold96" type="Node2D" parent="Footholds" unique_id=531381294]
+[node name="Foothold96" type="Node2D" parent="Footholds" unique_id=15771183]
 position = Vector2(186, 5)
 script = ExtResource("17_ja7ys")
 id = 96
@@ -1993,7 +1993,7 @@ end = Vector2i(39, 0)
 prev_id = 95
 next_id = 88
 
-[node name="Foothold97" type="Node2D" parent="Footholds" unique_id=684196230]
+[node name="Foothold97" type="Node2D" parent="Footholds" unique_id=1150182444]
 position = Vector2(264, 5)
 script = ExtResource("17_ja7ys")
 id = 97
@@ -2003,7 +2003,7 @@ end = Vector2i(51, 0)
 prev_id = 88
 next_id = 89
 
-[node name="Foothold98" type="Node2D" parent="Footholds" unique_id=8550244]
+[node name="Foothold98" type="Node2D" parent="Footholds" unique_id=247478703]
 position = Vector2(186, 90)
 script = ExtResource("17_ja7ys")
 id = 98
@@ -2012,7 +2012,7 @@ group = 24
 end = Vector2i(0, -60)
 next_id = 95
 
-[node name="Foothold99" type="Node2D" parent="Footholds" unique_id=1058321239]
+[node name="Foothold99" type="Node2D" parent="Footholds" unique_id=1898371776]
 position = Vector2(6, 185)
 script = ExtResource("17_ja7ys")
 id = 99
@@ -2022,7 +2022,7 @@ end = Vector2i(78, 0)
 prev_id = 103
 next_id = 100
 
-[node name="Foothold100" type="Node2D" parent="Footholds" unique_id=96226823]
+[node name="Foothold100" type="Node2D" parent="Footholds" unique_id=934808706]
 position = Vector2(84, 185)
 script = ExtResource("17_ja7ys")
 id = 100
@@ -2031,7 +2031,7 @@ group = 19
 end = Vector2i(0, 25)
 prev_id = 99
 
-[node name="Foothold101" type="Node2D" parent="Footholds" unique_id=979068736]
+[node name="Foothold101" type="Node2D" parent="Footholds" unique_id=222291835]
 position = Vector2(-84, 210)
 script = ExtResource("17_ja7ys")
 id = 101
@@ -2040,7 +2040,7 @@ group = 19
 end = Vector2i(0, -25)
 next_id = 102
 
-[node name="Foothold102" type="Node2D" parent="Footholds" unique_id=1233387621]
+[node name="Foothold102" type="Node2D" parent="Footholds" unique_id=1752472849]
 position = Vector2(-84, 185)
 script = ExtResource("17_ja7ys")
 id = 102
@@ -2050,7 +2050,7 @@ end = Vector2i(78, 0)
 prev_id = 101
 next_id = 103
 
-[node name="Foothold103" type="Node2D" parent="Footholds" unique_id=582946802]
+[node name="Foothold103" type="Node2D" parent="Footholds" unique_id=979726815]
 position = Vector2(-6, 185)
 script = ExtResource("17_ja7ys")
 id = 103
@@ -2060,7 +2060,7 @@ end = Vector2i(12, 0)
 prev_id = 102
 next_id = 99
 
-[node name="Foothold104" type="Node2D" parent="Footholds" unique_id=1081693557]
+[node name="Foothold104" type="Node2D" parent="Footholds" unique_id=491024712]
 position = Vector2(-534, 210)
 script = ExtResource("17_ja7ys")
 id = 104
@@ -2069,7 +2069,7 @@ group = 18
 end = Vector2i(0, -60)
 next_id = 105
 
-[node name="Foothold105" type="Node2D" parent="Footholds" unique_id=563963576]
+[node name="Foothold105" type="Node2D" parent="Footholds" unique_id=1537333602]
 position = Vector2(-534, 150)
 script = ExtResource("17_ja7ys")
 id = 105
@@ -2079,7 +2079,7 @@ end = Vector2i(0, -25)
 prev_id = 104
 next_id = 106
 
-[node name="Foothold106" type="Node2D" parent="Footholds" unique_id=375419953]
+[node name="Foothold106" type="Node2D" parent="Footholds" unique_id=1628039528]
 position = Vector2(-534, 125)
 script = ExtResource("17_ja7ys")
 id = 106
@@ -2089,7 +2089,7 @@ end = Vector2i(78, 0)
 prev_id = 105
 next_id = 107
 
-[node name="Foothold107" type="Node2D" parent="Footholds" unique_id=1466747995]
+[node name="Foothold107" type="Node2D" parent="Footholds" unique_id=197728377]
 position = Vector2(-456, 125)
 script = ExtResource("17_ja7ys")
 id = 107
@@ -2099,7 +2099,7 @@ end = Vector2i(51, 0)
 prev_id = 106
 next_id = 108
 
-[node name="Foothold108" type="Node2D" parent="Footholds" unique_id=101387472]
+[node name="Foothold108" type="Node2D" parent="Footholds" unique_id=1410498075]
 position = Vector2(-405, 125)
 script = ExtResource("17_ja7ys")
 id = 108
@@ -2109,7 +2109,7 @@ end = Vector2i(90, 0)
 prev_id = 107
 next_id = 109
 
-[node name="Foothold109" type="Node2D" parent="Footholds" unique_id=1056044619]
+[node name="Foothold109" type="Node2D" parent="Footholds" unique_id=1696678292]
 position = Vector2(-315, 125)
 script = ExtResource("17_ja7ys")
 id = 109
@@ -2119,7 +2119,7 @@ end = Vector2i(90, 0)
 prev_id = 108
 next_id = 113
 
-[node name="Foothold110" type="Node2D" parent="Footholds" unique_id=798315179]
+[node name="Foothold110" type="Node2D" parent="Footholds" unique_id=1579905166]
 position = Vector2(-174, 125)
 script = ExtResource("17_ja7ys")
 id = 110
@@ -2129,7 +2129,7 @@ end = Vector2i(78, 0)
 prev_id = 113
 next_id = 111
 
-[node name="Foothold111" type="Node2D" parent="Footholds" unique_id=1096416152]
+[node name="Foothold111" type="Node2D" parent="Footholds" unique_id=1492502439]
 position = Vector2(-96, 125)
 script = ExtResource("17_ja7ys")
 id = 111
@@ -2139,7 +2139,7 @@ end = Vector2i(0, 25)
 prev_id = 110
 next_id = 112
 
-[node name="Foothold112" type="Node2D" parent="Footholds" unique_id=253704542]
+[node name="Foothold112" type="Node2D" parent="Footholds" unique_id=2029779442]
 position = Vector2(-96, 150)
 script = ExtResource("17_ja7ys")
 id = 112
@@ -2148,7 +2148,7 @@ group = 18
 end = Vector2i(0, 60)
 prev_id = 111
 
-[node name="Foothold113" type="Node2D" parent="Footholds" unique_id=1792914699]
+[node name="Foothold113" type="Node2D" parent="Footholds" unique_id=1715046497]
 position = Vector2(-225, 125)
 script = ExtResource("17_ja7ys")
 id = 113
@@ -2158,7 +2158,7 @@ end = Vector2i(51, 0)
 prev_id = 109
 next_id = 110
 
-[node name="Foothold114" type="Node2D" parent="Footholds" unique_id=1414884555]
+[node name="Foothold114" type="Node2D" parent="Footholds" unique_id=1112008002]
 position = Vector2(6, 150)
 script = ExtResource("17_ja7ys")
 id = 114
@@ -2167,7 +2167,7 @@ group = 20
 end = Vector2i(0, -25)
 next_id = 115
 
-[node name="Foothold115" type="Node2D" parent="Footholds" unique_id=1071756125]
+[node name="Foothold115" type="Node2D" parent="Footholds" unique_id=615212364]
 position = Vector2(6, 125)
 script = ExtResource("17_ja7ys")
 id = 115
@@ -2177,7 +2177,7 @@ end = Vector2i(78, 0)
 prev_id = 114
 next_id = 118
 
-[node name="Foothold116" type="Node2D" parent="Footholds" unique_id=1020029408]
+[node name="Foothold116" type="Node2D" parent="Footholds" unique_id=529735118]
 position = Vector2(96, 125)
 script = ExtResource("17_ja7ys")
 id = 116
@@ -2187,7 +2187,7 @@ end = Vector2i(78, 0)
 prev_id = 118
 next_id = 117
 
-[node name="Foothold117" type="Node2D" parent="Footholds" unique_id=475009559]
+[node name="Foothold117" type="Node2D" parent="Footholds" unique_id=449590769]
 position = Vector2(174, 125)
 script = ExtResource("17_ja7ys")
 id = 117
@@ -2196,7 +2196,7 @@ group = 20
 end = Vector2i(0, 25)
 prev_id = 116
 
-[node name="Foothold118" type="Node2D" parent="Footholds" unique_id=2136385456]
+[node name="Foothold118" type="Node2D" parent="Footholds" unique_id=1897920729]
 position = Vector2(84, 125)
 script = ExtResource("17_ja7ys")
 id = 118
@@ -2206,7 +2206,7 @@ end = Vector2i(12, 0)
 prev_id = 115
 next_id = 116
 
-[node name="Foothold119" type="Node2D" parent="Footholds" unique_id=1502487463]
+[node name="Foothold119" type="Node2D" parent="Footholds" unique_id=891367319]
 position = Vector2(6, 90)
 script = ExtResource("17_ja7ys")
 id = 119
@@ -2215,7 +2215,7 @@ group = 26
 end = Vector2i(0, -25)
 next_id = 120
 
-[node name="Foothold120" type="Node2D" parent="Footholds" unique_id=1982706674]
+[node name="Foothold120" type="Node2D" parent="Footholds" unique_id=1411603221]
 position = Vector2(6, 65)
 script = ExtResource("17_ja7ys")
 id = 120
@@ -2225,7 +2225,7 @@ end = Vector2i(78, 0)
 prev_id = 119
 next_id = 123
 
-[node name="Foothold121" type="Node2D" parent="Footholds" unique_id=892262867]
+[node name="Foothold121" type="Node2D" parent="Footholds" unique_id=1942596562]
 position = Vector2(96, 65)
 script = ExtResource("17_ja7ys")
 id = 121
@@ -2235,7 +2235,7 @@ end = Vector2i(78, 0)
 prev_id = 123
 next_id = 122
 
-[node name="Foothold122" type="Node2D" parent="Footholds" unique_id=1186530054]
+[node name="Foothold122" type="Node2D" parent="Footholds" unique_id=224989062]
 position = Vector2(174, 65)
 script = ExtResource("17_ja7ys")
 id = 122
@@ -2244,7 +2244,7 @@ group = 26
 end = Vector2i(0, 25)
 prev_id = 121
 
-[node name="Foothold123" type="Node2D" parent="Footholds" unique_id=715006125]
+[node name="Foothold123" type="Node2D" parent="Footholds" unique_id=1026202848]
 position = Vector2(84, 65)
 script = ExtResource("17_ja7ys")
 id = 123
@@ -2254,7 +2254,7 @@ end = Vector2i(12, 0)
 prev_id = 120
 next_id = 121
 
-[node name="Foothold124" type="Node2D" parent="Footholds" unique_id=1193947277]
+[node name="Foothold124" type="Node2D" parent="Footholds" unique_id=1913462025]
 position = Vector2(-84, 270)
 script = ExtResource("17_ja7ys")
 id = 124
@@ -2263,7 +2263,7 @@ group = 16
 end = Vector2i(0, -25)
 next_id = 125
 
-[node name="Foothold125" type="Node2D" parent="Footholds" unique_id=1272497009]
+[node name="Foothold125" type="Node2D" parent="Footholds" unique_id=101488615]
 position = Vector2(-84, 245)
 script = ExtResource("17_ja7ys")
 id = 125
@@ -2273,7 +2273,7 @@ end = Vector2i(78, 0)
 prev_id = 124
 next_id = 128
 
-[node name="Foothold126" type="Node2D" parent="Footholds" unique_id=1821591300]
+[node name="Foothold126" type="Node2D" parent="Footholds" unique_id=1389392301]
 position = Vector2(6, 245)
 script = ExtResource("17_ja7ys")
 id = 126
@@ -2283,7 +2283,7 @@ end = Vector2i(78, 0)
 prev_id = 128
 next_id = 127
 
-[node name="Foothold127" type="Node2D" parent="Footholds" unique_id=118851469]
+[node name="Foothold127" type="Node2D" parent="Footholds" unique_id=1237803518]
 position = Vector2(84, 245)
 script = ExtResource("17_ja7ys")
 id = 127
@@ -2292,7 +2292,7 @@ group = 16
 end = Vector2i(0, 25)
 prev_id = 126
 
-[node name="Foothold128" type="Node2D" parent="Footholds" unique_id=1200793701]
+[node name="Foothold128" type="Node2D" parent="Footholds" unique_id=45484441]
 position = Vector2(-6, 245)
 script = ExtResource("17_ja7ys")
 id = 128
@@ -2302,7 +2302,7 @@ end = Vector2i(12, 0)
 prev_id = 125
 next_id = 126
 
-[node name="Foothold129" type="Node2D" parent="Footholds" unique_id=1436649930]
+[node name="Foothold129" type="Node2D" parent="Footholds" unique_id=1533991885]
 position = Vector2(-174, 330)
 script = ExtResource("17_ja7ys")
 id = 129
@@ -2311,7 +2311,7 @@ group = 13
 end = Vector2i(0, -25)
 next_id = 130
 
-[node name="Foothold130" type="Node2D" parent="Footholds" unique_id=1733193851]
+[node name="Foothold130" type="Node2D" parent="Footholds" unique_id=1209941351]
 position = Vector2(-174, 305)
 script = ExtResource("17_ja7ys")
 id = 130
@@ -2321,7 +2321,7 @@ end = Vector2i(78, 0)
 prev_id = 129
 next_id = 133
 
-[node name="Foothold131" type="Node2D" parent="Footholds" unique_id=1630735528]
+[node name="Foothold131" type="Node2D" parent="Footholds" unique_id=1531889051]
 position = Vector2(-84, 305)
 script = ExtResource("17_ja7ys")
 id = 131
@@ -2331,7 +2331,7 @@ end = Vector2i(78, 0)
 prev_id = 133
 next_id = 132
 
-[node name="Foothold132" type="Node2D" parent="Footholds" unique_id=1284819340]
+[node name="Foothold132" type="Node2D" parent="Footholds" unique_id=143877651]
 position = Vector2(-6, 305)
 script = ExtResource("17_ja7ys")
 id = 132
@@ -2340,7 +2340,7 @@ group = 13
 end = Vector2i(0, 25)
 prev_id = 131
 
-[node name="Foothold133" type="Node2D" parent="Footholds" unique_id=1833814635]
+[node name="Foothold133" type="Node2D" parent="Footholds" unique_id=1000300970]
 position = Vector2(-96, 305)
 script = ExtResource("17_ja7ys")
 id = 133
@@ -2350,7 +2350,7 @@ end = Vector2i(12, 0)
 prev_id = 130
 next_id = 131
 
-[node name="Foothold134" type="Node2D" parent="Footholds" unique_id=1736064419]
+[node name="Foothold134" type="Node2D" parent="Footholds" unique_id=577526199]
 position = Vector2(-534, 390)
 script = ExtResource("17_ja7ys")
 id = 134
@@ -2360,7 +2360,7 @@ end = Vector2i(0, -25)
 prev_id = 142
 next_id = 135
 
-[node name="Foothold135" type="Node2D" parent="Footholds" unique_id=2053772724]
+[node name="Foothold135" type="Node2D" parent="Footholds" unique_id=936062179]
 position = Vector2(-534, 365)
 script = ExtResource("17_ja7ys")
 id = 135
@@ -2370,7 +2370,7 @@ end = Vector2i(78, 0)
 prev_id = 134
 next_id = 136
 
-[node name="Foothold136" type="Node2D" parent="Footholds" unique_id=2052222892]
+[node name="Foothold136" type="Node2D" parent="Footholds" unique_id=946919884]
 position = Vector2(-456, 365)
 script = ExtResource("17_ja7ys")
 id = 136
@@ -2380,7 +2380,7 @@ end = Vector2i(51, 0)
 prev_id = 135
 next_id = 137
 
-[node name="Foothold137" type="Node2D" parent="Footholds" unique_id=1915206898]
+[node name="Foothold137" type="Node2D" parent="Footholds" unique_id=896641101]
 position = Vector2(-405, 365)
 script = ExtResource("17_ja7ys")
 id = 137
@@ -2390,7 +2390,7 @@ end = Vector2i(90, 0)
 prev_id = 136
 next_id = 141
 
-[node name="Foothold138" type="Node2D" parent="Footholds" unique_id=1196320607]
+[node name="Foothold138" type="Node2D" parent="Footholds" unique_id=468792199]
 position = Vector2(-264, 365)
 script = ExtResource("17_ja7ys")
 id = 138
@@ -2400,7 +2400,7 @@ end = Vector2i(78, 0)
 prev_id = 141
 next_id = 139
 
-[node name="Foothold139" type="Node2D" parent="Footholds" unique_id=45679877]
+[node name="Foothold139" type="Node2D" parent="Footholds" unique_id=2067482183]
 position = Vector2(-186, 365)
 script = ExtResource("17_ja7ys")
 id = 139
@@ -2410,7 +2410,7 @@ end = Vector2i(0, 25)
 prev_id = 138
 next_id = 140
 
-[node name="Foothold140" type="Node2D" parent="Footholds" unique_id=96800673]
+[node name="Foothold140" type="Node2D" parent="Footholds" unique_id=1906667250]
 position = Vector2(-186, 390)
 script = ExtResource("17_ja7ys")
 id = 140
@@ -2419,7 +2419,7 @@ group = 9
 end = Vector2i(0, 60)
 prev_id = 139
 
-[node name="Foothold141" type="Node2D" parent="Footholds" unique_id=149516778]
+[node name="Foothold141" type="Node2D" parent="Footholds" unique_id=1811158806]
 position = Vector2(-315, 365)
 script = ExtResource("17_ja7ys")
 id = 141
@@ -2429,7 +2429,7 @@ end = Vector2i(51, 0)
 prev_id = 137
 next_id = 138
 
-[node name="Foothold142" type="Node2D" parent="Footholds" unique_id=100071765]
+[node name="Foothold142" type="Node2D" parent="Footholds" unique_id=876237702]
 position = Vector2(-534, 450)
 script = ExtResource("17_ja7ys")
 id = 142
@@ -2438,7 +2438,7 @@ group = 9
 end = Vector2i(0, -60)
 next_id = 134
 
-[node name="Foothold143" type="Node2D" parent="Footholds" unique_id=1930803747]
+[node name="Foothold143" type="Node2D" parent="Footholds" unique_id=1386470774]
 position = Vector2(6, -30)
 script = ExtResource("17_ja7ys")
 id = 143
@@ -2447,7 +2447,7 @@ group = 30
 end = Vector2i(0, -25)
 next_id = 144
 
-[node name="Foothold144" type="Node2D" parent="Footholds" unique_id=1155055911]
+[node name="Foothold144" type="Node2D" parent="Footholds" unique_id=971347384]
 position = Vector2(6, -55)
 script = ExtResource("17_ja7ys")
 id = 144
@@ -2457,7 +2457,7 @@ end = Vector2i(78, 0)
 prev_id = 143
 next_id = 147
 
-[node name="Foothold145" type="Node2D" parent="Footholds" unique_id=1399895366]
+[node name="Foothold145" type="Node2D" parent="Footholds" unique_id=356921060]
 position = Vector2(96, -55)
 script = ExtResource("17_ja7ys")
 id = 145
@@ -2467,7 +2467,7 @@ end = Vector2i(78, 0)
 prev_id = 147
 next_id = 146
 
-[node name="Foothold146" type="Node2D" parent="Footholds" unique_id=915064375]
+[node name="Foothold146" type="Node2D" parent="Footholds" unique_id=1245253552]
 position = Vector2(174, -55)
 script = ExtResource("17_ja7ys")
 id = 146
@@ -2476,7 +2476,7 @@ group = 30
 end = Vector2i(0, 25)
 prev_id = 145
 
-[node name="Foothold147" type="Node2D" parent="Footholds" unique_id=1246426541]
+[node name="Foothold147" type="Node2D" parent="Footholds" unique_id=435065590]
 position = Vector2(84, -55)
 script = ExtResource("17_ja7ys")
 id = 147
@@ -2486,7 +2486,7 @@ end = Vector2i(12, 0)
 prev_id = 144
 next_id = 145
 
-[node name="Foothold148" type="Node2D" parent="Footholds" unique_id=486019572]
+[node name="Foothold148" type="Node2D" parent="Footholds" unique_id=1624368930]
 position = Vector2(-84, -90)
 script = ExtResource("17_ja7ys")
 id = 148
@@ -2495,7 +2495,7 @@ group = 33
 end = Vector2i(0, -25)
 next_id = 149
 
-[node name="Foothold149" type="Node2D" parent="Footholds" unique_id=1679504005]
+[node name="Foothold149" type="Node2D" parent="Footholds" unique_id=661517824]
 position = Vector2(-84, -115)
 script = ExtResource("17_ja7ys")
 id = 149
@@ -2505,7 +2505,7 @@ end = Vector2i(78, 0)
 prev_id = 148
 next_id = 152
 
-[node name="Foothold150" type="Node2D" parent="Footholds" unique_id=1246351317]
+[node name="Foothold150" type="Node2D" parent="Footholds" unique_id=2139105547]
 position = Vector2(6, -115)
 script = ExtResource("17_ja7ys")
 id = 150
@@ -2515,7 +2515,7 @@ end = Vector2i(78, 0)
 prev_id = 152
 next_id = 151
 
-[node name="Foothold151" type="Node2D" parent="Footholds" unique_id=666331529]
+[node name="Foothold151" type="Node2D" parent="Footholds" unique_id=1325554077]
 position = Vector2(84, -115)
 script = ExtResource("17_ja7ys")
 id = 151
@@ -2524,7 +2524,7 @@ group = 33
 end = Vector2i(0, 25)
 prev_id = 150
 
-[node name="Foothold152" type="Node2D" parent="Footholds" unique_id=959123265]
+[node name="Foothold152" type="Node2D" parent="Footholds" unique_id=1678233491]
 position = Vector2(-6, -115)
 script = ExtResource("17_ja7ys")
 id = 152
@@ -2534,7 +2534,7 @@ end = Vector2i(12, 0)
 prev_id = 149
 next_id = 150
 
-[node name="Foothold153" type="Node2D" parent="Footholds" unique_id=1522985962]
+[node name="Foothold153" type="Node2D" parent="Footholds" unique_id=1628483452]
 position = Vector2(6, -150)
 script = ExtResource("17_ja7ys")
 id = 153
@@ -2543,7 +2543,7 @@ group = 34
 end = Vector2i(0, -25)
 next_id = 154
 
-[node name="Foothold154" type="Node2D" parent="Footholds" unique_id=32700930]
+[node name="Foothold154" type="Node2D" parent="Footholds" unique_id=1625623106]
 position = Vector2(6, -175)
 script = ExtResource("17_ja7ys")
 id = 154
@@ -2553,7 +2553,7 @@ end = Vector2i(78, 0)
 prev_id = 153
 next_id = 157
 
-[node name="Foothold155" type="Node2D" parent="Footholds" unique_id=511065643]
+[node name="Foothold155" type="Node2D" parent="Footholds" unique_id=1716393032]
 position = Vector2(96, -175)
 script = ExtResource("17_ja7ys")
 id = 155
@@ -2563,7 +2563,7 @@ end = Vector2i(78, 0)
 prev_id = 157
 next_id = 156
 
-[node name="Foothold156" type="Node2D" parent="Footholds" unique_id=588735894]
+[node name="Foothold156" type="Node2D" parent="Footholds" unique_id=145575759]
 position = Vector2(174, -175)
 script = ExtResource("17_ja7ys")
 id = 156
@@ -2572,7 +2572,7 @@ group = 34
 end = Vector2i(0, 25)
 prev_id = 155
 
-[node name="Foothold157" type="Node2D" parent="Footholds" unique_id=1921354200]
+[node name="Foothold157" type="Node2D" parent="Footholds" unique_id=1599046370]
 position = Vector2(84, -175)
 script = ExtResource("17_ja7ys")
 id = 157
@@ -2582,7 +2582,7 @@ end = Vector2i(12, 0)
 prev_id = 154
 next_id = 155
 
-[node name="Foothold158" type="Node2D" parent="Footholds" unique_id=269747417]
+[node name="Foothold158" type="Node2D" parent="Footholds" unique_id=1197974345]
 position = Vector2(-174, -210)
 script = ExtResource("17_ja7ys")
 id = 158
@@ -2591,7 +2591,7 @@ group = 42
 end = Vector2i(0, -25)
 next_id = 159
 
-[node name="Foothold159" type="Node2D" parent="Footholds" unique_id=1261083911]
+[node name="Foothold159" type="Node2D" parent="Footholds" unique_id=1186870432]
 position = Vector2(-174, -235)
 script = ExtResource("17_ja7ys")
 id = 159
@@ -2601,7 +2601,7 @@ end = Vector2i(78, 0)
 prev_id = 158
 next_id = 162
 
-[node name="Foothold160" type="Node2D" parent="Footholds" unique_id=92245422]
+[node name="Foothold160" type="Node2D" parent="Footholds" unique_id=1553937994]
 position = Vector2(-84, -235)
 script = ExtResource("17_ja7ys")
 id = 160
@@ -2611,7 +2611,7 @@ end = Vector2i(78, 0)
 prev_id = 162
 next_id = 161
 
-[node name="Foothold161" type="Node2D" parent="Footholds" unique_id=181580969]
+[node name="Foothold161" type="Node2D" parent="Footholds" unique_id=1024843977]
 position = Vector2(-6, -235)
 script = ExtResource("17_ja7ys")
 id = 161
@@ -2620,7 +2620,7 @@ group = 42
 end = Vector2i(0, 25)
 prev_id = 160
 
-[node name="Foothold162" type="Node2D" parent="Footholds" unique_id=1647450123]
+[node name="Foothold162" type="Node2D" parent="Footholds" unique_id=909024267]
 position = Vector2(-96, -235)
 script = ExtResource("17_ja7ys")
 id = 162
@@ -2630,7 +2630,7 @@ end = Vector2i(12, 0)
 prev_id = 159
 next_id = 160
 
-[node name="Foothold163" type="Node2D" parent="Footholds" unique_id=1015966021]
+[node name="Foothold163" type="Node2D" parent="Footholds" unique_id=649538625]
 position = Vector2(-264, -295)
 script = ExtResource("17_ja7ys")
 id = 163
@@ -2640,7 +2640,7 @@ end = Vector2i(78, 0)
 prev_id = 165
 next_id = 164
 
-[node name="Foothold164" type="Node2D" parent="Footholds" unique_id=692674762]
+[node name="Foothold164" type="Node2D" parent="Footholds" unique_id=783819231]
 position = Vector2(-186, -295)
 script = ExtResource("17_ja7ys")
 id = 164
@@ -2650,7 +2650,7 @@ end = Vector2i(0, 25)
 prev_id = 163
 next_id = 172
 
-[node name="Foothold165" type="Node2D" parent="Footholds" unique_id=337366728]
+[node name="Foothold165" type="Node2D" parent="Footholds" unique_id=1474005018]
 position = Vector2(-315, -295)
 script = ExtResource("17_ja7ys")
 id = 165
@@ -2660,7 +2660,7 @@ end = Vector2i(51, 0)
 prev_id = 166
 next_id = 163
 
-[node name="Foothold166" type="Node2D" parent="Footholds" unique_id=888265900]
+[node name="Foothold166" type="Node2D" parent="Footholds" unique_id=1307084293]
 position = Vector2(-405, -295)
 script = ExtResource("17_ja7ys")
 id = 166
@@ -2670,7 +2670,7 @@ end = Vector2i(90, 0)
 prev_id = 170
 next_id = 165
 
-[node name="Foothold167" type="Node2D" parent="Footholds" unique_id=1987902208]
+[node name="Foothold167" type="Node2D" parent="Footholds" unique_id=703697016]
 position = Vector2(-624, -270)
 script = ExtResource("17_ja7ys")
 id = 167
@@ -2680,7 +2680,7 @@ end = Vector2i(0, -25)
 prev_id = 171
 next_id = 168
 
-[node name="Foothold168" type="Node2D" parent="Footholds" unique_id=1298945037]
+[node name="Foothold168" type="Node2D" parent="Footholds" unique_id=166432156]
 position = Vector2(-624, -295)
 script = ExtResource("17_ja7ys")
 id = 168
@@ -2690,7 +2690,7 @@ end = Vector2i(78, 0)
 prev_id = 167
 next_id = 169
 
-[node name="Foothold169" type="Node2D" parent="Footholds" unique_id=1364476407]
+[node name="Foothold169" type="Node2D" parent="Footholds" unique_id=339409618]
 position = Vector2(-546, -295)
 script = ExtResource("17_ja7ys")
 id = 169
@@ -2700,7 +2700,7 @@ end = Vector2i(51, 0)
 prev_id = 168
 next_id = 170
 
-[node name="Foothold170" type="Node2D" parent="Footholds" unique_id=21175340]
+[node name="Foothold170" type="Node2D" parent="Footholds" unique_id=1661971225]
 position = Vector2(-495, -295)
 script = ExtResource("17_ja7ys")
 id = 170
@@ -2710,7 +2710,7 @@ end = Vector2i(90, 0)
 prev_id = 169
 next_id = 166
 
-[node name="Foothold171" type="Node2D" parent="Footholds" unique_id=1913047620]
+[node name="Foothold171" type="Node2D" parent="Footholds" unique_id=2057221826]
 position = Vector2(-624, -210)
 script = ExtResource("17_ja7ys")
 id = 171
@@ -2719,7 +2719,7 @@ group = 40
 end = Vector2i(0, -60)
 next_id = 167
 
-[node name="Foothold172" type="Node2D" parent="Footholds" unique_id=72290949]
+[node name="Foothold172" type="Node2D" parent="Footholds" unique_id=1699441356]
 position = Vector2(-186, -270)
 script = ExtResource("17_ja7ys")
 id = 172
@@ -2728,7 +2728,7 @@ group = 40
 end = Vector2i(0, 60)
 prev_id = 164
 
-[node name="Foothold173" type="Node2D" parent="Footholds" unique_id=1020102658]
+[node name="Foothold173" type="Node2D" parent="Footholds" unique_id=1715360307]
 position = Vector2(6, -210)
 script = ExtResource("17_ja7ys")
 id = 173
@@ -2737,7 +2737,7 @@ group = 41
 end = Vector2i(0, -25)
 next_id = 174
 
-[node name="Foothold174" type="Node2D" parent="Footholds" unique_id=1249833342]
+[node name="Foothold174" type="Node2D" parent="Footholds" unique_id=1629819311]
 position = Vector2(6, -235)
 script = ExtResource("17_ja7ys")
 id = 174
@@ -2747,7 +2747,7 @@ end = Vector2i(78, 0)
 prev_id = 173
 next_id = 177
 
-[node name="Foothold175" type="Node2D" parent="Footholds" unique_id=11859592]
+[node name="Foothold175" type="Node2D" parent="Footholds" unique_id=1344937233]
 position = Vector2(96, -235)
 script = ExtResource("17_ja7ys")
 id = 175
@@ -2757,7 +2757,7 @@ end = Vector2i(78, 0)
 prev_id = 177
 next_id = 176
 
-[node name="Foothold176" type="Node2D" parent="Footholds" unique_id=417927027]
+[node name="Foothold176" type="Node2D" parent="Footholds" unique_id=101127026]
 position = Vector2(174, -235)
 script = ExtResource("17_ja7ys")
 id = 176
@@ -2766,7 +2766,7 @@ group = 41
 end = Vector2i(0, 25)
 prev_id = 175
 
-[node name="Foothold177" type="Node2D" parent="Footholds" unique_id=1631990611]
+[node name="Foothold177" type="Node2D" parent="Footholds" unique_id=1518429199]
 position = Vector2(84, -235)
 script = ExtResource("17_ja7ys")
 id = 177
@@ -2776,7 +2776,7 @@ end = Vector2i(12, 0)
 prev_id = 174
 next_id = 175
 
-[node name="Foothold178" type="Node2D" parent="Footholds" unique_id=1882549760]
+[node name="Foothold178" type="Node2D" parent="Footholds" unique_id=1997212812]
 position = Vector2(6, -270)
 script = ExtResource("17_ja7ys")
 id = 178
@@ -2785,7 +2785,7 @@ group = 44
 end = Vector2i(0, -25)
 next_id = 179
 
-[node name="Foothold179" type="Node2D" parent="Footholds" unique_id=1274781536]
+[node name="Foothold179" type="Node2D" parent="Footholds" unique_id=423574133]
 position = Vector2(6, -295)
 script = ExtResource("17_ja7ys")
 id = 179
@@ -2795,7 +2795,7 @@ end = Vector2i(78, 0)
 prev_id = 178
 next_id = 182
 
-[node name="Foothold180" type="Node2D" parent="Footholds" unique_id=1523754148]
+[node name="Foothold180" type="Node2D" parent="Footholds" unique_id=491922227]
 position = Vector2(96, -295)
 script = ExtResource("17_ja7ys")
 id = 180
@@ -2805,7 +2805,7 @@ end = Vector2i(78, 0)
 prev_id = 182
 next_id = 181
 
-[node name="Foothold181" type="Node2D" parent="Footholds" unique_id=226092315]
+[node name="Foothold181" type="Node2D" parent="Footholds" unique_id=2142048521]
 position = Vector2(174, -295)
 script = ExtResource("17_ja7ys")
 id = 181
@@ -2814,7 +2814,7 @@ group = 44
 end = Vector2i(0, 25)
 prev_id = 180
 
-[node name="Foothold182" type="Node2D" parent="Footholds" unique_id=897830079]
+[node name="Foothold182" type="Node2D" parent="Footholds" unique_id=86031580]
 position = Vector2(84, -295)
 script = ExtResource("17_ja7ys")
 id = 182
@@ -2824,7 +2824,7 @@ end = Vector2i(12, 0)
 prev_id = 179
 next_id = 180
 
-[node name="Foothold183" type="Node2D" parent="Footholds" unique_id=881242322]
+[node name="Foothold183" type="Node2D" parent="Footholds" unique_id=1036022811]
 position = Vector2(96, -330)
 script = ExtResource("17_ja7ys")
 id = 183
@@ -2833,7 +2833,7 @@ group = 47
 end = Vector2i(0, -25)
 next_id = 184
 
-[node name="Foothold184" type="Node2D" parent="Footholds" unique_id=629110044]
+[node name="Foothold184" type="Node2D" parent="Footholds" unique_id=146381287]
 position = Vector2(96, -355)
 script = ExtResource("17_ja7ys")
 id = 184
@@ -2843,7 +2843,7 @@ end = Vector2i(78, 0)
 prev_id = 183
 next_id = 187
 
-[node name="Foothold185" type="Node2D" parent="Footholds" unique_id=1270475119]
+[node name="Foothold185" type="Node2D" parent="Footholds" unique_id=1993188661]
 position = Vector2(186, -355)
 script = ExtResource("17_ja7ys")
 id = 185
@@ -2853,7 +2853,7 @@ end = Vector2i(78, 0)
 prev_id = 187
 next_id = 186
 
-[node name="Foothold186" type="Node2D" parent="Footholds" unique_id=540555005]
+[node name="Foothold186" type="Node2D" parent="Footholds" unique_id=1731109009]
 position = Vector2(264, -355)
 script = ExtResource("17_ja7ys")
 id = 186
@@ -2862,7 +2862,7 @@ group = 47
 end = Vector2i(0, 25)
 prev_id = 185
 
-[node name="Foothold187" type="Node2D" parent="Footholds" unique_id=1755299299]
+[node name="Foothold187" type="Node2D" parent="Footholds" unique_id=721216472]
 position = Vector2(174, -355)
 script = ExtResource("17_ja7ys")
 id = 187
@@ -2872,7 +2872,7 @@ end = Vector2i(12, 0)
 prev_id = 184
 next_id = 185
 
-[node name="Foothold188" type="Node2D" parent="Footholds" unique_id=1048784440]
+[node name="Foothold188" type="Node2D" parent="Footholds" unique_id=831820995]
 position = Vector2(186, -390)
 script = ExtResource("17_ja7ys")
 id = 188
@@ -2881,7 +2881,7 @@ group = 50
 end = Vector2i(0, -25)
 next_id = 189
 
-[node name="Foothold189" type="Node2D" parent="Footholds" unique_id=962122013]
+[node name="Foothold189" type="Node2D" parent="Footholds" unique_id=1299238684]
 position = Vector2(186, -415)
 script = ExtResource("17_ja7ys")
 id = 189
@@ -2891,7 +2891,7 @@ end = Vector2i(78, 0)
 prev_id = 188
 next_id = 192
 
-[node name="Foothold190" type="Node2D" parent="Footholds" unique_id=541163433]
+[node name="Foothold190" type="Node2D" parent="Footholds" unique_id=234654108]
 position = Vector2(276, -415)
 script = ExtResource("17_ja7ys")
 id = 190
@@ -2901,7 +2901,7 @@ end = Vector2i(78, 0)
 prev_id = 192
 next_id = 191
 
-[node name="Foothold191" type="Node2D" parent="Footholds" unique_id=1206306388]
+[node name="Foothold191" type="Node2D" parent="Footholds" unique_id=348827899]
 position = Vector2(354, -415)
 script = ExtResource("17_ja7ys")
 id = 191
@@ -2910,7 +2910,7 @@ group = 50
 end = Vector2i(0, 25)
 prev_id = 190
 
-[node name="Foothold192" type="Node2D" parent="Footholds" unique_id=1764782422]
+[node name="Foothold192" type="Node2D" parent="Footholds" unique_id=853479555]
 position = Vector2(264, -415)
 script = ExtResource("17_ja7ys")
 id = 192
@@ -2920,7 +2920,7 @@ end = Vector2i(12, 0)
 prev_id = 189
 next_id = 190
 
-[node name="Foothold193" type="Node2D" parent="Footholds" unique_id=1603306787]
+[node name="Foothold193" type="Node2D" parent="Footholds" unique_id=339369905]
 position = Vector2(366, -450)
 script = ExtResource("17_ja7ys")
 id = 193
@@ -2930,7 +2930,7 @@ end = Vector2i(0, -25)
 prev_id = 200
 next_id = 194
 
-[node name="Foothold194" type="Node2D" parent="Footholds" unique_id=1245111659]
+[node name="Foothold194" type="Node2D" parent="Footholds" unique_id=42952054]
 position = Vector2(366, -475)
 script = ExtResource("17_ja7ys")
 id = 194
@@ -2940,7 +2940,7 @@ end = Vector2i(78, 0)
 prev_id = 193
 next_id = 195
 
-[node name="Foothold195" type="Node2D" parent="Footholds" unique_id=479487123]
+[node name="Foothold195" type="Node2D" parent="Footholds" unique_id=1487455143]
 position = Vector2(444, -475)
 script = ExtResource("17_ja7ys")
 id = 195
@@ -2950,7 +2950,7 @@ end = Vector2i(51, 0)
 prev_id = 194
 next_id = 196
 
-[node name="Foothold196" type="Node2D" parent="Footholds" unique_id=6465890]
+[node name="Foothold196" type="Node2D" parent="Footholds" unique_id=1052769755]
 position = Vector2(495, -475)
 script = ExtResource("17_ja7ys")
 id = 196
@@ -2960,7 +2960,7 @@ end = Vector2i(90, 0)
 prev_id = 195
 next_id = 197
 
-[node name="Foothold197" type="Node2D" parent="Footholds" unique_id=40676713]
+[node name="Foothold197" type="Node2D" parent="Footholds" unique_id=775673276]
 position = Vector2(585, -475)
 script = ExtResource("17_ja7ys")
 id = 197
@@ -2970,7 +2970,7 @@ end = Vector2i(90, 0)
 prev_id = 196
 next_id = 198
 
-[node name="Foothold198" type="Node2D" parent="Footholds" unique_id=1969004109]
+[node name="Foothold198" type="Node2D" parent="Footholds" unique_id=1030283313]
 position = Vector2(675, -475)
 script = ExtResource("17_ja7ys")
 id = 198
@@ -2980,7 +2980,7 @@ end = Vector2i(90, 0)
 prev_id = 197
 next_id = 199
 
-[node name="Foothold199" type="Node2D" parent="Footholds" unique_id=1336435966]
+[node name="Foothold199" type="Node2D" parent="Footholds" unique_id=2011779379]
 position = Vector2(765, -475)
 script = ExtResource("17_ja7ys")
 id = 199
@@ -2990,7 +2990,7 @@ end = Vector2i(90, 0)
 prev_id = 198
 next_id = 202
 
-[node name="Foothold200" type="Node2D" parent="Footholds" unique_id=330458637]
+[node name="Foothold200" type="Node2D" parent="Footholds" unique_id=441555212]
 position = Vector2(366, -390)
 script = ExtResource("17_ja7ys")
 id = 200
@@ -2999,7 +2999,7 @@ group = 49
 end = Vector2i(0, -60)
 next_id = 193
 
-[node name="Foothold201" type="Node2D" parent="Footholds" unique_id=1453475445]
+[node name="Foothold201" type="Node2D" parent="Footholds" unique_id=627194746]
 position = Vector2(945, -475)
 script = ExtResource("17_ja7ys")
 id = 201
@@ -3009,7 +3009,7 @@ end = Vector2i(90, 0)
 prev_id = 202
 next_id = 206
 
-[node name="Foothold202" type="Node2D" parent="Footholds" unique_id=1100913456]
+[node name="Foothold202" type="Node2D" parent="Footholds" unique_id=1620853004]
 position = Vector2(855, -475)
 script = ExtResource("17_ja7ys")
 id = 202
@@ -3019,7 +3019,7 @@ end = Vector2i(90, 0)
 prev_id = 199
 next_id = 201
 
-[node name="Foothold203" type="Node2D" parent="Footholds" unique_id=456572651]
+[node name="Foothold203" type="Node2D" parent="Footholds" unique_id=2046187482]
 position = Vector2(1086, -475)
 script = ExtResource("17_ja7ys")
 id = 203
@@ -3029,7 +3029,7 @@ end = Vector2i(78, 0)
 prev_id = 206
 next_id = 204
 
-[node name="Foothold204" type="Node2D" parent="Footholds" unique_id=70145490]
+[node name="Foothold204" type="Node2D" parent="Footholds" unique_id=1951079759]
 position = Vector2(1164, -475)
 script = ExtResource("17_ja7ys")
 id = 204
@@ -3039,7 +3039,7 @@ end = Vector2i(0, 25)
 prev_id = 203
 next_id = 205
 
-[node name="Foothold205" type="Node2D" parent="Footholds" unique_id=1149862898]
+[node name="Foothold205" type="Node2D" parent="Footholds" unique_id=1945595253]
 position = Vector2(1164, -450)
 script = ExtResource("17_ja7ys")
 id = 205
@@ -3048,7 +3048,7 @@ group = 49
 end = Vector2i(0, 60)
 prev_id = 204
 
-[node name="Foothold206" type="Node2D" parent="Footholds" unique_id=765338859]
+[node name="Foothold206" type="Node2D" parent="Footholds" unique_id=8475832]
 position = Vector2(1035, -475)
 script = ExtResource("17_ja7ys")
 id = 206
@@ -3058,7 +3058,7 @@ end = Vector2i(51, 0)
 prev_id = 201
 next_id = 203
 
-[node name="Foothold207" type="Node2D" parent="Footholds" unique_id=1910036419]
+[node name="Foothold207" type="Node2D" parent="Footholds" unique_id=1026617900]
 position = Vector2(726, 150)
 script = ExtResource("17_ja7ys")
 id = 207
@@ -3067,7 +3067,7 @@ group = 21
 end = Vector2i(0, -25)
 next_id = 208
 
-[node name="Foothold208" type="Node2D" parent="Footholds" unique_id=675258036]
+[node name="Foothold208" type="Node2D" parent="Footholds" unique_id=773034480]
 position = Vector2(726, 125)
 script = ExtResource("17_ja7ys")
 id = 208
@@ -3077,7 +3077,7 @@ end = Vector2i(78, 0)
 prev_id = 207
 next_id = 211
 
-[node name="Foothold209" type="Node2D" parent="Footholds" unique_id=1222925110]
+[node name="Foothold209" type="Node2D" parent="Footholds" unique_id=86605281]
 position = Vector2(816, 125)
 script = ExtResource("17_ja7ys")
 id = 209
@@ -3087,7 +3087,7 @@ end = Vector2i(78, 0)
 prev_id = 211
 next_id = 210
 
-[node name="Foothold210" type="Node2D" parent="Footholds" unique_id=934601641]
+[node name="Foothold210" type="Node2D" parent="Footholds" unique_id=295491861]
 position = Vector2(894, 125)
 script = ExtResource("17_ja7ys")
 id = 210
@@ -3096,7 +3096,7 @@ group = 21
 end = Vector2i(0, 25)
 prev_id = 209
 
-[node name="Foothold211" type="Node2D" parent="Footholds" unique_id=1028245264]
+[node name="Foothold211" type="Node2D" parent="Footholds" unique_id=722163079]
 position = Vector2(804, 125)
 script = ExtResource("17_ja7ys")
 id = 211
@@ -3106,7 +3106,7 @@ end = Vector2i(12, 0)
 prev_id = 208
 next_id = 209
 
-[node name="Foothold212" type="Node2D" parent="Footholds" unique_id=898283258]
+[node name="Foothold212" type="Node2D" parent="Footholds" unique_id=527440162]
 position = Vector2(96, -450)
 script = ExtResource("17_ja7ys")
 id = 212
@@ -3115,7 +3115,7 @@ group = 53
 end = Vector2i(0, -25)
 next_id = 213
 
-[node name="Foothold213" type="Node2D" parent="Footholds" unique_id=316278064]
+[node name="Foothold213" type="Node2D" parent="Footholds" unique_id=779176511]
 position = Vector2(96, -475)
 script = ExtResource("17_ja7ys")
 id = 213
@@ -3125,7 +3125,7 @@ end = Vector2i(78, 0)
 prev_id = 212
 next_id = 216
 
-[node name="Foothold214" type="Node2D" parent="Footholds" unique_id=1723713663]
+[node name="Foothold214" type="Node2D" parent="Footholds" unique_id=599891355]
 position = Vector2(186, -475)
 script = ExtResource("17_ja7ys")
 id = 214
@@ -3135,7 +3135,7 @@ end = Vector2i(78, 0)
 prev_id = 216
 next_id = 215
 
-[node name="Foothold215" type="Node2D" parent="Footholds" unique_id=1390933601]
+[node name="Foothold215" type="Node2D" parent="Footholds" unique_id=1274582177]
 position = Vector2(264, -475)
 script = ExtResource("17_ja7ys")
 id = 215
@@ -3144,7 +3144,7 @@ group = 53
 end = Vector2i(0, 25)
 prev_id = 214
 
-[node name="Foothold216" type="Node2D" parent="Footholds" unique_id=73878448]
+[node name="Foothold216" type="Node2D" parent="Footholds" unique_id=2078365463]
 position = Vector2(174, -475)
 script = ExtResource("17_ja7ys")
 id = 216
@@ -3154,7 +3154,7 @@ end = Vector2i(12, 0)
 prev_id = 213
 next_id = 214
 
-[node name="Foothold217" type="Node2D" parent="Footholds" unique_id=1432713990]
+[node name="Foothold217" type="Node2D" parent="Footholds" unique_id=1790581058]
 position = Vector2(-264, -510)
 script = ExtResource("17_ja7ys")
 id = 217
@@ -3164,7 +3164,7 @@ end = Vector2i(0, -25)
 prev_id = 225
 next_id = 218
 
-[node name="Foothold218" type="Node2D" parent="Footholds" unique_id=234177707]
+[node name="Foothold218" type="Node2D" parent="Footholds" unique_id=401167170]
 position = Vector2(-264, -535)
 script = ExtResource("17_ja7ys")
 id = 218
@@ -3174,7 +3174,7 @@ end = Vector2i(78, 0)
 prev_id = 217
 next_id = 219
 
-[node name="Foothold219" type="Node2D" parent="Footholds" unique_id=1800979652]
+[node name="Foothold219" type="Node2D" parent="Footholds" unique_id=597103894]
 position = Vector2(-186, -535)
 script = ExtResource("17_ja7ys")
 id = 219
@@ -3184,7 +3184,7 @@ end = Vector2i(51, 0)
 prev_id = 218
 next_id = 220
 
-[node name="Foothold220" type="Node2D" parent="Footholds" unique_id=406763692]
+[node name="Foothold220" type="Node2D" parent="Footholds" unique_id=752750095]
 position = Vector2(-135, -535)
 script = ExtResource("17_ja7ys")
 id = 220
@@ -3194,7 +3194,7 @@ end = Vector2i(90, 0)
 prev_id = 219
 next_id = 224
 
-[node name="Foothold221" type="Node2D" parent="Footholds" unique_id=493430018]
+[node name="Foothold221" type="Node2D" parent="Footholds" unique_id=1782885054]
 position = Vector2(6, -535)
 script = ExtResource("17_ja7ys")
 id = 221
@@ -3204,7 +3204,7 @@ end = Vector2i(78, 0)
 prev_id = 224
 next_id = 222
 
-[node name="Foothold222" type="Node2D" parent="Footholds" unique_id=681307625]
+[node name="Foothold222" type="Node2D" parent="Footholds" unique_id=906776227]
 position = Vector2(84, -535)
 script = ExtResource("17_ja7ys")
 id = 222
@@ -3214,7 +3214,7 @@ end = Vector2i(0, 25)
 prev_id = 221
 next_id = 223
 
-[node name="Foothold223" type="Node2D" parent="Footholds" unique_id=1072056966]
+[node name="Foothold223" type="Node2D" parent="Footholds" unique_id=835494845]
 position = Vector2(84, -510)
 script = ExtResource("17_ja7ys")
 id = 223
@@ -3223,7 +3223,7 @@ group = 54
 end = Vector2i(0, 60)
 prev_id = 222
 
-[node name="Foothold224" type="Node2D" parent="Footholds" unique_id=1125100405]
+[node name="Foothold224" type="Node2D" parent="Footholds" unique_id=1056652545]
 position = Vector2(-45, -535)
 script = ExtResource("17_ja7ys")
 id = 224
@@ -3233,7 +3233,7 @@ end = Vector2i(51, 0)
 prev_id = 220
 next_id = 221
 
-[node name="Foothold225" type="Node2D" parent="Footholds" unique_id=1112494708]
+[node name="Foothold225" type="Node2D" parent="Footholds" unique_id=603135197]
 position = Vector2(-264, -450)
 script = ExtResource("17_ja7ys")
 id = 225
@@ -3242,9 +3242,9 @@ group = 54
 end = Vector2i(0, -60)
 next_id = 217
 
-[node name="LadderRopes" type="Node2D" parent="." unique_id=833249936]
+[node name="LadderRopes" type="Node2D" parent="." unique_id=586143996]
 
-[node name="Ladder1" type="Node2D" parent="LadderRopes" unique_id=465042785]
+[node name="Ladder1" type="Node2D" parent="LadderRopes" unique_id=864975518]
 position = Vector2(1142, 367)
 script = ExtResource("18_0sjxc")
 id = 1
@@ -3253,7 +3253,7 @@ has_upper_foothold = true
 length = 189
 layer = 2
 
-[node name="Rope2" type="Node2D" parent="LadderRopes" unique_id=103866882]
+[node name="Rope2" type="Node2D" parent="LadderRopes" unique_id=80498468]
 position = Vector2(-406, 367)
 script = ExtResource("18_0sjxc")
 id = 2
@@ -3261,7 +3261,7 @@ has_upper_foothold = true
 length = 196
 layer = 3
 
-[node name="Rope3" type="Node2D" parent="LadderRopes" unique_id=812725942]
+[node name="Rope3" type="Node2D" parent="LadderRopes" unique_id=1487322829]
 position = Vector2(853, 127)
 script = ExtResource("18_0sjxc")
 id = 3
@@ -3269,21 +3269,21 @@ has_upper_foothold = true
 length = 226
 layer = 3
 
-[node name="Rope4" type="Node2D" parent="LadderRopes" unique_id=1461718880]
+[node name="Rope4" type="Node2D" parent="LadderRopes" unique_id=648758837]
 position = Vector2(981, -395)
 script = ExtResource("18_0sjxc")
 id = 4
 length = 277
 layer = 3
 
-[node name="Rope5" type="Node2D" parent="LadderRopes" unique_id=1055028980]
+[node name="Rope5" type="Node2D" parent="LadderRopes" unique_id=716793848]
 position = Vector2(890, -390)
 script = ExtResource("18_0sjxc")
 id = 5
 length = 276
 layer = 3
 
-[node name="Rope6" type="Node2D" parent="LadderRopes" unique_id=151690267]
+[node name="Rope6" type="Node2D" parent="LadderRopes" unique_id=1696465283]
 position = Vector2(811, -473)
 script = ExtResource("18_0sjxc")
 id = 6

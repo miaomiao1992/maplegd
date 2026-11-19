@@ -1,0 +1,419 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/mob.gd" id="1_jmg2c"]
+[ext_resource type="Texture2D" path="res://assets_cw/mob/0000059.png" id="2_tetod"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_tetod")
+region = Rect2(1, 377, 117, 84)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14"]
+atlas = ExtResource("2_tetod")
+region = Rect2(124, 1, 121, 100)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_15"]
+atlas = ExtResource("2_tetod")
+region = Rect2(247, 1, 121, 94)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16"]
+atlas = ExtResource("2_tetod")
+region = Rect2(360, 103, 121, 89)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_17"]
+atlas = ExtResource("2_tetod")
+region = Rect2(394, 463, 129, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18"]
+atlas = ExtResource("2_tetod")
+region = Rect2(120, 377, 137, 69)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_19"]
+atlas = ExtResource("2_tetod")
+region = Rect2(255, 463, 137, 63)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_20"]
+atlas = ExtResource("2_tetod")
+region = Rect2(259, 377, 138, 66)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21"]
+atlas = ExtResource("2_tetod")
+region = Rect2(1, 463, 140, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_22"]
+atlas = ExtResource("2_tetod")
+region = Rect2(399, 377, 110, 65)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_23"]
+atlas = ExtResource("2_tetod")
+region = Rect2(143, 463, 110, 65)
+
+[sub_resource type="Animation" id="Animation_42qlb"]
+length = 1.38
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 1.08),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_14"), SubResource("AtlasTexture_15"), SubResource("AtlasTexture_16"), SubResource("AtlasTexture_17"), SubResource("AtlasTexture_18"), SubResource("AtlasTexture_19"), SubResource("AtlasTexture_20"), SubResource("AtlasTexture_21"), SubResource("AtlasTexture_22"), SubResource("AtlasTexture_23")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 1.08),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-44, -102), Vector2(-39, -96), Vector2(-37, -89), Vector2(-30, -61), Vector2(-34, -65), Vector2(-34, -61), Vector2(-34, -61), Vector2(-35, -60), Vector2(-10, -60), Vector2(-10, -60)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 1.08),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [{
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"head": Vector2i(-40, -72)
+}, {
+"a0": 255,
+"a1": 0,
+"head": Vector2i(-40, -72)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_13"]
+atlas = ExtResource("2_tetod")
+region = Rect2(1, 1, 121, 100)
+
+[sub_resource type="Animation" id="Animation_dwpo2"]
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_13")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-59, -102)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [{
+"head": Vector2i(-3, -74),
+"lt": Vector2i(-60, -103),
+"rb": Vector2i(62, -2)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24"]
+atlas = ExtResource("2_tetod")
+region = Rect2(120, 288, 117, 87)
+
+[sub_resource type="Animation" id="Animation_oc0qm"]
+length = 0.12
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_24")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-59, -88)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [{
+"head": Vector2i(-5, -72),
+"lt": Vector2i(-60, -89),
+"rb": Vector2i(58, -1)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7"]
+atlas = ExtResource("2_tetod")
+region = Rect2(1, 288, 117, 87)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8"]
+atlas = ExtResource("2_tetod")
+region = Rect2(1, 197, 118, 89)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9"]
+atlas = ExtResource("2_tetod")
+region = Rect2(1, 103, 118, 92)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10"]
+atlas = ExtResource("2_tetod")
+region = Rect2(370, 1, 118, 93)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11"]
+atlas = ExtResource("2_tetod")
+region = Rect2(121, 103, 117, 92)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_12"]
+atlas = ExtResource("2_tetod")
+region = Rect2(240, 103, 118, 90)
+
+[sub_resource type="Animation" id="Animation_sgdat"]
+length = 0.72
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_7"), SubResource("AtlasTexture_8"), SubResource("AtlasTexture_9"), SubResource("AtlasTexture_10"), SubResource("AtlasTexture_11"), SubResource("AtlasTexture_12")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-59, -88), Vector2(-59, -88), Vector2(-59, -90), Vector2(-60, -92), Vector2(-60, -92), Vector2(-60, -90)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [{
+"head": Vector2i(-5, -72),
+"lt": Vector2i(-60, -89),
+"rb": Vector2i(58, -1)
+}, {
+"head": Vector2i(-5, -74),
+"lt": Vector2i(-60, -89),
+"rb": Vector2i(59, 1)
+}, {
+"head": Vector2i(-5, -75),
+"lt": Vector2i(-60, -91),
+"rb": Vector2i(59, 2)
+}, {
+"head": Vector2i(-5, -77),
+"lt": Vector2i(-61, -93),
+"rb": Vector2i(58, 1)
+}, {
+"head": Vector2i(-5, -75),
+"lt": Vector2i(-61, -93),
+"rb": Vector2i(57, 0)
+}, {
+"head": Vector2i(-5, -73),
+"lt": Vector2i(-61, -91),
+"rb": Vector2i(58, 0)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_tetod")
+region = Rect2(360, 288, 118, 84)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("2_tetod")
+region = Rect2(366, 197, 119, 87)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("2_tetod")
+region = Rect2(121, 197, 121, 88)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5"]
+atlas = ExtResource("2_tetod")
+region = Rect2(244, 197, 120, 87)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6"]
+atlas = ExtResource("2_tetod")
+region = Rect2(239, 288, 119, 85)
+
+[sub_resource type="Animation" id="Animation_1443t"]
+length = 0.72
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1"), SubResource("AtlasTexture_2"), SubResource("AtlasTexture_3"), SubResource("AtlasTexture_4"), SubResource("AtlasTexture_5"), SubResource("AtlasTexture_6")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [Vector2(-59, -88), Vector2(-59, -88), Vector2(-59, -90), Vector2(-60, -92), Vector2(-60, -92), Vector2(-60, -90)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:frame_properties")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [{
+"head": Vector2i(-5, -72),
+"lt": Vector2i(-60, -89),
+"rb": Vector2i(58, -4)
+}, {
+"head": Vector2i(-5, -72),
+"lt": Vector2i(-60, -89),
+"rb": Vector2i(59, -4)
+}, {
+"head": Vector2i(-5, -75),
+"lt": Vector2i(-60, -91),
+"rb": Vector2i(60, -3)
+}, {
+"head": Vector2i(-5, -76),
+"lt": Vector2i(-61, -93),
+"rb": Vector2i(61, -4)
+}, {
+"head": Vector2i(-5, -75),
+"lt": Vector2i(-61, -93),
+"rb": Vector2i(60, -5)
+}, {
+"head": Vector2i(-5, -73),
+"lt": Vector2i(-61, -91),
+"rb": Vector2i(59, -5)
+}]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_2o3yp"]
+_data = {
+&"die1": SubResource("Animation_42qlb"),
+&"hit1": SubResource("Animation_dwpo2"),
+&"jump": SubResource("Animation_oc0qm"),
+&"move": SubResource("Animation_sgdat"),
+&"stand": SubResource("Animation_1443t")
+}
+
+[node name="Mob0000059" type="Node2D" unique_id=41750192]
+script = ExtResource("1_jmg2c")
+info = {
+"MADamage": 0,
+"MDDamage": 10,
+"PADamage": 248,
+"PDDamage": 20,
+"acc": 126,
+"bodyAttack": 1,
+"elemAttr": "S2I2F3",
+"eva": 29,
+"exp": 117,
+"fs": 10.0,
+"hideLevel": 0,
+"level": 47,
+"maxHP": 2285,
+"maxMP": 80,
+"pushed": 225,
+"speed": -30,
+"summonType": 1,
+"undead": 0
+}
+template_id = 59
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1924842657]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-59, -88)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1100161297]
+libraries/ = SubResource("AnimationLibrary_2o3yp")

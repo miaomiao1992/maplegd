@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://life/npc.gd" id="1_cx5wp"]
+[ext_resource type="Texture2D" path="res://assets_cw/npc/0000617.png" id="2_h13hg"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_h13hg")
+region = Rect2(1, 1, 94, 122)
+
+[sub_resource type="Animation" id="Animation_xti50"]
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [SubResource("AtlasTexture_1")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:offset")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [Vector2(-47, -122)]
+}
+metadata/properties = {}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_y62us"]
+_data = {
+&"stand": SubResource("Animation_xti50")
+}
+
+[node name="Npc0000617" type="Node2D" unique_id=2100817603]
+script = ExtResource("1_cx5wp")
+speeches = Array[String](["(Old notes are pinned to the board. Most are too faded to read.)", "(A note says: \"Lantern Party. Back in a week.\")", "(Someone has carved \"Don't go in alone\" into the wood.)"])
+info = {
+"link": "0000517",
+"speak": {
+"0": "n0",
+"1": "n1",
+"2": "n2"
+}
+}
+template_id = 617
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1814257143]
+texture = SubResource("AtlasTexture_1")
+centered = false
+offset = Vector2(-47, -122)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1453897675]
+libraries/ = SubResource("AnimationLibrary_y62us")
