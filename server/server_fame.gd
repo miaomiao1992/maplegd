@@ -26,10 +26,18 @@ static func request_info(server: GameServer, session: ClientSession, message: Di
 		ServerCitizenship.get_text(target.character),
 		ServerCitizenship.is_account_citizen(server, target),
 		ServerPets.get_info(target.character),
+		_get_home_names(server, target),
 	)
 	# The pet's double-click opens the pet panel (echoed).
 	reply["show_pet"] = bool(message.get("show_pet", false))
 	session.send_to_client(reply)
+
+
+## The home name per citizenship record: the house of [param target]'s account, in its town's record (assumed: every
+## character of the owning account shows it, like the home town its client is told).
+static func _get_home_names(server: GameServer, target: ClientSession) -> Array[String]:
+	var house: Dictionary = server.get_housing().get_house(ServerHousing.get_owner_key(target))
+	return Citizenship.get_home_names(int(house.get("town", 0)), str(house.get("home_name", "")))
 
 
 ## [param character]'s equipped (not cash) items in slot order, for the item list: their inventory entries ([item id,

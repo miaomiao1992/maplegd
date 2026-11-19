@@ -5,6 +5,7 @@ Dictionary[String, int]({
 "menu/KeyBindings": 9,
 "menu/Logout": -2,
 "menu/Quit": -3,
+"shortcut/CharacterInfo": -5,
 "shortcut/Comm": 4,
 "shortcut/Crafting": 55,
 "shortcut/Equip": 0,
@@ -12,6 +13,7 @@ Dictionary[String, int]({
 "shortcut/Mailbox": 58,
 "shortcut/Messenger": 6,
 "shortcut/Party": 19,
+"shortcut/Quest": 8,
 "shortcut/Skill": 3,
 "shortcut/Stat": 2
 })

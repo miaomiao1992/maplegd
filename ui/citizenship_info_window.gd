@@ -1,7 +1,8 @@
 ## The citizenship window opened from Character Info (characters.md "Citizenship" 6, 11; UI/CharacterInfo.img/
 ## Citizenship, 343 × 211, its own window, centered): the active town on top (detail_active at (82, 31)) and the other
 ## one below (detail_inactive at (82, 119)). Each row: the labels TOWN / GRADE / CONTRIBUTION / HOUSE (Arial 11 white)
-## centered on x 129 ("labelOffset" −52), the values (Arial 12 black) at x 181, the contribution gauge (2 px caps,
+## centered on x 129 ("labelOffset" −52), the values (Arial 12 black) at x 181 (HOUSE: the character's home name in
+## that town, "-" without one; v2.0.0), the contribution gauge (2 px caps,
 ## a 1 px middle stretched, 14 tall) filled to the next grade's progress with "%.2f%%" centered on it (100.00 % at the
 ## top grade), the grade-up icon when the level and contribution allow a promotion, and the grade's badge
 ## (UI/Citizenship.img/badge/<grade − 1> drawn 2×, or the empty badge) centered on the row's badge point (measured).
@@ -26,6 +27,12 @@ const LABELS: Array[String] = ["TOWN", "GRADE", "CONTRIBUTION", "HOUSE"]
 const VALUE_KEYS: Array[String] = ["townName", "gradeName", "contribute", "homeName"]
 const ROW_GROUPS: Array[String] = ["active/", "inactive/"]
 const GAUGE_TIP: String = "%s / %s"
+## SP 6118, 6117 and 6116 (v2.0.0): the gauge's hover text at the top grade and with the contribution met.
+const GAUGE_TIP_MAX: String = "Maximum Citizen Grade reached."
+const GAUGE_TIP_LEVEL: String = (
+	"Citizenship Grade can be raised by one Grade by visiting the Town Clerk at Lv. %d or higher."
+)
+const GAUGE_TIP_READY: String = "Citizenship Grade can be raised by one Grade by visiting the Town Clerk."
 const GAUGE_TIP_OFFSET := Vector2(24, 0)
 const ROW_GAUGES: Array[String] = ["contribute_active", "contribute_inactive"]
 const NO_HOUSE: String = "-"
@@ -41,7 +48,7 @@ const EMPTY: NodePath = ^"Content/Empty"
 const SCROLL: NodePath = ^"Scroll"
 const HIDE: NodePath = ^"Hide"
 
-## Per town (1, 2): {"state", "grade", "contribution"}, and the character's level (the grade-up icon).
+## Per town (1, 2): {"state", "grade", "contribution", "home_name"}, and the character's level (the grade-up icon).
 var records: Dictionary = { }
 var level: int = 0
 var _layout: UiLayoutData
@@ -270,7 +277,7 @@ func _update_row(row_node: Control, row: int, town: int, record: Dictionary) -> 
 		Citizenship.TOWN_NAMES.get(town, ""),
 		Citizenship.get_grade_name(grade) if state != Citizenship.NEVER else Citizenship.NO_GRADE,
 		"",
-		NO_HOUSE,
+		get_house_text(record),
 	]
 	for index: int in values.size():
 		(row_node.get_node("Value%d" % index) as UiText).text = values[index]
@@ -359,8 +366,35 @@ func _gui_input(event: InputEvent) -> void:
 		_update_gauge_tip(motion.position)
 
 
-## The contribution gauge's hover box (characters.md "Citizenship" 6; audit P56-12): "%s / %s", the contribution
-## and the next grade's requirement with thousands commas, at the cursor + (24, 0); below grade 10 only.
+## The HOUSE value of [param record] (characters.md "Citizenship" 6, v2.0.0): its home name, "-" when empty.
+static func get_house_text(record: Dictionary) -> String:
+	var home_name: String = str(record.get("home_name", ""))
+	return home_name if not home_name.is_empty() else NO_HOUSE
+
+
+## The contribution gauge's hover text for [param record] at character level [param character_level]
+## (characters.md "Citizenship" 8 "Gauge tooltip", v2.0.0), "" for none: the top grade's text; nothing when the next
+## grade needs no contribution; "%s / %s" (the contribution and the next grade's requirement with thousands commas)
+## below the requirement; with it met, the clerk text naming the next grade's level while the level is short, else
+## the plain clerk text (the grade-up icon shows with it).
+static func get_gauge_tip(record: Dictionary, character_level: int) -> String:
+	if int(record.get("state", Citizenship.NEVER)) == Citizenship.NEVER:
+		return ""
+	var grade: int = int(record.get("grade", 0))
+	if grade >= Citizenship.MAX_GRADE:
+		return GAUGE_TIP_MAX
+	var required: int = Citizenship.get_required_contribution(grade + 1)
+	if required <= 0:
+		return ""
+	var contribution: int = int(record.get("contribution", 0))
+	if contribution < required:
+		return GAUGE_TIP % [TextFormat.group_digits(contribution), TextFormat.group_digits(required)]
+	var required_level: int = Citizenship.get_required_level(grade + 1)
+	return GAUGE_TIP_LEVEL % required_level if character_level < required_level else GAUGE_TIP_READY
+
+
+## The contribution gauge's hover box (characters.md "Citizenship" 6; audit P56-12): [method get_gauge_tip]'s text on
+## one line at the cursor + (24, 0).
 func _update_gauge_tip(at: Vector2) -> void:
 	var text: String = ""
 	if _is_joined():
@@ -370,16 +404,8 @@ func _update_gauge_tip(at: Vector2) -> void:
 			var lt := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/lt" % ROW_GAUGES[row]))
 			var rb := Vector2(_layout.get_vector(ROOT + "gaugeBar:%s/rb" % ROW_GAUGES[row]))
 			var origin: Vector2 = row_node.get_global_position() - get_global_position()
-			var record: Dictionary = records.get(order[row], { })
-			var grade: int = int(record.get("grade", 0))
-			if (
-				row_node.visible and Rect2(origin + lt, rb - lt).has_point(at)
-				and grade < Citizenship.MAX_GRADE and int(record.get("state", 0)) != Citizenship.NEVER
-			):
-				text = GAUGE_TIP % [
-					TextFormat.group_digits(int(record.get("contribution", 0))),
-					TextFormat.group_digits(Citizenship.get_required_contribution(grade + 1)),
-				]
+			if row_node.visible and Rect2(origin + lt, rb - lt).has_point(at):
+				text = get_gauge_tip(records.get(order[row], { }), level)
 	if text.is_empty():
 		if is_instance_valid(_gauge_tip):
 			_gauge_tip.queue_free()

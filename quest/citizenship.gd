@@ -53,6 +53,15 @@ static func get_town(text: String, town: int) -> Dictionary:
 	}
 
 
+## The home name of each citizenship record of the Character Info reply (characters.md "Citizenship" 6, v2.0.0;
+## record i = town i + 1): [param home_name] in the record of [param home_town], "" in the others.
+static func get_home_names(home_town: int, home_name: String) -> Array[String]:
+	var names: Array[String] = []
+	for town: int in TOWNS:
+		names.append(home_name if town == home_town else "")
+	return names
+
+
 ## The active town (the first with state 1), 0 for none.
 static func get_active_town(text: String) -> int:
 	for town: int in TOWNS:

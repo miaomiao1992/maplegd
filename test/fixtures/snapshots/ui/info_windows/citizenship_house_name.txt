@@ -1,0 +1,30 @@
+"size 343x211
+0,0 343x211 texture res://assets_cw/ui/CharacterInfo.png@323,1,343x211
+324,7 12x12 texture_button res://assets_cw/ui/CharacterInfo.png@637,869,12x12 enabled
+82,31 254x73 texture res://assets_cw/ui/CharacterInfo.png@305,661,254x73
+113,32 0x0 text 'TOWN' arial_11.fnt 11 #ffffff
+181,32 0x0 text 'Kerning City' arial_12.fnt 12 #000000
+15,40 56x56 texture res://assets_cw/ui/Citizenship.png@999,912,28x28
+111,51 0x0 text 'GRADE' arial_11.fnt 11 #ffffff
+181,51 0x0 text 'Visitor' arial_12.fnt 12 #000000
+92,70 0x0 text 'CONTRIBUTION' arial_11.fnt 11 #ffffff
+177,70 2x14 texture res://assets_cw/ui/CharacterInfo.png@726,1,2x14
+179,70 28x14 texture res://assets_cw/ui/CharacterInfo.png@742,1,1x14
+207,70 2x14 texture res://assets_cw/ui/CharacterInfo.png@730,1,2x14
+236,70 0x0 text '20.00%' arial_12.fnt 12 #000000
+112,89 0x0 text 'HOUSE' arial_11.fnt 11 #ffffff
+181,89 0x0 text 'Cozy Den' arial_12.fnt 12 #000000
+319,115 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13
+82,119 233x73 texture res://assets_cw/ui/CharacterInfo.png@1,776,233x73
+113,120 0x0 text 'TOWN' arial_11.fnt 11 #ffffff
+181,120 0x0 text 'Henesys' arial_12.fnt 12 #000000
+13,126 60x60 texture res://assets_cw/ui/Citizenship.png@1002,355,30x30
+319,128 15x52 tiled res://assets_cw/ui/Basic.png@35,403,15x13
+111,139 0x0 text 'GRADE' arial_11.fnt 11 #ffffff
+181,139 0x0 text 'Helpful Stranger' arial_12.fnt 12 #000000
+92,158 0x0 text 'CONTRIBUTION' arial_11.fnt 11 #ffffff
+228,158 0x0 text '0.25%' arial_12.fnt 12 #000000
+112,177 0x0 text 'HOUSE' arial_11.fnt 11 #ffffff
+181,177 0x0 text '-' arial_12.fnt 12 #000000
+319,180 15x2 texture res://assets_cw/ui/Basic.png@35,403,15x2
+319,182 15x13 texture res://assets_cw/ui/Basic.png@18,403,15x13"

@@ -456,6 +456,11 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 	windows.show_character_info(info, own, fame_blocked, can_invite)
 
 
+## Shortcut's Character Info entry ([method HudWindows.toggle_own_character_info]).
+func toggle_own_character_info() -> void:
+	windows.toggle_own_character_info()
+
+
 ## An open Character Info window of [param character_id] shows its new [param fame].
 func update_character_info_fame(character_id: int, fame: int) -> void:
 	windows.update_character_info_fame(character_id, fame)

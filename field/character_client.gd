@@ -505,6 +505,13 @@ func _on_sit_result(message: Dictionary) -> void:
 
 func _on_character_info(message: Dictionary) -> void:
 	var own_info: bool = field.is_own(int(message["character_id"]))
+	# The local character's home name comes from its own housing data: the record of its home town (characters.md
+	# "Citizenship" 6, v2.0.0).
+	if own_info and field.housing_client != null:
+		message["home_names"] = Citizenship.get_home_names(
+			field.housing_client.home_town,
+			field.housing_client.home_name,
+		)
 	hud.show_character_info(
 		message,
 		own_info,

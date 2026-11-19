@@ -14,7 +14,7 @@ const STAT_TOTAL: int = 25
 
 ## 1 = both genders, 2 = male only, 3 = female only.
 @export var choosable_gender: int = 1
-## The skin numbers (0–3).
+## The skin numbers (MakeCharInfo's ids − 12000; v2.0.0: 0–3, 7 Alabaster and 8 Clay).
 @export var skins: Array = []
 ## Gender (0 male, 1 female) → {"face", "hair", "top", "bottom", "shoes", "weapon": item ids in display order,
 ## "hair_colors": listed hair id → its 8 color ids}.

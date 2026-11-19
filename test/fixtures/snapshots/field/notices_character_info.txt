@@ -2,6 +2,7 @@
 "account_citizen": false,
 "citizenship": "",
 "fame": 0,
+"home_names": Array[String](["", ""]),
 "items": [[1302000, 1, {
 "incWAT": 17,
 "tuc": 7,

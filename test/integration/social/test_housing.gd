@@ -207,6 +207,27 @@ func test_home_management_saves_the_settings() -> void:
 	)
 
 
+## The Character Info reply names the house in its town's citizenship record (characters.md "Citizenship" 6,
+## v2.0.0), and the owner's client hears its home's town and name on a purchase and a rename.
+func test_character_info_carries_the_home_name() -> void:
+	harness.send(guest, FamePackets.character_info_request(owner_session.character.id))
+	var before: Dictionary = Harness.first_op(harness.step(guest), Packet.CHARACTER_INFO)
+	assert_eq(before["home_names"], ["", ""], "no house: one empty name per record")
+	make_citizen(owner_session)
+	assert_true(housing().buy(owner_session, Citizenship.HENESYS), "bought")
+	var told: Dictionary = Social.event(harness.step(owner_session), EVENT, Housing.EVENT_HOME_TOWN)
+	assert_eq(str(told.get("home_name", "")), "Yellow Mushroom House")
+	go_in(owner_session, owner_key())
+	var replies: Array[Dictionary] = request(owner_session, Housing.MANAGE_SAVE, { "home_name": "Cozy" })
+	told = Social.event(replies, EVENT, Housing.EVENT_HOME_TOWN)
+	assert_eq(int(told.get("town", 0)), Citizenship.HENESYS)
+	assert_eq(str(told.get("home_name", "")), "Cozy", "a rename reaches the owner's client")
+	go_in(guest, owner_key())
+	harness.send(guest, FamePackets.character_info_request(owner_session.character.id))
+	var after: Dictionary = Harness.first_op(harness.step(guest), Packet.CHARACTER_INFO)
+	assert_eq(after["home_names"], ["Cozy", ""], "the Henesys record's name")
+
+
 func test_home_management_refusals() -> void:
 	buy_house()
 	assert_eq(

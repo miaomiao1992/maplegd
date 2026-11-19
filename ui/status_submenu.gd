@@ -3,7 +3,8 @@
 ## per entry on a 26 px pitch, 26n + 37 tall. A submenu opens centered over its bar button, above it, fading in over
 ## 250 ms with its first entry selected (CUISystemMenu__OnCreate_q resets it on every open, decomp/spec/ui-drawing.md
 ## "Status bar"). Up / Down wrap but stay put when the next entry is disabled, Left / Right reopen the other submenu,
-## Enter picks the selected entry (if enabled) and Esc closes.
+## Enter picks the selected entry (if enabled) and Esc closes. Entries in [constant HIDDEN_ENTRIES] never show and
+## take no part in the keys.
 ## Live CW screenshots (2026-10-20) confirm the placement (the bottom's arrow tip on the button's top) and the
 ## selection drawn with its mouseOver look; hovering another entry lights it too (its own mouseOver / pressed)
 ## without moving the selection. Assumed: a click elsewhere closes the submenu.
@@ -23,6 +24,13 @@ const BOTTOM: String = "submenu/backgrnd/2"
 const ENTRY_PITCH: int = 26
 const EXTRA_HEIGHT: int = 37
 const FADE_MS: float = 250.0
+## Entries of the data ("menu/entry") that never show and can't be used: Shortcut's Guild (v2.0.0, ui-windows.md 71),
+## guilds being disabled in CW's client.
+const HIDDEN_ENTRIES: Array[String] = ["shortcut/Guild"]
+## Assumed (how live lays the popup out around a hidden entry isn't known): the entries after a hidden one move up
+## a pitch each and the popup is that much shorter. False keeps the data's places and height, leaving the hidden
+## entry's slot empty.
+const CLOSE_HIDDEN_ENTRY_GAPS: bool = true
 
 var bar: StatusBar
 ## The open submenu, "" when none.
@@ -34,8 +42,9 @@ var _layer: Control
 var _top: TextureRect
 var _middle: TextureRect
 var _bottom: TextureRect
-## Each submenu's entry buttons in order, and its selected index.
+## Each submenu's shown entry buttons in order, the slots its popup is tall for, and its selected index.
 var _entries: Dictionary[String, Array] = { }
+var _slot_counts: Dictionary[String, int] = { }
 var _selected: Dictionary[String, int] = { "menu": 0, "shortcut": 0 }
 var _fade_ms: float = FADE_MS
 
@@ -67,14 +76,24 @@ func setup(status_bar: StatusBar) -> void:
 		return
 	for menu: String in MENUS:
 		var buttons: Array[TextureButton] = []
+		var prefix: String = "%s/%s/button:" % [ROOT, menu]
+		var hidden: int = 0
 		for path: String in bar.layout.order:
-			if path.begins_with("%s/%s/button:" % [ROOT, menu]):
+			if path.begins_with(prefix):
 				var button: TextureButton = _get_piece(path) as TextureButton
-				if button != null:
-					var index: int = buttons.size()
-					button.pressed.connect(_choose.bind(menu, index))
-					buttons.append(button)
+				if button == null:
+					continue
+				if "%s/%s" % [menu, path.trim_prefix(prefix)] in HIDDEN_ENTRIES:
+					button.visible = false
+					hidden += 1
+					continue
+				if CLOSE_HIDDEN_ENTRY_GAPS:
+					button.position.y -= ENTRY_PITCH * hidden
+				var index: int = buttons.size()
+				button.pressed.connect(_choose.bind(menu, index))
+				buttons.append(button)
 		_entries[menu] = buttons
+		_slot_counts[menu] = buttons.size() + (0 if CLOSE_HIDDEN_ENTRY_GAPS else hidden)
 		var opener: TextureButton = bar.get_piece(OPENERS[menu]) as TextureButton
 		if opener != null:
 			opener.pressed.connect(toggle.bind(menu))
@@ -117,7 +136,7 @@ func open(menu: String) -> void:
 		var title: CanvasItem = _get_piece("%s/canvas:%s" % [ROOT, other])
 		if title != null:
 			title.visible = other == menu
-	var height: float = ENTRY_PITCH * _entries[menu].size() + EXTRA_HEIGHT
+	var height: float = ENTRY_PITCH * _slot_counts[menu] + EXTRA_HEIGHT
 	_top.position = Vector2.ZERO
 	_top.size = _top.texture.get_size() if _top.texture != null else Vector2.ZERO
 	var width: float = _top.size.x

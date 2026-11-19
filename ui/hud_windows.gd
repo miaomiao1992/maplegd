@@ -422,6 +422,21 @@ func show_character_info(info: Dictionary, own: bool, fame_blocked: bool, can_in
 		character_info_window.position = ((_root.size - character_info_window.size) / 2.0).floor()
 		character_info_window.visible = true
 	_layer.move_child(character_info_window, -1)
+	# An open citizenship panel follows the card to its new character.
+	if citizenship_info_window != null and citizenship_info_window.visible:
+		if character_info_window.account_citizen:
+			show_citizenship_info()
+		else:
+			citizenship_info_window.visible = false
+
+
+## Shortcut's Character Info entry (ui-windows.md 71, v2.0.0): no info window open → it opens on the local
+## character; open on the local character → it closes; open on someone else → it switches to the local character.
+func toggle_own_character_info() -> void:
+	if character_info_window != null and character_info_window.visible and character_info_window.own:
+		character_info_window.visible = false
+		return
+	_hud.info_requested.emit(int(_hud.get_character_id.call()))
 
 
 ## Opens the citizenship window for the Character Info window's character: part of the card, 317 px right of it and

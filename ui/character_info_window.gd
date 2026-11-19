@@ -65,6 +65,8 @@ var stats: CharacterStats:
 ## citizenship (else the CITIZENSHIP button is disabled; live).
 var citizenship: String = ""
 var account_citizen: bool = false
+## The character's home name per citizenship record (index = town − 1; "" without a house there).
+var home_names: Array = []
 ## The character's summoned pet ([method ServerPets.get_info]; empty without one), and whether its panel is unfolded.
 var pet: Dictionary = { }
 var pet_shown: bool = false
@@ -106,6 +108,7 @@ func show_info(info: Dictionary, is_own: bool) -> void:
 	items = info.get("items", [])
 	citizenship = str(info.get("citizenship", ""))
 	account_citizen = bool(info.get("account_citizen", false))
+	home_names = info.get("home_names", [])
 	pet = info.get("pet", { })
 	if bool(info.get("show_pet", false)):
 		pet_shown = true
@@ -294,7 +297,9 @@ func _show_texts() -> void:
 func get_citizenship_records() -> Dictionary:
 	var records: Dictionary = { }
 	for town: int in Citizenship.TOWNS:
-		records[town] = Citizenship.get_town(citizenship, town)
+		var record: Dictionary = Citizenship.get_town(citizenship, town)
+		record["home_name"] = str(home_names[town - 1]) if town - 1 < home_names.size() else ""
+		records[town] = record
 	return records
 
 

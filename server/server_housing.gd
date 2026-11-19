@@ -130,11 +130,16 @@ func get_house_town(session: ClientSession) -> int:
 	return int(get_house(get_owner_key(session)).get("town", 0))
 
 
-## Tells [param session]'s client the town of the account's house (0 without one): its house portal shows only
-## there (live, 2026-10-28).
+## Tells [param session]'s client the town of the account's house (0 without one) and its name: its house portal
+## shows only there (live, 2026-10-28), and its own Character Info shows the name (characters.md "Citizenship" 6).
 func send_home_town(session: ClientSession) -> void:
-	var town: int = get_house_town(session)
-	session.send_to_client(HousingPackets.housing_event(Housing.EVENT_HOME_TOWN, { "town": town }))
+	var house: Dictionary = get_house(get_owner_key(session))
+	session.send_to_client(
+		HousingPackets.housing_event(
+			Housing.EVENT_HOME_TOWN,
+			{ "town": int(house.get("town", 0)), "home_name": str(house.get("home_name", "")) },
+		)
+	)
 
 
 ## A housing request from [param session] (this registry is [method GameServer.get_housing]'s).
@@ -452,6 +457,8 @@ func _save_management(session: ClientSession, message: Dictionary) -> void:
 	house["pet"] = clampi(int(message.get("pet", house["pet"])), Housing.PET_DEFAULT, Housing.PET_ROAM)
 	save(int(house["owner"]))
 	_result(session, Housing.RESULT_OK)
+	if changed:
+		send_home_town(session)
 	for other: ClientSession in session.field.sessions:
 		on_enter(other)
 

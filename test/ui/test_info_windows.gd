@@ -188,6 +188,77 @@ func test_citizenship_panel_rides_with_the_card() -> void:
 	assert_false(panel.visible, "closing the card (one Esc) closes it too")
 
 
+## The HOUSE row shows the record's home name, "-" without one, in the town and grade values' font at the data's
+## homeName points (characters.md "Citizenship" 6, v2.0.0).
+func test_citizenship_panel_shows_the_house_name() -> void:
+	var panel: CitizenshipInfoWindow = CitizenshipInfoWindow.create()
+	await UiFixtures.show(self, panel)
+	var records: Dictionary = {
+		Citizenship.HENESYS: { "state": Citizenship.INACTIVE, "grade": 3, "contribution": 10, "home_name": "" },
+		Citizenship.KERNING: { "state": Citizenship.ACTIVE, "grade": 2, "contribution": 700, "home_name": "Cozy Den" },
+	}
+	panel.set_records(records, 30)
+	var layout: UiLayoutData = Assets.ui_layout(CitizenshipInfoWindow.UI_NAME)
+	var houses: Array[String] = ["Cozy Den", "-"]
+	for row: int in 2:
+		var house: UiText = panel.get_node("Content/Row%d/Value3" % row)
+		var town: UiText = panel.get_node("Content/Row%d/Value0" % row)
+		assert_eq(house.text, houses[row], "the active town's row first")
+		var at := Vector2(layout.get_vector("Citizenship/%s/vector:homeName" % ["active", "inactive"][row]))
+		assert_eq(house.position, at)
+		assert_eq(at, Vector2(181, [89, 177][row]))
+		assert_eq(house.position.x, town.position.x, "aligned with the town value")
+		assert_eq(house.font, town.font)
+		assert_eq(house.font_size, town.font_size)
+		assert_eq(house.color, town.color)
+	_pin("citizenship_house_name", panel)
+
+
+## The contribution gauge's hover text by state (characters.md "Citizenship" 8 "Gauge tooltip", v2.0.0).
+func test_citizenship_gauge_tip_states() -> void:
+	var record: Dictionary = { "state": Citizenship.ACTIVE, "grade": 2, "contribution": 1234 }
+	var required: int = Citizenship.get_required_contribution(3)
+	var level: int = Citizenship.get_required_level(3)
+	assert_eq(CitizenshipInfoWindow.get_gauge_tip(record, 99), "1,234 / 3,500", "below the requirement")
+	record["contribution"] = required
+	assert_eq(
+		CitizenshipInfoWindow.get_gauge_tip(record, level - 1),
+		"Citizenship Grade can be raised by one Grade by visiting the Town Clerk at Lv. 22 or higher.",
+		"the contribution met, the level short",
+	)
+	assert_false(Citizenship.can_promote(2, level - 1, required), "no grade-up icon with it")
+	assert_eq(
+		CitizenshipInfoWindow.get_gauge_tip(record, level),
+		"Citizenship Grade can be raised by one Grade by visiting the Town Clerk.",
+		"both met",
+	)
+	assert_true(Citizenship.can_promote(2, level, required), "the grade-up icon shows with it")
+	record["grade"] = Citizenship.MAX_GRADE
+	assert_eq(CitizenshipInfoWindow.get_gauge_tip(record, 99), "Maximum Citizen Grade reached.")
+	record["grade"] = 0
+	assert_eq(CitizenshipInfoWindow.get_gauge_tip(record, 99), "", "the next grade needs no contribution")
+	assert_eq(CitizenshipInfoWindow.get_gauge_tip({ "state": Citizenship.NEVER, "grade": 2 }, 99), "", "never joined")
+
+
+## Hovering a row's gauge shows the hover box (one line, as wide as its state's text); off the gauges it goes.
+func test_citizenship_gauge_hover_shows_the_tip() -> void:
+	var panel: CitizenshipInfoWindow = CitizenshipInfoWindow.create()
+	await UiFixtures.show(self, panel)
+	var records: Dictionary = {
+		Citizenship.HENESYS: { "state": Citizenship.ACTIVE, "grade": Citizenship.MAX_GRADE, "contribution": 0 },
+		Citizenship.KERNING: { "state": Citizenship.INACTIVE, "grade": 1, "contribution": 20 },
+	}
+	panel.set_records(records, 30)
+	panel.call(&"_update_gauge_tip", Vector2(200, 77))
+	var tip: TextToolTip = panel.get(&"_gauge_tip")
+	assert_true(is_instance_valid(tip) and tip.visible, "the active row's gauge")
+	var max_width: float = tip.size.x
+	panel.call(&"_update_gauge_tip", Vector2(200, 165))
+	assert_lt(tip.size.x, max_width, "the inactive row's shorter \"20 / 1,500\"")
+	panel.call(&"_update_gauge_tip", Vector2(20, 20))
+	assert_null(panel.get(&"_gauge_tip"), "off the gauges: no box")
+
+
 ## The context bar's Mesos box shows the character's mesos.
 func test_cash_shop_shows_mesos() -> void:
 	var stage: CashShopStage = CashShopStage.create()

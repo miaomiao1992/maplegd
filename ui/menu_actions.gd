@@ -32,6 +32,8 @@ const GAME_OPTIONS: int = -1
 const LOGOUT: int = -2
 const QUIT: int = -3
 const REPORT: int = -4
+## Shortcut's Character Info entry (v2.0.0; ui-windows.md 71): it has no key function.
+const CHARACTER_INFO: int = -5
 ## The status bar's buttons and the Menu / Shortcut submenus' entries ("menu/entry"), as menu functions.
 const BUTTON_MENUS: Dictionary[String, int] = {
 	"Inven": KeyMapData.MENU_ITEM,
@@ -45,12 +47,14 @@ const BUTTON_MENUS: Dictionary[String, int] = {
 	"Controller": KeyMapData.MENU_SET_KEY,
 }
 const ENTRY_MENUS: Dictionary[String, int] = {
+	"shortcut/CharacterInfo": CHARACTER_INFO,
 	"shortcut/Item": KeyMapData.MENU_ITEM,
 	"shortcut/Equip": KeyMapData.MENU_EQUIP,
 	"shortcut/Stat": KeyMapData.MENU_ABILITY,
 	"shortcut/Skill": KeyMapData.MENU_SKILL,
 	"shortcut/Comm": KeyMapData.MENU_BUDDY,
 	"shortcut/Party": KeyMapData.MENU_PARTY,
+	"shortcut/Quest": KeyMapData.MENU_QUEST,
 	"shortcut/Messenger": KeyMapData.MENU_MAPLE_CHAT,
 	"shortcut/Mailbox": KeyMapData.MENU_MAILBOX,
 	"shortcut/Crafting": KeyMapData.MENU_CRAFTING,
@@ -260,6 +264,8 @@ func run_menu_function(id: int) -> void:
 			_hud.quit_wanted.emit()
 		REPORT:
 			_hud.report_wanted.emit()
+		CHARACTER_INFO:
+			_hud.toggle_own_character_info()
 
 
 ## Starts or ends Picture Mode: every window and bar hides (the world overlay's effects stay, being the field's),

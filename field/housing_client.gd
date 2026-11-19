@@ -71,6 +71,8 @@ var _management: HomeManagementWindow
 var editor: HouseEditor
 ## The town of the account's house, 0 without one (its house portal shows only there).
 var home_town: int = 0
+## The account's home name ("" without a house): the local character's own Character Info shows it.
+var home_name: String = ""
 
 
 func is_in_house() -> bool:
@@ -143,6 +145,7 @@ func _on_housing_event(message: Dictionary) -> void:
 			_open_management(message)
 		Housing.EVENT_HOME_TOWN:
 			home_town = int(message.get("town", 0))
+			home_name = str(message.get("home_name", ""))
 			field.refresh_portal_gates()
 		Housing.EVENT_RESULT:
 			_end_visit()

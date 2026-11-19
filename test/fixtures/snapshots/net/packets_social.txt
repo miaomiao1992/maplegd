@@ -47,6 +47,7 @@
 "character_id": 2,
 "citizenship": "town=1",
 "fame": 12,
+"home_names": Array[String](["", ""]),
 "items": [[1302000, 1, {
 "PAD": 17
 }]],
