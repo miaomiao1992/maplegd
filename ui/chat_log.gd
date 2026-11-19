@@ -1,15 +1,26 @@
 ## The chat log's lines (decomp/spec/social.md "Chat log"): each has a log type that picks its text and background
 ## colors, and the time it arrived. Each type keeps up to [constant MAX_LINES] lines, trimmed back to
-## [constant TRIM_TO] when it overflows.
+## [constant TRIM_TO] when it overflows. The log is kept once; its tabs (social.md "Chat tabs: All and Social") are
+## filters on the line types, and the selected one is shared by the log window and the collapsed preview.
 class_name ChatLog
 extends RefCounted
 
 ## A line was added (or old ones trimmed): views redraw.
 signal changed
+## Another tab was selected: views show its lines from the newest.
+signal tab_changed
 
 const MAX_LINES: int = 500
 const TRIM_TO: int = 100
 const MAX_RECORDS: int = 200
+## The fixed tabs, in the strip's order (SP 5959 "All", SP 5960 "Social").
+const TAB_ALL: int = 0
+const TAB_SOCIAL: int = 1
+const TAB_NAMES: Array[String] = ["All", "Social"]
+## The line types the Social tab hides (social.md "Chat tabs: All and Social" 4): the megaphones (12, 13, 15, 37),
+## the item notices (23, 25, 26), the loot-box notice (40) and the other megaphone-family types. Every other type,
+## the system lines included, shows in both tabs.
+const SOCIAL_HIDDEN: Array[int] = [12, 13, 15, 16, 17, 18, 19, 20, 23, 25, 26, 27, 37, 38, 39, 40, 41]
 
 ## Log types live in [ChatType]; these two stay for the chat log view and the tests.
 const WHISPER: int = ChatType.WHISPER
@@ -75,6 +86,8 @@ const BACKGROUNDS: Dictionary[int, Color] = {
 
 ## [type, text, "[HH:MM]", extras], oldest first; extras: {"channel", "whisper"} for a megaphone's channel badge.
 var lines: Array[Array] = []
+## The selected tab ([constant TAB_ALL] or [constant TAB_SOCIAL]); [method select_tab] changes it.
+var selected_tab: int = TAB_ALL
 var _counts: Dictionary[int, int] = { }
 ## The users' chat lines a report attaches (social.md "Report" 5-6): {"sender", "text", "kind" (the line's type)},
 ## oldest first, at most [constant MAX_RECORDS].
@@ -98,6 +111,40 @@ func add_chat_line(text: String, type: int, sender: String, said: String, extras
 	if records.size() > MAX_RECORDS:
 		records.pop_front()
 	add_line(text, type, extras)
+
+
+## Whether a line of [param type] shows on tab [param tab].
+static func is_in_tab(tab: int, type: int) -> bool:
+	return tab != TAB_SOCIAL or type not in SOCIAL_HIDDEN
+
+
+## The lines the selected tab shows, oldest first.
+func get_tab_lines() -> Array[Array]:
+	if selected_tab == TAB_ALL:
+		return lines
+	return lines.filter(
+		func(line: Array) -> bool:
+			return is_in_tab(selected_tab, int(line[0])),
+	)
+
+
+## Selects tab [param index] (a press on it, or a megaphone going out) and saves it as the chat tab option, also
+## when it was selected already (social.md "Chat tabs: All and Social" 5-7).
+func select_tab(index: int) -> void:
+	index = index if index >= 0 and index < TAB_NAMES.size() else TAB_ALL
+	GameOptions.get_options().save_value(GameOptions.CHAT_TAB, index)
+	if index != selected_tab:
+		selected_tab = index
+		tab_changed.emit()
+
+
+## Selects the saved tab (when the log window is made); an index past the tabs is the All tab.
+func restore_tab() -> void:
+	var saved: int = GameOptions.get_options().get_value(GameOptions.CHAT_TAB)
+	var index: int = saved if saved < TAB_NAMES.size() else TAB_ALL
+	if index != selected_tab:
+		selected_tab = index
+		tab_changed.emit()
 
 
 ## Drops the oldest lines of [param type] until [constant TRIM_TO] are left.

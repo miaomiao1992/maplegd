@@ -9,14 +9,16 @@
 ## wrapped rows agree). Continuation rows start at the time's x with five spaces (decomp/spec/ui-drawing.md "Chat").
 ## A log shorter than the window sits at its bottom (CUIChatLog__Redraw_q draws upward from the newest row).
 ## The window is the log area plus a [constant HEADER] px header above it; its bottom stays put (decomp/spec/ui.md
-## 48). Its top edge resizes it (ui-drawing.md "Chat log resize"): hovering y 12-18 of the window shows
-## UI/ChatLog.img's "resize" at (0, 10) and cursor 7; dragging (cursor 9) previews the new extent in black at
+## 48). Its top edge resizes it (ui-drawing.md "Chat log resize"): the status bar's "chat/resize" bar always shows
+## at (0, 13); y 12-18 of the window shows cursor 7; dragging (cursor 9) previews the new extent in black at
 ## α 128 from the mouse down, the new height being the window's bottom minus the mouse, kept within
 ## [constant MIN_HEIGHT]-[constant MAX_HEIGHT], applied on release. The height isn't saved yet (CW keeps it in
-## its settings). The look is child nodes on an internal "Canvas" under the scroll bar ([UiNodeCanvas]), made once:
-## the background, a [ChatLogView.RowView] per row that can show, the resize art and the preview. The rows are filled
-## after a change (deferred, once a frame); the resize art and preview follow the mouse at once. An incoming line only
-## lays out its own rows; a resize or the Message Time option lays out every line again.
+## its settings). The chat tabs (ui.md 49a; "All" and "Social", filters on the one log) stand on the resize bar,
+## partly above the window's top edge: a left press on one selects it and shows its newest line.
+## The look is child nodes on a "Canvas" under the scroll bar ([UiNodeCanvas]), made once:
+## the background, a [ChatLogView.RowView] per row that can show, the resize bar, the preview and the tabs. The rows
+## are filled after a change (deferred, once a frame); the preview follows the mouse at once. An incoming line only
+## lays out its own rows; a resize, a tab switch or the Message Time option lays out every line again.
 class_name ChatLogView
 extends Control
 
@@ -71,6 +73,24 @@ class RowView:
 	func clear() -> void:
 		for node: CanvasItem in [back, time, text, span, span_shifted, after, prefix, badge, digits[0], digits[1]]:
 			node.visible = false
+
+
+## One chat tab's saved nodes: its piece in both states and its name.
+class TabView:
+	var normal: TextureRect
+	var selected: TextureRect
+	var label: UiText
+
+
+	func _init(tab: Control) -> void:
+		normal = tab.get_node(^"Normal")
+		selected = tab.get_node(^"Selected")
+		label = tab.get_node(^"Label")
+
+
+	## The piece as drawn now.
+	func get_piece(is_selected: bool) -> TextureRect:
+		return selected if is_selected else normal
 
 
 ## Row [param row]'s text with [param span] (at [param span_at]) faux-bold in its line type's span color.
@@ -132,8 +152,27 @@ const CONTENT_TOP: int = 15
 const MIN_HEIGHT: int = 26
 const MAX_HEIGHT: int = 325
 const RESIZE_BAND := Vector2(12, 18)
-const RESIZE_ART: String = "resize"
-const RESIZE_ART_AT := Vector2(0, 10)
+## The resize bar (ui-drawing.md "Chat log resize"): UI/StatusBar.img's "chat/resize", its bottom at y 16 of the
+## window (so its top at y 13), always shown.
+const RESIZE_ART: String = "chat/resize"
+const RESIZE_ART_BOTTOM: int = 16
+## The chat tabs (ui-drawing.md "Chat", the tab rows): UI/StatusBar.img's "chat/tab" pieces, "selected" for the
+## selected tab, from x 2 with 1 px between them, their bottom at y 13 of the window whatever their height. A tab's
+## hit box is its piece as drawn.
+const TAB_NORMAL: String = "chat/tab/normal"
+const TAB_SELECTED: String = "chat/tab/selected"
+const TAB_LEFT: int = 2
+const TAB_GAP: int = 1
+const TAB_BOTTOM: int = 13
+## A tab's name ("chat/tab/font:normal" and "font:selected": Arial 12 bold), centered in the piece both ways with
+## integer division, the font's height taken as its size.
+const TAB_FONT_SIZE: int = 12
+const TAB_COLOR := Color8(0xDB, 0xDB, 0xDB)
+const TAB_SELECTED_COLOR := Color.WHITE
+## The name's cell starts this far below the centered position: none by the code's reading (the caps then sit 4 px
+## from the normal piece's top and bottom). To be set from a live capture of the tabs, like the log rows'
+## [constant TEXT_TOP].
+const TAB_LABEL_SHIFT: int = 0
 const PREVIEW_COLOR := Color(0, 0, 0, 0.5)
 const RESIZE_CURSOR: int = GameCursor.RESIZE_BAND
 const RESIZING_CURSOR: int = 9
@@ -142,9 +181,14 @@ var chat_log: ChatLog:
 	set(value):
 		if chat_log != null:
 			chat_log.changed.disconnect(_on_log_changed)
+			chat_log.tab_changed.disconnect(_on_tab_changed)
 		chat_log = value
 		if chat_log != null:
+			# The log window starts on the saved tab (social.md "Chat tabs: All and Social" 6).
+			chat_log.restore_tab()
 			chat_log.changed.connect(_on_log_changed)
+			chat_log.tab_changed.connect(_on_tab_changed)
+		_show_tabs()
 		_rebuild()
 ## "chatbackgrnd1" of the status bar.
 @export var background: Texture2D
@@ -161,13 +205,13 @@ var _row_links: Array[Dictionary] = []
 ## Each row's line's sender (the name before " : " of a line with one; empty for none).
 var _row_senders: PackedStringArray = PackedStringArray()
 ## The log area's height (the window is [constant HEADER] taller), the window's bottom in the parent, and the
-## resize state: the band hovered, a drag on, its previewed height.
+## resize state: a drag on, its previewed height.
 var height: int = DEFAULT_HEIGHT
 var _bottom: float = 0.0
-var _band_hovered: bool = false
 var _resizing: bool = false
 var _preview_height: int = 0
-## The lines laid out in [member _rows]: the log's array, how many of its lines, and with the time or not.
+## The lines laid out in [member _rows]: the log's array, how many of its lines (the selected tab's among them have
+## rows), and with the time or not.
 var _laid_lines: Array[Array] = []
 var _laid_count: int = 0
 var _laid_timed: bool = false
@@ -176,8 +220,9 @@ var _canvas: Control
 var _background_rect: TextureRect
 ## One per row that can show (the most rows at [constant MAX_HEIGHT]).
 var _row_views: Array[RowView] = []
-var _resize_art: TextureRect
 var _preview: ColorRect
+## One per tab of [constant ChatLog.TAB_NAMES].
+var _tab_views: Array[TabView] = []
 var _repaint_queued: bool = false
 
 
@@ -197,8 +242,8 @@ func _queue_repaint() -> void:
 
 ## Adds the look's nodes and the scroll bar as child nodes (the status bar's scene saves them): under the bar, the
 ## "Canvas" holder with the background, a [ChatLogView.RowView]'s nodes per row that can show ("Row<i>"), the resize
-## art and the preview.
-func build() -> void:
+## bar, the preview and the tabs ("Tabs/Tab<i>"), the pieces from the status bar's [param layout].
+func build(layout: UiLayoutData) -> void:
 	var canvas := Control.new()
 	canvas.name = "Canvas"
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -214,8 +259,12 @@ func build() -> void:
 		row_group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		canvas.add_child(row_group)
 		RowView.build(row_group)
-	UiNodeCanvas.pooled_texture(canvas).name = "ResizeArt"
+	var resize_art: TextureRect = UiSceneBuilder.make_canvas(layout, RESIZE_ART)
+	resize_art.name = "ResizeArt"
+	resize_art.position = Vector2(0, RESIZE_ART_BOTTOM - resize_art.size.y)
+	canvas.add_child(resize_art)
 	UiNodeCanvas.pooled_rect(canvas).name = "Preview"
+	_build_tabs(layout, canvas)
 	var scroll_bar := UiScrollBar.new()
 	scroll_bar.name = "ScrollBar"
 	scroll_bar.pieces_ui = SCROLL_BAR_UI
@@ -225,14 +274,96 @@ func build() -> void:
 	add_child(scroll_bar)
 
 
+## The tab strip: per tab a "Tab<i>" group at its x with the piece in both states ("Normal", "Selected", each with
+## its bottom at [constant TAB_BOTTOM]) and its name ("Label"); [method _show_tabs] shows the state.
+func _build_tabs(layout: UiLayoutData, canvas: Control) -> void:
+	var tabs := Control.new()
+	tabs.name = "Tabs"
+	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(tabs)
+	var x: float = TAB_LEFT
+	for index: int in ChatLog.TAB_NAMES.size():
+		var tab := Control.new()
+		tab.name = "Tab%d" % index
+		tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tab.position = Vector2(x, 0)
+		tabs.add_child(tab)
+		var width: float = 0.0
+		for state: Array in [["Normal", TAB_NORMAL], ["Selected", TAB_SELECTED]]:
+			var piece: TextureRect = UiSceneBuilder.make_canvas(layout, state[1])
+			piece.name = state[0]
+			piece.position = Vector2(0, TAB_BOTTOM - piece.size.y)
+			tab.add_child(piece)
+			width = piece.size.x
+		var label := UiText.new()
+		label.name = "Label"
+		label.font = Assets.ui_font(TAB_FONT_SIZE, true)
+		label.font_size = TAB_FONT_SIZE
+		label.text = ChatLog.TAB_NAMES[index]
+		tab.add_child(label)
+		_place_tab(TabView.new(tab), index == ChatLog.TAB_ALL)
+		x += width + TAB_GAP
+
+
+## Shows tab [param view] selected or not: its piece, and its name centered in that piece in the state's color.
+static func _place_tab(view: TabView, is_selected: bool) -> void:
+	view.normal.visible = not is_selected
+	view.selected.visible = is_selected
+	var piece: TextureRect = view.get_piece(is_selected)
+	var label: UiText = view.label
+	label.color = TAB_SELECTED_COLOR if is_selected else TAB_COLOR
+	var width: int = 0
+	if label.font != null:
+		width = int(label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAB_FONT_SIZE).x)
+	@warning_ignore("integer_division")
+	label.position = (
+		piece.position
+		+ Vector2((int(piece.size.x) - width) / 2, (int(piece.size.y) - TAB_FONT_SIZE) / 2 + TAB_LABEL_SHIFT)
+	)
+	label.size = Vector2(width, TAB_FONT_SIZE)
+
+
+## Shows the log's selected tab on the strip.
+func _show_tabs() -> void:
+	for index: int in _tab_views.size():
+		_place_tab(_tab_views[index], chat_log != null and index == chat_log.selected_tab)
+
+
+## The tab whose piece (as drawn) holds [param at], −1 for none.
+func _get_tab_at(at: Vector2) -> int:
+	for index: int in _tab_views.size():
+		var view: TabView = _tab_views[index]
+		var piece: TextureRect = view.get_piece(view.selected.visible)
+		var corner: Vector2 = (piece.get_parent() as Control).position + piece.position
+		if Rect2(corner, piece.size).has_point(at):
+			return index
+	return -1
+
+
+## The tabs reach above the window's top edge and are pressed there too (ui.md 49a).
+func _has_point(point: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).has_point(point) or _get_tab_at(point) >= 0
+
+
+## Another tab was selected: its lines, from the newest (social.md "Chat tabs: All and Social" 5).
+func _on_tab_changed() -> void:
+	_show_tabs()
+	_rebuild()
+	if _scroll_bar != null:
+		_scroll_bar.set_range(_rows.size(), get_visible_rows(), _rows.size())
+		_queue_repaint()
+
+
 func _ready() -> void:
 	_canvas = get_node(^"Canvas")
 	_background_rect = _canvas.get_node(^"Background")
 	for row: Node in _canvas.get_children():
 		if row.name.begins_with("Row"):
 			_row_views.append(RowView.new(row))
-	_resize_art = _canvas.get_node(^"ResizeArt")
 	_preview = _canvas.get_node(^"Preview")
+	for tab: Node in _canvas.get_node(^"Tabs").get_children():
+		_tab_views.append(TabView.new(tab))
+	_show_tabs()
 	_scroll_bar.scrolled.connect(
 		func(_first: int) -> void:
 			_queue_repaint(),
@@ -296,10 +427,12 @@ func _on_log_changed() -> void:
 	_queue_repaint()
 
 
-## Adds the rows of the log's lines from [param first] on.
+## Adds the rows of the log's lines from [param first] on: those the selected tab shows.
 func _lay_out_from(first: int) -> void:
 	for index: int in range(first, _laid_lines.size()):
 		var line: Array = _laid_lines[index]
+		if not ChatLog.is_in_tab(chat_log.selected_tab, int(line[0])):
+			continue
 		_add_rows(int(line[0]), line[1], line[2] if _laid_timed else "", line[3] if line.size() > 3 else { })
 	_laid_count = _laid_lines.size()
 
@@ -387,7 +520,7 @@ func _count_fitting(text: String, x: float) -> int:
 
 
 ## Fills the window's nodes: the background, each visible row's fill, time, text, span and badge (the rows past the
-## log hidden), then the resize art and the preview.
+## log hidden), then the resize preview.
 func _fill_rows() -> void:
 	_repaint_queued = false
 	# Not ready yet: _ready lays the log out and fills the rows.
@@ -444,14 +577,8 @@ func _fill_rows() -> void:
 	_show_resize()
 
 
-## The resize art while the band is hovered or a resize is on, and the resize's preview.
+## The resize's preview while a resize is on.
 func _show_resize() -> void:
-	_resize_art.visible = false
-	if _band_hovered or _resizing:
-		var layout: UiLayoutData = Assets.ui_layout(SCROLL_BAR_UI)
-		var art: SpriteData = layout.get_canvas(RESIZE_ART) if layout != null else null
-		if art != null:
-			UiNodeCanvas.show_texture(_resize_art, art.texture, RESIZE_ART_AT)
 	_preview.visible = false
 	if _resizing:
 		UiNodeCanvas.show_rect(_preview, Rect2(0, size.y - _preview_height, size.x, _preview_height), PREVIEW_COLOR)
@@ -522,8 +649,9 @@ func get_cursor_state(at: Vector2) -> int:
 	return RESIZE_CURSOR if _in_band(at) else GameCursor.NORMAL
 
 
+## Whether [param at] is in the resize band: not over a chat tab, whose box reaches the band's first row.
 func _in_band(at: Vector2) -> bool:
-	return at.y >= RESIZE_BAND.x and at.y <= RESIZE_BAND.y
+	return at.y >= RESIZE_BAND.x and at.y <= RESIZE_BAND.y and _get_tab_at(at) < 0
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -531,7 +659,6 @@ func _gui_input(event: InputEvent) -> void:
 	if motion != null:
 		if _resizing:
 			_preview_height = clampi(int(size.y - motion.position.y), MIN_HEIGHT, MAX_HEIGHT)
-		_band_hovered = _in_band(motion.position)
 		_show_resize()
 	var button := event as InputEventMouseButton
 	# A right release on a line with a sender opens the sender's user menu (anywhere on the row).
@@ -542,6 +669,12 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 		return
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT:
+		# A press on a chat tab selects it: no resize drag, no row click (ui.md 49a).
+		var tab: int = _get_tab_at(button.position) if button.pressed and not _resizing else -1
+		if tab >= 0 and chat_log != null:
+			chat_log.select_tab(tab)
+			accept_event()
+			return
 		if button.pressed and not _in_band(button.position):
 			var row: int = _get_row_at(button.position.y)
 			# A whisper-enabled badge starts a whisper to the sender.
@@ -577,9 +710,3 @@ func _gui_input(event: InputEvent) -> void:
 		_scroll_bar.set_range(_rows.size(), get_visible_rows(), _scroll_bar.first + step)
 		_queue_repaint()
 		accept_event()
-
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT and _band_hovered:
-		_band_hovered = false
-		_show_resize()

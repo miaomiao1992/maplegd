@@ -39,8 +39,8 @@ const LEVEL_FONT: String = "LevelNo"
 const LEVEL_SPACING: int = 1
 ## Pieces hidden until used: the gauges this bar doesn't fill, the alerts, the submenus, the buttons that only show
 ## in some states (Controller with a gamepad, QuickSlotD with the quick slot out) and the chat's own pieces the log
-## window draws or that aren't used yet (the edit box until typing starts, the target list, the resize strip and the
-## strip's scroll bar; live CW screenshots show the log with Basic's "VScr4" and no resize strip).
+## window draws or that aren't used yet (the edit box until typing starts, the target list, the strip's scroll bar;
+## the resize bar and the tab pieces, which the log window shows in its own nodes).
 const HIDDEN: Array[String] = [
 	"gauge/layer:gaugeBarrier",
 	"gauge/layer:gaugeEx",
@@ -54,7 +54,8 @@ const HIDDEN: Array[String] = [
 	"button:Controller",
 	"button:QuickSlotD",
 	"chat/canvas:chatbackgrnd1",
-	"chat/canvas:resize",
+	"chat/resize",
+	"chat/tab",
 	"chat/canvas:chatedit",
 	"chat/targetSelect",
 	"chat/VScr",
@@ -74,7 +75,7 @@ const CHAT_COLLAPSED: Array[String] = [
 ]
 const CHAT_EXPANDED: Array[String] = ["chat/button:ChatTargetSelect", "button:ChatLogMin"]
 const CHAT_BACKGROUND: String = "chat/canvas:chatbackgrnd1"
-## The collapsed line: GDI Arial 14 from "chat/vector:chatlog_lt", cut at "chat/vector:chatlog_rb" (its top and
+## The collapsed line (the newest line of the selected chat tab; decomp/spec/ui.md 45): GDI Arial 14 from "chat/vector:chatlog_lt", cut at "chat/vector:chatlog_rb" (its top and
 ## left measured on live CW screenshots; the cut is assumed), in its type's text color with no background or time.
 const CHAT_LINE_FROM: String = "chat/vector:chatlog_lt"
 const CHAT_LINE_TO: String = "chat/vector:chatlog_rb"
@@ -147,9 +148,11 @@ var chat_log: ChatLog:
 	set(value):
 		if chat_log != null:
 			chat_log.changed.disconnect(_on_chat_log_changed)
+			chat_log.tab_changed.disconnect(_on_chat_log_changed)
 		chat_log = value
 		if chat_log != null:
 			chat_log.changed.connect(_on_chat_log_changed)
+			chat_log.tab_changed.connect(_on_chat_log_changed)
 		(get_node(CHAT_LOG_VIEW) as ChatLogView).chat_log = value
 		_on_chat_log_changed()
 var chat_expanded: bool = false
@@ -298,7 +301,7 @@ func _build_chat() -> void:
 	view.background = background.texture if background != null else null
 	view.position = Vector2(CHAT_LOG_LEFT, CHAT_LOG_BOTTOM - view.size.y)
 	view.visible = false
-	view.build()
+	view.build(layout)
 	add_child(view)
 	move_child(view, 0)
 	var line := UiText.new()
@@ -503,7 +506,7 @@ func _on_typing_changed(typing: bool) -> void:
 	(get_node(CHAT_LINE) as CanvasItem).visible = not chat_expanded and not typing
 
 
-## A new line shows in the collapsed strip at once.
+## A new line, or the selected tab's newest after a tab switch, shows in the collapsed strip at once.
 func _on_chat_log_changed() -> void:
 	_chat_preview = -1
 	_show_chat_preview()
@@ -511,9 +514,10 @@ func _on_chat_log_changed() -> void:
 
 ## ChatPrev / ChatNext: one line older or newer.
 func _step_chat_preview(step: int) -> void:
-	if chat_log == null or chat_log.lines.is_empty():
+	var count: int = chat_log.get_tab_lines().size() if chat_log != null else 0
+	if count == 0:
 		return
-	var last: int = chat_log.lines.size() - 1
+	var last: int = count - 1
 	var shown: int = last if _chat_preview < 0 else _chat_preview
 	_chat_preview = clampi(shown + step, 0, last)
 	if _chat_preview == last:
@@ -524,7 +528,7 @@ func _step_chat_preview(step: int) -> void:
 func _show_chat_preview() -> void:
 	var lines: Array[Array] = []
 	if chat_log != null:
-		lines = chat_log.lines
+		lines = chat_log.get_tab_lines()
 	var index: int = lines.size() - 1 if _chat_preview < 0 else _chat_preview
 	var line: Array = lines[index] if index >= 0 else [ChatType.NORMAL, ""]
 	var chat_line: UiText = get_node(CHAT_LINE)

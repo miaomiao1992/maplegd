@@ -47,12 +47,12 @@ func test_player_gm_commands_are_swallowed() -> void:
 	assert_eq(player.character.stats.hp, 1)
 
 
-## /help, /find and /trade are player commands the client runs itself; one
+## /help, /find, /trade and /tr are player commands the client runs itself; one
 ## that reaches the server anyway is ignored (20116d6; it used to answer
 ## "Unknown command").
 func test_client_run_commands_are_ignored_by_the_server() -> void:
 	var player: ClientSession = _player("Player")
-	for line: String in ["/help", "/find Someone", "/trade Someone"]:
+	for line: String in ["/help", "/find Someone", "/trade Someone", "/tr Someone"]:
 		assert_eq(_run(player, line), [] as Array[Dictionary], line)
 
 

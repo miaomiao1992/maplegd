@@ -7,7 +7,7 @@ extends RefCounted
 const COMMANDS: Array[Array] = [
 	["help", "/help", "Lists the commands.", false],
 	["find", "/find <name>", "Finds an online player's map and channel.", false],
-	["trade", "/trade <name>", "Offers a trade to a player on your map.", false],
+	["trade", "/trade <name>, /tr <name>", "Requests a trade with the specified character.", false],
 	["uptime", "/uptime", "Shows how long the server has been up.", true],
 	["online", "/online", "Lists the online players of the world.", true],
 	["mesos", "/mesos <name> <amount>", "Gives mesos (negative takes them).", true],
@@ -29,4 +29,4 @@ const COMMANDS: Array[Array] = [
 	["addchannels", "/addchannels <count>", "Adds channels to this world.", true],
 ]
 ## The commands the client runs itself (Field._run_command, WhisperClient): listed for /help only.
-const CLIENT_COMMANDS: Array[String] = ["help", "find", "trade"]
+const CLIENT_COMMANDS: Array[String] = ["help", "find", "trade", "tr"]

@@ -348,7 +348,9 @@ func test_pick_up_rights_are_the_leaders_to_set() -> void:
 	assert_true(bool(last_data(replies[1])["leader_loot"]))
 
 
-func test_party_chat_reaches_listed_members_only() -> void:
+## The sender gets its own line back: its client logs it only from that
+## (social.md "Group chat").
+func test_party_chat_reaches_listed_members_and_the_sender() -> void:
 	make_party()
 	var line: Dictionary = ChatPackets.group_chat(
 		ChatPackets.GROUP_PARTY,
@@ -356,17 +358,22 @@ func test_party_chat_reaches_listed_members_only() -> void:
 		"z".repeat(80),
 	)
 	var replies: Array = Social.exchange(harness, leader, line, everyone())
-	assert_eq(replies[0], [] as Array[Dictionary], "no echo")
-	assert_eq(
-		replies[1],
-		[ChatPackets.group_chat_line(ChatPackets.GROUP_PARTY, leader.character.id, "Leader", "z".repeat(70))],
+	var relayed: Dictionary = ChatPackets.group_chat_line(
+		ChatPackets.GROUP_PARTY,
+		leader.character.id,
+		"Leader",
+		"z".repeat(70),
 	)
+	assert_eq(replies[0], [relayed], "the sender's own line, once")
+	assert_eq(replies[1], [relayed])
 	assert_eq(replies[2], [] as Array[Dictionary], "not a member")
 
 
 func test_party_chat_without_a_party_goes_nowhere() -> void:
 	var line: Dictionary = ChatPackets.group_chat(ChatPackets.GROUP_PARTY, [member.character.id], "hi")
-	assert_eq(Social.exchange(harness, loner, line, everyone())[1], [] as Array[Dictionary])
+	var replies: Array = Social.exchange(harness, loner, line, everyone())
+	assert_eq(replies[1], [] as Array[Dictionary])
+	assert_eq(replies[2], [] as Array[Dictionary], "no line back either")
 
 
 func test_a_members_hp_change_reaches_the_others_on_its_map() -> void:

@@ -1,8 +1,8 @@
 "0,0 808x73 texture res://assets_cw/ui/StatusBar.png@1,1,808x73
 7,8 564x25 texture res://assets_cw/ui/StatusBar.png@171,254,564x25
-557,8 15x13 texture_button res://assets_cw/ui/StatusBar.png@781,479,15x13 disabled
-703,8 8x8 animation 2 frames res://assets_cw/ui/StatusBar.png@631,562,8x8
-733,8 8x8 animation 2 frames res://assets_cw/ui/StatusBar.png@631,562,8x8
+557,8 15x13 texture_button res://assets_cw/ui/StatusBar.png@777,506,15x13 disabled
+703,8 8x8 animation 2 frames res://assets_cw/ui/StatusBar.png@563,584,8x8
+733,8 8x8 animation 2 frames res://assets_cw/ui/StatusBar.png@563,584,8x8
 7,9 570x64 texture res://assets_cw/ui/StatusBar.png@1,151,570x64
 557,9 15x23 texture res://assets_cw/ui/StatusBar.png@743,151,15x23
 621,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@781,217,28x20 enabled
@@ -10,24 +10,24 @@
 681,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,344,28x20 enabled
 711,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,398,28x20 enabled
 741,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@748,452,28x20 enabled
-771,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@317,479,28x20 enabled
-578,11 22x19 texture_button res://assets_cw/ui/StatusBar.png@557,479,22x19 enabled
-539,14 12x12 texture_button res://assets_cw/ui/StatusBar.png@425,562,12x12 enabled
-557,20 15x13 texture_button res://assets_cw/ui/StatusBar.png@787,526,15x13 disabled
+771,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@91,506,28x20 enabled
+578,11 22x19 texture_button res://assets_cw/ui/StatusBar.png@331,506,22x19 enabled
+539,14 12x12 texture_button res://assets_cw/ui/StatusBar.png@357,584,12x12 enabled
+557,20 15x13 texture_button res://assets_cw/ui/StatusBar.png@771,568,15x13 disabled
 578,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@76,217,73x34 enabled
 652,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@301,217,73x34 enabled
 726,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@526,217,73x34 enabled
 88,40 0x0 text 'Fighter' arial_12.fnt 12 #efefef outline #383e45 max_width 124
-222,41 340x13 texture res://assets_cw/ui/StatusBar.png@1,562,340x13
+222,41 340x13 texture res://assets_cw/ui/StatusBar.png@429,568,340x13
 239,45 59x0 digits '[900/1200]' spacing 1 res://assets_cw/ui/StatusBar.png
 350,45 53x0 digits '[250/300]' spacing 1 res://assets_cw/ui/StatusBar.png
 470,45 82x0 digits '12,345[12.90%]' spacing 1 res://assets_cw/ui/StatusBar.png
 50,49 24x0 digits '30' spacing 1 res://assets_cw/ui/Basic.png
 88,54 0x0 text 'Tester' arial_12.fnt 12 #efefef outline #383e45 max_width 125
-223,55 338x16 texture res://assets_cw/ui/StatusBar.png@413,526,338x16
+223,55 338x16 texture res://assets_cw/ui/StatusBar.png@241,548,338x16
 224,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
-224,56 79x14 texture res://assets_cw/ui/StatusBar.png@225,546,79x14
+224,56 79x14 texture res://assets_cw/ui/StatusBar.png@108,568,79x14
 332,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
-332,56 88x14 texture res://assets_cw/ui/StatusBar.png@118,546,88x14
+332,56 88x14 texture res://assets_cw/ui/StatusBar.png@1,568,88x14
 445,56 115x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
-445,56 15x14 texture res://assets_cw/ui/StatusBar.png@1,546,15x14"
+445,56 15x14 texture res://assets_cw/ui/StatusBar.png@657,548,15x14"

@@ -185,11 +185,18 @@ func send_list(session: ClientSession) -> void:
 	)
 
 
-## A buddy chat line from [param session]: to each listed recipient online that has it listed (not back to the
-## sender).
+## A buddy chat line from [param session]: to each listed recipient online that has it listed, and back to the
+## sender, whose client logs its own line only from this (social.md "Group chat").
 func relay_chat(session: ClientSession, message: Dictionary) -> void:
 	var text: String = TextFilter.keep_typable(str(message.get("text", ""))).left(CHAT_LIMIT)
 	var social: Dictionary = get_social(session.character)
+	var line: Dictionary = ChatPackets.group_chat_line(
+		ChatPackets.GROUP_BUDDY,
+		session.character.id,
+		session.character.stats.character_name,
+		text,
+	)
+	session.send_to_client(line)
 	for recipient_id: Variant in message.get("recipients", []):
 		if _find_entry(social["buddies"], int(recipient_id)).is_empty():
 			continue
@@ -198,14 +205,7 @@ func relay_chat(session: ClientSession, message: Dictionary) -> void:
 			other != null and other != session
 			and not _find_entry(get_social(other.character)["buddies"], session.character.id).is_empty()
 		):
-			other.send_to_client(
-				ChatPackets.group_chat_line(
-					ChatPackets.GROUP_BUDDY,
-					session.character.id,
-					session.character.stats.character_name,
-					text,
-				)
-			)
+			other.send_to_client(line.duplicate())
 
 
 ## Whether [param name_text] is on [param character]'s blacklist.

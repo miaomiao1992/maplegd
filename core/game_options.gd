@@ -51,6 +51,8 @@ const SHOT_BURST: StringName = &"shot_burst"
 const SHOT_COUNT: StringName = &"shot_count"
 const SHOT_AUTO: StringName = &"shot_auto"
 const LANGUAGE: StringName = &"language"
+## The selected chat tab's index (CW's goChatTab; ui-drawing.md "Chat log resize", the saved keys).
+const CHAT_TAB: StringName = &"chat_tab"
 # Clone-only.
 const DISCORD_PRESENCE: StringName = &"discord_presence"
 # Controller.
@@ -107,6 +109,8 @@ const DEFAULTS: Dictionary[String, Array] = {
 	SHOT_COUNT: [5, 2, 10],
 	SHOT_AUTO: [1, 0, 1],
 	LANGUAGE: [0, 0, 0],
+	# 0 is the All tab; the chat log falls back to it for an index past its tabs.
+	CHAT_TAB: [0, 0, 6],
 	# Clone-only: Discord Rich Presence, off by default (Options' Social tab).
 	DISCORD_PRESENCE: [0, 0, 1],
 	# Controller.
@@ -259,6 +263,18 @@ func save() -> void:
 	if not character_name.is_empty():
 		for key: String in social:
 			_config.set_value(SOCIAL_SECTION % character_name, key, social[key])
+	_config.save(config_path)
+
+
+## Sets [param key] and writes it alone to the file, leaving the other options as last saved (a choice made
+## outside the Options window, like the chat tab, while that window may hold unsaved edits).
+func save_value(key: String, value: int) -> void:
+	set_value(key, value)
+	if SOCIAL_DEFAULTS.has(key):
+		if not character_name.is_empty():
+			_config.set_value(SOCIAL_SECTION % character_name, key, social[key])
+	elif DEFAULTS.has(key):
+		_config.set_value(SECTION, key, values[key])
 	_config.save(config_path)
 
 

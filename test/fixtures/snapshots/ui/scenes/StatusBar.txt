@@ -9,18 +9,18 @@
 681,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,344,28x20 enabled
 711,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,398,28x20 enabled
 741,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@748,452,28x20 enabled
-771,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@317,479,28x20 enabled
-578,11 22x19 texture_button res://assets_cw/ui/StatusBar.png@557,479,22x19 enabled
-539,14 12x12 texture_button res://assets_cw/ui/StatusBar.png@425,562,12x12 enabled
-557,20 15x13 texture_button res://assets_cw/ui/StatusBar.png@753,526,15x13 enabled
+771,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@91,506,28x20 enabled
+578,11 22x19 texture_button res://assets_cw/ui/StatusBar.png@331,506,22x19 enabled
+539,14 12x12 texture_button res://assets_cw/ui/StatusBar.png@357,584,12x12 enabled
+557,20 15x13 texture_button res://assets_cw/ui/StatusBar.png@774,548,15x13 enabled
 578,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@76,217,73x34 enabled
 652,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@301,217,73x34 enabled
 726,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@526,217,73x34 enabled
-222,41 340x13 texture res://assets_cw/ui/StatusBar.png@1,562,340x13
-223,55 338x16 texture res://assets_cw/ui/StatusBar.png@413,526,338x16
-224,56 105x14 texture res://assets_cw/ui/StatusBar.png@225,546,105x14
+222,41 340x13 texture res://assets_cw/ui/StatusBar.png@429,568,340x13
+223,55 338x16 texture res://assets_cw/ui/StatusBar.png@241,548,338x16
+224,56 105x14 texture res://assets_cw/ui/StatusBar.png@108,568,105x14
 224,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
-332,56 105x14 texture res://assets_cw/ui/StatusBar.png@118,546,105x14
+332,56 105x14 texture res://assets_cw/ui/StatusBar.png@1,568,105x14
 332,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
-445,56 115x14 texture res://assets_cw/ui/StatusBar.png@1,546,115x14
+445,56 115x14 texture res://assets_cw/ui/StatusBar.png@657,548,115x14
 445,56 115x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16"

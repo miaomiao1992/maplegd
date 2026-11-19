@@ -320,7 +320,9 @@ func test_find_buddy_in_the_cash_shop() -> void:
 	assert_eq(replies[0], [BuddyPackets.buddy_location(ben.character.id, FindPackets.CASH_SHOP)])
 
 
-func test_buddy_chat_reaches_buddies_who_list_you_back() -> void:
+## The sender gets its own line back: its client logs it only from that
+## (social.md "Group chat").
+func test_buddy_chat_reaches_buddies_who_list_you_back_and_the_sender() -> void:
 	befriend(ann, ben)
 	add(ann, "Cid")
 	var line: Dictionary = ChatPackets.group_chat(
@@ -329,11 +331,14 @@ func test_buddy_chat_reaches_buddies_who_list_you_back() -> void:
 		"hello there",
 	)
 	var replies: Array = Social.exchange(harness, ann, line, everyone())
-	assert_eq(replies[0], [] as Array[Dictionary])
-	assert_eq(
-		replies[1],
-		[ChatPackets.group_chat_line(ChatPackets.GROUP_BUDDY, ann.character.id, "Ann", "hello there")],
+	var relayed: Dictionary = ChatPackets.group_chat_line(
+		ChatPackets.GROUP_BUDDY,
+		ann.character.id,
+		"Ann",
+		"hello there",
 	)
+	assert_eq(replies[0], [relayed], "the sender's own line, once")
+	assert_eq(replies[1], [relayed])
 	assert_eq(replies[2], [] as Array[Dictionary], "Cid hasn't accepted")
 
 

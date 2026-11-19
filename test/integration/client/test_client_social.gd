@@ -287,3 +287,131 @@ func test_a_channel_change_moves_the_client_to_the_other_channel() -> void:
 		assert_eq(own.field.map_id, ServerHarness.HENESYS)
 	assert_false(client.field.remote_characters.has(bob.character.id), "Bob stays on channel 1")
 	assert_true(client.field.remote_characters.is_empty())
+
+
+## Lets the next exclusive request out at once (entering the map answered one
+## just now, and the next needs 500 ms after it).
+func _open_gate() -> void:
+	client.field.hud.exclusive_gate.clear()
+	client.field.hud.exclusive_gate._last_ms = -ExclusiveGate.DEFAULT_GAP_MS
+
+
+## Hero in the party Bob leads (Bob in the same map).
+func _join_bobs_party() -> ClientSession:
+	await client.start("Hero", ServerHarness.HENESYS)
+	var bob: ClientSession = client.join_other("Bob", ServerHarness.HENESYS)
+	client.step(3)
+	client.harness.send(bob, PartyPackets.party_request(PartyPackets.CREATE))
+	client.harness.send(bob, PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "Hero" }))
+	client.step(3)
+	client.answer_notice(client.request_notices()[0], true)
+	client.step(3)
+	await wait_process_frames(1)
+	ServerHarness.take(bob)
+	return bob
+
+
+## The client doesn't log its own party line on sending it: the line shows
+## once, when the server sends it back (social.md "Group chat").
+func test_own_party_chat_shows_when_the_server_sends_it_back() -> void:
+	var bob: ClientSession = await _join_bobs_party()
+	assert_true(client.field.party_client.is_in_party())
+	var before: int = client.log_lines().size()
+	client.field.hud.status_bar.chat_input.group_submitted.emit(ChatClient.PARTY_TARGET, "hi party")
+	assert_eq(
+		client.sent_with_op(Packet.GROUP_CHAT),
+		[ChatPackets.group_chat(ChatPackets.GROUP_PARTY, [bob.character.id], "hi party")] as Array[Dictionary],
+	)
+	assert_eq(client.log_lines_since(before), [] as Array[Array], "nothing is logged on sending")
+	assert_true(client.balloons_over(client.field.player).is_empty(), "no balloon yet either")
+	client.step(3)
+	assert_eq(client.log_lines_since(before), [[ChatType.PARTY, "Hero : hi party"]] as Array[Array])
+	assert_eq(client.field.hud.chat_log.records[-1], { "sender": "Hero", "text": "hi party", "kind": ChatType.PARTY })
+	assert_eq(client.balloons_over(client.field.player).size(), 1, "the party line's balloon")
+	var heard: Array[Dictionary] = ServerHarness.with_op(ServerHarness.take(bob), Packet.GROUP_CHAT_LINE)
+	assert_eq(
+		heard,
+		[ChatPackets.group_chat_line(ChatPackets.GROUP_PARTY, client.connection.character_id, "Hero", "hi party")]
+		as Array[Dictionary],
+	)
+
+
+## The character's own buddy line shows even with Friend Chat off, which only
+## drops the others' lines.
+func test_own_buddy_line_skips_the_friend_chat_option() -> void:
+	await client.start("Hero", ServerHarness.HENESYS)
+	GameOptions.get_options().set_value(GameOptions.FRIEND_CHAT, 0)
+	var before: int = client.log_lines().size()
+	var chat: ChatClient = client.field.chat_client
+	chat._on_group_chat_line(ChatPackets.group_chat_line(ChatPackets.GROUP_BUDDY, 999999, "Bob", "hidden"))
+	chat._on_group_chat_line(
+		ChatPackets.group_chat_line(ChatPackets.GROUP_BUDDY, client.connection.character_id, "Hero", "shown")
+	)
+	assert_eq(client.log_lines_since(before), [[ChatType.BUDDY, "Hero : shown"]] as Array[Array])
+
+
+## Sending a megaphone selects the chat log's All tab at once and saves it;
+## another character's megaphone never switches tabs (social.md "Chat tabs:
+## All and Social" 7).
+func test_sending_a_megaphone_selects_the_all_tab() -> void:
+	await client.start("Hero", ServerHarness.HENESYS, ServerHarness.make_stats("Hero", 10))
+	var bob: ClientSession = join_level_ten("Bob", 10001002)
+	var chat_log: ChatLog = client.field.hud.chat_log
+	chat_log.select_tab(ChatLog.TAB_SOCIAL)
+	var before: int = client.log_lines().size()
+	client.harness.send(bob, ChatPackets.megaphone(PeopleFixture.give(bob, MEGAPHONE), MEGAPHONE, "selling", false))
+	client.step(3)
+	assert_eq(chat_log.selected_tab, ChatLog.TAB_SOCIAL, "receiving one keeps the tab")
+	assert_eq(client.log_lines_since(before), [[ChatType.MEGAPHONE, "Bob : selling"]] as Array[Array])
+	assert_eq(chat_log.get_tab_lines().size(), chat_log.lines.size() - 1, "kept for All, hidden on Social")
+	var slot: int = PeopleFixture.give(client.own_session(), MEGAPHONE)
+	client.field.hud.item_window.megaphone_requested.emit(slot, MEGAPHONE)
+	await wait_process_frames(1)
+	var dialogs: Array[Node] = client.hud_nodes(MegaphoneDialog)
+	assert_eq(dialogs.size(), 1, "the megaphone dialog")
+	if dialogs.is_empty():
+		return
+	_open_gate()
+	(dialogs[0] as MegaphoneDialog).confirmed.emit("buying", false)
+	assert_eq(
+		client.sent_with_op(Packet.MEGAPHONE),
+		[ChatPackets.megaphone(slot, MEGAPHONE, "buying", false)] as Array[Dictionary],
+	)
+	assert_eq(chat_log.selected_tab, ChatLog.TAB_ALL, "before the server answers")
+	assert_eq(GameOptions.get_options().get_value(GameOptions.CHAT_TAB), ChatLog.TAB_ALL)
+
+
+## /trade <name> and /tr <name> are the user menu's Trade on a character of
+## the map (social.md "Slash commands"): no new message.
+func test_the_trade_commands_request_a_trade_on_the_map() -> void:
+	await client.start("Hero", ServerHarness.HENESYS)
+	var bob: ClientSession = client.join_other("Bob", ServerHarness.HENESYS)
+	client.join_other("Cid", 10001002)
+	client.step(3)
+	var input: ChatInput = client.field.hud.status_bar.chat_input
+	var before: int = client.log_lines().size()
+	# Not on this map (or nobody at all): SP 410 as a chat line.
+	input.command_entered.emit("/trade Cid")
+	input.command_entered.emit("/tr Nobody")
+	assert_eq(
+		client.log_lines_since(before),
+		[[ChatType.SYSTEM, TradeClient.NOT_FOUND], [ChatType.SYSTEM, TradeClient.NOT_FOUND]] as Array[Array],
+	)
+	# Without a name the commands do nothing.
+	input.command_entered.emit("/trade")
+	input.command_entered.emit("/tr")
+	assert_eq(client.log_lines_since(before).size(), 2)
+	assert_eq(client.sent_with_op(Packet.TRADE), [] as Array[Dictionary])
+	_open_gate()
+	input.command_entered.emit("/tr Bob")
+	assert_eq(
+		client.sent_with_op(Packet.TRADE),
+		[TradePackets.trade(TradePackets.INVITE, { "character_id": bob.character.id })] as Array[Dictionary],
+	)
+	assert_eq(client.sent_with_op(Packet.COMMAND), [] as Array[Dictionary], "none goes to the server")
+	client.step(3)
+	var invites: Array[Dictionary] = []
+	for message: Dictionary in ServerHarness.with_op(ServerHarness.take(bob), Packet.TRADE_EVENT):
+		if int(message.get("action", -1)) == TradePackets.EVENT_INVITED:
+			invites.append(message)
+	assert_eq(invites.size(), 1, "Bob gets the trade request")

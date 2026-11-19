@@ -134,24 +134,25 @@ func handle_reply(session: ClientSession, message: Dictionary) -> void:
 	_exchange_hp(session)
 
 
-## A party chat line from [param session]: to each listed recipient that is online and in the sender's party (not
-## back to the sender, whose client logged it already). The text is cut to the chat limit.
+## A party chat line from [param session]: to each listed recipient that is online and in the sender's party, and
+## back to the sender, whose client logs its own line only from this (social.md "Group chat"). The text is cut to
+## the chat limit.
 func relay_chat(session: ClientSession, message: Dictionary) -> void:
 	var party: ServerParty = get_party(session.character.id)
 	if party == null:
 		return
 	var text: String = str(message.get("text", "")).left(CHAT_LIMIT)
+	var line: Dictionary = ChatPackets.group_chat_line(
+		ChatPackets.GROUP_PARTY,
+		session.character.id,
+		session.character.stats.character_name,
+		text,
+	)
+	session.send_to_client(line)
 	for recipient_id: Variant in message.get("recipients", []):
 		var recipient: ClientSession = _world.find_session_by_id(int(recipient_id))
 		if recipient != null and recipient != session and party.has_member(recipient.character.id):
-			recipient.send_to_client(
-				ChatPackets.group_chat_line(
-					ChatPackets.GROUP_PARTY,
-					session.character.id,
-					session.character.stats.character_name,
-					text,
-				)
-			)
+			recipient.send_to_client(line.duplicate())
 
 
 ## [param session]'s character came online on a channel (login or channel change): its record and the party data.

@@ -1,7 +1,8 @@
 ## Chat on the field (social.md "Receiving map chat", "Group chat", "Megaphones and notices", "Slash commands"): the
 ## chat input (map chat, the party / buddy / whisper targets, slash commands tried in order: party, MapleChat, pet,
 ## whisper, the client's own /help and /trade, then the server's), map and group chat lines with their balloons,
-## megaphones and item megaphones, and the server's notices, chat lines and ticker.
+## megaphones and item megaphones (sending one selects the chat log's All tab), and the server's notices, chat lines
+## and ticker.
 class_name ChatClient
 extends FieldClient
 
@@ -89,8 +90,15 @@ func _ask_megaphone(slot: int, item_id: int) -> void:
 			if field.connection != null and hud.exclusive_gate.begin(field.player_stats.hp > 0):
 				# Sending plays UseShopItem (social.md "Megaphones and notices" 1).
 				Sfx.play(field, "Game/UseShopItem")
-				field.connection.send(ChatPackets.megaphone(slot, item_id, text, whisper)),
+				field.connection.send(ChatPackets.megaphone(slot, item_id, text, whisper))
+				_select_all_tab(),
 	)
+
+
+## A megaphone request went out: the chat log shows the All tab at once, whatever the server answers (social.md
+## "Chat tabs: All and Social" 7; the Social tab hides megaphone lines).
+func _select_all_tab() -> void:
+	hud.chat_log.select_tab(ChatLog.TAB_ALL)
 
 
 ## Sends a line typed in the chat input as map chat.
@@ -101,8 +109,9 @@ func _on_chat_submitted(text: String) -> void:
 		field.pet_client.try_command(text)
 
 
-## A chat line for a target other than All: party lines go to the party (logged at once, with a balloon over the
-## character); buddy and group chat aren't built yet.
+## A chat line for a target other than All: whispers, buddy lines and party lines go out; the sender's own buddy
+## or party line (and a party line's balloon) shows when the server sends it back (social.md "Group chat";
+## [method _on_group_chat_line]). Group chat isn't built yet.
 func _on_group_chat_submitted(to_target: int, text: String) -> void:
 	if to_target == ChatInput.WHISPER_TARGET:
 		field.whisper_client.send_line(text)
@@ -110,11 +119,12 @@ func _on_group_chat_submitted(to_target: int, text: String) -> void:
 	if to_target == BUDDY_TARGET:
 		field.buddy_client.send_chat(text)
 		return
-	if to_target == PARTY_TARGET and field.party_client.send_chat(text) and field.connection != null:
-		show_balloon(field.connection.character_id, PartyClient.CHAT_LINE % [field.player_stats.character_name, text])
+	if to_target == PARTY_TARGET:
+		field.party_client.send_chat(text)
 
 
-## The client's own commands: /help (GM commands too for admins) and /trade <name> (a player on this map).
+## The client's own commands: /help (GM commands too for admins) and /trade <name> or /tr <name>, the user menu's
+## Trade on that character (social.md "Slash commands"); without a name the trade commands do nothing.
 func run_command(line: String) -> bool:
 	var words: PackedStringArray = line.strip_edges().split(" ", false, 1)
 	var rest: String = words[1].strip_edges() if words.size() > 1 else ""
@@ -129,15 +139,9 @@ func run_command(line: String) -> bool:
 						ChatType.SYSTEM,
 					)
 			return true
-		"/trade":
-			var partner: RemoteCharacter = field.find_remote_by_name(rest)
-			if partner != null:
-				field.trade_client.request(partner.character_id)
-				return true
-			hud.chat_log.add_line(
-				"%s isn't on this map." % rest if not rest.is_empty() else "Usage: /trade <name>",
-				ChatType.SYSTEM,
-			)
+		"/trade", "/tr":
+			if not rest.is_empty():
+				field.trade_client.request_by_name(rest)
 			return true
 	return false
 
@@ -273,7 +277,8 @@ func _open_item_megaphone(slot: int, item_id: int) -> void:
 			hud.exclusive_gate.begin(field.player_stats.hp > 0, ITEM_MEGAPHONE_GAP_MS)
 			Sfx.play(field, "Game/UseShopItem")
 			# The dialog closes when the line goes out (MEGAPHONE_SENT).
-			field.connection.send(ChatPackets.item_megaphone(slot, item_id, lines, links, whisper)),
+			field.connection.send(ChatPackets.item_megaphone(slot, item_id, lines, links, whisper))
+			_select_all_tab(),
 	)
 	hud.show_room(dialog, dialog.queue_free)
 	_item_megaphone = dialog
@@ -319,11 +324,17 @@ func _on_megaphone_line(message: Dictionary) -> void:
 
 func _on_group_chat_line(message: Dictionary) -> void:
 	# A party line: logged in the party color, with a balloon over the sender when it's in the map; a buddy
-	# line in the buddy color, without one. A blacklisted sender's are dropped.
-	if field.buddy_client.is_blacklisted(str(message["name"])):
+	# line in the buddy color, without one. The character's own line comes back from the server like the others'
+	# and is the only place it is logged; it skips the blacklist and option checks (social.md "Group chat").
+	var own: bool = field.is_own(int(message["character_id"]))
+	# A blacklisted sender's are dropped.
+	if not own and field.buddy_client.is_blacklisted(str(message["name"])):
 		return
-	# Friend Chat off drops buddy lines silently (ui-windows.md 73b).
-	if int(message["kind"]) == ChatPackets.GROUP_BUDDY and GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT):
+	# Friend Chat off drops the others' buddy lines silently (ui-windows.md 73b).
+	if (
+		int(message["kind"]) == ChatPackets.GROUP_BUDDY
+		and (own or GameOptions.get_options().is_on(GameOptions.FRIEND_CHAT))
+	):
 		hud.chat_log.add_chat_line(
 			BuddyClient.CHAT_LINE % [message["name"], message["text"]],
 			ChatType.BUDDY,

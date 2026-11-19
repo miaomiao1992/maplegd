@@ -67,6 +67,20 @@ func request(character_id: int) -> void:
 	send(TradePackets.trade(TradePackets.INVITE, { "character_id": character_id }))
 
 
+## The /trade and /tr commands: [method request] for the character named [param name_text] on this map, as the
+## user menu's Trade (social.md "Slash commands"). The client's busy checks come before the lookup; a name not on
+## the map gets SP 410 as a chat line.
+func request_by_name(name_text: String) -> void:
+	if is_open() or hud.is_modal_open():
+		hud.chat_log.add_line(TRY_LATER, ChatType.SYSTEM)
+		return
+	var partner: RemoteCharacter = field.find_remote_by_name(name_text)
+	if partner == null:
+		hud.chat_log.add_line(NOT_FOUND, ChatType.SYSTEM)
+		return
+	request(partner.character_id)
+
+
 ## An inventory item handed to the trade: a double-click ([param at] infinite → the first free cell) or a drop at
 ## global position [param at] on your grid.
 func put_item(tab: int, slot: int, at: Vector2) -> void:

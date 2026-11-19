@@ -1,0 +1,35 @@
+"81,-79 74x17 texture res://assets_cw/ui/StatusBar.png@165,548,74x17
+6,-78 74x16 texture res://assets_cw/ui/StatusBar.png@581,548,74x16
+100,-77 0x0 text 'Social' arial_12_bold.fnt 12 #ffffff
+36,-76 0x0 text 'All' arial_12_bold.fnt 12 #dbdbdb
+4,-62 566x3 texture res://assets_cw/ui/StatusBar.png@208,599,566x3
+4,-60 566x67 texture res://assets_cw/ui/StatusBar.png@1,608,564x1
+555,-60 15x13 texture res://assets_cw/ui/ChatLog.png@188,1,15x13
+555,-47 15x39 tiled res://assets_cw/ui/ChatLog.png@222,1,15x13
+13,-44 0x0 text 'Tester : hello' arial_14.fnt 14 #ffffff
+13,-28 0x0 text 'Friend : party' arial_14.fnt 14 #ff99cc
+13,-12 0x0 text 'A system line.' arial_14.fnt 14 #ffafaf
+555,-8 15x13 texture res://assets_cw/ui/ChatLog.png@205,1,15x13
+0,0 808x73 texture res://assets_cw/ui/StatusBar.png@1,1,808x73
+7,9 570x64 texture res://assets_cw/ui/StatusBar.png@1,151,570x64
+621,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@781,217,28x20 enabled
+651,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,290,28x20 enabled
+681,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,344,28x20 enabled
+711,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@778,398,28x20 enabled
+741,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@748,452,28x20 enabled
+771,10 28x20 texture_button res://assets_cw/ui/StatusBar.png@91,506,28x20 enabled
+8,11 80x18 texture_button res://assets_cw/ui/StatusBar.png@643,528,80x18 enabled
+578,11 22x19 texture_button res://assets_cw/ui/StatusBar.png@331,506,22x19 enabled
+41,13 0x0 text 'All' arial_12.fnt 12 #ffffff
+539,14 12x12 texture_button res://assets_cw/ui/StatusBar.png@301,584,12x12 enabled
+578,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@76,217,73x34 enabled
+652,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@301,217,73x34 enabled
+726,38 73x34 texture_button res://assets_cw/ui/StatusBar.png@526,217,73x34 enabled
+222,41 340x13 texture res://assets_cw/ui/StatusBar.png@429,568,340x13
+223,55 338x16 texture res://assets_cw/ui/StatusBar.png@241,548,338x16
+224,56 105x14 texture res://assets_cw/ui/StatusBar.png@108,568,105x14
+224,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
+332,56 105x14 texture res://assets_cw/ui/StatusBar.png@1,568,105x14
+332,56 105x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16
+445,56 115x14 texture res://assets_cw/ui/StatusBar.png@657,548,115x14
+445,56 115x14 texture res://assets_cw/ui/StatusBar.png@803,76,1x16"

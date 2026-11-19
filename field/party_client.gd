@@ -222,8 +222,8 @@ func toggle_loot() -> void:
 	send(PartyPackets.party_request(PartyPackets.SET_LOOT, { "leader_loot": not bool(party["leader_loot"]) }))
 
 
-## Sends a party chat line to the online members other than the character, and logs it at once (social.md "Group
-## chat"); with none online, the system line instead. Returns whether it went out.
+## Sends a party chat line to the online members other than the character (social.md "Group chat"); the line is
+## logged when the server sends it back. With none online, the system line instead. Returns whether it went out.
 func send_chat(text: String) -> bool:
 	var recipients: Array = []
 	for member: Dictionary in get_members():
@@ -233,12 +233,6 @@ func send_chat(text: String) -> bool:
 		_system_line(NO_MEMBER_ONLINE)
 		return false
 	send(ChatPackets.group_chat(ChatPackets.GROUP_PARTY, recipients, text))
-	hud.chat_log.add_chat_line(
-		CHAT_LINE % [field.player_stats.character_name, text],
-		ChatType.PARTY,
-		field.player_stats.character_name,
-		text,
-	)
 	return true
 
 

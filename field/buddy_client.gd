@@ -144,8 +144,8 @@ func add(name_text: String, group: String) -> void:
 		send(BuddyPackets.buddy_request(BuddyPackets.ADD, { "name": name_text, "group": group, "memo": "" }))
 
 
-## Sends a buddy chat line to the buddies online on any channel, logging it at once (no balloon); with none, the
-## line SP 141 in the buddy color.
+## Sends a buddy chat line to the buddies online on any channel; the line is logged when the server sends it back
+## (social.md "Group chat"). With none, the line SP 141 in the buddy color.
 func send_chat(text: String) -> void:
 	var recipients: Array = []
 	for entry: Dictionary in entries:
@@ -155,12 +155,6 @@ func send_chat(text: String) -> void:
 		hud.chat_log.add_line(NO_BUDDIES, ChatType.BUDDY)
 		return
 	send(ChatPackets.group_chat(ChatPackets.GROUP_BUDDY, recipients, text))
-	hud.chat_log.add_chat_line(
-		CHAT_LINE % [field.player_stats.character_name, text],
-		ChatType.BUDDY,
-		field.player_stats.character_name,
-		text,
-	)
 
 
 func request(action: int, extra: Dictionary = { }) -> void:
