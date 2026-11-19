@@ -2,16 +2,16 @@
 "additive": 4130003,
 "additive_count": 1,
 "cooldown_sec": 0,
-"exp": 100,
+"exp": 80,
 "index": 4,
-"ingredients": [[4003009, 1], [4000063, 10], [4020100, 3]],
-"key": 60004,
-"level": 10,
+"ingredients": [[4003009, 1], [4000063, 10], [4020108, 3]],
+"key": 58004,
+"level": 8,
 "meso": 20000,
 "process_ms": 5000,
 "profession": 5,
-"result": 2041020,
+"result": 2040312,
 "result_count": 1,
 "skill": 92050000,
-"skill_level": 10
+"skill_level": 8
 }

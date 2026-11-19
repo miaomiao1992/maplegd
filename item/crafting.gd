@@ -31,7 +31,9 @@ const STATION_BASE: int = 800010
 ## How near the tool the character must stand: 90 px across, 50 up or down.
 const TOOL_RANGE := Vector2(90, 50)
 const MAX_COUNT: int = 9999
-## The level cap: 9 since CW v2.0.0 (the server's; 10 has recipes too). The client's EXP table covers levels 1-8.
+## The level cap: 9 since CW v2.0.0 (the server's). The data has level 10 recipes too, which aren't live: they are
+## left out ([method _load]), so the menu doesn't list them and nothing crafts them. The client's EXP table covers
+## levels 1-8.
 const MAX_LEVEL: int = 9
 const EXP_TABLE_LEVELS: int = 8
 ## The requests ([constant Packet.CRAFT] "action").
@@ -164,6 +166,8 @@ static func _load() -> void:
 			"skill_level",
 		]:
 			recipe[key] = int(recipe.get(key, 0))
+		if int(recipe["level"]) > MAX_LEVEL:
+			continue
 		var ingredients: Array = []
 		for pair: Variant in recipe.get("ingredients", []):
 			ingredients.append([int((pair as Array)[0]), int((pair as Array)[1])])

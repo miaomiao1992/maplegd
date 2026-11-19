@@ -34,18 +34,20 @@ func test_recipes_per_profession() -> void:
 		counts.append(recipes.size())
 		for recipe: Dictionary in recipes:
 			assert_eq(recipe["profession"], profession)
+			assert_lte(recipe["level"], Crafting.MAX_LEVEL, "level 10 recipes aren't live")
 	assert_snapshot("item/crafting_recipe_counts", counts)
 	var first: Dictionary = Crafting.get_recipe(1000)
 	assert_eq(first["result"], 4010100)
 	assert_eq(first["ingredients"], [[4010000, 5]])
 	assert_eq(first["meso"], 100)
 	assert_eq(Crafting.get_recipe(1), { })
-	assert_snapshot("item/crafting_recipe_60004", Crafting.get_recipe(60004))
+	assert_eq(Crafting.get_recipe(60004), { }, "a level 10 recipe: not live")
+	assert_snapshot("item/crafting_recipe_58004", Crafting.get_recipe(58004))
 
 
 func test_max_count_takes_the_scarcest_input() -> void:
-	var recipe: Dictionary = Crafting.get_recipe(60004)
-	var held: Dictionary = { 4003009: 7, 4000063: 45, 4020100: 30, 4130003: 2 }
+	var recipe: Dictionary = Crafting.get_recipe(58004)
+	var held: Dictionary = { 4003009: 7, 4000063: 45, 4020108: 30, 4130003: 2 }
 	var count_of: Callable = func(item_id: int) -> int:
 		return int(held.get(item_id, 0))
 	# Ingredients allow 7, 4 and 10; the additive 2; 100000 mesos 5.
