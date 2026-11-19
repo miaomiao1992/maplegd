@@ -86,6 +86,20 @@ func test_transfer_request_on_a_script_portal_only_unlocks() -> void:
 	assert_eq(harness.step(session), _unlock())
 
 
+## Both ways into Forgotten Hollow are open to everyone (by choice), each to the portal that leads back.
+func test_forgotten_hollow_entrances_lead_in_and_back() -> void:
+	for way: Array in [[10002071, 10006060, "east00"], [10005054, 10006071, "top00"]]:
+		var session: ClientSession = harness.join("Diver%d" % way[0], way[0])
+		var portal: PortalData = Assets.map(way[0]).find_portal("down00")
+		harness.send(session, TransferPackets.script_portal("down00", portal.x, portal.y))
+		var replies: Array[Dictionary] = harness.step(session)
+		assert_eq(Harness.with_op(replies, Packet.SET_FIELD), [TransferPackets.set_field(way[1], way[2])])
+		Helpers.follow(harness, session, replies)
+		assert_eq(session.field.map_id, way[1])
+		# The arrival portal is the way back out.
+		assert_eq(Assets.map(way[1]).find_portal(way[2]).target_map, way[0])
+
+
 func test_free_market_script_portal_remembers_the_map() -> void:
 	var session: ClientSession = harness.join("Shopper", Helpers.HENESYS_MARKET)
 	var portal: PortalData = Assets.map(Helpers.HENESYS_MARKET).find_portal("market00")

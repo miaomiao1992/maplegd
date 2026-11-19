@@ -115,7 +115,7 @@ func test_end_minute_is_inclusive() -> void:
 
 func test_permanent_events_ignore_their_window() -> void:
 	# 600004 runs 2026-10-21..11-19; the clone keeps it.
-	assert_true(QuestChecks.is_permanent_event(500000))
+	assert_true(QuestChecks.is_permanent_event(500015))
 	assert_true(QuestChecks.is_permanent_event(600007))
 	assert_false(QuestChecks.is_permanent_event(500005))
 	var context: QuestChecks.Context = _context(25)
@@ -126,9 +126,10 @@ func test_permanent_events_ignore_their_window() -> void:
 	assert_eq(QuestChecks.check_start(Assets.quest(500005), _context(10), 9010000), QuestChecks.START_BLOCKED)
 
 
-## A Strange and Familiar Wood (until Forgotten Hollow) and A New Adventure Awaits (until Ossyria) are held back.
+## A New Adventure Awaits is held back (until Ossyria); Arwen's dropped chain is skipped like any other event.
 func test_held_back_events_are_never_offered() -> void:
 	for quest_id: int in [500000, 500001, 500002, 500008]:
+		assert_false(quest_id != 500008 and QuestChecks.is_permanent_event(quest_id))
 		assert_true(QuestChecks.is_excluded(quest_id))
 		assert_eq(
 			QuestChecks.check_start(Assets.quest(quest_id), _context(30), QuestChecks.ANY_NPC),
