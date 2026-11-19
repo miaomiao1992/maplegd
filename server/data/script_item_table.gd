@@ -26,6 +26,17 @@ const FOUNDER_ZAKUM: Array[Array] = [
 	[2430027, 1, 30],
 	[2430025, 1, 30],
 ]
+const JEWEL_ORES: Array[Array] = [
+	[4020000, 1, 0],
+	[4020001, 1, 0],
+	[4020002, 1, 0],
+	[4020003, 1, 0],
+	[4020004, 1, 0],
+	[4020005, 1, 0],
+	[4020006, 1, 0],
+	[4020007, 1, 0],
+	[4020008, 1, 0],
+]
 ## The journal pages' readable text is a server script CW keeps; the clone shows each quest's hint (TODO_DIALOG).
 const JOURNAL_TEXT: String = "The ink has faded, but a few lines can still be read. Perhaps Jay in Henesys knows more."
 ## The Thief's Note's text isn't known either (TODO_DIALOG).
@@ -33,24 +44,24 @@ const NOTE_TEXT: String = "The writing on the note is too smudged to read."
 
 const ITEMS: Dictionary[int, Dictionary] = {
 	# M: "jewels inside" (NPC 800001 Cloto): one random jewel ore.
-	2430000: {
+	2430000: { "kind": "random", "npc": 800001, "pool": JEWEL_ORES },
+	# Nyroth's Mystery Deco Box (CW v2.0.0; sold by Nyroth in the Cave Fairy Sanctuary): one of the eight Forgotten
+	# Hollow furniture items its description lists (M: even odds).
+	2430001: {
 		"kind": "random",
-		"npc": 800001,
 		"pool": [
-			[4020000, 1, 0],
-			[4020001, 1, 0],
-			[4020002, 1, 0],
-			[4020003, 1, 0],
-			[4020004, 1, 0],
-			[4020005, 1, 0],
-			[4020006, 1, 0],
-			[4020007, 1, 0],
-			[4020008, 1, 0],
+			[3000072, 1, 0],
+			[3000073, 1, 0],
+			[3000074, 1, 0],
+			[3000075, 1, 0],
+			[3000076, 1, 0],
+			[3000077, 1, 0],
+			[3000078, 1, 0],
+			[3000079, 1, 0],
 		],
 	},
-	# M: "a variety of outfits recommended by Natalia" (her NPC 900007 doesn't exist): one of the avatar sets.
-	2430001: { "kind": "random", "pool": [[2430023, 1, 30], [2430024, 1, 30], [2430025, 1, 30]] },
-	2430002: { "kind": "random", "pool": [[2430023, 1, 30], [2430024, 1, 30], [2430025, 1, 30]] },
+	# Zelya's Magic Box (CW v2.0.0), with the Magic Box's description and icon: M, the same jewel ores.
+	2430002: { "kind": "random", "pool": JEWEL_ORES },
 	# The Hired Merchants Box isn't given: hired merchants aren't live in CW.
 	2430003: {
 		"kind": "give",
