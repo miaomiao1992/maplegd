@@ -105,7 +105,10 @@ func test_a_party_invite_shows_a_notice_and_ok_joins_the_party() -> void:
 	assert_eq(int(party.party["leader_id"]), bob.character.id)
 	assert_eq(
 		client.log_lines_since(before),
-		[[ChatType.SYSTEM, PartyClient.JOINED], [ChatType.SYSTEM, PartyClient.LOOT_LINE % PartyClient.LOOT_ALL]]
+		[
+			[ChatType.SYSTEM, PartyClient.JOINED],
+			[ChatType.SYSTEM, "The party's current item pick-up rights is Contribution."],
+		]
 		as Array[Array],
 	)
 	# The Party HP window lists both, Bob leading and in the map.

@@ -71,7 +71,7 @@ func test_create_makes_a_party_led_by_its_creator() -> void:
 	assert_eq(results(replies[0]), [PartyPackets.RESULT_CREATED])
 	var data: Dictionary = last_data(replies[0])
 	assert_eq(int(data["leader_id"]), leader.character.id)
-	assert_eq(data["leader_loot"], false)
+	assert_eq(int(data["loot_mode"]), Parties.LOOT_CONTRIBUTION, "a new party's Pick-Up Rights")
 	assert_eq((data["members"] as Array).size(), 1)
 	assert_eq(
 		data["members"][0],
@@ -334,18 +334,73 @@ func test_a_disconnecting_leader_hands_the_lead_to_the_next_online_member() -> v
 	assert_eq(int(party.members[party.member_ids[0]]["channel"]), Parties.OFFLINE)
 
 
+func set_loot(from: ClientSession, loot_mode: int) -> Array:
+	return request(from, PartyPackets.SET_LOOT, { "loot_mode": loot_mode })
+
+
 func test_pick_up_rights_are_the_leaders_to_set() -> void:
 	make_party()
-	assert_eq(
-		request(member, PartyPackets.SET_LOOT, { "leader_loot": true })[1],
-		[] as Array[Dictionary],
+	assert_eq(set_loot(member, Parties.LOOT_ALL), [[], [], []], "a member's request is dropped")
+	assert_eq(parties().get_party(leader.character.id).loot_mode, Parties.LOOT_CONTRIBUTION)
+	# The button's cycle: Contribution, All, Party Leader, around.
+	var loot_mode: int = Parties.LOOT_CONTRIBUTION
+	for step: int in Parties.LOOT_MODE_COUNT:
+		loot_mode = Parties.get_next_loot_mode(loot_mode)
+		assert_eq(loot_mode, [Parties.LOOT_ALL, Parties.LOOT_LEADER, Parties.LOOT_CONTRIBUTION][step])
+		var replies: Array = set_loot(leader, loot_mode)
+		for index: int in 2:
+			assert_eq(
+				Harness.first_op(replies[index], Packet.PARTY_RESULT),
+				PartyPackets.party_result(PartyPackets.RESULT_LOOT_CHANGED, "", 0, false, loot_mode),
+				"every member hears the new mode",
+			)
+			assert_eq(int(last_data(replies[index])["loot_mode"]), loot_mode)
+		assert_eq(replies[2], [] as Array[Dictionary])
+
+
+func test_an_unknown_or_unchanged_mode_changes_nothing() -> void:
+	make_party()
+	for loot_mode: int in [-1, Parties.LOOT_MODE_COUNT, Parties.LOOT_CONTRIBUTION]:
+		assert_eq(set_loot(leader, loot_mode), [[], [], []])
+	assert_eq(parties().get_party(leader.character.id).loot_mode, Parties.LOOT_CONTRIBUTION)
+
+
+func test_a_joining_member_hears_the_partys_mode() -> void:
+	request(leader, PartyPackets.CREATE)
+	set_loot(leader, Parties.LOOT_LEADER)
+	invite(leader, "Member")
+	var replies: Array = reply(member, leader, PartyPackets.INVITE_ACCEPTED)
+	var joined: Dictionary = PartyPackets.party_result(
+		PartyPackets.RESULT_JOINED,
+		"Member",
+		member.character.id,
+		false,
+		Parties.LOOT_LEADER,
 	)
-	var replies: Array = request(leader, PartyPackets.SET_LOOT, { "leader_loot": true })
-	assert_eq(
-		Harness.first_op(replies[1], Packet.PARTY_RESULT),
-		PartyPackets.party_result(PartyPackets.RESULT_LOOT_CHANGED, "", 0, true),
-	)
-	assert_true(bool(last_data(replies[1])["leader_loot"]))
+	assert_eq(Harness.first_op(replies[1], Packet.PARTY_RESULT), joined)
+	assert_eq(int(last_data(replies[1])["loot_mode"]), Parties.LOOT_LEADER)
+
+
+## The mode can't change while the leader or a member on its map is in combat (an attack, a hit taken or a skill
+## within ServerField.COMBAT_MS); only the leader hears the refusal.
+func test_pick_up_rights_cannot_change_in_combat() -> void:
+	make_party()
+	var refused: Array[Dictionary] = [PartyPackets.party_result(PartyPackets.RESULT_LOOT_IN_COMBAT)]
+	member.character.last_active_ms = harness.server.now_ms
+	assert_eq(set_loot(leader, Parties.LOOT_ALL), [refused, [], []], "a member on the map fights")
+	assert_eq(parties().get_party(leader.character.id).loot_mode, Parties.LOOT_CONTRIBUTION)
+	harness.tick(ServerField.COMBAT_MS)
+	leader.character.last_active_ms = harness.server.now_ms
+	assert_eq(set_loot(leader, Parties.LOOT_ALL)[0], refused, "the leader fights")
+	# An outsider's fight, or a member's on another map, doesn't count.
+	harness.tick(ServerField.COMBAT_MS)
+	Social.drain(harness, everyone())
+	harness.server.set_field(member, Social.OTHER_MAP)
+	harness.send(member, TransferPackets.enter_field(Social.OTHER_MAP))
+	Social.drain(harness, everyone())
+	member.character.last_active_ms = harness.server.now_ms
+	loner.character.last_active_ms = harness.server.now_ms
+	assert_eq(results(set_loot(leader, Parties.LOOT_ALL)[0]), [PartyPackets.RESULT_LOOT_CHANGED])
 
 
 ## The sender gets its own line back: its client logs it only from that

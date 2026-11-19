@@ -10,14 +10,15 @@
 ## - the list from (8, 57): "title" at (0, 0), "list_head" at (0, 30), one 18 px row per member from y 51 over
 ##   "list_body", then "list_tail"; "[n/6]" in the UserList number font right-aligned at (272, 5);
 ## - rows: online members first, then offline, each by character id; a gray "none" row without a party. Each row:
-##   the selected highlight (Buddy/Member/selected at (2, 0)), the leader's PartyHP bossOff (bossOn when selected)
-##   at (3, 3), the name at (19, 3) cut to 95 px, the job at (122, 2) cut to 89 px, the level at (223, 2); Arial 12,
+##   the selected highlight (Party/Member/selected at (2, 0)), the leader's star Party/Member/leader_normal
+##   (leader_selected when selected) at (3, 3), the name at (19, 3) cut to 95 px, the job at (122, 2) cut to 89 px, the level at (223, 2); Arial 12,
 ##   online black, offline #A5A5A5, selected white;
-## - "Pick-Up Rights: Party Leader / All" right-aligned at x 286, top 294 (in a party); "Display HP" right-aligned at
-##   (287, 310) with its check box in (208, 310)-(296, 326), enabled in a party;
+## - "Pick-Up Rights: Contribution / All / Party Leader" right-aligned at x 286, top 294 (in a party); hovering the
+##   text shows the mode's description in a text box wrapped at 260 px, at the cursor + (20, 20); "Display HP"
+##   right-aligned at (287, 310) with its check box in (208, 310)-(296, 326), enabled in a party;
 ## - the buttons create (24, 345), invite (24, 364), expel (88, 345), leave (88, 364), whisper (236, 345) and talk
 ##   (236, 364), 54 × 16, and pickup (152, 345) and leader (152, 364), 74 × 16 (whisper and talk always disabled),
-##   enabled as in ui-windows.md 53. A click selects a row, a click on empty list space clears the selection.
+##   enabled as in ui-windows.md 53; pickup asks for the next mode ([method PartyClient.cycle_loot]). A click selects a row, a click on empty list space clears the selection.
 ## The list's VScr4 scroll bar sits at (292, 57), 270 long, disabled (a party fits). Assumed: the check box art is
 ## Basic's CheckBox at the box's left. A cut-off name or job shows in full as a tooltip on hover. Its scene
 ## (res://ui/<client>/UserListWindow.tscn, made by [method build_extras]) holds the art, tabs, buttons and labels;
@@ -73,8 +74,15 @@ const SHOW_HP_RIGHT: float = 287.0
 const SHOW_HP_TOP: float = 310.0
 ## Matched to live 11-59-23 (audit NET-16).
 const SHOW_HP_BOX_AT := Vector2(210, 312)
-## SP 284 + 282 / 283, SP 2969, SP 1003.
+## "Pick-Up Rights:" and a space, then the mode's name ([method PartyClient.get_loot_label]); SP 2969; SP 1003.
 const PICKUP_TEXT: String = "Pick-Up Rights: "
+## The pick-up tooltip's text wraps at this width (ui-drawing.md "User List"; assumed: CW's 260 is the text's
+## width, not the box's).
+const PICKUP_TIP_WIDTH: float = 260.0
+## The row art: the selected highlight and the leader's star.
+const ROW_SELECTED: String = "Party/Member/selected"
+const ROW_LEADER: String = "Party/Member/leader_normal"
+const ROW_LEADER_SELECTED: String = "Party/Member/leader_selected"
 const SHOW_HP_TEXT: String = "Display HP"
 const NONE_TEXT: String = "none"
 const MAX_MEMBERS: int = 6
@@ -122,7 +130,6 @@ static func create() -> UserListWindow:
 func build_extras() -> void:
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
 	var basic: UiLayoutData = Assets.ui_layout("Basic")
-	var hp_art: UiLayoutData = Assets.ui_layout("PartyHP")
 	if layout == null or basic == null:
 		return
 	var background: TextureRect = UiSceneBuilder.make_canvas(layout, "backgrnd")
@@ -206,8 +213,6 @@ func build_extras() -> void:
 	box.name = String(SHOW_HP_BOX).get_file()
 	box.position = SHOW_HP_BOX_AT
 	party.add_child(box)
-	if hp_art == null:
-		push_warning("PartyHP art missing: the leader marks won't draw.")
 
 
 func _ready() -> void:
@@ -216,11 +221,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	(get_node(SHOW_HP_LABEL) as UiText).text = SHOW_HP_TEXT
 	(get_node(ROWS) as Control).gui_input.connect(_on_rows_input)
-	(get_node(ROWS) as Control).mouse_exited.connect(
-		func() -> void:
-			if _tool_tip != null:
-				_tool_tip.visible = false,
-	)
+	for left: Control in [get_node(ROWS) as Control, self as Control]:
+		left.mouse_exited.connect(
+			func() -> void:
+				if _tool_tip != null:
+					_tool_tip.visible = false,
+		)
 	for shown: Tab in SHOWN_TABS:
 		(get_node(TAB_NODE % shown) as UiTab).chosen.connect(
 			func(index: int) -> void:
@@ -298,14 +304,7 @@ func refresh() -> void:
 		var button: TextureButton = get_node(PARTY.get_concatenated_names() + "/" + button_name.capitalize())
 		button.disabled = not enabled[button_name]
 	var pickup: UiText = get_node(PICKUP_LABEL)
-	pickup.text = (
-		PICKUP_TEXT
-		+ (PartyClient.LOOT_LEADER
-			if bool(party_client.party.get("leader_loot", false))
-			else PartyClient.LOOT_ALL)
-		if in_party
-		else ""
-	)
+	pickup.text = PICKUP_TEXT + PartyClient.get_loot_label(party_client.get_loot_mode()) if in_party else ""
 	var box: UiCheckBox = get_node(SHOW_HP_BOX)
 	box.checked = show_hp
 	# "Display HP" shows only in a party (live empty-party tab; audit P56-07).
@@ -349,17 +348,16 @@ func _show_rows() -> void:
 	if members.is_empty():
 		_add_text(rows, NONE_TEXT, Vector2(0, ROWS_TOP) + NAME_AT, NAME_WIDTH, OFFLINE_COLOR)
 		return
-	var hp_art: UiLayoutData = Assets.ui_layout("PartyHP")
 	var leader_id: int = int(party_client.party.get("leader_id", 0))
 	for index: int in members.size():
 		var member: Dictionary = members[index]
 		var top := Vector2(0, ROWS_TOP + index * ROW_HEIGHT)
 		var selected: bool = int(member["character_id"]) == selected_id
-		var highlight: SpriteData = _layout.get_canvas("Buddy/Member/selected")
+		var highlight: SpriteData = _layout.get_canvas(ROW_SELECTED)
 		if selected and highlight != null:
 			UiNodeCanvas.texture(rows, highlight.texture, top + HIGHLIGHT_AT)
-		if int(member["character_id"]) == leader_id and hp_art != null:
-			var mark: SpriteData = hp_art.get_canvas("bossOn" if selected else "bossOff")
+		if int(member["character_id"]) == leader_id:
+			var mark: SpriteData = _layout.get_canvas(ROW_LEADER_SELECTED if selected else ROW_LEADER)
 			if mark != null:
 				UiNodeCanvas.texture(rows, mark.texture, top + LEADER_AT)
 		var color: Color = (
@@ -405,7 +403,9 @@ func _add_text(rows: Control, text: String, at: Vector2, width: float, color: Co
 func _on_rows_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null:
-		_update_tool_tip(motion.position, motion.global_position)
+		# The pick-up text's top rows lie over the list's bottom edge.
+		if not _show_pickup_tip(motion.position + LIST_AT, motion.global_position):
+			_update_tool_tip(motion.position, motion.global_position)
 		return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
@@ -431,7 +431,7 @@ func _on_button(button_name: String) -> void:
 		"leave":
 			party_client.leave()
 		"pickup":
-			party_client.toggle_loot()
+			party_client.cycle_loot()
 		"leader":
 			party_client.change_leader(selected_id)
 
@@ -446,6 +446,8 @@ func _gui_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if drag_to(motion):
 		accept_event()
+	elif motion != null and not _show_pickup_tip(motion.position, motion.global_position) and _tool_tip != null:
+		_tool_tip.visible = false
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -455,12 +457,36 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## The full name or job of the party row under [param local] when it is cut off, at the cursor [param at].
-func _update_tool_tip(local: Vector2, at: Vector2) -> void:
+## The rectangle the "Pick-Up Rights: …" text is drawn in (window coordinates): from its right edge at
+## [constant PICKUP_RIGHT] back by its width, the font's height tall. Empty without a party.
+func get_pickup_text_rect() -> Rect2:
+	var text: String = (get_node(PICKUP_LABEL) as UiText).text
+	if _font == null or text.is_empty():
+		return Rect2()
+	var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	return Rect2(PICKUP_RIGHT - width, PICKUP_TOP, width, _font.get_height(FONT_SIZE))
+
+
+## Shows the loot mode's description while [param local] (window coordinates) is over the pick-up text on the
+## Party tab, at the cursor [param at] (ui-drawing.md "User List", the pick-up tooltip); false when it isn't.
+func _show_pickup_tip(local: Vector2, at: Vector2) -> bool:
+	if tab != Tab.PARTY or party_client == null or not get_pickup_text_rect().has_point(local):
+		return false
+	_make_tool_tip()
+	_tool_tip.show_wrapped(PartyClient.get_loot_tip(party_client.get_loot_mode()), at, PICKUP_TIP_WIDTH)
+	return true
+
+
+func _make_tool_tip() -> void:
 	if _tool_tip == null:
 		_tool_tip = TextToolTip.new()
 		_tool_tip.name = "ToolTip"
 		add_child(_tool_tip)
+
+
+## The full name or job of the party row under [param local] when it is cut off, at the cursor [param at].
+func _update_tool_tip(local: Vector2, at: Vector2) -> void:
+	_make_tool_tip()
 	var members: Array = _get_sorted_members()
 	var index: int = floori((local.y - ROWS_TOP) / ROW_HEIGHT)
 	var full: String = ""

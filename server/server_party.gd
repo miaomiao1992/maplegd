@@ -7,8 +7,9 @@ const MAX_MEMBERS: int = 6
 
 var id: int = 0
 var leader_id: int = 0
-## Pick-Up Rights: true = "Party Leader" (drops.md 17), false = "All" (a new party's mode).
-var leader_loot: bool = false
+## Pick-Up Rights ([constant Parties.LOOT_CONTRIBUTION] and so on; social.md "Party" 8): a new party's mode is
+## Contribution.
+var loot_mode: int = Parties.LOOT_CONTRIBUTION
 var member_ids: Array[int] = []
 ## character id → {"name", "job", "level", "channel", "map_id"}.
 var members: Dictionary[int, Dictionary] = { }
@@ -55,4 +56,4 @@ func describe() -> Dictionary:
 		var record: Dictionary = members[character_id].duplicate()
 		record["character_id"] = character_id
 		listed.append(record)
-	return { "party_id": id, "leader_id": leader_id, "leader_loot": leader_loot, "members": listed }
+	return { "party_id": id, "leader_id": leader_id, "loot_mode": loot_mode, "members": listed }

@@ -21,3 +21,10 @@ var ready_ms: int = 0
 var expire_ms: int = 0
 ## Whether the item reactors were tested against it once it lay on the ground ([method ServerField.tick]).
 var reactor_tested: bool = false
+## Its Pick-Up Rights: the party's loot mode when it fell, the pick-up priority and the leader rule (drops.md
+## 20a-20g).
+var rights := DropRights.new()
+## When the pick-up priority ends (server ms; while [member DropRights.priority_over] is false).
+var priority_end_ms: int = 0
+## Its mesos are split among the picker's party members on the map: the "All" method (social.md "Party" 8).
+var split_mesos: bool = false

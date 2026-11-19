@@ -2,7 +2,7 @@
 "op": 100106,
 "party": {
 "leader_id": "<P0>",
-"leader_loot": false,
+"loot_mode": 0,
 "members": [{
 "channel": 0,
 "character_id": "<P0>",
@@ -16,6 +16,7 @@
 }, {
 "character_id": 0,
 "flag": false,
+"loot_mode": 0,
 "name": "Member",
 "op": 100107,
 "result": 8

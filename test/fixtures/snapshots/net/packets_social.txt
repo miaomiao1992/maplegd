@@ -256,6 +256,7 @@
 "party_result": [{
 "character_id": 2,
 "flag": true,
+"loot_mode": 2,
 "name": "Other",
 "op": 100107,
 "result": 12

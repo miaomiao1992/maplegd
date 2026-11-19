@@ -13,8 +13,27 @@ signal hp_changed(character_id: int, hp: int, max_hp: int)
 const CREATED: String = "You have created a new party."
 const JOINED: String = "You have joined the party."
 const LOOT_LINE: String = "The party's current item pick-up rights is %s."
-const LOOT_LEADER: String = "Party Leader"
-const LOOT_ALL: String = "All"
+## The Pick-Up Rights modes' names and the party tab's tooltips (social.md "Party" 8), by
+## [constant Parties.LOOT_CONTRIBUTION] and so on.
+const LOOT_LABELS: Dictionary[int, String] = {
+	Parties.LOOT_CONTRIBUTION: "Contribution",
+	Parties.LOOT_ALL: "All",
+	Parties.LOOT_LEADER: "Party Leader",
+}
+const LOOT_TIPS: Dictionary[int, String] = {
+	Parties.LOOT_CONTRIBUTION: (
+		"The party member who dealt the most damage gets loot priority. After 1 minute, any party member can loot."
+		+ " Boss drops are the exception: they use the \"All\" method, so any party member can loot them right away,"
+		+ " regardless of damage dealt."
+	),
+	Parties.LOOT_ALL: "Any party member can loot items dropped by monsters the party defeats.",
+	Parties.LOOT_LEADER: "Only the party leader can loot items dropped by monsters the party defeats.",
+}
+## The server's refusal of a Pick-Up Rights change (a system line; assumed: CW's client never looks the text up, so
+## how it arrives isn't known).
+const LOOT_IN_COMBAT: String = "Loot rules cannot be changed while party members are in combat."
+## The Pick-Up Rights button takes one click per this long (social.md "Party" 8).
+const LOOT_CLICK_GAP_MS: int = 1000
 const SOMEONE_JOINED: String = "'%s' has joined the party."
 const YOU_EXPELLED: String = "You have been expelled from the party."
 const YOU_LEFT: String = "You have left the party."
@@ -63,6 +82,8 @@ const NAME_MAX: int = 12
 var party: Dictionary = { }
 ## The invite notice showing, or null.
 var _invite_notice: RequestNotice
+## When the last Pick-Up Rights click went out (field ms).
+var _loot_click_ms: int = -LOOT_CLICK_GAP_MS
 
 
 func is_in_party() -> bool:
@@ -100,9 +121,26 @@ func register(router: MessageRouter) -> void:
 	router.on(Packet.PARTY_HP, _on_party_hp)
 
 
+## The party's Pick-Up Rights mode ([constant Parties.LOOT_CONTRIBUTION] without a party).
+func get_loot_mode() -> int:
+	return int(party.get("loot_mode", Parties.LOOT_CONTRIBUTION))
+
+
+## A Pick-Up Rights mode's name; anything unknown reads as Contribution, as in CW.
+static func get_loot_label(loot_mode: int) -> String:
+	return LOOT_LABELS.get(loot_mode, LOOT_LABELS[Parties.LOOT_CONTRIBUTION])
+
+
+## A Pick-Up Rights mode's description (the party tab's tooltip).
+static func get_loot_tip(loot_mode: int) -> String:
+	return LOOT_TIPS.get(loot_mode, LOOT_TIPS[Parties.LOOT_CONTRIBUTION])
+
+
 func _on_party_data(message: Dictionary) -> void:
 	party = message["party"]
 	changed.emit()
+	# The party decides which drops the character has rights on (drops.md 20f).
+	field.field_drops.refresh_rights()
 
 
 func _on_party_hp(message: Dictionary) -> void:
@@ -214,12 +252,19 @@ func change_leader(character_id: int) -> void:
 			return
 
 
-## Toggles Pick-Up Rights (the leader's pickup button).
-func toggle_loot() -> void:
+## The leader's pickup button (social.md "Party" 8): asks for the next Pick-Up Rights mode (Contribution, All,
+## Party Leader, around), at most once per [constant LOOT_CLICK_GAP_MS]; a click sooner is dropped silently. The
+## client makes no combat check: the server refuses.
+func cycle_loot() -> void:
 	if not is_leader():
 		hud.show_notice(NOT_MASTER)
 		return
-	send(PartyPackets.party_request(PartyPackets.SET_LOOT, { "leader_loot": not bool(party["leader_loot"]) }))
+	if field.time_ms - _loot_click_ms < LOOT_CLICK_GAP_MS:
+		return
+	_loot_click_ms = field.time_ms
+	send(
+		PartyPackets.party_request(PartyPackets.SET_LOOT, { "loot_mode": Parties.get_next_loot_mode(get_loot_mode()) })
+	)
 
 
 ## Sends a party chat line to the online members other than the character (social.md "Group chat"); the line is
@@ -239,7 +284,7 @@ func send_chat(text: String) -> bool:
 func _show_result(message: Dictionary) -> void:
 	var name: String = str(message.get("name", ""))
 	var own: bool = int(message.get("character_id", 0)) == field.get_own_character_id()
-	var loot: String = LOOT_LEADER if bool(message.get("flag", false)) else LOOT_ALL
+	var loot: String = get_loot_label(int(message.get("loot_mode", Parties.LOOT_CONTRIBUTION)))
 	match int(message["result"]):
 		PartyPackets.RESULT_CREATED:
 			_system_line(CREATED)
@@ -284,6 +329,8 @@ func _show_result(message: Dictionary) -> void:
 			_system_line((LEADER_BY_DISCONNECT if bool(message.get("flag", false)) else LEADER_CHANGED) % name)
 		PartyPackets.RESULT_LOOT_CHANGED:
 			_system_line(LOOT_CHANGED % loot)
+		PartyPackets.RESULT_LOOT_IN_COMBAT:
+			_system_line(LOOT_IN_COMBAT)
 		PartyPackets.RESULT_CANNOT_CHANGE_LEADER:
 			_system_line(UNKNOWN_ERROR)
 

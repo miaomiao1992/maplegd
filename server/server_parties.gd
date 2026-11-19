@@ -1,7 +1,8 @@
-## The world's parties (social.md "Party"; drops.md 17-20): creating, inviting (the invitee's answer, or the invite
+## The world's parties (social.md "Party"; drops.md 20a-20g): creating, inviting (the invitee's answer, or the invite
 ## timing out after [constant INVITE_TIMEOUT_MS]), leaving (the leader's leave disbands), expelling, passing the
-## lead (a disconnected leader hands it to the next online member), Pick-Up Rights, the party data every member gets
-## on each change, login, channel change and map change, and each member's HP for the others on the same map.
+## lead (a disconnected leader hands it to the next online member), Pick-Up Rights (the leader picks one of three
+## modes, never while a member on its map is in combat), the party data every member gets on each change, login,
+## channel change and map change, and each member's HP for the others on the same map. Parties live in memory only.
 class_name ServerParties
 extends RefCounted
 
@@ -78,11 +79,7 @@ func handle_request(session: ClientSession, message: Dictionary) -> void:
 				return
 			_set_leader(party, target, false)
 		PartyPackets.SET_LOOT:
-			if party == null or party.leader_id != character.id:
-				return
-			party.leader_loot = bool(message.get("leader_loot", false))
-			_send_to_party(party, PartyPackets.party_result(PartyPackets.RESULT_LOOT_CHANGED, "", 0, party.leader_loot))
-			_send_party_data(party)
+			_set_loot(session, party, int(message.get("loot_mode", -1)))
 
 
 ## The "no leader change" field limit (social.md "Party" 7; v83's bit, assumed for CW).
@@ -127,7 +124,8 @@ func handle_reply(session: ClientSession, message: Dictionary) -> void:
 			PartyPackets.RESULT_JOINED,
 			character.stats.character_name,
 			character.id,
-			party.leader_loot,
+			false,
+			party.loot_mode,
 		),
 	)
 	_send_party_data(party)
@@ -235,6 +233,28 @@ func get_members_in_field(session: ClientSession) -> Array[ClientSession]:
 	return found
 
 
+## The leader's Pick-Up Rights request (social.md "Party" 8): [param loot_mode] becomes the party's mode and every
+## member hears it. Refused silently from anyone but the leader, and with the in-combat line while the leader or a
+## member on its map is in combat ([method ServerField.is_in_combat]). The drops on the ground keep the mode they
+## fell with.
+func _set_loot(session: ClientSession, party: ServerParty, loot_mode: int) -> void:
+	if (
+		party == null or party.leader_id != session.character.id
+		or not Parties.is_loot_mode(loot_mode) or loot_mode == party.loot_mode
+	):
+		return
+	if session.field != null:
+		var here: Array[ClientSession] = [session]
+		here.append_array(get_members_in_field(session))
+		for member: ClientSession in here:
+			if session.field.is_in_combat(member.character):
+				session.send_to_client(PartyPackets.party_result(PartyPackets.RESULT_LOOT_IN_COMBAT))
+				return
+	party.loot_mode = loot_mode
+	_send_to_party(party, PartyPackets.party_result(PartyPackets.RESULT_LOOT_CHANGED, "", 0, false, loot_mode))
+	_send_party_data(party)
+
+
 func _create(session: ClientSession) -> ServerParty:
 	var party := ServerParty.new(_next_party_id)
 	_next_party_id += 1
@@ -305,6 +325,9 @@ func _remove(party: ServerParty, character_id: int, result: int) -> void:
 	var gone: ClientSession = _world.find_session_by_id(character_id)
 	if gone != null:
 		gone.send_to_client(PartyPackets.party_data({ }))
+		# Its pick-up priority on the party's drops ends with its membership.
+		if gone.field != null:
+			gone.field.end_loot_priority_of(character_id)
 	_send_party_data(party)
 
 

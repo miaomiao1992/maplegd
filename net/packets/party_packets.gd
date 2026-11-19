@@ -36,6 +36,8 @@ const RESULT_LEADER_CHANGED: int = 16
 const RESULT_LOOT_CHANGED: int = 17
 const RESULT_CANNOT_CHANGE_LEADER: int = 18
 const RESULT_ALREADY_INVITED: int = 19
+## A Pick-Up Rights change refused while party members are in combat (social.md "Party" 8).
+const RESULT_LOOT_IN_COMBAT: int = 20
 ## The invitee's answer to an invite ([constant Packet.PARTY_REPLY]'s "answer").
 const INVITE_DECLINED: int = 0
 const INVITE_ACCEPTED: int = 1
@@ -59,8 +61,22 @@ static func party_data(party: Dictionary) -> Dictionary:
 	return { "op": Packet.PARTY_DATA, "party": party }
 
 
-static func party_result(result: int, name: String = "", character_id: int = 0, flag: bool = false) -> Dictionary:
-	return { "op": Packet.PARTY_RESULT, "result": result, "name": name, "character_id": character_id, "flag": flag }
+## [param loot_mode]: the party's Pick-Up Rights mode, read from the joined and loot-changed results.
+static func party_result(
+	result: int,
+	name: String = "",
+	character_id: int = 0,
+	flag: bool = false,
+	loot_mode: int = Parties.LOOT_CONTRIBUTION,
+) -> Dictionary:
+	return {
+		"op": Packet.PARTY_RESULT,
+		"result": result,
+		"name": name,
+		"character_id": character_id,
+		"flag": flag,
+		"loot_mode": loot_mode,
+	}
 
 
 static func party_invite(inviter_id: int, inviter_name: String, level: int, job: int) -> Dictionary:

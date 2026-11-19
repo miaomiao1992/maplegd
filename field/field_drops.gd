@@ -1,6 +1,9 @@
 ## The map's drops (drops.md): a drop entering where it lands (its arc starting from its dying source mob), leaving
 ## (flying to its picker or fading, still ticked meanwhile), and the local character's pickups with the ownership
-## rules. [member Field.drops] stays the map's drop list; [method Field._on_tick] ticks it and [member leaving].
+## rules, including the party's Pick-Up Rights each drop carries (drops.md 20a-20f): a Contribution drop the
+## character has no rights on yet shows dimmed until its priority ends (the server's message, a new member list, or
+## the drop's own timer). [member Field.drops] stays the map's drop list; [method Field._on_tick] ticks it and
+## [member leaving].
 class_name FieldDrops
 extends FieldClient
 
@@ -22,6 +25,8 @@ var _pickup_retry_ms: Dictionary[int, int] = { }
 func register(router: MessageRouter) -> void:
 	router.on(Packet.DROP_ENTER_FIELD, _on_drop_entered)
 	router.on(Packet.DROP_LEAVE_FIELD, _on_drop_leave_field)
+	router.on(Packet.DROP_PRIORITY_OVER, _on_priority_over)
+	router.on(Packet.DROP_MEMBER_LIST, _on_member_list)
 
 
 ## A map change: the leaving drops and the pickup retry times go with the map.
@@ -50,6 +55,51 @@ func _on_drop_entered(message: Dictionary) -> void:
 	container.add_child(drop)
 	LifeDrawOrder.sort(container)
 	field.drops[drop.id] = drop
+	drop.priority_ended.connect(_show_rights.bind(drop))
+	_show_rights(drop)
+
+
+## A Contribution drop's pick-up priority ended early or on time (drops.md 20c).
+func _on_priority_over(message: Dictionary) -> void:
+	var drop: DropView = field.drops.get(int(message["id"]))
+	if is_instance_valid(drop):
+		drop.end_priority()
+		_show_rights(drop)
+
+
+## A drop's member list was replaced (drops.md 20c).
+func _on_member_list(message: Dictionary) -> void:
+	var drop: DropView = field.drops.get(int(message["id"]))
+	if is_instance_valid(drop):
+		drop.rights.set_members(
+			int(message["leader_id"]),
+			bool(message["leader_restricted"]),
+			message.get("member_ids", []),
+		)
+		_show_rights(drop)
+
+
+## Dims every drop the character has no rights on yet, and restores the others (after the party changed).
+func refresh_rights() -> void:
+	for drop: DropView in field.drops.values():
+		if is_instance_valid(drop):
+			_show_rights(drop)
+
+
+## Dims [param drop] while it is a party's Contribution drop the character can't loot yet (drops.md 20f).
+func _show_rights(drop: DropView) -> void:
+	drop.dimmed = drop.rights.is_dimmed(
+		drop.own_type % 3,
+		drop.source_id,
+		drop.owner_id,
+		field.get_own_character_id(),
+		int(_get_party().get("party_id", 0)),
+	)
+
+
+## The character's party data, empty without one.
+func _get_party() -> Dictionary:
+	return field.party_client.party if field.party_client != null else { }
 
 
 func _on_drop_leave_field(message: Dictionary) -> void:
@@ -75,8 +125,8 @@ func _on_drop_leave_field(message: Dictionary) -> void:
 
 
 ## Asks the server for the first drop in the pickup box around the character's feet, at most every
-## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). Ownership is left
-## to the server.
+## [constant PICKUP_GAP_MS] and each drop every [constant PICKUP_RETRY_MS] (0x1417FFA30). A drop the character
+## has no rights on isn't asked for ([method may_pick_up]); the server checks every request anyway.
 func try_pick_up() -> void:
 	# Pickups share the client's exclusive gate (drops.md 10): none while a request is pending, and 30 ms since the
 	# last request (not since its answer, which the shared gate times from: that would lose every other key repeat).
@@ -100,25 +150,23 @@ func try_pick_up() -> void:
 		return
 
 
-## Whether the local character may try for [param drop] (drops.md 14): no pickUpBlock item, and an owned drop only
-## when it has no source or the character owns it, a party drop by the party (and the leader-loot rule); free drops
-## always pass. Owner types 3-5 are 0-2 for explosive drops.
+## Whether the local character (or its pet) may try for [param drop] (drops.md 14, 20c-20e): no pickUpBlock item,
+## and an owned drop only when it has no source or the character owns it, a party drop by the party under the loot
+## mode the drop fell with ([method DropRights.may_loot]); free drops always pass. Owner types 3-5 are 0-2 for
+## explosive drops.
 func may_pick_up(drop: DropView) -> bool:
 	if drop.meso == 0:
 		var item: ItemData = Assets.item(drop.item_id)
 		if item != null and int(item.info.get("pickUpBlock", 0)) != 0:
 			return false
-	if drop.own_type % 3 == DropPackets.OWN_FREE or drop.source_id == 0:
-		return true
-	if drop.own_type % 3 == DropPackets.OWN_OWNER:
-		return field.is_own(drop.owner_id)
-	# A party drop: the party's, and with Pick-Up Rights on "Party Leader" only the leader's while the leader is
-	# here (drops.md 14, 17).
-	var party: Dictionary = field.party_client.party
-	if party.is_empty() or int(party["party_id"]) != drop.owner_id:
-		return false
-	var leader_id: int = int(party["leader_id"])
-	return (
-		not bool(party["leader_loot"]) or leader_id == field.connection.character_id
-		or not field.remote_characters.has(leader_id)
+	var party: Dictionary = _get_party()
+	var leader_id: int = int(party.get("leader_id", 0))
+	return drop.rights.may_loot(
+		drop.own_type % 3,
+		drop.source_id,
+		drop.owner_id,
+		field.get_own_character_id(),
+		int(party.get("party_id", 0)),
+		leader_id,
+		field.remote_characters.has(leader_id),
 	)

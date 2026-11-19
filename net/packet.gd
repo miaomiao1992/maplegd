@@ -33,6 +33,11 @@ const USER_CHAT: int = 556
 ## CDropPool::OnDropEnterField / OnDropLeaveField.
 const DROP_ENTER_FIELD: int = 1134
 const DROP_LEAVE_FIELD: int = 1135
+## A drop's Pick-Up Rights changed (drops.md 20c; CW's two drop-pool messages between enter and leave; [DropPackets]):
+## its Contribution priority ended ("id"), or it got a new member list ("id", "leader_id", "leader_restricted",
+## "member_ids").
+const DROP_PRIORITY_OVER: int = CLONE_OP_BASE + 192
+const DROP_MEMBER_LIST: int = CLONE_OP_BASE + 193
 ## The inventory changed (v83 0x1D InventoryOperation; CW's opcode isn't identified).
 const INVENTORY_OPERATION: int = CLONE_OP_BASE + 1
 ## A mob's move relayed to the clients that don't control it (its path and action).
@@ -274,10 +279,10 @@ const USER_ATTACK: int = CLONE_OP_BASE + 102
 ## Another player hurt (remote-players.md 21): "damage", "result", "mob_id", "attack" (−1 touch).
 const USER_HURT: int = CLONE_OP_BASE + 103
 ## Parties (social.md "Party"; the clone's own messages; [PartyPackets]): the client's request ("action" with "name"
-## for an invite, "character_id" for expel / change leader, "leader_loot" for Pick-Up Rights) and its answer to an
+## for an invite, "character_id" for expel / change leader, "loot_mode" for Pick-Up Rights) and its answer to an
 ## invite ("inviter_id", "answer" INVITE_*); the server's party data (the party, or empty for none), a result line
-## ("result" RESULT_*, "name", "character_id", "flag"), an invite to answer ("inviter_id", "name", "level", "job")
-## and a party member's HP for the overhead bar ("character_id", "hp", "max_hp").
+## ("result" RESULT_*, "name", "character_id", "flag", "loot_mode"), an invite to answer ("inviter_id", "name",
+## "level", "job") and a party member's HP for the overhead bar ("character_id", "hp", "max_hp").
 const PARTY_REQUEST: int = CLONE_OP_BASE + 104
 const PARTY_REPLY: int = CLONE_OP_BASE + 105
 const PARTY_DATA: int = CLONE_OP_BASE + 106

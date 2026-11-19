@@ -54,6 +54,12 @@ const CHAT_MAX_LENGTH: int = 70
 ## Mesos dropped at once (decomp/spec/items.md 10; v83 allowed 50,000).
 const MESO_DROP_MIN: int = 10
 const MESO_DROP_MAX: int = 10000
+## Contribution's pick-up priority lasts this long from the drop's fall (the Pick-Up Rights tooltip: "After 1
+## minute, any party member can loot."; social.md "Party" 8).
+const LOOT_PRIORITY_MS: int = 60000
+## A character counts as in combat this long after its last attack, hit taken or skill use (assumed: the client's
+## battle lock time; CW's server rule for the Pick-Up Rights refusal isn't known).
+const COMBAT_MS: int = 5000
 ## A mob's meso roll, in percent of its base ([method get_meso_drop]).
 const MESO_ROLL_MIN: int = 90
 const MESO_ROLL_MAX: int = 110
@@ -241,6 +247,8 @@ func add_session(session: ClientSession) -> void:
 func remove_session(session: ClientSession) -> void:
 	_fall_sent_ms.erase(session)
 	sessions.erase(session)
+	if session.character != null:
+		end_loot_priority_of(session.character.id)
 	if vacuum_session == session:
 		vacuum_session = null
 	if house_owner != 0 and session.character != null:
@@ -314,6 +322,8 @@ func tick(now_ms: int) -> void:
 			reactor["entered_ms"] = now_ms
 			_broadcast(_reactor_enter_packet(reactor))
 	for drop: ServerDrop in drops.values():
+		if not drop.rights.priority_over and now_ms - drop.priority_end_ms >= 0:
+			_end_loot_priority(drop)
 		if now_ms - drop.expire_ms >= 0:
 			drops.erase(drop.id)
 			_broadcast(DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_EXPIRE))
@@ -428,6 +438,8 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 			skill.level if skill != null else 0,
 		)
 	)
+
+
 
 
 ## Takes the ammunition a shot names ([Use-tab slot, item id, count]; the client never decrements it, combat.md
@@ -786,15 +798,25 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 	if by_pet and (_server.now_ms - drop.ready_ms < 0 or not _may_pick_up(drop, character)):
 		return
 	if drop.meso > 0:
+		# The "All" method splits the mesos among the picker's party members on the map (social.md "Party" 8).
+		var sharers: Array[ClientSession] = _get_meso_sharers(session, drop)
+		@warning_ignore("integer_division")
+		var share: int = drop.meso / (sharers.size() + 1)
+		var own_share: int = drop.meso - share * sharers.size()
 		# At the meso cap the pickup is refused and the drop stays for others (drops.md 25, 28: CW refuses, never
 		# clamps); the character sees SP 4791. A pet's refusal is silent like its others (it retries every 3 s, so
 		# a message would repeat in chat; a pet's request isn't exclusive, so nothing needs clearing).
-		if not character.add_mesos(drop.meso):
+		if not character.add_mesos(own_share):
 			if not by_pet:
 				_refuse_pickup(session, MessagePackets.PICKUP_MESO_CAP)
 			return
 		session.send_to_client(CharacterPackets.stat_changed(character.get_stat_values(["meso"]), not by_pet))
-		session.send_to_client(MessagePackets.pickup_result(MessagePackets.PICKUP_MESOS, 0, drop.meso))
+		session.send_to_client(MessagePackets.pickup_result(MessagePackets.PICKUP_MESOS, 0, own_share))
+		# Each member's share arrives as its own meso gain; one at the meso cap gets none.
+		for sharer: ClientSession in sharers:
+			if share > 0 and sharer.character.add_mesos(share):
+				sharer.send_to_client(CharacterPackets.stat_changed(sharer.character.get_stat_values(["meso"]), false))
+				sharer.send_to_client(MessagePackets.pickup_result(MessagePackets.PICKUP_MESOS, 0, share))
 	else:
 		var item: ItemData = Assets.item(drop.item_id)
 		# A quest item is re-checked here (drops.md 27): no started quest still needing it, no pickup (the result
@@ -832,30 +854,103 @@ func pick_up_for(session: ClientSession, drop: ServerDrop, by_pet: bool) -> void
 	)
 
 
-## Whether [param character] may have [param drop] (drops.md 14, 17): a free drop, or one without a source; an owned
-## one only by its owner; a party drop by the party, and only by the leader while Pick-Up Rights is "Party Leader"
-## and the leader is in this field.
+## Whether [param character] may have [param drop] (drops.md 14, 20c-20e; [method DropRights.may_loot], the test
+## the client runs before asking): a free drop, or one without a source; an owned one only by its owner; a party
+## drop by the party under the loot mode the drop fell with: Contribution keeps it for its priority owner until the
+## priority ends, Party Leader for the leader while the leader is in this field.
 func _may_pick_up(drop: ServerDrop, character: ServerCharacter) -> bool:
-	var kind: int = drop.own_type % 3
-	if kind == DropPackets.OWN_FREE or drop.source_id == 0:
-		return true
-	if kind == DropPackets.OWN_OWNER:
-		return drop.owner_id == character.id
 	var party: ServerParty = _server.world.parties.get_party(character.id) if _server.world != null else null
-	if party == null or party.id != drop.owner_id:
-		return false
-	if party.leader_loot and party.leader_id != character.id:
-		for session: ClientSession in sessions:
-			if session.character.id == party.leader_id:
-				return false
-	return true
+	return drop.rights.may_loot(
+		drop.own_type % 3,
+		drop.source_id,
+		drop.owner_id,
+		character.id,
+		party.id if party != null else 0,
+		party.leader_id if party != null else 0,
+		party != null and _find_session(party.leader_id) != null,
+	)
 
 
 ## Gives a mob's or reactor's drop to [param owner]: to its party when it has one (owner type 1), else to it alone.
-func _set_owner(drop: ServerDrop, owner: ServerCharacter) -> void:
+## A party's drop is stamped with the party's Pick-Up Rights mode (drops.md 20b, 20g): under Contribution
+## [param priority_id] (the owner without one) gets [constant LOOT_PRIORITY_MS] of pick-up priority, except on a
+## boss's drop ([param boss]), which follows "All" at once; under Party Leader the leader rule holds when the
+## leader is in the field as the drop falls.
+func _set_owner(drop: ServerDrop, owner: ServerCharacter, priority_id: int = 0, boss: bool = false) -> void:
 	var party: ServerParty = _server.world.parties.get_party(owner.id) if _server.world != null else null
 	drop.own_type = DropPackets.OWN_PARTY if party != null else DropPackets.OWN_OWNER
 	drop.owner_id = party.id if party != null else owner.id
+	if party == null:
+		return
+	drop.rights.loot_mode = party.loot_mode
+	match party.loot_mode:
+		Parties.LOOT_CONTRIBUTION:
+			drop.split_mesos = boss
+			if not boss:
+				drop.rights.priority_owner_id = priority_id if priority_id != 0 else owner.id
+				drop.rights.priority_over = false
+				drop.priority_end_ms = _server.now_ms + LOOT_PRIORITY_MS
+		Parties.LOOT_ALL:
+			drop.split_mesos = true
+		Parties.LOOT_LEADER:
+			drop.rights.leader_rule = true
+			if _find_session(party.leader_id) != null:
+				drop.rights.leader_ids = [party.leader_id]
+
+
+## Contribution's priority owner for [param mob]'s drops (drops.md 20g; the Pick-Up Rights tooltip: "the party
+## member who dealt the most damage"): the member of [param killer]'s party in the field with the most damage on
+## it; the killer on a tie with it, or when no member there dealt any.
+func _get_priority_owner(mob: ServerMob, killer: ServerCharacter) -> int:
+	var party: ServerParty = _server.world.parties.get_party(killer.id) if _server.world != null else null
+	var best_id: int = killer.id
+	if party == null:
+		return best_id
+	for character_id: int in mob.damage_by:
+		if (
+			party.has_member(character_id) and _find_session(character_id) != null
+			and mob.damage_by[character_id] > int(mob.damage_by.get(best_id, 0))
+		):
+			best_id = character_id
+	return best_id
+
+
+## The session of [param character_id] in this field, or null.
+func _find_session(character_id: int) -> ClientSession:
+	for session: ClientSession in sessions:
+		if session.character != null and session.character.id == character_id:
+			return session
+	return null
+
+
+## The party members in the field who share [param drop]'s mesos with their picker [param session] (itself
+## excluded): the picker's party when the drop is its own and follows the "All" method.
+func _get_meso_sharers(session: ClientSession, drop: ServerDrop) -> Array[ClientSession]:
+	var none: Array[ClientSession] = []
+	if not drop.split_mesos or drop.own_type % 3 != DropPackets.OWN_PARTY or _server.world == null:
+		return none
+	var party: ServerParty = _server.world.parties.get_party(session.character.id)
+	if party == null or party.id != drop.owner_id:
+		return none
+	return _server.world.parties.get_members_in_field(session)
+
+
+## Ends the pick-up priority [param character_id] holds on the field's drops: it left the field or the drops'
+## party (assumed: live CW's early end isn't known; the priority would otherwise lock the drop for the rest of the
+## minute).
+func end_loot_priority_of(character_id: int) -> void:
+	for drop: ServerDrop in drops.values():
+		if not drop.rights.priority_over and drop.rights.priority_owner_id == character_id:
+			_end_loot_priority(drop)
+
+
+## [param drop]'s pick-up priority is over (drops.md 20c): its whole party may loot it, and the field is told.
+func _end_loot_priority(drop: ServerDrop) -> void:
+	drop.rights.priority_over = true
+	drop.rights.priority_owner_id = 0
+	_broadcast(DropPackets.drop_priority_over(drop.id))
+
+
 
 
 ## A refused pickup: its message, and the empty stat change that clears the client's exclusive request.
@@ -1097,7 +1192,7 @@ func _drop_from_mob(mob: ServerMob, owner: ServerCharacter, loot: Array, offset:
 	if equip != null:
 		drop.stats = EquipSlots.make_stats(equip.info, _server.random)
 	drop.count = maxi(loot[2], 1)
-	_set_owner(drop, owner)
+	_set_owner(drop, owner, _get_priority_owner(mob, owner), mob.data.is_boss())
 	drop.source_id = mob.id
 	drop.x = _clamp_drop_x(mob.x + offset)
 	var below: Array = space.find_foothold_below(drop.x, mob.y - DROP_SPACING)
@@ -1585,6 +1680,7 @@ func _drop_packet(drop: ServerDrop, enter_type: int, from_x: int, from_y: int, d
 		from_x,
 		from_y,
 		delay_ms,
+		drop.rights.to_message(0 if drop.rights.priority_over else maxi(drop.priority_end_ms - _server.now_ms, 1)),
 	)
 
 

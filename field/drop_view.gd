@@ -1,9 +1,13 @@
 ## A drop on the field as the client shows it (CDropPool::Update, Classic World 0x1417F3FE0, the same as v83
 ## 0x504BFF): a new drop waits out its delay, flies in an arc from where it fell, drops the rest of the way
 ## straight down and bobs on the ground until it leaves. Its icon is the item's "iconRaw"; mesos pick theirs by
-## the amount.
+## the amount. It keeps its Pick-Up Rights ([DropRights]): a Contribution drop's priority ends by its own timer
+## too, and a drop the local character has no rights on yet shows dimmed (drops.md 20c, 20f).
 class_name DropView
 extends Node2D
+
+## The pick-up priority ended by the drop's own timer.
+signal priority_ended
 
 enum State {
 	WAITING,
@@ -44,6 +48,10 @@ const DROP_SOUND_GAP_MS: int = 300
 ## (through its delay, the arc and the fall); it snaps upright on landing or leaving, mid-turn. Mesos (animated
 ## icons) and noRotateIcon items don't spin (drops.md 7a).
 const SPIN_TURN_MS: float = 300.0
+## The client ends a drop's pick-up priority itself this long after the time left the server named (drops.md 20c).
+const PRIORITY_GRACE_MS: int = 1000
+## A Contribution drop the local character can't loot yet is drawn at alpha 128 (drops.md 20f).
+const DIMMED_ALPHA: float = 128.0 / 255.0
 
 var id: int = 0
 var item_id: int = 0
@@ -52,6 +60,13 @@ var owner_id: int = 0
 ## Who may pick it up ([constant DropPackets.OWN_OWNER] and so on) and the object that dropped it (0 for none).
 var own_type: int = DropPackets.OWN_OWNER
 var source_id: int = 0
+## Its Pick-Up Rights (the loot mode it fell under, its priority, the leader rule).
+var rights := DropRights.new()
+## Whether it shows dimmed ([constant DIMMED_ALPHA]).
+var dimmed: bool = false:
+	set(value):
+		dimmed = value
+		_spin.modulate.a = DIMMED_ALPHA if dimmed else 1.0
 var state: State = State.WAITING
 ## Where it lands (on the ground, below the icon).
 var landing := Vector2i.ZERO
@@ -77,6 +92,8 @@ var _spin_ms: float = 0.0
 var _leave_target: Node2D
 ## Where a picked-up drop started its flight.
 var _leave_from := Vector2.ZERO
+## How long until the pick-up priority ends by itself (while [member DropRights.priority_over] is false).
+var _priority_left_ms: int = 0
 
 
 ## Sets the drop up from its DROP_ENTER_FIELD [param message]: a new drop flies in after its delay, one already
@@ -88,6 +105,8 @@ func setup(message: Dictionary) -> void:
 	owner_id = int(message["owner_id"])
 	own_type = int(message.get("own_type", DropPackets.OWN_OWNER))
 	source_id = int(message.get("source_id", 0))
+	rights = DropRights.from_message(message, own_type % 3)
+	_priority_left_ms = int(message.get("priority_ms", 0)) + PRIORITY_GRACE_MS
 	landing = Vector2i(int(message["x"]), int(message["y"]))
 	var item: ItemData = Assets.item(_get_meso_icon(meso) if meso > 0 else item_id)
 	_spins = meso == 0 and item != null and int(item.info.get("noRotateIcon", 0)) == 0
@@ -145,8 +164,18 @@ func leave(leave_type: int, picker: Node2D = null) -> void:
 		queue_free()
 
 
+## The pick-up priority is over (the server said so, or the drop's own timer ran out).
+func end_priority() -> void:
+	rights.priority_over = true
+
+
 ## Advances the drop by one tick of [param elapsed_ms].
 func tick(elapsed_ms: int) -> void:
+	if not rights.priority_over:
+		_priority_left_ms -= elapsed_ms
+		if _priority_left_ms <= 0:
+			end_priority()
+			priority_ended.emit()
 	match state:
 		State.WAITING:
 			_elapsed_ms += elapsed_ms

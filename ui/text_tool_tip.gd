@@ -57,6 +57,18 @@ func show_text(text: String, cursor: Vector2) -> void:
 	queue_repaint()
 
 
+## Shows [param text] wrapped into lines at most [param width] px wide, as [method show_text] (the party tab's
+## pick-up tooltip, CUIToolTip::ShowTextBox with a width).
+func show_wrapped(text: String, cursor: Vector2, width: float) -> void:
+	var lines: PackedStringArray = []
+	for runs: Array in UiRichText.wrap(text, Color.WHITE, Assets.ui_font(FONT_SIZE), FONT_SIZE, width):
+		var line: String = ""
+		for run: Array in runs:
+			line += str(run[0])
+		lines.append(line)
+	show_text("\n".join(lines), cursor)
+
+
 ## The one-line name box (the NPC dialog's icon names; ui-drawing.md "NPC dialog scrolling, icon names, codes"):
 ## [param text] in a box its width + 8 by the font's height + 6 (at least 26 wide) at [param cursor] + (20, 20).
 func show_name(text: String, cursor: Vector2, offset: Vector2 = CURSOR_OFFSET) -> void:

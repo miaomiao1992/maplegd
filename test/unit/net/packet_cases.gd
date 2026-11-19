@@ -95,6 +95,17 @@ static func code(constant_name: String) -> Variant:
 	return value
 
 
+## A party drop's Pick-Up Rights fields (drops.md 20b): Party Leader mode with a member list.
+static func party_rights() -> Dictionary:
+	var rights := DropRights.new()
+	rights.loot_mode = Parties.LOOT_LEADER
+	rights.priority_owner_id = 1
+	rights.leader_rule = true
+	rights.leader_ids = [1]
+	rights.set_members(1, true, [1, 2])
+	return rights.to_message(4000)
+
+
 ## Every group: group name -> its cases.
 static func get_groups() -> Dictionary[String, Dictionary]:
 	return {
@@ -231,7 +242,16 @@ static func get_field_cases() -> Dictionary:
 			build("drop_enter_field", [code("DROP_ENTER_NEW"), 9, 4000000, 0, 1, own_owner, 10, 20, 5, 12, 0, 300]),
 			Packet.DROP_ENTER_FIELD,
 		],
+		"drop_enter_field#party": [
+			build(
+				"drop_enter_field",
+				[code("DROP_ENTER_EXISTING"), 9, 0, 50, 3, code("DROP_OWN_PARTY"), 10, 20, 5, 0, 0, 0, party_rights()],
+			),
+			Packet.DROP_ENTER_FIELD,
+		],
 		"drop_leave_field": [build("drop_leave_field", [9, code("DROP_LEAVE_PICKED_UP"), 1]), Packet.DROP_LEAVE_FIELD],
+		"drop_priority_over": [build("drop_priority_over", [9]), Packet.DROP_PRIORITY_OVER],
+		"drop_member_list": [build("drop_member_list", [9, 1, true, [1, 2]]), Packet.DROP_MEMBER_LIST],
 		"drop_pickup": [build("drop_pickup", [9, 10, 20]), Packet.DROP_PICKUP],
 		"meso_drop": [build("meso_drop", [500, 10, 20]), Packet.MESO_DROP],
 		"reactor_enter": [build("reactor_enter", [3, 1002000, 0, 50, 60, true]), Packet.REACTOR_ENTER],
@@ -472,7 +492,10 @@ static func get_social_cases() -> Dictionary:
 		],
 		"party_reply": [build("party_reply", [2, code("INVITE_ACCEPTED")]), Packet.PARTY_REPLY],
 		"party_data": [build("party_data", [{ "id": 1, "leader_id": 2, "members": [] }]), Packet.PARTY_DATA],
-		"party_result": [build("party_result", [code("PARTY_RESULT_JOINED"), "Other", 2, true]), Packet.PARTY_RESULT],
+		"party_result": [
+			build("party_result", [code("PARTY_RESULT_JOINED"), "Other", 2, true, Parties.LOOT_LEADER]),
+			Packet.PARTY_RESULT,
+		],
 		"party_invite": [build("party_invite", [2, "Other", 30, 200]), Packet.PARTY_INVITE],
 		"party_hp": [build("party_hp", [2, 300, 500]), Packet.PARTY_HP],
 		"group_chat": [build("group_chat", [code("GROUP_PARTY"), [2, 3], "hi all"]), Packet.GROUP_CHAT],
