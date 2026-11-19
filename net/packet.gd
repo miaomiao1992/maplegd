@@ -344,6 +344,9 @@ const MOB_HIT_BY_MOB: int = CLONE_OP_BASE + 183
 ## controller, which runs the push and sends the move. Builders: [MobPackets].
 const MOB_PUSH: int = CLONE_OP_BASE + 187
 const MOB_PUSHED: int = CLONE_OP_BASE + 188
+## The account's trade restriction (items.md "Dropping an item on the field", the "restricted until" time;
+## [TradeRestriction]): "until" in unix seconds. Sent with the first stage while that time lies ahead.
+const TRADE_RESTRICTION: int = CLONE_OP_BASE + 189
 ## Effects Settings (avatar.md 33a; CW send 726 / receive 629; [EffectOptions]): the character's request ("flags":
 ## five 0 / 1 values) and a character's flags for everyone who sees it ("character_id", "flags"). The sender always
 ## gets the answer, also to a refused request (then with its unchanged flags): it ends its exclusive request.

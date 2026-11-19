@@ -41,6 +41,8 @@ const REQUEST_GAP_MS: int = 500
 
 ## The room's chat lines for a report ({"sender", "text", "kind"}), oldest first; a new room starts empty.
 var chat_records: Array[Dictionary] = []
+## The time the account is trade-restricted until, as the server sent it (unix seconds; [TradeRestriction]).
+var restricted_until: int = TradeRestriction.NONE
 ## The room chat's throttle (ChatThrottle; social.md Trade 8, MapleChat 5c): refused lines show its notice.
 var _throttle := ChatThrottle.new()
 ## The invite's busy gate is held until its answer.
@@ -132,6 +134,25 @@ func bind_hud() -> void:
 
 func register(router: MessageRouter) -> void:
 	router.on(Packet.TRADE_EVENT, _on_trade_event)
+	router.on(Packet.TRADE_RESTRICTION, _on_trade_restriction)
+
+
+## The account's trade restriction ([constant Packet.TRADE_RESTRICTION]).
+func _on_trade_restriction(message: Dictionary) -> void:
+	restricted_until = int(message.get("until", TradeRestriction.NONE))
+
+
+## Why item [param item_id] can't be dropped under the account's trade restriction (the notice with the time left),
+## or "" when it can (items.md "Dropping an item on the field").
+func get_drop_refusal(item_id: int) -> String:
+	var now: int = int(Time.get_unix_time_from_system())
+	return "" if TradeRestriction.can_drop(item_id, restricted_until, now) else _get_restriction_notice()
+
+
+## The trade restriction's notice with the time left by this client's clock (0 once it shows the time as passed).
+func _get_restriction_notice() -> String:
+	var now: int = int(Time.get_unix_time_from_system())
+	return TradeRestriction.get_notice(TradeRestriction.get_seconds_left(restricted_until, now))
 
 
 ## A trade event from the server.
@@ -172,6 +193,9 @@ func _on_trade_event(message: Dictionary) -> void:
 		TradePackets.EVENT_PARTNER_CONFIRMED:
 			if is_open():
 				_window.set_locked(TradeWindow.SIDE_OTHER)
+		TradePackets.EVENT_REFUSED when int(message.get("reason", 0)) == TradePackets.REFUSED_RESTRICTED:
+			# Shown as the drop's refusal is, in a notice box (assumed: CW's trade refusal for it isn't traced).
+			hud.show_notice(_get_restriction_notice())
 		TradePackets.EVENT_REFUSED:
 			hud.chat_log.add_line(
 				_get_refusal_text(int(message.get("reason", 0)), str(message.get("name", ""))),

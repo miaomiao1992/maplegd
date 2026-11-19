@@ -305,6 +305,10 @@
 "op": 100132,
 "result": 13
 }, 100132],
+"trade_restriction": [{
+"op": 100189,
+"until": 1795000000
+}, 100189],
 "whisper": [{
 "op": 100112,
 "target": "Other",

@@ -29,6 +29,8 @@ const REFUSED_DECLINED: int = 3
 const REFUSED_LATER: int = 5
 ## The invitee's Trade Requests option is off, or it blacklisted the inviter (SP 457).
 const REFUSED_NOT_ACCEPTING: int = 4
+## Your own account is trade-restricted ([TradeRestriction]; the clone's own code).
+const REFUSED_RESTRICTED: int = 6
 ## Why a side's room closed (social.md "Trade" 10): left by itself (no notice), canceled, canceled by the other
 ## side, the other side on another map, unsuccessful, one-of-a-kind, the meso limit, success.
 const RESULT_LEFT: int = 2
@@ -47,3 +49,8 @@ static func trade(action: int, extra: Dictionary = { }) -> Dictionary:
 
 static func trade_event(action: int, extra: Dictionary = { }) -> Dictionary:
 	return _with_action(Packet.TRADE_EVENT, action, extra)
+
+
+## The account is trade-restricted until [param until] (unix seconds; [TradeRestriction]).
+static func trade_restriction(until: int) -> Dictionary:
+	return { "op": Packet.TRADE_RESTRICTION, "until": until }

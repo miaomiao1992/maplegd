@@ -635,3 +635,117 @@ func test_a_returned_meso_offer_comes_back_in_full_past_the_cap() -> void:
 	alice.character.stats.meso = ServerCharacter.MESO_CAP
 	Social.exchange(harness, alice, TradePackets.trade(TradePackets.CANCEL), [alice, bob])
 	assert_eq(alice.character.stats.meso, ServerCharacter.MESO_CAP + 250)
+
+
+## A session on account [param account_id] (not the local admin) trade-restricted until [param until].
+func _restrict(session: ClientSession, until: int, account_id: int = 7) -> void:
+	session.account_id = account_id
+	session.account_data[TradeRestriction.ACCOUNT_KEY] = until
+
+
+## The account's "restricted until" time (items.md "Dropping an item on the field", v2.0.0) decides alone: while
+## it lies ahead a level-200 character can't start or join a trade; once it passed, or without one, a level-10
+## character trades (the clone has no level + hours rule beside it).
+func test_a_restricted_account_cannot_trade_until_its_time() -> void:
+	GameServer.unix_time_override = 1000.0
+	alice.character.stats.level = 200
+	_restrict(alice, 1600)
+	var replies: Array = invite()
+	assert_eq(
+		Harness.with_op(replies[0], Packet.TRADE_EVENT),
+		[
+			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_RESTRICTED }),
+		] as Array[Dictionary],
+	)
+	assert_eq(Harness.with_op(replies[1], Packet.TRADE_EVENT), [] as Array[Dictionary], "nobody is invited")
+	assert_false(harness.server.trades.is_trading(alice))
+	# The time passed: the same account trades.
+	GameServer.unix_time_override = 1600.0
+	assert_false(ServerTrades.is_restricted(alice))
+	replies = invite()
+	assert_eq(Social.events(replies[1], Packet.TRADE_EVENT, TradePackets.EVENT_INVITED).size(), 1)
+	GameServer.unix_time_override = -1.0
+
+
+func test_a_restricted_invitee_cannot_join() -> void:
+	GameServer.unix_time_override = 1000.0
+	_restrict(bob, 1001)
+	invite()
+	var replies: Array = Social.exchange(
+		harness,
+		bob,
+		TradePackets.trade(TradePackets.ACCEPT, { "trade_id": 1 }),
+		[alice, bob],
+	)
+	assert_eq(
+		replies[1],
+		[TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_RESTRICTED })],
+	)
+	assert_eq(
+		replies[0],
+		[
+			TradePackets.trade_event(
+				TradePackets.EVENT_REFUSED,
+				{ "reason": TradePackets.REFUSED_NOT_ACCEPTING, "name": "Bob" },
+			)
+		],
+	)
+	assert_false(harness.server.trades.is_trading(bob))
+	GameServer.unix_time_override = -1.0
+
+
+## Admin accounts are never restricted (items.md: the restriction test is false for them), and an account without
+## the time isn't either.
+func test_admins_and_accounts_without_a_time_are_not_restricted() -> void:
+	GameServer.unix_time_override = 1000.0
+	assert_false(ServerTrades.is_restricted(alice), "no time set")
+	_restrict(alice, 5000)
+	assert_true(ServerTrades.is_restricted(alice))
+	alice.account_data["gm"] = true
+	assert_false(ServerTrades.is_restricted(alice), "an admin account")
+	assert_eq(ServerTrades.get_restricted_until(alice), TradeRestriction.NONE)
+	GameServer.unix_time_override = -1.0
+
+
+## A restricted account drops only the Kerning party quest's Coupon and Pass; the refusal answers the request
+## with no change.
+func test_a_restricted_account_drops_only_the_excepted_items() -> void:
+	GameServer.unix_time_override = 1000.0
+	_restrict(alice, 2000)
+	var shell_slot: int = Social.give(alice, Social.SNAIL_SHELL, 3)
+	var coupon_slot: int = Social.give(alice, TradeRestriction.DROP_EXCEPTIONS[0], 2)
+	var drops_before: int = alice.field.drops.size()
+	harness.send(alice, InventoryPackets.item_move(ETC, shell_slot, 0, 3))
+	var refused: Array[Dictionary] = harness.step(alice)
+	assert_eq(refused, [InventoryPackets.inventory_operation(ETC, { }, true)] as Array[Dictionary])
+	assert_eq(alice.character.inventory.count_item(Social.SNAIL_SHELL), 3)
+	assert_eq(alice.field.drops.size(), drops_before)
+	harness.send(alice, InventoryPackets.item_move(ETC, coupon_slot, 0, 2))
+	harness.tick()
+	assert_eq(alice.character.inventory.count_item(TradeRestriction.DROP_EXCEPTIONS[0]), 0)
+	assert_eq(alice.field.drops.size(), drops_before + 1)
+	# Once the time passed everything drops again.
+	GameServer.unix_time_override = 2000.0
+	harness.send(alice, InventoryPackets.item_move(ETC, shell_slot, 0, 3))
+	harness.tick()
+	assert_eq(alice.character.inventory.count_item(Social.SNAIL_SHELL), 0)
+	GameServer.unix_time_override = -1.0
+
+
+## The client hears of a running restriction with its first stage, and only then.
+func test_the_restriction_is_sent_with_the_first_stage() -> void:
+	GameServer.unix_time_override = 1000.0
+	var stats: CharacterStats = Social.stats("Carol")
+	var carol: ClientSession = harness.server.connect_client(stats, [], { })
+	_restrict(carol, 4600, 8)
+	harness.send(carol, TransferPackets.enter_field(Harness.HENESYS, { }))
+	var entered: Array[Dictionary] = harness.step(carol)
+	assert_eq(
+		Harness.with_op(entered, Packet.TRADE_RESTRICTION),
+		[TradePackets.trade_restriction(4600)] as Array[Dictionary],
+	)
+	var dave: ClientSession = harness.server.connect_client(Social.stats("Dave"), [], { })
+	_restrict(dave, 900, 9)
+	harness.send(dave, TransferPackets.enter_field(Harness.HENESYS, { }))
+	assert_eq(Harness.with_op(harness.step(dave), Packet.TRADE_RESTRICTION), [] as Array[Dictionary], "passed")
+	GameServer.unix_time_override = -1.0

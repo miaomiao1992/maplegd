@@ -130,6 +130,8 @@ func bind_hud() -> void:
 			)[0] != null
 	hud.item_window.get_field_limit = func() -> int:
 		return field.player.controller.space.field_limit if field.player != null else 0
+	hud.item_window.get_drop_refusal = func(item_id: int) -> String:
+		return field.trade_client.get_drop_refusal(item_id) if field.trade_client != null else ""
 	hud.item_window.get_map_id = func() -> int:
 		return field.map_id
 	# In the client's order: an attack or skill playing (SP 166), then already transformed or climbing (silent).

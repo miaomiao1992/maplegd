@@ -878,6 +878,9 @@ func _enter_field(session: ClientSession, message: Dictionary) -> void:
 		session.send_to_client(KeyMapPackets.key_map(session.character.key_settings.copy()))
 	# The daily report count and the open byte (social.md "Report" 7; when live sends them is M).
 	reports.send_state(session)
+	# The account's trade restriction while one runs (items.md "Dropping an item on the field").
+	if first_stage:
+		ServerTrades.send_restriction(session)
 	# Whether the dev tools are open to it, and its switches.
 	ServerDevTools.send_state(session)
 	# The welcome line, on login only: not after a channel change or the Cash Shop (a live capture,

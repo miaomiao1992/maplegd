@@ -699,7 +699,8 @@ func _drop_from_inventory(session: ClientSession, tab: int, slot: int, count: in
 		item_id == 0 or slot < 0 or tab >= ItemData.Tab.CASH or _is_drop_limited()
 		or item != null and (int(item.info.get("noDrop", 0)) != 0 or int(item.info.get("cash", 0)) != 0)
 	)
-	if refused:
+	# A trade-restricted account drops only the excepted items ([TradeRestriction]).
+	if refused or not ServerTrades.can_drop(session, item_id):
 		session.send_to_client(InventoryPackets.inventory_operation(tab, { }, true))
 		return
 	# A star stack drops as one unit (the client sends count 1; items.md Ammo 4).

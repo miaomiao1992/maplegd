@@ -54,6 +54,31 @@ static func get_fee(amount: int) -> int:
 	return amount * FEE_PERCENT / 100
 
 
+## The time [param session]'s account is trade-restricted until ([TradeRestriction]; unix seconds), from its account
+## data. Admin accounts are never restricted (items.md "Dropping an item on the field": the restriction test is
+## false for them).
+static func get_restricted_until(session: ClientSession) -> int:
+	if session == null or ServerDevTools.is_admin(session):
+		return TradeRestriction.NONE
+	return int(session.account_data.get(TradeRestriction.ACCOUNT_KEY, TradeRestriction.NONE))
+
+
+## Whether [param session]'s account is trade-restricted now.
+static func is_restricted(session: ClientSession) -> bool:
+	return TradeRestriction.is_restricted(get_restricted_until(session), int(GameServer.get_unix_time()))
+
+
+## Whether [param session] may drop item [param item_id] on the field under its account's trade restriction.
+static func can_drop(session: ClientSession, item_id: int) -> bool:
+	return TradeRestriction.can_drop(item_id, get_restricted_until(session), int(GameServer.get_unix_time()))
+
+
+## Tells [param session]'s client its account's trade restriction while one runs ([constant Packet.TRADE_RESTRICTION]).
+static func send_restriction(session: ClientSession) -> void:
+	if is_restricted(session):
+		session.send_to_client(TradePackets.trade_restriction(get_restricted_until(session)))
+
+
 ## A trade request from [param session] ([constant Packet.TRADE]).
 func handle(session: ClientSession, message: Dictionary) -> void:
 	match int(message.get("action", -1)):
@@ -114,6 +139,12 @@ func _invite(session: ClientSession, target_id: int) -> void:
 			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_LATER })
 		)
 		return
+	# A trade-restricted account can't start a trade ([TradeRestriction]).
+	if is_restricted(session):
+		session.send_to_client(
+			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_RESTRICTED })
+		)
+		return
 	var trade := Trade.new(_next_id)
 	_next_id += 1
 	trade.sessions[0] = session
@@ -150,6 +181,13 @@ func _accept(session: ClientSession, trade_id: int) -> void:
 		session.send_to_client(
 			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_LATER })
 		)
+		return
+	# A trade-restricted account can't join one: it hears why, and the inviter that it isn't accepting.
+	if is_restricted(session):
+		session.send_to_client(
+			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_RESTRICTED })
+		)
+		_decline(session, trade_id, TradePackets.REFUSED_NOT_ACCEPTING)
 		return
 	trade.sessions[1] = session
 	trade.started = true

@@ -257,6 +257,10 @@ var has_floor_below: Callable = func() -> bool:
 ## The map's field limit ([member MapInfoData.field_limit]; set by the field).
 var get_field_limit: Callable = func() -> int:
 	return 0
+## Why the account's trade restriction refuses dropping an item id (the notice's text), or "" (set by the field;
+## items.md "Dropping an item on the field").
+var get_drop_refusal: Callable = func(_item_id: int) -> String:
+	return ""
 ## The summoned pet's Cash slot (0 for none): its slot shows the blue fill ([constant ACTIVE_PET_COLOR]).
 var active_pet_slot: int = 0
 ## The current map's id and info, for return scrolls.
@@ -739,6 +743,11 @@ func _drop_held() -> void:
 	@warning_ignore("integer_division")
 	var prefix: int = item_id / 10000
 	_let_go()
+	# The account's trade restriction comes first (items.md 9).
+	var restriction: String = get_drop_refusal.call(item_id)
+	if not restriction.is_empty():
+		notice_wanted.emit(restriction)
+		return
 	if is_dead.call():
 		notice_wanted.emit(DEAD)
 		return

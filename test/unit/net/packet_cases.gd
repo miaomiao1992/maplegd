@@ -574,6 +574,7 @@ static func get_social_cases() -> Dictionary:
 			Packet.MAPLE_CHAT_EVENT,
 		],
 		"trade": [build("trade", [code("TRADE_PUT_MESOS"), { "amount": 1000 }]), Packet.TRADE],
+		"trade_restriction": [build("trade_restriction", [1795000000]), Packet.TRADE_RESTRICTION],
 		"trade_event": [
 			build("trade_event", [code("TRADE_EVENT_RESULT"), { "result": code("TRADE_RESULT_FAILED") }]),
 			Packet.TRADE_EVENT,
