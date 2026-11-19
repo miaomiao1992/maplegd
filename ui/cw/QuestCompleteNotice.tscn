@@ -7,11 +7,11 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4"]
 atlas = ExtResource("2_3y65h")
-region = Rect2(1, 139, 173, 44)
+region = Rect2(1, 197, 173, 44)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_11"]
 atlas = ExtResource("2_3y65h")
-region = Rect2(193, 47, 8, 15)
+region = Rect2(215, 59, 8, 15)
 
 [node name="QuestCompleteNotice" type="Control" unique_id=1129109362]
 layout_mode = 3

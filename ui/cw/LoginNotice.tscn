@@ -10,35 +10,35 @@ region = Rect2(2458, 3702, 249, 142)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_203"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2425, 1380, 50, 23)
+region = Rect2(4045, 1319, 50, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_205"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2529, 1380, 50, 23)
+region = Rect2(3035, 1380, 50, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_204"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2477, 1380, 50, 23)
+region = Rect2(2983, 1380, 50, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_206"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2581, 1380, 50, 23)
+region = Rect2(3087, 1380, 50, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_207"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2633, 1380, 50, 23)
+region = Rect2(3139, 1380, 50, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_209"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2737, 1380, 50, 23)
+region = Rect2(3243, 1380, 50, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_208"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2685, 1380, 50, 23)
+region = Rect2(3191, 1380, 50, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_210"]
 atlas = ExtResource("3_3u5l5")
-region = Rect2(2789, 1380, 50, 23)
+region = Rect2(3295, 1380, 50, 23)
 
 [node name="LoginNotice" type="Control" unique_id=1786187044]
 layout_mode = 3

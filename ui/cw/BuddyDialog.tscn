@@ -24,7 +24,7 @@ region = Rect2(1, 103, 266, 81)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3"]
 atlas = ExtResource("6_a1w4b")
-region = Rect2(221, 530, 230, 19)
+region = Rect2(671, 803, 230, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_89"]
 atlas = ExtResource("8_hiscf")

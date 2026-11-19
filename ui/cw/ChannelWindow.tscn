@@ -17,27 +17,27 @@ region = Rect2(1, 64, 572, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_9"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(422, 106, 108, 19)
+region = Rect2(1, 128, 108, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_10"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(1, 128, 108, 19)
+region = Rect2(111, 128, 108, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_12"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(221, 128, 108, 19)
+region = Rect2(331, 128, 108, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_11"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(111, 128, 108, 19)
+region = Rect2(221, 128, 108, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_13"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(331, 128, 65, 19)
+region = Rect2(490, 106, 65, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_14"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(398, 128, 65, 19)
+region = Rect2(441, 128, 65, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_16"]
 atlas = ExtResource("2_1gkbu")
@@ -45,23 +45,23 @@ region = Rect2(1, 149, 65, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_15"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(465, 128, 65, 19)
+region = Rect2(508, 128, 65, 19)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_17"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(532, 106, 12, 12)
+region = Rect2(557, 106, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_18"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(546, 106, 12, 12)
+region = Rect2(68, 149, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_20"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(532, 128, 12, 12)
+region = Rect2(96, 149, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_19"]
 atlas = ExtResource("2_1gkbu")
-region = Rect2(560, 106, 12, 12)
+region = Rect2(82, 149, 12, 12)
 
 [node name="ChannelWindow" type="Control" unique_id=461778392]
 layout_mode = 3

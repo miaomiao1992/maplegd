@@ -44,7 +44,7 @@ region = Rect2(2181, 705, 161, 69)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1137"]
 atlas = ExtResource("3_v362l")
-region = Rect2(2378, 854, 147, 50)
+region = Rect2(2518, 854, 147, 50)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1138"]
 atlas = ExtResource("3_v362l")
@@ -64,7 +64,7 @@ region = Rect2(701, 793, 159, 59)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1142"]
 atlas = ExtResource("3_v362l")
-region = Rect2(1535, 1104, 142, 36)
+region = Rect2(1613, 1104, 142, 36)
 
 [node name="LoginFrame" type="Control" unique_id=639027111]
 layout_mode = 3

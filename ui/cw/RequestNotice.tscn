@@ -7,43 +7,43 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(1, 1, 173, 44)
+region = Rect2(1, 59, 173, 44)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(20, 185, 14, 14)
+region = Rect2(176, 105, 14, 14)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_13"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(53, 185, 12, 12)
+region = Rect2(209, 105, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_14"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(67, 185, 12, 12)
+region = Rect2(176, 151, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_16"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(95, 185, 12, 12)
+region = Rect2(204, 151, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_15"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(81, 185, 12, 12)
+region = Rect2(190, 151, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_17"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(109, 185, 12, 12)
+region = Rect2(218, 151, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_18"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(123, 185, 12, 12)
+region = Rect2(176, 197, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_20"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(151, 185, 12, 12)
+region = Rect2(204, 197, 12, 12)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_19"]
 atlas = ExtResource("2_bbwye")
-region = Rect2(137, 185, 12, 12)
+region = Rect2(190, 197, 12, 12)
 
 [node name="RequestNotice" type="Control" unique_id=959355418]
 layout_mode = 3

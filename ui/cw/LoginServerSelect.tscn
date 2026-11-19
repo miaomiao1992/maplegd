@@ -11,19 +11,19 @@ region = Rect2(3051, 3287, 659, 189)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_931"]
 atlas = ExtResource("4_gq0vk")
-region = Rect2(3454, 1058, 75, 42)
+region = Rect2(3585, 1058, 75, 42)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_928"]
 atlas = ExtResource("4_gq0vk")
-region = Rect2(1085, 1104, 148, 38)
+region = Rect2(1163, 1104, 148, 38)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_929"]
 atlas = ExtResource("4_gq0vk")
-region = Rect2(1235, 1104, 148, 38)
+region = Rect2(1313, 1104, 148, 38)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_930"]
 atlas = ExtResource("4_gq0vk")
-region = Rect2(1385, 1104, 148, 38)
+region = Rect2(1463, 1104, 148, 38)
 
 [node name="LoginServerSelect" type="Control" unique_id=1615200973]
 layout_mode = 3

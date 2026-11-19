@@ -11,19 +11,19 @@ region = Rect2(1699, 3702, 251, 144)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_191"]
 atlas = ExtResource("4_pxlss")
-region = Rect2(613, 1380, 72, 23)
+region = Rect2(4012, 1351, 72, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_193"]
 atlas = ExtResource("4_pxlss")
-region = Rect2(761, 1380, 72, 23)
+region = Rect2(1319, 1380, 72, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_192"]
 atlas = ExtResource("4_pxlss")
-region = Rect2(687, 1380, 72, 23)
+region = Rect2(1245, 1380, 72, 23)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_194"]
 atlas = ExtResource("4_pxlss")
-region = Rect2(835, 1380, 72, 23)
+region = Rect2(1393, 1380, 72, 23)
 
 [node name="LoginStatusDialog" type="Control" unique_id=922312096]
 layout_mode = 3
