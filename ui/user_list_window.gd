@@ -1,10 +1,10 @@
 ## The User List window "MAPLE SOCIAL" (ui-drawing.md "User List"; ui-windows.md 51-56 for the rows and rules;
 ## UI/UserList.img): 312 × 389, window id 7, Basic's BtClose at (291, 8), dragged by its top 24 px. Its tabs are
 ## "tab:mainTab" frames 0 Buddy, 1 Party, 2 Guild and 3 Blacklist, 73 px apart from x 10 (a normal tab 73 × 20 at
-## y 24, the selected one 73 × 21 at y 23). The Guild tab is off in CW's client: it has no node, can't be selected
-## and Tab / Shift+Tab skip it. Assumed: the Blacklist tab keeps its own slot ([constant BLACKLIST_SLOT]), leaving
-## the Guild slot empty. The Buddy and Blacklist tabs are [BuddyTab] and [BlacklistTab]. Each tab page owns its
-## bottom panel, buttons and footer, so they always show with the page.
+## y 24, the selected one 73 × 21 at y 23). The Guild tab shows in its slot but is off (live, CW v2.0.0): its normal
+## picture ([constant GUILD_TAB]) takes no click, it can't be selected and Tab / Shift+Tab skip it; the Blacklist
+## tab keeps its own slot ([constant BLACKLIST_SLOT]). The Buddy and Blacklist tabs are [BuddyTab] and
+## [BlacklistTab]. Each tab page owns its bottom panel, buttons and footer, so they always show with the page.
 ## The Party tab (every position in window coordinates):
 ## - the bottom panel "layer:back_partry" (308 × 57) at (2, 330);
 ## - the list from (8, 57): "title" at (0, 0), "list_head" at (0, 30), one 18 px row per member from y 51 over
@@ -42,8 +42,7 @@ const UI_NAME: String = "UserList"
 const SCENE_NAME: String = "UserListWindow"
 ## The tabs shown, in Tab / Shift+Tab order: the Guild tab is off in CW's client (ui-drawing.md "User List").
 const SHOWN_TABS: Array[Tab] = [Tab.BUDDY, Tab.PARTY, Tab.BLACKLIST]
-## The strip slot the Blacklist tab draws in. Its data position is 3 (x 229), which leaves the hidden Guild tab's
-## slot 2 (x 156) empty; live CW may pack it into slot 2 instead (not read from the tab control).
+## The strip slot the Blacklist tab draws in: its data position, after the Guild tab's slot 2.
 const BLACKLIST_SLOT: int = 3
 const TAB_SLOTS: Dictionary[Tab, int] = { Tab.BUDDY: 0, Tab.PARTY: 1, Tab.BLACKLIST: BLACKLIST_SLOT }
 const TAB_LEFT: int = 10
@@ -97,6 +96,8 @@ const PICKUP_LABEL: NodePath = ^"Party/PickUpRights"
 const SHOW_HP_LABEL: NodePath = ^"Party/DisplayHp"
 const SHOW_HP_BOX: NodePath = ^"Party/DisplayHpBox"
 const TAB_NODE: String = "Tab%d"
+## The Guild tab's picture: shown, never selected (it swallows the clicks on it).
+const GUILD_TAB: NodePath = ^"GuildTab"
 const CLOSE: NodePath = ^"BtClose"
 const BUTTONS: Array[String] = ["create", "invite", "expel", "leave", "pickup", "leader", "whisper", "talk"]
 
@@ -153,6 +154,11 @@ func build_extras() -> void:
 		add_child(tab_button)
 		tabs.append(tab_button)
 	UiTab.group(tabs)
+	var guild: TextureRect = UiSceneBuilder.make_canvas(layout, "tab:mainTab/normal/%d" % Tab.GUILD)
+	guild.name = String(GUILD_TAB)
+	guild.position = Vector2(TAB_LEFT + TAB_SIZE.x * Tab.GUILD, TAB_TOP)
+	guild.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(guild)
 	var close: TextureButton = UiSceneBuilder.make_state_button(basic, "BtClose")
 	close.name = String(CLOSE)
 	close.position = Vector2(size.x - CLOSE_FROM_RIGHT.x, CLOSE_FROM_RIGHT.y)

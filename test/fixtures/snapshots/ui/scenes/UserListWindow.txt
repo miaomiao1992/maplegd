@@ -6,6 +6,7 @@
 83,23 73x21 texture_button <none> enabled on
 229,23 73x21 texture_button <none> enabled off
 10,24 73x20 texture res://assets_cw/ui/UserList.png@848,751,73x20
+156,24 73x20 texture res://assets_cw/ui/UserList.png@521,803,73x20
 229,24 73x20 texture res://assets_cw/ui/UserList.png@596,803,73x20
 8,57 281x27 texture res://assets_cw/ui/UserList.png@1,751,281x27
 292,57 15x13 texture res://assets_cw/ui/Basic.png@1,403,15x13

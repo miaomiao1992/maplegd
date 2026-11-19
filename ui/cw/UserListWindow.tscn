@@ -37,6 +37,10 @@ region = Rect2(811, 392, 73, 21)
 atlas = ExtResource("2_7l8by")
 region = Rect2(596, 803, 73, 20)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_guildtab"]
+atlas = ExtResource("2_7l8by")
+region = Rect2(521, 803, 73, 20)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_6"]
 atlas = ExtResource("2_7l8by")
 region = Rect2(894, 703, 73, 21)
@@ -446,6 +450,15 @@ offset_right = 73.0
 offset_bottom = 21.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_6")
+expand_mode = 1
+
+[node name="GuildTab" type="TextureRect" parent="." unique_id=225994615]
+layout_mode = 0
+offset_left = 156.0
+offset_top = 24.0
+offset_right = 229.0
+offset_bottom = 44.0
+texture = SubResource("AtlasTexture_guildtab")
 expand_mode = 1
 
 [node name="BtClose" type="TextureButton" parent="." unique_id=1023296306]
