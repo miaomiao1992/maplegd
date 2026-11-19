@@ -294,6 +294,9 @@ func _show_tip(shown: bool) -> void:
 	var sale: Dictionary = { ItemToolTip.SALE_KEY: true }
 	if buy_left >= 0:
 		sale[ItemToolTip.SALE_LIMIT_KEY] = buy_left
+		var shop: CashShopData = CashShopData.get_catalog()
+		if shop != null:
+			sale[ItemToolTip.SALE_LIMIT_KIND_KEY] = CashShopRules.get_limit_kind(shop.commodities.get(sn, { }))
 	var entry: Array = [_item_id, 1, sale] if shown and _item_id != 0 else []
 	_tip_key = ItemToolTip.update_hover(
 		host,

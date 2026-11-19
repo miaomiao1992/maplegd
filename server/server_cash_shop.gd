@@ -21,6 +21,8 @@ const POINTS_KEY: String = "maple_points"
 const LOCKER_KEY: String = "cash_locker"
 ## The account's purchase counts of limited commodities (SN → count; login-and-channels.md 7 "Purchase limits").
 const BOUGHT_KEY: String = "cash_bought"
+## The account copy of the shop world records (QuestEx id → value), given to each of its characters.
+const WORLD_RECORDS_KEY: String = "cash_world_records"
 const LIMIT_EXCEEDED: int = 101
 const NOT_NOW: int = 75
 ## The locker holds at most this many records (the clone's; CW's "too many cash items" limit isn't settled).
@@ -150,6 +152,7 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 		return
 	server.leave_field(session)
 	session.in_cash_shop = true
+	_take_world_records(session)
 	session.send_to_client(
 		CashShopPackets.cash_shop_event(
 			CashShopRules.Event.STAGE,
@@ -212,12 +215,12 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 	if int(commodity.get("Limit", 0)) == CashShopRules.LIMIT_PER_ACCOUNT:
 		var counts: Dictionary = session.account_data.get_or_add(BOUGHT_KEY, { })
 		counts[str(sn)] = int(counts.get(str(sn), 0)) + 1
+	elif CashShopRules.get_limit_kind(commodity) != CashShopRules.LimitKind.NONE:
+		var count: int = CashShopRules.get_record_count(session.character.quests.ex, commodity) + 1
+		_set_record(session, int(commodity.get("LimitQuestID", 0)), CashShopRules.COUNT_KEY, str(count))
 	if int(commodity.get("cooldown", 0)) > 0:
-		var quest_id: int = int(commodity.get("cooldownQuestID", 0))
-		var values: Dictionary = QuestRecords.parse_ex(str(session.character.quests.ex.get(quest_id, "")))
-		values[CashShopRules.LAST_BUY_KEY] = str(int(Time.get_unix_time_from_system()))
-		session.character.quests.ex[quest_id] = QuestRecords.format_ex(values)
-		session.send_to_client(QuestPackets.quest_ex(quest_id, session.character.quests.ex[quest_id]))
+		var now: String = str(int(Time.get_unix_time_from_system()))
+		_set_record(session, int(commodity.get("cooldownQuestID", 0)), CashShopRules.LAST_BUY_KEY, now)
 	save_account(server, session)
 	session.send_to_client(
 		CashShopPackets.cash_shop_event(CashShopRules.Event.BOUGHT, { "sn": sn, "records": records })
@@ -225,9 +228,35 @@ static func _buy(server: GameServer, session: ClientSession, sn: int) -> void:
 	send_balance(session)
 
 
+## Sets [param key] of [param session]'s QuestEx [param quest_id] and tells the client; a world record is kept with
+## the account too, for its other characters ([method _take_world_records]).
+static func _set_record(session: ClientSession, quest_id: int, key: String, value: String) -> void:
+	var ex: Dictionary = session.character.quests.ex
+	var values: Dictionary = QuestRecords.parse_ex(str(ex.get(quest_id, "")))
+	values[key] = value
+	ex[quest_id] = QuestRecords.format_ex(values)
+	if CashShopRules.is_world_record(quest_id):
+		(session.account_data.get_or_add(WORLD_RECORDS_KEY, { }) as Dictionary)[str(quest_id)] = ex[quest_id]
+	session.send_to_client(QuestPackets.quest_ex(quest_id, ex[quest_id]))
+
+
+## Gives [param session]'s character the account's world records of the shop (another character's purchases).
+static func _take_world_records(session: ClientSession) -> void:
+	var records: Dictionary = session.account_data.get(WORLD_RECORDS_KEY, { })
+	var ex: Dictionary = session.character.quests.ex
+	for key: String in records:
+		var quest_id: int = int(key)
+		if str(ex.get(quest_id, "")) != str(records[key]):
+			ex[quest_id] = str(records[key])
+			session.send_to_client(QuestPackets.quest_ex(quest_id, ex[quest_id]))
+
+
 ## How many more of limited commodity [param sn] the account may buy, −1 when it has no limit.
 static func get_buy_left(session: ClientSession, sn: int, commodity: Dictionary) -> int:
-	if int(commodity.get("Limit", 0)) != CashShopRules.LIMIT_PER_ACCOUNT:
+	var kind: CashShopRules.LimitKind = CashShopRules.get_limit_kind(commodity)
+	if kind == CashShopRules.LimitKind.WORLD or kind == CashShopRules.LimitKind.CHARACTER:
+		return CashShopRules.get_record_left(session.character.quests.ex, commodity)
+	if kind != CashShopRules.LimitKind.ACCOUNT:
 		return -1
 	var bought: int = int((session.account_data.get(BOUGHT_KEY, { }) as Dictionary).get(str(sn), 0))
 	return maxi(int(commodity.get("LimitMax", 1)) - bought, 0)

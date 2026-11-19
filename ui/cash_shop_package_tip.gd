@@ -42,9 +42,13 @@ const FONT_SIZE: int = 12
 const BADGE_SIZE: int = 10
 const NOTE_COLOR := Color8(0xFF, 0x8A, 0x18)
 const RED := Color8(0xFF, 0x33, 0x33)
-## SP 3237, SP 3244 and SP 6249.
+## SP 3237, the count line per limit kind (SP 4090, 4089, 4088) and SP 6249.
 const NX_ONLY: String = "Can only be purchased with NX."
-const LIMIT_LEFT: String = "Remaining within the account: %d"
+const LIMIT_LEFT: Dictionary[CashShopRules.LimitKind, String] = {
+	CashShopRules.LimitKind.ACCOUNT: "Remaining within the account: %d",
+	CashShopRules.LimitKind.WORLD: "Remaining within the world: %d",
+	CashShopRules.LimitKind.CHARACTER: "Remaining: %d",
+}
 const AVAILABLE_AGAIN: String = "Available Again: %s UTC"
 
 ## [text, color] per note line.
@@ -86,8 +90,9 @@ func set_up(catalog: CashShopData, sn: int, buy_left: int, available_at: int) ->
 	_title = package.item_name if package != null else ""
 	_total = int(commodity.get("Price", 0))
 	_notes.clear()
-	if buy_left >= 0:
-		_add_note(LIMIT_LEFT % buy_left, RED)
+	var kind: CashShopRules.LimitKind = CashShopRules.get_limit_kind(commodity)
+	if buy_left >= 0 and LIMIT_LEFT.has(kind):
+		_add_note(LIMIT_LEFT[kind] % buy_left, RED)
 	_add_note(NX_ONLY, NOTE_COLOR)
 	_add_note(ItemToolTip.SALE_UNTRADABLE.replace("#", ""), NOTE_COLOR)
 	if available_at > 0:

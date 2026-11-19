@@ -17,6 +17,9 @@ const CHARM_SN: int = 130000003
 const PET_SN: int = 160000000
 ## A package of 5 (Limit 3, LimitMax 1). CW v2.0.0 took it off sale; [method before_each] puts it back.
 const PACKAGE_SN: int = 170000000
+## A package of 5 limited per world (Limit 4, LimitMax 1, counted in QuestEx 510013).
+const WORLD_PACKAGE_SN: int = 170000024
+const WORLD_PACKAGE_RECORD: int = 510013
 ## A package with a 720-hour cooldown kept in QuestEx 510005.
 const COOLDOWN_SN: int = 170000012
 const CRATE: int = 5222000
@@ -194,6 +197,21 @@ func test_a_package_fills_the_locker_once_per_account() -> void:
 		act(CashShopRules.Action.BOUGHT_COUNT, { "sn": PACKAGE_SN }),
 		[CashShopPackets.cash_shop_event(CashShopRules.Event.BOUGHT_COUNT, { "sn": PACKAGE_SN, "bought": 1 })],
 	)
+
+
+## A Limit 4 package counts in its world record (QuestEx 510013), which the account keeps for its other characters.
+func test_a_world_limited_package_counts_in_its_record() -> void:
+	enter(30000)
+	var replies: Array[Dictionary] = buy(WORLD_PACKAGE_SN)
+	assert_eq((shop_events(replies, CashShopRules.Event.BOUGHT)[0]["records"] as Array).size(), 5)
+	assert_eq(shopper.character.quests.ex.get(WORLD_PACKAGE_RECORD), "count=1")
+	assert_eq(Harness.first_op(replies, Packet.QUEST_EX)["value"], "count=1")
+	assert_eq(shopper.account_data[ServerCashShop.WORLD_RECORDS_KEY], { str(WORLD_PACKAGE_RECORD): "count=1" })
+	assert_eq(failure(buy(WORLD_PACKAGE_SN)), ServerCashShop.LIMIT_EXCEEDED)
+	var commodity: Dictionary = CashShopData.get_catalog().commodities[WORLD_PACKAGE_SN]
+	assert_eq(CashShopRules.get_limit_kind(commodity), CashShopRules.LimitKind.WORLD)
+	assert_eq(CashShopRules.get_record_left(shopper.character.quests.ex, commodity), 0)
+	assert_eq(CashShopRules.get_record_left({ }, commodity), 1)
 
 
 func test_an_unlimited_commodity_has_no_count() -> void:

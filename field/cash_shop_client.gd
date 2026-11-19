@@ -712,7 +712,11 @@ func _send_next() -> void:
 func _get_buy_left(sn: int) -> int:
 	var catalog: CashShopData = CashShopData.get_catalog()
 	var commodity: Dictionary = catalog.commodities.get(sn, { }) if catalog != null else { }
-	if int(commodity.get("Limit", 0)) != CashShopRules.LIMIT_PER_ACCOUNT:
+	var kind: CashShopRules.LimitKind = CashShopRules.get_limit_kind(commodity)
+	# A record's count is always known (the character's QuestEx).
+	if kind == CashShopRules.LimitKind.WORLD or kind == CashShopRules.LimitKind.CHARACTER:
+		return CashShopRules.get_record_left(field.quests.records.ex, commodity)
+	if kind != CashShopRules.LimitKind.ACCOUNT:
 		return -1
 	if not _bought_counts.has(sn):
 		if not _asked_counts.has(sn):

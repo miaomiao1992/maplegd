@@ -206,8 +206,10 @@ const SALE_UNTRADABLE_RANGES: Array[Vector2i] = [
 	Vector2i(5230003, 5230003),
 ]
 const PET_DURATION: String = "Magic Duration: %d days"
-## A limited sale entry's lines (SP 3244, 4093): the data's [constant SALE_LIMIT_KEY] is the count left.
+## A limited sale entry's lines: the data's [constant SALE_LIMIT_KEY] is the count left and
+## [constant SALE_LIMIT_KIND_KEY] its [enum CashShopRules.LimitKind] (the account's when missing).
 const SALE_LIMIT_KEY: String = "cash_shop_limit_left"
+const SALE_LIMIT_KIND_KEY: String = "cash_shop_limit_kind"
 ## An NPC shop row's citizenship need ([town, grade]; ui-drawing.md "Shop item tooltip footer"): under the description a
 ## 1 px white line (6 px in from each side, 8 px above the old bottom), then SP 6110 in #FDF514, centered between 5 and
 ## W − 5 (equipment 6 and W − 6), from 10 px under the line, 16 px a line, 10 px of room below.
@@ -218,9 +220,13 @@ const FOOTER_RISE: float = 8.0
 const FOOTER_TEXT_GAP: float = 10.0
 const FOOTER_BOTTOM: float = 10.0
 ## Keys a tooltip's data carries for the box alone, not rolled stats: with only these, equipment shows its template's.
-const TIP_ONLY_KEYS: Array[String] = [SALE_KEY, SALE_LIMIT_KEY, CITIZEN_KEY]
-const SALE_LIMIT: String = "<Purchase Limit per Nexon ID>"
-const SALE_LIMIT_LEFT: String = "Remaining within the account: %d"
+const TIP_ONLY_KEYS: Array[String] = [SALE_KEY, SALE_LIMIT_KEY, SALE_LIMIT_KIND_KEY, CITIZEN_KEY]
+## [header, count line] per limit kind: SP 3244 / 4090, SP 3245 / 4089, SP 3246 / 4088.
+const SALE_LIMIT_LINES: Dictionary[CashShopRules.LimitKind, Array] = {
+	CashShopRules.LimitKind.ACCOUNT: ["<Purchase Limit per Nexon ID>", "Remaining within the account: %d"],
+	CashShopRules.LimitKind.WORLD: ["<Purchase Limit per World>", "Remaining within the world: %d"],
+	CashShopRules.LimitKind.CHARACTER: ["<Character Limited Sale>", "Remaining: %d"],
+}
 ## The description's highlight (FontType 11).
 const ITEM_HIGHLIGHT := UiColors.HIGHLIGHT
 ## The dye line's color (tooltip font 44, Arial 12 #CCFF00; wrapped like the description, the space kept at a break:
@@ -662,9 +668,13 @@ func _lay_out_item(name_text: String) -> void:
 	if instance.get(SALE_KEY, false):
 		_description.append_array(_wrap_item(_get_sale_trade_line(), WHITE, _font, 12, wrap_width))
 		if instance.has(SALE_LIMIT_KEY):
-			_description.append_array(_wrap_item(SALE_LIMIT, WHITE, _font, 12, wrap_width))
+			var kind := (
+				int(instance.get(SALE_LIMIT_KIND_KEY, CashShopRules.LimitKind.ACCOUNT)) as CashShopRules.LimitKind
+			)
+			var lines: Array = SALE_LIMIT_LINES.get(kind, SALE_LIMIT_LINES[CashShopRules.LimitKind.ACCOUNT])
+			_description.append_array(_wrap_item(str(lines[0]), WHITE, _font, 12, wrap_width))
 			_description.append_array(
-				_wrap_item(SALE_LIMIT_LEFT % int(instance[SALE_LIMIT_KEY]), WHITE, _font, 12, wrap_width)
+				_wrap_item(str(lines[1]) % int(instance[SALE_LIMIT_KEY]), WHITE, _font, 12, wrap_width)
 			)
 	var cooldown: int = int(item.info.get("useCooldown", 0))
 	if cooldown > 0:
