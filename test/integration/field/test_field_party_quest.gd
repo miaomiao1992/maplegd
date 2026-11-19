@@ -70,7 +70,7 @@ func test_start_needs_a_party_its_leader_four_members_and_the_level() -> void:
 	assert_eq(quests.start_kpq(loner), PartyQuests.StartResult.NO_PARTY)
 	var three: Array[ClientSession] = _party(3)
 	assert_eq(quests.start_kpq(three[1]), PartyQuests.StartResult.NOT_LEADER)
-	assert_eq(quests.start_kpq(three[0]), PartyQuests.StartResult.NOT_FOUR)
+	assert_eq(quests.start_kpq(three[0]), PartyQuests.StartResult.MEMBER_COUNT)
 
 
 func test_start_refused_below_level_21() -> void:

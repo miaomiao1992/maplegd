@@ -19,3 +19,5 @@ var source_id: int = 0
 ## When it can be picked up (after it lands), and when it disappears.
 var ready_ms: int = 0
 var expire_ms: int = 0
+## Whether the item reactors were tested against it once it lay on the ground ([method ServerField.tick]).
+var reactor_tested: bool = false

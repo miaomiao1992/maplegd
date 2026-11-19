@@ -11,6 +11,8 @@ const TYPE_LEFT: int = 2
 const TYPE_AIR_RIGHT: int = 3
 const TYPE_AIR_LEFT: int = 4
 const TYPE_ALSO_HIT: int = 13
+## An item dropped in the event's area (field.md "Reactors" 7a): the server alone detects it.
+const TYPE_ITEM: int = 100
 const MAX_STATES: int = 64
 ## A reactor fades in over this long on entering and can't be hit before it ends (field.md "Reactors").
 const ENTER_FADE_MS: int = 800
@@ -19,6 +21,9 @@ const LEAVE_HIT_MS: int = 400
 
 var id: int
 var layout: UiLayoutData
+## The image's own root "action" (a server script name such as "moonItem0"; field.md "Reactors" 7c). A linked
+## template keeps its own.
+var action: String = ""
 
 
 static func load_template(reactor_id: int) -> ReactorTemplate:
@@ -27,12 +32,14 @@ static func load_template(reactor_id: int) -> ReactorTemplate:
 		return null
 	# A template with info/link takes the linked one's states and art (the Magic Library's maple codex 0000002 →
 	# the wooden box 0000001; Phase 3 audit LIF-03).
+	var own_action: String = str(image.values.get("action", ""))
 	var link: int = int(str(image.values.get("info/link", "0")))
 	if link > 0 and link != reactor_id and Assets.reactor(link) != null:
 		image = Assets.reactor(link)
 	var template := ReactorTemplate.new()
 	template.id = reactor_id
 	template.layout = image
+	template.action = own_action
 	return template
 
 
@@ -45,6 +52,29 @@ func get_events(state: int) -> Array[Dictionary]:
 			break
 		events.append({ "type": int(layout.values[key + "type"]), "state": int(layout.values.get(key + "state", 0)) })
 	return events
+
+
+## The index of [param state]'s item event (type 100), −1 for none.
+func find_item_event(state: int) -> int:
+	var events: Array[Dictionary] = get_events(state)
+	for index: int in events.size():
+		if int(events[index]["type"]) == TYPE_ITEM:
+			return index
+	return -1
+
+
+## Item event [param event] of [param state] (field.md "Reactors" 7a): {"item_id" (its child "0"), "count" (its
+## child "1", at least 1), "area" (its lt / rb around the reactor, both edges inside), "state" (the next state)}.
+func get_item_event(state: int, event: int) -> Dictionary:
+	var key: String = "%d/event/%d/" % [state, event]
+	var lt: Vector2i = layout.get_vector(key + "lt")
+	var rb: Vector2i = layout.get_vector(key + "rb")
+	return {
+		"item_id": int(layout.values.get(key + "0", 0)),
+		"count": maxi(int(layout.values.get(key + "1", 1)), 1),
+		"area": Rect2i(lt, rb - lt + Vector2i.ONE),
+		"state": int(layout.values.get(key + "state", 0)),
+	}
 
 
 ## Whether [param state] can be hit (it has a hit event: types 0–4 or 13).

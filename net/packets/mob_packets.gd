@@ -17,6 +17,10 @@ const DEAD_KILLED: int = 1
 const CONTROL_RELEASE: int = 0
 const CONTROL: int = 1
 const CONTROL_CHASE: int = 2
+## [constant Packet.MOB_DAMAGED] types for a friendly mob (mobs.md 16g): 2 only updates its gauge (no number, no hit
+## action); anything else shows.
+const DAMAGE_SHOWN: int = 1
+const DAMAGE_SILENT: int = 2
 
 
 ## A mob enters the field: object [param mob_id] of template [param template_id] at ([param x], [param y]) on
@@ -80,6 +84,23 @@ static func debug_spawn_mob(template_id: int, x: int, y: int, foothold_id: int) 
 ## The server's damage on a mob (mobs.md 12): a negative [param damage] is a heal, shown as a blue number.
 static func mob_damaged(mob_id: int, damage: int) -> Dictionary:
 	return { "op": Packet.MOB_DAMAGED, "id": mob_id, "damage": damage }
+
+
+## The server's damage on a friendly mob (mobs.md 16g): the damage message with its [param type]
+## ([constant DAMAGE_SHOWN], [constant DAMAGE_SILENT]) and the mob's HP and max HP (> 0) for its red gauge.
+static func friendly_mob_damaged(mob_id: int, type: int, damage: int, hp: int, max_hp: int) -> Dictionary:
+	return { "op": Packet.MOB_DAMAGED, "id": mob_id, "type": type, "damage": damage, "hp": hp, "max_hp": max_hp }
+
+
+## The friendly-mob-damaged request (mobs.md 16f): mob [param attacker_id] touches friendly mob [param victim_id],
+## reported by the victim's controller [param character_id].
+static func mob_hit_by_mob(attacker_id: int, character_id: int, victim_id: int) -> Dictionary:
+	return {
+		"op": Packet.MOB_HIT_BY_MOB,
+		"attacker_id": attacker_id,
+		"character_id": character_id,
+		"victim_id": victim_id,
+	}
 
 
 ## A mob skill's art played once on a mob (mobs.md 12): [param reason] = the skill id | level << 16.

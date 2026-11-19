@@ -16,7 +16,7 @@ func talk() -> void:
 					+ "to try it, please tell the #bleader of your party#k to talk to me."
 				)
 			)
-		PartyQuests.StartResult.NOT_FOUR:
+		PartyQuests.StartResult.MEMBER_COUNT:
 			await say(todo("Your party is not a party of four. Please come back when you have four party members."))
 		PartyQuests.StartResult.LEVEL:
 			await say(todo("Someone in your party is below level 21. Please double-check."))

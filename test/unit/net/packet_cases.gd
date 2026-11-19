@@ -202,6 +202,11 @@ static func get_field_cases() -> Dictionary:
 		"mob_move": [build("mob_move", [5, 2, 0, false, 40, -20, 33, path]), Packet.MOB_MOVE],
 		"mob_moved": [build("mob_moved", [5, 2, path]), Packet.MOB_MOVED],
 		"mob_damaged": [build("mob_damaged", [5, -150]), Packet.MOB_DAMAGED],
+		"friendly_mob_damaged": [
+			build("friendly_mob_damaged", [5, code("MOB_DAMAGE_SHOWN"), 63, 4937, 5000]),
+			Packet.MOB_DAMAGED,
+		],
+		"mob_hit_by_mob": [build("mob_hit_by_mob", [7, 1001, 5]), Packet.MOB_HIT_BY_MOB],
 		"mob_affected": [build("mob_affected", [5, 114 | (3 << 16)]), Packet.MOB_AFFECTED],
 		"mob_hp_indicator": [build("mob_hp_indicator", [5, 64]), Packet.MOB_HP_INDICATOR],
 		"mob_stat_set": [

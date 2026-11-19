@@ -636,7 +636,8 @@ func _on_portal_entered(portal: PortalData, touched: bool) -> void:
 			_teleport_within(portal, touched)
 	elif portal.type in PortalList.NO_LOCAL_TELEPORT_TYPES:
 		request_transfer(portal)
-	elif portal.target_map == map_id:
+	elif portal.target_map == Assets.get_map_template(map_id):
+		# An instanced map's portals name its template: in-map in every copy (field.md "Field effects and KPQ" 4).
 		_teleport_within(portal, touched)
 	elif touched:
 		request_transfer(portal)
@@ -812,6 +813,7 @@ func _on_tick() -> void:
 				connection.send(request)
 		_ask_buff_expired()
 	field_mobs.release_summons()
+	FriendlyMobs.update(mobs, time_ms, player)
 	for mob: Mob in mobs.duplicate():
 		mob.tick(elapsed_ms, time_ms, player)
 	for npc: Npc in npcs:

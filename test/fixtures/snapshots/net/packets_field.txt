@@ -113,6 +113,14 @@
 "field_ready": [{
 "op": 100181
 }, 100181],
+"friendly_mob_damaged": [{
+"damage": 63,
+"hp": 4937,
+"id": 5,
+"max_hp": 5000,
+"op": 100060,
+"type": 1
+}, 100060],
 "hp_regen": [{
 "action": -1,
 "op": 749,
@@ -163,6 +171,12 @@
 "x": 10,
 "y": -20
 }, 966],
+"mob_hit_by_mob": [{
+"attacker_id": 7,
+"character_id": 1001,
+"op": 100183,
+"victim_id": 5
+}, 100183],
 "mob_hp_indicator": [{
 "id": 5,
 "op": 1008,

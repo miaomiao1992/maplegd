@@ -29,8 +29,9 @@ const START_CITIZENSHIP: int = 80
 ## A pool quest (RecurringQuestGroup) the server isn't offering now.
 const START_NOT_OFFERED: int = 81
 ## The permanent event quests: A Strange and Familiar Wood, Beyond the Unknown, The One Who Sealed the Darkness, A
-## New Adventure Awaits, and The Marks We Leave Behind with its six pages (600004-600010).
-const PERMANENT_EVENTS: Array[int] = [500000, 500001, 500002, 500008]
+## New Adventure Awaits, Moon Bunny's Rice Cake (500015, with its party quest; by choice), and The Marks We Leave
+## Behind with its six pages (600004-600010).
+const PERMANENT_EVENTS: Array[int] = [500000, 500001, 500002, 500008, 500015]
 const JOURNAL_FIRST: int = 600004
 const JOURNAL_LAST: int = 600010
 ## Event quests held back until their content is in the clone (by choice), never offered or startable: Arwen's chain

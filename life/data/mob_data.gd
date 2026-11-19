@@ -21,6 +21,11 @@ func get_info(key: String, default: Variant = null) -> Variant:
 	return info.get(key, default)
 
 
+## Whether the template is a friendly mob (info "damagedByMob" > 0; mobs.md 16c): other mobs hurt it, players can't.
+func is_friendly() -> bool:
+	return int(get_info("damagedByMob", 0)) > 0
+
+
 ## Whether the template is a boss (info "boss").
 func is_boss() -> bool:
 	return int(get_info("boss", 0)) != 0

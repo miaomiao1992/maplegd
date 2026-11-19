@@ -15,7 +15,7 @@
 ## - A member who leaves the run's maps drops out: the run ends with fewer than 2, or with 2 before stage 4 is
 ##   cleared (puzzles need three).
 class_name KerningPartyQuest
-extends RefCounted
+extends PartyQuestRun
 
 ## What the leader's check on a puzzle stage found.
 enum SpotResult {
@@ -59,12 +59,6 @@ const QUESTIONS: Array[String] = [
 ]
 const ANSWERS: Array[int] = [10, 10, 35, 20, 25, 25, 15]
 
-var server: GameServer
-var party_id: int = 0
-## The instance number shared by the stage copies (map = base + index).
-var index: int = 0
-## The members still in the run, by character id.
-var members: Array[int] = []
 var cleared: Dictionary[int, bool] = { }
 ## Stage 1: each member's question (an index into [constant QUESTIONS]) and whether it earned its pass.
 var questions: Dictionary[int, int] = { }
@@ -74,17 +68,17 @@ var answers: Dictionary[int, Array] = { }
 ## Who heard Cloto's introduction, per stage.
 var introduced: Dictionary[String, bool] = { }
 var end_ms: int = 0
-var ended: bool = false
 
 
 func _init(game_server: GameServer, party: ServerParty, instance: int) -> void:
-	server = game_server
-	party_id = party.id
-	index = instance
-	members = party.member_ids.duplicate()
+	super(game_server, party, instance)
 	end_ms = server.now_ms + RUN_MS
 	for stage: int in range(2, LAST_PUZZLE_STAGE + 1):
 		answers[stage] = _pick_spots(stage)
+
+
+func get_instance_bases() -> Array[int]:
+	return STAGE_MAPS
 
 
 ## The map of stage [param stage] (1-6) in this run.
@@ -100,27 +94,10 @@ func get_stage(map_id: int) -> int:
 	return 0
 
 
-## The party's current leader.
-func get_leader_id() -> int:
-	var party: ServerParty = (
-		server.world.parties.get_party(members[0])
-		if (server.world != null and not members.is_empty())
-		else null
-	)
-	return party.leader_id if party != null else 0
-
-
-## The member's session in this channel, or null.
-func find_session(character_id: int) -> ClientSession:
-	for session: ClientSession in server.sessions:
-		if session.character != null and session.character.id == character_id:
-			return session
-	return null
-
-
 ## [param session] entered one of the run's maps: the run's clock (the bonus stage's own), and an opened gate shows
 ## again (the enter sync, field.md KPQ).
-func on_field_entered(session: ClientSession, stage: int) -> void:
+func on_field_entered(session: ClientSession) -> void:
+	var stage: int = get_stage(session.field.map_id)
 	@warning_ignore("integer_division")
 	session.send_to_client(ClockPackets.clock_timer(maxi((end_ms - server.now_ms) / 1000, 0)))
 	if cleared.get(stage, false):

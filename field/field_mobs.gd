@@ -128,7 +128,17 @@ func _on_mob_leave_field(message: Dictionary) -> void:
 
 func _on_mob_damaged(message: Dictionary) -> void:
 	var damaged: Mob = by_id.get(int(message["id"]))
-	if damaged != null:
+	if damaged == null:
+		return
+	# A friendly mob's damage carries its HP and max HP (mobs.md 16g).
+	if message.has("max_hp"):
+		damaged.show_friendly_damage(
+			int(message.get("type", MobPackets.DAMAGE_SHOWN)),
+			int(message["damage"]),
+			int(message.get("hp", 0)),
+			int(message["max_hp"]),
+		)
+	else:
 		damaged.show_server_damage(int(message["damage"]))
 
 

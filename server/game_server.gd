@@ -696,6 +696,10 @@ func _revive_in_town(session: ClientSession) -> void:
 		return
 	var info: MapInfoData = session.field.data.info
 	var target: int = info.return_map if info != null and info.return_map != NO_RETURN_MAP else session.field.map_id
+	# A copy of an instanced map with "genReturnMap" returns to return map + its own instance number (field.md "Ships
+	# and instanced maps" 1): a party quest's dead revive in their own run's maps.
+	if info != null and info.return_map != NO_RETURN_MAP and int(info.properties.get("genReturnMap", 0)) != 0:
+		target += session.field.map_id - Assets.get_map_template(session.field.map_id)
 	if character.charm_used:
 		stats.hp = character.get_max_hp()
 		stats.mp = character.get_max_mp()
@@ -1042,6 +1046,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.MOB_MOVE:
 			if session.field != null:
 				session.field.handle_mob_move(session, message)
+		Packet.MOB_HIT_BY_MOB:
+			if session.field != null:
+				session.field.handle_mob_hit_by_mob(session, message)
 		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK:
 			if session.field != null:
 				session.field.handle_attack(session, message)

@@ -56,6 +56,15 @@ func show_hp_indicator(percent: int, now_ms: int) -> void:
 		_mob.add_child(_name_tag)
 
 
+## A friendly mob's HP from its damage message (mobs.md 16h): the gauge at hp × 100 / max HP percent (integer
+## division), red, without a trail. No name tag is built (only HP indicators build it).
+func show_friendly_hp(hp: int, max_hp: int, now_ms: int) -> void:
+	if _hp_gauge == null or max_hp <= 0:
+		return
+	@warning_ignore("integer_division")
+	_hp_gauge.show_friendly(maxi(hp, 0) * 100 / max_hp, now_ms)
+
+
 ## Applies the indicators due by [param now_ms] and shows or hides the gauge and the tag (every tick, once the
 ## gauge exists).
 func update(now_ms: int) -> void:

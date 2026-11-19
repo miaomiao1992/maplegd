@@ -21,10 +21,14 @@ static func transfer(server: GameServer, session: ClientSession, message: Dictio
 		return
 	if (
 		portal.target_map == PortalList.NO_MAP
-		or (portal.target_map == session.field.map_id and portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES)
+		or (
+			portal.target_map == Assets.get_map_template(session.field.map_id)
+			and portal.type not in PortalList.NO_LOCAL_TELEPORT_TYPES
+		)
 	):
 		# In-map teleports are the client's; nothing to do but unlock. Changeable portals (pt 4 / 5) always
-		# transfer, even to their own map.
+		# transfer, even to their own map. An instanced map's portals name its template (Pig Town 80003200's
+		# pt00-pt02), so they stay in-map in every copy.
 		GameServer.unlock(session)
 		return
 	var town: int = Housing.get_portal_town(portal)

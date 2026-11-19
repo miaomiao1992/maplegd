@@ -26,6 +26,15 @@ const DROP_SPACING: int = 25
 const REACTOR_DROP_SPACING: int = 25
 const REACTOR_DROP_SPACING_HALF: int = 12
 const REACTOR_DROP_GAP_MS: int = 200
+## An item reactor takes a drop this long after the drop may be picked up: the client's drop arc
+## ([constant DropView.ARC_MS]), so the item is seen landing first (assumed (M); live CW's delay isn't in the client,
+## v83 servers wait about 5 s; field.md "Reactors" 7a).
+const ITEM_REACTOR_DELAY_MS: int = 1000
+## The hit delay an item reactor's or a script's state change carries (assumed (M): none; field.md "Reactors" 7a).
+const SCRIPT_HIT_DELAY_MS: int = 0
+## A friendly mob takes a mob's hit at most this often (mobs.md 16f: the client reports one per 1500 ms; the server
+## allows a little network jitter).
+const MOB_HIT_INTERVAL_MS: int = 1400
 ## How far apart a touching mob and character may be for a reflect to count (assumed: a generous body reach).
 const REFLECT_REACH := Vector2i(200, 150)
 ## Mobs regain their "hpRecovery" / "mpRecovery" this often (Cosmic-style model; CW's cadence is unknown).
@@ -102,6 +111,8 @@ var ship_docked: bool = false
 ## The map's reactors by object id: {"object_id", "template", "x", "y", "flipped", "time", "state",
 ## "alive", "respawn_ms", "entered_ms", "next_hit_ms"}.
 var reactors: Dictionary[int, Dictionary] = { }
+## When each friendly mob last took a mob's hit, by its object id.
+var _mob_hit_ms: Dictionary[int, int] = { }
 ## In a house instance ([ServerHousing]): its owner key (0 elsewhere), the NPCs its functional furniture places
 ## ({"npc_id", "x", "y", "serial"}) and the seat / toggle state by furniture serial.
 var house_owner: int = 0
@@ -209,6 +220,11 @@ func add_session(session: ClientSession) -> void:
 			session.send_to_client(_reactor_enter_packet(reactor))
 	for mob: ServerMob in mobs.values():
 		session.send_to_client(_enter_packet(mob, MobPackets.APPEAR_NORMAL))
+		# A friendly mob's gauge for a late joiner: a silent damage message with its HP (mobs.md 16g).
+		if mob.data.is_friendly() and mob.hp < mob.max_hp:
+			session.send_to_client(
+				MobPackets.friendly_mob_damaged(mob.id, MobPackets.DAMAGE_SILENT, 0, mob.hp, mob.max_hp)
+			)
 		# Its running debuffs too: the enter packet carries none (BUF-06; audit P56-09).
 		var current: Dictionary = _current_mob_stats(mob)
 		if not current.is_empty():
@@ -301,6 +317,9 @@ func tick(now_ms: int) -> void:
 		if now_ms - drop.expire_ms >= 0:
 			drops.erase(drop.id)
 			_broadcast(DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_EXPIRE))
+		elif not drop.reactor_tested and now_ms - drop.ready_ms >= ITEM_REACTOR_DELAY_MS:
+			drop.reactor_tested = true
+			_feed_item_reactors(drop)
 
 
 ## An admin's mob vacuum ([ServerDevTools]): [param session] takes control of every mob on the map (and of new
@@ -484,7 +503,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			continue
 		var target: Dictionary = entry
 		var mob: ServerMob = mobs.get(int(target.get("id", 0)))
-		if mob == null:
+		# A friendly mob can't be a player's target (mobs.md 16d).
+		if mob == null or mob.data.is_friendly():
 			continue
 		if mob.controller == session:
 			mob.aggro = true
@@ -1344,6 +1364,8 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 		reactor["respawn_ms"] = now + time * 1000 if time > 0 else 0
 		_broadcast(ReactorPackets.reactor_leave(reactor["object_id"], next, reactor["x"], reactor["y"]))
 		_drop_reactor_loot(reactor, session.character, template.get_leave_ms(old_state))
+		# Its "action" script, when a party quest runs one (field.md "Reactors" 7c).
+		_server.party_quests.on_reactor_broken(self, reactor, session, template.get_leave_ms(old_state))
 		return
 	reactor["next_hit_ms"] = now + delay
 	_broadcast(
@@ -1358,6 +1380,147 @@ func handle_reactor_hit(session: ClientSession, message: Dictionary) -> void:
 			session.character.id,
 		)
 	)
+
+
+## Tests [param drop], lying on the ground, against the item reactors (field.md "Reactors" 7a; the client has no
+## code for them): a live reactor whose current state has a type-100 event for the drop's item, with at least the
+## event's count, the drop inside the event's area around the reactor. The first match takes the drop: it leaves
+## as an expired one does (type 0, the fade; M for live CW), the reactor changes to the event's state, and a party
+## quest's script step runs.
+func _feed_item_reactors(drop: ServerDrop) -> void:
+	if drop.meso > 0 or drop.item_id == 0:
+		return
+	for reactor: Dictionary in reactors.values():
+		if not reactor["alive"]:
+			continue
+		var template: ReactorTemplate = reactor["template"]
+		var index: int = template.find_item_event(int(reactor["state"]))
+		if index < 0:
+			continue
+		var event: Dictionary = template.get_item_event(int(reactor["state"]), index)
+		var area: Rect2i = event["area"]
+		area.position += Vector2i(int(reactor["x"]), int(reactor["y"]))
+		if int(event["item_id"]) != drop.item_id or drop.count < int(event["count"]):
+			continue
+		if not area.has_point(Vector2i(drop.x, drop.y)):
+			continue
+		drops.erase(drop.id)
+		_broadcast(DropPackets.drop_leave_field(drop.id, DropPackets.LEAVE_EXPIRE))
+		set_reactor_state(reactor, int(event["state"]), index)
+		_server.party_quests.on_reactor_fed(self, reactor)
+		return
+
+
+## Moves [param reactor] to [param state] by the server's own decision (an item event, a script; field.md
+## "Reactors" 7a-7b): a change-state message with [param event] for the hit animation and no owner, so every client
+## plays the old state's hit and holds the new idle.
+func set_reactor_state(reactor: Dictionary, state: int, event: int = 0) -> void:
+	reactor["state"] = state
+	_broadcast(
+		ReactorPackets.reactor_change(
+			reactor["object_id"],
+			state,
+			reactor["x"],
+			reactor["y"],
+			SCRIPT_HIT_DELAY_MS,
+			event,
+			0,
+			0,
+		)
+	)
+
+
+## The first reactor placed with template [param template_id], or an empty dictionary.
+func find_reactor(template_id: int) -> Dictionary:
+	for reactor: Dictionary in reactors.values():
+		if (reactor["template"] as ReactorTemplate).id == template_id:
+			return reactor
+	return { }
+
+
+## Lets [param count] of item [param item_id] fall from ([param from_x], [param from_y]) onto the floor below, as a
+## drop of source object [param source_id] (a mob or a reactor), after [param delay_ms]: for [param owner] (its
+## party when it has one), or free for anyone without one.
+func drop_item(
+	item_id: int,
+	count: int,
+	from_x: int,
+	from_y: int,
+	source_id: int,
+	owner: ServerCharacter = null,
+	delay_ms: int = 0,
+) -> ServerDrop:
+	var drop := ServerDrop.new()
+	drop.id = _next_object_id
+	_next_object_id += 1
+	drop.item_id = item_id
+	drop.count = maxi(count, 1)
+	if owner != null:
+		_set_owner(drop, owner)
+	else:
+		drop.own_type = DropPackets.OWN_FREE
+	drop.source_id = source_id
+	drop.x = _clamp_drop_x(from_x)
+	var below: Array = space.find_foothold_below(drop.x, from_y - DROP_SPACING)
+	drop.y = int(below[1]) if below[0] != null else from_y
+	drop.ready_ms = _server.now_ms + delay_ms
+	drop.expire_ms = drop.ready_ms + DROP_EXPIRE_MS
+	drops[drop.id] = drop
+	_broadcast(_drop_packet(drop, DropPackets.ENTER_NEW, from_x, from_y, delay_ms))
+	return drop
+
+
+## The friendly-mob-damaged request (mobs.md 16f-16g): the sender controls the victim, a friendly mob; the attacker
+## is another, non-friendly mob of this map; both are alive, and the victim's last accepted hit is at least
+## [constant MOB_HIT_INTERVAL_MS] old. The server rolls the damage ([method roll_mob_hit]) and answers the map with
+## the damage message carrying the victim's HP; at 0 HP it dies like any mob (no EXP, no drops).
+func handle_mob_hit_by_mob(session: ClientSession, message: Dictionary) -> void:
+	var victim: ServerMob = mobs.get(int(message.get("victim_id", 0)))
+	var attacker: ServerMob = mobs.get(int(message.get("attacker_id", 0)))
+	if victim == null or attacker == null or victim == attacker or victim.controller != session:
+		return
+	if not victim.data.is_friendly() or attacker.data.is_friendly() or victim.hp <= 0 or attacker.hp <= 0:
+		return
+	var now: int = _server.now_ms
+	if _mob_hit_ms.has(victim.id) and now - _mob_hit_ms[victim.id] < MOB_HIT_INTERVAL_MS:
+		return
+	_mob_hit_ms[victim.id] = now
+	var damage: int = roll_mob_hit(victim, _server.random)
+	victim.hp = maxi(victim.hp - damage, 0)
+	_broadcast(MobPackets.friendly_mob_damaged(victim.id, MobPackets.DAMAGE_SHOWN, damage, victim.hp, victim.max_hp))
+	_server.party_quests.on_friendly_mob_damaged(self, victim)
+	if victim.hp <= 0:
+		kill_friendly_mob(victim)
+
+
+## A mob's damage on friendly mob [param victim]. A stand-in (L): CW's formula isn't in the client; this is the v83
+## emulators' rand(0 .. (maxHP / 13 + PAD × 10) × 2 + 500 − 1) / 10 with the victim's stats (0-126 for the Moon
+## Bunny; mobs.md 16g, the friendly-mob note's 3.5).
+static func roll_mob_hit(victim: ServerMob, random: RandomNumberGenerator) -> int:
+	@warning_ignore("integer_division")
+	var top: int = (victim.max_hp / 13 + int(victim.data.get_info("PADamage", 0)) * 10) * 2 + 500
+	@warning_ignore("integer_division")
+	return random.randi_range(0, top - 1) / 10
+
+
+## Friendly mob [param mob] is dead (mobs.md 16j): the normal death message, no EXP or drops; a party quest hears
+## of it.
+func kill_friendly_mob(mob: ServerMob) -> void:
+	if not mobs.has(mob.id):
+		return
+	mobs.erase(mob.id)
+	_mob_hit_ms.erase(mob.id)
+	_broadcast(MobPackets.mob_leave_field(mob.id, MobPackets.DEAD_KILLED))
+	_free_point(mob)
+	_server.party_quests.on_friendly_mob_killed(self, mob)
+
+
+## Refills the timed spawn points ("mobTime" > 0) whose delay is over now, without waiting for the next spawn check:
+## a party quest stage's mobs come back after their own short delay.
+func fill_timed_points(now_ms: int) -> void:
+	for point: SpawnPoint in points:
+		if point.is_timed() and point.mob_id == 0 and now_ms - point.ready_ms >= 0:
+			_spawn_at(point)
 
 
 func _reactor_enter_packet(reactor: Dictionary) -> Dictionary:

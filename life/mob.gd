@@ -119,6 +119,10 @@ var _fade_in_ms: int = -1
 ## attack action may start again (its cooltime; CMob +3128).
 var _attack_wait_until_ms: int = 0
 var _cooltimes: Dictionary = { }
+## The friendly mob this mob chases while nobody has its aggro (mobs.md 16e), or null.
+var _friendly_target: Mob
+## A friendly mob: the field time a mob's touch on it was last reported (-1 for never; mobs.md 16f).
+var _last_mob_hit_ms: int = -1
 
 
 ## A hit from the character waiting to land at [member due_ms] (CMob damage list, 0x66B05E).
@@ -224,7 +228,73 @@ func spawn(
 ## on sight).
 func provoke(player: Player) -> void:
 	if not _drops_chase(player):
+		# A player's aggro wins over the friendly mob being chased (mobs.md 16e).
+		if is_chasing_friendly():
+			controller.set_target(null)
+		_friendly_target = null
 		controller.set_target(player.controller)
+
+
+## Whether the mob is a friendly one (mobs.md 16c).
+func is_friendly() -> bool:
+	return data != null and data.is_friendly()
+
+
+## Whether other mobs may chase and touch this (friendly) mob: alive and shown.
+func can_be_chased() -> bool:
+	return not (_dead or _held)
+
+
+## Whether the mob's chase target is a friendly mob.
+func is_chasing_friendly() -> bool:
+	return (
+		_friendly_target != null and is_instance_valid(_friendly_target)
+		and controller.target != null and controller.target == _friendly_target.playback
+	)
+
+
+## Makes a mob without a chase target chase friendly mob [param victim] (mobs.md 16e: only on the client that
+## controls it; a mob already chasing keeps its target).
+func chase_friendly(victim: Mob) -> void:
+	if not controlled or _dead or _held or controller.target != null or is_friendly():
+		return
+	_friendly_target = victim
+	controller.set_target(victim.playback)
+
+
+## Whether a mob's touch on this friendly mob may be reported at [param now_ms] (mobs.md 16f: never reported, or
+## [constant FriendlyMobs.CONTACT_INTERVAL_MS] since the last report).
+func can_report_mob_hit(now_ms: int) -> bool:
+	return _last_mob_hit_ms < 0 or now_ms - _last_mob_hit_ms >= FriendlyMobs.CONTACT_INTERVAL_MS
+
+
+## Mob [param attacker] touches this friendly mob, which this client controls (mobs.md 16f): the time is stamped,
+## the friendly-mob-damaged request goes out, and the mob starts a hit action at once unless stunned.
+func report_mob_hit(attacker: Mob, now_ms: int, player: Player) -> void:
+	_last_mob_hit_ms = now_ms
+	if send_message.is_valid():
+		send_message.call(MobPackets.mob_hit_by_mob(attacker.object_id, local_character_id, object_id))
+	if is_stunned() or _dead or _held or player == null:
+		return
+	var hit_action: int = _roll_hit_action()
+	if hit_action >= 0:
+		_hit_until_ms = now_ms + maxi(_send_action(player, hit_action), 1)
+
+
+## The server's damage on this friendly mob (MOB_DAMAGED with its HP; mobs.md 16g-16h): the red gauge shows
+## [param hp] of [param max_hp]; unless [param type] is the silent one, the number shows and a hit action plays
+## (not during an attack, skill or hit action).
+func show_friendly_damage(type: int, damage: int, hp: int, max_hp: int) -> void:
+	info_view.show_friendly_hp(hp, max_hp, _field_time_ms)
+	if type == MobPackets.DAMAGE_SILENT or _dead:
+		return
+	show_server_damage(damage)
+	if action >= 0:
+		return
+	var hit_action: int = _roll_hit_action()
+	if hit_action >= 0:
+		_start_action(hit_action, is_facing_left())
+		_hit_until_ms = _field_time_ms + maxi(data.get_action_duration(MobData.get_action_name(hit_action)), 1)
 
 
 ## Whether this client controls the mob and the local character put Disorder on it (not a boss): the mob doesn't
@@ -352,6 +422,11 @@ func tick(elapsed_ms: int, now_ms: int = 0, player: Player = null) -> void:
 	# Disorder and Dark Sight drop the chase every update.
 	if _drops_chase(player):
 		controller.set_target(null)
+	# A friendly mob that died or left is no chase target (mobs.md 16j).
+	if _friendly_target != null and (not is_instance_valid(_friendly_target) or _friendly_target.is_dead()):
+		if is_instance_valid(_friendly_target) and controller.target == _friendly_target.playback:
+			controller.set_target(null)
+		_friendly_target = null
 	# Stun and Freeze lock every action: no attack or skill choice, no walking (it still falls; buffs.md 21).
 	controller.stunned = is_stunned()
 	if player != null and controlled and not controller.stunned:
@@ -396,9 +471,10 @@ func has_body_attack() -> bool:
 	)
 
 
-## Returns true while the character's attacks can hit this mob.
+## Returns true while the character's attacks can hit this mob. Every target search skips a friendly mob, so
+## attacks pass through it (mobs.md 16d).
 func can_be_hit() -> bool:
-	return not (_dead or _held)
+	return not (_dead or _held or is_friendly())
 
 
 ## Fades the mob in from transparent over [constant FADE_IN_MS] (appear type −2).

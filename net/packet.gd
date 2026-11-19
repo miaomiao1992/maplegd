@@ -329,6 +329,10 @@ const FIELD_READY: int = CLONE_OP_BASE + 181
 ## The server's position teleport (field.md "Portals and map transfer" 11, a type other than 0): "x", "y". The client
 ## teleports there (a foothold below it, the next update, the Teleport effect). Sent for a fall below the map (12).
 const POSITION_TELEPORT: int = CLONE_OP_BASE + 182
+## A friendly mob's controller reports a mob touching it (mobs.md 16f; CW send 769): "attacker_id", "character_id",
+## "victim_id". The answer is [constant MOB_DAMAGED] with the friendly mob's HP
+## ([method MobPackets.friendly_mob_damaged]).
+const MOB_HIT_BY_MOB: int = CLONE_OP_BASE + 183
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies], [BuddyPackets]): the request ("action" and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request

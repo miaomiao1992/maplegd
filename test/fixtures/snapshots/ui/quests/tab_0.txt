@@ -8,30 +8,32 @@
 150,25 72x18 texture res://assets_cw/ui/Quest.png@579,660,72x18
 225,50 15x13 texture res://assets_cw/ui/Basic.png@355,386,15x13
 10,54 211x18 color #b0946d
-27,55 0x0 text 'Crafting (5)' arial_12.fnt 12 #ffffff
+27,55 0x0 text 'Event (1)' arial_12.fnt 12 #ffffff
 13,57 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
 11,60 1x340 masked
 225,63 15x25 texture res://assets_cw/ui/Basic.png@227,205,15x25
 225,63 15x286 tiled res://assets_cw/ui/Basic.png@457,386,15x13
-30,76 0x0 text 'Silas Irons in Need of an Apprent...' arial_12.fnt 12 #333333
-30,97 0x0 text 'Francois in Need of an Apprentice' arial_12.fnt 12 #333333
-30,118 0x0 text 'Vicious in Need of an Apprentice' arial_12.fnt 12 #333333
-30,139 0x0 text 'JM From tha Streetz Looking for a...' arial_12.fnt 12 #333333
-30,160 0x0 text 'Chrishrama in Need of an Appre...' arial_12.fnt 12 #333333
-10,180 211x18 color #b0946d
-27,181 0x0 text 'Citizenship (1)' arial_12.fnt 12 #ffffff
-13,183 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-30,202 0x0 text 'To Henesys, the Prairie Town' arial_12.fnt 12 #333333
-10,222 211x18 color #9cb0c8
-27,223 0x0 text 'Ant Tunnel (2)' arial_12.fnt 12 #ffffff
+30,76 0x0 text '[Event] Moon Bunny's Rice Cake' arial_12.fnt 12 #333333
+10,96 211x18 color #b0946d
+27,97 0x0 text 'Crafting (5)' arial_12.fnt 12 #ffffff
+13,99 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
+30,118 0x0 text 'Silas Irons in Need of an Apprent...' arial_12.fnt 12 #333333
+30,139 0x0 text 'Francois in Need of an Apprentice' arial_12.fnt 12 #333333
+30,160 0x0 text 'Vicious in Need of an Apprentice' arial_12.fnt 12 #333333
+30,181 0x0 text 'JM From tha Streetz Looking for a...' arial_12.fnt 12 #333333
+30,202 0x0 text 'Chrishrama in Need of an Appre...' arial_12.fnt 12 #333333
+10,222 211x18 color #b0946d
+27,223 0x0 text 'Citizenship (1)' arial_12.fnt 12 #ffffff
 13,225 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-30,244 0x0 text 'Bad for Business' arial_12.fnt 12 #333333
-30,265 0x0 text 'Missing Explorers' arial_12.fnt 12 #333333
-10,285 211x18 color #9cb0c8
-27,286 0x0 text 'Ellinia (4)' arial_12.fnt 12 #ffffff
-13,288 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
-30,307 0x0 text 'Arwen and the Glass Shoe' arial_12.fnt 12 #333333
-30,328 0x0 text 'Caretaker's Ledger' arial_12.fnt 12 #333333
+30,244 0x0 text 'To Henesys, the Prairie Town' arial_12.fnt 12 #333333
+10,264 211x18 color #9cb0c8
+27,265 0x0 text 'Ant Tunnel (2)' arial_12.fnt 12 #ffffff
+13,267 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
+30,286 0x0 text 'Bad for Business' arial_12.fnt 12 #333333
+30,307 0x0 text 'Missing Explorers' arial_12.fnt 12 #333333
+10,327 211x18 color #9cb0c8
+27,328 0x0 text 'Ellinia (4)' arial_12.fnt 12 #ffffff
+13,330 12x12 texture res://assets_cw/ui/Basic.png@457,418,12x12
 225,349 15x2 texture res://assets_cw/ui/Basic.png@457,386,15x2
 225,351 15x13 texture res://assets_cw/ui/Basic.png@406,386,15x13
 183,374 57x17 texture_button res://assets_cw/ui/Quest.png@60,699,57x17 disabled"

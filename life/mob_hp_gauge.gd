@@ -18,6 +18,8 @@ const FILL_WIDTH: float = 46.0
 const FILL_HEIGHT: float = 3.0
 const EDGE_Y: float = 6.0
 const FILL_COLOR := Color8(0x00, 0xFF, 0x00)
+## A friendly mob's fill (mobs.md 16h: 0xFFFF0000 instead of green).
+const FRIENDLY_FILL_COLOR := Color8(0xFF, 0x00, 0x00)
 const EDGE_COLOR := Color8(0xA0, 0x03, 0x00)
 const TRAIL_COLOR := Color8(0xE6, 0x00, 0x03)
 const TRAIL_MS: float = 2000.0
@@ -59,6 +61,11 @@ func _add_rect(at: Vector2, rect_size: Vector2, color: Color, parent: Node = sel
 	return rect
 
 
+## The fill's color ([constant FILL_COLOR], or [constant FRIENDLY_FILL_COLOR] on a friendly mob).
+func get_fill_color() -> Color:
+	return _fill.color
+
+
 ## Whether an indicator has arrived and the gauge hasn't timed out (the name tag lives as long).
 func is_alive() -> bool:
 	return percent >= 0
@@ -68,6 +75,20 @@ func is_alive() -> bool:
 ## (live doesn't space them out; mobs.md 14 reads them queued 500 ms apart).
 func add_indicator(value: int, now_ms: int) -> void:
 	_queue.append([now_ms, clampi(value, 0, 100)])
+
+
+## A friendly mob's gauge at [param value] percent, set at once at [param now_ms] (mobs.md 16h): the red fill and no
+## lost-HP trail. It stays [constant SHOWN_MS] after the last damage message (assumed (M): read literally, CW's
+## damage message doesn't restart the removal timer).
+func show_friendly(value: int, now_ms: int) -> void:
+	_fill.color = FRIENDLY_FILL_COLOR
+	percent = clampi(value, 0, 100)
+	_hide_ms = now_ms + SHOWN_MS
+	var width: float = _width(percent)
+	_fill.size.x = width
+	_fill_edge.size.x = width
+	_trail_since_ms = -1
+	_trail.visible = false
 
 
 ## Applies the indicators due by [param now_ms], fades the trail and times the gauge out.
