@@ -236,13 +236,21 @@ static func _set_record(session: ClientSession, quest_id: int, key: String, valu
 	values[key] = value
 	ex[quest_id] = QuestRecords.format_ex(values)
 	if CashShopRules.is_world_record(quest_id):
-		(session.account_data.get_or_add(WORLD_RECORDS_KEY, { }) as Dictionary)[str(quest_id)] = ex[quest_id]
+		(session.account_data.get_or_add(_world_records_key(session), { }) as Dictionary)[str(quest_id)] = ex[quest_id]
 	session.send_to_client(QuestPackets.quest_ex(quest_id, ex[quest_id]))
+
+
+## Where the account keeps [param session]'s world's records: [constant WORLD_RECORDS_KEY] for the first world
+## (Windia, and a direct connect), with the world's id after it for any other.
+static func _world_records_key(session: ClientSession) -> String:
+	if session.world < 0 or session.world == WorldServer.DEFAULT_ID:
+		return WORLD_RECORDS_KEY
+	return "%s_%d" % [WORLD_RECORDS_KEY, session.world]
 
 
 ## Gives [param session]'s character the account's world records of the shop (another character's purchases).
 static func _take_world_records(session: ClientSession) -> void:
-	var records: Dictionary = session.account_data.get(WORLD_RECORDS_KEY, { })
+	var records: Dictionary = session.account_data.get(_world_records_key(session), { })
 	var ex: Dictionary = session.character.quests.ex
 	for key: String in records:
 		var quest_id: int = int(key)

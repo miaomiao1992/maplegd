@@ -1,13 +1,14 @@
-## The headless server process (Phase 5): one world's channels ([WorldServer]) and its [LoginServer] behind a
+## The headless server process (Phase 5): its worlds' channels ([WorldServer]) and their [LoginServer] behind a
 ## [NetworkHost], run every 30 ms tick of real time, keeping its characters in a SQLite file. Start it with:
 ## Godot --headless --path . res://net/server_main.tscn -- --port=8484 --db=user://maplestory.db --channels=40
 ##     --auto-register
 ## (--db: a SQLite file, or a postgres://user:password@host:port/database URL for [PostgresStore]; the
 ## MAPLE_DATABASE_URL environment variable wins over it, so a container's password stays out of its command line;
-## --channels: how many channels the world has, live CW's 40 by default; --auto-register: an unknown account name
+## --channels: how many channels the first world has, live CW's 40 by default; --auto-register: an unknown account name
 ## logging in makes a new account; --rules=path: the rules file, res://server_rules.cfg by default, so an exported
 ## server can read one outside its pack; --stop-file=path: when that file appears, everyone is saved and the process
-## ends, which is how a container's stop signal reaches it, as Godot can't catch signals). The rules (e.g. HP / MP randomization) are in it ([ServerRules]).
+## ends, which is how a container's stop signal reaches it, as Godot can't catch signals). The rules (e.g. HP / MP randomization) are in it ([ServerRules]),
+## and so are the worlds it runs ([code][worlds] enabled[/code]: Windia alone by default).
 extends Node
 
 ## The game data the server reads.
@@ -23,7 +24,8 @@ const STOP_CHECK_MS: int = 1000
 ## spiraling into ever longer frames).
 const MAX_CATCH_UP_TICKS: int = 10
 
-var _world: WorldServer
+## The server's worlds; the first is the one the world list opens on for a new account.
+var _worlds: Array[WorldServer] = []
 var _login: LoginServer
 var _host: NetworkHost
 var _last_ms: int = 0
@@ -36,7 +38,7 @@ func _ready() -> void:
 	Assets.root = ASSET_ROOT
 	var port: int = NetworkConnection.DEFAULT_PORT
 	var database: String = DEFAULT_DATABASE
-	var channel_count: int = WorldServer.DEFAULT_CHANNELS
+	var channel_count: int = 0
 	var auto_register: bool = false
 	var rules: String = ServerRules.RULES_FILE
 	for argument: String in OS.get_cmdline_user_args():
@@ -64,12 +66,15 @@ func _ready() -> void:
 	if store == null:
 		get_tree().quit(1)
 		return
-	_world = WorldServer.new(WorldServer.DEFAULT_ID, WorldServer.DEFAULT_NAME, channel_count)
-	_world.store = store
-	_login = LoginServer.new(_world)
+	var channel_counts: Dictionary[int, int] = ServerRules.world_channels.duplicate()
+	if channel_count > 0:
+		channel_counts[ServerRules.worlds[0]] = channel_count
+	_worlds = WorldServer.make_worlds(ServerRules.worlds, channel_counts, store)
+	_login = LoginServer.new(_worlds[0])
 	_login.auto_register = auto_register
 	print("Database: %s" % _describe(database))
-	print("World %s: %d channels." % [_world.world_name, _world.channels.size()])
+	for world: WorldServer in _worlds:
+		print("World %s (%d): %d channels." % [world.world_name, world.id, world.channels.size()])
 	_host = NetworkHost.new(_login)
 	if not _host.start(port):
 		push_error("Couldn't listen on port %d." % port)
@@ -99,15 +104,16 @@ func _process(_delta: float) -> void:
 		_carry_ms -= GameClock.TICK_MS
 		_host.receive()
 		_login.tick()
-		_world.tick(GameClock.TICK_MS)
+		for world: WorldServer in _worlds:
+			world.tick(GameClock.TICK_MS)
 		_host.flush()
 
 
 ## The stop file appeared: everyone is saved and the process ends (the file stays: whoever made it clears it).
 func _stop() -> void:
-	print("Stopping: saved %d characters." % _world.save_all())
-	_world.store.close()
-	_world = null
+	print("Stopping: saved %d characters." % _worlds[0].save_all_worlds())
+	_worlds[0].store.close()
+	_worlds.clear()
 	_host = null
 	_end_process()
 
@@ -123,10 +129,10 @@ func _end_process() -> void:
 
 ## Saves everyone (characters and accounts, like /saveall) before the process ends.
 func _notification(what: int) -> void:
-	if (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE) and _world != null:
-		_world.save_all()
-		if _world.store != null:
-			_world.store.close()
+	if (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE) and not _worlds.is_empty():
+		_worlds[0].save_all_worlds()
+		if _worlds[0].store != null:
+			_worlds[0].store.close()
 
 
 ## The store [param database] names: a [PostgresStore] for a postgres:// URL, else a [SqliteStore] file; null

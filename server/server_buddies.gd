@@ -228,7 +228,7 @@ func _add(session: ClientSession, name_text: String, group: String, memo: String
 		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_SELF))
 		return
 	var target: ClientSession = _world.find_session_by_name(name_text)
-	var stored: Dictionary = _world.store.find_character(name_text) if target == null and _world.store != null else { }
+	var stored: Dictionary = _find_stored(name_text) if target == null else { }
 	if target == null and stored.is_empty():
 		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED))
 		return
@@ -360,10 +360,7 @@ func _find(session: ClientSession, character_id: int) -> void:
 func _blacklist_add(session: ClientSession, name_text: String, memo: String) -> void:
 	var social: Dictionary = get_social(session.character)
 	var blacklist: Array = social["blacklist"]
-	var exists: bool = (
-		_world.find_session_by_name(name_text) != null
-		or (_world.store != null and not _world.store.find_character(name_text).is_empty())
-	)
+	var exists: bool = (_world.find_session_by_name(name_text) != null or not _find_stored(name_text).is_empty())
 	if not exists or name_text.nocasecmp_to(session.character.stats.character_name) == 0:
 		session.send_to_client(BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED))
 		return
@@ -454,3 +451,12 @@ static func _clean_group(group: String) -> String:
 static func _add_group(social: Dictionary, group: String) -> void:
 	if group != Buddies.DEFAULT_GROUP and not group in social["groups"]:
 		(social["groups"] as Array).append(group)
+
+
+## The stored character named [param name_text] of this world (another world's characters can't be reached), or an
+## empty dictionary.
+func _find_stored(name_text: String) -> Dictionary:
+	if _world.store == null:
+		return { }
+	var stored: Dictionary = _world.store.find_character(name_text)
+	return stored if not stored.is_empty() and int(stored.get("world", _world.id)) == _world.id else { }

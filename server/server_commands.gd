@@ -120,6 +120,11 @@ static func _world(server: GameServer) -> WorldServer:
 	return server.world
 
 
+## Every online session of the server process, whatever its world.
+static func _server_sessions(server: GameServer) -> Array[ClientSession]:
+	return server.world.get_server_sessions() if server.world != null else server.sessions
+
+
 ## How long the server has run: the world's time since it started, a lone channel's server time.
 static func _get_uptime_ms(server: GameServer) -> int:
 	var world: WorldServer = _world(server)
@@ -306,18 +311,18 @@ static func _get_account(server: GameServer, session: ClientSession, target_name
 	_reply(session, "%s (offline): account %s." % [record["name"], account.get("name", "?")])
 
 
-## Saves every online character and account of the world (a lone channel's own). Returns how many characters it
-## saved.
+## Saves every online character and account of the server's worlds (a lone channel's own). Returns how many
+## characters it saved.
 static func save_all(server: GameServer) -> int:
 	var world: WorldServer = _world(server)
-	return world.save_all() if world != null else server.save_sessions()
+	return world.save_all_worlds() if world != null else server.save_sessions()
 
 
 ## /shutdown (saving first) and /forceshutdown: every client is told to quit, then the process stops.
 static func _shutdown(server: GameServer, save: bool) -> void:
 	if save:
 		save_all(server)
-	for other: ClientSession in server.get_world_sessions():
+	for other: ClientSession in _server_sessions(server):
 		other.send_to_client(Packet.shutdown())
 	if on_shutdown.is_valid():
 		on_shutdown.call(save)
@@ -331,7 +336,7 @@ static func _set_gm(server: GameServer, session: ClientSession, account_name: St
 		return
 	store.set_account_gm(int(account["id"]), true)
 	# Online now: its sessions get the flag (and the dev tools) at once.
-	for other: ClientSession in server.get_world_sessions():
+	for other: ClientSession in _server_sessions(server):
 		if other.account_id == int(account["id"]):
 			other.account_data["gm"] = true
 			ServerDevTools.send_state(other)

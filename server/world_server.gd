@@ -2,14 +2,21 @@
 ## characters, all in one process and ticked together (so their clocks agree and timers survive a channel change).
 ## A channel change moves the character itself from one channel to another; the client then enters its map as on a
 ## first login and is sent the whole character again.
+## [br]A server process runs one or more worlds side by side ([member peers]; [method make_worlds]): each has its
+## own characters, parties, buddy lists, MapleChat rooms and houses, and they share the accounts.
 class_name WorldServer
 extends RefCounted
 
-## Live CW's one world: Windia (id 80, the only world with its own button art), 40 channels (live screenshots,
-## 2026-10-23). The in-process world (offline play) has fewer.
+## Live CW's worlds, the ones with their own button art: Windia (id 80, 40 channels; live screenshots, 2026-10-23)
+## and Zenith (id 81, 10 channels; CW v2.0.0's patch notes). The in-process world (offline play) has fewer channels.
 const DEFAULT_ID: int = 80
 const DEFAULT_NAME: String = "Windia"
 const DEFAULT_CHANNELS: int = 40
+const ZENITH_ID: int = 81
+const WORLD_NAMES: Dictionary[int, String] = { DEFAULT_ID: DEFAULT_NAME, ZENITH_ID: "Zenith" }
+const WORLD_CHANNELS: Dictionary[int, int] = { DEFAULT_ID: DEFAULT_CHANNELS, ZENITH_ID: 10 }
+## A world without a name of its own ("World 82").
+const UNNAMED_WORLD: String = "World %d"
 const LOCAL_CHANNELS: int = 4
 
 var id: int = 0
@@ -17,6 +24,8 @@ var world_name: String = ""
 var channels: Array[GameServer] = []
 ## When the world started (engine ms), for /uptime.
 var started_ms: int = Time.get_ticks_msec()
+## Every world of this server process, this one included, in the order the world list shows them.
+var peers: Array[WorldServer] = [self]
 ## The GM scrolling notice everyone sees ("" for none; /notice).
 var ticker: String = ""
 ## The world's parties (members may be on different channels).
@@ -52,6 +61,35 @@ func _init(world_id: int, name: String, channel_count: int, first: GameServer = 
 		channels.append(channel)
 
 
+## The worlds [param world_ids] (unknown ids are named "World n"; none gives Windia alone), each with
+## [param channel_counts]' channels for its id (else [constant WORLD_CHANNELS]', else Windia's), sharing [param store]
+## and knowing each other ([member peers]).
+static func make_worlds(
+	world_ids: Array[int],
+	channel_counts: Dictionary[int, int] = { },
+	shared_store: CharacterStore = null,
+) -> Array[WorldServer]:
+	var worlds: Array[WorldServer] = []
+	for world_id: int in world_ids if not world_ids.is_empty() else [DEFAULT_ID] as Array[int]:
+		if worlds.any(
+			func(made: WorldServer) -> bool:
+				return made.id == world_id,
+		):
+			continue
+		var count: int = channel_counts.get(world_id, WORLD_CHANNELS.get(world_id, DEFAULT_CHANNELS))
+		worlds.append(WorldServer.new(world_id, WORLD_NAMES.get(world_id, UNNAMED_WORLD % world_id), count))
+	link(worlds)
+	for world: WorldServer in worlds:
+		world.store = shared_store
+	return worlds
+
+
+## Makes [param worlds] one server's worlds: each lists them all ([member peers]).
+static func link(worlds: Array[WorldServer]) -> void:
+	for world: WorldServer in worlds:
+		world.peers = worlds.duplicate()
+
+
 ## Adds [param count] channels (/addchannels) and tells everyone the new list. Returns how many it has now.
 func add_channels(count: int) -> int:
 	for index: int in count:
@@ -60,9 +98,9 @@ func add_channels(count: int) -> int:
 		channel.channel_id = channels.size()
 		channel.store = store
 		channels.append(channel)
-	for channel: GameServer in channels:
-		for session: ClientSession in channel.sessions:
-			session.send_to_client(LoginPackets.world_list(get_world_list(), id))
+	for world: WorldServer in peers:
+		for session: ClientSession in world.get_all_sessions():
+			session.send_to_client(LoginPackets.world_list(get_world_list(), world.id))
 	return channels.size()
 
 
@@ -108,6 +146,22 @@ func save_all() -> int:
 	return saved
 
 
+## Saves every world of the server ([member peers]). Returns how many characters.
+func save_all_worlds() -> int:
+	var saved: int = 0
+	for world: WorldServer in peers:
+		saved += world.save_all()
+	return saved
+
+
+## Every online session in every world of the server.
+func get_server_sessions() -> Array[ClientSession]:
+	var all: Array[ClientSession] = []
+	for world: WorldServer in peers:
+		all.append_array(world.get_all_sessions())
+	return all
+
+
 ## Channel [param channel]'s name, as the channel list shows it ("Windia-3").
 func get_channel_name(channel: int) -> String:
 	return "%s-%d" % [world_name, channel + 1]
@@ -145,10 +199,21 @@ func get_load(channel: int) -> int:
 	)
 
 
-## The world list (the login's form): this world with its channels and their loads (the flag and event message are
-## never shown in CW).
+## The world list (the login's form): every world of the server with its channels and their loads (the flag and
+## event message are never shown in CW).
 func get_world_list() -> Array:
-	return [{ "id": id, "name": world_name, "flag": 0, "event_message": "", "channels": describe_channels(get_load) }]
+	var list: Array = []
+	for world: WorldServer in peers:
+		list.append(
+			{
+				"id": world.id,
+				"name": world.world_name,
+				"flag": 0,
+				"event_message": "",
+				"channels": world.describe_channels(world.get_load),
+			}
+		)
+	return list
 
 
 ## How many characters play on [param channel].

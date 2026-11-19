@@ -139,12 +139,18 @@ func _on_channel_changed(message: Dictionary) -> void:
 
 
 func _on_world_list(message: Dictionary) -> void:
-	# A character that didn't come through the login screen learns its world here.
+	# A character that didn't come through the login screen learns its world here: the list's "last_world" is the
+	# world it plays in (the first one without it).
 	var worlds: Array = message.get("worlds", [])
-	if field.world_channels.is_empty() and not worlds.is_empty():
-		field.world_id = int(worlds[0].get("id", 0))
-		field.world_name = str(worlds[0].get("name", ""))
-		field.world_channels = worlds[0].get("channels", [])
+	if not field.world_channels.is_empty() or worlds.is_empty():
+		return
+	var own: Dictionary = worlds[0]
+	for world: Dictionary in worlds:
+		if int(world.get("id", -1)) == int(message.get("last_world", -1)):
+			own = world
+	field.world_id = int(own.get("id", 0))
+	field.world_name = str(own.get("name", ""))
+	field.world_channels = own.get("channels", [])
 
 
 ## Logout's end: the login stage comes back on this connection at character select (login-screens.md "Logout to
