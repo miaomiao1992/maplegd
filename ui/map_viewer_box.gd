@@ -26,6 +26,17 @@ const FRAME_COLORS: Dictionary[Look, Color] = {
 const NO_PICTURE_COLOR := Color(0.25, 0.25, 0.28)
 const PORTAL_COLOR := Color(0.3, 0.75, 1.0)
 const SCRIPT_PORTAL_COLOR := Color(0.8, 0.5, 1.0)
+## A portal the game doesn't draw (hidden until the character is near, or always).
+const HIDDEN_PORTAL_COLOR := Color(0.62, 0.62, 0.68)
+const HIDDEN_PORTAL_TYPES: Array[int] = [
+	PortalList.Type.HIDDEN,
+	PortalList.Type.CHANGEABLE_HIDDEN,
+	PortalList.Type.SCRIPT_HIDDEN,
+	PortalList.Type.HIDDEN_ANIMATED,
+	PortalList.Type.SCRIPT_HIDDEN_ANIMATED,
+]
+const TITLE_COLOR := Color.WHITE
+const TOWN_TITLE_COLOR := Color(1.0, 0.6, 0.15)
 const NPC_COLOR := Color(1.0, 0.9, 0.2)
 const MOB_COLOR := Color(1.0, 0.3, 0.3)
 const PLAYER_COLOR := Color(0.3, 1.0, 0.4)
@@ -48,11 +59,11 @@ func set_up(node: MapGraph.MapNode) -> void:
 	(get_node(FRAME) as ReferenceRect).size = node.size
 	var title := get_node(TITLE) as Label
 	title.text = "%s  %d" % [node.map_name, node.id]
+	title.self_modulate = TOWN_TITLE_COLOR if node.town else TITLE_COLOR
 	title.position = Vector2(0.0, -TITLE_HEIGHT)
 	var markers: Control = get_node(MARKERS)
 	for portal: Dictionary in node.portals:
-		var scripted: bool = not str(portal["script"]).is_empty()
-		_add_marker(markers, portal["at"], SCRIPT_PORTAL_COLOR if scripted else PORTAL_COLOR)
+		_add_marker(markers, portal["at"], get_portal_color(portal))
 	for npc: Dictionary in node.npcs:
 		_add_marker(markers, npc["at"], NPC_COLOR)
 	set_players([])
@@ -88,6 +99,13 @@ func set_look(look: Look) -> void:
 		_mobs_made = true
 		for mob: Dictionary in map.mobs:
 			_add_marker(mob_markers, mob["at"], MOB_COLOR)
+
+
+## A portal square's color: hidden portals their own, then script portals, then the rest.
+static func get_portal_color(portal: Dictionary) -> Color:
+	if int(portal["type"]) in HIDDEN_PORTAL_TYPES:
+		return HIDDEN_PORTAL_COLOR
+	return SCRIPT_PORTAL_COLOR if not str(portal["script"]).is_empty() else PORTAL_COLOR
 
 
 ## Whether canvas point [param at] is in the picture.

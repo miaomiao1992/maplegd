@@ -1,7 +1,9 @@
 "size 1366x768
 0,0 1366x40 color #14141af2
 0,0 1366x768 color #000000ed
-180,6 220x31 edit FontFile Open Sans SemiBold 16 #dfdfdf max 0 placeholder 'Find a map: name or id, Enter'
+180,6 280x31 edit FontFile Open Sans SemiBold 16 #dfdfdf max 0 placeholder 'Find a map: name or id'
+464,6 99x31 button 'My position' boxed enabled
 1340,6 18x31 button 'X' boxed enabled
 8,10 0x0 text 'Map Viewer (Shift+F8)' FontFile Open Sans SemiBold 16 #ffffff halign 0
-404,10 0x0 text 'Loading maps 5 / 340' FontFile Open Sans SemiBold 16 #bfbfbf halign 0"
+573,10 0x0 text '100%' FontFile Open Sans SemiBold 16 #ffffff halign 2
+619,10 0x0 text 'Loading maps 5 / 340' FontFile Open Sans SemiBold 16 #bfbfbf halign 0"

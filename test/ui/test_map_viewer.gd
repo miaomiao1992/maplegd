@@ -72,7 +72,7 @@ func _screen(node: MapGraph.MapNode, world: Vector2) -> Vector2:
 func test_it_builds_a_box_per_map_and_a_line_per_portal() -> void:
 	var boxes: Control = viewer.get_node(MapViewer.BOXES)
 	assert_eq(boxes.get_child_count(), 2)
-	assert_eq(viewer.get_node(MapViewer.LINES).get_child_count(), 2)
+	assert_eq(viewer.get_node(MapViewer.LINES).get_child_count(), 1, "the two portals lead to each other: one line")
 	var box: MapViewerBox = boxes.get_node(^"Map10")
 	assert_eq((box.get_node(MapViewerBox.TITLE) as Label).text, "Alpha Town  10")
 	assert_eq((box.get_node(MapViewerBox.COUNTS) as Label).text, "1 NPC")
@@ -97,6 +97,41 @@ func test_a_click_asks_for_a_teleport_to_the_spot() -> void:
 	_press(Vector2(2, 60), true)
 	_press(Vector2(2, 60), false)
 	assert_eq(requests.size(), 1)
+
+
+func test_my_position_goes_back_to_the_character_at_full_size() -> void:
+	var zoom_label: Label = viewer.get_node(MapViewer.ZOOM_LABEL)
+	assert_eq(zoom_label.text, "100%")
+	var middle: Vector2 = (viewer.get_node(MapViewer.CANVAS) as Control).size / 2.0
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	wheel.position = Vector2(40, 90)
+	viewer.call(&"_on_canvas_input", wheel)
+	assert_eq(zoom_label.text, "83%")
+	viewer.show_current_map(20, Vector2(800, 480))
+	(viewer.get_node(MapViewer.HOME) as Button).pressed.emit()
+	assert_eq(zoom_label.text, "100%")
+	assert_almost_eq(_screen(second, Vector2(800, 480)).x, middle.x, 1.0, "the character is in the middle")
+	assert_almost_eq(_screen(second, Vector2(800, 480)).y, middle.y, 1.0)
+
+
+func test_towns_and_hidden_portals_have_their_own_colors() -> void:
+	var town: MapGraph.MapNode = _node(30, "Gamma City", Vector2(100, 60), [])
+	town.town = true
+	var box := (load("res://ui/cw/MapViewerBox.tscn") as PackedScene).instantiate() as MapViewerBox
+	add_child_autofree(box)
+	box.set_up(town)
+	assert_eq((box.get_node(MapViewerBox.TITLE) as Label).self_modulate, MapViewerBox.TOWN_TITLE_COLOR)
+	var plain: MapViewerBox = viewer.get_node(MapViewer.BOXES).get_node(^"Map10")
+	assert_eq((plain.get_node(MapViewerBox.TITLE) as Label).self_modulate, MapViewerBox.TITLE_COLOR)
+	var portal: Dictionary = { "type": PortalList.Type.VISIBLE, "script": "" }
+	assert_eq(MapViewerBox.get_portal_color(portal), MapViewerBox.PORTAL_COLOR)
+	portal["script"] = "enter"
+	assert_eq(MapViewerBox.get_portal_color(portal), MapViewerBox.SCRIPT_PORTAL_COLOR)
+	for type: int in [PortalList.Type.HIDDEN, PortalList.Type.SCRIPT_HIDDEN, PortalList.Type.HIDDEN_ANIMATED]:
+		portal["type"] = type
+		assert_eq(MapViewerBox.get_portal_color(portal), MapViewerBox.HIDDEN_PORTAL_COLOR)
 
 
 func test_a_drag_moves_the_view_without_teleporting() -> void:

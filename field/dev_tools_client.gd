@@ -108,7 +108,7 @@ func toggle_map_viewer() -> void:
 		field.hud.add_dev_tools_window(map_viewer, close_map_viewer)
 		map_viewer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map_viewer.visible = true
-	map_viewer.show_current_map(field.map_id)
+	map_viewer.show_current_map(field.map_id, field.player.position if field.player != null else Vector2.ZERO)
 	field.hud.raise_window(map_viewer)
 	_players_ask_ms = 0
 

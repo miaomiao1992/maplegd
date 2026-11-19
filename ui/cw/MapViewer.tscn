@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cuxsirpl8wqea"]
 
-[ext_resource type="Script" path="res://ui/map_viewer.gd" id="1_viewer"]
+[ext_resource type="Script" uid="uid://b6f0g7n4aavcc" path="res://ui/map_viewer.gd" id="1_viewer"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info"]
 content_margin_left = 8.0
@@ -14,7 +14,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.5, 0.5, 0.5, 1)
 
-[node name="MapViewer" type="Control"]
+[node name="MapViewer" type="Control" unique_id=531398164]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_viewer")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1810978297]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -33,7 +33,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.93)
 
-[node name="Canvas" type="Control" parent="."]
+[node name="Canvas" type="Control" parent="." unique_id=1577339552]
 clip_contents = true
 layout_mode = 1
 anchors_preset = 15
@@ -42,18 +42,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="World" type="Control" parent="Canvas"]
+[node name="World" type="Control" parent="Canvas" unique_id=336074018]
 texture_filter = 1
-layout_mode = 0
+anchors_preset = 0
 mouse_filter = 2
 
-[node name="Lines" type="Node2D" parent="Canvas/World"]
+[node name="Lines" type="Node2D" parent="Canvas/World" unique_id=813803712]
 
-[node name="Boxes" type="Control" parent="Canvas/World"]
-layout_mode = 0
+[node name="Boxes" type="Control" parent="Canvas/World" unique_id=2058497400]
+anchors_preset = 0
 mouse_filter = 2
 
-[node name="BarBack" type="ColorRect" parent="."]
+[node name="BarBack" type="ColorRect" parent="." unique_id=371906257]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -62,7 +62,7 @@ grow_horizontal = 2
 mouse_filter = 2
 color = Color(0.08, 0.08, 0.1, 0.95)
 
-[node name="Bar" type="HBoxContainer" parent="."]
+[node name="Bar" type="HBoxContainer" parent="." unique_id=382617608]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -73,27 +73,37 @@ offset_bottom = 34.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="Bar"]
+[node name="Title" type="Label" parent="Bar" unique_id=1737442370]
 layout_mode = 2
 text = "Map Viewer (Shift+F8)"
 
-[node name="Search" type="LineEdit" parent="Bar"]
-custom_minimum_size = Vector2(220, 0)
+[node name="Search" type="LineEdit" parent="Bar" unique_id=1792429123]
+custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
-placeholder_text = "Find a map: name or id, Enter"
+placeholder_text = "Find a map: name or id"
 
-[node name="Status" type="Label" parent="Bar"]
+[node name="Home" type="Button" parent="Bar" unique_id=1885129811]
+layout_mode = 2
+tooltip_text = "Back to 100% zoom, at your character"
+text = "My position"
+
+[node name="Zoom" type="Label" parent="Bar" unique_id=1885129812]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="Status" type="Label" parent="Bar" unique_id=1885129810]
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
 text = "Drag to move, wheel to zoom, click a spot on a map to teleport there."
 
-[node name="Close" type="Button" parent="Bar"]
+[node name="Close" type="Button" parent="Bar" unique_id=2144957664]
 layout_mode = 2
 text = "X"
 
-[node name="Info" type="PanelContainer" parent="."]
+[node name="Info" type="PanelContainer" parent="." unique_id=492988963]
 visible = false
 layout_mode = 1
 anchors_preset = 1
@@ -107,7 +117,7 @@ grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_info")
 
-[node name="Text" type="RichTextLabel" parent="Info"]
+[node name="Text" type="RichTextLabel" parent="Info" unique_id=2104735755]
 custom_minimum_size = Vector2(264, 0)
 layout_mode = 2
 mouse_filter = 2
