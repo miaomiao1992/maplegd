@@ -272,3 +272,35 @@ func test_map_change_closes_the_chat_box() -> void:
 	)
 	assert_true(arrived)
 	assert_false(chat.typing, "closed on arrival")
+
+
+## F9 opens the admin's map viewer on the character's map; it asks the server who is where, and a click on a spot
+## of another map teleports the character there.
+func test_the_map_viewer_teleports_to_the_clicked_spot() -> void:
+	await client.start("Hero", World.HENESYS)
+	var tools: DevToolsClient = client.field.dev_tools
+	tools.admin = true
+	# The viewer's graph of every map takes seconds to load: two maps stand in for it.
+	var nodes: Array[MapGraph.MapNode] = [
+		MapGraph.make_node(Assets.map(World.HENESYS)),
+		MapGraph.make_node(Assets.map(World.EMPTY_HOUSE)),
+	]
+	MapGraph._shared[Assets.root] = MapGraph.from_nodes(nodes)
+	tools.toggle_map_viewer()
+	assert_true(tools.is_open(), "the viewer takes the gameplay keys")
+	await wait_process_frames(3)
+	client.step(5)
+	var viewer: MapViewer = tools.map_viewer
+	assert_eq(viewer.current_map, World.HENESYS)
+	assert_eq(viewer.get_node(MapViewer.BOXES).get_child_count(), 2)
+	var box: MapViewerBox = viewer.get_node(MapViewer.BOXES).get_node("Map%d" % World.HENESYS)
+	assert_eq(box.get_node(MapViewerBox.PLAYER_MARKERS).get_child_count(), 1, "the server's answer: you")
+	var spot: PortalData = Assets.map(World.EMPTY_HOUSE).find_portal("out00")
+	viewer.teleport_requested.emit(World.EMPTY_HOUSE, spot.x, spot.y - 20)
+	assert_false(viewer.visible, "a teleport closes the viewer")
+	assert_true(await World.wait_for_map(client, World.EMPTY_HOUSE), "the map changed")
+	client.step(5)
+	await wait_process_frames(2)
+	assert_almost_eq(client.field.player.position.x, float(spot.x), 2.0, "at the clicked spot")
+	MapGraph._shared.erase(Assets.root)
+

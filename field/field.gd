@@ -357,10 +357,15 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# F8: the admin dev tools; with them, Mouse 4 (the mob vacuum) and the player pickup's clicks.
+	# F8: the admin dev tools, F9: their map viewer; with them, Mouse 4 (the mob vacuum) and the player pickup's
+	# clicks.
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F8 and dev_tools != null:
 		dev_tools.toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_F9 and dev_tools != null:
+		dev_tools.toggle_map_viewer()
 		get_viewport().set_input_as_handled()
 		return
 	if dev_tools != null and event is InputEventMouse:
@@ -1075,7 +1080,11 @@ func _on_set_field(message: Dictionary) -> void:
 	# A portal picked by id (/goto's random spawn point) wins over the name.
 	if message.has("portal_id"):
 		spawn_portal_id = int(message["portal_id"])
-	transfer_to(int(message["map_id"]), String(message["portal_name"]))
+	# A spot of the map (the dev tools' map viewer) wins over the portal.
+	var spot: Variant = null
+	if message.has("x"):
+		spot = Vector2i(int(message["x"]), int(message["y"]))
+	transfer_to(int(message["map_id"]), String(message["portal_name"]), spot)
 
 
 ## Closes the portals the character can't see or use now: a house portal without the account's house in its town,

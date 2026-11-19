@@ -247,6 +247,30 @@ func test_dev_warp_and_bad_map() -> void:
 	assert_eq(harness.step(admin), [CharacterPackets.notice("Map 5 doesn't exist.")] as Array[Dictionary])
 
 
+## The map viewer's click: a spot of another map goes with the transfer, a spot of the character's own map is a
+## position teleport; and its list of who is where.
+func test_dev_warp_to_a_spot_and_the_players_list() -> void:
+	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
+	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": Helpers.EMPTY_HOUSE, "x": 40, "y": -30 }))
+	assert_eq(
+		harness.step(admin),
+		[TransferPackets.set_field(Helpers.EMPTY_HOUSE, "", -1, Vector2i(40, -30))] as Array[Dictionary],
+	)
+	assert_eq(TransferPackets.set_field(Helpers.EMPTY_HOUSE, "", -1, Vector2i(40, -30))["x"], 40)
+	harness.send(admin, DevPackets.dev(DevPackets.WARP, { "map_id": Helpers.HENESYS, "x": 500, "y": 200 }))
+	assert_eq(harness.step(admin), [TransferPackets.position_teleport(500, 200)] as Array[Dictionary])
+	admin.character.x = 120
+	admin.character.y = 274
+	harness.send(admin, DevPackets.dev(DevPackets.PLAYERS))
+	assert_eq(
+		harness.step(admin),
+		[DevPackets.dev_players({ Helpers.HENESYS: [["Admin", 120, 274]] })] as Array[Dictionary],
+	)
+	var player: ClientSession = _player("Player")
+	harness.send(player, DevPackets.dev(DevPackets.PLAYERS))
+	assert_eq(harness.step(player), [] as Array[Dictionary], "not for players")
+
+
 func test_dev_spawn_and_item() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.HENESYS)
 	harness.send(admin, DevPackets.dev(DevPackets.SPAWN, { "mob_id": Helpers.MOB_TUTORIAL, "count": 3 }))

@@ -42,6 +42,8 @@ LoginStatusDialog
 LoginTitle
 LoginWaitNotice
 MailboxWindow
+MapViewer
+MapViewerBox
 MapleChatWindow
 MegaphoneDialog
 MinigameCreateDialog

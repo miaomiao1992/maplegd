@@ -170,6 +170,10 @@ layout_mode = 2
 layout_mode = 2
 text = "Teleport"
 
+[node name="map_viewer" type="Button" parent="Panel/Box/Tabs/Warp" unique_id=1431710407]
+layout_mode = 2
+text = "Map Viewer (F9)"
+
 [node name="@Label@8" type="Label" parent="Panel/Box/Tabs/Warp" unique_id=1657553074]
 layout_mode = 2
 text = "Talk to an NPC"

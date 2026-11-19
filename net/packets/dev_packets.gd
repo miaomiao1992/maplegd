@@ -6,8 +6,10 @@ extends RefCounted
 
 ## The request actions and their fields. "settings": the [DevSettings] switches.
 const SETTINGS: String = "settings"
-## "map_id"
+## "map_id"; with "x" and "y", the spot of the map to land at (the map viewer's click)
 const WARP: String = "warp"
+## The map viewer asks who is where (answered with [constant Packet.DEV_PLAYERS])
+const PLAYERS: String = "players"
 ## "npc_id"
 const TALK: String = "talk"
 ## "mob_id", "count"
@@ -43,6 +45,10 @@ static func dev(action: String, fields: Dictionary = { }) -> Dictionary:
 
 static func dev_state(admin: bool, settings: Dictionary) -> Dictionary:
 	return { "op": Packet.DEV_STATE, "admin": admin, "settings": settings }
+
+
+static func dev_players(maps: Dictionary) -> Dictionary:
+	return { "op": Packet.DEV_PLAYERS, "maps": maps }
 
 
 static func dev_hold(x: float, y: float, vx: float, vy: float, held: bool) -> Dictionary:

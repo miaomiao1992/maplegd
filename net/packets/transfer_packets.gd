@@ -25,11 +25,14 @@ static func field_ready() -> Dictionary:
 
 
 ## Moves the character to [param map_id] at [param portal_name], or at the portal with id [param portal_id] when one
-## is given (a random spawn point for /goto).
-static func set_field(map_id: int, portal_name: String = "", portal_id: int = -1) -> Dictionary:
+## is given (a random spawn point for /goto), or at the spot [param at] (the dev tools' map viewer).
+static func set_field(map_id: int, portal_name: String = "", portal_id: int = -1, at: Variant = null) -> Dictionary:
 	var message: Dictionary = { "op": Packet.SET_FIELD, "map_id": map_id, "portal_name": portal_name }
 	if portal_id >= 0:
 		message["portal_id"] = portal_id
+	if at is Vector2i:
+		message["x"] = (at as Vector2i).x
+		message["y"] = (at as Vector2i).y
 	return message
 
 

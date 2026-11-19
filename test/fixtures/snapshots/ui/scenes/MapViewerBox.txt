@@ -1,0 +1,2 @@
+"size 120x60
+0,-18 0x0 text 'Map' FontFile Open Sans SemiBold 12 #ffffff halign 0"

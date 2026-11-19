@@ -57,11 +57,9 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		DevPackets.PET:
 			_set_pet(session, message)
 		DevPackets.WARP:
-			var map_id: int = int(message.get("map_id", 0))
-			if Assets.has_map(map_id):
-				server.set_field(session, map_id)
-			else:
-				_notice(session, "Map %d doesn't exist." % map_id)
+			_warp(server, session, message)
+		DevPackets.PLAYERS:
+			session.send_to_client(DevPackets.dev_players(list_players(server)))
 		DevPackets.TALK:
 			var npc_id: int = int(message.get("npc_id", 0))
 			if not ServerNpcs.talk_anywhere(server, session, npc_id):
@@ -84,6 +82,36 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 		DevPackets.VACUUM_AT:
 			if session.field != null and session.field.vacuum_session == session:
 				session.field.vacuum_to(int(message.get("x", 0)), int(message.get("y", 0)))
+
+
+## A teleport to a map, or to a spot of it when the request has one (the map viewer's click): within the character's
+## own map that is a position teleport.
+static func _warp(server: GameServer, session: ClientSession, message: Dictionary) -> void:
+	var map_id: int = int(message.get("map_id", 0))
+	if not Assets.has_map(map_id):
+		_notice(session, "Map %d doesn't exist." % map_id)
+		return
+	if not message.has("x"):
+		server.set_field(session, map_id)
+		return
+	var at := Vector2i(int(message.get("x", 0)), int(message.get("y", 0)))
+	if session.field != null and session.field.map_id == map_id:
+		session.send_to_client(TransferPackets.position_teleport(at.x, at.y))
+	else:
+		server.set_field(session, map_id, "", -1, at)
+
+
+## Who is where on [param server]'s channel: map id → [[name, x, y], …] for every map with someone in it.
+static func list_players(server: GameServer) -> Dictionary:
+	var maps: Dictionary = { }
+	for map_id: int in server.fields:
+		var players: Array = []
+		for other: ClientSession in (server.fields[map_id] as ServerField).sessions:
+			if other.character != null:
+				players.append([other.character.stats.character_name, other.character.x, other.character.y])
+		if not players.is_empty():
+			maps[map_id] = players
+	return maps
 
 
 ## The player pickup: tells the held character's client (same map) where it is held or how it was thrown.

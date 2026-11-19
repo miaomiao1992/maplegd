@@ -322,6 +322,9 @@ const DEV: int = CLONE_OP_BASE + 175
 const DEV_STATE: int = CLONE_OP_BASE + 176
 ## An admin's player pickup holds or throws this client's character ("x", "y", "vx", "vy", "held").
 const DEV_HOLD: int = CLONE_OP_BASE + 177
+## The map viewer's players ([DevPackets.PLAYERS]'s answer): "maps", map id → [[name, x, y], …] for every map of the
+## admin's channel with someone in it.
+const DEV_PLAYERS: int = CLONE_OP_BASE + 194
 ## A slash command the client doesn't run itself ("line"; [ServerCommands]).
 const COMMAND: int = CLONE_OP_BASE + 178
 ## The scrolling notice at the top of the screen ("text"; empty clears it; social.md "Server notices" 4a).

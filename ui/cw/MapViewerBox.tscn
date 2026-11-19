@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/map_viewer_box.gd" id="1_box"]
+
+[node name="MapViewerBox" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 120.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("1_box")
+
+[node name="Picture" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 120.0
+offset_bottom = 60.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Markers" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="MobMarkers" type="Control" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="PlayerMarkers" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Frame" type="ReferenceRect" parent="."]
+layout_mode = 0
+offset_right = 120.0
+offset_bottom = 60.0
+mouse_filter = 2
+border_color = Color(0.75, 0.75, 0.75, 1)
+editor_only = false
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_top = -18.0
+offset_right = 120.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "Map"
+
+[node name="Counts" type="Label" parent="."]
+layout_mode = 0
+offset_top = 61.0
+offset_right = 120.0
+offset_bottom = 77.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 11

@@ -625,5 +625,6 @@ static func get_systems_cases() -> Dictionary:
 		"dev": [build("dev", [code("DEV_WARP"), { "map_id": 10001000 }]), Packet.DEV],
 		"dev_state": [build("dev_state", [true, { "god_mode": false }]), Packet.DEV_STATE],
 		"dev_hold": [build("dev_hold", [1.5, -2.0, 30.25, 0.0, true]), Packet.DEV_HOLD],
+		"dev_players": [build("dev_players", [{ 10001000: [["Hero", 120, -35]] }]), Packet.DEV_PLAYERS],
 		"command": [build("command", ["/help"]), Packet.COMMAND],
 	}

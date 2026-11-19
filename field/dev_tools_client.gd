@@ -11,6 +11,8 @@ const HOLD_SEND_MS: int = 50
 const VACUUM_SEND_MS: int = 100
 ## The throw is the cursor's average speed over this last stretch of the hold.
 const THROW_WINDOW_MS: int = 100
+## The open map viewer asks who is where this often.
+const PLAYERS_ASK_MS: int = 2000
 
 var admin: bool = false
 var settings: Dictionary = { }
@@ -32,6 +34,9 @@ var _hold_samples: Array[Array] = []
 var cursor := Vector2.ZERO
 var _vacuum_send_ms: int = 0
 var window: DevToolsWindow
+## The map viewer (F9), and the time until it asks the server again who is where.
+var map_viewer: MapViewer
+var _players_ask_ms: int = 0
 var _info: Label
 ## The game ticks counted over the last second, for the readout.
 var _tps: int = 0
@@ -46,6 +51,7 @@ func _init(owner: Field) -> void:
 
 func register(router: MessageRouter) -> void:
 	router.on(Packet.DEV_HOLD, apply_hold)
+	router.on(Packet.DEV_PLAYERS, _on_dev_players)
 	router.on(Packet.DEV_STATE, _on_dev_state)
 
 
@@ -56,6 +62,7 @@ func _on_dev_state(message: Dictionary) -> void:
 	_apply_overrides()
 	if not admin:
 		close()
+		close_map_viewer()
 	elif window != null:
 		window.show_settings(settings)
 
@@ -79,7 +86,41 @@ func _apply_overrides() -> void:
 ## F8: opens or closes the window (admins only, in the game).
 ## Whether the dev tools window shows: gameplay keys are off meanwhile (F8 still closes it).
 func is_open() -> bool:
-	return window != null and window.visible
+	return window != null and window.visible or map_viewer != null and map_viewer.visible
+
+
+## F9: opens or closes the map viewer (admins only). It shows every map and who is in it, and a click on a spot of
+## a map teleports there.
+func toggle_map_viewer() -> void:
+	if not admin:
+		return
+	if map_viewer != null and map_viewer.visible:
+		close_map_viewer()
+		return
+	if map_viewer == null:
+		map_viewer = MapViewer.create()
+		map_viewer.teleport_requested.connect(
+			func(map_id: int, x: int, y: int) -> void:
+				send(DevPackets.dev(DevPackets.WARP, { "map_id": map_id, "x": x, "y": y }))
+				close_map_viewer(),
+		)
+		map_viewer.close_requested.connect(close_map_viewer)
+		field.hud.add_dev_tools_window(map_viewer, close_map_viewer)
+		map_viewer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map_viewer.visible = true
+	map_viewer.show_current_map(field.map_id)
+	field.hud.raise_window(map_viewer)
+	_players_ask_ms = 0
+
+
+func close_map_viewer() -> void:
+	if map_viewer != null:
+		map_viewer.visible = false
+
+
+func _on_dev_players(message: Dictionary) -> void:
+	if map_viewer != null:
+		map_viewer.set_players(message.get("maps", { }))
 
 
 func toggle() -> void:
@@ -103,6 +144,11 @@ func toggle() -> void:
 		window.warp_requested.connect(
 			func(map_id: int) -> void:
 				send(DevPackets.dev(DevPackets.WARP, { "map_id": map_id })),
+		)
+		window.map_viewer_requested.connect(
+			func() -> void:
+				close()
+				toggle_map_viewer(),
 		)
 		window.talk_requested.connect(
 			func(npc_id: int) -> void:
@@ -367,6 +413,11 @@ func apply_hold(message: Dictionary) -> void:
 
 ## Every frame: the camera zoom and the debug readout.
 func process(elapsed_ms: int) -> void:
+	if map_viewer != null and map_viewer.visible:
+		_players_ask_ms -= elapsed_ms
+		if _players_ask_ms <= 0:
+			_players_ask_ms = PLAYERS_ASK_MS
+			send(DevPackets.dev(DevPackets.PLAYERS))
 	if _held_local or _held_id != 0:
 		_hold(elapsed_ms)
 	if vacuum:

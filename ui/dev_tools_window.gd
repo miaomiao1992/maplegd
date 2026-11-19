@@ -11,6 +11,7 @@ signal debug_info_toggled(on: bool)
 signal hitboxes_toggled(on: bool)
 signal zoom_changed(zoom: float)
 signal warp_requested(map_id: int)
+signal map_viewer_requested
 signal talk_requested(npc_id: int)
 signal spawn_requested(mob_id: int, count: int)
 signal item_requested(item_id: int, count: int, best: bool, drop: bool)
@@ -270,6 +271,7 @@ static func _build_world(tabs: Control) -> void:
 	_add_label(warp, "Teleport to a map")
 	_add_search(warp, "map", ["maps"], "Map name or id")
 	_add_button(warp, "warp", "Teleport")
+	_add_button(warp, "map_viewer", "Map Viewer (F9)")
 	_add_label(warp, "Talk to an NPC")
 	_add_search(warp, "npc", ["npcs"], "NPC name or id")
 	_add_button(warp, "talk", "Talk")
@@ -386,6 +388,7 @@ func _ready() -> void:
 			if search.call("Warp/map") >= 0:
 				warp_requested.emit(search.call("Warp/map")),
 	)
+	(tabs.get_node(^"Warp/map_viewer") as Button).pressed.connect(map_viewer_requested.emit)
 	(tabs.get_node(^"Warp/talk") as Button).pressed.connect(
 		func() -> void:
 			if search.call("Warp/npc") >= 0:
