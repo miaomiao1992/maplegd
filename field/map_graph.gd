@@ -2,9 +2,13 @@
 ## with what the viewer shows of it (its minimap picture, portals, NPCs and mob spawns), read from the maps as the
 ## game loads them (their scenes), and where each sits on the viewer's canvas. Loading every map takes seconds, so
 ## [method load_some] does it a slice at a time and the result is kept for the session.
-## [br]The layout follows the portals: a map reached through a portal on another's right side is placed to its
-## right with the two portals facing each other, pushed further out while it would cover a placed map. Maps no
-## portal leads to (other islands, instanced maps) start rows of their own below.
+## [br]The layout follows the portals in two steps. First each map is placed next to the first neighbor that reaches
+## it: one reached through a portal on another's right side goes to its right with the two portals facing each
+## other, pushed further out while it would cover a placed map. Then the whole network is relaxed ([method _relax]):
+## every link pulls its two portals toward a short gap, mostly along the line they are on and a little toward the
+## side its portal is on, while maps that touch push each other apart, so a map settles between all its neighbors
+## instead of next to one of them. Maps no portal leads to (other islands, instanced maps) start rows of their own
+## below.
 class_name MapGraph
 extends RefCounted
 
@@ -73,6 +77,13 @@ const LABEL_ROOM := Vector2(0, 34)
 const GAP: float = 70.0
 const PUSH_STEP: float = 40.0
 const TITLE_CHAR_WIDTH: float = 7.0
+## The relaxing ([method _relax]): how many rounds, how far a map moves toward its links' wish each round, how much
+## of a link's wish is "on my portal's side" rather than "wherever you are, but close", and the rounds of pushing
+## apart alone that end it.
+const RELAX_ROUNDS: int = 300
+const RELAX_STEP: float = 0.5
+const SIDE_BIAS: float = 0.3
+const SEPARATE_ROUNDS: int = 60
 const MAX_PUSHES: int = 400
 ## Rows of maps nothing leads to: the gap between them and the row's width.
 const ROW_GAP: float = 120.0
@@ -209,10 +220,11 @@ func layout() -> void:
 		var component: Array[MapNode] = []
 		root.position = Vector2.ZERO
 		_grow(root, neighbors, component)
+		_relax(component, neighbors)
 		# The whole network moves to its place in the rows.
-		var bounds: Rect2 = component[0].get_rect()
+		var bounds: Rect2 = _get_footprint(component[0])
 		for node: MapNode in component:
-			bounds = bounds.merge(node.get_rect())
+			bounds = bounds.merge(_get_footprint(node))
 		if row_at.x > 0.0 and row_at.x + bounds.size.x > ROW_WIDTH:
 			row_at = Vector2(0.0, row_at.y + row_height + ROW_GAP)
 			row_height = 0.0
@@ -275,6 +287,88 @@ func _grow(root: MapNode, neighbors: Dictionary[int, Array], component: Array[Ma
 			target.placed = true
 			component.append(target)
 			queue.append(target)
+
+
+## Settles [param component] (placed by [method _grow]) between all its links. Each round every link states where
+## it wants its two portals: [constant GAP] apart, [constant SIDE_BIAS] of the way toward the side its portal is on
+## and the rest along the line they are already on; a map moves [constant RELAX_STEP] of the way to the average of
+## its links' wishes, then maps that touch are pushed apart. Rounds of pushing apart alone end it, so no two maps
+## overlap.
+func _relax(component: Array[MapNode], neighbors: Dictionary[int, Array]) -> void:
+	if component.size() < 3:
+		return
+	var own_links: Array[Link] = []
+	for node: MapNode in component:
+		for link: Link in neighbors.get(node.id, []):
+			if link.from_map == node.id:
+				own_links.append(link)
+	var sides: Array[Vector2] = []
+	for link: Link in own_links:
+		sides.append(_get_side(link.from_at, nodes[link.from_map].size))
+	var moves: Dictionary[int, Vector2] = { }
+	var counts: Dictionary[int, int] = { }
+	for _relax_round: int in RELAX_ROUNDS:
+		for node: MapNode in component:
+			moves[node.id] = Vector2.ZERO
+			counts[node.id] = 0
+		for index: int in own_links.size():
+			var link: Link = own_links[index]
+			var from: MapNode = nodes[link.from_map]
+			var to: MapNode = nodes[link.to_map]
+			var apart: Vector2 = (to.position + link.to_at) - (from.position + link.from_at)
+			var along: Vector2 = apart.normalized() if apart.length_squared() > 1.0 else sides[index]
+			var wish: Vector2 = along.lerp(sides[index], SIDE_BIAS) * GAP
+			var error: Vector2 = apart - wish
+			moves[from.id] += error / 2.0
+			moves[to.id] -= error / 2.0
+			counts[from.id] += 1
+			counts[to.id] += 1
+		for node: MapNode in component:
+			if counts[node.id] > 0:
+				node.position += moves[node.id] / counts[node.id] * RELAX_STEP
+		_separate(component)
+	for _separate_round: int in SEPARATE_ROUNDS:
+		if not _separate(component):
+			break
+	for node: MapNode in component:
+		node.position = node.position.round()
+
+
+## Pushes apart the maps of [param component] whose footprints (with their room) touch, each pair along the way that
+## takes the smaller move, half each. Returns whether any did.
+static func _separate(component: Array[MapNode]) -> bool:
+	# A sweep along x: only maps whose spans overlap there are compared.
+	var order: Array[MapNode] = component.duplicate()
+	order.sort_custom(
+		func(a: MapNode, b: MapNode) -> bool:
+			return a.position.x < b.position.x,
+	)
+	var rects: Array[Rect2] = []
+	for node: MapNode in order:
+		rects.append(_get_footprint(node).grow_individual(GAP / 4.0, LABEL_ROOM.y, GAP / 4.0, LABEL_ROOM.y))
+	var moved: bool = false
+	for index: int in order.size():
+		var rect: Rect2 = rects[index]
+		for other_index: int in range(index + 1, order.size()):
+			var other: Rect2 = rects[other_index]
+			if other.position.x >= rect.end.x:
+				break
+			if not rect.intersects(other):
+				continue
+			var overlap_x: float = minf(rect.end.x, other.end.x) - maxf(rect.position.x, other.position.x)
+			var overlap_y: float = minf(rect.end.y, other.end.y) - maxf(rect.position.y, other.position.y)
+			var push := Vector2.ZERO
+			if overlap_x < overlap_y:
+				push.x = overlap_x / 2.0 * (1.0 if other.get_center().x >= rect.get_center().x else -1.0)
+			else:
+				push.y = overlap_y / 2.0 * (1.0 if other.get_center().y >= rect.get_center().y else -1.0)
+			order[index].position -= push
+			order[other_index].position += push
+			rects[index].position -= push
+			rects[other_index].position += push
+			rect = rects[index]
+			moved = true
+	return moved
 
 
 ## The side of a picture of [param size] that point [param at] is nearest to, as a unit step (right when it is in

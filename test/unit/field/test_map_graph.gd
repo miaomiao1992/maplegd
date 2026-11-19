@@ -1,7 +1,7 @@
 ## MapGraph (field/map_graph.gd): the dev tools' map network. A map's node from its data, the links its portals
-## make, and the layout: a neighbor sits on the side its portal is on with the two portals facing each other, a map
-## only a one-way portal leaves is still placed next to its target, nothing overlaps, and separate networks get
-## places of their own.
+## make, and the layout: a neighbor sits on the side its portal is on, close to it, a map only a one-way portal
+## leaves is still placed near its target, a map with several neighbors settles between them, nothing overlaps, and
+## separate networks get places of their own.
 extends "res://test/fixtures/cw_test.gd"
 
 const HENESYS: int = 10001000
@@ -61,10 +61,15 @@ func test_neighbors_sit_on_their_portals_sides() -> void:
 	var graph: MapGraph = MapGraph.from_nodes([a, b, c, d])
 	assert_true(graph.is_ready())
 	assert_eq(graph.links.size(), 5)
-	# B is to A's right, its west portal level with A's east portal across the gap.
-	assert_eq(b.to_canvas(Vector2(5, 30)), a.to_canvas(Vector2(195, 50)) + Vector2(MapGraph.GAP, 0))
-	assert_eq(c.to_canvas(Vector2(40, 4)), a.to_canvas(Vector2(100, 98)) + Vector2(0, MapGraph.GAP))
+	# B is to A's right and C below it, their portals a short way from A's.
+	var east: Vector2 = b.to_canvas(Vector2(5, 30)) - a.to_canvas(Vector2(195, 50))
+	assert_gt(east.x, 0.0, "B is on the east portal's side")
+	assert_lt(east.length(), MapGraph.GAP * 3.0)
+	var south: Vector2 = c.to_canvas(Vector2(40, 4)) - a.to_canvas(Vector2(100, 98))
+	assert_gt(south.y, 0.0, "C is below")
+	assert_lt(south.length(), MapGraph.GAP * 3.0)
 	assert_true(d.placed)
+	assert_lt((a.to_canvas(Vector2(195, 50)) - d.to_canvas(Vector2(55, 20))).length(), MapGraph.GAP * 6.0)
 	var nodes: Array[MapGraph.MapNode] = [a, b, c, d]
 	for first: MapGraph.MapNode in nodes:
 		for second: MapGraph.MapNode in nodes:
@@ -90,7 +95,27 @@ func test_a_crowded_side_pushes_further_out() -> void:
 	var c: MapGraph.MapNode = _node(3, Vector2(100, 100), [["west", Vector2(5, 50), 1, "east1"]])
 	MapGraph.from_nodes([a, b, c])
 	assert_false(b.get_rect().intersects(c.get_rect()))
-	assert_gt(c.position.x, b.position.x + b.size.x, "pushed further right")
+	assert_false(a.get_rect().intersects(b.get_rect()))
+	assert_false(a.get_rect().intersects(c.get_rect()))
+	# Both stay on the east side, one above the other instead of one far behind the other.
+	assert_gt(b.position.x, a.position.x + a.size.x)
+	assert_gt(c.position.x, a.position.x + a.size.x)
+
+
+## A map between two others ends up between them, not next to one and far from the other.
+func test_a_map_settles_between_its_neighbors() -> void:
+	var left: MapGraph.MapNode = _node(1, Vector2(100, 100), [["east", Vector2(95, 50), 2, "west"]])
+	var middle: MapGraph.MapNode = _node(
+		2,
+		Vector2(100, 100),
+		[["west", Vector2(5, 50), 1, "east"], ["east", Vector2(95, 50), 3, "west"]],
+	)
+	var right: MapGraph.MapNode = _node(3, Vector2(100, 100), [["west", Vector2(5, 50), 2, "east"]])
+	var graph: MapGraph = MapGraph.from_nodes([left, middle, right])
+	assert_lt(left.position.x, middle.position.x)
+	assert_lt(middle.position.x, right.position.x)
+	for link: MapGraph.Link in graph.links:
+		assert_lt((link.to_at - link.from_at).length(), MapGraph.GAP * 2.0, "a short link")
 
 
 func test_separate_networks_get_their_own_place() -> void:
