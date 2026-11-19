@@ -151,7 +151,8 @@ func get_npc_icon(npc_id: int) -> int:
 
 
 ## [param quest_ids] without the repeatable quests done before: they still start from their NPC's menu, but show no
-## bulb and stay out of the quest window's Available tab (by choice: e.g. Arwen's Glass Shoe).
+## bulb and stay out of the quest window's Available tab (by choice: e.g. Arwen's Glass Shoe, and the Community
+## Board's dailies and weeklies for a citizen of the highest grade).
 func get_shown_startable(quest_ids: Array) -> Array:
 	return quest_ids.filter(
 		func(quest_id: int) -> bool:
@@ -159,11 +160,24 @@ func get_shown_startable(quest_ids: Array) -> Array:
 	)
 
 
-## Whether [param quest_id] repeats and was completed before (not a pool quest: the citizenship dailies are picked
-## anew each day and keep showing).
+## Whether [param quest_id] repeats and was completed before. A pool quest doesn't count (the citizenship dailies
+## and weeklies are picked anew each period and keep showing), until the character holds the highest grade in the
+## quest's town: its contribution then counts for nothing, so one done before is left to the Community Board's menu
+## (by choice).
 func is_repeat_done(quest_id: int) -> bool:
+	if records.get_state(quest_id) != QuestRecords.State.COMPLETED:
+		return false
+	return RecurringQuests.get_group(quest_id).is_empty() or _is_citizenship_maxed(quest_id)
+
+
+## Whether [param quest_id] is a citizenship quest of the town where the character holds the highest grade
+## ([member context] is the caller's, refreshed).
+func _is_citizenship_maxed(quest_id: int) -> bool:
+	var quest: QuestData = Assets.quest(quest_id)
 	return (
-		records.get_state(quest_id) == QuestRecords.State.COMPLETED and RecurringQuests.get_group(quest_id).is_empty()
+		quest != null and quest.start_check.has("citizenshipTown")
+		and int(quest.start_check["citizenshipTown"]) == context.citizenship_town
+		and context.citizenship_grade >= Citizenship.MAX_GRADE
 	)
 
 

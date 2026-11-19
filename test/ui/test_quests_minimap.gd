@@ -138,3 +138,30 @@ func test_a_repeat_done_before_shows_no_bulb() -> void:
 	var window: QuestWindow = QuestWindow.create(quests)
 	await UiFixtures.show(self, window)
 	assert_false(window.call(&"_is_startable", Assets.quest(10200)), "not in Available")
+
+
+## The Community Board's (NPC 235) weekly Donating to Henesys (506019, a pool quest) keeps showing however often it
+## was done, until the character holds Henesys' highest grade: then one done before shows no bulb and isn't in the
+## Available tab, though the board's menu still offers it (by choice). One never done still shows.
+func test_a_maxed_citizen_sees_no_done_community_board_quest() -> void:
+	var quests: ClientQuests = _make_quests()
+	quests.context.now = 2_000_000_000
+	quests.context.citizenship_town = 1
+	quests.context.citizenship_grade = Citizenship.MAX_GRADE - 1
+	quests.records.ex[510002] = QuestRecords.format_ex({ "q1_w": "506019" })
+	quests.records.apply(506019, QuestRecords.State.COMPLETED, 1_000_000_000)
+	assert_has(quests.get_shown_startable([506019]), 506019, "below the highest grade it keeps showing")
+	quests.context.citizenship_grade = Citizenship.MAX_GRADE
+	assert_has(quests.get_npc_lists(235)[ClientQuests.Kind.STARTABLE], 506019, "the board's menu still offers it")
+	assert_does_not_have(quests.get_shown_startable([506019]), 506019)
+	assert_eq(quests.get_npc_icon(235), -1, "no bulb over the board")
+	var window: QuestWindow = QuestWindow.create(quests)
+	await UiFixtures.show(self, window)
+	assert_false(window.call(&"_is_startable", Assets.quest(506019)), "not in Available")
+	# Another town's grade doesn't count, and a quest never done still shows.
+	quests.context.citizenship_town = 2
+	assert_false(quests.is_repeat_done(506019))
+	var fresh: ClientQuests = _make_quests()
+	fresh.context.citizenship_town = 1
+	fresh.context.citizenship_grade = Citizenship.MAX_GRADE
+	assert_has(fresh.get_shown_startable([506019]), 506019, "never done: it shows")
