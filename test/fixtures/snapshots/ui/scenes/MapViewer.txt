@@ -6,4 +6,4 @@
 1340,6 18x31 button 'X' boxed enabled
 8,10 0x0 text 'Map Viewer (Shift+F8)' FontFile Open Sans SemiBold 16 #ffffff halign 0
 573,10 0x0 text '100%' FontFile Open Sans SemiBold 16 #ffffff halign 2
-619,10 0x0 text 'Loading maps 5 / 340' FontFile Open Sans SemiBold 16 #bfbfbf halign 0"
+619,10 0x0 text 'Drag to move, wheel to zoom, click a spot on a map to teleport there.' FontFile Open Sans SemiBold 16 #bfbfbf halign 0"

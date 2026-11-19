@@ -52,6 +52,7 @@ var _players: Dictionary = { }
 var _npc_names: Dictionary[int, String] = { }
 var _mob_names: Dictionary[int, String] = { }
 var _built: bool = false
+var _opened: bool = false
 var _pan := Vector2.ZERO
 var _zoom: float = 1.0
 var _pressed: bool = false
@@ -77,7 +78,12 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _built or not visible:
 		return
-	if graph.load_some(LOAD_BUDGET_MS):
+	if graph.is_ready():
+		_build()
+	elif not _opened:
+		# Loading every map starts when the viewer is opened ([method show_current_map]), not when it is made.
+		return
+	elif graph.load_some(LOAD_BUDGET_MS):
 		_build()
 	else:
 		(get_node(STATUS) as Label).text = LOADING % [graph.get_loaded(), graph.get_total()]
@@ -88,6 +94,7 @@ func show_current_map(map_id: int, at := Vector2.ZERO) -> void:
 	var old: MapViewerBox = _boxes.get(current_map)
 	current_map = Assets.get_map_template(map_id)
 	current_at = at
+	_opened = true
 	if old != null:
 		old.set_look(MapViewerBox.Look.PLAIN)
 	if _boxes.has(current_map):
