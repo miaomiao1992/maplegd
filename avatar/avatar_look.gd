@@ -1,5 +1,6 @@
 ## A character's look as the client and the server share it: [code][category, item id][/code] pairs, the body and
-## head first (characters.md), and the worn rings' styles (decomp/spec/social.md "Balloon styles").
+## head first (characters.md), and the worn rings' styles (decomp/spec/social.md "Balloon styles"). A look sent to
+## other clients may end with the character's Effects Settings ([method EffectOptions.put_in_look]; avatar.md 33a).
 class_name AvatarLook
 extends RefCounted
 

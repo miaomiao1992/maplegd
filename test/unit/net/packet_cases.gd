@@ -291,6 +291,8 @@ static func get_field_cases() -> Dictionary:
 		"user_move": [build("user_move", [path]), Packet.USER_MOVE],
 		"user_moved": [build("user_moved", [2, path]), Packet.USER_MOVED],
 		"user_look": [build("user_look", [2, [["", 2000], ["Weapon", 1302000]], { "chat": 1112100 }]), Packet.USER_LOOK],
+		"effect_options_change": [build("effect_options_change", [[1, 0, 1, 1, 0]]), Packet.EFFECT_OPTIONS_CHANGE],
+		"effect_options": [build("effect_options", [2, [1, 0, 1, 1, 0]]), Packet.EFFECT_OPTIONS],
 		"user_chair": [build("user_chair", [2, -1, 3010000]), Packet.USER_CHAIR],
 		"emotion": [build("emotion", [3, -1]), Packet.EMOTION],
 		"user_emotion": [build("user_emotion", [2, 3, 5000]), Packet.USER_EMOTION],

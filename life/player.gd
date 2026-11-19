@@ -102,6 +102,8 @@ var weapon: AvatarPartData
 var shield: AvatarPartData
 ## True when the character holds no weapon (and attacks with [constant Avatar.BAREHANDS]).
 var barehanded: bool = false
+## The character's Effects Settings ([EffectOptions] bits; the field reads them from QuestEx 90013, avatar.md 33a).
+var effect_options: int = EffectOptions.ALL_ON
 ## The range the last basic attack tested, and when it started (for the debug overlay).
 var last_attack_area := Rect2i()
 var last_attack_ms: int = -1
@@ -294,6 +296,13 @@ func check_mob_touch(mobs: Array[Mob]) -> void:
 ## Takes a mob attack that landed ([method PlayerHits.take_mob_attack]).
 func take_mob_attack(mob: Mob, hit: MobAttacks.Hit) -> bool:
 	return hits.take_mob_attack(mob, hit)
+
+
+## Takes the character's Effects Settings [param options] ([EffectOptions] bits) and redraws the avatar with them.
+func set_effect_options(options: int) -> void:
+	effect_options = options
+	if avatar != null:
+		avatar.set_effect_options(options)
 
 
 ## Takes [param appearance] over the look's body, head, face and hair ([method PlayerLook.set_appearance]).

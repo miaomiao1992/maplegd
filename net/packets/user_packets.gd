@@ -87,7 +87,19 @@ static func user_chair(character_id: int, seat_id: int, chair_id: int) -> Dictio
 	return { "op": Packet.USER_CHAIR, "character_id": character_id, "seat_id": seat_id, "chair_id": chair_id }
 
 
-## [param look]: [category, item id] pairs (body, head, face, hair, then the worn items).
+## [param look]: [category, item id] pairs (body, head, face, hair, then the worn items), ending with the character's
+## Effects Settings unless all are on ([method EffectOptions.put_in_look]).
 ## [param rings]: the worn Chat / Label Rings' styles ([method ServerCharacter.get_ring_values]).
 static func user_look(character_id: int, look: Array, rings: Dictionary = { }) -> Dictionary:
 	return { "op": Packet.USER_LOOK, "character_id": character_id, "look": look, "rings": rings }
+
+
+## The Effects Settings window's request: the character's five flags as 0 / 1 [param flags]
+## ([method EffectOptions.to_values]).
+static func effect_options_change(flags: Array) -> Dictionary:
+	return { "op": Packet.EFFECT_OPTIONS_CHANGE, "flags": flags }
+
+
+## Character [param character_id]'s Effects Settings, as 0 / 1 [param flags].
+static func effect_options(character_id: int, flags: Array) -> Dictionary:
+	return { "op": Packet.EFFECT_OPTIONS, "character_id": character_id, "flags": flags }

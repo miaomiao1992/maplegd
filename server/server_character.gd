@@ -161,9 +161,16 @@ static func from_data(character_id: int, data: Dictionary) -> ServerCharacter:
 
 
 ## What other players see of the character: its body, head, face and hair, then the worn items (a cash cover
-## replacing the normal item in its slot), as [category, item id] pairs.
+## replacing the normal item in its slot), as [category, item id] pairs, and its Effects Settings
+## ([method EffectOptions.put_in_look]).
 func get_look() -> Array:
-	return AvatarLook.build(appearance, inventory.tabs)
+	return EffectOptions.put_in_look(AvatarLook.build(appearance, inventory.tabs), get_effect_options())
+
+
+## The character's Effects Settings ([EffectOptions] bits; avatar.md 33a), kept in QuestEx 90013 as in CW (so they
+## are saved with the quest records) and all on without the record.
+func get_effect_options() -> int:
+	return EffectOptions.from_record(str(quests.ex.get(EffectOptions.RECORD, "")))
 
 
 ## The enter message's character block for the others in the map.

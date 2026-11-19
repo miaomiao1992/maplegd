@@ -74,6 +74,7 @@ const WINDOW_SCRIPTS: Dictionary = {
 	"BeautyResultDialog": "res://ui/beauty_result_dialog.gd",
 	"BeautyPreviewDialog": "res://ui/beauty_result_dialog.gd",
 	"BeautyAlbumWindow": "res://ui/beauty_album_window.gd",
+	"EffectSettingsWindow": "res://ui/effect_settings_window.gd",
 	"VisitNeighborsWindow": "res://ui/visit_neighbors_window.gd",
 	"HousePasswordDialog": "res://ui/house_password_dialog.gd",
 	"HousePasswordSetDialog": "res://ui/house_password_dialog.gd",

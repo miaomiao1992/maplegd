@@ -1,0 +1,17 @@
+"0,0 229x255 texture res://assets_cw/ui/Equipment.png@1,384,229x255
+210,7 12x12 texture_button res://assets_cw/ui/Equipment.png@546,895,12x12 enabled
+9,29 0x0 text 'WEAPON' arial_12_bold.fnt 12 #000000
+33,48 0x0 text 'Default Effects' arial_12.fnt 12 #ffffff
+177,50 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+37,73 0x0 text 'Jump Effects' arial_12.fnt 12 #ffffff
+177,75 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+32,98 0x0 text 'Special Effects' arial_12.fnt 12 #ffffff
+177,100 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+63,132 0x0 text 'Hat' arial_12.fnt 12 #ffffff
+177,134 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+57,158 0x0 text 'Cape' arial_12.fnt 12 #ffffff
+177,159 12x12 texture res://assets_cw/ui/Basic.png@415,418,12x12
+10,182 0x0 text 'Certain decoration items might not have' arial_11.fnt 11 runs #000000
+10,196 0x0 text 'the effects above applied to them.' arial_11.fnt 11 runs #000000
+88,229 65x19 texture_button res://assets_cw/ui/Equipment.png@677,788,65x19 enabled
+157,229 65x19 texture_button res://assets_cw/ui/Equipment.png@315,817,65x19 enabled"

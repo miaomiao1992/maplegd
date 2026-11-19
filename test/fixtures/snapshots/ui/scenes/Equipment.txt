@@ -1,10 +1,10 @@
-"size 175x289
-0,0 175x289 texture res://assets_cw/ui/Equipment.png@358,1,175x289
-156,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
-5,23 33x19 texture res://assets_cw/ui/Equipment.png@114,671,33x19
+"size 174x308
+0,0 174x308 texture res://assets_cw/ui/Equipment.png@358,1,174x308
+155,6 12x12 texture_button res://assets_cw/ui/Basic.png@323,433,12x12 enabled
+5,23 33x19 texture res://assets_cw/ui/Equipment.png@625,817,33x19
 5,23 33x19 texture_button <none> enabled on
 38,23 33x19 texture_button <none> enabled off
 71,23 40x19 texture_button <none> enabled off
-38,24 33x18 texture res://assets_cw/ui/Equipment.png@261,671,33x18
-71,24 40x18 texture res://assets_cw/ui/Equipment.png@184,671,40x18
-4,45 169x222 texture res://assets_cw/ui/Equipment.png@1,384,169x222"
+38,24 33x18 texture res://assets_cw/ui/Equipment.png@36,839,33x18
+71,24 40x18 texture res://assets_cw/ui/Equipment.png@695,817,40x18
+3,45 168x221 texture res://assets_cw/ui/Equipment.png@232,384,168x221"

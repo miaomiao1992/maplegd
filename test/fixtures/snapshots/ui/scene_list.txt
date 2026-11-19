@@ -22,6 +22,7 @@ CrateUseDialog
 DefaultKeySetting
 DevTools
 EditHomeBalloon
+EffectSettingsWindow
 Equipment
 FieldTimer
 HomeDecorationWindow

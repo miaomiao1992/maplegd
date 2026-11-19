@@ -173,6 +173,8 @@ var mail_client: MailClient
 var crafting_client: CraftingClient
 ## The Beauty Album.
 var beauty_album_client: BeautyAlbumClient
+## Effects Settings (the window, every character's effect flags).
+var effect_options_client: EffectOptionsClient
 ## Housing (the house you're in, its furniture, Visit Neighbors, edit mode).
 var housing_client: HousingClient
 var pet_client: PetClient
@@ -862,6 +864,7 @@ func _add_hud() -> void:
 		report_client,
 		crafting_client,
 		beauty_album_client,
+		effect_options_client,
 		housing_client,
 		pet_client,
 		mail_client,
@@ -889,6 +892,7 @@ func _make_clients() -> void:
 	mail_client = MailClient.new(self)
 	crafting_client = CraftingClient.new(self)
 	beauty_album_client = BeautyAlbumClient.new(self)
+	effect_options_client = EffectOptionsClient.new(self)
 	housing_client = HousingClient.new(self)
 	pet_client = PetClient.new(self)
 	cash_shop_client = CashShopClient.new(self)
@@ -1037,6 +1041,7 @@ func _register_handlers() -> void:
 	report_client.register(router)
 	crafting_client.register(router)
 	beauty_album_client.register(router)
+	effect_options_client.register(router)
 	housing_client.register(router)
 	pet_client.register(router)
 	mail_client.register(router)
@@ -1321,6 +1326,8 @@ func _spawn_player() -> void:
 	if player_stats == null:
 		player_stats = CharacterStats.new()
 	player.stats = player_stats
+	# Each map's new character keeps its Effects Settings, read from their QuestEx record (avatar.md 33a).
+	player.effect_options = EffectOptions.from_record(str(quests.records.ex.get(EffectOptions.RECORD, "")))
 	hud.character_stats = player_stats
 	var options := GameOptions.get_options()
 	if options.character_name != player_stats.character_name:

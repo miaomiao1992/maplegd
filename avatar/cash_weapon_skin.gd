@@ -9,6 +9,9 @@ extends RefCounted
 const FAMILY: int = 170
 ## A cash weapon with this info draws only its own weapon type folders.
 const EXCEPT_LINK_KEY: String = "exceptLinkCashWeaponData"
+## A frame piece whose name starts with this is an effect piece (avatar.md 33a), switched by the character's Effects
+## Settings; the weapon pieces ("weapon", "weaponL", …) always draw.
+const EFFECT_PIECE_PREFIX: String = "effect"
 
 
 ## Whether [param item_id] is a cash weapon: drawn over the worn weapon, never a weapon of its own.
@@ -27,6 +30,18 @@ static func get_weapon_type(weapon_id: int) -> int:
 ## Whether [param skin] never takes a linked folder.
 static func is_link_excepted(skin: AvatarPartData) -> bool:
 	return int(skin.info.get(EXCEPT_LINK_KEY, 0)) != 0
+
+
+## Whether frame piece [param piece_name] of a cash weapon is an effect piece.
+static func is_effect_piece(piece_name: StringName) -> bool:
+	return String(piece_name).begins_with(EFFECT_PIECE_PREFIX)
+
+
+## Whether a character with Effects Settings [param options] ([EffectOptions]) draws a cash weapon's effect pieces
+## (avatar.md 33a; CActionMan::LoadPartAction): Jump Effects decides for a [param jumping] frame (the action is jump,
+## or the piece comes from the jump action), Default Effects for every other.
+static func shows_effect_pieces(options: int, jumping: bool) -> bool:
+	return EffectOptions.is_on(options, EffectOptions.Flag.WP_JUMP if jumping else EffectOptions.Flag.WP_NORMAL)
 
 
 ## The frames [param skin] draws for [param action] over a weapon of type [param weapon_type]; empty when it draws

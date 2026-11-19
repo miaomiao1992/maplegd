@@ -333,6 +333,11 @@ const POSITION_TELEPORT: int = CLONE_OP_BASE + 182
 ## "victim_id". The answer is [constant MOB_DAMAGED] with the friendly mob's HP
 ## ([method MobPackets.friendly_mob_damaged]).
 const MOB_HIT_BY_MOB: int = CLONE_OP_BASE + 183
+## Effects Settings (avatar.md 33a; CW send 726 / receive 629; [EffectOptions]): the character's request ("flags":
+## five 0 / 1 values) and a character's flags for everyone who sees it ("character_id", "flags"). The sender always
+## gets the answer, also to a refused request (then with its unchanged flags): it ends its exclusive request.
+const EFFECT_OPTIONS_CHANGE: int = CLONE_OP_BASE + 190
+const EFFECT_OPTIONS: int = CLONE_OP_BASE + 191
 ## Buddies and the blacklist (social.md "Buddy list"; [ServerBuddies], [BuddyPackets]): the request ("action" and its
 ## fields), the list ("capacity", "groups", "entries" [{"id", "name", "group", "memo", "requested", "job", "level",
 ## "channel"}], "invisible", "blacklist" [{"name", "memo"}]), a result line ("result", "name"), an incoming request

@@ -58,6 +58,7 @@ func dress() -> void:
 	var avatar: Avatar = _player.avatar
 	avatar.dyes = Avatar.get_look_dyes(look)
 	avatar.mixes = found_mixes
+	avatar.effect_options = _player.effect_options
 	avatar.set_parts(avatar_parts, Assets.avatar_layers())
 
 

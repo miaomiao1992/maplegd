@@ -404,6 +404,11 @@ func show_beauty_album(window: BeautyAlbumWindow) -> void:
 	windows.show_beauty_album(window)
 
 
+## Shows the Effects Settings window left of the Equipment window ([method HudWindows.show_effect_settings]).
+func show_effect_settings(window: EffectSettingsWindow, close: Callable) -> void:
+	windows.show_effect_settings(window, close)
+
+
 ## Opens the buddy add dialog, with [param name_text] filled in (the user menu's Friend).
 func open_buddy_add(name_text: String = "") -> void:
 	windows.open_buddy_add(name_text)

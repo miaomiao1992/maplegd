@@ -90,6 +90,8 @@ const DEFAULT_PANTS: int = 1060000
 ## With the weapon slot empty the character holds this pseudo-weapon: barehands, type 39, stabbing with stabO1 /
 ## stabO2 (avatar.md 32; combat.md 1.6).
 const BAREHANDS: int = 1392000
+## The action whose cash weapon effect pieces the Jump Effects setting switches (action 29; avatar.md 33a).
+const JUMP_ACTION: StringName = &"jump"
 
 ## Body first, then head; face, hair and equipment in any order.
 var parts: Array[AvatarPartData] = []
@@ -120,6 +122,10 @@ var _face: AvatarPartData
 var _weapon_skin: AvatarPartData
 ## The type code of the weapon under [member _weapon_skin] (0 without a weapon).
 var _skinned_weapon_type: int = 0
+## The character's Effects Settings ([EffectOptions] bits; avatar.md 33a): what they turn off isn't drawn. Of the
+## listed effects only a cash weapon's effect pieces are drawn at all (no ItemEff effects, info/effect trails or
+## weapon particles yet), so the Special Effects, Hat and Cape flags are carried and hide nothing.
+var effect_options: int = EffectOptions.ALL_ON
 ## True while a one-time action (an attack) plays; move actions don't replace it until it ends.
 var _playing_once: bool = false
 ## Walking frames last 100 × delay / this (Classic World: the speed stat + 20, at least 70; 100 leaves them
@@ -160,12 +166,15 @@ func get_height() -> int:
 
 
 ## Puts on [param look] ([category, item id] pairs) with the parts it implies ([method implicit_parts], as [Player]
-## dresses).
+## dresses) and takes the Effects Settings it carries ([method EffectOptions.get_from_look]).
 func wear(look: Array) -> void:
 	var worn: Array = look + implicit_parts(look)
 	var worn_parts: Array[AvatarPartData] = []
 	mixes = { }
+	effect_options = EffectOptions.get_from_look(look)
 	for entry: Array in worn:
+		if EffectOptions.is_look_entry(entry):
+			continue
 		var part: AvatarPartData = resolve_part(entry[0], int(entry[1]), mixes)
 		if part != null:
 			worn_parts.append(part)
@@ -236,6 +245,13 @@ func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) ->
 			stand_action = _body_action("stand%d" % int(part.info.get("stand", 1)), stand_action)
 			walk_action = _body_action("walk%d" % int(part.info.get("walk", 1)), walk_action)
 	_rebuild()
+
+
+## Takes the character's Effects Settings [param options] ([EffectOptions] bits) and redraws when they changed.
+func set_effect_options(options: int) -> void:
+	if options != effect_options:
+		effect_options = options
+		_rebuild()
 
 
 ## Draws [param new_morph] instead of the parts (null to show the character again), fading in when [param fade].
@@ -461,8 +477,19 @@ func _rebuild() -> void:
 			var mix_frame: AvatarFrameData = _frame_of(mixes[part.id][0], shown_action, shown_index)
 			for mix_sprite: AvatarSpriteData in (mix_frame.sprites if mix_frame != null else []):
 				mix_sprites[[mix_sprite.part_name, mix_sprite.layer]] = mix_sprite
+		# A cash weapon's effect pieces follow the Effects Settings; a frame is a jump frame when the action is jump
+		# or its pieces come from the jump action (avatar.md 33a).
+		var hide_effect_pieces: bool = (
+			part == _weapon_skin
+			and not CashWeaponSkin.shows_effect_pieces(
+				effect_options,
+				action == JUMP_ACTION or shown_action == JUMP_ACTION,
+			)
+		)
 		for sprite: AvatarSpriteData in sprites:
 			if sprite.part_name in EAR_SPRITES and (sprite.part_name != ear or hide_ears):
+				continue
+			if hide_effect_pieces and CashWeaponSkin.is_effect_piece(sprite.part_name):
 				continue
 			if sprite.layer == BELOW_CAP_LAYER and cap == null:
 				continue

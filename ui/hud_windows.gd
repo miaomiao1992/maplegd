@@ -7,6 +7,8 @@ extends RefCounted
 ## The user list's first spot (ui.md 11: id 7's default table entry, M).
 const USER_LIST_POSITION := Vector2(240, 240)
 const BEAUTY_ALBUM_MARGIN := Vector2(2, 0)
+## The Effects Settings window's right edge lies this far over the Equipment window's left edge (ui-windows.md 13a).
+const EFFECT_SETTINGS_OVERLAP: float = 2.0
 ## StringPool 170.
 const NOT_ON_WORLD_MAP: String = "This location can not be seen on the world map."
 
@@ -337,6 +339,31 @@ func _close_beauty_album() -> void:
 	for child: Node in equipment_window.get_children():
 		if child is BeautyAlbumWindow:
 			(child as BeautyAlbumWindow).close_requested.emit()
+
+
+## Shows the Effects Settings window (ui-windows.md 13a) left of the Equipment window, at its top: x = Equipment x −
+## its width + 2; when that is left of the screen's edge the Equipment window moves right by the overflow. It is part
+## of the Equipment window (it moves with it, and closes with it: M), and Esc closes it first ([param close]).
+func show_effect_settings(window: EffectSettingsWindow, close: Callable) -> void:
+	if equipment_window == null:
+		show_room(window)
+		return
+	var left: float = window.size.x - EFFECT_SETTINGS_OVERLAP
+	equipment_window.position.x = maxf(equipment_window.position.x, left)
+	equipment_window.add_child(window)
+	window.position = Vector2(-left, 0.0)
+	_hud.escape_stack.push(window, close)
+	if not equipment_window.visibility_changed.is_connected(_close_effect_settings):
+		equipment_window.visibility_changed.connect(_close_effect_settings)
+
+
+## Closes the Effects Settings window when the Equipment window it belongs to closes.
+func _close_effect_settings() -> void:
+	if equipment_window.visible:
+		return
+	for child: Node in equipment_window.get_children():
+		if child is EffectSettingsWindow:
+			(child as EffectSettingsWindow).close_requested.emit()
 
 
 ## Opens the buddy add dialog, with [param name_text] filled in (the user menu's Friend).

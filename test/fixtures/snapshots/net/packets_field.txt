@@ -89,6 +89,15 @@
 "x": 10,
 "y": 20
 }, 100002],
+"effect_options": [{
+"character_id": 2,
+"flags": [1, 0, 1, 1, 0],
+"op": 100191
+}, 100191],
+"effect_options_change": [{
+"flags": [1, 0, 1, 1, 0],
+"op": 100190
+}, 100190],
 "emotion": [{
 "duration_ms": -1,
 "expression": 3,

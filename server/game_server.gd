@@ -950,6 +950,8 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 			ServerScriptItems.use(self, session, message)
 		Packet.EFFECT_ITEM_USE:
 			ServerEffectItems.use(session, message)
+		Packet.EFFECT_OPTIONS_CHANGE:
+			ServerEffectOptions.change(session, message)
 		Packet.PORTABLE_STORAGE:
 			ServerStorage.open_portable(session, int(message.get("slot", 0)))
 		Packet.WHISPER:

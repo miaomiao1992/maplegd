@@ -1,11 +1,13 @@
 ## The equipment window (window 1; decomp/spec/ui-drawing.md "Equipment", ui-windows.md 9-13; UI/Equipment.img), on
-## its scene (res://ui/<client>/Equipment.tscn): "backgrnd" (175 × 289, the frame, title and outline baked in),
-## the Equip / Deco / Beauty tabs at x 5 / 38 / 71 (selected at y 23, the others at y 24), and the child area at
-## (4, 45), 167 × 227 and clipped, showing the tab's background with its labeled slot boxes baked in. Equip and Deco
+## its scene (res://ui/<client>/Equipment.tscn): "backgrnd" (174 × 308 since CW v2.0.0, the frame, title and outline
+## baked in), the Equip / Deco / Beauty tabs at x 5 / 38 / 71 (selected at y 23, the others at y 24), and the child
+## area from childwnd_lt (3, 45) to childwnd_rb (171, 272), clipped, showing the tab's background with its labeled
+## slot boxes baked in. The bottom strip has "button:effects" (EFFECTS, at (6, 286)) on the Deco tab only: it opens
+## the Effects Settings window ([EffectSettingsWindow]; ui-windows.md 13a). Equip and Deco
 ## place a 33 × 33 slot at each "slots" vector: the worn item's shadow and icon, no count, and "canvas:wearDisabled"
 ## over it while it can't be worn (an empty shield slot under a two-handed weapon, the pants slot under an overall).
 ## Beauty shows its three fixed sample pictures and the Beauty Album button (the album isn't built). There is no
-## avatar preview. Opens centered, dragged by its top 25 rows, closed by Basic's BtClose at (156, 6).
+## avatar preview. Opens centered, dragged by its top 25 rows, closed by Basic's BtClose at (w − 19, 6).
 ##
 ## A double-click on a worn item takes it off into the lowest empty slot of its inventory tab (nothing when it's
 ## full). A click picks it up; a click on an inventory slot then takes it off there ([method take_held]). An
@@ -17,6 +19,8 @@ signal close_requested
 ## The Beauty tab's Beauty Album button, and leaving the Beauty tab (it closes the album).
 signal beauty_album_wanted
 signal beauty_tab_left
+## The Deco tab's EFFECTS button.
+signal effects_wanted
 ## Move a worn item (an Equip / Deco position) into inventory slot [param destination].
 signal move_requested(tab: int, source: int, destination: int)
 ## An inventory item was put on a slot: equip inventory [param tab] slot [param slot] at [param destination].
@@ -28,13 +32,13 @@ signal pet_potion_set(kind: int, item_id: int)
 signal notice_wanted(text: String)
 
 const UI_NAME: String = "Equipment"
-const SHOWN: Array[String] = ["backgrnd"]
+const SHOWN: Array[String] = ["backgrnd", "button_effects"]
 const CHILD: NodePath = ^"Child"
 const TABS: NodePath = ^"Tabs"
 const CLOSE: NodePath = ^"Close"
 const HELD: NodePath = ^"Held"
-const CHILD_AT := Vector2(4, 45)
-const CHILD_SIZE := Vector2(167, 227)
+const CHILD_AT := Vector2(3, 45)
+const CHILD_SIZE := Vector2(168, 227)
 const TAB_X: Array[float] = [5.0, 38.0, 71.0]
 const TAB_BOTTOM: float = 42.0
 const TAB_PIECES: String = "tab:mainTab"
@@ -43,6 +47,12 @@ const PAGES: Array[String] = ["equip", "cash", "beauty"]
 const BEAUTY_LAYERS: Array[String] = ["beauty/slots/layer:hair", "beauty/slots/layer:face", "beauty/slots/layer:skin"]
 const BEAUTY_ALBUM_BUTTON: String = "beauty/button:beautyAlbum"
 const BEAUTY_TAB: int = 2
+const DECO_TAB: int = 1
+## The EFFECTS button ("button:effects", placed by the image at (6, 286)).
+const EFFECTS_BUTTON: NodePath = ^"button_effects"
+## Off the Deco tab the EFFECTS button is hidden (true) rather than shown disabled (false). The client calls the
+## button's show-or-enable slot with "tab == Deco"; hidden is the build note's reading (ui-windows.md 13a, M).
+const EFFECTS_BUTTON_HIDDEN_OFF_DECO: bool = true
 const WEAR_DISABLED: String = "%s/canvas:wearDisabled"
 const SLOT_SIZE := Vector2(33, 33)
 ## The Beauty slots' hover areas ("beauty/slots/vector:<name>", 33 × 33) and the look part each names.
@@ -62,7 +72,9 @@ const PET_POTION_REFUSED: Array[String] = [
 ]
 const BASIC_UI: String = "Basic"
 const CLOSE_BUTTON: String = "BtClose"
-const CLOSE_AT := Vector2(156, 6)
+## The close button's place: (w − 19, 6) (ui-drawing.md "Equipment").
+const CLOSE_FROM_RIGHT: float = 19.0
+const CLOSE_TOP: float = 6.0
 const DRAG_HEIGHT: float = 25.0
 const ITEM_UI: String = "Item"
 const SHADOW: String = "canvas:shadow"
@@ -231,7 +243,7 @@ func build_extras() -> void:
 	if basic != null:
 		var close: TextureButton = UiSceneBuilder.make_state_button(basic, CLOSE_BUTTON)
 		close.name = String(CLOSE)
-		close.position = CLOSE_AT
+		close.position = Vector2(size.x - CLOSE_FROM_RIGHT, CLOSE_TOP)
 		add_child(close)
 	var held := Control.new()
 	held.name = String(HELD)
@@ -258,6 +270,9 @@ func _ready() -> void:
 			func() -> void:
 				beauty_album_wanted.emit(),
 		)
+	var effects: TextureButton = get_node_or_null(EFFECTS_BUTTON) as TextureButton
+	if effects != null:
+		effects.pressed.connect(effects_wanted.emit)
 	var close: TextureButton = get_node_or_null(CLOSE) as TextureButton
 	if close != null:
 		close.pressed.connect(close_requested.emit)
@@ -287,6 +302,10 @@ func refresh() -> void:
 		return
 	for tab: UiTab in get_node(TABS).get_children():
 		tab.show_selected(tab.index == current_tab)
+	var effects: TextureButton = get_node_or_null(EFFECTS_BUTTON) as TextureButton
+	if effects != null:
+		effects.visible = current_tab == DECO_TAB or not EFFECTS_BUTTON_HIDDEN_OFF_DECO
+		effects.disabled = current_tab != DECO_TAB
 	var equip_tab: Dictionary = inventory.get(ItemData.Tab.EQUIP, { })
 	for page: Node in get_node(CHILD).get_children():
 		var page_tab: int = page.get_index()
