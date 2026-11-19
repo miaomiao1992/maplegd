@@ -4,7 +4,8 @@
 ## the active preset's bindings of the character's quick-slot keys: in 2-row mode slots 0-7 at
 ## (65 + 35(i % 4), 41 + 34(i / 4)) on "layer:backgrnd"; in 3-row mode (the Quick Slot Keys dialog's option) slots
 ## 0-11 on "layer:3row_background", data row r drawn at visual row (r + 1) % 3 (so slots 8-11 are on top, at y 7).
-## Each key's label ("key/<code>", the right-hand keys reusing the left-hand labels) is at the slot + (2, 2). An item
+## Each key's label ("key/<code>", the right-hand keys reusing the left-hand labels) is at the slot + (2, 2), drawn
+## by the slot over its icon and count and under its cooldown ([member KeySlot.key_label]). An item
 ## the inventory has none of is grayed, a skill the character can't use shows its disabled icon. It is shown by
 ## default; the Quick Slot function, the bar's QuickSlot button (show) and QuickSlotD button (hide) slide it in and
 ## out over "hideAnimDuration" (200 ms; assumed: down behind the bar), a toggle mid-slide being ignored.
@@ -30,7 +31,6 @@ const SHOWN: Array[String] = ["layer_backgrnd", "layer_3row_background"]
 const TWO_ROWS_BACKGROUND: NodePath = ^"layer_backgrnd"
 const THREE_ROWS_BACKGROUND: NodePath = ^"layer_3row_background"
 const SLOTS: NodePath = ^"Slots"
-const LABELS: NodePath = ^"Labels"
 const OFFSET: String = "vector:offset"
 const SECOND_ROW_OFFSET: String = "2ndRowOffset"
 const HIDE_DURATION: String = "hideAnimDuration"
@@ -39,7 +39,6 @@ const SLOT_PITCH := Vector2(35, 34)
 const COLUMNS: int = 4
 const TWO_ROW_SLOTS: int = 8
 const THREE_ROW_SLOTS: int = 12
-const LABEL_AT := Vector2(2, 2)
 const LABEL_ALIASES: Dictionary[int, int] = { 54: 42, 89: 29, 90: 56 }
 const KEY_LABELS: String = "key"
 const KEY_BINDINGS_UI: String = "KeyBindings"
@@ -106,7 +105,7 @@ static func create() -> QuickSlotWindow:
 	return window
 
 
-## Adds the nodes the image doesn't have, so the scene holds them: twelve key slots and their labels; the image's
+## Adds the nodes the image doesn't have, so the scene holds them: twelve key slots (each draws its label); the image's
 ## other pieces (the controller background, cooldown and trigger art, key labels) are hidden.
 func build_extras() -> void:
 	for child: Node in get_children():
@@ -116,19 +115,11 @@ func build_extras() -> void:
 	slots.name = String(SLOTS)
 	slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(slots)
-	var labels := Control.new()
-	labels.name = String(LABELS)
-	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(labels)
 	for index: int in THREE_ROW_SLOTS:
 		var slot := KeySlot.new()
 		slot.name = "Slot%d" % index
 		slot.quick_slot = true
 		slots.add_child(slot)
-		var label := TextureRect.new()
-		label.name = "Slot%d" % index
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		labels.add_child(label)
 	var pad_slots := Control.new()
 	pad_slots.name = String(PAD_SLOTS)
 	pad_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -374,7 +365,6 @@ func refresh() -> void:
 	(get_node(PAD_SLOTS) as CanvasItem).visible = cross_style
 	(get_node(CONTROLLER_BACKGROUND) as CanvasItem).visible = cross_style
 	(get_node(SLOTS) as CanvasItem).visible = not cross_style
-	(get_node(LABELS) as CanvasItem).visible = not cross_style
 	if cross_style:
 		(get_node(TWO_ROWS_BACKGROUND) as CanvasItem).visible = false
 		(get_node(THREE_ROWS_BACKGROUND) as CanvasItem).visible = false
@@ -387,10 +377,8 @@ func refresh() -> void:
 	var row_offset: float = 0.0 if three_rows else float(layout.get_value(SECOND_ROW_OFFSET, 34))
 	for index: int in THREE_ROW_SLOTS:
 		var slot: KeySlot = get_node(SLOTS).get_child(index)
-		var label: TextureRect = get_node(LABELS).get_child(index)
 		var used: bool = index < count and index < settings.quick_slot_keys.size()
 		slot.visible = used
-		label.visible = used
 		if not used:
 			continue
 		@warning_ignore("integer_division")
@@ -404,8 +392,7 @@ func refresh() -> void:
 		slot.item_cooldowns = item_cooldowns
 		slot.binding = key_map.get_binding(scan)
 		var label_frame: SpriteData = layout.get_named_frame(KEY_LABELS, str(LABEL_ALIASES.get(scan, scan)))
-		label.texture = label_frame.texture if label_frame != null else null
-		label.position = slot.position + LABEL_AT
+		slot.key_label = label_frame.texture if label_frame != null else null
 
 
 ## The cross style's slots: the shown layer's bindings; the trigger label ("-" with no layer).

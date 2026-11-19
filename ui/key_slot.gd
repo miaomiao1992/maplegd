@@ -39,6 +39,7 @@ const EFFECT: String = "triggerEffect"
 const UNARMED: String = "Disable/1"
 ## [method _get_cooldown_look] without a cooldown running.
 const NO_COOLDOWN := Vector2i(-1, 0)
+const KEY_LABEL_AT := Vector2(2, 2)
 
 ## [type, id] ([enum KeyMapData.Type]).
 var binding: Array = [KeyMapData.Type.NONE, 0]:
@@ -60,6 +61,12 @@ var cooldowns: Dictionary[int, Array] = { }
 ## Items on their cooldown: item or shared group id → [end (Time.get_ticks_msec), length ms]
 ## ([member ItemWindow.cooldowns]).
 var item_cooldowns: Dictionary[int, Array] = { }
+## The quick slot's key label ("key/<code>"), at [constant KEY_LABEL_AT]: over the icon and the count, under the
+## cooldown's sweep and digits (ui-drawing.md "Quick Slot", draw order). It shows on an empty slot too.
+var key_label: Texture2D:
+	set(value):
+		key_label = value
+		queue_repaint()
 ## Draws the icon grayed (a duplicate Jump on a trigger layer).
 var gray_copy: bool = false:
 	set(value):
@@ -80,16 +87,18 @@ var _number_digits: Array[TextureRect] = []
 
 var _icon: TextureRect
 var _cash: TextureRect
+var _label: TextureRect
 var _sweep: TextureRect
 
 
-## The look's nodes, made once, in drawing order: the icon, the count's digits, the cash badge, the cooldown sweep,
-## then the cooldown number's digits (more made when a longer number shows).
+## The look's nodes, made once, in drawing order: the icon, the count's digits, the cash badge, the key label, the
+## cooldown sweep, then the cooldown number's digits (more made when a longer number shows).
 func _build_canvas() -> void:
 	_icon = UiNodeCanvas.pooled_texture(_canvas)
 	for index: int in str(MAX_COUNT).length():
 		_count_digits.append(UiNodeCanvas.pooled_texture(_canvas))
 	_cash = UiNodeCanvas.pooled_texture(_canvas)
+	_label = UiNodeCanvas.pooled_texture(_canvas)
 	_sweep = UiNodeCanvas.pooled_texture(_canvas)
 	for index: int in 2:
 		_number_digits.append(UiNodeCanvas.pooled_texture(_canvas))
@@ -149,6 +158,8 @@ static func get_icon(key_binding: Array, key_layout: UiLayoutData, use_disabled:
 func _repaint() -> void:
 	UiNodeCanvas.hide_from(_canvas, 0)
 	_cooldown_look = NO_COOLDOWN
+	if key_label != null:
+		UiNodeCanvas.show_texture(_label, key_label, KEY_LABEL_AT)
 	var type: int = int(binding[0])
 	if type == KeyMapData.Type.NONE:
 		return

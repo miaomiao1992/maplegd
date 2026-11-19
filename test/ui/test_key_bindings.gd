@@ -112,6 +112,27 @@ func test_quick_slot_item_shows_its_cooldown() -> void:
 	assert_eq(shown, 2, "two seconds digits")
 
 
+## The quick slot's key label is drawn over the icon and the count and under the cooldown's sweep and digits
+## (ui-drawing.md "Quick Slot", draw order); an empty slot shows it too.
+func test_quick_slot_key_label_sits_under_the_cooldown() -> void:
+	var slot := KeySlot.new()
+	slot.quick_slot = true
+	slot.key_label = Assets.ui_layout("QuickSlot").get_named_frame("key", "79").texture
+	add_child_autofree(slot)
+	await wait_process_frames(2)
+	assert_true(slot._label.visible, "an empty slot shows its key")
+	assert_eq(slot._label.position, KeySlot.KEY_LABEL_AT)
+	slot.inventory = { ItemData.Tab.USE: { 1: [2000006, 5] } } as Dictionary[int, Dictionary]
+	slot.item_cooldowns = { 2000004: [Time.get_ticks_msec() + 24500, 30000] } as Dictionary[int, Array]
+	slot.binding = [KeyMapData.Type.ITEM, 2000006]
+	await wait_process_frames(2)
+	assert_true(slot._label.visible)
+	assert_gt(slot._label.get_index(), slot._icon.get_index(), "over the icon")
+	assert_gt(slot._label.get_index(), slot._count_digits[-1].get_index(), "over the count")
+	assert_lt(slot._label.get_index(), slot._sweep.get_index(), "under the sweep")
+	assert_lt(slot._label.get_index(), slot._number_digits[0].get_index(), "under the digits")
+
+
 ## Hovering a quick slot shows its skill's or item's tooltip, and leaving hides it (live).
 func test_quick_slot_shows_tool_tips() -> void:
 	var window: QuickSlotWindow = await _open_quick_slot(false)

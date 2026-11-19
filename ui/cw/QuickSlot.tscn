@@ -680,58 +680,6 @@ offset_bottom = 32.0
 mouse_filter = 2
 script = ExtResource("7_e2c1p")
 
-[node name="Labels" type="Control" parent="." unique_id=1985959289]
-anchors_preset = 0
-mouse_filter = 2
-
-[node name="Slot0" type="TextureRect" parent="Labels" unique_id=388809627]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot1" type="TextureRect" parent="Labels" unique_id=966237255]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot2" type="TextureRect" parent="Labels" unique_id=15681482]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot3" type="TextureRect" parent="Labels" unique_id=1811395903]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot4" type="TextureRect" parent="Labels" unique_id=1256905657]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot5" type="TextureRect" parent="Labels" unique_id=1274009777]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot6" type="TextureRect" parent="Labels" unique_id=1340094886]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot7" type="TextureRect" parent="Labels" unique_id=1499623254]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot8" type="TextureRect" parent="Labels" unique_id=677806115]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot9" type="TextureRect" parent="Labels" unique_id=29090927]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot10" type="TextureRect" parent="Labels" unique_id=465946200]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Slot11" type="TextureRect" parent="Labels" unique_id=1517107843]
-layout_mode = 0
-mouse_filter = 2
-
 [node name="PadSlots" type="Control" parent="." unique_id=819921238]
 visible = false
 anchors_preset = 0
