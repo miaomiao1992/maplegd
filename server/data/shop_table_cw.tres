@@ -1205,7 +1205,7 @@ citizen_grade = 9
 
 [sub_resource type="Resource" id="Resource_smuez"]
 script = ExtResource("2")
-item_id = 2000004
+item_id = 2000011
 price = 3000
 citizen_grade = 10
 
@@ -1217,43 +1217,43 @@ citizen_grade = 2
 
 [sub_resource type="Resource" id="Resource_g3cga"]
 script = ExtResource("2")
-item_id = 2040400
+item_id = 2040412
 price = 20000
 citizen_grade = 5
 
 [sub_resource type="Resource" id="Resource_4o2xc"]
 script = ExtResource("2")
-item_id = 2040600
+item_id = 2040612
 price = 20000
 citizen_grade = 5
 
 [sub_resource type="Resource" id="Resource_sohdm"]
 script = ExtResource("2")
-item_id = 2040508
+item_id = 2040521
 price = 40000
 citizen_grade = 7
 
 [sub_resource type="Resource" id="Resource_mex6l"]
 script = ExtResource("2")
-item_id = 2040504
+item_id = 2040520
 price = 40000
 citizen_grade = 7
 
 [sub_resource type="Resource" id="Resource_2qagw"]
 script = ExtResource("2")
-item_id = 2040316
+item_id = 2040324
 price = 40000
 citizen_grade = 3
 
 [sub_resource type="Resource" id="Resource_ncxvj"]
 script = ExtResource("2")
-item_id = 2040800
+item_id = 2040816
 price = 40000
 citizen_grade = 9
 
 [sub_resource type="Resource" id="Resource_cnqcn"]
 script = ExtResource("2")
-item_id = 2040804
+item_id = 2040817
 price = 40000
 citizen_grade = 9
 
@@ -2855,7 +2855,7 @@ citizen_grade = 9
 
 [sub_resource type="Resource" id="Resource_imr7g"]
 script = ExtResource("2")
-item_id = 2000004
+item_id = 2000011
 price = 3000
 citizen_grade = 10
 
@@ -2867,43 +2867,43 @@ citizen_grade = 2
 
 [sub_resource type="Resource" id="Resource_a09h5"]
 script = ExtResource("2")
-item_id = 2040320
+item_id = 2040325
 price = 40000
 citizen_grade = 3
 
 [sub_resource type="Resource" id="Resource_zj0rh"]
 script = ExtResource("2")
-item_id = 2040400
+item_id = 2040412
 price = 20000
 citizen_grade = 5
 
 [sub_resource type="Resource" id="Resource_y23sw"]
 script = ExtResource("2")
-item_id = 2040600
+item_id = 2040612
 price = 20000
 citizen_grade = 5
 
 [sub_resource type="Resource" id="Resource_swz79"]
 script = ExtResource("2")
-item_id = 2040516
+item_id = 2040523
 price = 40000
 citizen_grade = 7
 
 [sub_resource type="Resource" id="Resource_yua5y"]
 script = ExtResource("2")
-item_id = 2040512
+item_id = 2040522
 price = 40000
 citizen_grade = 7
 
 [sub_resource type="Resource" id="Resource_2tl8t"]
 script = ExtResource("2")
-item_id = 2040800
+item_id = 2040816
 price = 40000
 citizen_grade = 9
 
 [sub_resource type="Resource" id="Resource_j1yof"]
 script = ExtResource("2")
-item_id = 2040804
+item_id = 2040817
 price = 40000
 citizen_grade = 9
 

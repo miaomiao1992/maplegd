@@ -158,7 +158,7 @@
 "base_price": 3000,
 "citizen_grade": 10,
 "citizen_town": 1,
-"item_id": 2000004,
+"item_id": 2000011,
 "level_limit": 0,
 "locked_town": "Henesys",
 "max_per_slot": 100,
