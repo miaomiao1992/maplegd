@@ -40,7 +40,6 @@ const STORED_TABS: Array[int] = [
 	ItemData.Tab.ETC,
 	ItemData.Tab.CASH,
 ]
-const TAB_SIZE := Vector2(33, 19)
 const MESO_FONT_SIZE: int = 11
 const GET_COUNT: String = "How many do you want to take out?"
 const GET_CONFIRM: String = "Are you sure you want to \r\nrecover the item(s) from storage?"
@@ -155,7 +154,6 @@ func build_extras() -> void:
 		tab.name = "Tab%d" % index
 		tab.index = index
 		tab.position = _get_tab_at("put", index, true)
-		tab.size = TAB_SIZE
 		for selected: bool in [false, true]:
 			var look: TextureRect = UiSceneBuilder.make_canvas(
 				layout,
@@ -163,6 +161,8 @@ func build_extras() -> void:
 			)
 			look.name = "Selected" if selected else "Normal"
 			look.position = _get_tab_at("put", index, selected) - tab.position
+			if selected:
+				tab.size = look.size
 			tab.add_child(look)
 		strip.add_child(tab)
 	UiTab.group(strip.get_children())
