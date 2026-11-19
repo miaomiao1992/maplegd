@@ -52,6 +52,9 @@ signal use_requested(slot: int, item_id: int)
 signal megaphone_requested(slot: int, item_id: int)
 ## The local character's tabs with more than 30 slots (tab → slots; set from the server's inventory slot counts).
 static var slot_counts: Dictionary[int, int] = { }
+## How far down each tab was scrolled (tab → first row shown), kept until the game is closed or the character logs
+## out (live; [ChannelClient] clears it): a tab comes back where it was left, also in a window made anew.
+static var scroll_rows: Dictionary[int, int] = { }
 
 ## A weather item (512xxxx) was double-clicked.
 signal weather_requested(slot: int, item_id: int)
@@ -445,6 +448,7 @@ func _ready() -> void:
 	for tab: UiTab in get_node(TABS).get_children():
 		tab.chosen.connect(_on_tab_chosen)
 	UiTab.pass_other_input(self)
+	_restore_scroll()
 	refresh()
 
 
@@ -491,9 +495,14 @@ func _show_tabs() -> void:
 
 func _show_tab(tab: int) -> void:
 	current_tab = tab
-	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
-	scroll_bar.set_range(scroll_bar.total, ROWS, 0)
+	_restore_scroll()
 	refresh()
+
+
+## Scrolls the shown tab to where it was left ([member scroll_rows]; the top the first time).
+func _restore_scroll() -> void:
+	var scroll_bar: UiScrollBar = get_node(SCROLL_BAR)
+	scroll_bar.set_range(ceili(float(_get_slot_count()) / COLUMNS), ROWS, scroll_rows.get(current_tab, 0))
 
 
 ## Slots per tab (decomp/spec/ui-windows.md 3: from the character data; every tab starts with 30).
@@ -509,7 +518,9 @@ static func get_slot_count(tab: int) -> int:
 ## Fills the grid's slots from the scrolled position.
 func _show_slots() -> void:
 	var items: Dictionary = inventory.get(current_tab, { })
-	var first_slot: int = (get_node(SCROLL_BAR) as UiScrollBar).first * COLUMNS + 1
+	var first_row: int = (get_node(SCROLL_BAR) as UiScrollBar).first
+	scroll_rows[current_tab] = first_row
+	var first_slot: int = first_row * COLUMNS + 1
 	for slot_node: ItemSlot in get_node(SLOTS).get_children():
 		var slot: int = first_slot + slot_node.get_index()
 		var entry: Array = items.get(slot, [0, 0])

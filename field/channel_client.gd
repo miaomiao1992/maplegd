@@ -156,6 +156,8 @@ func _on_world_list(message: Dictionary) -> void:
 ## Logout's end: the login stage comes back on this connection at character select (login-screens.md "Logout to
 ## character select"), and the field goes.
 func _return_to_select(world: int, last_channel: int) -> void:
+	# A logout forgets how far the inventory tabs were scrolled (live).
+	ItemWindow.scroll_rows.clear()
 	var stage: LoginStage = load(LOGIN_STAGE).instantiate() as LoginStage
 	stage.connection = field.connection
 	stage.relogin_world = world

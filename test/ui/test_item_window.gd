@@ -23,6 +23,7 @@ func after_all() -> void:
 func before_each() -> void:
 	_saved_slot_counts = ItemWindow.slot_counts.duplicate()
 	ItemWindow.slot_counts.clear()
+	ItemWindow.scroll_rows.clear()
 
 
 func after_each() -> void:
@@ -218,3 +219,26 @@ func test_a_pet_food_key_feeds_the_pet() -> void:
 		use_tab.erase(24)
 	else:
 		use_tab[24] = saved
+
+
+## Each tab comes back where it was scrolled to, also in a window made anew (until the game is closed or a logout).
+func test_tabs_remember_their_scroll() -> void:
+	ItemWindow.slot_counts[ItemData.Tab.USE] = 48
+	ItemWindow.slot_counts[ItemData.Tab.ETC] = 96
+	var window: ItemWindow = await _open()
+	var bar: UiScrollBar = window.get_node(ItemWindow.SCROLL_BAR)
+	window.select_tab(ItemData.Tab.USE)
+	bar.set_range(bar.total, ItemWindow.ROWS, 2)
+	window.call(&"_show_slots")
+	window.select_tab(ItemData.Tab.ETC)
+	assert_eq(bar.first, 0, "a tab not scrolled yet starts at the top")
+	bar.set_range(bar.total, ItemWindow.ROWS, 7)
+	window.call(&"_show_slots")
+	window.select_tab(ItemData.Tab.USE)
+	assert_eq(bar.first, 2)
+	window.select_tab(ItemData.Tab.ETC)
+	assert_eq(bar.first, 7)
+	var again: ItemWindow = await _open()
+	again.select_tab(ItemData.Tab.ETC)
+	assert_eq((again.get_node(ItemWindow.SCROLL_BAR) as UiScrollBar).first, 7, "a new window")
+	ItemWindow.scroll_rows.clear()
