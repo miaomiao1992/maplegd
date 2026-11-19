@@ -16,6 +16,8 @@ const PLACES: Dictionary = {
 	"sleepywood": [10005000, "Sleepywood"],
 	"florina": [10007000, "Florina Beach"],
 	"excavation": [10004133, "Excavation Site"],
+	"antpark": [10005070, "Ant Tunnel Park"],
+	"hollow": [10006000, "Forgotten Hollow"],
 	"fm": [80002000, "Free Market"],
 	"mano": [10000013, "Thicket Around the Beach III (Mano)"],
 	"mushmom": [10001005, "Someone Else's House (Mushmom)"],
@@ -31,6 +33,11 @@ const PLACE_ALIASES: Dictionary = {
 	"kerningcity": "kerning",
 	"lithharbor": "lith",
 	"sleepy": "sleepywood",
+	"anttunnelpark": "antpark",
+	"anttunnel": "antpark",
+	"park": "antpark",
+	"forgottenhollow": "hollow",
+	"forgotten": "hollow",
 }
 ## /buffme: [skill id, level 0 = its highest] for the party buffs, then the GM's Blessing items (Wind: speed and
 ## jump; the Keen Eye, which 5121001 calls the Blessing of Precision: critical rate; field.md Weather 1a) and Inkwell's

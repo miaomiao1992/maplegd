@@ -9,11 +9,13 @@
 #L7# Sleepywood#l
 #L8# Florina Beach#l
 #L9# Excavation Site#l
-#L10# Free Market#l
-#L11# Thicket Around the Beach III (Mano)#l
-#L12# Someone Else's House (Mushmom)#l
-#L13# Parched Land (Stumpy)#l
-#L14# Cabin of the Forsaken (Shade)#l
-#L15# The Grave of Mushmom (Zombie Mushmom)#l
-#L16# The Cursed Sanctuary (Jr. Balrog)#l
+#L10# Ant Tunnel Park#l
+#L11# Forgotten Hollow#l
+#L12# Free Market#l
+#L13# Thicket Around the Beach III (Mano)#l
+#L14# Someone Else's House (Mushmom)#l
+#L15# Parched Land (Stumpy)#l
+#L16# Cabin of the Forsaken (Shade)#l
+#L17# The Grave of Mushmom (Zombie Mushmom)#l
+#L18# The Cursed Sanctuary (Jr. Balrog)#l
 "
