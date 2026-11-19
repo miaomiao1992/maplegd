@@ -42,9 +42,8 @@ const HEAL_DIVISOR: float = 1.5
 ## Invincible's jobs (Cleric 230-232) and the most it takes off a touch (combat.md 47).
 const INVINCIBLE_JOBS := Vector2i(230, 232)
 const INVINCIBLE_CAP: float = 0.5
-## The DoT formula's INT divisor and per-level-gap reduction (combat.md "DoT and bleed").
+## The DoT formula's INT divisor (combat.md "DoT and bleed").
 const DOT_INT_DIVISOR: float = 125.0
-const DOT_GAP_RATE: float = 0.05
 ## Iron Arrow's damage falloff per target along the arrow (combat.md "Physical damage").
 const IRON_ARROW_FALLOFF: float = 0.8
 ## Draws a character's attack takes per mob, used round-robin by its damage lines.
@@ -342,9 +341,9 @@ static func get_invincible_rate(stats: CharacterStats) -> float:
 
 
 ## A DoT-formula hit of [param skill] at [param level] on [param mob] (combat.md "DoT and bleed"; also Invincible's
-## reflect, combat.md 47): dot / 100 × MAD × (INT / 125 + 1) × the element rate, ÷ (1 + 0.05 · level gap) when the
-## mob is higher, × (100 + CRD) / 100 when [param crit_draw] (0-99) is below the critical rate; 1-99,999. Returns
-## [damage, critical]; damage 0 when the element rate is 0. Element Amp isn't added (no 2nd-job source).
+## reflect, combat.md 47): dot / 100 × MAD × (INT / 125 + 1) × the element rate, ÷ the level scale
+## ([method get_level_scale], as a normal hit since CW v2.0.0), × (100 + CRD) / 100 when [param crit_draw] (0-99) is
+## below the critical rate; 1-99,999. Returns [damage, critical]; damage 0 when the element rate is 0. Element Amp isn't added (no 2nd-job source).
 static func roll_dot(
 	stats: CharacterStats,
 	skill: SkillData,
@@ -359,9 +358,7 @@ static func roll_dot(
 	var damage: float = skill.get_value(level, "dot") / 100.0 * stats.magic_attack * (
 		stats.total_intelligence / DOT_INT_DIVISOR + 1.0
 	) * rate
-	var gap: int = int(mob.get_info("level", 0)) - stats.level
-	if gap > 0:
-		damage /= 1.0 + DOT_GAP_RATE * gap
+	damage /= get_level_scale(int(mob.get_info("level", 0)), stats.level)
 	var critical: bool = stats.critical_rate > 0 and crit_draw < stats.critical_rate
 	if critical:
 		damage *= (stats.critical_damage + 100.0) / 100.0
@@ -369,7 +366,7 @@ static func roll_dot(
 
 
 ## One bleed tick of [param skill] at [param level] on [param mob] (combat.md "DoT and bleed"): dot/100 × (1 + (2 ·
-## STR + DEX) / 100 + AP / 50) × WATK × element rate, ÷ (1 + 0.05 · gap) for a higher mob, critical on
+## STR + DEX) / 100 + AP / 50) × WATK × element rate, ÷ the level scale, critical on
 ## [param crit_draw] < the crit rate; no mastery, roll or defense. Returns [damage, critical].
 static func roll_bleed(
 	stats: CharacterStats,
@@ -387,9 +384,7 @@ static func roll_bleed(
 		* (1.0 + (2.0 * stats.total_strength + stats.total_dexterity) / 100.0 + stats.attack_power / 50.0)
 		* stats.weapon_attack * rate
 	)
-	var gap: int = int(mob.get_info("level", 0)) - stats.level
-	if gap > 0:
-		damage /= 1.0 + DOT_GAP_RATE * gap
+	damage /= get_level_scale(int(mob.get_info("level", 0)), stats.level)
 	var critical: bool = stats.critical_rate > 0 and crit_draw < stats.critical_rate
 	if critical:
 		damage *= (stats.critical_damage + 100.0) / 100.0

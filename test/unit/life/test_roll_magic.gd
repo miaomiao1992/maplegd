@@ -256,7 +256,8 @@ func test_dot_formula() -> void:
 	assert_eq(DamageFormulas.roll_dot(stats, invincible, 1, _mob(30), null, 0), [20, false])
 
 
-## A mob above the character divides by 1 + 0.05 × gap; a crit draw below the rate multiplies.
+## A mob above the character divides by the level scale (1 + 0.005 × gap² under 10 levels, 1 + 0.05 × gap from 10);
+## a crit draw below the rate multiplies.
 func test_dot_level_gap_and_critical() -> void:
 	var stats: CharacterStats = _mage()
 	stats.magic_attack = 100
@@ -265,6 +266,7 @@ func test_dot_level_gap_and_critical() -> void:
 	stats.critical_damage = 20
 	var invincible: SkillData = Assets.skill(2301002)
 	assert_eq(DamageFormulas.roll_dot(stats, invincible, 1, _mob(40), null, 99), [13, false])
+	assert_eq(DamageFormulas.roll_dot(stats, invincible, 1, _mob(35), null, 99), [17, false])
 	assert_eq(DamageFormulas.roll_dot(stats, invincible, 1, _mob(30), null, 29), [24, true])
 	assert_eq(DamageFormulas.roll_dot(stats, invincible, 1, _mob(30), null, 30), [20, false])
 	assert_eq(DamageFormulas.roll_dot(stats, invincible, 1, _mob(20), null, 99), [20, false])
