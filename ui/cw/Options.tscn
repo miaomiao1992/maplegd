@@ -114,7 +114,7 @@ region = Rect2(360, 498, 358, 270)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_discord"]
 atlas = ExtResource("3_tlebr")
-region = Rect2(360, 678, 357, 33)
+region = Rect2(360, 703, 357, 33)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_44"]
 atlas = ExtResource("3_tlebr")
@@ -1602,8 +1602,8 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 9.0
 offset_top = 53.0
-offset_right = 366.0
-offset_bottom = 298.0
+offset_right = 367.0
+offset_bottom = 323.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_43")
 
@@ -1642,20 +1642,12 @@ script = ExtResource("5_pq6bp")
 [node name="check_trade" type="Control" parent="Social" unique_id=1212220193]
 anchors_preset = 0
 offset_left = 133.0
-offset_top = 167.0
-offset_right = 145.0
-offset_bottom = 179.0
-script = ExtResource("5_pq6bp")
-
-[node name="check_inviteFriend" type="Control" parent="Social" unique_id=1734533601]
-anchors_preset = 0
-offset_left = 133.0
 offset_top = 192.0
 offset_right = 145.0
 offset_bottom = 204.0
 script = ExtResource("5_pq6bp")
 
-[node name="check_friendLoginAlarm" type="Control" parent="Social" unique_id=1755895516]
+[node name="check_inviteFriend" type="Control" parent="Social" unique_id=1734533601]
 anchors_preset = 0
 offset_left = 133.0
 offset_top = 217.0
@@ -1663,20 +1655,28 @@ offset_right = 145.0
 offset_bottom = 229.0
 script = ExtResource("5_pq6bp")
 
+[node name="check_friendLoginAlarm" type="Control" parent="Social" unique_id=1755895516]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 242.0
+offset_right = 145.0
+offset_bottom = 254.0
+script = ExtResource("5_pq6bp")
+
 [node name="check_chatTimeStamp" type="Control" parent="Social" unique_id=1490571807]
 anchors_preset = 0
 offset_left = 133.0
-offset_top = 250.0
+offset_top = 275.0
 offset_right = 145.0
-offset_bottom = 262.0
+offset_bottom = 287.0
 script = ExtResource("5_pq6bp")
 
 [node name="slider_chatFontsize" type="Control" parent="Social" unique_id=656275902]
 anchors_preset = 0
 offset_left = 161.0
-offset_top = 278.0
+offset_top = 303.0
 offset_right = 327.0
-offset_bottom = 292.0
+offset_bottom = 317.0
 script = ExtResource("6_w50q4")
 positions = 4
 
@@ -1743,9 +1743,9 @@ glow_color = Color(0, 0, 0.2, 0.039215688)
 [node name="staticText_TradeRequestsLabel" type="Control" parent="Social" unique_id=701372903]
 anchors_preset = 0
 offset_left = 12.0
-offset_top = 161.0
+offset_top = 186.0
 offset_right = 117.0
-offset_bottom = 183.0
+offset_bottom = 208.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Trade Requests"
@@ -1758,9 +1758,9 @@ glow_color = Color(0, 0, 0.2, 0.039215688)
 [node name="staticText_FriendRequestLabel" type="Control" parent="Social" unique_id=1137325655]
 anchors_preset = 0
 offset_left = 12.0
-offset_top = 186.0
+offset_top = 211.0
 offset_right = 117.0
-offset_bottom = 208.0
+offset_bottom = 233.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Friend Request"
@@ -1773,9 +1773,9 @@ glow_color = Color(0, 0, 0.2, 0.039215688)
 [node name="staticText_FriendLoginLabel" type="Control" parent="Social" unique_id=1317299778]
 anchors_preset = 0
 offset_left = 12.0
-offset_top = 211.0
+offset_top = 236.0
 offset_right = 117.0
-offset_bottom = 233.0
+offset_bottom = 258.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Friend Login"
@@ -1788,9 +1788,9 @@ glow_color = Color(0, 0, 0.2, 0.039215688)
 [node name="staticText_MessageTimeLabel" type="Control" parent="Social" unique_id=601487509]
 anchors_preset = 0
 offset_left = 12.0
-offset_top = 244.0
+offset_top = 269.0
 offset_right = 117.0
-offset_bottom = 266.0
+offset_bottom = 291.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Message Time"
@@ -1803,9 +1803,9 @@ glow_color = Color(0, 0, 0.2, 0.039215688)
 [node name="staticText_ChatBoxFontSize" type="Control" parent="Social" unique_id=1161742903]
 anchors_preset = 0
 offset_left = 9.0
-offset_top = 269.0
+offset_top = 294.0
 offset_right = 120.0
-offset_bottom = 298.0
+offset_bottom = 323.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Chat Box Font Size"
@@ -1873,9 +1873,9 @@ align_vertical = 1
 [node name="staticText_TradeRequestDesc" type="Control" parent="Social" unique_id=743321837]
 anchors_preset = 0
 offset_left = 148.0
-offset_top = 161.0
+offset_top = 186.0
 offset_right = 366.0
-offset_bottom = 183.0
+offset_bottom = 208.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Allow Trade Requests"
@@ -1887,9 +1887,9 @@ align_vertical = 1
 [node name="staticText_FriendRequestDesc" type="Control" parent="Social" unique_id=965698541]
 anchors_preset = 0
 offset_left = 148.0
-offset_top = 186.0
+offset_top = 211.0
 offset_right = 366.0
-offset_bottom = 208.0
+offset_bottom = 233.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Allow Friend Requests"
@@ -1901,9 +1901,9 @@ align_vertical = 1
 [node name="staticText_FriendLoginDesc" type="Control" parent="Social" unique_id=1090233331]
 anchors_preset = 0
 offset_left = 148.0
-offset_top = 211.0
+offset_top = 236.0
 offset_right = 366.0
-offset_bottom = 233.0
+offset_bottom = 258.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Show Friend Login Alerts"
@@ -1915,9 +1915,9 @@ align_vertical = 1
 [node name="staticText_MessageTimeDesc" type="Control" parent="Social" unique_id=1443601163]
 anchors_preset = 0
 offset_left = 148.0
-offset_top = 244.0
+offset_top = 269.0
 offset_right = 366.0
-offset_bottom = 266.0
+offset_bottom = 291.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Show Chat Timestamps"
@@ -1929,26 +1929,26 @@ align_vertical = 1
 [node name="Backgrnd1" type="TextureRect" parent="Social" unique_id=1846305517]
 layout_mode = 0
 offset_left = 9.0
-offset_top = 298.0
+offset_top = 323.0
 offset_right = 366.0
-offset_bottom = 331.0
+offset_bottom = 356.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_discord")
 
 [node name="check_discordPresence" type="Control" parent="Social" unique_id=1204873391]
 anchors_preset = 0
 offset_left = 133.0
-offset_top = 315.0
+offset_top = 340.0
 offset_right = 145.0
-offset_bottom = 327.0
+offset_bottom = 352.0
 script = ExtResource("5_pq6bp")
 
 [node name="staticText_DiscordLabel" type="Control" parent="Social" unique_id=958331627]
 anchors_preset = 0
 offset_left = 12.0
-offset_top = 309.0
+offset_top = 334.0
 offset_right = 117.0
-offset_bottom = 331.0
+offset_bottom = 356.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Discord"
@@ -1961,9 +1961,9 @@ glow_color = Color(0, 0, 0.2, 0.039215688)
 [node name="staticText_DiscordDesc" type="Control" parent="Social" unique_id=1713942285]
 anchors_preset = 0
 offset_left = 148.0
-offset_top = 309.0
+offset_top = 334.0
 offset_right = 366.0
-offset_bottom = 331.0
+offset_bottom = 356.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Show Rich Presence"
@@ -1975,9 +1975,9 @@ align_vertical = 1
 [node name="staticText_ChatBoxSmall" type="Control" parent="Social" unique_id=2120534663]
 anchors_preset = 0
 offset_left = 122.0
-offset_top = 269.0
+offset_top = 294.0
 offset_right = 162.0
-offset_bottom = 298.0
+offset_bottom = 323.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Small"
@@ -1990,9 +1990,9 @@ align_vertical = 1
 [node name="staticText_ChatBoxLarge" type="Control" parent="Social" unique_id=1661813604]
 anchors_preset = 0
 offset_left = 323.0
-offset_top = 269.0
+offset_top = 294.0
 offset_right = 366.0
-offset_bottom = 298.0
+offset_bottom = 323.0
 mouse_filter = 2
 script = ExtResource("7_40a2i")
 text = "Large"
@@ -2000,6 +2000,43 @@ font = ExtResource("9_krhly")
 font_size = 11
 color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 align_horizontal = 2
+align_vertical = 1
+
+[node name="check_inviteGuild" type="Control" parent="Social" unique_id=1212220194]
+anchors_preset = 0
+offset_left = 133.0
+offset_top = 167.0
+offset_right = 145.0
+offset_bottom = 179.0
+script = ExtResource("5_pq6bp")
+
+[node name="staticText_GuildInvitesLabel" type="Control" parent="Social" unique_id=701372904]
+anchors_preset = 0
+offset_left = 12.0
+offset_top = 161.0
+offset_right = 117.0
+offset_bottom = 183.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Guild Invites"
+font = ExtResource("8_ttmn6")
+align_horizontal = 2
+align_vertical = 1
+line_margin = -2
+glow_color = Color(0, 0, 0.2, 0.039215688)
+
+[node name="staticText_GuildInvitesDesc" type="Control" parent="Social" unique_id=743321838]
+anchors_preset = 0
+offset_left = 148.0
+offset_top = 161.0
+offset_right = 366.0
+offset_bottom = 183.0
+mouse_filter = 2
+script = ExtResource("7_40a2i")
+text = "Allow Guild Invites"
+font = ExtResource("9_krhly")
+font_size = 11
+color = Color(0.14117648, 0.2784314, 0.41960785, 1)
 align_vertical = 1
 
 [node name="Controller" type="Control" parent="." unique_id=1382768903]

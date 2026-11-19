@@ -1,6 +1,6 @@
 "size 375x495
 0,0 375x495 texture res://assets_cw/ui/Options.png@1,1,375x495
-355,7 12x12 texture_button res://assets_cw/ui/Options.png@865,498,12x12 enabled
+355,7 12x12 texture_button res://assets_cw/ui/Options.png@866,498,12x12 enabled
 10,24 71x21 texture res://assets_cw/ui/Options.png@737,1,71x21
 10,24 71x21 texture_button <none> enabled on
 81,24 71x21 texture_button <none> enabled off

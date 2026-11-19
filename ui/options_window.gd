@@ -179,8 +179,8 @@ const DISPLAY_KEYS: Array[String] = ["resolution", "fullscreen", "vsync", "ui_si
 ## Combos whose index is the option minus this (the file format: 1 jpg, 2 png).
 const COMBO_OFFSETS: Dictionary[String, int] = { "game/combo:filetype": 1 }
 ## Controls drawn disabled (the item-name check needs a language other than English, 73c; the language combo, with
-## its one entry, isn't, live).
-const DISABLED: Array[String] = ["game/check:itemNameEnglish"]
+## its one entry, isn't, live). Guild Invites (CW v2.0.0) is disabled while guilds are out of the clone, by choice.
+const DISABLED: Array[String] = ["game/check:itemNameEnglish", "social/check:inviteGuild"]
 ## SP 5447 / 5448.
 const NOT_RECOMMENDED: String = " ( Not Recommended )"
 const FULL_SCREEN: String = " ( Full Screen )"
