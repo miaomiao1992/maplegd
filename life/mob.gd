@@ -44,6 +44,11 @@ const FADE_IN_MS: int = 800
 ## [method spawn]'s y when the mob stands on its foothold.
 const NO_Y: int = -0x80000000
 const DAMAGE_LINE_SPACING: int = 30
+## Rush's push type: the slide toward a goal x (combat.md 18).
+const RUSH_PUSH_TYPE: int = 5
+## A push request's "hit" byte (CW's queued hit + 47). Its meaning isn't identified: the clone sends 0 and reads
+## nothing from it (assumed).
+const PUSH_HIT_BYTE: int = 0
 const ANIMATION_PLAYER_NAME: StringName = &"AnimationPlayer"
 ## The property the animations key each frame's properties ("lt", "rb", "head", "a0", ...) on.
 const FRAME_PROPERTIES_PATH: NodePath = ^".:frame_properties"
@@ -711,8 +716,14 @@ func _take_hits(now_ms: int, player: Player) -> void:
 					)
 				):
 					push = 0.0
-				var hold_ms: int = _send_action(player, hit_action, push, hit.knockback_type, hit.push_to_x)
-				_hit_until_ms = now_ms + maxi(hold_ms, 1)
+				if push != 0.0 and _asks_controller_for_push(hit.knockback_type):
+					# Nothing is simulated here: the controller's move brings the hit action and the slide. The next
+					# request waits out the rolled action's time (the clone's own gate: one request per reaction).
+					_request_push(hit)
+					_hit_until_ms = now_ms + maxi(data.get_action_duration(MobData.get_action_name(hit_action)), 1)
+				else:
+					var hold_ms: int = _send_action(player, hit_action, push, hit.knockback_type, hit.push_to_x)
+					_hit_until_ms = now_ms + maxi(hold_ms, 1)
 		damage_shown.emit(hit.damage, DamageNumber.Style.DEALT, get_damage_number_point(hit.line), hit.critical)
 		if killed:
 			_die()
@@ -721,6 +732,54 @@ func _take_hits(now_ms: int, player: Player) -> void:
 		provoke(player)
 	if _killed and _hits.is_empty() and not _dead:
 		_die()
+
+
+## Whether a push of [param knockback_type] from the character's own hit is left to the mob's controller
+## (combat.md 18, mobs.md 11b): another client controls the mob, the type is one of
+## [constant MobPackets.PUSH_REQUEST_TYPES] and the mob can move.
+func _asks_controller_for_push(knockback_type: int) -> bool:
+	return (
+		not controlled and knockback_type in MobPackets.PUSH_REQUEST_TYPES
+		and controller.move_ability != MobMovementController.MoveAbility.STOP
+	)
+
+
+## Sends the push request for [param hit] (MOB_PUSH; mobs.md 11b): its type, the way the attacker faced, the push
+## point (Rush's slide target; else where the mob is shown) and the line's damage.
+func _request_push(hit: QueuedHit) -> void:
+	if not send_message.is_valid():
+		return
+	var to_x: int = hit.push_to_x if hit.push_to_x != CharacterAttack.NO_PUSH_TARGET else shown_position.x
+	send_message.call(
+		MobPackets.mob_push(
+			object_id,
+			hit.knockback_type,
+			MobPackets.PUSH_LEFT if hit.attacker_facing_left else MobPackets.PUSH_RIGHT,
+			PUSH_HIT_BYTE,
+			to_x,
+			shown_position.y,
+			hit.damage,
+		)
+	)
+
+
+## A push relayed from another client's hit (MOB_PUSHED; combat.md 18, CMob Op1099): only the mob's controller acts,
+## for a mob that isn't dying, can move and isn't push-immune, and a type of
+## [constant MobPackets.PUSH_REQUEST_TYPES]. It runs the ordinary push with a random hit action toward
+## [param direction] (Rush's type 5 toward [param to_x]), and the move it sends carries the result to everyone.
+func receive_push(push_type: int, direction: int, to_x: int, player: Player) -> void:
+	if not controlled or _dead or _killed or _held or player == null:
+		return
+	if push_type not in MobPackets.PUSH_REQUEST_TYPES or CharacterAttack.is_push_immune(data):
+		return
+	if controller.move_ability == MobMovementController.MoveAbility.STOP:
+		return
+	var hit_action: int = _roll_hit_action()
+	if hit_action < 0:
+		return
+	var push: float = -1.0 if direction == MobPackets.PUSH_LEFT else 1.0
+	var goal: int = to_x if push_type == RUSH_PUSH_TYPE else CharacterAttack.NO_PUSH_TARGET
+	_hit_until_ms = _field_time_ms + maxi(_send_action(player, hit_action, push, push_type, goal), 1)
 
 
 ## Another player's due hit: a miss shows "Miss"; a hit its effect and sound, the mob's hit reaction (when it isn't

@@ -18,6 +18,13 @@ signal jumped
 const TOP_LAYER: int = 7
 ## A push with a goal x stops this close to it (combat.md 18).
 const PUSH_STOP_MARGIN: float = 10.0
+## A push with a goal x slows down inside the stop distance + this far of the goal (combat.md 18, "Rush slide
+## slow-down"): the speed is capped at the distance left per step, with a floor of the speed / this divisor. The
+## stop distance is assumed to be [constant PUSH_STOP_MARGIN] (10 px, a 110 px zone) and the step
+## [constant PUSH_SLOW_STEP_MS] (30 ms, the push's simulation step); CW passes both as arguments.
+const PUSH_SLOW_ZONE: float = 100.0
+const PUSH_SLOW_DIVISOR: float = 3.0
+const PUSH_SLOW_STEP_MS: float = 30.0
 ## Fraction of the jump speed used for the small hop of a down-jump (v83).
 const DOWN_JUMP_FACTOR: float = 0.35355339
 ## Horizontal ladder-jump speed relative to the walking speed (v83; 162.5 px/s at 100% speed).
@@ -966,6 +973,8 @@ func knock_back(duration_ms: int, speed: float, deceleration: float, stop_x: flo
 		if foothold == null:
 			_record_path(step)
 			continue
+		if goal:
+			foothold_speed = get_push_speed_near_goal(foothold_speed, absf(x - stop_x))
 		var before: float = foothold_speed
 		var slowed: float = deceleration / attributes.mass * step * 0.001
 		if before > 0.0:
@@ -997,6 +1006,16 @@ func knock_back(duration_ms: int, speed: float, deceleration: float, stop_x: flo
 		if goal and foothold_speed != 0.0 and (stop_x - x) * signf(foothold_speed) <= PUSH_STOP_MARGIN:
 			foothold_speed = 0.0
 		_record_path(step)
+
+
+## A goal push's speed for its next step, [param distance] px from the goal (combat.md 18, "Rush slide slow-down"):
+## inside [constant PUSH_STOP_MARGIN] + [constant PUSH_SLOW_ZONE] a moving object's speed becomes
+## min(max(|speed| / 3, distance × 1000 / step ms), |speed|), keeping its sign, so it eases into the goal.
+static func get_push_speed_near_goal(speed: float, distance: float) -> float:
+	if speed == 0.0 or distance >= PUSH_STOP_MARGIN + PUSH_SLOW_ZONE:
+		return speed
+	var eased: float = maxf(absf(speed) / PUSH_SLOW_DIVISOR, distance * 1000.0 / PUSH_SLOW_STEP_MS)
+	return signf(speed) * minf(eased, absf(speed))
 
 
 ## Moves a playback copy one tick along [member path] (CVecCtrl vtable +48 / +52, 0x9B1703 / 0x9B1719): the

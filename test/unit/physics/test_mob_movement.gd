@@ -270,3 +270,27 @@ func test_stop_mob_keeps_standing() -> void:
 	Helpers.run(dummy, 60)
 	assert_eq(dummy.x, 262.0)
 	assert_eq(MoveAction.get_action(dummy.move_action), MoveAction.STAND)
+
+
+## The Rush slide's slow-down (combat.md 18): within the stop distance + 100 px of the goal the speed is
+## min(max(|v| / 3, distance × 1000 / 30), |v|) with v's sign.
+func test_push_speed_eases_near_its_goal() -> void:
+	assert_eq(MovementController.PUSH_STOP_MARGIN + MovementController.PUSH_SLOW_ZONE, 110.0)
+	assert_eq(MovementController.PUSH_SLOW_STEP_MS, 30.0)
+	assert_eq(MovementController.get_push_speed_near_goal(600.0, 110.0), 600.0, "outside the zone")
+	assert_eq(MovementController.get_push_speed_near_goal(600.0, 109.0), 600.0, "capped at its own speed")
+	assert_almost_eq(MovementController.get_push_speed_near_goal(600.0, 12.0), 400.0, 0.0001)
+	assert_almost_eq(MovementController.get_push_speed_near_goal(-600.0, 12.0), -400.0, 0.0001)
+	assert_almost_eq(MovementController.get_push_speed_near_goal(-600.0, 3.0), -200.0, 0.0001, "the floor: a third")
+	assert_almost_eq(MovementController.get_push_speed_near_goal(90.0, 1.5), 50.0, 0.0001)
+	assert_eq(MovementController.get_push_speed_near_goal(0.0, 5.0), 0.0, "a stopped mob stays stopped")
+
+
+## A full-speed step (about 18 px at 600 px/s) would carry the snail past a goal 50 px away; eased, the step that
+## starts inside the zone's inner part is cut to the distance left, so it stops at the goal instead of beyond it.
+func test_goal_push_eases_into_the_goal() -> void:
+	var snail: MobMovementController = Helpers.mob_at(_space, BLUE_SNAIL, 262, _on(128))
+	var push: Array = MobMovementController.HIT_KNOCKBACKS[5]
+	snail.knock_back(900, float(push[0]), float(push[1]), 312.0)
+	assert_eq(snail.foothold_speed, 0.0)
+	assert_between(snail.x, 302.0, 312.0)

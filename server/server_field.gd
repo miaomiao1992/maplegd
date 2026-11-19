@@ -440,6 +440,16 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	)
 
 
+## A push request (mobs.md 11b, combat.md 18): a client that hit a living mob it doesn't control with a push of
+## [constant MobPackets.PUSH_REQUEST_TYPES] asks for the push; its fields go to the mob's controller, which
+## simulates it and sends the move. Dropped when the sender controls the mob itself (it simulates its own pushes).
+func handle_mob_push(session: ClientSession, message: Dictionary) -> void:
+	var mob: ServerMob = mobs.get(int(message.get("id", 0)))
+	if mob == null or mob.hp <= 0 or mob.controller == null or mob.controller == session:
+		return
+	if int(message.get("type", 0)) not in MobPackets.PUSH_REQUEST_TYPES:
+		return
+	mob.controller.send_to_client(MobPackets.mob_pushed(mob.id, message))
 
 
 ## Takes the ammunition a shot names ([Use-tab slot, item id, count]; the client never decrements it, combat.md

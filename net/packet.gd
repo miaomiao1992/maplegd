@@ -338,6 +338,12 @@ const POSITION_TELEPORT: int = CLONE_OP_BASE + 182
 ## "victim_id". The answer is [constant MOB_DAMAGED] with the friendly mob's HP
 ## ([method MobPackets.friendly_mob_damaged]).
 const MOB_HIT_BY_MOB: int = CLONE_OP_BASE + 183
+## A mob push through its controller (mobs.md 11b, combat.md 18; CW send 802 / receive 1099): a client that hits a
+## mob it doesn't control with a push of [constant MobPackets.PUSH_REQUEST_TYPES] asks for it instead of simulating
+## it ("id", "type", "direction", "hit", "x", "y", "damage"), and the server relays those fields to the mob's
+## controller, which runs the push and sends the move. Builders: [MobPackets].
+const MOB_PUSH: int = CLONE_OP_BASE + 187
+const MOB_PUSHED: int = CLONE_OP_BASE + 188
 ## Effects Settings (avatar.md 33a; CW send 726 / receive 629; [EffectOptions]): the character's request ("flags":
 ## five 0 / 1 values) and a character's flags for everyone who sees it ("character_id", "flags"). The sender always
 ## gets the answer, also to a refused request (then with its unchanged flags): it ends its exclusive request.
