@@ -48,6 +48,8 @@ const MORPH_ACTIONS: Dictionary[StringName, StringName] = {
 const MORPH_FADE_S: float = 0.5
 ## Climbing actions: their frames only advance while moving and they are never mirrored.
 const CLIMBING_ACTIONS: Array[StringName] = [&"ladder", &"rope"]
+## Actions drawn from behind, never mirrored: climbing, and a buff cast while climbing ("ladder2" / "rope2").
+const BACK_VIEW_ACTIONS: Array[StringName] = [&"ladder", &"rope", &"ladder2", &"rope2"]
 ## Actions that play back and forth (0, 1, 2, 1, 0, ...) instead of looping: flagged "zigzag" in the client's
 ## action table (animation-and-effects.md 2; v83 also had ghoststand).
 const PINGPONG_ACTIONS: Array[StringName] = [&"stand1", &"stand2", &"alert"]
@@ -300,7 +302,7 @@ func set_expression(expression: int, duration_ms: int) -> void:
 ## Switches to [param new_action] (restarting it when it changes) and mirrors for [param facing_left].
 ## Climbing poses show the back and are never mirrored, like in the client.
 func show_action(new_action: StringName, facing_left: bool) -> void:
-	scale.x = 1.0 if facing_left or new_action in CLIMBING_ACTIONS else -1.0
+	scale.x = 1.0 if facing_left or new_action in BACK_VIEW_ACTIONS else -1.0
 	if new_action == action:
 		return
 	action = new_action
