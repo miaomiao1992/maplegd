@@ -457,6 +457,63 @@ func test_a_hit_closes_the_owners_shop() -> void:
 		int(Social.event(Harness.take(buyer), EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
 		PlayerShopPackets.CLOSED_BY_OWNER,
 	)
+	# The owner hears leave reason 8 (social.md "Player shops" 10) and has its unsold items back.
+	assert_eq(
+		Social.event(Harness.take(seller), EVENT, PlayerShopPackets.EVENT_CLOSED),
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_CLOSED,
+			{ "reason": PlayerShopPackets.ATTACKED },
+		),
+	)
+	assert_eq(PlayerShopPackets.ATTACKED, 8)
+	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 100)
+
+
+func test_a_hit_closes_a_shop_still_being_set_up() -> void:
+	create()
+	Social.drain(harness, everyone())
+	harness.send(seller, CombatPackets.user_hit(1))
+	harness.tick()
+	assert_false(harness.server.player_shops.is_in_shop(seller))
+	assert_eq(
+		int(Social.event(Harness.take(seller), EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
+		PlayerShopPackets.ATTACKED,
+	)
+
+
+func test_a_hit_visitor_leaves_the_shop_which_stays_open() -> void:
+	open_with_buyer()
+	Social.drain(harness, everyone())
+	harness.send(buyer, CombatPackets.user_hit(1))
+	harness.tick()
+	assert_false(harness.server.player_shops.is_in_shop(buyer))
+	assert_true(harness.server.player_shops.is_in_shop(seller), "the shop stays")
+	assert_eq(
+		Social.event(Harness.take(buyer), EVENT, PlayerShopPackets.EVENT_CLOSED),
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_CLOSED,
+			{ "reason": PlayerShopPackets.ATTACKED },
+		),
+	)
+	var to_seller: Array[Dictionary] = Harness.take(seller)
+	assert_eq(
+		Social.event(to_seller, EVENT, PlayerShopPackets.EVENT_SEAT),
+		PlayerShopPackets.player_shop_event(
+			PlayerShopPackets.EVENT_SEAT,
+			{ "slot": 1, "user": { }, "name": "Buyer" },
+		),
+	)
+	assert_eq(Social.events(to_seller, EVENT, PlayerShopPackets.EVENT_CLOSED), [] as Array[Dictionary])
+
+
+## A missed or guarded hit is no hit: the shop stays.
+func test_a_miss_leaves_the_shop_open() -> void:
+	open_with_buyer()
+	harness.send(seller, CombatPackets.user_hit(0, CombatPackets.HIT_RESULT_MISS))
+	harness.send(buyer, CombatPackets.user_hit(0, CombatPackets.HIT_RESULT_GUARD))
+	harness.tick()
+	assert_true(harness.server.player_shops.is_in_shop(seller))
+	assert_true(harness.server.player_shops.is_in_shop(buyer))
 
 
 func test_leaving_the_map_closes_the_shop() -> void:

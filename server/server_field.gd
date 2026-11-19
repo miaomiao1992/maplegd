@@ -961,6 +961,10 @@ func _end_loot_priority(drop: ServerDrop) -> void:
 	_broadcast(DropPackets.drop_priority_over(drop.id))
 
 
+## Whether [param character] is in combat: it attacked, was hit or used a skill within [constant COMBAT_MS]. The
+## party's Pick-Up Rights can't change meanwhile (social.md "Party" 8).
+func is_in_combat(character: ServerCharacter) -> bool:
+	return _server.now_ms - character.last_active_ms < COMBAT_MS
 
 
 ## A refused pickup: its message, and the empty stat change that clears the client's exclusive request.

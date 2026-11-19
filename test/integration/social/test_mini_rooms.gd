@@ -693,3 +693,17 @@ func test_a_match_keeps_the_turn_and_names_the_matcher() -> void:
 func test_stones_are_ignored_in_match_cards_and_flips_in_omok() -> void:
 	start_game()
 	assert_eq(act(host, MiniRoomPackets.FLIP, { "index": 0 })[0], [] as Array[Dictionary])
+
+
+## Only a player shop closes on a hit (social.md "Player shops" 10: the "attacked" lines belong to its window
+## alone): a mini-game room and its seats stay.
+func test_a_hit_leaves_a_mini_game_room_alone() -> void:
+	seat_visitor()
+	Social.drain(harness, everyone())
+	harness.send(host, CombatPackets.user_hit(1))
+	harness.send(visitor, CombatPackets.user_hit(1))
+	harness.tick()
+	assert_true(harness.server.mini_rooms.is_in_room(host))
+	assert_true(harness.server.mini_rooms.is_in_room(visitor))
+	assert_eq(Harness.with_op(Harness.take(host), EVENT), [] as Array[Dictionary])
+	assert_eq(Harness.with_op(Harness.take(visitor), EVENT), [] as Array[Dictionary])

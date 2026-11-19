@@ -21,6 +21,10 @@ const NOT_A_BUNDLE: String = "The number of items should be based\r\non the numb
 const ASK_TOTAL: String = "The total price is %s mesos.\r\nWill you make the purchase?"
 const NOT_ENOUGH_MESOS: String = "You don't have enough Mesos."
 const SHOP_CLOSED: String = "The shop has been closed."
+## Leave reason 8's chat lines (type 11; social.md "Player shops" 10, SP 6398 / 6399): to the shop's owner, and to a
+## visitor.
+const ATTACKED_OWNER: String = "You were attacked, so your shop has been closed."
+const ATTACKED_VISITOR: String = "You were attacked and left the shop."
 const ENTERED_LINE: String = "%s has entered."
 const LEFT_LINE: String = "%s has left the room."
 const ERRORS: Dictionary[int, String] = {
@@ -144,8 +148,11 @@ func _on_player_shop_event(message: Dictionary) -> void:
 				_window.add_system_line(ENTERED_LINE % str(user.get("name", "")))
 		PlayerShopPackets.EVENT_CLOSED:
 			var reason: int = int(message.get("reason", 0))
+			var owned: bool = _window.own_seat == 0
 			_close()
-			if reason == PlayerShopPackets.CLOSED_BY_OWNER:
+			if reason == PlayerShopPackets.ATTACKED:
+				hud.chat_log.add_line(ATTACKED_OWNER if owned else ATTACKED_VISITOR, ChatType.SYSTEM)
+			elif reason == PlayerShopPackets.CLOSED_BY_OWNER:
 				hud.show_notice(SHOP_CLOSED)
 			elif reason == PlayerShopPackets.BANNED:
 				hud.show_notice(ERRORS[PlayerShopPackets.BANNED])

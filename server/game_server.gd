@@ -1073,8 +1073,9 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 					ServerPassives.on_avoid(self, session)
 				return
 			session.character.last_active_ms = now_ms
-			# A hit closes a player shop: the owner's shop closes, a visitor is put out of it (live, 2026-10-26).
-			player_shops.leave(session)
+			# A hit closes a player shop: the owner's shop closes, a visitor is put out of it (live, 2026-10-26), with
+			# the "attacked" leave reason (social.md "Player shops" 10).
+			player_shops.on_hit(session)
 			var alive: bool = session.character.stats.hp > 0
 			var changed: Array[String] = session.character.take_damage(int(message.get("damage", 0)))
 			session.send_to_client(CharacterPackets.stat_changed(session.character.get_stat_values(changed)))

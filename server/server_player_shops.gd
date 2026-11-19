@@ -96,6 +96,22 @@ func leave(session: ClientSession) -> void:
 	_remove_visitor(shop, seat, PlayerShopPackets.LEFT)
 
 
+## [param session]'s character was hit (social.md "Player shops" 10, leave reason 8; that a hit is what makes the
+## server send it is inferred): an owner's shop closes, setting up or open, and a visitor is put out, each with
+## [constant PlayerShopPackets.ATTACKED]. The visitors of a closed shop hear the ordinary close.
+func on_hit(session: ClientSession) -> void:
+	if session.character == null:
+		return
+	var shop: Shop = _shop_of.get(session.character.id)
+	if shop == null:
+		return
+	var seat: int = shop.get_seat(session)
+	if seat == 0:
+		_close(shop, PlayerShopPackets.ATTACKED)
+		return
+	_remove_visitor(shop, seat, PlayerShopPackets.ATTACKED)
+
+
 func _create(session: ClientSession, message: Dictionary) -> void:
 	var character: ServerCharacter = session.character
 	var slot: int = int(message.get("slot", 0))
@@ -327,8 +343,9 @@ func _remove_visitor(shop: Shop, seat: int, reason: int) -> void:
 	_send_balloon(shop)
 
 
-## Closes the shop: visitors are sent out, the owner gets unsold items back (by Mailbox when they don't fit).
-func _close(shop: Shop) -> void:
+## Closes the shop: visitors are sent out, the owner gets unsold items back (by Mailbox when they don't fit) and
+## hears [param owner_reason].
+func _close(shop: Shop, owner_reason: int = PlayerShopPackets.LEFT) -> void:
 	_shops.erase(shop.id)
 	var owner: ClientSession = shop.seats[0]
 	for seat: int in range(1, SEATS):
@@ -355,7 +372,7 @@ func _close(shop: Shop) -> void:
 					owner,
 				)
 		owner.send_to_client(
-			PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_CLOSED, { "reason": PlayerShopPackets.LEFT })
+			PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_CLOSED, { "reason": owner_reason })
 		)
 		if shop.field != null:
 			shop.field.broadcast(MiniRoomPackets.mini_room_balloon(owner.character.id, { }))

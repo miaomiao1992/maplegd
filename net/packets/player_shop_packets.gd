@@ -32,6 +32,9 @@ const FULL: int = 3
 const BANNED: int = 4
 const LEFT: int = 5
 const CLOSED_BY_OWNER: int = 6
+## CW's leave reason 8 (social.md "Player shops" 10): the character was hit, so its shop closed (the owner) or it
+## left the shop (a visitor).
+const ATTACKED: int = 8
 ## A buy's "result".
 const RESULT_BOUGHT: int = 0
 const RESULT_SOLD_OUT: int = 1
