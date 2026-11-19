@@ -9,7 +9,7 @@
 "source": "String"
 },
 "craft_recipes.json": {
-"recipes": 366,
+"recipes": 376,
 "source": "String"
 },
 "crates.json": {

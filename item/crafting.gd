@@ -31,8 +31,9 @@ const STATION_BASE: int = 800010
 ## How near the tool the character must stand: 90 px across, 50 up or down.
 const TOOL_RANGE := Vector2(90, 50)
 const MAX_COUNT: int = 9999
-## The level cap (the client's EXP table ends at 8; 9 and 10 have recipes but no EXP).
-const MAX_LEVEL: int = 8
+## The level cap: 9 since CW v2.0.0 (the server's; 10 has recipes too). The client's EXP table covers levels 1-8.
+const MAX_LEVEL: int = 9
+const EXP_TABLE_LEVELS: int = 8
 ## The requests ([constant Packet.CRAFT] "action").
 const START: int = 0
 const CANCEL: int = 1
@@ -114,7 +115,7 @@ static func get_max_count(recipe: Dictionary, count_of: Callable, mesos: int, ad
 ## EXP from [param level] to the next (the client's table): 50 at level 1, then ⌊previous × 1.32⌋ + 100 (50, 166,
 ## 319, 521, 787, 1138, 1602, 2214); 0 outside 1-8.
 static func get_exp_needed(level: int) -> int:
-	if level < 1 or level > MAX_LEVEL:
+	if level < 1 or level > EXP_TABLE_LEVELS:
 		return 0
 	var needed: int = 50
 	for _step: int in level - 1:

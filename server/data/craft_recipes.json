@@ -1780,6 +1780,74 @@
    "skill_level": 8
   },
   {
+   "key": 9000,
+   "profession": 0,
+   "level": 9,
+   "index": 0,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 58800,
+   "ingredients": [
+    [
+     4010104,
+     10
+    ],
+    [
+     4010103,
+     5
+    ],
+    [
+     4020103,
+     8
+    ],
+    [
+     4003000,
+     27
+    ]
+   ],
+   "result": 1002163,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92000000,
+   "skill_level": 9
+  },
+  {
+   "key": 9001,
+   "profession": 0,
+   "level": 9,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130002,
+   "additive_count": 1,
+   "meso": 58800,
+   "ingredients": [
+    [
+     4010104,
+     10
+    ],
+    [
+     4010102,
+     5
+    ],
+    [
+     4020108,
+     8
+    ],
+    [
+     4003000,
+     27
+    ]
+   ],
+   "result": 1002164,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92000000,
+   "skill_level": 9
+  },
+  {
    "key": 10000,
    "profession": 0,
    "level": 10,
@@ -3116,7 +3184,7 @@
    "process_ms": 5000,
    "additive": 4130001,
    "additive_count": 1,
-   "meso": 1000,
+   "meso": 40000,
    "ingredients": [
     [
      1472014,
@@ -3142,7 +3210,7 @@
    "process_ms": 5000,
    "additive": 4130001,
    "additive_count": 1,
-   "meso": 1000,
+   "meso": 40000,
    "ingredients": [
     [
      1472014,
@@ -3168,7 +3236,7 @@
    "process_ms": 5000,
    "additive": 4130001,
    "additive_count": 1,
-   "meso": 2000,
+   "meso": 45000,
    "ingredients": [
     [
      1472014,
@@ -3180,6 +3248,66 @@
     ]
    ],
    "result": 1472017,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92010000,
+   "skill_level": 9
+  },
+  {
+   "key": 19003,
+   "profession": 1,
+   "level": 9,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 45000,
+   "ingredients": [
+    [
+     1442003,
+     1
+    ],
+    [
+     4010106,
+     5
+    ],
+    [
+     4003000,
+     27
+    ]
+   ],
+   "result": 1442010,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92010000,
+   "skill_level": 9
+  },
+  {
+   "key": 19004,
+   "profession": 1,
+   "level": 9,
+   "index": 4,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130001,
+   "additive_count": 1,
+   "meso": 45000,
+   "ingredients": [
+    [
+     1442003,
+     1
+    ],
+    [
+     4010102,
+     5
+    ],
+    [
+     4003000,
+     27
+    ]
+   ],
+   "result": 1442012,
    "result_count": 1,
    "exp": 180,
    "skill": 92010000,
@@ -5032,6 +5160,70 @@
    "skill_level": 9
   },
   {
+   "key": 29001,
+   "profession": 2,
+   "level": 9,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 57500,
+   "ingredients": [
+    [
+     4003008,
+     30
+    ],
+    [
+     4000029,
+     30
+    ],
+    [
+     4003000,
+     27
+    ]
+   ],
+   "result": 1302022,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92020000,
+   "skill_level": 9
+  },
+  {
+   "key": 29002,
+   "profession": 2,
+   "level": 9,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 45000,
+   "ingredients": [
+    [
+     4000028,
+     10
+    ],
+    [
+     4003014,
+     5
+    ],
+    [
+     4003012,
+     5
+    ],
+    [
+     4003007,
+     20
+    ]
+   ],
+   "result": 3000083,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92020000,
+   "skill_level": 9
+  },
+  {
    "key": 30000,
    "profession": 2,
    "level": 10,
@@ -6478,7 +6670,7 @@
    "process_ms": 5000,
    "additive": 4130001,
    "additive_count": 1,
-   "meso": 14000,
+   "meso": 70000,
    "ingredients": [
     [
      4003001,
@@ -8972,6 +9164,74 @@
    "skill_level": 9
   },
   {
+   "key": 49001,
+   "profession": 4,
+   "level": 9,
+   "index": 1,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 4130000,
+   "additive_count": 1,
+   "meso": 57500,
+   "ingredients": [
+    [
+     4003006,
+     9
+    ],
+    [
+     4020100,
+     7
+    ],
+    [
+     4000055,
+     30
+    ],
+    [
+     4003007,
+     27
+    ]
+   ],
+   "result": 1322019,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92040000,
+   "skill_level": 9
+  },
+  {
+   "key": 49002,
+   "profession": 4,
+   "level": 9,
+   "index": 2,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 45000,
+   "ingredients": [
+    [
+     4003006,
+     10
+    ],
+    [
+     4003009,
+     10
+    ],
+    [
+     3000014,
+     1
+    ],
+    [
+     4003007,
+     20
+    ]
+   ],
+   "result": 3000080,
+   "result_count": 1,
+   "exp": 180,
+   "skill": 92040000,
+   "skill_level": 9
+  },
+  {
    "key": 50000,
    "profession": 4,
    "level": 10,
@@ -10392,6 +10652,36 @@
    "skill_level": 7
   },
   {
+   "key": 57003,
+   "profession": 5,
+   "level": 7,
+   "index": 3,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 35000,
+   "ingredients": [
+    [
+     4010104,
+     7
+    ],
+    [
+     4000063,
+     35
+    ],
+    [
+     4000051,
+     50
+    ]
+   ],
+   "result": 3000081,
+   "result_count": 1,
+   "exp": 140,
+   "skill": 92050000,
+   "skill_level": 7
+  },
+  {
    "key": 58000,
    "profession": 5,
    "level": 8,
@@ -10550,6 +10840,36 @@
    "skill_level": 8
   },
   {
+   "key": 58005,
+   "profession": 5,
+   "level": 8,
+   "index": 5,
+   "cooldown_sec": 0,
+   "process_ms": 5000,
+   "additive": 0,
+   "additive_count": 0,
+   "meso": 40000,
+   "ingredients": [
+    [
+     4010106,
+     8
+    ],
+    [
+     4000063,
+     40
+    ],
+    [
+     4020107,
+     5
+    ]
+   ],
+   "result": 3000082,
+   "result_count": 1,
+   "exp": 160,
+   "skill": 92050000,
+   "skill_level": 8
+  },
+  {
    "key": 59000,
    "profession": 5,
    "level": 9,
@@ -10558,7 +10878,7 @@
    "process_ms": 5000,
    "additive": 4130000,
    "additive_count": 1,
-   "meso": 11500,
+   "meso": 115000,
    "ingredients": [
     [
      4010104,
@@ -10596,7 +10916,7 @@
    "process_ms": 5000,
    "additive": 4130003,
    "additive_count": 1,
-   "meso": 10000,
+   "meso": 30000,
    "ingredients": [
     [
      4003009,
@@ -10604,7 +10924,7 @@
     ],
     [
      4000063,
-     10
+     45
     ],
     [
      4020100,
@@ -10626,7 +10946,7 @@
    "process_ms": 5000,
    "additive": 4130003,
    "additive_count": 1,
-   "meso": 20000,
+   "meso": 30000,
    "ingredients": [
     [
      4003009,
@@ -10634,7 +10954,7 @@
     ],
     [
      4000063,
-     10
+     45
     ],
     [
      4020108,
