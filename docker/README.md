@@ -34,6 +34,7 @@ Each export takes about 4 minutes (the converted assets are about 420 MB).
 | Start / stop | `docker compose up -d` / `docker compose stop` (the server saves everyone first) |
 | Server log | `docker compose logs -f server` |
 | Rules | `../server_rules.cfg` is read at start: `docker compose restart server` after editing it |
+| Worlds | `[worlds] enabled=[80, 81]` in `../server_rules.cfg` adds Zenith (81) next to Windia (80); restart the server |
 | Admin, beta | set `gm` / `beta` to true in the `accounts` table |
 | Accounts | logging in with a new name makes the account (`--auto-register`) |
 | `/shutdown` in game | saves and ends the server; Docker starts it again (stop it with `docker compose stop server`) |
