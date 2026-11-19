@@ -162,8 +162,7 @@ func is_gesturing() -> bool:
 
 ## Picks what to send (0x6D2C8C) as (action, line): nothing (-1, -1) while the wait runs or its balloon shows (npcs.md
 ## "Placement and movement" 4); otherwise a new wait starts and one of the gestures that aren't special (with one of its
-## lines, if any) or one of the plain lines is picked. The pick skips the gesture whose action number equals the shop
-## gesture's index, as the client compares them.
+## lines, if any) or one of the plain lines is picked. The pick skips the shop gesture.
 func _pick_gesture() -> Vector2i:
 	if _gesture_wait_ms > 0 or is_instance_valid(chat_balloon):
 		return Vector2i(-1, -1)
@@ -173,8 +172,9 @@ func _pick_gesture() -> Vector2i:
 	if choices <= 0:
 		return Vector2i(-1, -1)
 	var roll: int = ClientRandom.attacks.next() % PICK_MODULO % choices
-	var shop: int = shop_action if shop_action > 0 else -1
-	if roll >= gestures or roll + FIRST_GESTURE_ACTION == shop:
+	# The "shop" gesture is never picked (CW's own exclusion compares the wrong slot, so its 24 Hr Mobile Store
+	# plays "shop", a frame without its truck, at random; not copied).
+	if roll >= gestures or roll == shop_action:
 		return Vector2i(-1, roll - gestures)
 	var lines: Array = action_speeches[roll] if roll < action_speeches.size() else []
 	var line: int = ClientRandom.attacks.next() % PICK_MODULO % lines.size() if not lines.is_empty() else -1
