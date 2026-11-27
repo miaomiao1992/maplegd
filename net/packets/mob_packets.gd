@@ -21,12 +21,6 @@ const CONTROL_CHASE: int = 2
 ## action); anything else shows.
 const DAMAGE_SHOWN: int = 1
 const DAMAGE_SILENT: int = 2
-## The push types an attacker that doesn't control the mob asks its controller for (mobs.md 11b, combat.md 18):
-## 2 = the strong weapon push, 5 = Rush's slide; 4 isn't identified (no clone attack gives it).
-const PUSH_REQUEST_TYPES: Array[int] = [2, 4, 5]
-## A push's "direction" flag: 0 pushes the mob left, anything else right (CMob Op1099: left = flag == 0).
-const PUSH_LEFT: int = 0
-const PUSH_RIGHT: int = 1
 
 
 ## A mob enters the field: object [param mob_id] of template [param template_id] at ([param x], [param y]) on
@@ -106,38 +100,6 @@ static func mob_hit_by_mob(attacker_id: int, character_id: int, victim_id: int) 
 		"attacker_id": attacker_id,
 		"character_id": character_id,
 		"victim_id": victim_id,
-	}
-
-
-## The push request (mobs.md 11b): the sender hit mob [param mob_id], which it doesn't control, with a push of
-## [param push_type] ([constant PUSH_REQUEST_TYPES]) toward [param direction] ([constant PUSH_LEFT],
-## [constant PUSH_RIGHT]); the queued hit's byte [param hit], its push point ([param x], [param y]; Rush's slide
-## target) and its [param damage].
-static func mob_push(mob_id: int, push_type: int, direction: int, hit: int, x: int, y: int, damage: int) -> Dictionary:
-	return {
-		"op": Packet.MOB_PUSH,
-		"id": mob_id,
-		"type": push_type,
-		"direction": direction,
-		"hit": hit,
-		"x": x,
-		"y": y,
-		"damage": damage,
-	}
-
-
-## A push request relayed to the mob's controller (mobs.md "Server sends", the push relay): [param request]'s
-## fields ([method mob_push]) for mob [param mob_id].
-static func mob_pushed(mob_id: int, request: Dictionary) -> Dictionary:
-	return {
-		"op": Packet.MOB_PUSHED,
-		"id": mob_id,
-		"type": int(request.get("type", 0)),
-		"direction": int(request.get("direction", PUSH_LEFT)),
-		"hit": int(request.get("hit", 0)),
-		"x": int(request.get("x", 0)),
-		"y": int(request.get("y", 0)),
-		"damage": int(request.get("damage", 0)),
 	}
 
 

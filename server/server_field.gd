@@ -440,18 +440,6 @@ func handle_mob_move(session: ClientSession, message: Dictionary) -> void:
 	)
 
 
-## A push request (mobs.md 11b, combat.md 18): a client that hit a living mob it doesn't control with a push of
-## [constant MobPackets.PUSH_REQUEST_TYPES] asks for the push; its fields go to the mob's controller, which
-## simulates it and sends the move. Dropped when the sender controls the mob itself (it simulates its own pushes).
-func handle_mob_push(session: ClientSession, message: Dictionary) -> void:
-	var mob: ServerMob = mobs.get(int(message.get("id", 0)))
-	if mob == null or mob.hp <= 0 or mob.controller == null or mob.controller == session:
-		return
-	if int(message.get("type", 0)) not in MobPackets.PUSH_REQUEST_TYPES:
-		return
-	mob.controller.send_to_client(MobPackets.mob_pushed(mob.id, message))
-
-
 ## Takes the ammunition a shot names ([Use-tab slot, item id, count]; the client never decrements it, combat.md
 ## "Attack packets") when that slot holds that item; nothing otherwise.
 func _take_ammo(session: ClientSession, bullet: Array) -> void:
@@ -531,6 +519,7 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 		if mob.controller == session:
 			mob.aggro = true
 		var killed: bool = false
+		var rushed: bool = used != null and used.is_rush()
 		var last_delay: int = 0
 		var dealt: int = 0
 		var damages: Array = target.get("damage", [])
@@ -554,6 +543,8 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 			func(value: Variant) -> bool:
 				return int(value) > 0,
 		)
+		if rushed and landed:
+			_hand_rushed_mob(mob, session)
 		# A skill without damage (marker 48: Slow, Threaten) debuffs every mob it reaches.
 		if skill_id > 0 and (landed or no_damage):
 			_debuff(mob, skill_id, int(message.get("skill_level", 0)), session)
@@ -1042,6 +1033,18 @@ func _assign_controller(mob: ServerMob) -> void:
 		mob.aggro = true
 		level = MobPackets.CONTROL_CHASE
 	mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, level))
+
+
+## A mob Rush pushed goes to the Rusher's control, so the slide its client simulated carries on in the moves it sends
+## (mobs.md 11b; M: the hand-over isn't seen live). Not under an admin's mob vacuum.
+func _hand_rushed_mob(mob: ServerMob, session: ClientSession) -> void:
+	if mob.controller == session or vacuum_session != null:
+		return
+	if mob.controller != null:
+		mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL_RELEASE))
+	mob.controller = session
+	mob.aggro = true
+	session.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL))
 
 
 ## [param mob] was killed by [param killer], its last hit landing [param delay_ms] from now on the client: its

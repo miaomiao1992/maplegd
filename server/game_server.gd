@@ -1060,9 +1060,6 @@ func _handle(session: ClientSession, message: Dictionary) -> void:
 		Packet.MOB_HIT_BY_MOB:
 			if session.field != null:
 				session.field.handle_mob_hit_by_mob(session, message)
-		Packet.MOB_PUSH:
-			if session.field != null:
-				session.field.handle_mob_push(session, message)
 		Packet.MELEE_ATTACK, Packet.SHOOT_ATTACK, Packet.MAGIC_ATTACK:
 			if session.field != null:
 				session.field.handle_attack(session, message)

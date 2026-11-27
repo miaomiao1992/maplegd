@@ -22,7 +22,6 @@ func register(router: MessageRouter) -> void:
 	router.on(Packet.MOB_CHANGE_CONTROLLER, _on_mob_change_controller)
 	router.on(Packet.MOB_MOVED, _on_mob_moved)
 	router.on(Packet.MOB_CTRL_ACK, _on_mob_ctrl_ack)
-	router.on(Packet.MOB_PUSHED, _on_mob_pushed)
 	router.on(Packet.MOB_STAT_SET, _on_mob_stat_set)
 	router.on(Packet.MOB_STAT_RESET, _on_mob_stat_reset)
 	router.on(Packet.MOB_HP_INDICATOR, _on_mob_hp_indicator)
@@ -174,13 +173,6 @@ func _on_mob_ctrl_ack(message: Dictionary) -> void:
 			int(message["skill_id"]),
 			int(message["skill_level"]),
 		)
-
-
-## Another client's push relayed to this one, the mob's controller (MOB_PUSHED; mobs.md 11b).
-func _on_mob_pushed(message: Dictionary) -> void:
-	var mob: Mob = by_id.get(int(message["id"]))
-	if mob != null:
-		mob.receive_push(int(message["type"]), int(message["direction"]), int(message["x"]), field.player)
 
 
 func _on_mob_stat_set(message: Dictionary) -> void:
