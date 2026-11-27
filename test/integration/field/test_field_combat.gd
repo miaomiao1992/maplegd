@@ -279,13 +279,51 @@ func test_killed_mob_respawns_on_the_next_wave() -> void:
 
 func test_capacity_grows_with_more_characters() -> void:
 	var first: ClientSession = harness.join("One", Helpers.SNAIL_GROUND)
-	# 40 points × 0.75 = 30 mobs for one character.
-	assert_eq(first.field.mobs.size(), 30)
+	# The map's area and mob rate give 18 mobs (of its 40 points) for one character.
+	assert_eq(first.field.base_capacity, 18)
+	assert_eq(first.field.mobs.size(), 18)
 	for index: int in 5:
 		harness.join("More%d" % index, Helpers.SNAIL_GROUND)
 	harness.tick(ServerField.WAVE_MS)
-	# Six characters: every point.
-	assert_eq(first.field.mobs.size(), 40)
+	assert_eq(first.field.mobs.size(), 18, "up to six characters share one's capacity")
+	for index: int in 5:
+		harness.join("Extra%d" % index, Helpers.SNAIL_GROUND)
+	harness.tick(ServerField.WAVE_MS)
+	# Eleven characters: 18 + floor(0.75 × 6) = 22.
+	assert_eq(first.field.mobs.size(), 22)
+
+
+## The capacities MeowDB's spawn model lists (cw-systems.md §18), at the mob rates it lists them with.
+func test_base_capacity_matches_the_spawn_model() -> void:
+	var listed: Dictionary[int, Array] = {
+		10005053: [0.7, 18], # Sleepy Dungeon IV
+		10003093: [1.0, 40], # Dangerous Croko I
+		10001010: [0.9, 18], # Henesys Hunting Ground I
+		10001011: [1.3, 15], # Henesys Hunting Ground II
+		10003080: [0.5, 17], # Construction Site North of Kerning City
+		10005062: [0.5, 21], # Ant Tunnel III (before CW v2.1.0 raised its rate to 0.6)
+	}
+	for map_id: int in listed:
+		var map: MapData = Assets.map(map_id).duplicate()
+		map.info = map.info.duplicate()
+		map.info.mob_rate = listed[map_id][0]
+		assert_eq(ServerField.get_base_capacity(map), listed[map_id][1], str(map_id))
+
+
+## A new mob waits while another one stands within 100 px of its point.
+func test_a_point_waits_while_a_mob_stands_close() -> void:
+	var session: ClientSession = harness.join("Crowd", Helpers.EMPTY_HOUSE)
+	var victim: ServerMob = Helpers.first_mob(session)
+	var point: ServerField.SpawnPoint = session.field.points[victim.spawn_point]
+	var other: ServerMob = session.field.mobs.values()[1]
+	Helpers.kill(harness, session, victim)
+	other.x = point.life.x + 60
+	other.y = point.life.cy
+	harness.tick(ServerField.WAVE_MS * 2)
+	assert_eq(point.mob_id, 0, "a mob 60 px away holds it")
+	other.x = point.life.x + 160
+	harness.tick(ServerField.WAVE_MS)
+	assert_ne(point.mob_id, 0, "refilled once it moved off")
 
 
 func test_respawn_override_brings_mobs_back_at_once() -> void:
@@ -293,7 +331,7 @@ func test_respawn_override_brings_mobs_back_at_once() -> void:
 	session.character.dev.respawn_ms = 0
 	Helpers.kill(harness, session, Helpers.first_mob(session))
 	harness.tick()
-	assert_eq(session.field.mobs.size(), 4)
+	assert_eq(session.field.mobs.size(), 6)
 
 
 func test_mob_spawns_snapshot_for_a_seeded_world() -> void:

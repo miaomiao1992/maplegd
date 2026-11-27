@@ -228,7 +228,7 @@ func test_logout_hands_the_session_back_to_select() -> void:
 	assert_eq(Harness.ops(session.take_from_client()), [Packet.WORLD_LIST_REQUEST] as Array[int])
 	var to_other: Array[Dictionary] = harness.step(other)
 	assert_eq(Harness.first_op(to_other, Packet.USER_LEAVE), UserPackets.user_leave(character_id))
-	assert_eq(Harness.with_op(to_other, Packet.MOB_CHANGE_CONTROLLER).size(), 4)
+	assert_eq(Harness.with_op(to_other, Packet.MOB_CHANGE_CONTROLLER).size(), 6)
 
 
 func test_disconnect_leaves_the_field_and_the_server() -> void:

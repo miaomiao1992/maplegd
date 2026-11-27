@@ -99,10 +99,10 @@ func test_entering_a_mob_map_spawns_and_assigns_its_mobs() -> void:
 	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.EMPTY_HOUSE)
 	var mobs: Array[Dictionary] = Harness.with_op(replies, Packet.MOB_ENTER_FIELD)
 	var controls: Array[Dictionary] = Harness.with_op(replies, Packet.MOB_CHANGE_CONTROLLER)
-	# Six ordinary points at 75 % capacity for one character: 4 mobs.
-	assert_eq(mobs.size(), 4)
-	assert_eq(controls.size(), 4)
-	assert_eq(session.field.mobs.size(), 4)
+	# Its six ordinary points, all within its capacity.
+	assert_eq(mobs.size(), 6)
+	assert_eq(controls.size(), 6)
+	assert_eq(session.field.mobs.size(), 6)
 	for message: Dictionary in mobs:
 		assert_eq(int(message["template_id"]), Helpers.MOB_EMPTY_HOUSE)
 		assert_eq(int(message["hp"]), 142)
@@ -121,7 +121,7 @@ func test_second_character_is_told_about_the_first_and_the_mobs() -> void:
 	var entered: Array[Dictionary] = Harness.with_op(replies, Packet.USER_ENTER)
 	assert_eq(entered.size(), 1)
 	assert_eq(entered[0]["name"], "Alpha")
-	assert_eq(Harness.with_op(replies, Packet.MOB_ENTER_FIELD).size(), 4)
+	assert_eq(Harness.with_op(replies, Packet.MOB_ENTER_FIELD).size(), 6)
 	# The mobs stay with the first character; no new spawns for the second one's arrival.
 	assert_eq(Harness.with_op(replies, Packet.MOB_CHANGE_CONTROLLER).size(), 0)
 	var to_first: Array[Dictionary] = harness.step(first)
@@ -144,7 +144,7 @@ func test_leaving_tells_the_others_and_hands_over_the_mobs() -> void:
 	assert_eq(int(to_second[0]["op"]), Packet.USER_LEAVE)
 	assert_eq(int(to_second[0]["character_id"]), first.character.id)
 	var controls: Array[Dictionary] = Harness.with_op(to_second, Packet.MOB_CHANGE_CONTROLLER)
-	assert_eq(controls.size(), 4)
+	assert_eq(controls.size(), 6)
 	for mob: ServerMob in second.field.mobs.values():
 		assert_eq(mob.controller, second)
 

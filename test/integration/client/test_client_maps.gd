@@ -121,7 +121,7 @@ func test_a_portal_request_changes_the_map_after_the_fade() -> void:
 		assert_false(is_instance_valid(npc), "Henesys' NPCs are gone")
 	assert_eq(_npc_ids(field), [], "the Empty House has no NPCs")
 	assert_eq(World.mob_pairs(field), World.server_mob_pairs(World.server_field(client)))
-	assert_eq(field.mobs.size(), 4)
+	assert_eq(field.mobs.size(), 6)
 	var entered: Array[Dictionary] = client.sent_with_op(Packet.ENTER_FIELD)
 	assert_eq(int(entered.back()["map_id"]), World.EMPTY_HOUSE, "the client entered it")
 

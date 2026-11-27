@@ -114,8 +114,8 @@ func test_killall_kills_every_mob_for_the_gm() -> void:
 	var admin: ClientSession = harness.join("Admin", Helpers.EMPTY_HOUSE)
 	var replies: Array[Dictionary] = _run(admin, "/killall")
 	assert_true(admin.field.mobs.is_empty())
-	assert_eq(Harness.with_op(replies, Packet.MOB_LEAVE_FIELD).size(), 4)
-	assert_true(_line("Killed 4 mobs.") in replies)
+	assert_eq(Harness.with_op(replies, Packet.MOB_LEAVE_FIELD).size(), 6)
+	assert_true(_line("Killed 6 mobs.") in replies)
 	assert_eq(admin.character.stats.level, 3, "4 × 15 EXP from level 1")
 
 
@@ -312,9 +312,9 @@ func test_dev_vacuum_takes_the_mobs_and_snaps_them() -> void:
 	Harness.take(owner_session)
 	harness.send(admin, DevPackets.dev(DevPackets.VACUUM, { "on": true }))
 	var replies: Array[Dictionary] = harness.step(admin)
-	assert_eq(Harness.with_op(replies, Packet.MOB_CHANGE_CONTROLLER).size(), 4)
+	assert_eq(Harness.with_op(replies, Packet.MOB_CHANGE_CONTROLLER).size(), 6)
 	var released: Array[Dictionary] = Harness.take(owner_session)
-	assert_eq(Harness.with_op(released, Packet.MOB_CHANGE_CONTROLLER).size(), 4, "released")
+	assert_eq(Harness.with_op(released, Packet.MOB_CHANGE_CONTROLLER).size(), 6, "released")
 	for mob: ServerMob in admin.field.mobs.values():
 		assert_eq(mob.controller, admin)
 	harness.send(admin, DevPackets.dev(DevPackets.VACUUM_AT, { "x": -700, "y": 215 }))

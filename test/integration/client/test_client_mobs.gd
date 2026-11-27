@@ -28,7 +28,7 @@ func test_entering_a_mob_map_shows_the_servers_mobs() -> void:
 	var field: Field = client.field
 	var server: ServerField = World.server_field(client)
 	var pairs: Array = World.mob_pairs(field)
-	assert_eq(pairs.size(), 4, "the Empty House spawns 4 mobs")
+	assert_eq(pairs.size(), 6, "the Empty House fills its 6 points")
 	assert_eq(pairs, World.server_mob_pairs(server))
 	for mob: Mob in field.mobs:
 		var placed: ServerMob = server.mobs[mob.object_id]
@@ -51,7 +51,7 @@ func test_the_client_controls_its_mobs_and_sends_their_moves() -> void:
 	var field: Field = client.field
 	var server: ServerField = World.server_field(client)
 	var own: ClientSession = World.own_session(client)
-	assert_eq(World.mob_pairs(field), [[1, 9], [2, 9], [3, 9], [4, 9]])
+	assert_eq(World.mob_pairs(field), [[1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [6, 9]])
 	for mob: Mob in field.mobs:
 		assert_true(mob.controlled, "mob %d is the client's" % mob.object_id)
 		assert_eq(server.mobs[mob.object_id].controller, own)
@@ -68,7 +68,7 @@ func test_the_client_controls_its_mobs_and_sends_their_moves() -> void:
 	)
 	var ids: Array = moved.keys()
 	ids.sort()
-	assert_eq(ids, [1, 2, 3, 4], "every mob sent moves within 3 s")
+	assert_eq(ids, [1, 2, 3, 4, 5, 6], "every mob sent moves within 3 s")
 	for id: int in moved:
 		var last: Dictionary = moved[id]
 		assert_eq(
@@ -126,16 +126,17 @@ func test_a_kill_removes_the_mob_and_the_respawn_comes_back() -> void:
 	assert_true(gone, "the death animation ends")
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(victim), "and the mob is freed")
-	assert_eq(World.mob_pairs(field), [[2, 9], [3, 9], [4, 9]])
+	assert_eq(World.mob_pairs(field), [[2, 9], [3, 9], [4, 9], [5, 9], [6, 9]])
 	var back: bool = client.step_until(
 		func() -> bool:
-			return field.mobs.size() == 4,
-		400,
+			return field.mobs.size() == 6,
+		2000,
 	)
-	assert_true(back, "the spawn point respawns within 12 s")
+	# Within a minute: the point also waits while another mob stands within 100 px of it.
+	assert_true(back, "the spawn point respawns")
 	assert_eq(World.mob_pairs(field), World.server_mob_pairs(server))
-	assert_eq(World.mob_pairs(field).back(), [6, 9], "a new object id (5 was its drop)")
-	assert_true(World.find_mob(field, 6).controlled, "the client controls the new mob")
+	assert_eq(World.mob_pairs(field).back(), [8, 9], "a new object id (7 was its drop)")
+	assert_true(World.find_mob(field, 8).controlled, "the client controls the new mob")
 
 
 static func name_tags(mob: Mob) -> Array[Node]:

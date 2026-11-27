@@ -14,10 +14,23 @@ const WAVE_MS: int = 7560
 ## An ordinary spawn point refills on the first check this long after its mob died (timed points use their
 ## "mobTime" instead).
 const POINT_COOLDOWN_MS: int = 5000
-## Ordinary spawn points keep this share of mobs with one character in the map, 5 % more per extra character,
-## all of them from 6 characters on.
-const CAPACITY_BASE: float = 0.75
-const CAPACITY_PER_PLAYER: float = 0.05
+## The map's mob capacity (cw-systems.md §18 "Capacity", MeowDB's spawn model): the span of its floors and slopes
+## (footholds, walls left out) as width − [constant CAPACITY_WIDTH_CUT] (at least [constant CAPACITY_MIN_WIDTH]) by
+## height + [constant CAPACITY_HEIGHT_ADD] − [constant CAPACITY_HEIGHT_CUT] (at least [constant CAPACITY_MIN_HEIGHT]),
+## times the map's "mobRate", over [constant CAPACITY_AREA_PER_MOB], rounded down and held to 1..
+## [constant CAPACITY_MAX]. The six maps the model lists come out exact with this span.
+const CAPACITY_WIDTH_CUT: int = 40
+const CAPACITY_MIN_WIDTH: int = 800
+const CAPACITY_HEIGHT_ADD: int = 330
+const CAPACITY_HEIGHT_CUT: int = 450
+const CAPACITY_MIN_HEIGHT: int = 600
+const CAPACITY_AREA_PER_MOB: float = 128000.0
+const CAPACITY_MAX: int = 40
+## Up to this many characters share one character's capacity; each one past it adds this much, the sum rounded down.
+const CAPACITY_SHARED_PLAYERS: int = 5
+const CAPACITY_PER_EXTRA_PLAYER: float = 0.75
+## An ordinary spawn point waits while a mob stands this close to it (px).
+const POINT_CLEARANCE: float = 100.0
 ## Drops disappear this long after they land (Cosmic's 3 minutes; CW's isn't published).
 const DROP_EXPIRE_MS: int = 180000
 ## Drops of one kill land this far apart, alternating right and left of the mob (Cosmic dropFromMonster).
@@ -106,6 +119,8 @@ var space: PhysicalSpace
 ## The admin whose mob vacuum holds this map's mobs, or null.
 var vacuum_session: ClientSession
 var points: Array[SpawnPoint] = []
+## The mobs the ordinary spawn points keep alive with one character in the map ([method get_base_capacity]).
+var base_capacity: int = 0
 var mobs: Dictionary[int, ServerMob] = { }
 var drops: Dictionary[int, ServerDrop] = { }
 var sessions: Array[ClientSession] = []
@@ -143,6 +158,7 @@ func _init(server: GameServer, id: int) -> void:
 			var point := SpawnPoint.new()
 			point.life = life
 			points.append(point)
+	base_capacity = get_base_capacity(data)
 	# A timed point (a boss) keeps its respawn time, or its living mob's HP, while the field is unloaded (assumed: a
 	# server keeps its maps running).
 	var kept: Dictionary = server.spawn_timers.get(id, { })
@@ -982,23 +998,43 @@ func _fill_points(now_ms: int, appear_type: int = MobPackets.APPEAR_REGEN) -> vo
 			alive += 1
 		elif now_ms - point.ready_ms >= 0:
 			ordinary.append(point)
-	var capacity: int = int(
-		_count_ordinary_points() * minf(1.0, CAPACITY_BASE + CAPACITY_PER_PLAYER * maxi(sessions.size() - 1, 0))
+	var capacity: int = base_capacity + floori(
+		CAPACITY_PER_EXTRA_PLAYER * maxi(sessions.size() - CAPACITY_SHARED_PLAYERS, 0)
 	)
 	GameServer.shuffle(ordinary, _server.random)
 	for point: SpawnPoint in ordinary:
 		if alive >= capacity:
 			break
+		if _is_crowded(point):
+			continue
 		_spawn_at(point, appear_type)
 		alive += 1
 
 
-func _count_ordinary_points() -> int:
-	var count: int = 0
-	for point: SpawnPoint in points:
-		if not (point.is_timed() or point.is_once()):
-			count += 1
-	return count
+## [param map]'s mob capacity with one character in it (see [constant CAPACITY_WIDTH_CUT]).
+static func get_base_capacity(map: MapData) -> int:
+	var low := Vector2i(0x7FFFFFFF, 0x7FFFFFFF)
+	var high := Vector2i(-0x80000000, -0x80000000)
+	for foothold: FootholdData in map.footholds:
+		if foothold.x1 == foothold.x2:
+			continue
+		low = Vector2i(mini(low.x, mini(foothold.x1, foothold.x2)), mini(low.y, mini(foothold.y1, foothold.y2)))
+		high = Vector2i(maxi(high.x, maxi(foothold.x1, foothold.x2)), maxi(high.y, maxi(foothold.y1, foothold.y2)))
+	if low.x > high.x:
+		return 1
+	var width: int = maxi(high.x - low.x - CAPACITY_WIDTH_CUT, CAPACITY_MIN_WIDTH)
+	var height: int = maxi(high.y - low.y + CAPACITY_HEIGHT_ADD - CAPACITY_HEIGHT_CUT, CAPACITY_MIN_HEIGHT)
+	var rate: float = map.info.mob_rate if map.info != null else 1.0
+	return clampi(floori(width * height * rate / CAPACITY_AREA_PER_MOB), 1, CAPACITY_MAX)
+
+
+## Whether a living mob stands within [constant POINT_CLEARANCE] of [param point].
+func _is_crowded(point: SpawnPoint) -> bool:
+	var at := Vector2(point.life.x, point.life.cy)
+	for mob: ServerMob in mobs.values():
+		if mob.hp > 0 and at.distance_to(Vector2(mob.x, mob.y)) < POINT_CLEARANCE:
+			return true
+	return false
 
 
 ## Spawns [param point]'s mob with [param appear_type]: a refill regenerates (fades in); the fill on a character's
