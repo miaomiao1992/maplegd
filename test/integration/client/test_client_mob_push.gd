@@ -71,16 +71,22 @@ func _enter_as_non_controller() -> ClientSession:
 	return bob
 
 
-## Rush on a mob another client controls slides it at once on the attacker's screen.
+## Rush on a mob another client controls: the Rusher takes it over as the hit lands, without waiting for the server,
+## and its first move carries the hit action and the slide.
 func test_a_non_controller_rushes_the_mob_itself() -> void:
 	await _enter_as_non_controller()
 	var mob: Mob = World.find_mob(client.field, 1)
 	assert_false(mob.controlled)
 	assert_true(_wait_until_grounded(mob), "the mob stands on a foothold")
 	var start_x: float = mob.playback.x
+	client.sent.clear()
 	_queue_hit(mob, RUSH_TYPE, int(start_x) + PUSH_BY)
 	client.step(1)
+	assert_true(mob.controlled, "taken over at once")
 	assert_true(MobData.is_hit_action(mob.action), "it reacts at once")
+	var moves: Array[Dictionary] = _moves_of(1)
+	assert_false(moves.is_empty(), "it sends the push as the controller")
+	assert_true(MobData.is_hit_action(int(moves[0]["action"])))
 	client.step(3)
 	assert_gt(mob.playback.x, start_x + STEP_REACH, "it slides")
 
@@ -92,21 +98,19 @@ func test_a_non_controller_simulates_the_strong_weapon_push_too() -> void:
 	var start_x: float = mob.playback.x
 	_queue_hit(mob, STRONG_TYPE)
 	client.step(4)
+	assert_false(mob.controlled, "only Rush takes the mob over")
 	assert_true(MobData.is_hit_action(mob.action))
 	assert_gt(mob.playback.x, start_x, "it is pushed right")
 
 
-## The server hands a Rushed mob to the Rusher: the slide carries on and the mob doesn't snap back to where the old
-## controller had it.
-func test_a_rushed_mob_handed_over_keeps_its_slide() -> void:
+## A Rushed mob the Rusher took over keeps its slide: it doesn't snap back to where the old controller had it.
+func test_a_rushed_mob_taken_over_keeps_its_slide() -> void:
 	await _enter_as_non_controller()
 	var mob: Mob = World.find_mob(client.field, 1)
 	assert_true(_wait_until_grounded(mob), "the mob stands on a foothold")
 	var start_x: float = mob.playback.x
 	_queue_hit(mob, RUSH_TYPE, int(start_x) + PUSH_BY)
-	client.step(2)
-	mob.set_controlled(true)
-	client.step(20)
+	client.step(22)
 	assert_gt(mob.playback.x, start_x + STEP_REACH, "still pushed")
 	var moves: Array[Dictionary] = _moves_of(1)
 	assert_false(moves.is_empty(), "the new controller sends its moves")

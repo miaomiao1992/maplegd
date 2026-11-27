@@ -44,6 +44,8 @@ const FADE_IN_MS: int = 800
 ## [method spawn]'s y when the mob stands on its foothold.
 const NO_Y: int = -0x80000000
 const DAMAGE_LINE_SPACING: int = 30
+## Rush's push type: the slide toward a goal x (combat.md 18).
+const RUSH_PUSH_TYPE: int = 5
 const ANIMATION_PLAYER_NAME: StringName = &"AnimationPlayer"
 ## The property the animations key each frame's properties ("lt", "rb", "head", "a0", ...) on.
 const FRAME_PROPERTIES_PATH: NodePath = ^".:frame_properties"
@@ -697,6 +699,11 @@ func _take_hits(now_ms: int, player: Player) -> void:
 			continue
 		_show_hit_effect(hit)
 		var killed: bool = _killed and _hits.is_empty()
+		if not killed and not controlled and hit.knockback_type == RUSH_PUSH_TYPE:
+			# The Rusher takes the mob over as its Rush lands, without waiting for the server's control message
+			# (the clone's choice, for players with high latency: CW waits for it). The server hands the mob over when
+			# it takes the attack, which reaches it before this mob's moves; it sends a release when it doesn't.
+			set_controlled(true)
 		if not killed:
 			var hit_action: int = _roll_hit_action() if now_ms - _hit_until_ms >= 0 else -1
 			if hit_action >= 0:

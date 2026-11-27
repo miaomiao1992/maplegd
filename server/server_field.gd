@@ -1072,9 +1072,13 @@ func _assign_controller(mob: ServerMob) -> void:
 
 
 ## A mob Rush pushed goes to the Rusher's control, so the slide its client simulated carries on in the moves it sends
-## (mobs.md 11b; M: the hand-over isn't seen live). Not under an admin's mob vacuum.
+## (mobs.md 11b; M: the hand-over isn't seen live). The Rusher's client already took it over as the hit landed
+## ([constant Mob.RUSH_PUSH_TYPE]); under an admin's mob vacuum it gets a release instead.
 func _hand_rushed_mob(mob: ServerMob, session: ClientSession) -> void:
-	if mob.controller == session or vacuum_session != null:
+	if mob.controller == session:
+		return
+	if vacuum_session != null:
+		session.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL_RELEASE))
 		return
 	if mob.controller != null:
 		mob.controller.send_to_client(MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL_RELEASE))

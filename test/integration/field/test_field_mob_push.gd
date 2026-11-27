@@ -53,3 +53,18 @@ func test_a_missed_rush_or_a_plain_hit_keeps_the_controller() -> void:
 	assert_eq(mob.controller, controller)
 	assert_eq(_controls(controller), [] as Array[Dictionary])
 	assert_eq(_controls(attacker), [] as Array[Dictionary])
+
+
+## Under an admin's mob vacuum the Rusher keeps nothing: its client, which took the mob over, gets a release.
+func test_a_rush_under_the_vacuum_releases_the_rusher() -> void:
+	harness.send(controller, DevPackets.dev(DevPackets.VACUUM, { "on": true }))
+	harness.tick()
+	Harness.take(controller)
+	Harness.take(attacker)
+	harness.send(attacker, CombatPackets.attack(Packet.MELEE_ATTACK, RUSH, 1, [Helpers.target(mob.id, [5])]))
+	harness.tick()
+	assert_eq(mob.controller, controller)
+	assert_eq(
+		_controls(attacker),
+		[MobPackets.mob_change_controller(mob.id, MobPackets.CONTROL_RELEASE)] as Array[Dictionary],
+	)
