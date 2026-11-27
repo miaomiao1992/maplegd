@@ -27,6 +27,7 @@ view_range_top = -477
 view_range_right = 659
 view_range_bottom = 465
 properties = {
+"limitUseTrunk": 1,
 "AmbientBGM": "",
 "AmbientBGMv": 100,
 "MRBottom": 465,
