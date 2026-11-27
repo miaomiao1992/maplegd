@@ -1341,13 +1341,25 @@ func _summon(summoner: ServerMob, skill: MobSkillData) -> void:
 
 
 ## A summoning sack [param item] was used by [param character]: each of its monsters that passes its prob appears
-## on the ground below the character (the spawn rules are the server's; items.md "Special consumables" 2).
+## on the ground below the character (the spawn rules are the server's; items.md "Special consumables" 2). A sack
+## with "removeMobAfter" (the Black Sacks since CW v2.1.0: 300 s; only the server reads it) has its monsters leave
+## after that long if they are still alive, as a mob's own "removeAfter" does.
 func summon_from_sack(character: ServerCharacter, item: ItemData) -> void:
+	var remove_after: int = int(item.info.get("removeMobAfter", 0))
 	for entry: Vector2i in item.summons:
 		if _server.random.randi_range(0, 99) >= entry.y:
 			continue
 		var below: Array = space.find_foothold_below(character.x, character.y - 1)
-		spawn_mob(entry.x, character.x, int(below[1]) if below[0] != null else character.y, below[0], false, -1)
+		var mob: ServerMob = spawn_mob(
+			entry.x,
+			character.x,
+			int(below[1]) if below[0] != null else character.y,
+			below[0],
+			false,
+			-1,
+		)
+		if mob != null and remove_after > 0:
+			mob.remove_at_ms = _server.now_ms + remove_after * 1000
 
 
 ## Invincible's reflect from a touch hit report (combat.md 47): the client computed it; it lands only for a touch

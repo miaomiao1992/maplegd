@@ -105,6 +105,19 @@ func test_summoning_sack_is_used_up_and_summons() -> void:
 	assert_snapshot("field/items_summoning_sack_seeded", summoned)
 
 
+## A Black Sack's monster leaves after the sack's "removeMobAfter" (300 s, CW v2.1.0) if it is still alive.
+func test_black_sack_monster_leaves_after_five_minutes() -> void:
+	var stats: CharacterStats = Helpers.make_stats("Summoner", 30)
+	var session: ClientSession = harness.join("Summoner", Helpers.EMPTY_HOUSE, stats, [], { 2100010: 1 })
+	var before: Array = Helpers.mob_ids(session)
+	harness.send(session, InventoryPackets.use_item(1, 2100010))
+	harness.step(session)
+	var summoned: Array = Helpers.mob_ids(session).filter(func(mob_id: int) -> bool: return mob_id not in before)
+	assert_eq(summoned.size(), 1, "Mano")
+	var mob: ServerMob = session.field.mobs[summoned[0]]
+	assert_eq(mob.remove_at_ms - harness.server.now_ms, 300 * 1000)
+
+
 func test_percent_potion_starts_the_shared_cooldown() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Elixir")
 	stats.max_mp = 100
