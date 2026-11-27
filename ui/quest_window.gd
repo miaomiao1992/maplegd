@@ -172,6 +172,9 @@ const NOTICE_AREA := Rect2(8, 53, 211, 314)
 const MAPLE_ISLAND_AREA: int = 1
 ## Maps below this id are Maple Island's.
 const VICTORIA_FIRST_MAP: int = 10000000
+## [method _completed_tabs]' flags: the Available tab, the Completed tab.
+const AVAILABLE_ONLY: int = 1
+const COMPLETED_ONLY: int = 2
 const DISABLE_KEYS: Array[String] = ["disableAtStartTab", "disableAtPerformTab", "disableAtCompleteTab"]
 const NORMAL_GROUP: String = "99"
 const SCENE_NAME: String = "QuestWindow"
@@ -433,11 +436,13 @@ func _quest_row(quest: QuestData) -> Row:
 				return null
 			row.state = _started_state(quest)
 		QuestRecords.State.COMPLETED:
-			if _tab == Tab.AVAILABLE and _is_startable(quest):
+			var startable: bool = _is_startable(quest)
+			var tabs: int = _completed_tabs(quest) if startable else COMPLETED_ONLY
+			if _tab == Tab.AVAILABLE and tabs & AVAILABLE_ONLY:
 				row.state = RowState.STARTABLE
-			elif _tab == Tab.COMPLETED:
-				# A repeatable quest that can start again shows as startable.
-				row.state = RowState.STARTABLE if _is_startable(quest) else RowState.COMPLETED
+			elif _tab == Tab.COMPLETED and tabs & COMPLETED_ONLY:
+				# An interval quest that can start again shows as startable.
+				row.state = RowState.STARTABLE if startable else RowState.COMPLETED
 			else:
 				return null
 		_:
@@ -445,6 +450,21 @@ func _quest_row(quest: QuestData) -> Row:
 				return null
 			row.state = RowState.STARTABLE
 	return row if _is_shown_in_tab(quest) else null
+
+
+## The tabs a completed [param quest] that can start again lists in (CUIQuestList::GetTabForState; quests.md "Quest
+## window" 4): a recurring-group quest (CW v2.1.0), a weekly or monthly one and a "dayByDay" 1 one only Available;
+## one without an "interval" only Completed; an interval quest both.
+static func _completed_tabs(quest: QuestData) -> int:
+	var check: Dictionary = quest.start_check
+	if (
+		not RecurringQuests.get_group(quest.id).is_empty() or int(check.get("weeklyRepeat", 0)) != 0
+		or int(check.get("monthlyRepeat", 0)) != 0 or int(check.get("dayByDay", 0)) == 1
+	):
+		return AVAILABLE_ONLY
+	if not check.has("interval"):
+		return COMPLETED_ONLY
+	return AVAILABLE_ONLY | COMPLETED_ONLY
 
 
 ## A chain's row: In Progress while a member is started (or some are done and none can start), Available while its
