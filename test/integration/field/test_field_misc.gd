@@ -134,6 +134,27 @@ func test_portable_storage_without_the_item_only_unlocks() -> void:
 	assert_eq(session.character.storage_npc, 0)
 
 
+## Maple Island maps bar Portable Storage ("limitUseTrunk", CW v2.1.0): a notice, no storage and no cooldown; off the
+## island the item opens it.
+func test_portable_storage_is_refused_on_maple_island() -> void:
+	var item: int = StorageRules.PORTABLE_STORAGE
+	var islander: ClientSession = harness.join("Islander", Helpers.SNAIL_GROUND, Helpers.make_stats("Islander", 30), [], { item: 1 })
+	harness.send(islander, InventoryPackets.portable_storage(1))
+	assert_eq(
+		harness.step(islander),
+		[
+			CharacterPackets.stat_changed({ }, true),
+			CharacterPackets.notice(ServerStorage.PORTABLE_REFUSED),
+		] as Array[Dictionary],
+	)
+	assert_eq(islander.character.storage_npc, 0)
+	assert_eq(islander.character.portable_storage_ready, 0, "no cooldown")
+	var mainlander: ClientSession = harness.join("Mainlander", Helpers.HENESYS, Helpers.make_stats("Mainlander", 30), [], { item: 1 })
+	harness.send(mainlander, InventoryPackets.portable_storage(1))
+	harness.step(mainlander)
+	assert_ne(mainlander.character.storage_npc, 0, "Henesys: it opens")
+
+
 func test_ship_request_on_a_map_without_a_ship() -> void:
 	var session: ClientSession = harness.join("Sailor", Helpers.HENESYS)
 	harness.send(session, ShipPackets.ship_request())

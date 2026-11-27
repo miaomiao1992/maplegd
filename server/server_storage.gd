@@ -5,14 +5,20 @@
 class_name ServerStorage
 extends RefCounted
 
-
 ## A new, empty storage: {"slots", "mesos", "items": tab → Array of [item id, count] or [item id, 1, stats]}.
+## The map flag that bars Portable Storage, and the notice then (SP 182, assumed for the live one).
+const LIMIT_USE_TRUNK: String = "limitUseTrunk"
+const PORTABLE_REFUSED: String = "You can't use that on this map."
+
+
 static func make_storage() -> Dictionary:
 	return { "slots": StorageRules.DEFAULT_SLOTS, "mesos": 0, "items": { } }
 
 
 ## Opens Portable Storage for the item in Cash [param slot]: refused (and the exclusive request freed) without the
-## item, while dead or talking, or before its cooldown ends.
+## item, while dead or talking, or before its cooldown ends. On a map with "limitUseTrunk" (Maple Island since CW
+## v2.1.0; only the server reads it) a notice says so and the cooldown doesn't start; the notice's live text isn't
+## known, so it is the client's own "can't use that on this map" line (assumed).
 static func open_portable(session: ClientSession, slot: int) -> void:
 	var character: ServerCharacter = session.character
 	var entry: Array = character.inventory.tabs[ItemData.Tab.CASH].get(slot, [])
@@ -24,6 +30,10 @@ static func open_portable(session: ClientSession, slot: int) -> void:
 		or character.stats.hp <= 0 or character.conversation != null or now < character.portable_storage_ready
 		or character.stats.level < int(item.info.get("reqLevel", 0))
 	):
+		return
+	var info: MapInfoData = session.field.data.info if session.field != null and session.field.data != null else null
+	if info != null and int(info.properties.get(LIMIT_USE_TRUNK, 0)) != 0:
+		session.send_to_client(CharacterPackets.notice(PORTABLE_REFUSED))
 		return
 	open(session, int(item.info.get("npc", StorageRules.PORTABLE_STORAGE_NPC)))
 
