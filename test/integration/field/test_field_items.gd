@@ -15,8 +15,10 @@ const ELIXIR_GROUP: int = 2000004
 const ATTACK_PILL: int = 2002000
 const NEAREST_TOWN_SCROLL: int = 2030000
 const LITH_SCROLL: int = 2030001
-## A box with one random jewel ore (a script item).
-const JEWEL_BOX: int = 2430000
+## A box with one random jewel ore (a script item: Zelya's Magic Box).
+const JEWEL_BOX: int = 2430002
+## The Kerning party quest's reward box.
+const KPQ_BOX: int = 2430000
 const AP_RESET: int = 5050100
 const SP_RESET: int = 5051001
 const LITH_HARBOR: int = 10000000
@@ -38,13 +40,7 @@ func _refused() -> Array[Dictionary]:
 
 
 func test_red_potion_heals_and_is_used_up() -> void:
-	var session: ClientSession = harness.join(
-		"Drinker",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ RED_POTION: 3 },
-	)
+	var session: ClientSession = harness.join("Drinker", Helpers.EMPTY_HOUSE, null, [], { RED_POTION: 3 })
 	session.character.stats.hp = 10
 	harness.send(session, InventoryPackets.use_item(1, RED_POTION))
 	var replies: Array[Dictionary] = harness.step(session)
@@ -57,13 +53,7 @@ func test_red_potion_heals_and_is_used_up() -> void:
 
 
 func test_last_potion_empties_its_slot() -> void:
-	var session: ClientSession = harness.join(
-		"Last",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ BLUE_POTION: 1 },
-	)
+	var session: ClientSession = harness.join("Last", Helpers.EMPTY_HOUSE, null, [], { BLUE_POTION: 1 })
 	session.character.stats.mp = 0
 	harness.send(session, InventoryPackets.use_item(1, BLUE_POTION))
 	var replies: Array[Dictionary] = harness.step(session)
@@ -73,13 +63,7 @@ func test_last_potion_empties_its_slot() -> void:
 
 
 func test_potion_refusals() -> void:
-	var session: ClientSession = harness.join(
-		"Refused",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ RED_POTION: 3 },
-	)
+	var session: ClientSession = harness.join("Refused", Helpers.EMPTY_HOUSE, null, [], { RED_POTION: 3 })
 	harness.send(session, InventoryPackets.use_item(2, RED_POTION))
 	assert_eq(harness.step(session), _refused(), "an empty slot")
 	harness.send(session, InventoryPackets.use_item(1, BLUE_POTION))
@@ -91,13 +75,7 @@ func test_potion_refusals() -> void:
 
 
 func test_no_potions_field_limit_refuses_recovery_items() -> void:
-	var session: ClientSession = harness.join(
-		"Booth",
-		Helpers.TRUTH_BOOTH,
-		null,
-		[],
-		{ RED_POTION: 3 },
-	)
+	var session: ClientSession = harness.join("Booth", Helpers.TRUTH_BOOTH, null, [], { RED_POTION: 3 })
 	session.character.stats.hp = 10
 	harness.send(session, InventoryPackets.use_item(1, RED_POTION))
 	assert_eq(harness.step(session), _refused())
@@ -114,13 +92,7 @@ func test_item_without_an_effect_is_refused() -> void:
 ## 2100000 is a summoning sack: used up, its mobs appear below the character on their prob
 ## (GameServer.random, seeded).
 func test_summoning_sack_is_used_up_and_summons() -> void:
-	var session: ClientSession = harness.join(
-		"Summoner",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ 2100000: 1 },
-	)
+	var session: ClientSession = harness.join("Summoner", Helpers.EMPTY_HOUSE, null, [], { 2100000: 1 })
 	var before: Array = Helpers.mob_ids(session)
 	harness.send(session, InventoryPackets.use_item(1, 2100000))
 	var replies: Array[Dictionary] = harness.step(session)
@@ -136,43 +108,25 @@ func test_summoning_sack_is_used_up_and_summons() -> void:
 func test_percent_potion_starts_the_shared_cooldown() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Elixir")
 	stats.max_mp = 100
-	var session: ClientSession = harness.join(
-		"Elixir",
-		Helpers.EMPTY_HOUSE,
-		stats,
-		[],
-		{ MP_ELIXIR: 2 },
-	)
+	var session: ClientSession = harness.join("Elixir", Helpers.EMPTY_HOUSE, stats, [], { MP_ELIXIR: 2 })
 	session.character.stats.mp = 0
 	harness.send(session, InventoryPackets.use_item(1, MP_ELIXIR))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(session.character.stats.mp, 50, "50 % of 100")
 	assert_eq(replies[-1], InventoryPackets.item_cooldown(ELIXIR_GROUP, false, 30000))
-	assert_eq(
-		session.character.cooldowns,
-		{ ELIXIR_GROUP: harness.server.now_ms + 30000 } as Dictionary[int, int],
-	)
+	assert_eq(session.character.cooldowns, { ELIXIR_GROUP: harness.server.now_ms + 30000 } as Dictionary[int, int])
 	harness.send(session, InventoryPackets.use_item(1, MP_ELIXIR))
 	assert_eq(harness.step(session), _refused(), "still cooling down")
 	assert_eq(session.character.stats.mp, 50)
 	harness.tick(30000 - 2 * Harness.TICK_MS)
-	assert_eq(
-		harness.step(session),
-		[InventoryPackets.item_cooldown(ELIXIR_GROUP, true)] as Array[Dictionary],
-	)
+	assert_eq(harness.step(session), [InventoryPackets.item_cooldown(ELIXIR_GROUP, true)] as Array[Dictionary])
 	harness.send(session, InventoryPackets.use_item(1, MP_ELIXIR))
 	harness.step(session)
 	assert_eq(session.character.stats.mp, 100)
 
 
 func test_buff_item_sets_its_stat_and_expires() -> void:
-	var session: ClientSession = harness.join(
-		"Pill",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ ATTACK_PILL: 1 },
-	)
+	var session: ClientSession = harness.join("Pill", Helpers.EMPTY_HOUSE, null, [], { ATTACK_PILL: 1 })
 	harness.send(session, InventoryPackets.use_item(1, ATTACK_PILL))
 	var replies: Array[Dictionary] = harness.step(session)
 	var buff: Dictionary = Harness.first_op(replies, Packet.TEMPORARY_STAT_SET)
@@ -185,21 +139,12 @@ func test_buff_item_sets_its_stat_and_expires() -> void:
 	harness.tick(600000 - Harness.TICK_MS)
 	assert_true(temporary.has_stat(TemporaryStats.PAD), "still on one tick before its end")
 	var expired: Array[Dictionary] = harness.step(session)
-	assert_eq(
-		expired,
-		[SkillPackets.temporary_stat_reset({ TemporaryStats.PAD: [-ATTACK_PILL] })] as Array[Dictionary],
-	)
+	assert_eq(expired, [SkillPackets.temporary_stat_reset({ TemporaryStats.PAD: [-ATTACK_PILL] })] as Array[Dictionary])
 	assert_false(temporary.has_stat(TemporaryStats.PAD))
 
 
 func test_nearest_town_scroll_goes_to_the_return_map() -> void:
-	var session: ClientSession = harness.join(
-		"Scroller",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ NEAREST_TOWN_SCROLL: 1 },
-	)
+	var session: ClientSession = harness.join("Scroller", Helpers.EMPTY_HOUSE, null, [], { NEAREST_TOWN_SCROLL: 1 })
 	harness.send(session, InventoryPackets.use_item(1, NEAREST_TOWN_SCROLL))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
@@ -210,25 +155,13 @@ func test_nearest_town_scroll_goes_to_the_return_map() -> void:
 
 
 func test_nearest_town_scroll_refused_in_a_town() -> void:
-	var session: ClientSession = harness.join(
-		"InTown",
-		Helpers.HENESYS,
-		null,
-		[],
-		{ NEAREST_TOWN_SCROLL: 1 },
-	)
+	var session: ClientSession = harness.join("InTown", Helpers.HENESYS, null, [], { NEAREST_TOWN_SCROLL: 1 })
 	harness.send(session, InventoryPackets.use_item(1, NEAREST_TOWN_SCROLL))
 	assert_eq(harness.step(session), _refused(), "the return map is the map itself")
 
 
 func test_town_scroll_goes_to_its_town() -> void:
-	var session: ClientSession = harness.join(
-		"Sailor",
-		Helpers.EMPTY_HOUSE,
-		null,
-		[],
-		{ LITH_SCROLL: 1 },
-	)
+	var session: ClientSession = harness.join("Sailor", Helpers.EMPTY_HOUSE, null, [], { LITH_SCROLL: 1 })
 	harness.send(session, InventoryPackets.use_item(1, LITH_SCROLL))
 	assert_eq(harness.step(session)[-1], TransferPackets.set_field(LITH_HARBOR, ""))
 
@@ -251,6 +184,29 @@ func test_script_item_gives_a_random_jewel() -> void:
 	assert_eq(session.character.inventory.count_item(jewel), 1)
 	assert_snapshot("field/items_jewel_box_seeded", Harness.ops(replies) + [jewel])
 	assert_null(session.character.conversation, "the script ended")
+
+
+## The Companion's Magic Box gives one of its listed rewards in the listed amount; the Black Sacks weigh a fifth of
+## the rest (CW v2.1.0: back at a decreased chance).
+func test_kpq_box_gives_a_listed_reward() -> void:
+	var session: ClientSession = harness.join("Winner", Helpers.HENESYS, null, [], { KPQ_BOX: 1 })
+	harness.send(session, InventoryPackets.script_item(ItemData.Tab.USE, 1, KPQ_BOX))
+	var gained: Array = Harness.first_op(harness.step(session), Packet.USER_EFFECT)["entries"][0]
+	var listed: Array = ScriptItemTable.KPQ_BOX.filter(
+		func(entry: Array) -> bool:
+			return entry[0] == gained[0],
+	)
+	assert_eq(listed.size(), 1, "a listed reward")
+	assert_eq(session.character.inventory.count_item(int(gained[0])), int(listed[0][1]), "the listed amount")
+	var random := RandomNumberGenerator.new()
+	random.seed = 5
+	var sacks: int = 0
+	for draw: int in 4000:
+		var picked: Array = ScriptItemScript.pick_weighted(ScriptItemTable.KPQ_BOX, random)
+		if picked[3] == ScriptItemTable.KPQ_BOX_SACK:
+			sacks += 1
+	# 3 sacks of weight 1 against 50 rewards of weight 5: 3 / 253 of the draws, about 47.
+	assert_between(sacks, 25, 75)
 
 
 func test_script_item_refused_from_the_wrong_slot() -> void:
@@ -285,13 +241,7 @@ func test_ap_reset_refused_below_level_10() -> void:
 
 
 func test_sp_reset_needs_a_job_skill() -> void:
-	var session: ClientSession = harness.join(
-		"NoSkills",
-		Helpers.HENESYS,
-		null,
-		[],
-		{ SP_RESET: 1 },
-	)
+	var session: ClientSession = harness.join("NoSkills", Helpers.HENESYS, null, [], { SP_RESET: 1 })
 	harness.send(session, InventoryPackets.stat_reset(1, SP_RESET))
 	assert_eq(harness.step(session)[-1], InventoryPackets.stat_reset_result(SP_RESET, false))
 
@@ -301,13 +251,7 @@ func test_sp_reset_clears_the_job_skills() -> void:
 	stats.skills[1000000] = 5
 	stats.skills[1000] = 1
 	stats.sp[100] = 2
-	var session: ClientSession = harness.join(
-		"Warrior",
-		Helpers.HENESYS,
-		stats,
-		[],
-		{ SP_RESET: 1 },
-	)
+	var session: ClientSession = harness.join("Warrior", Helpers.HENESYS, stats, [], { SP_RESET: 1 })
 	harness.send(session, InventoryPackets.stat_reset(1, SP_RESET))
 	var replies: Array[Dictionary] = harness.step(session)
 	assert_eq(int(session.character.stats.skills.get(1000000, 0)), 0)

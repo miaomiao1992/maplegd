@@ -49,7 +49,7 @@ func talk() -> void:
 				if get_character().stats.gender == 1
 				else entry["pool"]
 			)
-			_give([pool[server.random.randi_range(0, pool.size() - 1)]] if not pool.is_empty() else [null])
+			_give([pick_weighted(pool, server.random)] if not pool.is_empty() else [null])
 		"choose":
 			await _choose()
 		"points":
@@ -208,3 +208,16 @@ func _use_up() -> bool:
 		return false
 	GameServer.consume(session, tab, slot)
 	return true
+
+
+## One entry of [param pool] by its weight (an entry's fourth value, 1 when it has none).
+static func pick_weighted(pool: Array, random: RandomNumberGenerator) -> Array:
+	var total: int = 0
+	for pool_entry: Array in pool:
+		total += int(pool_entry[3]) if pool_entry.size() > 3 else 1
+	var roll: int = random.randi_range(0, total - 1)
+	for pool_entry: Array in pool:
+		roll -= int(pool_entry[3]) if pool_entry.size() > 3 else 1
+		if roll < 0:
+			return pool_entry
+	return pool[-1]

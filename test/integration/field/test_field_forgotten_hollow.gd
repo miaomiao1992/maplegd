@@ -67,7 +67,7 @@ func test_the_deco_box_holds_hollow_furniture() -> void:
 	assert_eq(ids, range(3000072, 3000080))
 	for item_id: int in ids:
 		assert_not_null(Assets.item(item_id), str(item_id))
-	assert_eq(ScriptItemTable.ITEMS[2430002]["pool"], ScriptItemTable.ITEMS[2430000]["pool"], "Zelya's Magic Box")
+	assert_eq(ScriptItemTable.ITEMS[2430002]["pool"], ScriptItemTable.JEWEL_ORES, "Zelya's Magic Box")
 
 
 func _ask(npc_id: int) -> ClientSession:

@@ -6,7 +6,8 @@
 ## - "choose": "pick" of the "options" by menu, each at most once; with "items" given too.
 ## - "points": "amount" Maple Points (CW's Leaf Points, renamed in the clone).
 ## - "storage": 5 more storage slots, up to 150. "slots": 5 more slots in a chosen tab (Equip, Use, Set-up, Etc).
-## - "random": one of the "pool" entries ("pool_female" for a female character, when present).
+## - "random": one of the "pool" entries ("pool_female" for a female character, when present); an entry may carry a
+##   fourth value, its weight (1 when left out).
 ## - "read": shows "text" and keeps the item.
 ## - "journal": an Adventurer's Journal page: reading it starts "quest" (the next mark) when it can start, and shows
 ##   that quest's in-progress line; the page is kept (M: CW's "consume_24300xx" scripts are server-side).
@@ -37,14 +38,75 @@ const JEWEL_ORES: Array[Array] = [
 	[4020007, 1, 0],
 	[4020008, 1, 0],
 ]
+## The weight of a Black Sack in the Companion's Magic Box (M: the other rewards weigh 5).
+const KPQ_BOX_SACK: int = 1
+const KPQ_BOX_OTHER: int = 5
+const KPQ_BOX: Array[Array] = [
+	[4020008, 1, 0, KPQ_BOX_OTHER],
+	[4003000, 10, 0, KPQ_BOX_OTHER],
+	[4010001, 8, 0, KPQ_BOX_OTHER],
+	[4020000, 8, 0, KPQ_BOX_OTHER],
+	[4010006, 5, 0, KPQ_BOX_OTHER],
+	[4020002, 8, 0, KPQ_BOX_OTHER],
+	[4020006, 8, 0, KPQ_BOX_OTHER],
+	[4010003, 8, 0, KPQ_BOX_OTHER],
+	[4010000, 8, 0, KPQ_BOX_OTHER],
+	[4020005, 8, 0, KPQ_BOX_OTHER],
+	[4010002, 8, 0, KPQ_BOX_OTHER],
+	[4020007, 1, 0, KPQ_BOX_OTHER],
+	[4010005, 8, 0, KPQ_BOX_OTHER],
+	[4010004, 8, 0, KPQ_BOX_OTHER],
+	[4020003, 8, 0, KPQ_BOX_OTHER],
+	[4020004, 8, 0, KPQ_BOX_OTHER],
+	[4020001, 8, 0, KPQ_BOX_OTHER],
+	[2000000, 5, 0, KPQ_BOX_OTHER],
+	[2022000, 10, 0, KPQ_BOX_OTHER],
+	[2022003, 10, 0, KPQ_BOX_OTHER],
+	[2000004, 5, 0, KPQ_BOX_OTHER],
+	[2000002, 15, 0, KPQ_BOX_OTHER],
+	[2000003, 10, 0, KPQ_BOX_OTHER],
+	[2000001, 15, 0, KPQ_BOX_OTHER],
+	[2000008, 15, 0, KPQ_BOX_OTHER],
+	[2002004, 5, 0, KPQ_BOX_OTHER],
+	[2040514, 1, 0, KPQ_BOX_OTHER],
+	[2040518, 1, 0, KPQ_BOX_OTHER],
+	[2040510, 1, 0, KPQ_BOX_OTHER],
+	[2040502, 1, 0, KPQ_BOX_OTHER],
+	[2040506, 1, 0, KPQ_BOX_OTHER],
+	[2040002, 1, 0, KPQ_BOX_OTHER],
+	[2040602, 1, 0, KPQ_BOX_OTHER],
+	[2040706, 1, 0, KPQ_BOX_OTHER],
+	[2040402, 1, 0, KPQ_BOX_OTHER],
+	[2040305, 1, 0, KPQ_BOX_OTHER],
+	[2040301, 1, 0, KPQ_BOX_OTHER],
+	[2040309, 1, 0, KPQ_BOX_OTHER],
+	[2040313, 1, 0, KPQ_BOX_OTHER],
+	[2041014, 1, 0, KPQ_BOX_OTHER],
+	[1032007, 1, 0, KPQ_BOX_OTHER],
+	[1002081, 1, 0, KPQ_BOX_OTHER],
+	[1032009, 1, 0, KPQ_BOX_OTHER],
+	[1032004, 1, 0, KPQ_BOX_OTHER],
+	[1002082, 1, 0, KPQ_BOX_OTHER],
+	[1032005, 1, 0, KPQ_BOX_OTHER],
+	[1032008, 1, 0, KPQ_BOX_OTHER],
+	[1002083, 1, 0, KPQ_BOX_OTHER],
+	[1032003, 1, 0, KPQ_BOX_OTHER],
+	[3000054, 1, 0, KPQ_BOX_OTHER],
+	[2100010, 1, 0, KPQ_BOX_SACK],
+	[2100011, 1, 0, KPQ_BOX_SACK],
+	[2100000, 1, 0, KPQ_BOX_SACK],
+]
 ## The journal pages' readable text is a server script CW keeps; the clone shows each quest's hint (TODO_DIALOG).
 const JOURNAL_TEXT: String = "The ink has faded, but a few lines can still be read. Perhaps Jay in Henesys knows more."
 ## The Thief's Note's text isn't known either (TODO_DIALOG).
 const NOTE_TEXT: String = "The writing on the note is too smudged to read."
 
 const ITEMS: Dictionary[int, Dictionary] = {
-	# M: "jewels inside" (NPC 800001 Cloto): one random jewel ore.
-	2430000: { "kind": "random", "npc": 800001, "pool": JEWEL_ORES },
+	# Companion's Magic Box, the Kerning party quest's reward (NPC 800001 Cloto): one of NiaMeowDB's community list
+	# (item-db 217, 2026-11-27; entries voted down more than up left out, the "(Alt)" Blue Potion read as the
+	# account-sharable one). The amounts are the list's; the odds aren't known (M: even, the Black Sacks a fifth of
+	# that since CW v2.1.0's "decreased chance").
+	2430000: { "kind": "random", "npc": 800001, "pool": KPQ_BOX },
 	# Nyroth's Mystery Deco Box (CW v2.0.0; sold by Nyroth in the Cave Fairy Sanctuary): one of the eight Forgotten
 	# Hollow furniture items its description lists (M: even odds).
 	2430001: {
