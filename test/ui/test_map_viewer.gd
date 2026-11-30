@@ -134,6 +134,34 @@ func test_towns_and_hidden_portals_have_their_own_colors() -> void:
 		assert_eq(MapViewerBox.get_portal_color(portal), MapViewerBox.HIDDEN_PORTAL_COLOR)
 
 
+## A one-way line carries an arrow at its target; a line with a way back is drawn straight.
+func test_a_one_way_line_carries_an_arrow() -> void:
+	var link := MapGraph.Link.new()
+	link.from_at = Vector2(0, 0)
+	link.to_at = Vector2(100, 0)
+	assert_eq(MapViewer.get_line_points(link), PackedVector2Array([link.from_at, link.to_at]))
+	link.one_way = true
+	var points: PackedVector2Array = MapViewer.get_line_points(link)
+	assert_eq(points.size(), 6, "the two ends and the two barbs, each drawn back to the target")
+	for index: int in [3, 5]:
+		assert_eq(points[index], link.to_at)
+	for index: int in [2, 4]:
+		assert_lt(points[index].x, link.to_at.x, "the barbs point back along the line")
+		assert_almost_eq(points[index].distance_to(link.to_at), MapViewer.ARROW_LENGTH, 0.01)
+
+
+## A map's frame has the color of its town until it is pointed at.
+func test_a_frame_has_its_towns_color() -> void:
+	# Not the character's own map, which is marked whatever its town is.
+	var box: MapViewerBox = viewer.get_node(MapViewer.BOXES).get_node(^"Map20")
+	var frame := box.get_node(MapViewerBox.FRAME) as ReferenceRect
+	assert_eq(frame.border_color, viewer.get_region_color(second.region))
+	box.set_look(MapViewerBox.Look.HOVERED)
+	assert_eq(frame.border_color, MapViewerBox.FRAME_COLORS[MapViewerBox.Look.HOVERED])
+	box.set_look(MapViewerBox.Look.PLAIN)
+	assert_eq(frame.border_color, box.region_color)
+
+
 func test_a_drag_moves_the_view_without_teleporting() -> void:
 	var at: Vector2 = _screen(first, Vector2(1600, 800))
 	var before: Vector2 = (viewer.get_node(MapViewer.WORLD) as Control).position

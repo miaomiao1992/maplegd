@@ -1,6 +1,6 @@
 ## One map of the dev tools' map viewer ([MapViewer]), on its scene (res://ui/<client>/MapViewerBox.tscn): the
-## map's minimap picture in a frame, its name above, its counts below, and small squares for its portals, NPCs, mob
-## spawns (while the map is pointed at) and the players in it.
+## map's minimap picture in a frame the color of its town, its name above, its counts below, and small squares for
+## its portals, NPCs, mob spawns (while the map is pointed at) and the players in it.
 class_name MapViewerBox
 extends Control
 
@@ -43,12 +43,16 @@ const PLAYER_COLOR := Color(0.3, 1.0, 0.4)
 const TITLE_HEIGHT: float = 18.0
 
 var map: MapGraph.MapNode
+## The frame's color while the map is neither pointed at nor the character's: its town's
+## ([method MapViewer.get_region_color]).
+var region_color: Color = FRAME_COLORS[Look.PLAIN]
 var _mobs_made: bool = false
 
 
-## Shows [param node]: the picture, the portal and NPC squares, the labels.
-func set_up(node: MapGraph.MapNode) -> void:
+## Shows [param node] with its town's [param color]: the picture, the portal and NPC squares, the labels.
+func set_up(node: MapGraph.MapNode, color: Color = FRAME_COLORS[Look.PLAIN]) -> void:
 	map = node
+	region_color = color
 	name = "Map%d" % node.id
 	position = node.position
 	size = node.size
@@ -90,9 +94,10 @@ func set_players(players: Array) -> void:
 	counts.position = Vector2(0.0, size.y + 1.0)
 
 
-## The frame's color, and the mob spawn squares while the map is pointed at or the character is in it.
+## The frame's color (its town's while it is plain), and the mob spawn squares while the map is pointed at or the
+## character is in it.
 func set_look(look: Look) -> void:
-	(get_node(FRAME) as ReferenceRect).border_color = FRAME_COLORS[look]
+	(get_node(FRAME) as ReferenceRect).border_color = (region_color if look == Look.PLAIN else FRAME_COLORS[look])
 	var mob_markers: Control = get_node(MOB_MARKERS)
 	mob_markers.visible = look != Look.PLAIN
 	if mob_markers.visible and not _mobs_made:

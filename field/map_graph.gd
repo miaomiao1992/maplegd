@@ -2,12 +2,13 @@
 ## with what the viewer shows of it (its minimap picture, portals, NPCs and mob spawns), read from the maps as the
 ## game loads them (their scenes), and where each sits on the viewer's canvas. Loading every map takes seconds, so
 ## [method load_some] does it a slice at a time and the result is kept for the session.
-## [br]The layout follows the portals in two steps. First each map is placed next to the first neighbor that reaches
-## it: one reached through a portal on another's right side goes to its right with the two portals facing each
-## other, pushed further out while it would cover a placed map. Then the whole network is relaxed ([method _relax]):
-## every link pulls its two portals toward a short gap, mostly along the line they are on and a little toward the
-## side its portal is on, while maps that touch push each other apart, so a map settles between all its neighbors
-## instead of next to one of them. Maps no portal leads to (other islands, instanced maps) start rows of their own
+## [br]The layout follows the world map: every map the world map shows starts on its spot there ([method
+## _get_anchors]), scaled up, so the towns ring Victoria Island as they do in the game and each spot's maps cluster
+## where they belong. Relaxing ([method _relax]) then settles them: every link pulls its two portals toward a short
+## gap, mostly along the line they are on and a little toward the side its portal is on; maps that touch push each
+## other apart; and each spot's maps are carried back toward their spot, so a cluster stays put while its maps
+## arrange themselves inside it. Maps the world map doesn't show (the Free Market, the party quest, instanced maps)
+## are grown out from their neighbors instead ([method _grow]) and the networks left over start rows of their own
 ## below.
 class_name MapGraph
 extends RefCounted
@@ -20,6 +21,9 @@ class MapNode:
 	var map_name: String = ""
 	var street_name: String = ""
 	var town: bool = false
+	## The map this one returns to, and the town it belongs to ([method MapGraph.get_region]).
+	var return_map: int = 0
+	var region: int = 0
 	## The minimap picture (null when the map has none) and the picture's size on the canvas.
 	var picture: Texture2D
 	var size := Vector2(120, 60)
@@ -35,6 +39,9 @@ class MapNode:
 	## The picture's top-left on the canvas ([method MapGraph.layout]).
 	var position := Vector2.ZERO
 	var placed: bool = false
+	## Where the world map shows this map ([method MapGraph._get_anchors]), and whether it shows it at all.
+	var anchor := Vector2.ZERO
+	var anchored: bool = false
 
 
 	## World point [param at] on the canvas.
@@ -64,6 +71,11 @@ class Link:
 	var to_map: int = 0
 	var from_at := Vector2.ZERO
 	var to_at := Vector2.ZERO
+	## Nothing leads back the other way, so the line is drawn with an arrow.
+	var one_way: bool = false
+	## A teleport a script does (an NPC's or a portal's, [method NpcScript.get_teleports]), not a portal of the map
+	## data.
+	var by_script: bool = false
 
 
 ## The index file naming every map.
@@ -88,6 +100,26 @@ const MAX_PUSHES: int = 400
 ## Rows of maps nothing leads to: the gap between them and the row's width.
 const ROW_GAP: float = 120.0
 const ROW_WIDTH: float = 6000.0
+## The world maps whose spots place the maps, in the order the islands are laid out (left to right), and how many
+## spots and ids of one are read.
+const WORLD_MAPS: Array[String] = ["WorldMap000", "WorldMap001"]
+const MAX_SPOTS: int = 200
+## A world map is scaled up until its spots cover this many times the room its maps need, and the islands stand
+## this far apart (canvas px).
+const SPREAD_FACTOR: float = 2.0
+const ISLAND_GAP: float = 800.0
+## The maps of one spot start this far out from it, around a circle.
+const SPOT_SPREAD: float = 80.0
+## How much of the way back to its spot a cluster of maps is carried each relaxing round.
+const ANCHOR_PULL: float = 0.12
+## A region is named after the town in its root's block of ids (Henesys Townstreet returns to itself, but belongs
+## to Henesys).
+const REGION_BLOCK: int = 1000
+## Where a script that teleports lives ([method NpcScript.get_teleports]): a portal's by its script name, an NPC's
+## by its template id.
+const PORTAL_SCRIPT_PATH: String = "res://server/scripts/portal/%s.gd"
+const NPC_SCRIPT_PATH: String = "res://server/scripts/npc/%07d.gd"
+const TELEPORTS_METHOD: StringName = &"get_teleports"
 ## A portal type that never shows (the spawn points).
 const SPAWN_POINT_TYPE: int = 0
 ## "No map" in a portal's target.
@@ -95,6 +127,8 @@ const NO_MAP: int = 999999999
 
 ## The session's graph per asset root (the maps don't change while the game runs).
 static var _shared: Dictionary[String, MapGraph] = { }
+## Script path → the maps it teleports to ([method _get_teleports]), read once per session.
+static var _teleports: Dictionary[String, Array] = { }
 
 var nodes: Dictionary[int, MapNode] = { }
 var links: Array[Link] = []
@@ -158,6 +192,7 @@ static func make_node(data: MapData) -> MapNode:
 	node.map_name = data.map_name
 	node.street_name = data.street_name
 	node.town = data.info != null and data.info.town
+	node.return_map = data.info.return_map if data.info != null else 0
 	var minimap: MinimapData = data.minimap
 	if minimap != null and minimap.canvas != null and minimap.canvas.texture != null:
 		node.picture = minimap.canvas.texture
@@ -197,23 +232,41 @@ static func make_node(data: MapData) -> MapNode:
 ## Places every node and builds the links. Deterministic: the same maps give the same picture.
 func layout() -> void:
 	links = make_links(nodes)
+	for id: int in nodes:
+		nodes[id].region = get_region(id)
 	# A map's links, outgoing and incoming: a map only a one-way portal leaves is still placed next to its target.
 	var neighbors: Dictionary[int, Array] = { }
 	for link: Link in links:
 		neighbors.get_or_add(link.from_map, []).append(link)
 		neighbors.get_or_add(link.to_map, []).append(link)
+	# The maps the world map shows settle around their spots together; the rest grow out from their neighbors.
+	var spots: Dictionary[Vector2, Array] = _get_anchors()
+	_spread_anchors(spots, neighbors)
+	var anchored: Array[MapNode] = []
+	for anchor: Vector2 in spots:
+		var members: Array = spots[anchor]
+		for index: int in members.size():
+			var node: MapNode = nodes[members[index]]
+			# Around a circle, so the maps of one spot start apart and the relaxing has room to sort them out.
+			var turn: float = TAU * index / float(members.size())
+			node.position = anchor + Vector2(cos(turn), sin(turn)) * SPOT_SPREAD * sqrt(float(members.size()))
+			node.anchor = anchor
+			node.anchored = true
+			node.placed = true
+			anchored.append(node)
+	_relax(anchored, neighbors, spots)
 	var placed: Array[MapNode] = []
-	var ids: Array = nodes.keys()
-	ids.sort()
-	# Towns first, so the big networks grow from their middles; then whatever is left, in id order.
-	var roots: Array = ids.filter(
-		func(id: int) -> bool:
-			return nodes[id].town,
-	)
-	roots.append_array(ids)
 	var row_at := Vector2.ZERO
 	var row_height: float = 0.0
-	for root_id: int in roots:
+	if not anchored.is_empty():
+		var island: Rect2 = _get_bounds(anchored)
+		for node: MapNode in anchored:
+			node.position -= island.position
+		row_at = Vector2(0.0, island.size.y + ROW_GAP)
+		placed.append_array(anchored)
+	var ids: Array = nodes.keys()
+	ids.sort()
+	for root_id: int in ids:
 		var root: MapNode = nodes[root_id]
 		if root.placed:
 			continue
@@ -222,9 +275,7 @@ func layout() -> void:
 		_grow(root, neighbors, component)
 		_relax(component, neighbors)
 		# The whole network moves to its place in the rows.
-		var bounds: Rect2 = _get_footprint(component[0])
-		for node: MapNode in component:
-			bounds = bounds.merge(_get_footprint(node))
+		var bounds: Rect2 = _get_bounds(component)
 		if row_at.x > 0.0 and row_at.x + bounds.size.x > ROW_WIDTH:
 			row_at = Vector2(0.0, row_at.y + row_height + ROW_GAP)
 			row_height = 0.0
@@ -233,38 +284,223 @@ func layout() -> void:
 		row_at.x += bounds.size.x + ROW_GAP
 		row_height = maxf(row_height, bounds.size.y + LABEL_ROOM.y)
 		placed.append_array(component)
+	for node: MapNode in placed:
+		node.position = node.position.round()
 	for link: Link in links:
 		link.from_at += nodes[link.from_map].position
 		link.to_at += nodes[link.to_map].position
 	_laid_out = true
 
 
-## The links of [param of_nodes], their ends still relative to each map's picture ([method layout] moves them).
+## [param id]'s region: the town it belongs to. Its "returnMap" is followed until it repeats, then that root is
+## read as the town of its own block of ids, so a map returning to a town's own street still belongs to the town.
+func get_region(id: int) -> int:
+	var at: int = id
+	var seen: Dictionary[int, bool] = { }
+	while nodes.has(at) and not seen.has(at):
+		seen[at] = true
+		var next: int = nodes[at].return_map
+		if next == at or not nodes.has(next):
+			break
+		at = next
+	var block: int = at - posmod(at, REGION_BLOCK)
+	if block != at and nodes.has(block) and nodes[block].town:
+		return block
+	return at
+
+
+## The regions of the maps there are, the one with the most maps first (a steady order for the viewer's colors).
+func get_regions() -> Array[int]:
+	var counts: Dictionary[int, int] = { }
+	for id: int in nodes:
+		counts[nodes[id].region] = counts.get(nodes[id].region, 0) + 1
+	var found: Array[int] = []
+	found.assign(counts.keys())
+	found.sort_custom(
+		func(a: int, b: int) -> bool:
+			return a < b if counts[a] == counts[b] else counts[a] > counts[b],
+	)
+	return found
+
+
+## Where the world map puts each map it shows: the spot's canvas point → the map ids on it. Each world map is
+## scaled on its own ([method _get_island_scale]), so an island whose spots are spread wide over few maps (Maple
+## Island) comes out as tight as a crowded one, and the islands stand side by side as the world map has them.
+func _get_anchors() -> Dictionary[Vector2, Array]:
+	var spots: Dictionary[Vector2, Array] = { }
+	var seen: Dictionary[int, bool] = { }
+	var island_x: float = 0.0
+	for image: String in WORLD_MAPS:
+		var layout_data: UiLayoutData = Assets.ui_layout(image)
+		if layout_data == null:
+			continue
+		var island: Dictionary[Vector2, Array] = { }
+		var bounds := Rect2()
+		var room: float = 0.0
+		for index: int in MAX_SPOTS:
+			var key: String = "MapList/%d/spot" % index
+			if not layout_data.vectors.has(key):
+				break
+			var at := Vector2(layout_data.vectors[key])
+			var on_spot: Array[int] = []
+			for slot: int in MAX_SPOTS:
+				var id_key: String = "MapList/%d/mapNo/%d" % [index, slot]
+				if not layout_data.values.has(id_key):
+					break
+				var id: int = int(layout_data.values[id_key])
+				# A map listed on two spots (or on both world maps) belongs to the first that names it.
+				if nodes.has(id) and not seen.has(id):
+					seen[id] = true
+					on_spot.append(id)
+					room += _get_room(nodes[id])
+			if on_spot.is_empty():
+				continue
+			bounds = Rect2(at, Vector2.ZERO) if island.is_empty() else bounds.expand(at)
+			island[at] = on_spot
+		if island.is_empty():
+			continue
+		var scale: float = _get_island_scale(bounds.size, room)
+		for at: Vector2 in island:
+			spots[(at - bounds.position) * scale + Vector2(island_x, 0.0)] = island[at]
+		island_x += bounds.size.x * scale + ISLAND_GAP
+	return spots
+
+
+## Hands every map the world map leaves out to the spot of [param spots] that the first map reaching it by a
+## portal of [param neighbors] belongs to, breadth-first: a dungeon the world map names as one region settles by
+## the maps it is entered from. Only portals count, so the maps a script alone carries the character to (the Free
+## Market, the party quest) stay off the island and start rows of their own.
+func _spread_anchors(spots: Dictionary[Vector2, Array], neighbors: Dictionary[int, Array]) -> void:
+	var spot_of: Dictionary[int, Vector2] = { }
+	var queue: Array[int] = []
+	for anchor: Vector2 in spots:
+		var members: Array = spots[anchor]
+		members.sort()
+		for id: int in members:
+			spot_of[id] = anchor
+			queue.append(id)
+	var at: int = 0
+	while at < queue.size():
+		var id: int = queue[at]
+		at += 1
+		var reached: Array[int] = []
+		for link: Link in neighbors.get(id, []):
+			# Only what a portal reaches: the Free Market and the party quest, which scripts alone carry the
+			# character to, belong on the island as little as the world map says they do.
+			if not link.by_script:
+				reached.append(link.to_map if link.from_map == id else link.from_map)
+		reached.sort()
+		for next_id: int in reached:
+			if spot_of.has(next_id):
+				continue
+			spot_of[next_id] = spot_of[id]
+			spots[spot_of[id]].append(next_id)
+			queue.append(next_id)
+
+
+## How far a world map's spots are scaled up: far enough that its [param span] of spot px covers
+## [constant SPREAD_FACTOR] times the [param room] its maps need.
+static func _get_island_scale(span: Vector2, room: float) -> float:
+	return sqrt(room * SPREAD_FACTOR / (maxf(span.x, 1.0) * maxf(span.y, 1.0)))
+
+
+## The canvas area one map takes up, its labels and the room between maps counted in.
+static func _get_room(node: MapNode) -> float:
+	var footprint: Vector2 = _get_footprint(node).size
+	return (footprint.x + GAP) * (footprint.y + LABEL_ROOM.y * 2.0)
+
+
+## The area [param component]'s maps cover, with the room their labels need.
+static func _get_bounds(component: Array[MapNode]) -> Rect2:
+	var bounds: Rect2 = _get_footprint(component[0])
+	for node: MapNode in component:
+		bounds = bounds.merge(_get_footprint(node))
+	return bounds.grow_individual(0.0, LABEL_ROOM.y, 0.0, LABEL_ROOM.y)
+
+
+## The links of [param of_nodes], their ends still relative to each map's picture ([method layout] moves them): one
+## per portal that names a map, then the teleports the portal and NPC scripts do. A link whose target has nothing
+## leading back is marked one-way.
 static func make_links(of_nodes: Dictionary[int, MapNode]) -> Array[Link]:
 	var made: Array[Link] = []
 	for id: int in of_nodes:
 		var node: MapNode = of_nodes[id]
 		for portal: Dictionary in node.portals:
 			var target_id: int = int(portal["target_map"])
+			var at: Vector2 = node.to_picture(portal["at"])
 			if target_id == id or target_id == NO_MAP or not of_nodes.has(target_id):
+				# A portal that names no map may still move the character: its script says where to.
+				for script_target: int in _get_teleports(PORTAL_SCRIPT_PATH % str(portal["script"]), id):
+					made.append(_make_link(of_nodes, id, script_target, at, true))
 				continue
-			var target: MapNode = of_nodes[target_id]
-			var link := Link.new()
-			link.from_map = id
-			link.to_map = target_id
-			link.from_at = node.to_picture(portal["at"])
-			link.to_at = target.size / 2.0
-			for other: Dictionary in target.portals:
+			var link: Link = _make_link(of_nodes, id, target_id, at, false)
+			for other: Dictionary in of_nodes[target_id].portals:
 				if str(other["name"]) == str(portal["target_name"]):
-					link.to_at = target.to_picture(other["at"])
+					link.to_at = of_nodes[target_id].to_picture(other["at"])
 			made.append(link)
+		for npc: Dictionary in node.npcs:
+			for script_target: int in _get_teleports(NPC_SCRIPT_PATH % int(npc["id"]), id):
+				made.append(_make_link(of_nodes, id, script_target, node.to_picture(npc["at"]), true))
+	var kept: Array[Link] = []
+	var by_script: Dictionary[Vector2i, bool] = { }
+	for link: Link in made:
+		if link == null:
+			continue
+		var pair := Vector2i(link.from_map, link.to_map)
+		if link.by_script:
+			if by_script.has(pair):
+				continue
+			by_script[pair] = true
+		kept.append(link)
+	made = kept
+	var ways: Dictionary[Vector2i, bool] = { }
+	for link: Link in made:
+		ways[Vector2i(link.from_map, link.to_map)] = true
+	for link: Link in made:
+		link.one_way = not ways.has(Vector2i(link.to_map, link.from_map))
 	return made
 
 
-## Places [param root]'s network breadth-first around it ([param root] stays where it is), into [param component].
+## A link from [param from_id] at [param from_at] to the middle of [param to_id], or null when that map isn't shown.
+static func _make_link(
+	of_nodes: Dictionary[int, MapNode],
+	from_id: int,
+	to_id: int,
+	from_at: Vector2,
+	by_script: bool,
+) -> Link:
+	if to_id == from_id or not of_nodes.has(to_id):
+		return null
+	var link := Link.new()
+	link.from_map = from_id
+	link.to_map = to_id
+	link.from_at = from_at
+	link.to_at = of_nodes[to_id].size / 2.0
+	link.by_script = by_script
+	return link
+
+
+## The maps the script at [param path] teleports to from map [param from_map]
+## ([method NpcScript.get_teleports]), empty when there is no such script. Each script is read once.
+static func _get_teleports(path: String, from_map: int) -> Array[int]:
+	var key: String = "%s|%d" % [path, from_map]
+	if _teleports.has(key):
+		return _teleports[key]
+	var found: Array[int] = []
+	if path.ends_with(".gd") and ResourceLoader.exists(path):
+		var script := load(path) as GDScript
+		if script != null and script.has_method(TELEPORTS_METHOD):
+			found.assign(script.call(TELEPORTS_METHOD, from_map))
+	_teleports[key] = found
+	return found
+
+
+## Places the network [param root] reaches breadth-first around it ([param root] stays where it is), adding every
+## map it places to [param component]. A map already placed (the world map showed it) is left alone.
 func _grow(root: MapNode, neighbors: Dictionary[int, Array], component: Array[MapNode]) -> void:
-	root.placed = true
-	component.append(root)
+	if not root.placed:
+		root.placed = true
+		component.append(root)
 	var queue: Array[MapNode] = [root]
 	while not queue.is_empty():
 		var node: MapNode = queue.pop_front()
@@ -292,15 +528,25 @@ func _grow(root: MapNode, neighbors: Dictionary[int, Array], component: Array[Ma
 ## Settles [param component] (placed by [method _grow]) between all its links. Each round every link states where
 ## it wants its two portals: [constant GAP] apart, [constant SIDE_BIAS] of the way toward the side its portal is on
 ## and the rest along the line they are already on; a map moves [constant RELAX_STEP] of the way to the average of
-## its links' wishes, then maps that touch are pushed apart. Rounds of pushing apart alone end it, so no two maps
-## overlap.
-func _relax(component: Array[MapNode], neighbors: Dictionary[int, Array]) -> void:
+## its links' wishes, then the maps of each spot of [param spots] (the world map's, [method _get_anchors]) are
+## carried [constant ANCHOR_PULL] of the way back to it together, and maps that touch are pushed apart. Rounds of
+## pushing apart alone end it, so no two maps overlap.
+func _relax(
+	component: Array[MapNode],
+	neighbors: Dictionary[int, Array],
+	spots: Dictionary[Vector2, Array] = { },
+) -> void:
 	if component.size() < 3:
 		return
+	var inside: Dictionary[int, bool] = { }
+	for node: MapNode in component:
+		inside[node.id] = true
+	# Only the links with both ends here: one leading away (a script's teleport to a map off the island) would pull
+	# against a map this round doesn't move.
 	var own_links: Array[Link] = []
 	for node: MapNode in component:
 		for link: Link in neighbors.get(node.id, []):
-			if link.from_map == node.id:
+			if link.from_map == node.id and inside.has(link.to_map):
 				own_links.append(link)
 	var sides: Array[Vector2] = []
 	for link: Link in own_links:
@@ -326,12 +572,25 @@ func _relax(component: Array[MapNode], neighbors: Dictionary[int, Array]) -> voi
 		for node: MapNode in component:
 			if counts[node.id] > 0:
 				node.position += moves[node.id] / counts[node.id] * RELAX_STEP
+		_pull_to_spots(spots)
 		_separate(component)
 	for _separate_round: int in SEPARATE_ROUNDS:
 		if not _separate(component):
 			break
-	for node: MapNode in component:
-		node.position = node.position.round()
+
+
+## Carries the maps of each spot of [param spots] back toward it, by [constant ANCHOR_PULL] of the way their middle
+## has drifted: a cluster stays on its spot while its maps are free to arrange themselves within it.
+func _pull_to_spots(spots: Dictionary[Vector2, Array]) -> void:
+	for anchor: Vector2 in spots:
+		var members: Array = spots[anchor]
+		var middle := Vector2.ZERO
+		for id: int in members:
+			middle += nodes[id].position + nodes[id].size / 2.0
+		middle /= float(members.size())
+		var move: Vector2 = (anchor - middle) * ANCHOR_PULL
+		for id: int in members:
+			nodes[id].position += move
 
 
 ## Pushes apart the maps of [param component] whose footprints (with their room) touch, each pair along the way that

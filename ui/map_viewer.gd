@@ -1,9 +1,11 @@
 ## The dev tools' map viewer (Shift+F8 in the game, admins only; clone-only, after Rain World's dev map), on its scene
-## (res://ui/<client>/MapViewer.tscn): every map as its minimap picture ([MapViewerBox]) on one canvas, joined by a
-## line per portal ([MapGraph] reads and places them; the first opening loads every map, a slice per frame). Drag
-## moves the canvas, the wheel zooms about the cursor, pointing at a map lists its portals, NPCs, mobs and players,
-## and a click on a spot of a map asks for a teleport there ([signal teleport_requested]). The search box moves to
-## the first map whose name or id matches.
+## (res://ui/<client>/MapViewer.tscn): every map as its minimap picture ([MapViewerBox]) on one canvas, laid out as
+## the world map has them, joined by a line per portal and per script teleport ([MapGraph] reads and places them;
+## the first opening loads every map, a slice per frame). A line nothing leads back along carries an arrow, and each
+## map's frame has the color of the town it belongs to, which the legend names. Drag moves the canvas, the wheel
+## zooms about the cursor, pointing at a map lists its portals, NPCs, mobs and players, and a click on a spot of a
+## map asks for a teleport there ([signal teleport_requested]). The search box moves to the first map whose name or
+## id matches.
 class_name MapViewer
 extends Control
 
@@ -24,6 +26,7 @@ const SEARCH: NodePath = ^"Bar/Search"
 const CLOSE: NodePath = ^"Bar/Close"
 const INFO: NodePath = ^"Info"
 const INFO_TEXT: NodePath = ^"Info/Text"
+const LEGEND: NodePath = ^"Legend/List"
 ## The loading slice per frame (ms).
 const LOAD_BUDGET_MS: int = 12
 const ZOOM_STEP: float = 1.2
@@ -33,7 +36,33 @@ const MAX_ZOOM: float = 6.0
 const DRAG_THRESHOLD: float = 4.0
 const LINE_WIDTH: float = 1.5
 const LINE_COLOR := Color(0.55, 0.55, 0.55, 0.7)
+## A teleport a script does, not a portal of the map ([member MapGraph.Link.by_script]).
+const SCRIPT_LINE_COLOR := Color(0.75, 0.45, 1.0, 0.75)
 const HOVERED_LINE_COLOR := Color(1.0, 1.0, 1.0, 1.0)
+## The arrow on a line nothing leads back along: how long its barbs are and how far they open (canvas px, radians).
+const ARROW_LENGTH: float = 9.0
+const ARROW_SPREAD: float = 0.45
+## The towns' colors. The towns with the most maps take them, in map id order, so a town keeps its color as maps
+## are added; the towns past them share [constant OTHER_REGION_COLOR]. Victoria's towns come out close to the
+## colors the game's own world map gives them.
+const REGION_COLORS: Array[Color] = [
+	Color(0.95, 0.5, 0.55),
+	Color(0.35, 0.7, 1.0),
+	Color(1.0, 0.6, 0.15),
+	Color(0.45, 0.85, 0.35),
+	Color(0.9, 0.9, 0.95),
+	Color(0.85, 0.75, 0.55),
+	Color(0.65, 0.45, 0.25),
+	Color(0.7, 0.45, 1.0),
+	Color(0.4, 0.8, 0.75),
+	Color(0.9, 0.85, 0.35),
+]
+const OTHER_REGION_COLOR := Color(0.6, 0.6, 0.6)
+## A legend row's color patch.
+const PATCH_SIZE := Vector2(10, 10)
+const LEGEND_FONT_SIZE: int = 12
+## Where a line keeps the color it has when nothing is pointed at.
+const BASE_COLOR: StringName = &"base_color"
 const HELP: String = "Drag to move, wheel to zoom, click a spot on a map to teleport there."
 const LOADING: String = "Loading maps %d / %d"
 ## The most names a list of the info panel shows.
@@ -51,6 +80,8 @@ var _lines: Dictionary[int, Array] = { }
 var _players: Dictionary = { }
 var _npc_names: Dictionary[int, String] = { }
 var _mob_names: Dictionary[int, String] = { }
+## Town map id → the color its maps are framed in ([method get_region_color]).
+var _region_colors: Dictionary[int, Color] = { }
 var _built: bool = false
 var _opened: bool = false
 var _pan := Vector2.ZERO
@@ -181,12 +212,19 @@ func _build() -> void:
 		_npc_names[int(row[0])] = str(row[1])
 	for row: Array in DevSearchBox.load_index("mobs"):
 		_mob_names[int(row[0])] = str(row[1])
+	var regions: Array[int] = graph.get_regions()
+	# The towns with the most maps take the colors, but in id order: a town keeps its color as the world grows.
+	var colored: Array[int] = regions.slice(0, REGION_COLORS.size())
+	colored.sort()
+	for index: int in colored.size():
+		_region_colors[colored[index]] = REGION_COLORS[index]
+	_fill_legend(colored)
 	var box_scene := load(UiSceneBuilder.get_scene_path(Assets.root, BOX_SCENE)) as PackedScene
 	var boxes: Control = get_node(BOXES)
 	for map_id: int in graph.nodes:
 		var box := box_scene.instantiate() as MapViewerBox
 		boxes.add_child(box)
-		box.set_up(graph.nodes[map_id])
+		box.set_up(graph.nodes[map_id], get_region_color(graph.nodes[map_id].region))
 		box.set_players(_players.get(map_id, []))
 		_boxes[map_id] = box
 	var lines: Node2D = get_node(LINES)
@@ -199,12 +237,61 @@ func _build() -> void:
 		var line := Line2D.new()
 		drawn[[link.from_map, link.to_map, link.from_at, link.to_at]] = line
 		line.width = LINE_WIDTH
-		line.default_color = LINE_COLOR
-		line.points = PackedVector2Array([link.from_at, link.to_at])
+		line.default_color = SCRIPT_LINE_COLOR if link.by_script else LINE_COLOR
+		line.set_meta(BASE_COLOR, line.default_color)
+		line.points = get_line_points(link)
 		lines.add_child(line)
 		_lines.get_or_add(link.from_map, []).append(line)
 		_lines.get_or_add(link.to_map, []).append(line)
 	show_current_map(current_map)
+
+
+## [param link]'s line: the two ends, and for a one-way link an arrow at the target drawn as two barbs the line
+## doubles back along.
+static func get_line_points(link: MapGraph.Link) -> PackedVector2Array:
+	var points := PackedVector2Array([link.from_at, link.to_at])
+	var along: Vector2 = (link.to_at - link.from_at).normalized()
+	if not link.one_way or along == Vector2.ZERO:
+		return points
+	for turn: float in [ARROW_SPREAD, -ARROW_SPREAD]:
+		points.append(link.to_at - along.rotated(turn) * ARROW_LENGTH)
+		points.append(link.to_at)
+	return points
+
+
+## The color the maps of town [param region] are framed in.
+func get_region_color(region: int) -> Color:
+	return _region_colors.get(region, OTHER_REGION_COLOR)
+
+
+## The legend: a row per town of [param regions] (those with a color of their own), then the two kinds of line.
+func _fill_legend(regions: Array[int]) -> void:
+	var list: Control = get_node(LEGEND)
+	for child: Node in list.get_children():
+		list.remove_child(child)
+		child.queue_free()
+	for region: int in regions:
+		var node: MapGraph.MapNode = graph.nodes.get(region)
+		var region_name: String = node.map_name if node != null else str(region)
+		list.add_child(_make_legend_row(get_region_color(region), region_name))
+	list.add_child(_make_legend_row(LINE_COLOR, "Portal"))
+	list.add_child(_make_legend_row(SCRIPT_LINE_COLOR, "Teleport"))
+
+
+## One legend row: a patch of [param color] and its [param text].
+static func _make_legend_row(color: Color, text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var patch := ColorRect.new()
+	patch.color = color
+	patch.custom_minimum_size = PATCH_SIZE
+	patch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(patch)
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override(&"font_size", LEGEND_FONT_SIZE)
+	row.add_child(label)
+	return row
 
 
 func _on_visibility_changed() -> void:
@@ -301,7 +388,7 @@ func _set_hover_look(map_id: int, on: bool) -> void:
 	else:
 		box.set_look(MapViewerBox.Look.HOVERED if on else MapViewerBox.Look.PLAIN)
 	for line: Line2D in _lines.get(map_id, []):
-		line.default_color = HOVERED_LINE_COLOR if on else LINE_COLOR
+		line.default_color = HOVERED_LINE_COLOR if on else line.get_meta(BASE_COLOR, LINE_COLOR)
 
 
 ## Fills the info panel for map [param map_id].
