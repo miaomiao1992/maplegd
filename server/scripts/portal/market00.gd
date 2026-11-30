@@ -10,3 +10,8 @@ func enter() -> void:
 	var saved: int = session.character.saved_locations.get("free_market", HENESYS_MARKET)
 	session.character.saved_locations.erase("free_market")
 	warp(saved, "market00")
+
+
+## The Free Market Entrance's way out leads wherever the character came in from; the viewer shows the default.
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [HENESYS_MARKET]

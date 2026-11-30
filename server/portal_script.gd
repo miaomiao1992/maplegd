@@ -17,6 +17,13 @@ func enter() -> void:
 	pass
 
 
+## The maps this script can carry the character to from map [param from_map] (the dev tools' map viewer,
+## [MapGraph]); no gameplay reads it. A script that teleports lists its destinations; a cab between towns lists
+## none, since a line from every town to every other says nothing about the world.
+static func get_teleports(_from_map: int) -> Array[int]:
+	return []
+
+
 ## Sends the character to map [param map_id], at [param portal_name] (the spawn point when empty).
 func warp(map_id: int, portal_name: String = "") -> void:
 	answered = true

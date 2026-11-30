@@ -41,3 +41,7 @@ func talk() -> void:
 		await say(todo(ETC_FULL))
 		return
 	warp(TICKETING_BOOTH)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [TICKETING_BOOTH]

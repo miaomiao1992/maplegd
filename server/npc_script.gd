@@ -282,6 +282,13 @@ func field_effect(subtype: int, fields: Dictionary = { }) -> void:
 		session.field.field_effect(subtype, fields)
 
 
+## The maps this script can carry the character to from map [param from_map] (the dev tools' map viewer,
+## [MapGraph]); no gameplay reads it. A script that teleports lists its destinations; a cab between towns lists
+## none, since a line from every town to every other says nothing about the world.
+static func get_teleports(_from_map: int) -> Array[int]:
+	return []
+
+
 ## Sends the character to map [param map_id] (at portal [param portal_name], the map's spawn when empty).
 func warp(map_id: int, portal_name: String = "") -> void:
 	server.set_field(session, map_id, portal_name)

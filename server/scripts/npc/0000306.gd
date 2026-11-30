@@ -77,3 +77,7 @@ func _charge(price: int, path: int, question: String) -> void:
 		await say(todo(NO_MONEY % price))
 		return
 	warp(path)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [FIRST_PATH, SECOND_PATH]

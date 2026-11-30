@@ -8,3 +8,7 @@ const FREE_MARKET_ENTRANCE: int = 80002000
 func enter() -> void:
 	session.character.saved_locations["free_market"] = get_map_id()
 	warp(FREE_MARKET_ENTRANCE, "out00")
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [FREE_MARKET_ENTRANCE]

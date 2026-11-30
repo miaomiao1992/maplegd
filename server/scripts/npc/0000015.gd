@@ -46,3 +46,7 @@ func talk() -> void:
 		if last == NEXT and paid and gain_mesos(-FARE):
 			warp(LITH_HARBOR, ARRIVAL_PORTAL)
 		return
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [LITH_HARBOR]

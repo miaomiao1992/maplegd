@@ -13,3 +13,7 @@ func talk() -> void:
 		)
 	) == YES:
 		warp(TICKETING_BOOTH)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [TICKETING_BOOTH]

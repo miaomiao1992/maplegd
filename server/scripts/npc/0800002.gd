@@ -30,3 +30,7 @@ func talk() -> void:
 	)
 	if await ask_yes_no(question) == YES:
 		warp(KerningPartyQuest.EXIT_MAP)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [KERNING_CITY, KerningPartyQuest.EXIT_MAP]

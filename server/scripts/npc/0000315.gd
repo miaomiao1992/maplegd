@@ -62,3 +62,7 @@ func talk() -> void:
 					+ "pick them since you haven't heard any explanation from #b#p603##k about which ones to take..."
 				)
 			)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [ELLINIA]

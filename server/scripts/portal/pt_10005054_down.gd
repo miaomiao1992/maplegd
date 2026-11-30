@@ -9,3 +9,7 @@ const ARRIVAL: String = "top00"
 
 func enter() -> void:
 	warp(FORGOTTEN_DUNGEON_TUNNEL, ARRIVAL)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [FORGOTTEN_DUNGEON_TUNNEL]

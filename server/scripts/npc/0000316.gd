@@ -53,3 +53,7 @@ func talk() -> void:
 					+ "didn't explain anything about them, there's no way to know which root to take..."
 				)
 			)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [ELLINIA]

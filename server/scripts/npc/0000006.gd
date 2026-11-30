@@ -24,3 +24,7 @@ func talk() -> void:
 		return
 	if await say_pages(SEND_OFF) == NEXT:
 		warp(SNAIL_HUNTING_GROUND_I)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [SNAIL_HUNTING_GROUND_I]

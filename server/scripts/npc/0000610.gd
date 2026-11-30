@@ -16,3 +16,7 @@ func talk() -> void:
 		await say(todo("When I take my hand off the statue, it goes still, as if nothing happened."))
 	elif answer == YES:
 		warp(SLEEPYWOOD)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [SLEEPYWOOD]

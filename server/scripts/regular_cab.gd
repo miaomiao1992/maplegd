@@ -103,3 +103,8 @@ func _citizen_discount() -> int:
 	if town == 0 or ServerCitizenship.get_active_town(get_character()) != town:
 		return 0
 	return Citizenship.get_shop_discount(int(ServerCitizenship.get_town(get_character(), town)["grade"]))
+
+
+## None: a cab reaches every other town, and lines from each town to all the others would say nothing (by choice).
+static func get_teleports(_from_map: int) -> Array[int]:
+	return []

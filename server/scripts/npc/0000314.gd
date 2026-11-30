@@ -23,3 +23,7 @@ func talk() -> void:
 		)
 	elif answer == YES:
 		warp(ELLINIA)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [ELLINIA]

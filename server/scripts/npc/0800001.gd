@@ -230,3 +230,8 @@ func _last_stage(leader: bool) -> void:
 			+ "clearing all the stages. Take care..."
 		)
 	)
+
+
+## The bonus stage, which only the run's own copy of the map is (the viewer shows the template).
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [KerningPartyQuest.STAGE_MAPS[KerningPartyQuest.BONUS_STAGE - 1]]

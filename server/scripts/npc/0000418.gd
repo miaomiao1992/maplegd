@@ -30,3 +30,10 @@ func talk() -> void:
 		await say(todo("Insert the #b#t%d##k into the ticket reader." % FLOORS[picked][0]))
 		return
 	warp(FLOORS[picked][2])
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	var maps: Array[int] = []
+	for floor_row: Array in FLOORS:
+		maps.append(int(floor_row[2]))
+	return maps

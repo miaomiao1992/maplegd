@@ -10,3 +10,7 @@ const ARRIVAL: String = "east00"
 
 func enter() -> void:
 	warp(FORGOTTEN_ENTRANCE_3, ARRIVAL)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [FORGOTTEN_ENTRANCE_3]

@@ -47,3 +47,10 @@ func talk() -> void:
 		)
 		return
 	warp(int(SAUNAS[choice][0]))
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	var maps: Array[int] = []
+	for sauna: Array in SAUNAS:
+		maps.append(int(sauna[0]))
+	return maps

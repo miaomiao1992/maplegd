@@ -48,3 +48,7 @@ func talk() -> void:
 			await say(NO_MESOS, false, true)
 			return
 		warp(ANT_TUNNEL_PARK)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [ANT_TUNNEL_PARK]

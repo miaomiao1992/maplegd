@@ -34,3 +34,10 @@ func talk() -> void:
 		return
 	# CW's line (a live recording, 2026-10-29: without any of John's flower quests).
 	await say("I laid my hand on the statue, but nothing happened.")
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	var maps: Array[int] = []
+	for path: Array in PATHS:
+		maps.append(int(path[2]))
+	return maps

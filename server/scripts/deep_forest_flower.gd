@@ -49,3 +49,7 @@ func talk() -> void:
 				)
 				return
 			warp(SLEEPYWOOD)
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [SLEEPYWOOD]

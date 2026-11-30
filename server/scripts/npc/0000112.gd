@@ -64,3 +64,7 @@ func talk() -> void:
 ## The map the character stands in.
 func get_map_id() -> int:
 	return session.field.map_id if session.field != null else 0
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [FLORINA_BEACH]

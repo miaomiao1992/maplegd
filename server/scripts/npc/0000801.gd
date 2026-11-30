@@ -41,3 +41,7 @@ func talk() -> void:
 		get_character().saved_locations.erase("florina")
 		var map: MapData = Assets.map(home) if Assets.has_map(home) else null
 		warp(home, "set00" if map != null and map.find_portal("set00") != null else "")
+
+
+static func get_teleports(_from_map: int) -> Array[int]:
+	return [LITH_HARBOR]
