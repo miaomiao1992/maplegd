@@ -6,6 +6,12 @@
 /assets/
 /assets_*/
 
+# Server tables that are a straight read of the client's own data, like the assets. Rebuild them from your
+# client folder with ../tools/build_craft_recipes.py and ../tools/build_recurring_groups.py.
+# The other tables here stay in the repository: they come from community reference data or are kept by hand.
+/server/data/craft_recipes.json
+/server/data/recurring_quest_groups.json
+
 # Godot AI plugin update backups
 /addons/.godot_ai_update/
 

@@ -149,6 +149,17 @@ every timing for an input change or jump in the gap and keeping the one that rep
 
 ## Server data
 
+**Two of these tables are required after converting the assets**, because they are a straight read of the
+client's own data and so are not in the repository (like the assets themselves):
+
+```bash
+python -I build_craft_recipes.py <client folder>      # src/server/data/craft_recipes.json
+python -I build_recurring_groups.py <client folder>   # src/server/data/recurring_quest_groups.json
+```
+
+Without them crafting and the citizenship / crafting recurring quests have no data. The other tables below are
+in the repository: they are built from community reference data or kept by hand, not read out of the client.
+
 `python -I build_drop_table.py` rebuilds `src/server/data/drop_table_cw.tres` from the roadmap's drop data
 (`docs/roadmap/data/drops/drops.tsv`, `mesos.tsv`), keeping each row's source flags. Rerun it when that data changes.
 
