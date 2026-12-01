@@ -1,0 +1,211 @@
+# Henesys (100000000) tour for the KMS alpha client. Start standing against the left wall of the map.
+# Never press up near a portal (x -434, 3026, 3848, 5136, 5907, 6073): it would leave the map.
+
+log quick turns at the wall
+wait 600
+tap right 40
+tap left 40
+tap right 120
+tap left 30
+tap right 30
+tap left 200
+wait 400
+
+log jump into the wall, turning in the air
+press left
+jump
+wait 200
+release left
+press right
+wait 90
+release right
+press left
+wait_ground
+release left
+wait_still
+
+log walking with rapid reversals
+press right
+wait 700
+release right
+press left
+wait 60
+release left
+press right
+wait 45
+release right
+press left
+wait 300
+release left
+press right
+wait 500
+jump
+release right
+press left
+wait 120
+release left
+press right
+wait_ground
+release right
+wait 200
+press left
+jump
+release left
+wait_ground
+wait_still
+
+log floating stairs (y 218, 163, 94)
+walk_to -60
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+
+log bumpy slope chain (y 101-108)
+walk_to -150
+walk_to -250
+wait_still
+jump
+wait_ground
+press left
+jump
+wait_ground
+release left
+walk_to -335
+wait_ground
+wait_still
+
+log long run and the step down at x 938
+run_to 900
+walk_to 1180
+wait_ground
+wait_still
+
+log platforms at x 1076-1275 (y 275, 220)
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+walk_to 1250
+wait_ground
+walk_to 1290
+wait_ground
+press right
+wait 300
+jump
+wait 150
+release right
+press left
+wait_ground
+release left
+wait_still
+
+log ladder at x 3398: grab mid-air, climb down and up, then off the top
+run_to 3335
+jump
+press up
+wait_ladder
+release right
+wait 600
+release up
+press down
+wait 300
+release down
+press up
+wait_ground
+release up
+wait_still
+
+log stepped platforms down to x 4763
+walk_to 4800
+wait_ground
+wait_still
+
+log small slopes at x 4430-4543 (y 381-385)
+walk_to 4490
+wait_still
+jump
+wait_ground
+wait_still
+walk_to 4520
+walk_to 4450
+press right
+jump
+wait_ground
+release right
+walk_to 4560
+wait_ground
+wait_still
+
+log ladder at x 5370: grab mid-air, ladder jump, grab again, climb to the top
+run_to 5300
+jump
+press up
+wait_ladder
+release right
+wait 500
+release up
+press right
+jump
+release right
+wait_ground
+wait_still
+walk_to 5300
+press right
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+
+log platform stack (y 154 -> 94 -> 34 -> -26 -> -86 -> -116)
+walk_to 5400
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+
+log steep slope at x 5445-5535
+walk_to 5490
+wait_still
+jump
+wait_ground
+wait_still
+press right
+wait 300
+jump
+wait_ground
+release right
+walk_to 5470
+press left
+jump
+wait_ground
+release left
+walk_to 5420
+wait_still
+run_to 5600
+release right
+wait_still
+log done

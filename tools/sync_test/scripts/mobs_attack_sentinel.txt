@@ -1,0 +1,48 @@
+# v83: on Perion's ground floor, spawn one sentinel (3000000), approach it from the left and aggro it with
+# standing attacks, then let it attack while standing still and while jumping in place: targeted magic (type 1).
+# Drinks a power elixir (Page Down) now and then.
+walk_to 2600
+wait_still
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 3000000 1
+wait 1500
+track_mobs 3000000
+walk_to_mob 3000000 120
+wait_still
+walk_to_mob 3000000 30
+wait_still
+tap attack 80
+wait 700
+walk_to_mob 3000000 120
+wait_still
+walk_to_mob 3000000 30
+wait_still
+tap attack 80
+wait 700
+log standing
+wait 7000
+tap elixir
+wait 7000
+tap elixir
+log jumping in place
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+tap elixir
+log standing again
+wait 6000
+tap elixir
+chat !killall
+wait 1000
+log done

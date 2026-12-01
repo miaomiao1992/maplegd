@@ -1,0 +1,46 @@
+# v83: on Perion's lower ground (y 1875, group 0) by the small group-2 platforms (x 1145-1304), spawn a
+# silver slime (9400203, a jumper with plenty of HP) on the character and aggro it at once with prone stabs,
+# then stand on a platform above it (does it chase-jump up?), then drop down and walk past it both ways (how
+# soon does it turn?). Drinks power elixirs.
+walk_to 1250
+wait_still
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 9400203 1
+wait 700
+press down
+wait 100
+tap attack 80
+wait 450
+tap attack 80
+wait 450
+release down
+track_mobs 9400203
+log onto the platform
+walk_to 1190
+wait_still
+jump
+wait_ground
+log standing above
+wait 6000
+tap elixir
+wait 6000
+log down again
+walk_to 1450
+wait_ground
+wait_still
+wait 4000
+tap elixir
+log past it to the left
+walk_beside_mob 9400203 -150
+wait_still
+wait 5000
+log past it to the right
+walk_beside_mob 9400203 150
+wait_still
+wait 5000
+tap elixir
+chat !killall
+wait 1000
+log done

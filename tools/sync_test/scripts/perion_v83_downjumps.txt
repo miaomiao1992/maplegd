@@ -1,0 +1,424 @@
+# Perion (102000000), v83: 20 down-jumps from the platform at y 1665 (rope x 633), each pressed at a
+# different offset so the presses fall across the whole 510 ms movement-packet cycle. Start on the bottom floor.
+start_floor ground
+log attempt 1 (offset 0 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 0
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 2 (offset 25 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 25
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 3 (offset 50 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 50
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 4 (offset 75 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 75
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 5 (offset 100 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 100
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 6 (offset 125 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 125
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 7 (offset 150 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 150
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 8 (offset 175 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 175
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 9 (offset 200 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 200
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 10 (offset 225 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 225
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 11 (offset 250 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 250
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 12 (offset 275 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 275
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 13 (offset 300 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 300
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 14 (offset 325 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 325
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 15 (offset 350 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 350
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 16 (offset 375 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 375
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 17 (offset 400 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 400
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 18 (offset 425 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 425
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 19 (offset 450 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 450
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log attempt 20 (offset 475 ms)
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 700
+wait_still
+wait 475
+press down
+wait 150
+jump
+release down
+wait 1200
+wait_ground
+wait_still
+log done

@@ -1,17 +1,23 @@
-# Godot 4+ specific ignores
-.godot/
-/android/
+# The repository root. Everything here is ignored unless it is listed below, so the working folders that sit
+# beside the project (decomp/, research/, backups/, build/, discord/, ...) can never be added by accident.
+/*
 
-# Converted client data; regenerate with ../tools/wz_converter
-/assets/
-/assets_*/
+!/.gitattributes
+!/.gitignore
+!/README.md
+!/LICENSE
+!/CONTRIBUTING.md
+!/THIRD_PARTY.md
+!/CODE_OF_CONDUCT.md
+!/.github/
+!/src/
+!/tools/
 
-# Godot AI plugin update backups
-/addons/.godot_ai_update/
+# docs/ ships as a curated set: un-ignore the files that are written for other people, one by one. Never the
+# whole folder — it holds notes that stay private.
 
-# Third-party SQLite extension (~300 MB, all platforms): download from
-# https://github.com/2shady4u/godot-sqlite/releases into addons/godot-sqlite/ (Phase 5 server database)
-/addons/godot-sqlite/
-
-# Docker secrets (copy docker/.env.example)
-/docker/.env
+# Inside the folders that are kept.
+/tools/recordings/
+/tools/shots/
+__pycache__/
+*.pyc

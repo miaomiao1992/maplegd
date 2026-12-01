@@ -1,0 +1,6 @@
+# Perion (102000000): from the upper floor's right half (x 1540-2812, where the gm00 portal puts a character that
+# logs in here) walk right off its end; it drops onto two small ledges and then the ground at x ~2930 (wall at
+# 3038). Also fine to start on the ground. Run it with "python -m sync_test play".
+walk_to 2990
+wait_ground
+wait_still

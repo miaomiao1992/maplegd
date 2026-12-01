@@ -1,0 +1,10 @@
+# v83: clear the map, spawn Stirges (flyers) at the character and watch them.
+chat !killall
+wait 2000
+track_mobs 0
+chat !spawn 2300100 3
+wait 1500
+track_mobs 2300100
+log watching
+wait 50000
+log done

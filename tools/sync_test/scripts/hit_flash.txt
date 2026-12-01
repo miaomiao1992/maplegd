@@ -1,0 +1,26 @@
+# v83: on Perion's ground floor, spawn a silver slime (9400203) and walk into it a few times so it touches the
+# character (the hit flash after each touch: the client's flash counter, CUser +0x1FA0). Drinks a power
+# elixir (Page Down) in between.
+walk_to 2600
+wait_still
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 9400203 1
+wait 1500
+track_mobs 9400203
+walk_beside_mob 9400203 0
+wait 2200
+walk_beside_mob 9400203 0
+wait 2200
+tap elixir
+walk_beside_mob 9400203 0
+wait 2200
+walk_beside_mob 9400203 0
+wait 2200
+tap elixir
+walk_beside_mob 9400203 0
+wait 2200
+chat !killall
+wait 1000
+log done

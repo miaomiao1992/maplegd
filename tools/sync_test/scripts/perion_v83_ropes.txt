@@ -1,0 +1,64 @@
+# Perion (102000000), v83: ropes back up to the upper floor, then down-jump attempts there.
+# Start on the bottom floor (y 1875) between x 300 and 1450.
+start_floor ground
+
+log rope at x 633 (v83 position): grab mid-air, climb to the platform
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait 600
+release up
+press down
+wait 150
+release down
+press up
+wait_ground
+release up
+wait_still
+
+log rope at x 853 off the platform's right end (v83): grab, ladder jump back, regrab, climb to the upper floor
+run_to 812
+jump
+press up
+wait_ladder
+release right
+wait 400
+release up
+press left
+jump
+release left
+wait_ground
+wait_still
+walk_to 740
+wait_still
+run_to 812
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+
+log down-jump attempts on the upper floor (down held 100 ms, then 600 ms)
+walk_to 1137
+wait_still
+press down
+wait 100
+jump
+release down
+wait 1500
+wait_ground
+wait_still
+press down
+wait 600
+jump
+release down
+wait 1500
+wait_ground
+wait_still
+log done

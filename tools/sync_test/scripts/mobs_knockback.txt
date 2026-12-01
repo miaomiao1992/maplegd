@@ -1,0 +1,41 @@
+# v83: get knocked back by a Wraith (touch damage, no attacks) in several ways: spawned on the character,
+# walking into it from either side, jumping onto it and standing while it walks into the character.
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 4230102 1
+wait 300
+track_mobs 4230102
+wait 2500
+log walking into it
+walk_to_mob 4230102 -60
+wait_still
+wait 2000
+walk_to_mob 4230102 -60
+wait_still
+wait 2000
+log running through it
+run_to 500
+release_all
+wait_still
+wait 1000
+run_to 1000
+release_all
+wait_still
+wait 2000
+log jumping onto it
+walk_to_mob 4230102 120
+wait_still
+press right
+jump
+wait_ground
+release right
+wait 2000
+press left
+jump
+wait_ground
+release left
+wait 2000
+log standing still
+wait 8000
+log done

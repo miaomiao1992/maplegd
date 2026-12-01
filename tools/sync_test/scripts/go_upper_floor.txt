@@ -1,0 +1,24 @@
+# Perion (102000000): from anywhere on the ground, climb to the upper wavy floor (left half), where perion_v83.txt
+# starts: the rope at x 633 to the small platform, then the rope at x 853 to the upper floor. Run it with
+# "python -m sync_test play" (it isn't a test, so it needn't be recorded).
+start_floor ground
+walk_to 540
+wait_still
+run_to 585
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+run_to 798
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+walk_to 1000
+wait_still

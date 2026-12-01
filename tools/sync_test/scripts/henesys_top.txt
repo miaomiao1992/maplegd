@@ -1,0 +1,93 @@
+# Henesys (100000000), right half: ladder at x 5370, the platform stack and the steep slope at the top right.
+# Start anywhere on the bottom floor between x 4800 and 6200, standing still.
+
+log back to the ladder
+walk_to 5200
+wait_still
+
+log ladder at x 5370: grab mid-air, ladder jump, grab again, climb to the top
+run_to 5335
+jump
+press up
+wait_ladder
+release right
+wait 500
+release up
+press down
+wait 200
+release down
+press right
+jump
+release right
+release up
+wait_ground
+wait_still
+walk_to 5230
+wait_still
+run_to 5335
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+
+log platform stack (y 154 -> 94 -> 34 -> -26 -> -86 -> -116)
+walk_to 5400
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+
+log steep slope at x 5445-5535
+walk_to 5490
+wait_still
+jump
+wait_ground
+wait_still
+press right
+wait 300
+jump
+wait_ground
+release right
+walk_to 5470
+press left
+jump
+wait_ground
+release left
+walk_to 5420
+wait_still
+press right
+wait 150
+release right
+press left
+wait 100
+release left
+press right
+wait 600
+release right
+press left
+wait 80
+release left
+wait_still
+run_to 5560
+jump
+release right
+wait_ground
+wait_still
+walk_to 5450
+wait_still
+log done

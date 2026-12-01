@@ -1,0 +1,47 @@
+# v83: spawn one tauromacis (7130100), walk up to it and aggro it with prone stabs, then let it attack while standing
+# still, then while jumping in place (attacks with jumpAttack only hit on the ground).
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 7130100 1
+wait 1500
+track_mobs 7130100
+walk_to_mob 7130100 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+walk_to_mob 7130100 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+walk_to_mob 7130100 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+log standing
+wait 15000
+log jumping in place
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+jump
+wait_ground
+log standing again
+wait 8000
+log done

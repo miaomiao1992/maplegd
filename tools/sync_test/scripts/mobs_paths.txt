@@ -1,0 +1,17 @@
+# v83: spawn a walker (Snail), a jumper (Orange Mushroom) and a flyer (Stirge) at the character and watch their
+# movement paths (the drawn copy plays back what the AI copy simulated a chunk earlier).
+chat !killall
+wait 2000
+track_mobs 0
+chat !spawn 100100 1
+wait 1000
+track_mobs 100100
+chat !spawn 1210102 1
+wait 1000
+track_mobs 1210102
+chat !spawn 2300100 1
+wait 1000
+track_mobs 2300100
+log watching
+wait 40000
+log done

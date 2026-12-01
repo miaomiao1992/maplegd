@@ -1,0 +1,64 @@
+# v83: on Perion's ground floor, spawn a bergamot (7220005) and keep to its left so it faces left (its ground
+# area attack, type 3, only starts then): aggro it with a standing attack from the left, then walk back to its
+# left between its attacks. Drinks a power elixir (Page Down) now and then.
+walk_to 2600
+wait_still
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 7220005 1
+wait 1500
+track_mobs 7220005
+walk_beside_mob 7220005 -200
+wait_still
+walk_beside_mob 7220005 -60
+wait_still
+tap attack 80
+wait 700
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+tap elixir
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+tap elixir
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+tap elixir
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+wait 3000
+walk_beside_mob 7220005 -250
+wait_still
+walk_beside_mob 7220005 -150
+wait_still
+tap elixir
+log done
+chat !killall
+wait 1000

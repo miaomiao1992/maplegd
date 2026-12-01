@@ -1,0 +1,300 @@
+# Perion (102000000) slope and rope test for the KMS alpha client.
+# Start standing on the bottom floor against the left wall (x -218, y 1995), facing left.
+# Usable portals stay far from every "up" press (none near x 600-760 or on the left of the upper floor).
+# walk_to stops about 10 px past its target (walking speed runs out over ~10 px).
+
+log quick turns at the wall
+wait 500
+tap right 50
+tap left 50
+tap right 150
+tap left 40
+wait 300
+
+log first slope (x 225-315, rising 60 px): standing on it, jumping from standstill
+walk_to 180
+wait_still
+run_to 255
+release right
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+
+log jump held on the slope (autorepeat)
+hold jump 2500
+wait_ground
+wait_still
+
+log reversals on the slope
+press left
+wait 150
+release left
+press right
+wait 120
+release right
+press left
+wait 60
+release left
+press right
+wait 300
+release right
+wait_still
+
+log running jumps up and down the slope
+walk_to 150
+wait_still
+run_to 215
+jump
+wait_ground
+jump
+wait_ground
+run_to 330
+release right
+wait_still
+run_to 280
+jump
+wait_ground
+jump
+wait_ground
+run_to 200
+release left
+wait_still
+
+log walking jumps with jump held, up the slope and on
+run_to 200
+repeat_on jump
+run_to 380
+repeat_off jump
+release right
+wait_ground
+wait_still
+
+log second slope (x 405-495, rising 60 px)
+walk_to 440
+wait_still
+jump
+wait_ground
+wait_still
+press right
+wait 200
+jump
+wait_ground
+release right
+wait_still
+press left
+jump
+wait_ground
+release left
+wait_still
+walk_to 470
+wait_still
+hold jump 1500
+wait_ground
+wait_still
+
+log bowl steps on the left (x 990-1080): standing jumps up the wavy steps
+walk_to 990
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+hold jump 1500
+wait_ground
+wait_still
+walk_to 930
+wait_ground
+wait_still
+
+log bowl steps on the right (x 1280-1370)
+walk_to 1288
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+walk_to 1340
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+walk_to 1300
+wait_ground
+wait_still
+
+log down-slope at the right end of the floor, both ways
+run_to 1500
+jump
+wait_ground
+jump
+wait_ground
+run_to 1700
+release right
+wait_still
+run_to 1600
+jump
+wait_ground
+jump
+wait_ground
+run_to 1450
+release left
+wait_still
+
+log rope at x 647: grab mid-air
+walk_to 560
+wait_still
+run_to 600
+jump
+press up
+wait_ladder
+release right
+wait 600
+
+log on the rope: up + jump held, then add right (jumps at the next key repeat)
+repeat_on jump
+wait 900
+press right
+wait_air
+wait_ground
+repeat_off jump
+release right
+release up
+wait_still
+
+log grab again: right held first, then tap jump (instant)
+walk_to 560
+wait_still
+run_to 600
+jump
+press up
+wait_ladder
+release right
+wait 400
+press left
+wait 200
+jump
+wait_ground
+release left
+release up
+wait_still
+
+log grab again: jump pressed first, left added while it is held
+walk_to 560
+wait_still
+run_to 600
+jump
+press up
+wait_ladder
+release right
+release up
+wait 300
+repeat_on jump
+wait 200
+press left
+wait_ground
+repeat_off jump
+release left
+wait_still
+
+log grab again: up + left + jump all held (hangs, jumps, regrabs?)
+walk_to 560
+wait_still
+run_to 600
+jump
+press up
+wait_ladder
+release right
+wait 300
+press left
+repeat_on jump
+wait 2500
+repeat_off jump
+release left
+release up
+wait_ground
+wait_still
+
+log climb the rope at x 647 to the platform at y 1665
+walk_to 560
+wait_still
+run_to 600
+jump
+press up
+wait_ladder
+release right
+wait_ground
+release up
+wait_still
+
+log rope at x 720 from the platform, climb to the upper floor
+run_to 680
+jump
+press up
+wait_ladder
+release right
+wait 500
+release up
+press down
+wait 300
+release down
+press up
+wait_ground
+release up
+wait_still
+
+log upper wavy floor: branching footholds on the left
+walk_to 450
+wait_still
+jump
+wait_ground
+wait_still
+run_to 760
+jump
+wait_ground
+release right
+wait_still
+walk_to 600
+wait_still
+
+log upper wavy floor: running and standing jumps to the right end
+run_to 900
+jump
+wait_ground
+repeat_on jump
+run_to 1250
+repeat_off jump
+release right
+wait_ground
+wait_still
+press left
+wait 100
+release left
+press right
+wait 80
+release right
+wait_still
+hold jump 1200
+wait_ground
+wait_still
+
+log fall off the right end of the upper floor
+run_to 1480
+wait_air
+release right
+wait_ground
+wait_still
+log done

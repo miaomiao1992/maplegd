@@ -1,0 +1,82 @@
+# Perion (102000000) ground floor (y 1935), the rope at x 2185 (bottom 1922): grab it from the ground and in the air
+# at 5, 15 and 25 px to either side. v83 reaches 10 px, Classic World (and Kaentake's cw_rules) 20 px, so the 15 px
+# grabs only happen with the CW rules; 25 px never grabs. After each try the character climbs down past the rope's
+# bottom (or just goes prone when it didn't grab). Then climb it all the way up and back down (v83 climbs 3 px a
+# tick, CW 3 px x the shoe walk speed). Start anywhere on the ground, no buffs.
+start_floor ground
+log ground grab, 15 px left
+step_to 2170
+press up
+wait 400
+release up
+press down
+wait_ground
+wait 300
+release down
+wait_still
+log ground grab, 15 px right
+step_to 2200
+press up
+wait 400
+release up
+press down
+wait_ground
+wait 300
+release down
+wait_still
+log ground grab, 5 px left
+step_to 2180
+press up
+wait 400
+release up
+press down
+wait_ground
+wait 300
+release down
+wait_still
+log ground grab, 25 px right
+step_to 2210
+press up
+wait 400
+release up
+press down
+wait_ground
+wait 300
+release down
+wait_still
+log air grab, jumping straight up 15 px left
+step_to 2170
+press up
+jump
+wait 700
+release up
+press down
+wait_ground
+wait 300
+release down
+wait_still
+log air grab, jumping straight up 25 px left
+step_to 2160
+press up
+jump
+wait 700
+release up
+press down
+wait_ground
+wait 300
+release down
+wait_still
+log climb to the top and back down
+step_to 2185
+press up
+wait_ladder
+wait 3000
+release up
+wait 500
+press down
+wait_ladder
+wait_ground
+wait 300
+release down
+wait_still
+log done

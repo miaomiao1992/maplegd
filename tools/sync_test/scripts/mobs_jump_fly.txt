@@ -1,0 +1,16 @@
+# v83: clear the map, then spawn Orange Mushrooms (jumpers) and Stirges (flyers) at the character and watch them.
+log clearing the map
+chat !killall
+wait 2000
+track_mobs 0
+log spawning jumpers
+chat !spawn 1210102 3
+wait 1500
+track_mobs 1210102
+log spawning flyers
+chat !spawn 2300100 3
+wait 1500
+track_mobs 2300100
+log watching
+wait 60000
+log done

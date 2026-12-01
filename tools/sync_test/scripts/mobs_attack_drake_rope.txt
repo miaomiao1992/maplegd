@@ -1,0 +1,124 @@
+# Perion (102000000) ground floor (y 1935), the rope at x 2185 (bottom 1922): spawn a Red Drake (6130100, walks,
+# shoots fire), aggro it with prone stabs, then hang on the rope ~100 px up so it shoots up at the character from
+# nearby. Slopes between 0.6 and 1 are capped to 0.6 by Classic World (and Kaentake's cw_rules) but not by v83,
+# which divides integers (0x66DD59); shots on flat ground (mobs_attack_red_drake.txt) stay under 0.4. Drinks a power
+# elixir (Page Down) between rounds. Start anywhere on the ground; record with --mob-template 6130100.
+start_floor ground
+chat !killall
+wait 2500
+track_mobs 0
+step_to 2300
+chat !spawn 6130100 1
+wait 1500
+track_mobs 6130100
+log round 1
+walk_to_mob 6130100 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+wait 300
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+step_to 2185
+press up
+wait_ladder
+wait 800
+release up
+wait 6000
+press down
+wait_ground
+wait 300
+release down
+wait_still
+tap elixir
+wait 800
+log round 2
+walk_to_mob 6130100 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+wait 300
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+step_to 2185
+press up
+wait_ladder
+wait 800
+release up
+wait 6000
+press down
+wait_ground
+wait 300
+release down
+wait_still
+tap elixir
+wait 800
+log round 3
+walk_to_mob 6130100 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+wait 300
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+step_to 2185
+press up
+wait_ladder
+wait 800
+release up
+wait 6000
+press down
+wait_ground
+wait 300
+release down
+wait_still
+tap elixir
+wait 800
+log round 4
+walk_to_mob 6130100 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+wait 300
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+step_to 2185
+press up
+wait_ladder
+wait 800
+release up
+wait 6000
+press down
+wait_ground
+wait 300
+release down
+wait_still
+tap elixir
+wait 800
+log done
+chat !killall
+wait 1000

@@ -1,0 +1,1 @@
+"""Godot resource file writers."""

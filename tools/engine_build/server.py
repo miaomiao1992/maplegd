@@ -1,0 +1,42 @@
+# SCons options for the trimmed Linux dedicated-server export template (tools/engine_build/build_templates.ps1),
+# built in Docker on Debian bookworm, the server container's base image. Headless: no renderer, audio or input.
+
+target = "template_release"
+production = "yes"
+# The server runs the world every tick, so speed matters more than size here.
+optimize = "speed"
+lto = "full"
+
+disable_3d = "yes"
+disable_physics_2d = "yes"
+disable_physics_3d = "yes"
+disable_navigation_2d = "yes"
+disable_navigation_3d = "yes"
+disable_xr = "yes"
+
+vulkan = "no"
+opengl3 = "no"
+x11 = "no"
+wayland = "no"
+alsa = "no"
+pulseaudio = "no"
+dbus = "no"
+speechd = "no"
+fontconfig = "no"
+udev = "no"
+sdl = "no"
+accesskit = "no"
+minizip = "no"
+brotli = "no"
+
+modules_enabled_by_default = "no"
+module_gdscript_enabled = "yes"
+module_tilemap_enabled = "yes"
+module_text_server_fb_enabled = "yes"
+module_freetype_enabled = "yes"
+module_svg_enabled = "yes"
+module_webp_enabled = "yes"
+module_jpg_enabled = "yes"
+module_mp3_enabled = "yes"
+module_enet_enabled = "yes"
+module_mbedtls_enabled = "yes"

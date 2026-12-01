@@ -1,0 +1,21 @@
+# v83: record already-provoked Wraiths chasing the character around Perion's bottom floor.
+track_mobs 4230102
+log moving around while chased
+walk_to 400
+wait_still
+wait 4000
+walk_to 900
+wait_still
+wait 4000
+press left
+jump
+wait_ground
+release left
+wait 3000
+walk_to 200
+wait_still
+wait 6000
+walk_to 700
+wait_still
+wait 8000
+log done

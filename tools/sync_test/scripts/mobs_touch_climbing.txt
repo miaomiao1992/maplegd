@@ -1,0 +1,302 @@
+# Perion (102000000) ground floor (y 1935), the rope at x 2185 (bottom 1922): spawn four Tauromacis (7130100, walk,
+# hurt on touch; never attacked, so they wander and never use their attacks) at the rope, then twelve rounds of:
+# drink a power elixir (Page Down) and climb up the rope's bottom in short steps while they wander past, so they touch
+# the character while it moves up. v83 gives no knockback while climbing up (0x94B567); Classic World (and Kaentake's
+# cw_rules) knocks the character off in every case. Start anywhere on the ground, no buffs; record with
+# --mob-template 7130100. The character waits high on the rope (out of reach) while the recorder scans for the
+# mobs, since a touch during the scan's missed ticks can't be replayed.
+start_floor ground
+chat !killall
+wait 2500
+track_mobs 0
+step_to 2185
+chat !spawn 7130100 4
+press up
+wait_ladder
+wait 1500
+release up
+track_mobs 7130100
+press down
+wait_ground
+wait 300
+release down
+wait_still
+log round 1
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 2
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 3
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 4
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 5
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 6
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 7
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 8
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 9
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 10
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 11
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log round 12
+tap elixir
+wait 500
+step_to 2185
+press up
+wait_ladder
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press up
+wait 150
+release up
+wait 60
+press down
+wait_ground
+wait 300
+release down
+wait_still
+wait 800
+log done
+chat !killall
+wait 1000

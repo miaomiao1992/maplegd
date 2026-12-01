@@ -1,0 +1,19 @@
+# Perion (102000000): from the upper wavy floor's left half (x 221-1472) down to the ground with two down-jumps at
+# x 1147 (upper floor -> the platform at y ~1566 -> the ground), as perion_cw_ropes.txt ends. Run it with
+# "python -m sync_test play".
+start_floor upper
+step_to 1147
+press down
+wait 100
+jump
+release down
+wait 1500
+wait_ground
+wait_still
+press down
+wait 100
+jump
+release down
+wait 1500
+wait_ground
+wait_still

@@ -1,0 +1,35 @@
+# v83: spawn a Wraith (jumper without attacks) on the character, prone-attack it at once so it chases the
+# character, then move around. Stand still first so the server's idea of the character's position is current.
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 4230102 1
+wait 700
+press down
+wait 100
+tap attack 80
+wait 400
+tap attack 80
+wait 400
+release down
+track_mobs 4230102
+wait 1000
+log moving around while chased
+walk_to 500
+wait_still
+wait 4000
+walk_to 1000
+wait_still
+wait 4000
+press left
+jump
+wait_ground
+release left
+wait 3000
+walk_to 300
+wait_still
+wait 6000
+walk_to 800
+wait_still
+wait 8000
+log done

@@ -1,0 +1,17 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Converted client data; regenerate with ../tools/wz_converter
+/assets/
+/assets_*/
+
+# Godot AI plugin update backups
+/addons/.godot_ai_update/
+
+# Third-party SQLite extension (~300 MB, all platforms): download from
+# https://github.com/2shady4u/godot-sqlite/releases into addons/godot-sqlite/ (Phase 5 server database)
+/addons/godot-sqlite/
+
+# Docker secrets (copy docker/.env.example)
+/docker/.env

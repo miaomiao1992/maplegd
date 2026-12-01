@@ -1,0 +1,111 @@
+# Perion (102000000) for the GMS v83 client: the behaviour v83 changed. Start standing on the upper wavy floor
+# (y ~1255, x 300-1400). Run with --client v83.
+start_floor upper
+
+log standing jumps and walking with reversals
+walk_to 1000
+wait_still
+jump
+wait_ground
+wait_still
+jump
+wait_ground
+wait_still
+press right
+wait 150
+release right
+press left
+wait 100
+release left
+press right
+wait 60
+release right
+wait_still
+
+log jumps without an arrow while moving (v83 keeps the speed)
+press right
+wait 500
+release right
+jump
+wait_ground
+wait_still
+press left
+wait 500
+release left
+wait 30
+jump
+wait_ground
+wait_still
+
+log letting go in the air (v83 air drag without input)
+press right
+wait 400
+jump
+wait 120
+release right
+wait_ground
+wait_still
+press left
+jump
+wait 250
+release left
+wait_ground
+wait_still
+
+log jump held while walking, then turning around
+press right
+repeat_on jump
+wait 1200
+release right
+press left
+wait 900
+repeat_off jump
+release left
+wait_ground
+wait_still
+
+log reversals mid-air
+press left
+jump
+wait 100
+release left
+press right
+wait 100
+release right
+press left
+wait_ground
+release left
+wait_still
+
+log down-jump onto the hill below
+walk_to 1150
+wait_still
+press down
+wait 100
+jump
+release down
+wait_air
+wait_ground
+wait_still
+log on the hill: walk the wavy top, jump, fall off the ends
+walk_to 1050
+wait_still
+jump
+wait_ground
+wait_still
+press right
+jump
+wait_ground
+jump
+wait_ground
+release right
+walk_to 950
+wait_ground
+wait_still
+press down
+wait 100
+jump
+release down
+wait_ground
+wait_still
+log done

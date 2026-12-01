@@ -1,0 +1,30 @@
+# v83: spawn one taurospear (7130101) and walk up to it a few times while it wanders (touch damage from its extra
+# body rects, "rect/<n>", which stick out of its body), then aggro it with a prone stab and stand next to it
+# briefly so its attack frames' rects touch too; escape by walking off the platform's right end.
+chat !killall
+wait 2500
+track_mobs 0
+chat !spawn 7130101 1
+wait 1500
+track_mobs 7130101
+walk_to_mob 7130101 30
+wait 1600
+walk_to_mob 7130101 30
+wait 1600
+walk_to_mob 7130101 30
+wait 1600
+walk_to_mob 7130101 30
+wait 1600
+walk_to_mob 7130101 40
+wait_still
+press down
+wait 100
+tap attack 80
+wait 450
+release down
+log standing
+wait 4000
+log escaping
+walk_to 5000
+wait_ground
+log done
