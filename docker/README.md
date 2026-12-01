@@ -4,9 +4,9 @@ PostgreSQL and the headless game server run in Docker; players run the exported 
 
 | Piece | Where |
 |---|---|
-| Database | `db` service, `postgres:18-alpine`, data in the `maplestory_db-data` volume |
+| Database | `db` service, `postgres:18-alpine`, data in the `maplegd_db-data` volume |
 | Game server | `server` service, the "Linux Server" export in `../../build/server`, UDP 8484 |
-| Client | the "Windows Client" export in `../../build/client` (`MapleStory.exe`, `MapleStory.pck`, the SQLite DLL) |
+| Client | the "Windows Client" export in `../../build/client` (`Maple.GD.exe`, `Maple.GD.pck`, the SQLite DLL) |
 
 ## First time
 
@@ -14,14 +14,35 @@ PostgreSQL and the headless game server run in Docker; players run the exported 
 2. Export both presets (below).
 3. From this folder: `docker compose up -d --build`.
 
+### A deployment made before the Maple.GD rename
+
+The rename changed the compose project (`maplestory` -> `maplegd`), so compose no longer sees the old
+containers or the old `maplestory_db-data` volume, and the database default changed to `maplegd`. Nothing is
+deleted, but an existing deployment has to say which it means. The simplest way to keep the characters you
+already have:
+
+```
+POSTGRES_DB=maplestory in .env, then: docker compose -p maplestory up -d --build
+```
+
+That keeps the old project name and database. To move to the new names instead, dump and restore:
+
+```
+docker compose -p maplestory exec db pg_dump -U maple maplestory > dump.sql
+docker compose up -d db
+docker compose exec -T db psql -U maple maplegd < dump.sql
+```
+
+Then `docker volume rm maplestory_db-data` once the new one is known good.
+
 ## After changing the game
 
 Export again, then rebuild the server image (the client folder is ready as it is):
 
 ```
 G=<the Godot 4.8-beta1 console exe>
-"$G" --headless --path .. --export-release "Linux Server" ../../build/server/maplestory_server.x86_64
-"$G" --headless --path .. --export-release "Windows Client" ../../build/client/MapleStory.exe
+"$G" --headless --path .. --export-release "Linux Server" ../../build/server/maplegd_server.x86_64
+"$G" --headless --path .. --export-release "Windows Client" ../../build/client/Maple.GD.exe
 docker compose up -d --build server
 ```
 
@@ -57,7 +78,7 @@ per account and character) is moved into the tables when the server starts.
 
 ## The client
 
-`client.cfg` beside `MapleStory.exe` holds the server address (`127.0.0.1:8484` by default; written on the first
+`client.cfg` beside `Maple.GD.exe` holds the server address (`127.0.0.1:8484` by default; written on the first
 run). For another computer on the network, put this computer's address there and allow UDP 8484 through the
 firewall. `--server=host:port` on the command line wins over the file. Run from the editor, the game keeps its
 in-process server.
@@ -65,7 +86,7 @@ in-process server.
 ## Moving the old SQLite characters
 
 ```
-"$G" --headless --path .. --script res://server/storage/copy_to_postgres.gd -- <file.db> postgres://user:password@127.0.0.1:5432/maplestory
+"$G" --headless --path .. --script res://server/storage/copy_to_postgres.gd -- <file.db> postgres://user:password@127.0.0.1:5432/maplegd
 ```
 
 The target must have no accounts or characters yet; ids are kept.
@@ -73,11 +94,11 @@ The target must have no accounts or characters yet; ids are kept.
 ## Copying the Docker data to the editor's local server
 
 ```
-"$G" --headless --path .. --script res://server/storage/copy_to_sqlite.gd -- postgres://user:password@127.0.0.1:5432/maplestory user://local_from_docker.db
+"$G" --headless --path .. --script res://server/storage/copy_to_sqlite.gd -- postgres://user:password@127.0.0.1:5432/maplegd user://local_from_docker.db
 ```
 
 It copies into a new SQLite file (it refuses one with accounts or characters); then replace `local.db` in the
-project's user data folder (`%APPDATA%/Godot/app_userdata/MapleStory`) with it while the game isn't running.
+project's user data folder (`%APPDATA%/Godot/app_userdata/Maple.GD`) with it while the game isn't running.
 
 ## Known issue
 
