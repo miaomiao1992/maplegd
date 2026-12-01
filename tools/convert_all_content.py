@@ -1,6 +1,6 @@
 """Converts every valid CW item, equip, hair and face not yet in the asset root, in batches.
 
-    python convert_all_content.py "C:/Users/user/Development/maplestory-clone/decomp/bin/2026-11-18" [--dry-run]
+    python convert_all_content.py "C:/Users/user/Development/maplegd/decomp/bin/2026-11-18" [--dry-run]
 
 Run from tools/. The lists are docs/roadmap/data/cw/character_items.tsv (equips, hairs, faces) and items_all.tsv (every
 other item); an entry with no name or "(null)" as its name is invalid and left out. Equips go through --equips (the

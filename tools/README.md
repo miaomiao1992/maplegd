@@ -29,7 +29,7 @@ build notes' `datadiff.tsv` shows only a few images changed, just those (2026-10
 map 10001021 and its scene's `town`, the Housing UI and `build_craft_recipes.py`):
 
 ```bash
-python reconvert_assets.py "C:/Users/user/Development/maplestory-clone/decomp/bin/2026-11-24"
+python reconvert_assets.py "C:/Users/user/Development/maplegd/decomp/bin/2026-11-24"
 ```
 
 `--no-ui` after the client folder leaves the UI images alone (2026-11-18: the redrawn windows wait for their layout
@@ -44,7 +44,7 @@ edited by hand for the same changes.
 A first conversion (or adding content) names what to convert:
 
 ```bash
-python -m wz_converter --client "C:/Users/user/Development/maplestory-clone/decomp/bin/2026-10-29" --asset-root assets_cw --maps 10001000 10001010 --balloon-font-quality nonantialiased --avatar default Weapon:1302000 Weapon:1452002 Weapon:1462001 Weapon:1472000 Weapon:1332000 Weapon:1372000 --bullets 2060000 2061000 2070000 --skill-books 0 100 110 120 130 200 210 220 230 300 310 320 400 410 420 --items 2000000 2000003 2010007 2040402 2040510 2040602 2040702 2041012 2043102 2048000 4000002 4000003 4000004 4000005 4000006 4000007 4000009 4000013 4010000 4010001 4010002 4010003 4010004 4010005 4020001 4020002 4020003 4020004 4020005 4020007 9000000 9000001 9000002 9000003 9000004 9000005 9000006 9000007
+python -m wz_converter --client "C:/Users/user/Development/maplegd/decomp/bin/2026-10-29" --asset-root assets_cw --maps 10001000 10001010 --balloon-font-quality nonantialiased --avatar default Weapon:1302000 Weapon:1452002 Weapon:1462001 Weapon:1472000 Weapon:1332000 Weapon:1372000 --bullets 2060000 2061000 2070000 --skill-books 0 100 110 120 130 200 210 220 230 300 310 320 400 410 420 --items 2000000 2000003 2010007 2040402 2040510 2040602 2040702 2041012 2043102 2048000 4000002 4000003 4000004 4000005 4000006 4000007 4000009 4000013 4010000 4010001 4010002 4010003 4010004 4010005 4020001 4020002 4020003 4020004 4020005 4020007 9000000 9000001 9000002 9000003 9000004 9000005 9000006 9000007
 ```
 
 | option | meaning |

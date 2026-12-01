@@ -10,8 +10,8 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(r"C:\Users\user\Development\maplestory-clone\src")
-OLD = Path(r"C:\Users\user\Development\maplestory-clone\backups\assets_cw-2026-10-29\ui")
+ROOT = Path(r"C:\Users\user\Development\maplegd\src")
+OLD = Path(r"C:\Users\user\Development\maplegd\backups\assets_cw-2026-10-29\ui")
 NEW = ROOT / "assets_cw" / "ui"
 APPLY = "--apply" in sys.argv
 # Scenes re-imported from the new atlases already.
