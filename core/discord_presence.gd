@@ -12,8 +12,10 @@
 class_name DiscordPresenceNode
 extends Node
 
-## The Discord application id (Developer Portal → the app → General Information). Empty turns presence off.
-const APP_ID: String = "1563494125100339200"
+## The Discord application id (Developer Portal → the app → General Information). Empty turns presence off, as
+## it ships: an application id belongs to whoever registered it, so a server that wants Rich Presence
+## registers its own app, uploads the art (importer/export_discord_assets.gd) and puts the id here.
+const APP_ID: String = ""
 ## The player's choice: the Options Social tab's "Discord" check ([constant GameOptions.DISCORD_PRESENCE]), off by
 ## default (a clone addition); a change turns presence on or off at once. Off until the options are loaded.
 const OPTION_KEY: StringName = GameOptions.DISCORD_PRESENCE
