@@ -12,10 +12,11 @@
 class_name DiscordPresenceNode
 extends Node
 
-## The Discord application id (Developer Portal → the app → General Information). Empty turns presence off, as
-## it ships: an application id belongs to whoever registered it, so a server that wants Rich Presence
-## registers its own app, uploads the art (importer/export_discord_assets.gd) and puts the id here.
-const APP_ID: String = ""
+## The Discord application id presence is reported to (Developer Portal → the app → General Information): the
+## project's own, whose art the players see. A server that wants its own name and art registers an
+## application, uploads the art (importer/export_discord_assets.gd) and names its id as `[discord] app_id=` in
+## client.cfg, which wins over this; an empty value there turns presence off for that client.
+const DEFAULT_APP_ID: String = "1563494125100339200"
 ## The player's choice: the Options Social tab's "Discord" check ([constant GameOptions.DISCORD_PRESENCE]), off by
 ## default (a clone addition); a change turns presence on or off at once. Off until the options are loaded.
 const OPTION_KEY: StringName = GameOptions.DISCORD_PRESENCE
@@ -41,6 +42,8 @@ enum Mode {
 	FIELD,
 }
 
+## The application id in use: [constant DEFAULT_APP_ID], or the one client.cfg names.
+var _app_id: String = ""
 var _client: DiscordRichPresence
 var _mode: Mode = Mode.NONE
 ## When the current mode began (Unix seconds): Discord shows the time elapsed since.
@@ -65,7 +68,8 @@ static func of(node: Node) -> DiscordPresenceNode:
 
 
 func _ready() -> void:
-	if APP_ID.is_empty():
+	_app_id = ClientConfig.get_discord_app_id(DEFAULT_APP_ID)
+	if _app_id.is_empty():
 		set_process(false)
 		return
 	GameOptions.events.instance_set.connect(_watch_options)
@@ -230,7 +234,7 @@ func _apply_enabled(enabled: bool) -> void:
 	if enabled and _client == null:
 		_client = DiscordRichPresence.new()
 		_client.name = &"Client"
-		_client.app_id = APP_ID
+		_client.app_id = _app_id
 		add_child(_client)
 		_mark_dirty()
 	elif not enabled and _client != null:
