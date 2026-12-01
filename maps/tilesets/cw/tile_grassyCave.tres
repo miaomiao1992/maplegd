@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://rdqv2sok66dx"]
 
-[ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_grassyCave.png" id="1_ejujd"]
+[ext_resource type="Texture2D" uid="uid://ca87sjsrquv3j" path="res://assets_cw/map/tile/tile_grassyCave.png" id="1_ejujd"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_grassyCave/tile_map/enH0_3.res" id="2_8llle"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_grassyCave/tile_map/enH0_4.res" id="3_xx7ii"]
 [ext_resource type="Texture2D" path="res://assets_cw/map/tile/tile_grassyCave/tile_map/enH0_5.res" id="4_42jy7"]
