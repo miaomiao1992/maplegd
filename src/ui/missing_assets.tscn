@@ -1,0 +1,48 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/missing_assets.gd" id="1_missing"]
+
+[node name="MissingAssets" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_missing")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0705882, 0.0862745, 0.101961, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 48
+
+[node name="Box" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Margin/Box"]
+layout_mode = 2
+text = "Maple.GD has no game data yet"
+horizontal_alignment = 1
+
+[node name="Reason" type="Label" parent="Margin/Box"]
+layout_mode = 2
+text = "(checking)"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Note" type="Label" parent="Margin/Box"]
+layout_mode = 2
+text = "Maple.GD ships no MapleStory content. The sprites, sounds, fonts and some data tables are converted from your own Classic World installation, which you need before the game can run."
+horizontal_alignment = 1
+autowrap_mode = 3

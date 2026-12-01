@@ -93,13 +93,21 @@ var _wait_notice: LoginWaitNotice
 func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
+	var missing: String = AssetCheck.report(asset_root)
+	if not missing.is_empty():
+		# Nothing below can load without the converted client: say so once instead of a black screen.
+		push_error(missing)
+		add_child(MissingAssetsScreen.make(missing))
+		return
 	# An exported client connects where its client.cfg says (the editor keeps the in-process server).
 	if Field.server_address.is_empty():
 		Field.server_address = ClientConfig.get_server_address()
 	_art = LoginArt.layout()
 	var data: MapData = Assets.login_map()
 	if _art == null or data == null:
-		push_error("The login stage isn't converted (run the converter with --login).")
+		var unconverted: String = "The login screen isn't converted (run the converter with --login).\n%s" % AssetCheck.HOW
+		push_error(unconverted)
+		add_child(MissingAssetsScreen.make(unconverted))
 		return
 	var map: MapScene = MapSceneBuilder.build(data)
 	map.name = &"Map"

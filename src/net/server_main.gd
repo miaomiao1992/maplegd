@@ -36,6 +36,12 @@ var _next_stop_check_ms: int = 0
 
 func _ready() -> void:
 	Assets.root = ASSET_ROOT
+	var missing: String = AssetCheck.report(ASSET_ROOT)
+	if not missing.is_empty():
+		# A server without the converted client has no maps, mobs or items to run: stop with one clear line.
+		printerr(missing)
+		get_tree().quit(1)
+		return
 	var port: int = NetworkConnection.DEFAULT_PORT
 	var database: String = DEFAULT_DATABASE
 	var channel_count: int = 0
