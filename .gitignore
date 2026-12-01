@@ -14,7 +14,13 @@
 !/tools/
 
 # docs/ ships as a curated set: un-ignore the files that are written for other people, one by one. Never the
-# whole folder — it holds notes that stay private.
+# whole folder — it holds notes that stay private, open-source-plan.md among them.
+!/docs/
+/docs/*
+!/docs/known-differences.md
+!/docs/intentional-differences.md
+!/docs/todo-dialogue.md
+!/docs/todo-dialogue.xlsx
 
 # Inside the folders that are kept.
 /tools/recordings/
