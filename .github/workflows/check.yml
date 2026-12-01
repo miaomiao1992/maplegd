@@ -1,0 +1,42 @@
+# What CI can check without the game's assets.
+#
+# Maple.GD ships no MapleStory content, and a runner has no Classic World installation to convert, so most of
+# the test suite cannot run here: about a third of the test scripts load converted assets, and the UI
+# snapshots compare pixels that only exist after a conversion. What is left is still worth having — every
+# script compiling, and no GDScript warnings — and it catches the mistakes that break a pull request for
+# everyone.
+#
+# Run the full suite locally before you push: see CONTRIBUTING.md.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  compile:
+    name: Scripts compile without warnings
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.8-beta2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Godot
+        run: |
+          url="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -fsSL "$url" -o godot.zip
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" godot
+          chmod +x godot
+
+      - name: Import
+        # The class cache has to exist before anything resolves a class_name.
+        run: ./godot --headless --path src --import
+
+      - name: Warnings check
+        run: ./godot --headless --path src -d --script res://debug/warnings_check.gd | tee check.log
+
+      - name: Fail on a script that did not compile
+        run: grep -q "0 failed to compile" check.log
