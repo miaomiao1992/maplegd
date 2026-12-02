@@ -22,6 +22,11 @@ says what differs, what is known, and where the research is. Fixed items move ou
   real time) so whole-pixel steps stay even; positions differ from the client's by up to a fraction of a pixel
   per frame. Classic World uses vsync, so it may pace frames the way the clone does; not measured.
 * **Animated chat balloon styles** only draw their first frame.
+* **How far stacked notices sit apart** (`ui/quest_complete_notice.gd`, `ui/request_notice.gd`): each fading
+  notice above the last one is raised `STACK_STEP` = 49 px, the art's 44 px plus the 5 px the spec gives
+  (ui.md 31d). The spec's 5 px is the only measured part; that it is added to a full notice height is an
+  assumption, and the notice's downward tail makes the space between two of them read as larger than 5 px.
+  Two stacked notices in a live screenshot would settle it.
 * **Status bar** (`ui/status_bar.gd`): matches live CW screenshots pixel for pixel in the lower bar (compared at
   4K against the user's 2× UI captures; the rest differs by at most 5 levels on a few semi-transparent pixels).
   Measured there rather than in the spec: the level digits 1 px apart, their top at `vector:posNumberLv` and
