@@ -16,9 +16,9 @@ shapes everything below.
 
 ## Getting set up
 
-See the [README](README.md): Godot 4.8-beta2, the converter's Python requirements, godot-sqlite, and your
-own Classic World installation for the assets. Most of the test suite needs converted assets, so convert
-before you expect green.
+[docs/getting-started.md](docs/getting-started.md) walks through it: Godot 4.8-beta2, godot-sqlite, and
+converting the assets from your own Classic World installation. Most of the test suite needs those assets,
+so convert before you expect green.
 
 ## House style
 

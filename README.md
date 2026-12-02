@@ -45,26 +45,35 @@ You need:
 - **godot-sqlite 4.9** — download the release into `src/addons/godot-sqlite/` ([releases](https://github.com/2shady4u/godot-sqlite/releases)); about 300 MB, which is why it is not in the repository
 - **Your own Classic World installation**, as the source of every asset
 
-Then:
-
-1. Convert the assets with `tools/wz_converter` — see [tools/README.md](tools/README.md). This writes about
-   420 MB into `src/assets_cw/` and takes a while.
-2. Rebuild the two client-derived server tables:
-   `python -I tools/build_craft_recipes.py <client folder>` and
-   `python -I tools/build_recurring_groups.py <client folder>`.
-3. Open `src/` in Godot and run it. Without an exported build, the game runs its own server in-process.
+Then follow **[docs/getting-started.md](docs/getting-started.md)**: convert the assets, rebuild the two
+client-derived server tables, open `src/` in Godot and play. Run from the editor and the game starts its own
+server in-process, so there is nothing else to set up.
 
 If anything is missing, the game says so on its first screen instead of failing silently.
 
 ## Hosting a server
 
-`src/docker/README.md` covers the real thing: PostgreSQL and the headless server in Docker, exporting the
-client, `client.cfg`, worlds and channels in `server_rules.cfg`, GM accounts and backups.
+**[docs/running-a-server.md](docs/running-a-server.md)** covers the three ways to run one, from the
+in-process server to PostgreSQL and the headless server in Docker, with worlds and channels, `client.cfg`,
+GM accounts and backups. [docs/building.md](docs/building.md) covers the exports.
 
 It is a hobby server, and the trade-offs are stated rather than hidden: the protocol is plaintext UDP,
 passwords are stored as a single salted SHA-256, there is no anti-cheat, and an unknown account name creates
 an account when `--auto-register` is on. Read
 [docs/intentional-differences.md](docs/intentional-differences.md) §4 before putting one on the internet.
+
+## Documentation
+
+| | |
+|---|---|
+| [getting-started.md](docs/getting-started.md) | Clone to playing |
+| [converting-assets.md](docs/converting-assets.md) | Turning your Classic World installation into game data |
+| [running-a-server.md](docs/running-a-server.md) | Hosting, settings, and what to know before going public |
+| [building.md](docs/building.md) | The client and server exports |
+| [architecture.md](docs/architecture.md) | How the code fits together |
+| [intentional-differences.md](docs/intentional-differences.md) | Where Maple.GD departs from Classic World on purpose |
+| [known-differences.md](docs/known-differences.md) | Where it does not match yet |
+| [todo-dialogue.md](docs/todo-dialogue.md) | The missing NPC lines, and how to fill them in |
 
 ## Contributing
 
