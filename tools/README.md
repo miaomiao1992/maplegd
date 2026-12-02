@@ -174,9 +174,11 @@ in the repository: they are built from community reference data or kept by hand,
 
 `python -I build_drop_table.py` rebuilds `src/server/data/drop_table_cw.tres` from the roadmap's drop data
 (`docs/roadmap/data/drops/drops.tsv`, `mesos.tsv`), keeping each row's source flags. Rerun it when that data changes.
+That drop data is part of the project's unpublished notes, so this script cannot run from a clone: the built
+table is in the repository, which is why you do not need to.
 
 `python -I build_shop_table.py <client folder>` rebuilds `src/server/data/shop_table_cw.tres` (the NPC shops'
-goods) from the roadmap's NiaMeowDB shop lists, resolving item names to the client's ids, and writes
+goods) from the roadmap's NiaMeowDB shop lists (also unpublished; the built table ships), resolving item names to the client's ids, and writes
 `shop_item_ids.txt` (every item the shops sell) for converting them with `--items` / `--equips`.
 
 ## UI scenes

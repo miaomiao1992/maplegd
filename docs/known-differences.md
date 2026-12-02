@@ -3,6 +3,13 @@
 Where the clone is known to differ from the v83 client (or Classic World), or only approximates it. Each entry
 says what differs, what is known, and where the research is. Fixed items move out of this list.
 
+Entries cite `decomp/spec/*`, `decomp/notes/*` and `research/notes/*`. Those are the project's private
+reverse-engineering notes and are not published, so you cannot open them; read such a citation as "this was
+taken from the client itself, not guessed". Nothing here needs them to be understood, and a difference you can
+see in the game is worth reporting whether or not you can read the note behind it.
+
+Differences that are **deliberate** are in `intentional-differences.md` instead.
+
 ## Rendering
 
 * **Balloon text, red channel** (v83 assets; Classic World's text is aliased). Colored balloon text (the NPC style's 0x800000 on 0xEEEEEE) is one 4-bit step
