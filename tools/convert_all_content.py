@@ -1,15 +1,17 @@
-"""Converts every item, equip, hair and face the client names and the asset root doesn't have yet, in batches.
+"""Converts every item, equip, skin, hair and face the client has that the asset root doesn't, in batches.
 
     python -I convert_all_content.py "<your Classic World Data folder>" [--dry-run]
 
 Run from this tools folder. What to convert is read out of the client itself, so this works from a fresh
 clone with nothing but a Classic World installation: the character parts are the images under
-``Character/<slot>/<id>.img`` and the items are the numbered children of the ``Item/`` images, both filtered
-to the ones ``String/Eqp.img`` and the ``String`` item images give a real name (an entry with no name, or
-"(null)", is not content).
+``Character/<slot>/<id>.img`` (plus the skins at the root of ``Character/``) and the items are the numbered
+children of the ``Item/`` images, named ones only: ``String/Eqp.img`` and the ``String`` item images decide
+that, and an entry with no name, or "(null)" as its name, is not content. Skins carry no name and are taken
+as they come.
 
-Equips go through ``--equips`` (the inventory item and the worn look), hairs and faces through ``--avatar``
-("Hair:<id>" / "Face:<id>"), the rest through ``--items``. Pets are left out: ``--pets`` converts them.
+Equips go through ``--equips`` (the inventory item and the worn look), hairs, faces and skins through
+``--avatar`` ("Hair:<id>", "Face:<id>", ":<id>" for a skin's body and head), the rest through ``--items``.
+Pets are left out: ``--pets`` converts them.
 Each batch is one converter run, and a batch that fails is retried one entry at a time so a single broken
 image doesn't take the rest with it.
 """
@@ -74,7 +76,16 @@ def client_content(client: str) -> tuple[list[str], list[int], list[int]]:
     avatar: list[str] = []
     equips: list[int] = []
     for path in file_system.image_paths("Character/"):
-        if "/_Canvas/" in path or not path.endswith(".img") or path.count("/") != 2:
+        if "/_Canvas/" in path or not path.endswith(".img"):
+            continue
+        # Skins sit at the root of Character/ as a body (2000+) and a head (12000+), in no slot folder and
+        # with no String name: they convert as the nameless category, "--avatar :2000".
+        if path.count("/") == 1:
+            stem: str = path.rsplit("/", 1)[1][:-4]
+            if stem.isdigit():
+                avatar.append(":%d" % int(stem))
+            continue
+        if path.count("/") != 2:
             continue
         slot: str = path.split("/")[1]
         stem: str = path.rsplit("/", 1)[1][:-4]
@@ -111,7 +122,7 @@ def main() -> int:
 
     print("reading the client...", flush=True)
     all_avatar, all_equips, all_items = client_content(client)
-    print(f"the client names {len(all_avatar)} hairs / faces, {len(all_equips)} equips, {len(all_items)} items")
+    print(f"the client has {len(all_avatar)} avatar parts, {len(all_equips)} equips, {len(all_items)} items")
 
     converted_items = ids(ASSETS / "item")
     converted_parts: set[int] = set()
@@ -124,7 +135,7 @@ def main() -> int:
     equips = [item_id for item_id in all_equips if item_id not in converted_items]
     others = [item_id for item_id in all_items if item_id not in converted_items and item_id not in PACKAGES]
 
-    print(f"to convert: {len(equips)} equips, {len(avatar)} hairs / faces, {len(others)} items")
+    print(f"to convert: {len(equips)} equips, {len(avatar)} avatar parts, {len(others)} items")
     jobs: list[list[str]] = []
     for start in range(0, len(equips), BATCH):
         jobs.append(["--equips", *map(str, equips[start:start + BATCH])])

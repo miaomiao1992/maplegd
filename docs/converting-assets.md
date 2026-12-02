@@ -98,15 +98,17 @@ resource" on startup, which is the game telling you this step is missing.
 
 ## Everything else
 
-The command above brings in the maps, the UI, the skills and whichever items you named. To sweep up the
-long tail — every item, every piece of equipment, every hair and face the client has — run:
+The command above brings in the maps, the UI, the skills, whichever items you named and the default
+character's look. To sweep up the long tail — every item, every piece of equipment, and every skin, hair
+and face the client has — run:
 
 ```bash
 python -I convert_all_content.py "<your Data folder>"
 ```
 
-It reads the client to find them (the images under `Character/<slot>/` and the numbered entries in the
-`Item/` images, keeping only the ones the `String` images give a real name), skips whatever the asset root
+It reads the client to find them (the images under `Character/<slot>/`, the skins at the root of
+`Character/`, and the numbered entries in the `Item/` images, keeping only the ones the `String` images
+give a real name), skips whatever the asset root
 already holds, and converts the rest in batches. A batch that fails is retried one entry at a time, so a
 single broken image doesn't stop the run. Pets are not included: `--pets` converts those.
 
