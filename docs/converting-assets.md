@@ -89,6 +89,18 @@ godot --headless --path src --import
 Do this after every conversion that added or changed images. Skipping it gives "No loader found for
 resource" on startup, which is the game telling you this step is missing.
 
+## The tile textures
+
+The tile sets in `src/maps/tilesets/` are in the repository; the padded tile textures they point at are
+converted data and are not. After importing, write them:
+
+```bash
+godot --headless --path src --script res://importer/import_map_scene.gd -- res://assets_cw --tile-textures
+```
+
+Without them a map fails to load with "Cannot open file … /tile_map/….res". The command writes only
+what is missing.
+
 ## Keeping it in step
 
 - `python reconvert_assets.py "<your Data folder>"` reconverts **everything already in the asset root** from

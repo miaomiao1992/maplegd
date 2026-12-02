@@ -5,14 +5,24 @@
 ## since it may have been edited, unless --force is given (the scenes it uses are still made where missing);
 ## existing mob and NPC scenes and tile sets are always kept.
 ##
+## The tile sets are in the repository but the padded tile textures they refer to are part of the converted
+## client data, which is not: a fresh conversion has none, and the maps fail to load. Both an import and
+## [code]--tile-textures[/code] (every converted tile set, no map ids needed) write the missing ones.
+##
 ## Run with: godot --headless --path <project> --script res://importer/import_map_scene.gd -- <asset root>
 ##     <map id>... [--force]
+##     godot --headless --path <project> --script res://importer/import_map_scene.gd -- <asset root>
+##     --tile-textures
 extends SceneTree
 
 
 func _initialize() -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	var force: bool = arguments.has("--force")
+	if arguments.has("--tile-textures"):
+		Assets.root = arguments[0]
+		quit(0 if _import_every_tile_set() else 1)
+		return
 	var map_ids: Array[int] = []
 	for argument: String in arguments.slice(1):
 		if argument.is_valid_int():
@@ -74,17 +84,44 @@ func _import_mob(mob_id: int) -> bool:
 	return _save(MobSceneBuilder.build(data), path)
 
 
-## Saves Map/Tile set [param set_name]'s Godot tile set unless it has one (or wasn't converted).
+## Writes the padded tile textures of every tile set this client has in the repository, for a conversion that
+## has none of them yet.
+func _import_every_tile_set() -> bool:
+	var folder: String = "%s/%s" % [MapTileSetBuilder.SCENE_FOLDER, Assets.get_client_name(Assets.root)]
+	var names: PackedStringArray = ResourceLoader.list_directory(folder)
+	if names.is_empty():
+		printerr("No tile sets in %s." % folder)
+		return false
+	var ok: bool = true
+	for name: String in names:
+		if name.ends_with(".tres"):
+			ok = _import_tile_set(name.get_basename()) and ok
+	return ok
+
+
+## Saves Map/Tile set [param set_name]'s Godot tile set unless it has one (or wasn't converted). A tile set
+## that is already there still gets its padded textures written when the asset root has none: the tile set is
+## tracked, the textures it points at are converted data.
 func _import_tile_set(set_name: String) -> bool:
 	var path: String = MapTileSetBuilder.get_tile_set_path(Assets.root, set_name)
+	var texture_folder: String = MapTileSetBuilder.get_texture_folder(Assets.root, set_name)
 	if ResourceLoader.exists(path):
+		# The folder being there at all means this asset root has had its textures written: a tile set whose
+		# sprites are all evenly sized needs none, and gets an empty folder so it isn't looked at again.
+		if DirAccess.dir_exists_absolute(texture_folder):
+			return true
+		var textures: MapTileSetData = Assets.tile_set(set_name)
+		if textures == null:
+			return true
+		MapTileSetBuilder.build(textures, texture_folder)
+		DirAccess.make_dir_recursive_absolute(texture_folder)
+		print("Wrote the padded tile textures of %s" % set_name)
 		return true
 	var data: MapTileSetData = Assets.tile_set(set_name)
 	if data == null:
 		print("Tile set %s has not been converted; its tiles stay nodes." % set_name)
 		return true
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var texture_folder: String = MapTileSetBuilder.get_texture_folder(Assets.root, set_name)
 	var error: Error = ResourceSaver.save(MapTileSetBuilder.build(data, texture_folder), path)
 	if error != OK:
 		printerr("Couldn't save %s: %s" % [path, error_string(error)])

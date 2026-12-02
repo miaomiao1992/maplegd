@@ -39,7 +39,19 @@ godot --headless --path src --import
 
 A first import of a full asset set takes a few minutes. The game tells you if you skipped it.
 
-## 5. Open and run
+## 5. Write the tile textures
+
+The map scenes in the repository use tile sets that point at padded tile textures. Those textures are
+converted data, so they are not in the repository and a fresh conversion has none — the maps fail to load
+without them. One command writes them:
+
+```bash
+godot --headless --path src --script res://importer/import_map_scene.gd -- res://assets_cw --tile-textures
+```
+
+It only writes what is missing, so running it again costs nothing.
+
+## 6. Open and run
 
 Open `src/` as a Godot project and press play.
 
@@ -50,7 +62,7 @@ Open `src/` as a Godot project and press play.
 If something is missing, the first screen says which folder or file it is and what to do, instead of a
 black screen or a wall of load errors.
 
-## 6. What next
+## 7. What next
 
 | You want to | Read |
 |---|---|
