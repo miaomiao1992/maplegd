@@ -27,7 +27,19 @@ Convert them from your own Classic World installation, and rebuild the two clien
 **[converting-assets.md](converting-assets.md)**. This is the long step, and the one thing nobody can do
 for you.
 
-## 4. Open and run
+## 4. Let Godot import the new files
+
+Godot converts every `.png` into its own texture format the first time it sees it. Until that has happened
+the game cannot load them, however complete the conversion is. Opening `src/` in the editor does it, and
+waiting for the progress bar to finish is the whole step; from a terminal:
+
+```bash
+godot --headless --path src --import
+```
+
+A first import of a full asset set takes a few minutes. The game tells you if you skipped it.
+
+## 5. Open and run
 
 Open `src/` as a Godot project and press play.
 
@@ -38,7 +50,7 @@ Open `src/` as a Godot project and press play.
 If something is missing, the first screen says which folder or file it is and what to do, instead of a
 black screen or a wall of load errors.
 
-## 5. What next
+## 6. What next
 
 | You want to | Read |
 |---|---|

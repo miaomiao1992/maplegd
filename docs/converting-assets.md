@@ -75,6 +75,18 @@ python -I build_recurring_groups.py "<your Data folder>"
 Without them, crafting and the recurring citizenship and crafting quests have no data. The game says so on
 startup if you forget.
 
+## Importing
+
+A conversion writes `.png` and `.tres` files; Godot still has to **import** the images into its own texture
+format before anything can load them. Open `src/` in the editor once and let it finish, or run:
+
+```bash
+godot --headless --path src --import
+```
+
+Do this after every conversion that added or changed images. Skipping it gives "No loader found for
+resource" on startup, which is the game telling you this step is missing.
+
 ## Keeping it in step
 
 - `python reconvert_assets.py "<your Data folder>"` reconverts **everything already in the asset root** from
