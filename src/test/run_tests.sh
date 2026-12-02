@@ -15,7 +15,13 @@
 # Exit codes: 0 green, 1 failing tests, 3 stuck in the debugger (-d),
 # 4 a script didn't load or nothing ran, 124 timed out; any other code is
 # Godot's own exit (a crash, e.g. on quit), which fails the run too.
-GODOT="${GODOT:-$APPDATA/Godot/app_userdata/Godots/versions/Godot_v4_8-beta1_win64_exe/Godot_v4.8-beta1_win64_console.exe}"
+# The engine: $GODOT, else a "godot" on PATH, else the Windows build the project is developed against.
+DEFAULT_GODOT="$APPDATA/Godot/app_userdata/Godots/versions/Godot_v4_8-beta2_win64_exe/Godot_v4.8-beta2_win64_console.exe"
+GODOT="${GODOT:-$(command -v godot 2> /dev/null || echo "$DEFAULT_GODOT")}"
+if ! command -v "$GODOT" > /dev/null 2>&1 && [ ! -x "$GODOT" ]; then
+	echo "Godot not found at $GODOT. Set GODOT to your Godot 4.8-beta2 console executable." >&2
+	exit 2
+fi
 MAX_BREAKS="${MAX_BREAKS:-300}"
 cd "$(dirname "$0")/.." || exit 2
 LOG="${LOG:-$(mktemp)}"

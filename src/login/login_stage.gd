@@ -93,8 +93,10 @@ var _wait_notice: LoginWaitNotice
 func _ready() -> void:
 	if not asset_root.is_empty():
 		Assets.root = asset_root
-	var missing: String = AssetCheck.report(asset_root)
+	# Only the assets: a client that joins someone else's server needs none of the server's own tables.
+	var missing: String = AssetCheck.asset_problem(asset_root)
 	if not missing.is_empty():
+		missing += "\n%s" % AssetCheck.HOW
 		# Nothing below can load without the converted client: say so once instead of a black screen.
 		push_error(missing)
 		add_child(MissingAssetsScreen.make(missing))

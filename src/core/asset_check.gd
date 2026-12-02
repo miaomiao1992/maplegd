@@ -13,7 +13,7 @@ const SERVER_DATA: PackedStringArray = [
 	"res://server/data/recurring_quest_groups.json",
 ]
 ## What to do about any of it.
-const HOW: String = "Convert your own Classic World installation: see tools/README.md (\"wz_converter\")."
+const HOW: String = "Convert your own Classic World installation: see docs/converting-assets.md."
 
 
 ## Why [param asset_root] cannot be played, or "" when it can. An empty root is the editor's "no assets
