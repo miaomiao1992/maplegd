@@ -2,8 +2,8 @@
 
 Example::
 
-    python -m wz_converter --client "C:/Users/user/Games/MapleStory/v12" \
-        --physics-client "C:/Users/user/Games/MapleStory/v83" \
+    python -m wz_converter --client "C:/MapleStory/v12" \
+        --physics-client "C:/MapleStory/v83" \
         --maps 104040000 --avatar default
 """
 from __future__ import annotations

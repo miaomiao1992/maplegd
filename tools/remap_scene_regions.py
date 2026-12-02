@@ -10,8 +10,13 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(r"C:\Users\user\Development\maplegd\src")
-OLD = Path(r"C:\Users\user\Development\maplegd\backups\assets_cw-2026-10-29\ui")
+ROOT = Path(__file__).resolve().parents[1] / "src"
+# The UI assets to compare against: a backup folder as the first argument, else the newest backups/assets_cw-*.
+OLD = (
+	Path(sys.argv[1])
+	if len(sys.argv) > 1 and not sys.argv[1].startswith("-")
+	else sorted((ROOT.parent / "backups").glob("assets_cw-*"))[-1] / "ui"
+)
 NEW = ROOT / "assets_cw" / "ui"
 APPLY = "--apply" in sys.argv
 # Scenes re-imported from the new atlases already.

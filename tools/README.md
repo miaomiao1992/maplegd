@@ -9,7 +9,7 @@ reads both the pre-split `Data.wz` clients (alpha, v12, v40b, …) and the split
 Requirements: Python 3.11+, `pycryptodome`, `numpy`, `Pillow`.
 
 ```bash
-python -m wz_converter --client "C:/Users/user/Games/MapleStory/v12" --physics-client "C:/Users/user/Games/MapleStory/v83" --maps 104040000 --avatar default
+python -m wz_converter --client "C:/MapleStory/v12" --physics-client "C:/MapleStory/v83" --maps 104040000 --avatar default
 ```
 
 Run it from this `tools` folder.
@@ -29,7 +29,7 @@ build notes' `datadiff.tsv` shows only a few images changed, just those (2026-10
 map 10001021 and its scene's `town`, the Housing UI and `build_craft_recipes.py`):
 
 ```bash
-python reconvert_assets.py "C:/Users/user/Development/maplegd/decomp/bin/2026-11-24"
+python reconvert_assets.py "C:/MapleStory/classic-world/Data"
 ```
 
 `--no-ui` after the client folder leaves the UI images alone (2026-11-18: the redrawn windows wait for their layout
@@ -44,7 +44,7 @@ edited by hand for the same changes.
 A first conversion (or adding content) names what to convert:
 
 ```bash
-python -m wz_converter --client "C:/Users/user/Development/maplegd/decomp/bin/2026-10-29" --asset-root assets_cw --maps 10001000 10001010 --balloon-font-quality nonantialiased --avatar default Weapon:1302000 Weapon:1452002 Weapon:1462001 Weapon:1472000 Weapon:1332000 Weapon:1372000 --bullets 2060000 2061000 2070000 --skill-books 0 100 110 120 130 200 210 220 230 300 310 320 400 410 420 --items 2000000 2000003 2010007 2040402 2040510 2040602 2040702 2041012 2043102 2048000 4000002 4000003 4000004 4000005 4000006 4000007 4000009 4000013 4010000 4010001 4010002 4010003 4010004 4010005 4020001 4020002 4020003 4020004 4020005 4020007 9000000 9000001 9000002 9000003 9000004 9000005 9000006 9000007
+python -m wz_converter --client "C:/MapleStory/classic-world/Data" --asset-root assets_cw --maps 10001000 10001010 --balloon-font-quality nonantialiased --avatar default Weapon:1302000 Weapon:1452002 Weapon:1462001 Weapon:1472000 Weapon:1332000 Weapon:1372000 --bullets 2060000 2061000 2070000 --skill-books 0 100 110 120 130 200 210 220 230 300 310 320 400 410 420 --items 2000000 2000003 2010007 2040402 2040510 2040602 2040702 2041012 2043102 2048000 4000002 4000003 4000004 4000005 4000006 4000007 4000009 4000013 4010000 4010001 4010002 4010003 4010004 4010005 4020001 4020002 4020003 4020004 4020005 4020007 9000000 9000001 9000002 9000003 9000004 9000005 9000006 9000007
 ```
 
 | option | meaning |
@@ -132,7 +132,7 @@ Windows only, standard library only. The client runs elevated, so run these from
 terminal (reading its memory and sending it keys both need the same elevation).
 
 ```bash
-python -m wz_converter --client "C:/Users/user/Games/MapleStory/v83" --asset-root assets_v83 --maps 104040000 --avatar default
+python -m wz_converter --client "C:/MapleStory/v83" --asset-root assets_v83 --maps 104040000 --avatar default
 python -m sync_test --jump-key shift probe
 python -m sync_test record sync_test/scripts/walk_jump.txt recordings/walk_jump.json
 python -m sync_test compare recordings/walk_jump.json
@@ -212,7 +212,7 @@ Pulls one image per NPC dialog page out of live CW screen recordings, for transc
 conversation, named `<npc>_<path>` (e.g. `606_vip_no.mkv`), into a folder per NPC, then:
 
 ```bash
-python tools/extract_dialog_frames.py "C:/Users/user/Videos/cw scripts/606"
+python tools/extract_dialog_frames.py "D:/recordings/cw/606"
 ```
 
 It writes `pages/<clip>/NN.png` and an `index.txt` of page times next to the clips. It finds the dialog by its

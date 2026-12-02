@@ -1,7 +1,7 @@
 # Recording with Classic World rules (Kaentake `cw_rules`)
 
 Live Classic World can't be recorded, so the replay tests keep recording the v83 client. Kaentake
-(`C:\Users\user\Development\Programs\kaentake`, `src/cwrules.cpp`) has an optional mode that patches the v83
+(its `src/cwrules.cpp`) has an optional mode that patches the v83
 rules CW changed. Recordings made with it are tagged `"client": "gms-v83-cw"` and `debug/sync_replay.gd` replays
 them under `ClientRules.Client.CLASSIC_WORLD`, so they test the clone's CW code paths. They test the clone against
 **our reading of the CW decomp** (`decomp/spec/`), not against CW itself: where the spec is wrong, the patch and
@@ -11,7 +11,7 @@ A v83 branch in the clone can go once a CW-rules recording that exercises it pas
 
 ## Setup
 
-`config.ini` in the client folder (`C:\Users\user\Games\MapleStory\v83`), `[config]` section:
+`config.ini` in the client folder (the v83 client folder), `[config]` section:
 
 | Key | Default | Effect |
 |---|---|---|

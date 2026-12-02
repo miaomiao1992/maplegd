@@ -1,6 +1,6 @@
 """Pulls one image per NPC dialog page out of CW screen recordings.
 
-    python tools/extract_dialog_frames.py "C:/Users/user/Videos/cw scripts/606" [--fps 10]
+    python tools/extract_dialog_frames.py "D:/recordings/cw/606" [--fps 10]
 
 For each video in the folder (or a single video), it samples frames with ffmpeg, finds the NPC dialog by its text
 panel (the flat #F3F3F3 box CW's UtilDlgEx draws), waits until the panel's text has stopped changing (the text types
