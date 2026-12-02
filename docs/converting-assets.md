@@ -34,10 +34,12 @@ folder the game reads, and `--balloon-font-quality nonantialiased` matches Class
 ```bash
 python -m wz_converter --client "<your Data folder>" --asset-root assets_cw \
     --balloon-font-quality nonantialiased \
-    --login --ui --quests --pets --pet-behavior --cash-shop \
-    --maps <map ids> --skill-books 0 100 110 120 130 200 210 220 230 300 310 320 400 410 420 \
-    --items <item ids> --equips <equip ids> --avatar default
+    --login --quests --pets --pet-behavior --cash-shop --avatar default \
+    --ui $(cat ui_images.txt) \
+    --maps <map ids> --skill-books 0 100 110 120 130 200 210 220 230 300 310 320 400 410 420
 ```
+
+In PowerShell the UI list is `--ui (Get-Content ui_images.txt)`.
 
 What the options do is listed in [tools/README.md](../tools/README.md); the ones that matter most:
 
@@ -45,7 +47,7 @@ What the options do is listed in [tools/README.md](../tools/README.md); the ones
 |---|---|
 | `--maps` | The maps, **and** their tile and object sets, backgrounds, BGM, minimaps, and every mob and NPC they place |
 | `--login` | The login screen, the world and channel select, character creation |
-| `--ui` | Every UI window image and the baked fonts. Any `--ui` run re-bakes all the fonts, so always pass `--balloon-font-quality nonantialiased` with it |
+| `--ui` | The UI window images you **name**: `--ui` on its own converts nothing. `tools/ui_images.txt` lists the 54 the clone needs. It also bakes the UI fonts, and any `--ui` run re-bakes all of them, so always pass `--balloon-font-quality nonantialiased` with it |
 | `--skill-books` | A job's skill book and every skill in it, with names, icons and effects |
 | `--items`, `--equips` | Inventory items, and equipment with its worn look |
 | `--avatar` | Character parts: `default` is a new character's, `Hair:<id>` / `Face:<id>` add others |
