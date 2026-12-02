@@ -20,7 +20,11 @@ var _db: Object
 func open(path: String) -> bool:
 	_db = ClassDB.instantiate("SQLite")
 	if _db == null:
-		push_error("The SQLite extension isn't loaded.")
+		push_error(
+			"The SQLite extension isn't loaded. Download godot-sqlite into addons/godot-sqlite/"
+			+ " (https://github.com/2shady4u/godot-sqlite/releases) and restart Godot;"
+			+ " docs/getting-started.md has the detail."
+		)
 		return false
 	_db.set("path", ProjectSettings.globalize_path(path))
 	_db.set("verbosity_level", 0)
