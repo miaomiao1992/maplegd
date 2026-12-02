@@ -10,7 +10,8 @@ func test_pad_names_give_their_family() -> void:
 		"DualSense Wireless Controller": ControllerInput.PadFamily.PLAYSTATION,
 		"Nintendo Switch Pro Controller": ControllerInput.PadFamily.SWITCH,
 		"Nintendo Switch Joy-Con (L/R)": ControllerInput.PadFamily.SWITCH,
-		"Nintendo Switch Joy-Con (L)": ControllerInput.PadFamily.JOY_CON,
+		# A lone Joy-Con has too few buttons to play with; it is named like any other Switch pad.
+		"Nintendo Switch Joy-Con (L)": ControllerInput.PadFamily.SWITCH,
 		"Generic USB Joystick": ControllerInput.PadFamily.XBOX,
 	}
 	for pad_name: String in cases:

@@ -660,8 +660,8 @@ Differences that are **deliberate** are in `intentional-differences.md` instead.
   sends at most one pickup per update.
 * BGM fades move the gain linearly in amplitude; CW moves the level L linearly and applies the output curve at
   each step (audio.md "Output gain"). A sound effect already playing keeps its volume when a slider moves.
-* The cross-style quick slot names the triggers as printed on the pad (LT / RT, L2 / R2, ZL / ZR, a lone Joy-Con's
-  SL / SR), from the controller's name (the user's request, 2026-11-02). CW always shows LT / RT.
+* The cross-style quick slot names the triggers as printed on the pad (LT / RT, L2 / R2, ZL / ZR), from the
+  controller's name. CW always shows LT / RT.
 * In-map portals: after an Up-key teleport within the map, a held Up uses no portal for 500 ms (the user saw a
   wait live; assumed to be the client's key repeat delay, since the client's own teleport lock is only 120 ms).
 * A miss on a mob shows no HP bar or name until the attacker has hit it (the user, live 2026-10-30); a miss after an earlier hit is assumed to refresh the bar like a hit.

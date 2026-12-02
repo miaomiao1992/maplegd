@@ -24,7 +24,6 @@ enum PadFamily {
 	XBOX,
 	PLAYSTATION,
 	SWITCH,
-	JOY_CON,
 }
 
 ## Controller mode turned on or off (the quick slot's cross style, the controller cursor and quest icons follow).
@@ -37,7 +36,6 @@ const TRIGGER_NAMES: Dictionary[PadFamily, Array] = {
 	PadFamily.XBOX: ["LT", "RT"],
 	PadFamily.PLAYSTATION: ["L2", "R2"],
 	PadFamily.SWITCH: ["ZL", "ZR"],
-	PadFamily.JOY_CON: ["SL", "SR"],
 }
 const STICK_DEAD_ZONE: float = 0.5
 const TRIGGER_DOWN: float = 0.5
@@ -395,13 +393,11 @@ func _release_all() -> void:
 
 
 ## The family of a pad named [param joy_name] (Godot's / SDL's controller name): PlayStation and Nintendo pads by
-## their names, a lone sideways Joy-Con apart from a pair or a Pro Controller; anything else is Xbox-style.
+## their names; anything else is Xbox-style.
 static func get_family(joy_name: String) -> PadFamily:
 	var lowered: String = joy_name.to_lower()
 	if _has_any(lowered, ["playstation", "dualshock", "dualsense", "ps3", "ps4", "ps5"]):
 		return PadFamily.PLAYSTATION
-	if lowered.contains("joy-con") and not _has_any(lowered, ["l/r", "left & right"]):
-		return PadFamily.JOY_CON
 	if _has_any(lowered, ["nintendo", "switch", "joy-con"]):
 		return PadFamily.SWITCH
 	return PadFamily.XBOX
