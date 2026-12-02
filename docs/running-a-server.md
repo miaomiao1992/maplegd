@@ -36,11 +36,11 @@ publishes UDP 8484.
 
 `src/server_rules.cfg` is read once when a server starts, so a change needs a restart:
 
-- `[worlds] enabled` — which worlds run, in the order the world select shows them (80 Windia, 81 Zenith).
+- `[worlds] enabled` - which worlds run, in the order the world select shows them (80 Windia, 81 Zenith).
   Each world has its own characters, parties, buddy lists and houses; accounts and Maple Points are shared.
   Removing a world hides it; its characters stay in the database.
-- `[worlds] channels` — channels per world, when not the defaults (Windia 40, Zenith 10).
-- `[hp_mp] randomize` — whether HP/MP gains roll their ranges, as Classic World does, or always take the
+- `[worlds] channels` - channels per world, when not the defaults (Windia 40, Zenith 10).
+- `[hp_mp] randomize` - whether HP/MP gains roll their ranges, as Classic World does, or always take the
   maximum.
 
 Command-line options are documented at the top of `src/net/server_main.gd`: `--port`, `--db`,
@@ -69,7 +69,7 @@ the firewall.
 - Characters live in `characters` plus the tables keyed by `character_id`. Edit a character only while it
   is offline, or the next save overwrites you. `src/server/storage/store_schema.gd` is the full schema.
 
-## Before you put one on the internet
+## Before you publish your own server
 
 This is a hobby server, and it is built like one. None of this is hidden, but none of it is fixed either:
 
@@ -77,11 +77,11 @@ This is a hobby server, and it is built like one. None of this is hidden, but no
   the path can read them.
 - **Passwords are stored as a single salted SHA-256.** Fast to brute-force by modern standards. Tell your
   players not to reuse a password they care about.
-- **There is no anti-cheat.** The server is authoritative, which stops the obvious things, but a modified
+- **There is no anti-cheat or security of any kind.** The server is authoritative, which stops the obvious things, but a modified
   client is not detected.
 - **`--auto-register` means anyone who can reach the port can make an account.** Fine for friends, not a
   moderation system.
 - **Back up the database.** `pg_dump` on a schedule; nothing in the clone does it for you.
 
-For a server among friends on a LAN or behind a VPN, this is all fine. For a public one, know what you are
-signing up for.
+For a small friends server on a LAN or behind a VPN, this is all fine. For a public one, know what you are
+signing up for and apply your own changes.

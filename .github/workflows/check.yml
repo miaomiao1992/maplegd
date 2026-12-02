@@ -19,7 +19,7 @@ jobs:
     name: Scripts compile without warnings
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: 4.8-beta2
+      GODOT_VERSION: 4.8-rc1
     steps:
       - uses: actions/checkout@v4
 

@@ -5,9 +5,9 @@ deliberately is not, and why. Everything here is a decision, not a gap.
 
 Two companion pages:
 
-- `known-differences.md` — where the clone *tries* to match CW and does not yet, or only approximates it.
+- `known-differences.md` - where the clone *tries* to match CW and does not yet, or only approximates it.
   Those are bugs and open work, and they move out of that list when they are fixed.
-- `roadmap/features.md` — the per-feature status of everything CW has.
+- `roadmap/features.md` - the per-feature status of everything CW has.
 
 **If a difference is not on this page and not in `known-differences.md`, treat it as a bug** and report it.
 
@@ -42,10 +42,10 @@ All of these are off by default, admin-only, or invisible unless looked for.
 | Addition | Where | Notes |
 |---|---|---|
 | Discord Rich Presence | Options → Social, **off by default** | Shows the login step or character, map, world, channel and party size. It reports to the project's own Discord application, so the art is there out of the box; a server that wants its own name and art sets `[discord] app_id=` in `client.cfg` (an empty value there turns presence off for that client) |
-| Mute while the window is not focused | Options → Sound, on by default | — |
+| Mute while the window is not focused | Options → Sound, on by default | - |
 | GM accounts get 15 character slots per world (CW gives everyone 3) | Character select pages 3 at a time | A normal account never sees a second page |
 | Dev tools: the map viewer (Shift+F8) and the admin dev messages | Admin accounts only | Development aids |
-| Controller support, with the quick slot's trigger labels named from the pad's family | Input | CW is keyboard and mouse |
+| Controller support, with the quick slot's trigger labels named from the pad's family | Input | Godot has a wider controller support |
 | A map-entry handshake: the server ends a map entry with a `FIELD_READY` message and the client's fade-in waits for it (up to 1 s) | Net | So mobs, drops and other players are there on the first visible frame instead of popping in |
 | `server_rules.cfg` | Server | Which worlds and channels run, and whether HP/MP gains roll their ranges or always take the maximum |
 
@@ -67,17 +67,16 @@ The clone is built to be hosted by anyone, which is itself a departure: CW is on
 Not differences so much as blanks the published source leaves for you:
 
 - **Assets.** No Nexon content ships with the clone; you convert from your own Classic World installation.
-- **A Discord application id**, only if you want presence to show *your* server's name and art instead of
+- **A Discord application ID**, only if you want presence to show *your* server's name and art instead of
   the project's. Register an app, upload the art that `importer/export_discord_assets.gd` exports, and put
   its id in `client.cfg` under `[discord] app_id=`. Presence works without this; it is off by default either
   way, and each player turns it on in Options → Social.
-- **An icon.** The window and executable icon that ships is a placeholder.
 
 ---
 
 ## Adding to this page
 
 A difference belongs here when it is a *decision*: someone weighed CW's behavior and chose something else.
-Say what CW does, what the clone does, and why — the reason is the part that stops the decision being
+Say what CW does, what the clone does, and why - the reason is the part that stops the decision being
 re-litigated or "fixed" by a later contributor. A difference that is merely not finished belongs in
 `known-differences.md` instead.

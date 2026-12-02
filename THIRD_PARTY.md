@@ -15,8 +15,8 @@ Maple.GD's own code is MIT (`LICENSE`). This page covers everything else it is b
 
 | What | Where it goes | License |
 |---|---|---|
-| godot-sqlite 4.9 | `src/addons/godot-sqlite/` (about 300 MB, not in the repository — see the README) | MIT, Piet Bronders & Jeroen De Geeter |
-| Godot Engine 4.8 | — | MIT, Juan Linietsky, Ariel Manzur and contributors |
+| godot-sqlite 4.9 | `src/addons/godot-sqlite/` (about 300 MB, not in the repository - see the README) | MIT, Piet Bronders & Jeroen De Geeter |
+| Godot Engine 4.8 | - | MIT, Juan Linietsky, Ariel Manzur and contributors |
 
 ## Reference data the repository contains
 
@@ -38,9 +38,9 @@ Classic World runs its NPC, quest and portal scripts on its server, so their tex
 Where the real lines are unknown, Maple.GD shows a stand-in behind a **[TODO_DIALOG]** tag, taken from older
 open-source MapleStory servers:
 
-- **OpenMG v12** — Nexon's own early scripts, translated; the closest match
-- **v40b** — Development v40 Beta Edition, OdinMS-based
-- **KiniroMS / argonms** — the Kerning City party quest
+- **OpenMG v12** - Nexon's own early scripts, translated; the closest match
+- **v40b** - Development v40 Beta Edition, OdinMS-based
+- **KiniroMS / argonms** - the Kerning City party quest
 
 These are placeholders, not a claim to the text, and every one of them is meant to be replaced by Classic
 World's actual lines. `docs/todo-dialogue.md` tracks what is left and how to help.

@@ -19,7 +19,7 @@ param(
 	# Only the Linux server template.
 	[switch]$ServerOnly,
 	# The Godot console executable whose engine version the templates must match.
-	[string]$Godot = "$env:APPDATA\Godot\app_userdata\Godots\versions\Godot_v4_8-beta2_win64_exe\Godot_v4.8-beta2_win64_console.exe",
+	[string]$Godot = "$env:APPDATA\Godot\app_userdata\Godots\versions\Godot_v4_8-rc1_win64_exe\Godot_v4.8-rc1_win64_console.exe",
 	# Where the Godot source is checked out.
 	[string]$Source = (Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))) "godot-src")
 )

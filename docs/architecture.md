@@ -12,10 +12,10 @@ classes both of them load.
 | Folder | What lives there |
 |---|---|
 | `core/` | Shared rules and small services: the game clock, assets, chat types, options, client rules, Discord presence, the asset check |
-| `net/` | The transport and the message catalogue — `packet.gd` for the operations, `net/packets/<Feature>Packets.gd` for each feature's codes and builders |
+| `net/` | The transport and the message catalogue - `packet.gd` for the operations, `net/packets/<Feature>Packets.gd` for each feature's codes and builders |
 | `login/` | The login stage: title, world and channel select, character select and creation |
 | `field/` | A running map on the client: the view, drops, portals, reactors, the Cash Shop client, the player's own field logic |
-| `life/` | Characters, mobs and NPCs as they behave in a field — movement, attacks, damage, state |
+| `life/` | Characters, mobs and NPCs as they behave in a field - movement, attacks, damage, state |
 | `physics/` | The client's movement model, rebuilt from the real one: footholds, ladders, slopes, environment modifiers |
 | `item/`, `quest/`, `skill/` | Rules shared by both halves for inventory and items, quests, and skills |
 | `avatar/` | Drawing a character from body, head, face, hair and equipment |
@@ -30,8 +30,8 @@ classes both of them load.
 
 ## The server is authoritative
 
-The server owns the truth. The client sends intent — "I am moving here", "I am attacking with this skill"
-— and the server decides what happened, then tells every client that can see it. Damage, drops, item
+The server owns the truth. The client sends intent - "I am moving here", "I am attacking with this skill"
+- and the server decides what happened, then tells every client that can see it. Damage, drops, item
 moves, quest progress and meso counts are all server-side.
 
 The client still simulates: it moves your character immediately and plays the animation, because waiting a
@@ -43,15 +43,15 @@ accounts and Maple Points are shared across them.
 
 ## Shared rules, not duplicated rules
 
-Anything both halves must agree on — damage formulas, item stacking, quest checks, login result codes,
-what an avatar looks like — lives in a class both load (`core/`, `item/`, `quest/`, `skill/`,
+Anything both halves must agree on - damage formulas, item stacking, quest checks, login result codes,
+what an avatar looks like - lives in a class both load (`core/`, `item/`, `quest/`, `skill/`,
 `physics/`). The client never reaches into the server's own classes. Two implementations of one rule is
 the bug this layout exists to prevent.
 
 ## Assets and scenes
 
 `Assets` (`core/assets.gd`) loads converted resources by path under an asset root, with a cache that is
-evicted per field — Classic World streams per map the same way.
+evicted per field - Classic World streams per map the same way.
 
 Maps are the exception to "data drives everything": every live map has a hand-checked **scene** in
 `maps/cw/`, and the scene wins over the converted data. The importer builds those scenes from converted
@@ -63,7 +63,7 @@ theme. Nothing is drawn with `_draw()`.
 ## Messages
 
 `net/packet.gd` holds the operations; each feature's codes and builders live in
-`net/packets/<Feature>Packets.gd`. The wire format is Maple.GD's own — it does not follow Classic World's
+`net/packets/<Feature>Packets.gd`. The wire format is Maple.GD's own - it does not follow Classic World's
 numbering and cannot talk to a real MapleStory client or server. What matters for accuracy is *what* is
 sent and when, not the opcode it travels under.
 
@@ -75,7 +75,7 @@ by `character_id`; an account is an `accounts` row plus its own tables.
 
 ## Where accuracy comes from
 
-Behavior is reconstructed from the real client and checked against it, not guessed:
+Behavior is reconstructed from the real client and checked against it:
 
 - **Recorded sessions** of the real client replayed through Maple.GD's movement and camera, tick for tick
   (`debug/sync_replay.gd`).
@@ -83,7 +83,7 @@ Behavior is reconstructed from the real client and checked against it, not guess
 - **The client's own data**, converted rather than re-entered.
 
 Comments in the code cite where a rule came from. Some cite `decomp/spec/*.md`, which are private
-reverse-engineering notes that are not published — read those as "taken from the client itself". You never
+reverse-engineering notes that are not published - read those as "taken from the client itself". You never
 need them to work on the code; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Where to start reading

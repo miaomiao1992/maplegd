@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Maple.GD"
-config/version="0.0.1"
+config/version="2.1.0"
 run/main_scene="uid://buiur8wignyrd"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(1, 1, 1, 1)

@@ -24,12 +24,12 @@ It prints GUT's run summary (every failing test with its reason, then the totals
 | 4 | a test script didn't parse, GUT reported an error, or nothing ran |
 | 124 | timed out (`TIMEOUT`, default 900 s) |
 
-Environment variables: `GODOT` (the executable; defaults to the Godot 4.8-beta2 console build under
-`%APPDATA%\Godot\app_userdata\Godots`), `LOG`, `TIMEOUT`, `DEBUG`, `UPDATE_SNAPSHOTS`.
+Environment variables: `GODOT` (the executable; defaults to a `godot` on PATH, else the Godot 4.8 console
+build under `%APPDATA%\Godot\app_userdata\Godots`), `LOG`, `TIMEOUT`, `DEBUG`, `UPDATE_SNAPSHOTS`.
 
 The runner calls GUT's command-line entry point directly:
 
-	Godot_v4.8-beta2_win64_console.exe --headless --path . -s res://addons/gut/gut_cmdln.gd
+	Godot_v4.8_win64_console.exe --headless --path . -s res://addons/gut/gut_cmdln.gd
 		-gconfig=res://.gutconfig.json -gexit
 
 You can run that command yourself too. Autoloads (`GameClock`, `ScreenScaler`, ...) work under

@@ -205,7 +205,7 @@ Exports the client (`build/client/Maple.GD.exe` + `.pck`) and the dedicated serv
 .\tools\export_game.ps1 -ServerOnly -NoDocker   # only the server export
 ```
 
-`-Godot <path>` picks another Godot console executable (default: Godot 4.8-beta2 under `%APPDATA%\Godot`).
+`-Godot <path>` picks another Godot console executable (default: Godot 4.8 under `%APPDATA%\Godot`).
 
 ## extract_dialog_frames.py
 

@@ -30,7 +30,7 @@ container:
 
 `-Godot <path>` picks another engine build.
 
-Expect each export to take a few minutes — the converted assets are around 420 MB. The client `.pck` ends
+Expect each export to take a few minutes - the converted assets are around 420 MB. The client `.pck` ends
 up near 350 MB, because the `compressed_export` addon stores text resources and scenes as compressed
 binary. The server preset strips textures and removes sounds, so its `.pck` is about 75 MB; server code
 must therefore never read pixels or play audio.

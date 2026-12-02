@@ -11,18 +11,18 @@ scripts, 21 are done, 5 partly done and 140 still show stand-ins.
 `todo-dialogue.xlsx` beside this file is the live tracker, one row per NPC, quest script, portal and item,
 and it is the source of truth. Refresh it with `python -I tools/refresh_todo_dialogue.py` after landing
 dialogue. The prose below is the 2026-10-28 analysis: the structure still holds, but it names scripts that
-have since been completed — trust the spreadsheet for what is left.
+have since been completed - trust the spreadsheet for what is left.
 
 ## Contributing the real lines
 
 **This is the easiest way to help, and it does not need any Godot or GDScript knowledge.** If you have
-Classic World's actual dialogue — from playing it, from a recording, or from a transcript — a pull request
+Classic World's actual dialogue - from playing it, from a recording, or from a transcript - a pull request
 replacing a stand-in is very welcome.
 
 1. Find the script in `todo-dialogue.xlsx` (or search the code for `TODO_DIALOG`). Every stand-in goes
    through `NpcScript.todo(line)` in `src/server/npc_script.gd`.
 2. Replace the stand-in text with CW's, and drop the `todo()` wrapper so the tag stops showing.
-3. Say in the pull request where the lines came from — a recording, a screenshot, your own play. Accuracy is
+3. Say in the pull request where the lines came from - a recording, a screenshot, your own play. Accuracy is
    the whole point of the project, so a line nobody can vouch for is worse than an honest stand-in.
 4. Keep the exact wording, punctuation and line breaks, including the `#b` / `#k` color codes and the
    carriage-return line breaks where CW has them.

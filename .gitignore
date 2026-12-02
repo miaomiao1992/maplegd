@@ -8,6 +8,7 @@
 !/LICENSE
 !/CONTRIBUTING.md
 !/THIRD_PARTY.md
+!/SCREENSHOTS.md
 !/CODE_OF_CONDUCT.md
 !/.github/
 !/src/
@@ -26,6 +27,7 @@
 !/docs/running-a-server.md
 !/docs/building.md
 !/docs/architecture.md
+!/docs/screenshots/
 
 # Inside the folders that are kept.
 /tools/recordings/
