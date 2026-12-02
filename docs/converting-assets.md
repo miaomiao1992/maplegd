@@ -84,12 +84,19 @@ startup if you forget.
   images changed.
 - `--no-ui` leaves the UI images and fonts alone, which is much faster when only content changed.
 
-## A gap worth knowing about
+## Everything else
 
-There is no single "convert everything" command yet. The maintainer's full-content script
-(`tools/convert_all_content.py`) works from client inventories that live in the unpublished notes, so it
-cannot run from a fresh clone. What this page describes gets you a playable game; filling in the long tail
-of items, equipment, hairs and faces currently means naming ids yourself.
+The command above brings in the maps, the UI, the skills and whichever items you named. To sweep up the
+long tail — every item, every piece of equipment, every hair and face the client has — run:
 
-Teaching the converter to enumerate that content from the client directly is open work, and a good first
-contribution for anyone who wants one. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+```bash
+python -I convert_all_content.py "<your Data folder>"
+```
+
+It reads the client to find them (the images under `Character/<slot>/` and the numbered entries in the
+`Item/` images, keeping only the ones the `String` images give a real name), skips whatever the asset root
+already holds, and converts the rest in batches. A batch that fails is retried one entry at a time, so a
+single broken image doesn't stop the run. Pets are not included: `--pets` converts those.
+
+On a fresh asset root this is thousands of entries and takes a long time. It is also re-runnable: run it
+again after a Classic World patch and it converts only what is new.

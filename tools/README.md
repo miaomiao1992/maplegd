@@ -147,6 +147,18 @@ Scripts are lines of `<ms> press|release <key>`, `<ms> tap <key> [hold ms]` and 
 `left right up down jump`. Ticks the recorder misses (two updates in one client frame) are filled in by trying
 every timing for an input change or jump in the gap and keeping the one that reproduces the client.
 
+## convert_all_content.py
+
+```bash
+python -I convert_all_content.py "<client folder>" [--dry-run]
+```
+
+Converts every item, equip, hair and face the client names and the asset root doesn't have yet, in batches
+of 400, retrying a failed batch entry by entry. What to convert comes out of the client itself, so it needs
+no inventory files: the character parts are the `Character/<slot>/<id>.img` images and the items are the
+numbered children of the `Item/` images, both filtered to the ones `String/Eqp.img` and the `String` item
+images name (no name, or "(null)", means it is not content). Pets are left out; `--pets` converts them.
+
 ## Server data
 
 **Two of these tables are required after converting the assets**, because they are a straight read of the

@@ -1,64 +1,129 @@
-"""Converts every valid CW item, equip, hair and face not yet in the asset root, in batches.
+"""Converts every item, equip, hair and face the client names and the asset root doesn't have yet, in batches.
 
-    python convert_all_content.py "C:/Users/user/Development/maplegd/decomp/bin/2026-11-18" [--dry-run]
+    python -I convert_all_content.py "<your Classic World Data folder>" [--dry-run]
 
-Run from tools/. The lists are docs/roadmap/data/cw/character_items.tsv (equips, hairs, faces) and items_all.tsv (every
-other item); an entry with no name or "(null)" as its name is invalid and left out. Equips go through --equips (the
-inventory item and the worn look), hairs and faces through --avatar "Hair:<id>" / "Face:<id>", the rest through
---items. Each batch is one converter run (the index is rebuilt after every run).
+Run from this tools folder. What to convert is read out of the client itself, so this works from a fresh
+clone with nothing but a Classic World installation: the character parts are the images under
+``Character/<slot>/<id>.img`` and the items are the numbered children of the ``Item/`` images, both filtered
+to the ones ``String/Eqp.img`` and the ``String`` item images give a real name (an entry with no name, or
+"(null)", is not content).
+
+Equips go through ``--equips`` (the inventory item and the worn look), hairs and faces through ``--avatar``
+("Hair:<id>" / "Face:<id>"), the rest through ``--items``. Pets are left out: ``--pets`` converts them.
+Each batch is one converter run, and a batch that fails is retried one entry at a time so a single broken
+image doesn't take the rest with it.
 """
 
 import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from wz_converter.wz.archive import WzFileSystem  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src" / "assets_cw"
-DATA = ROOT / "docs" / "roadmap" / "data" / "cw"
 BATCH = 400
+# Character folders that are not a wearable part.
+NOT_PARTS = {"Afterimage"}
+# Slots converted as avatar parts rather than inventory equipment.
 AVATAR_SLOTS = {"Hair", "Face"}
+# Item images that hold tables, not items.
+NOT_ITEMS = ("ItemOption.img", "ItemSellPriceStandard.img", "MaplePoint.img")
+# Package placeholders, not items to show.
+PACKAGES = range(9100000, 9110000)
 
 
 def ids(folder: Path) -> set[int]:
+    """The numbered resources already converted into [param folder]."""
     if not folder.is_dir():
         return set()
     return {int(p.stem) for p in folder.glob("*.tres") if p.stem.isdigit()}
 
 
-def valid(name: str) -> bool:
-    name = name.strip()
-    return bool(name) and name != "(null)"
+def valid(name: str | None) -> bool:
+    return bool(name) and name.strip() not in ("", "(null)")
+
+
+def _names(file_system: WzFileSystem, path: str, depth: int) -> dict[int, str]:
+    """id -> name from a String image whose numbered entries sit [param depth] levels down."""
+    found: dict[int, str] = {}
+
+    def walk(node, level: int) -> None:
+        for child in node:
+            if level < depth:
+                walk(child, level + 1)
+            elif child.name.isdigit():
+                found[int(child.name)] = child.get_string("name")
+
+    archive = file_system.archive_for(path)
+    walk(archive.image(path), 0)
+    archive.release(path)
+    return found
+
+
+def client_content(client: str) -> tuple[list[str], list[int], list[int]]:
+    """What the client has to offer: avatar entries ("Hair:30000"), equip ids and other item ids."""
+    file_system = WzFileSystem(client, include_unreleased=False)
+    equip_names: dict[int, str] = _names(file_system, "String/Eqp.img", 2)
+    item_names: dict[int, str] = {}
+    for path, depth in (("String/Consume.img", 0), ("String/Ins.img", 0), ("String/Cash.img", 0),
+                        ("String/Etc.img", 1)):
+        item_names.update(_names(file_system, path, depth))
+
+    avatar: list[str] = []
+    equips: list[int] = []
+    for path in file_system.image_paths("Character/"):
+        if "/_Canvas/" in path or not path.endswith(".img") or path.count("/") != 2:
+            continue
+        slot: str = path.split("/")[1]
+        stem: str = path.rsplit("/", 1)[1][:-4]
+        if slot in NOT_PARTS or not stem.isdigit():
+            continue
+        part_id = int(stem)
+        if not valid(equip_names.get(part_id)):
+            continue
+        if slot in AVATAR_SLOTS:
+            avatar.append(f"{slot}:{part_id}")
+        else:
+            equips.append(part_id)
+
+    items: list[int] = []
+    for path in file_system.image_paths("Item/"):
+        if "/_Canvas/" in path or not path.endswith(".img") or path.endswith(NOT_ITEMS):
+            continue
+        if path.split("/")[1] == "Pet":
+            continue  # --pets converts these.
+        archive = file_system.archive_for(path)
+        for child in archive.image(path):
+            if child.name.isdigit() and valid(item_names.get(int(child.name))):
+                items.append(int(child.name))
+        archive.release(path)
+    return sorted(set(avatar)), sorted(set(equips)), sorted(set(items))
 
 
 def main() -> int:
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 2
     client = sys.argv[1]
     dry = "--dry-run" in sys.argv
-    items = ids(ASSETS / "item")
-    parts: set[int] = set()
-    for folder in (ASSETS / "character").iterdir():
-        if folder.is_dir():
-            parts |= ids(folder)
-    equips: list[int] = []
-    avatar: list[str] = []
-    for line in (DATA / "character_items.tsv").read_text(encoding="utf-8").splitlines()[1:]:
-        cells = line.split("\t")
-        if len(cells) < 3 or not cells[1].isdigit() or not valid(cells[2]):
-            continue
-        slot, item_id = cells[0], int(cells[1])
-        if slot in AVATAR_SLOTS:
-            if item_id not in parts:
-                avatar.append(f"{slot}:{item_id}")
-        elif item_id not in items:
-            equips.append(item_id)
-    others: list[int] = []
-    for line in (DATA / "items_all.tsv").read_text(encoding="utf-8").splitlines()[1:]:
-        cells = line.split("\t")
-        if len(cells) < 3 or not cells[0].isdigit() or not valid(cells[2]):
-            continue
-        item_id = int(cells[0])
-        # The package placeholders 9100000-9109999 aren't items to show.
-        if item_id not in items and not 9100000 <= item_id < 9110000:
-            others.append(item_id)
+
+    print("reading the client...", flush=True)
+    all_avatar, all_equips, all_items = client_content(client)
+    print(f"the client names {len(all_avatar)} hairs / faces, {len(all_equips)} equips, {len(all_items)} items")
+
+    converted_items = ids(ASSETS / "item")
+    converted_parts: set[int] = set()
+    character = ASSETS / "character"
+    if character.is_dir():
+        for folder in character.iterdir():
+            if folder.is_dir():
+                converted_parts |= ids(folder)
+    avatar = [entry for entry in all_avatar if int(entry.split(":")[1]) not in converted_parts]
+    equips = [item_id for item_id in all_equips if item_id not in converted_items]
+    others = [item_id for item_id in all_items if item_id not in converted_items and item_id not in PACKAGES]
+
     print(f"to convert: {len(equips)} equips, {len(avatar)} hairs / faces, {len(others)} items")
     jobs: list[list[str]] = []
     for start in range(0, len(equips), BATCH):
