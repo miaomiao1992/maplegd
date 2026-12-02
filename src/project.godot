@@ -25,7 +25,6 @@ run/main_scene.dedicated_server="res://net/server_main.tscn"
 GameClock="*res://core/game_clock.gd"
 ScreenScaler="*res://core/screen_scaler.gd"
 DiscordPresence="*res://core/discord_presence.gd"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
@@ -36,7 +35,7 @@ mouse_cursor/stretch/scale_mode="fractional"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GDQuest_GDScript_formatter/plugin.cfg", "res://addons/compressed_export/plugin.cfg", "res://addons/data_browser/plugin.cfg", "res://addons/godot-sqlite/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/gut/plugin.cfg")
+enabled=PackedStringArray("res://addons/GDQuest_GDScript_formatter/plugin.cfg", "res://addons/compressed_export/plugin.cfg", "res://addons/data_browser/plugin.cfg", "res://addons/godot-sqlite/plugin.cfg", "res://addons/gut/plugin.cfg")
 
 [filesystem]
 

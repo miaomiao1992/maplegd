@@ -12,7 +12,9 @@
 /server/data/craft_recipes.json
 /server/data/recurring_quest_groups.json
 
-# Godot AI plugin update backups
+# The MCP authoring plugin and its update backups: a tool for working on the clone, not part of the game,
+# and it opens a local port at runtime. Keep it if you use it; it is not published.
+/addons/godot_ai/
 /addons/.godot_ai_update/
 
 # Third-party SQLite extension (~300 MB, all platforms): download from
