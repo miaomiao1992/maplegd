@@ -304,9 +304,11 @@ Differences that are **deliberate** are in `intentional-differences.md` instead.
   Classic World's 1366x768; the v83 comparisons (`debug/sync_replay.gd`, `debug/render_view.gd`) switch to v83's
   800x600. A window taller-shaped than 16:9 narrows the logical screen's width alone (1920x1200 shows 1229x768),
   so only a wider-shaped window gets bars; that the width is the only axis that narrows is the RE's, the exact
-  rounding isn't. Whether Classic World really caps the logical screen at the window's own size below 1366x768
-  (the clone's min(window, 1366x768), from ui.md 14) wasn't re-checked against the RE. The smooth filter is
-  chosen by eye, not compared.
+  rounding isn't. Whether Classic World really caps the world view at the window's own size below 1366x768
+  (the clone's min(window, 1366x768), from ui.md 14) wasn't re-checked against the RE. **UI Size** rescales the UI
+  alone and leaves the camera where it is, so the world view is the same in every mode (user, 2026-12-03); ui.md 14
+  reads as Ideal Ratio showing more of the world, which the clone does not do. The smooth filter is chosen by eye,
+  not compared.
 
 * **Options window** (ui-windows.md 72–73d): the graphic-quality rows (Graphic Quality, Background / Effect
   Quality) and the memory rows (Memory-mapped i/o, Max Memory Limit) are left out by the user's choice, and their

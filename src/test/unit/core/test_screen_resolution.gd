@@ -50,55 +50,70 @@ func test_offered_resolutions() -> void:
 	assert_eq(ScreenResolution.MAX_WORLD_SIZE, Vector2i(1366, 768))
 
 
-func test_logical_size_default_ratio() -> void:
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(800, 600)), Vector2i(800, 600))
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(1366, 768)), Vector2i(1366, 768))
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(1920, 1080)), Vector2i(1366, 768))
+func test_world_size_default_ratio() -> void:
+	assert_eq(ScreenResolution.get_world_size(Vector2i(800, 600)), Vector2i(800, 600))
+	assert_eq(ScreenResolution.get_world_size(Vector2i(1366, 768)), Vector2i(1366, 768))
+	assert_eq(ScreenResolution.get_world_size(Vector2i(1920, 1080)), Vector2i(1366, 768))
 	# 16:10: 768 * 1.6 = 1228.8, rounded up.
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(1920, 1200)), Vector2i(1229, 768))
+	assert_eq(ScreenResolution.get_world_size(Vector2i(1920, 1200)), Vector2i(1229, 768))
 
 
-## Only the width narrows: a window wider than the logical screen keeps the full 1366x768 and is pillarboxed.
-func test_logical_size_keeps_the_height_on_a_wide_window() -> void:
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(2560, 768)), Vector2i(1366, 768))
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(2560, 1080)), Vector2i(1366, 768))
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(3440, 1440)), Vector2i(1366, 768))
+## Only the width narrows: a window wider than the world view keeps the full 1366x768 and is pillarboxed.
+func test_world_size_keeps_the_height_on_a_wide_window() -> void:
+	assert_eq(ScreenResolution.get_world_size(Vector2i(2560, 768)), Vector2i(1366, 768))
+	assert_eq(ScreenResolution.get_world_size(Vector2i(2560, 1080)), Vector2i(1366, 768))
+	assert_eq(ScreenResolution.get_world_size(Vector2i(3440, 1440)), Vector2i(1366, 768))
 	# A taller-shaped window narrows instead: 768 * 768 / 1366 = 431.7, rounded up.
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(768, 1366)), Vector2i(432, 768))
-	assert_eq(ScreenResolution.get_logical_size(Vector2i(1024, 768)), Vector2i(1024, 768))
+	assert_eq(ScreenResolution.get_world_size(Vector2i(768, 1366)), Vector2i(432, 768))
+	assert_eq(ScreenResolution.get_world_size(Vector2i(1024, 768)), Vector2i(1024, 768))
 
 
-## Ideal Ratio is the only mode without the 1366x768 cap (ui.md 14): a bigger window shows more world.
-func test_logical_size_ideal_ratio() -> void:
+## UI Size rescales the UI and leaves the camera alone, so the world view is the same in every mode.
+func test_world_size_ignores_the_ui_size() -> void:
+	var sizes: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(2560, 768), Vector2i(3840, 2160)]
+	var wanted: Array[Vector2i] = []
+	for window: Vector2i in sizes:
+		wanted.append(ScreenResolution.get_world_size(window))
+	for mode: ScreenResolution.UiSize in ScreenResolution.UiSize.values():
+		ScreenResolution.ui_size = mode
+		for index: int in sizes.size():
+			assert_eq(ScreenResolution.get_world_size(sizes[index]), wanted[index], "mode %d" % mode)
+
+
+## The UI's own screen: the world view under the Default Ratios, the window over its scale under Ideal Ratio.
+func test_logical_size_follows_the_ui_size() -> void:
+	assert_eq(ScreenResolution.get_logical_size(Vector2i(1920, 1080)), Vector2i(1366, 768))
 	ScreenResolution.ui_size = ScreenResolution.UiSize.IDEAL
 	assert_eq(ScreenResolution.get_logical_size(Vector2i(1920, 1080)), Vector2i(1920, 1080))
 	assert_eq(ScreenResolution.get_logical_size(Vector2i(2560, 1440)), Vector2i(1280, 720))
 	assert_eq(ScreenResolution.get_logical_size(Vector2i(3840, 2160)), Vector2i(1920, 1080))
 
 
-## The logical screen is centered and scaled on both axes by the UI scale; the rest of the window is bars.
+## The world view is centered and scaled on both axes by the view scale; the rest of the window is bars.
 func test_view_rect_letterboxes() -> void:
 	assert_eq(ScreenResolution.get_view_rect(Vector2i(1366, 768)), Rect2i(0, 0, 1366, 768))
 	# 2560x768: 1366x768 at scale 1, so (2560 - 1366) / 2 = 597 px of bar left and right.
 	assert_eq(ScreenResolution.get_view_rect(Vector2i(2560, 768)), Rect2i(597, 0, 1366, 768))
-	# 1024x768 is 4:3: the logical screen is the window, with no bars at all.
+	# 1024x768 is 4:3: the world view is the window, with no bars at all.
 	assert_eq(ScreenResolution.get_view_rect(Vector2i(1024, 768)), Rect2i(0, 0, 1024, 768))
-	# A taller-shaped window narrows the logical screen instead of boxing it: 432x768 at 1366 / 768.
+	# A taller-shaped window narrows the world view instead of boxing it: 432x768 at 1366 / 768.
 	assert_eq(ScreenResolution.get_view_rect(Vector2i(768, 1366)), Rect2i(0, 0, 768, 1366))
 
 
-## Ideal Ratio leaves no bars: the logical screen is the window over the scale.
-func test_view_rect_ideal_ratio() -> void:
+## The bars are the camera's, so they stay under Ideal Ratio; only the UI spreads over the whole window there.
+func test_ideal_ratio_boxes_the_world_but_not_the_ui() -> void:
 	ScreenResolution.ui_size = ScreenResolution.UiSize.IDEAL
-	assert_eq(ScreenResolution.get_view_rect(Vector2i(2560, 768)), Rect2i(0, 0, 2560, 768))
-	assert_eq(ScreenResolution.get_view_rect(Vector2i(2560, 1440)), Rect2i(0, 0, 2560, 1440))
+	assert_eq(ScreenResolution.get_view_rect(Vector2i(2560, 768)), Rect2i(597, 0, 1366, 768))
+	assert_eq(ScreenResolution.get_ui_rect(Vector2i(2560, 768)), Rect2i(0, 0, 2560, 768))
+	ScreenResolution.ui_size = ScreenResolution.UiSize.DEFAULT
+	assert_eq(ScreenResolution.get_ui_rect(Vector2i(2560, 768)), Rect2i(597, 0, 1366, 768))
 
 
 func test_ui_scale() -> void:
 	assert_eq(ScreenResolution.get_ui_scale(Vector2(1920, 1080)), 1.40625)
 	assert_eq(ScreenResolution.get_ui_scale(Vector2(1366, 768)), 1.0)
 	assert_eq(ScreenResolution.get_ui_scale(Vector2(800, 600)), 1.0)
-	# A wider window never blows the UI up: the logical screen keeps its 768 px of height.
+	# A wider window never blows the UI up: the world view keeps its 768 px of height.
 	assert_eq(ScreenResolution.get_ui_scale(Vector2(2560, 768)), 1.0)
 	ScreenResolution.ui_size = ScreenResolution.UiSize.DEFAULT_FILTERED
 	assert_eq(ScreenResolution.get_ui_scale(Vector2(3840, 2160)), 2.8125)
@@ -137,9 +152,11 @@ func test_world_size_table_snapshot() -> void:
 			rows.append(
 				[
 					window_size,
+					ScreenResolution.get_world_size(window_size),
 					ScreenResolution.get_logical_size(window_size),
 					ScreenResolution.get_ui_scale(window_size),
 					ScreenResolution.get_view_rect(window_size),
+					ScreenResolution.get_ui_rect(window_size),
 				]
 			)
 		table[ui_size] = rows

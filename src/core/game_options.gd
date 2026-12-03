@@ -210,7 +210,7 @@ func apply_display() -> void:
 		scaler != null
 		and (
 			mode_changed or ui_size_changed or resolution != ScreenResolution.resolution
-			or ScreenResolution.get_logical_size(resolution) != ScreenResolution.world_size
+			or ScreenResolution.get_world_size(resolution) != ScreenResolution.world_size
 		)
 	):
 		scaler.set_resolution(resolution)

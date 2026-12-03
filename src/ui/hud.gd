@@ -847,12 +847,13 @@ func _notification(what: int) -> void:
 		placement.save_shown(_root.size)
 
 
-## Sizes the HUD to the logical screen at the UI scale and anchors the status bar bottom-center. The HUD sits
-## inside the world view's rect, so it never spills into the letterbox bars (ui.md 13).
+## Sizes the HUD to its logical screen at the UI scale and anchors the status bar bottom-center. The HUD sits in
+## the world view's rect, so it never spills into the letterbox bars; Ideal Ratio lays it out over the whole
+## window instead, since it rescales the UI alone (ui.md 13-14).
 func _fit() -> void:
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
 	var ui_scale: float = ScreenResolution.get_ui_scale(window_size)
-	var view: Rect2i = ScreenResolution.get_view_rect(Vector2i(window_size))
+	var view: Rect2i = ScreenResolution.get_ui_rect(Vector2i(window_size))
 	var logical := Vector2(ScreenResolution.get_logical_size(Vector2i(window_size)))
 	scale = Vector2(ui_scale, ui_scale)
 	offset = Vector2(view.position)
