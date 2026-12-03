@@ -1,6 +1,6 @@
-## The game's screen resolutions and how much of the world each shows, like Classic World: up to 1366x768 the
-## world view is the resolution itself; larger resolutions show at most 1366x768 of the world, stretched
-## (smoothly) to fill the window while the UI is drawn at the full resolution.
+## The game's screen resolutions and the logical screen each window shows, like Classic World: the logical screen
+## (the world view and the UI's own size) is at most 1366x768, scaled up to the window by one factor on both axes
+## and letterboxed where the window's shape differs (ui.md 13-14, map-rendering.md 16).
 class_name ScreenResolution
 extends RefCounted
 
@@ -18,7 +18,7 @@ const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(2732, 1536),
 	Vector2i(3840, 2160),
 ]
-## The world view never grows past this.
+## The logical screen never grows past this, except under Ideal Ratio (ui.md 14).
 const MAX_WORLD_SIZE := Vector2i(1366, 768)
 ## Project setting naming the starting resolution ("<width>x<height>").
 const SETTING: String = "maplestory/display/resolution"
@@ -45,8 +45,8 @@ static var ui_size: UiSize = UiSize.DEFAULT
 
 
 ## The UI's scale on a [param window_size] window (ui.md 14): Ideal Ratio 2 from [constant IDEAL_DOUBLE_HEIGHT] px
-## tall, else 1; the Default Ratios the window's height over the logical screen's (min(window, 1366x768), narrowed
-## to the window's shape), fractional (1.40625 at 1080p).
+## tall, else 1; the Default Ratios the window's height over the logical screen's, fractional (1.40625 at 1080p).
+## Both axes take it, so nothing is ever distorted.
 static func get_ui_scale(window_size: Vector2) -> float:
 	if ui_size == UiSize.IDEAL:
 		return 2.0 if window_size.y >= IDEAL_DOUBLE_HEIGHT else 1.0
@@ -54,29 +54,54 @@ static func get_ui_scale(window_size: Vector2) -> float:
 	return window_size.y / maxf(logical.y, 1.0)
 
 
-## The world view [param for_resolution] shows: the resolution itself up to [constant MAX_WORLD_SIZE]; beyond it the
-## largest size of the same shape within it (16:9 resolutions show 1366x768, 16:10 ones 1229x768), whatever the UI Size.
-## Live, Ideal Ratio only rescales the UI and leaves the camera alone (ui.md 14 read it as showing more of the world).
-## Classic World's choice for shapes other than 16:9 isn't verified.
-static func get_world_size(for_resolution: Vector2i) -> Vector2i:
-	return _fit_within(for_resolution, MAX_WORLD_SIZE)
+## The logical screen a [param window_size] window shows: the world view, and the size the UI lays itself out in
+## (ui.md 14). Ideal Ratio is the only mode without the [constant MAX_WORLD_SIZE] cap: window / its scale, so a
+## bigger window shows more of the world. The Default Ratios cap it and narrow its width alone, so a window wider
+## than 16:9 keeps the full 1366x768 and gets bars instead of more world.
+static func get_logical_size(window_size: Vector2i) -> Vector2i:
+	if ui_size == UiSize.IDEAL:
+		var scale: int = 2 if window_size.y >= IDEAL_DOUBLE_HEIGHT else 1
+		@warning_ignore("integer_division")
+		return Vector2i(maxi(window_size.x / scale, 1), maxi(window_size.y / scale, 1))
+	return _fit_within(window_size, MAX_WORLD_SIZE)
 
 
-## [param for_resolution] when within [param limit], else the largest size of its shape within it.
-static func _fit_within(for_resolution: Vector2i, limit: Vector2i) -> Vector2i:
-	if for_resolution.x <= limit.x and for_resolution.y <= limit.y:
-		return for_resolution
-	# Widths round up, as 1366x768 is 16:9 with its width rounded up.
-	var width: int = ceili(float(limit.y) * for_resolution.x / for_resolution.y)
-	if width <= limit.x:
-		return Vector2i(width, limit.y)
-	return Vector2i(limit.x, roundi(float(limit.x) * for_resolution.y / for_resolution.x))
+## Where the logical screen is drawn in a [param window_size] window: centered, scaled by [method get_ui_scale] on
+## both axes, with the rest of the window left black (ui.md 13). Live CW builds a full-height bar left and right
+## and a full-width bar top and bottom, each only where its margin comes out above zero
+## (CWvsApp__SetResolutionAndUIScale_q 0x141126935).
+static func get_view_rect(window_size: Vector2i) -> Rect2i:
+	var scale: float = get_ui_scale(Vector2(window_size))
+	var size := Vector2i((Vector2(get_logical_size(window_size)) * scale).round())
+	var bars: Vector2 = ((Vector2(window_size - size)) / 2.0).floor().max(Vector2.ZERO)
+	return Rect2i(Vector2i(bars), size)
 
 
-## Makes [param new_resolution] current (and its world size).
+## The screen [param viewport] draws the game in, in that viewport's own pixels: the game window's view rect
+## ([method get_view_rect]), so nothing is placed in the letterbox bars; a world view is all screen itself.
+static func get_screen_rect(viewport: Viewport) -> Rect2:
+	var rect: Rect2 = viewport.get_visible_rect()
+	if viewport is Window:
+		return Rect2(get_view_rect(Vector2i(rect.size)))
+	return rect
+
+
+## [param window_size] capped at [param limit], its width then narrowed to the window's shape when the capped size
+## is the wider-shaped of the two. Only the width narrows (0x141126510), so a wider-shaped window keeps the full
+## logical width and is pillarboxed. Widths round up, as 1366x768 is 16:9 with its width rounded up.
+static func _fit_within(window_size: Vector2i, limit: Vector2i) -> Vector2i:
+	var height: int = maxi(window_size.y, 1)
+	var logical := Vector2i(mini(window_size.x, limit.x), mini(height, limit.y))
+	if logical.x * height > maxi(window_size.x, 1) * logical.y:
+		logical.x = maxi(ceili(float(logical.y) * window_size.x / height), 1)
+	return logical
+
+
+## Makes [param new_resolution] current, and its logical screen the world view's size until the real window size
+## is known ([method ScreenScalerNode.fit_view] takes it from there).
 static func use(new_resolution: Vector2i) -> void:
 	resolution = new_resolution
-	world_size = get_world_size(new_resolution)
+	world_size = get_logical_size(new_resolution)
 
 
 ## The resolution the project setting names, or [constant DEFAULT_RESOLUTION] when it names none of

@@ -66,7 +66,7 @@ func show_text(shown_title: String, description: String, cursor: Vector2) -> voi
 		height += int(laid["height"]) + DESC_GAP
 	size = Vector2(width, height)
 	# Kept on the screen: x in [0, screen − W − 1], the same for y.
-	var screen: Vector2 = get_viewport_rect().size / get_canvas_transform().get_scale()
+	var screen: Vector2 = ScreenResolution.get_screen_rect(get_viewport()).size / get_canvas_transform().get_scale()
 	var at: Vector2 = (cursor + CURSOR_OFFSET).floor()
 	at.x = clampf(at.x, 0.0, maxf(screen.x - width - 1, 0.0))
 	at.y = clampf(at.y, 0.0, maxf(screen.y - height - 1, 0.0))

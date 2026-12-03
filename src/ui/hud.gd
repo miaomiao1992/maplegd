@@ -1,6 +1,6 @@
 ## The in-game HUD over the field: the status bar (bottom-center) and the side messages above its right end. It is
-## drawn in window pixels, at the UI scale (decomp/spec/ui.md 13-14: 1.0, or 2.0 once the window is at least
-## 1440 px tall), not stretched with the world.
+## laid out in the logical screen's pixels and drawn at the UI scale (decomp/spec/ui.md 13-14: 1.0, or 2.0 once the
+## window is at least 1440 px tall), over the world view's rect and never into the letterbox bars.
 ##
 ## Its scene (hud.tscn, made with [method create]; canvas layer 10, above the world view and the field's own
 ## layers) holds fixed layers under Root, drawn in this order: FieldOverlay (the field timer, side messages, weather,
@@ -104,7 +104,8 @@ var get_character_id: Callable = func() -> int:
 ## The character's look (set by the field; the equipment window's Beauty tab names it).
 var look_source: Callable = func() -> Array:
 	return []
-## Maps world canvas coordinates to window pixels (the camera and the world view's stretch); set by the field.
+## Maps world canvas coordinates to window pixels (the camera, the world view's scale and its letterbox bars);
+## set by the field.
 var get_world_transform: Callable
 ## The party, for the user list (set by the field).
 var party_client: PartyClient
@@ -846,11 +847,15 @@ func _notification(what: int) -> void:
 		placement.save_shown(_root.size)
 
 
-## Sizes the HUD to the window at the UI scale and anchors the status bar bottom-center.
+## Sizes the HUD to the logical screen at the UI scale and anchors the status bar bottom-center. The HUD sits
+## inside the world view's rect, so it never spills into the letterbox bars (ui.md 13).
 func _fit() -> void:
 	var window_size := Vector2(get_viewport().get_visible_rect().size)
 	var ui_scale: float = ScreenResolution.get_ui_scale(window_size)
+	var view: Rect2i = ScreenResolution.get_view_rect(Vector2i(window_size))
+	var logical := Vector2(ScreenResolution.get_logical_size(Vector2i(window_size)))
 	scale = Vector2(ui_scale, ui_scale)
+	offset = Vector2(view.position)
 	# "Default Ratio (Filter Applied)" stretches the frame smoothly, point-sampled at a whole multiple (ui-windows.md
 	# 73d); "Default Ratio" draws it crisp.
 	var filtered: bool = (
@@ -860,9 +865,9 @@ func _fit() -> void:
 	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if filtered else CanvasItem.TEXTURE_FILTER_NEAREST
 	var old_screen: Vector2 = _root.size
 	# Open windows are saved for the old resolution before it changes (ui.md 10).
-	if old_screen != window_size / ui_scale and old_screen != Vector2.ZERO:
+	if old_screen != logical and old_screen != Vector2.ZERO:
 		placement.save_shown(old_screen)
-	_root.size = window_size / ui_scale
+	_root.size = logical
 	buff_tray.size = _root.size
 	weather_view.size = _root.size
 	# The layers span the HUD (anchored), so tooltips placed in Popups can be kept on screen.

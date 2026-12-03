@@ -52,12 +52,14 @@ func _repaint() -> void:
 	UiNodeCanvas.text(_canvas, _font, at + Vector2(0, _font.get_ascent(FONT_SIZE)), text, FONT_SIZE, Color.WHITE)
 
 
-## Moves top-level [param tool_tip] (placed by its global position) back inside the window, in its canvas's
-## coordinates (the HUD's layer is scaled, so the window's pixels aren't its units).
+## Moves top-level [param tool_tip] (placed by its global position) back inside the screen, in its canvas's
+## coordinates (the HUD's layer is scaled and offset, so the window's pixels aren't its units).
 static func keep_on_screen(tool_tip: Control) -> void:
 	if not tool_tip.is_inside_tree():
 		return
-	var screen: Rect2 = tool_tip.get_canvas_transform().affine_inverse() * tool_tip.get_viewport_rect()
+	var screen: Rect2 = (
+		tool_tip.get_canvas_transform().affine_inverse() * ScreenResolution.get_screen_rect(tool_tip.get_viewport())
+	)
 	var box: Vector2 = tool_tip.size * tool_tip.scale
 	var at: Vector2 = tool_tip.global_position
 	at.x = maxf(minf(at.x, screen.end.x - box.x), screen.position.x)

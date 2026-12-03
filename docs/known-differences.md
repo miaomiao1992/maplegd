@@ -299,10 +299,14 @@ Differences that are **deliberate** are in `intentional-differences.md` instead.
   would draw over that tile, which the clone (objects, then tiles, per layer) doesn't do. Henesys's objects
   (z 1-10) never reach it. By that formula a higher zM draws a tile *behind*; the clone sorts zM ascending
   (in front), which wasn't checked against the client either.
-* **Resolutions above 1366x768** stretch a world view of at most 1366x768 (bilinear) to the window, as Classic
-  World does for 16:9. The default is Classic World's 1366x768; the v83 comparisons (`debug/sync_replay.gd`,
-  `debug/render_view.gd`) switch to v83's 800x600. For 16:10 resolutions (1920x1200, 2560x1600) the clone shows 1229x768 to keep the
-  shape; what Classic World shows there wasn't checked. The smooth filter is chosen by eye, not compared.
+* **Windows above 1366x768** scale a logical screen of at most 1366x768 (bilinear) up by one factor on both axes
+  and letterbox the rest, as Classic World does (ui.md 13, `CWvsApp__SetResolutionAndUIScale_q`). The default is
+  Classic World's 1366x768; the v83 comparisons (`debug/sync_replay.gd`, `debug/render_view.gd`) switch to v83's
+  800x600. A window taller-shaped than 16:9 narrows the logical screen's width alone (1920x1200 shows 1229x768),
+  so only a wider-shaped window gets bars; that the width is the only axis that narrows is the RE's, the exact
+  rounding isn't. Whether Classic World really caps the logical screen at the window's own size below 1366x768
+  (the clone's min(window, 1366x768), from ui.md 14) wasn't re-checked against the RE. The smooth filter is
+  chosen by eye, not compared.
 
 * **Options window** (ui-windows.md 72–73d): the graphic-quality rows (Graphic Quality, Background / Effect
   Quality) and the memory rows (Memory-mapped i/o, Max Memory Limit) are left out by the user's choice, and their

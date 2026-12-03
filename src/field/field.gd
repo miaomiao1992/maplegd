@@ -840,11 +840,16 @@ func _on_tick() -> void:
 		connection.tick(elapsed_ms)
 
 
-## World canvas coordinates to the HUD's window pixels: the camera, then the world view's stretch over the window.
+## World canvas coordinates to the HUD's window pixels: the camera, then the world view's scale over the window and
+## the letterbox bar it sits behind (ui.md 13), so overlays land on the world wherever the window's shape puts it.
 func get_world_transform() -> Transform2D:
 	var world: Viewport = get_viewport()
-	var stretch: Vector2 = hud.get_viewport().get_visible_rect().size / world.get_visible_rect().size
-	return Transform2D.IDENTITY.scaled(stretch) * world.canvas_transform
+	var window_size: Vector2 = hud.get_viewport().get_visible_rect().size
+	var world_size: Vector2 = world.get_visible_rect().size
+	var view_scale: float = window_size.y / maxf(world_size.y, 1.0)
+	var to_window: Transform2D = Transform2D.IDENTITY.scaled(Vector2(view_scale, view_scale))
+	to_window.origin = ((window_size - world_size * view_scale) / 2.0).floor().max(Vector2.ZERO)
+	return to_window * world.canvas_transform
 
 
 ## Puts the HUD over the field: in the window when the screen scaler draws the world in its own view, else here.

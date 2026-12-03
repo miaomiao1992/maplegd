@@ -1,6 +1,7 @@
-## Draws the game world at its resolution's world size and stretches it smoothly over the window, like Classic
-## World above 1366x768 (autoload "ScreenScaler"). The running scene moves into [member world_viewport]; the
-## window itself keeps its full size, so a UI added to it later is drawn at the full resolution.
+## Draws the game world at the logical screen's size and scales it smoothly over the window, both axes by the same
+## factor, with black bars over the rest (autoload "ScreenScaler"; ui.md 13). The running scene moves into
+## [member world_viewport]; the window itself keeps its full size, so a UI added to it later is drawn at the full
+## resolution.
 ##
 ## It also holds the game's cursor ([member cursor]), drawn above everything.
 class_name ScreenScalerNode
@@ -18,6 +19,9 @@ const REFIT_FRAMES: int = 3
 
 ## Where the world is drawn, at [member ScreenResolution.world_size].
 var world_viewport: SubViewport
+## The part of the window the world view covers ([method ScreenResolution.get_view_rect]); the bars around it stay
+## black. The HUD and the world overlays use the same rect, so everything over the world lines up with it.
+var view_rect := Rect2i()
 ## The game's cursor (null headless).
 var cursor: GameCursor
 
@@ -116,12 +120,15 @@ func _input(event: InputEvent) -> void:
 		world_viewport.push_input(event)
 
 
-## A mouse event the UI left (a click on an NPC): handed to the world in the world view's pixels.
+## A mouse event the UI left (a click on an NPC): handed to the world in the world view's pixels, which start at
+## the view rect's corner (a click on a bar lands outside the world).
 func _unhandled_input(event: InputEvent) -> void:
 	if world_viewport == null or not event is InputEventMouse:
 		return
-	var to_world := Vector2(world_viewport.size) / get_viewport().get_visible_rect().size
-	world_viewport.push_input(event.xformed_by(Transform2D.IDENTITY.scaled(to_world)), true)
+	var to_world: Vector2 = Vector2(world_viewport.size) / Vector2(view_rect.size).maxf(1.0)
+	var from_window: Transform2D = Transform2D.IDENTITY.scaled(to_world)
+	from_window.origin = -Vector2(view_rect.position) * to_world
+	world_viewport.push_input(event.xformed_by(from_window), true)
 
 
 ## Adds [param layer] (a HUD) to the window, drawn at the window's own pixels over the world view (which may not
@@ -139,10 +146,9 @@ func add_ui(layer: CanvasLayer) -> bool:
 func set_resolution(new_resolution: Vector2i) -> void:
 	ScreenResolution.use(new_resolution)
 	if world_viewport != null:
-		world_viewport.size = ScreenResolution.world_size
 		_fit_window()
-		_set_view_filter()
 	_fit_screen()
+	fit_view()
 	print(
 		"resolution %dx%d, world %dx%d"
 		% [new_resolution.x, new_resolution.y, ScreenResolution.world_size.x, ScreenResolution.world_size.y]
@@ -170,21 +176,37 @@ func _take_scene() -> void:
 	_view.texture = world_viewport.get_texture()
 	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_view.stretch_mode = TextureRect.STRETCH_SCALE
-	_set_view_filter()
 	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_view)
 	_fit_window()
+	get_tree().root.size_changed.connect(fit_view)
+	fit_view()
 
 
-## The world view stretches smoothly, except at a whole multiple of its size (2732x1536 shows 1366x768 at exactly
-## 2x), where CW scales its pixels sharply.
+## Sizes the world view to the logical screen the window shows and draws it centered at the UI scale, so the world
+## keeps its proportions and the window's remaining margins stay black (ui.md 13). A logical screen of a new size
+## reaches the camera and the HUD through [signal resolution_changed].
+func fit_view() -> void:
+	if world_viewport == null:
+		return
+	var window_size := Vector2i(get_tree().root.get_visible_rect().size)
+	var logical: Vector2i = ScreenResolution.get_logical_size(window_size)
+	view_rect = ScreenResolution.get_view_rect(window_size)
+	var grew: bool = logical != world_viewport.size
+	ScreenResolution.world_size = logical
+	world_viewport.size = logical
+	_view.position = Vector2(view_rect.position)
+	_view.size = Vector2(view_rect.size)
+	_set_view_filter()
+	if grew:
+		resolution_changed.emit()
+
+
+## The world view scales smoothly, except at a whole multiple of its size (2732x1536 shows 1366x768 at exactly 2x),
+## where CW scales its pixels sharply.
 func _set_view_filter() -> void:
-	var resolution: Vector2i = ScreenResolution.resolution
-	var world: Vector2i = ScreenResolution.world_size
-	var whole: bool = (
-		resolution.x % world.x == 0 and resolution.y % world.y == 0 and resolution.x * world.y == resolution.y * world.x
-	)
+	var view_scale: float = ScreenResolution.get_ui_scale(get_tree().root.get_visible_rect().size)
+	var whole: bool = is_equal_approx(view_scale, roundf(view_scale))
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if whole else CanvasItem.TEXTURE_FILTER_LINEAR
 
 
@@ -206,6 +228,7 @@ func refit_window_later() -> void:
 	for frame: int in REFIT_FRAMES:
 		await get_tree().process_frame
 	_fit_window()
+	fit_view()
 	resolution_changed.emit()
 
 

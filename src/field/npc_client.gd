@@ -77,16 +77,14 @@ func get_citizen_line(npc: Npc) -> String:
 	return ""
 
 
-## Whether an NPC is under the window pixel [param at] (the world view stretches over the whole window).
+## Whether an NPC is under the window pixel [param at] (the world view covers part of the window; ui.md 13).
 func _is_npc_under(at: Vector2) -> bool:
 	return _npc_under(at) != null
 
 
 ## The NPC under the window pixel [param at], or null (the first placed wins).
 func _npc_under(at: Vector2) -> Npc:
-	var window_size: Vector2 = field.get_tree().root.get_visible_rect().size
-	var view_size: Vector2 = field.get_viewport().get_visible_rect().size
-	return npc_at(field.get_viewport().get_canvas_transform().affine_inverse() * (at * view_size / window_size))
+	return npc_at(field.get_world_transform().affine_inverse() * at)
 
 
 ## The NPC covering world point [param point], or null (the first placed wins).
