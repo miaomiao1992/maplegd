@@ -192,6 +192,19 @@ func test_flyer_chases_near_its_target() -> void:
 	assert_snapshot("physics/mob_flyer_chase", trace)
 
 
+func test_flyer_leaves_a_foothold_it_was_placed_on() -> void:
+	# A flyer spawns on its spawn foothold; it has to take off even when its point is straight below it, where
+	# the AI gives it no input at all (mobs.md 43: flyers pass through footholds).
+	var stirge: MobMovementController = Helpers.mob_at(_space, STIRGE, 262, _on(128))
+	stirge.fly_destination = Vector2i(262, 415)
+	stirge.fly_heading = true
+	var trace: Array = Helpers.run(stirge, 100)
+	assert_null(stirge.foothold, "took off")
+	for state: Array in trace.slice(10):
+		assert_eq(state[4], 0, "no longer stands on a foothold")
+	assert_gt(stirge.y, 215.0, "sank toward the point below")
+
+
 func test_hit_knockback_slides_and_stops() -> void:
 	var snail: MobMovementController = Helpers.mob_at(_space, BLUE_SNAIL, 262, _on(128))
 	snail.path = MovePath.new()

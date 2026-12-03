@@ -312,6 +312,11 @@ func _jump_and_check() -> void:
 ## v83 flying (0x9BD799): heads for a point near the target, or for a random point above a random foothold of
 ## a randomly chosen foothold group, rising with jumps; picks the next point on arrival.
 func _think_flyer() -> void:
+	# A flyer is always airborne (mobs.md 43: flyers pass through footholds); the steering step sets its airborne
+	# flag before it steers anywhere (v83 0x9BD487, +1192 = 1). On a foothold a flyer walks instead of flying,
+	# and a point straight below it gives it no input on either axis, so it would never take off again.
+	if foothold != null:
+		_leave_foothold()
 	if fly_heading:
 		var horizontal: int = 0
 		if absi(int(fly_destination.x - x)) >= FLY_STEER_DISTANCE:
