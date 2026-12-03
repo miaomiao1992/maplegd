@@ -329,6 +329,41 @@ func test_logging_back_in_spawns_at_the_nearest_spawn_point() -> void:
 	assert_eq(int(result["spawn_portal"]), nearest.id, "the client spawns there")
 
 
+## A character whose saved map sets forcedReturn logs back in to that return map, at its default spawn: the map must
+## not be re-entered from the outside (decomp/spec/field.md, the server alone handles forcedReturn on login).
+func test_logging_back_in_follows_the_maps_forced_return() -> void:
+	var session: ClientSession = _logged_in()
+	var character_id: int = _create(session, "Boss")
+	var record: Dictionary = store.get_character(character_id)
+	var data: Dictionary = record["data"]
+	data["map_id"] = Helpers.MUSHMOM_HOUSE
+	data["spawn_portal"] = 0
+	assert_true(store.save_character(character_id, data))
+	var selected: Array[Dictionary] = _ask(session, LoginPackets.select_character(character_id))
+	var result: Dictionary = Harness.first_op(selected, Packet.SELECT_RESULT)
+	assert_eq(int(result["map_id"]), Helpers.HENESYS, "the client is sent to the return map")
+	assert_eq(int(result["spawn_portal"]), -1, "at the map's default spawn")
+	assert_eq(session.character.map_id, Helpers.HENESYS)
+	session.send_to_server(TransferPackets.enter_field(Helpers.HENESYS))
+	harness.tick()
+	Harness.take(session)
+	assert_eq(session.field.map_id, Helpers.HENESYS)
+
+
+## A saved map without a forcedReturn is where the character logs back in.
+func test_logging_back_in_keeps_an_ordinary_map() -> void:
+	var session: ClientSession = _logged_in()
+	var character_id: int = _create(session, "Camper")
+	var record: Dictionary = store.get_character(character_id)
+	var data: Dictionary = record["data"]
+	data["map_id"] = Helpers.SNAIL_GROUND
+	assert_true(store.save_character(character_id, data))
+	var selected: Array[Dictionary] = _ask(session, LoginPackets.select_character(character_id))
+	var result: Dictionary = Harness.first_op(selected, Packet.SELECT_RESULT)
+	assert_eq(int(result["map_id"]), Helpers.SNAIL_GROUND)
+	assert_eq(session.character.map_id, Helpers.SNAIL_GROUND)
+
+
 func test_disconnect_frees_the_account() -> void:
 	var session: ClientSession = _logged_in()
 	login.disconnect_client(session)

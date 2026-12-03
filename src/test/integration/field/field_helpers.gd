@@ -10,6 +10,8 @@ const HENESYS: int = 10001000
 const HENESYS_MARKET: int = 10001040
 ## Hidden Street/An Empty House: 6 spawn points of mob 9 (142 HP, 15 EXP), forced return Henesys.
 const EMPTY_HOUSE: int = 10001002
+## Someone Else's House: Mushmom's approach map (the Way to Mushmom), forced return Henesys.
+const MUSHMOM_HOUSE: int = 10001005
 ## East Entrance to Mushroom Town: a town with 6 points of mob 1 (30 HP, 1 EXP, drops 4000000
 ## every time, no mesos) and 2 seats.
 const MUSHROOM_EAST: int = 30

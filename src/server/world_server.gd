@@ -223,7 +223,8 @@ func get_user_count(channel: int) -> int:
 
 ## Moves [param session]'s character from its channel to [param target], or refuses with a reason. The character
 ## keeps everything the server holds (stats, inventory, buffs, cooldowns); it re-enters its map where it stood (the
-## field entry's chase position; the nearest spawn portal is the fallback).
+## field entry's chase position; the nearest spawn portal is the fallback), or the map's forcedReturn when it sets
+## one.
 func change_channel(session: ClientSession, target: int) -> void:
 	var from: GameServer = (
 		channels[session.channel] if session.channel >= 0 and session.channel < channels.size() else null
@@ -244,6 +245,15 @@ func change_channel(session: ClientSession, target: int) -> void:
 	# goes as the chase.
 	var spawn: PortalData = from.get_nearest_spawn_point(session)
 	var landing := Vector2i(spawn.x, spawn.y) if spawn != null else Vector2i(character.x, character.y)
+	# A map that sets forcedReturn must not be re-entered from the outside (boss approaches, the timed Subway rooms,
+	# party-quest stages), so the migration lands in that return map at its default spawn instead
+	# (decomp/spec/field.md "The server alone handles ... forcedReturn on login"; a channel change re-enters the map
+	# as on a first login).
+	var forced: int = GameServer.get_forced_return(map_id)
+	if forced != map_id:
+		map_id = forced
+		spawn = GameServer.get_default_spawn_point(map_id)
+		landing = Vector2i(spawn.x, spawn.y) if spawn != null else Vector2i.ZERO
 	# A migration isn't a disconnect: the party keeps the member online and its leader.
 	session.migrating = true
 	from.leave_game(session)

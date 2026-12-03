@@ -145,6 +145,10 @@ func enter_game(session: ClientSession, character: ServerCharacter) -> void:
 	var previous_channel: int = session.channel if session.migrating else -1
 	session.welcome_pending = not session.migrating
 	session.character = character
+	# A login in a map that sets forcedReturn starts in that return map instead, at its default spawn: the map must
+	# not be re-entered from the outside. A channel change does the same in WorldServer.change_channel.
+	if not session.migrating:
+		apply_forced_return(character)
 	session.field = null
 	session.pending_map_id = -1
 	session.channel = channel_id
@@ -176,6 +180,38 @@ func _make_character_id(character_name: String) -> int:
 	return character_id
 
 
+## The map a character standing in [param map_id] re-enters the world in: that map's forcedReturn when it sets one,
+## else [param map_id] itself. Maps that must not be re-entered from the outside (boss approaches, the timed Subway
+## rooms, party-quest stages) set it, and the server alone applies it, on login and on a channel change
+## (decomp/spec/field.md "The server alone handles ... forcedReturn on login").
+static func get_forced_return(map_id: int) -> int:
+	var info: MapInfoData = Assets.map(map_id).info if map_id > 0 and Assets.has_map(map_id) else null
+	if info == null or info.forced_return <= 0 or info.forced_return == NO_RETURN_MAP:
+		return map_id
+	return info.forced_return
+
+
+## Moves [param character] to its map's forcedReturn, at that map's default spawn, when the map sets one; returns
+## whether it moved. The server applies this where a character re-enters the world: login and channel change.
+static func apply_forced_return(character: ServerCharacter) -> bool:
+	var forced: int = get_forced_return(character.map_id)
+	if forced == character.map_id:
+		return false
+	character.map_id = forced
+	character.spawn_portal = -1
+	return true
+
+
+## Map [param map_id]'s first spawn point, where a forced return lands, or null.
+static func get_default_spawn_point(map_id: int) -> PortalData:
+	if map_id <= 0 or not Assets.has_map(map_id):
+		return null
+	for portal: PortalData in Assets.map(map_id).portals:
+		if portal.type == SPAWN_PORTAL:
+			return portal
+	return null
+
+
 ## Saves [param session]'s character to the [member store] (nothing without one): where it would log back in is its
 ## map's forcedReturn when the map sets one (at its default spawn), else the map itself at the spawn point nearest
 ## to the character.
@@ -183,13 +219,13 @@ func save_character(session: ClientSession) -> void:
 	if store == null or session.character == null or session.character.id <= 0:
 		return
 	var map_id: int = session.field.map_id if session.field != null else session.character.map_id
-	var info: MapInfoData = Assets.map_data(map_id).info if map_id > 0 and Assets.has_map(map_id) else null
 	# In its own map it comes back at the spawn point nearest to where it was; a forcedReturn map at its default.
 	if session.field != null:
 		var nearest: PortalData = get_nearest_spawn_point(session)
 		session.character.spawn_portal = nearest.id if nearest != null else -1
-	if info != null and info.forced_return > 0 and info.forced_return != PortalList.NO_MAP:
-		map_id = info.forced_return
+	var forced: int = get_forced_return(map_id)
+	if forced != map_id:
+		map_id = forced
 		session.character.spawn_portal = -1
 	if not store.save_character(session.character.id, session.character.to_data(map_id)):
 		push_error("Couldn't save character %d." % session.character.id)

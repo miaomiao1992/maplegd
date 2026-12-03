@@ -369,6 +369,9 @@ func _select(session: ClientSession, character_id: int) -> void:
 	session.account_data["last_selected"] = last_selected
 	_store.save_account(session.account_id, session.account_data)
 	var character: ServerCharacter = ServerCharacter.from_data(character_id, record["data"])
+	# A character saved in a map that must not be re-entered starts in that map's forcedReturn (decomp/spec/field.md:
+	# the server alone handles forcedReturn on login), so the client is told that map straight away.
+	GameServer.apply_forced_return(character)
 	# The result goes first: the client holds what follows (the buddy list, the mail…) for the game.
 	session.send_to_client(
 		LoginPackets.select_result(LoginCodes.SelectResult.OK, character_id, character.map_id, character.spawn_portal)

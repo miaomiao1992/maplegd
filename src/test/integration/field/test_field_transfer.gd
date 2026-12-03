@@ -185,6 +185,41 @@ func test_channel_change_lands_at_the_nearest_spawn_point() -> void:
 	assert_eq(changed, expected)
 
 
+## A map with a forcedReturn must not be re-entered from the outside, so the migration lands in that return map at
+## its default spawn (field.md: the server alone handles forcedReturn).
+func test_channel_change_from_a_forced_return_map_lands_in_the_return_map() -> void:
+	harness = Harness.new(2)
+	var session: ClientSession = harness.join("Hunter", Helpers.MUSHMOM_HOUSE)
+	var spawn: PortalData = GameServer.get_default_spawn_point(Helpers.HENESYS)
+	assert_not_null(spawn, "Henesys has a spawn point")
+	harness.send(session, ChannelPackets.change_channel(1))
+	var changed: Dictionary = Harness.first_op(harness.step(session), Packet.CHANNEL_CHANGED)
+	var expected: Dictionary = ChannelPackets.channel_changed(
+		1,
+		Helpers.HENESYS,
+		spawn.portal_name,
+		Vector2i(spawn.x, spawn.y),
+	)
+	assert_eq(changed, expected)
+	assert_eq(session.character.map_id, Helpers.HENESYS)
+	# The client enters the return map on the new channel, not the one it left.
+	Helpers.enter(harness, session, Helpers.HENESYS)
+	assert_eq(session.field.map_id, Helpers.HENESYS)
+
+
+## A map without a forcedReturn keeps the character where it stood.
+func test_channel_change_from_an_ordinary_map_keeps_the_map() -> void:
+	harness = Harness.new(2)
+	var session: ClientSession = harness.join("Stayer", Helpers.SNAIL_GROUND)
+	assert_eq(GameServer.get_forced_return(Helpers.SNAIL_GROUND), Helpers.SNAIL_GROUND, "no forcedReturn")
+	harness.send(session, ChannelPackets.change_channel(1))
+	var changed: Dictionary = Harness.first_op(harness.step(session), Packet.CHANNEL_CHANGED)
+	assert_eq(int(changed["map_id"]), Helpers.SNAIL_GROUND)
+	assert_eq(session.character.map_id, Helpers.SNAIL_GROUND)
+	Helpers.enter(harness, session, Helpers.SNAIL_GROUND)
+	assert_eq(session.field.map_id, Helpers.SNAIL_GROUND)
+
+
 func test_channel_change_refusals() -> void:
 	harness = Harness.new(2)
 	var session: ClientSession = harness.join("Stuck", Helpers.HENESYS)
