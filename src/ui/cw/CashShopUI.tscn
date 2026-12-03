@@ -3531,6 +3531,7 @@ position = Vector2(216, 120)
 script = ExtResource("12_1co31")
 
 [node name="Magnify" type="Control" parent="preview" unique_id=2123793959]
+visible = false
 clip_contents = true
 anchors_preset = 0
 offset_left = 183.0
@@ -3544,9 +3545,11 @@ layout_mode = 0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_143")
 
-[node name="Avatar" type="Node2D" parent="preview/Magnify" unique_id=619911812]
+[node name="Zoom" type="Node2D" parent="preview/Magnify" unique_id=619911813]
 texture_filter = 1
 scale = Vector2(2, 2)
+
+[node name="Avatar" type="Node2D" parent="preview/Magnify/Zoom" unique_id=619911812]
 script = ExtResource("11_bmgfy")
 
 [node name="vector_jobName" type="Control" parent="preview" unique_id=1567877565]

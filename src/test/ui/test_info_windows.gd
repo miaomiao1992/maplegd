@@ -272,6 +272,29 @@ func test_cash_shop_shows_mesos() -> void:
 	assert_eq((stage.get_node(^"context/MesosLabel") as UiText).text, "Mesos")
 
 
+## The preview's zoom magnifies the character on both axes: the avatar's own scale is its facing, so the
+## magnification rides on the parent ([method CashShopStage._show_zoom]).
+func test_cash_shop_zoom_magnifies_both_axes() -> void:
+	var stage: CashShopStage = CashShopStage.create()
+	stage.get_stats = func() -> CharacterStats:
+		return _character["stats"]
+	stage.get_inventory = func() -> Dictionary:
+		return _character["inventory"]
+	await UiFixtures.show(self, stage)
+	var preview: Control = stage.get_node(^"preview")
+	var magnify: Control = preview.get_node(^"Magnify")
+	assert_false(magnify.visible, "the zoom starts closed")
+	(preview.get_node(^"button_zoom") as BaseButton).pressed.emit()
+	await wait_process_frames(2)
+	assert_true(stage.zoomed)
+	assert_true(magnify.visible, "the zoom frame opens")
+	var copy: Avatar = magnify.get_node(^"Zoom/Avatar")
+	assert_eq(absf(copy.scale.x), 1.0, "the avatar keeps its facing scale")
+	var magnified: Vector2 = copy.get_global_transform().get_scale().abs()
+	assert_almost_eq(magnified.x, magnified.y, 0.01, "square, not stretched on one axis")
+	assert_almost_eq(magnified.x, CashShopStage.MAGNIFY_SCALE, 0.01)
+
+
 ## The wheel flips the catalog's pages (live), stopping at the ends.
 func test_cash_shop_wheel_flips_pages() -> void:
 	var stage: CashShopStage = CashShopStage.create()

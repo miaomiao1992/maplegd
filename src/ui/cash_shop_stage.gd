@@ -486,6 +486,7 @@ func _build_preview(layout: UiLayoutData) -> void:
 	var magnify_art: SpriteData = layout.get_canvas("preview/sprite:magnify/0/0")
 	var magnify := Control.new()
 	magnify.name = "Magnify"
+	magnify.visible = false
 	magnify.clip_contents = true
 	magnify.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	magnify.position = view.position
@@ -497,11 +498,15 @@ func _build_preview(layout: UiLayoutData) -> void:
 		magnify_back.texture = magnify_art.texture
 		magnify_back.position = -Vector2(magnify_art.origin) - view.position
 	magnify.add_child(magnify_back)
+	# Doubled by a parent: the avatar's own scale is its facing.
+	var zoom := Node2D.new()
+	zoom.name = "Zoom"
+	zoom.scale = Vector2(MAGNIFY_SCALE, MAGNIFY_SCALE)
+	zoom.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	magnify.add_child(zoom)
 	var copy := Avatar.new()
 	copy.name = "Avatar"
-	copy.scale = Vector2(MAGNIFY_SCALE, MAGNIFY_SCALE)
-	copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	magnify.add_child(copy)
+	zoom.add_child(copy)
 	preview.add_child(magnify)
 	preview.move_child(magnify, view.get_index() + 1)
 	var row := Control.new()
@@ -1289,7 +1294,7 @@ func _show_zoom(preview: Control) -> void:
 	if not zoomed:
 		return
 	var magnify: Control = preview.get_node(^"Magnify")
-	var copy: Avatar = magnify.get_node(^"Avatar")
+	var copy: Avatar = magnify.get_node(^"Zoom/Avatar")
 	copy.wear(get_preview_look())
 	copy.show_action(copy.stand_action, true)
 	var layout: UiLayoutData = Assets.ui_layout(UI_NAME)
@@ -1298,7 +1303,8 @@ func _show_zoom(preview: Control) -> void:
 	var head: Vector2 = Vector2(copy.get_anchor("brow")) + Vector2(
 		layout.get_vector("preview/sprite:magnify/magOffset")
 	)
-	copy.position = (magnify.size / 2.0 - head * MAGNIFY_SCALE).floor()
+	# In the zoom's own space, so the head lands in the middle of the view once the parent has doubled it.
+	copy.position = (magnify.size / 2.0 / MAGNIFY_SCALE - head).floor()
 
 
 ## buyall: the tried commodities; more than 5 → SP 6007 and the first 5; one → its Buy, more → the check-out.

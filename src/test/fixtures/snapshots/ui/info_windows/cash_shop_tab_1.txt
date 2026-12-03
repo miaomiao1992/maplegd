@@ -11,9 +11,7 @@
 951,85 83x34 texture res://assets_cw/ui/CashShopUI.png@426,2081,83x34
 1084,85 83x34 texture res://assets_cw/ui/CashShopUI.png@511,2081,83x34
 450,118 726x33 texture res://assets_cw/ui/CashShopUI.png@1,2117,726x33
-183,121 0x0 custom Avatar
 183,121 243x171 texture res://assets_cw/ui/CashShopUI.png@1158,1484,243x171
-183,121 243x171 texture res://assets_cw/ui/CashShopUI.png@491,1768,243x171
 186,124 24x22 texture_button res://assets_cw/ui/CashShopUI.png@1646,2152,24x22 enabled
 213,124 24x22 texture_button res://assets_cw/ui/CashShopUI.png@1750,2152,24x22 enabled
 471,128 0x0 text 'Packages' arial_12_bold_aa.fnt 12 #000000
