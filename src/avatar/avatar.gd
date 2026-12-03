@@ -343,9 +343,27 @@ func is_playing_once() -> bool:
 ## Returns how long the frames of [param of_action] last at [param delay_scale], in ms.
 func get_action_duration(of_action: StringName, delay_scale: float = 1.0) -> int:
 	var total: int = 0
-	for frame: AvatarFrameData in (parts[0].get_frames(of_action) if not parts.is_empty() else []):
+	for frame: AvatarFrameData in _action_frames(of_action):
 		total += _scaled_delay(frame, delay_scale)
 	return total
+
+
+## The frames that time [param of_action]: the worn body's, else the action table's ([method
+## Assets.avatar_action_table]), which holds every action whatever skin is worn (animation-and-effects.md 1, 3).
+func _action_frames(of_action: StringName) -> Array:
+	var frames: Array = parts[0].get_frames(of_action) if not parts.is_empty() else []
+	if not frames.is_empty():
+		return frames
+	var table: AvatarPartData = Assets.avatar_action_table()
+	return table.get_frames(of_action) if table != null else []
+
+
+## Frame [param index] of [param of_action] in [method _action_frames], or null when there is none.
+func _action_frame(of_action: StringName, index: int) -> AvatarFrameData:
+	var frames: Array = _action_frames(of_action)
+	if index < 0 or index >= frames.size():
+		return null
+	return frames[index] as AvatarFrameData
 
 
 ## Advances the body and face animations by [param milliseconds]; [param moving] gates climbing animations.
@@ -361,6 +379,11 @@ func _advance_body(milliseconds: float, moving: bool) -> bool:
 	if action in CLIMBING_ACTIONS and not moving:
 		return false
 	var frames: Array = _body_frames()
+	if frames.is_empty():
+		# An action with no frames at all ends right away, so a one-time action never holds the character
+		# (animation-and-effects.md 5: it ends after its last frame and the stance action takes over).
+		_end_once()
+		return false
 	if frames.size() < 2 and not _playing_once:
 		return false
 	var steps: int = get_step_count(action, frames.size())
@@ -369,9 +392,7 @@ func _advance_body(milliseconds: float, moving: bool) -> bool:
 	while not frames.is_empty() and _elapsed_ms >= _frame_delay(frames[frame_index]):
 		_elapsed_ms -= _frame_delay(frames[frame_index])
 		if _playing_once and _step == steps - 1:
-			_playing_once = false
-			_delay_scale = 1.0
-			_elapsed_ms = 0.0
+			_end_once()
 			return false
 		_step = (_step + 1) % steps
 		frame_index = get_step_frame(_step, frames.size())
@@ -379,6 +400,15 @@ func _advance_body(milliseconds: float, moving: bool) -> bool:
 		if _playing_once:
 			once_frame_reached.emit(action, frame_index)
 	return changed
+
+
+## Ends the one-time action, so move actions take over again.
+func _end_once() -> void:
+	if not _playing_once:
+		return
+	_playing_once = false
+	_delay_scale = 1.0
+	_elapsed_ms = 0.0
 
 
 ## How many frames [param of_action] steps through per cycle when it has [param frame_count] frames: back and
@@ -417,7 +447,7 @@ func _body_frames() -> Array:
 	if is_morph_shown():
 		var shown: SpriteAnimationData = _get_morph_animation()
 		return shown.frames if shown != null else []
-	return parts[0].get_frames(action) if not parts.is_empty() else []
+	return _action_frames(action)
 
 
 ## The current frame's map points (navel, neck, brow, hand…) relative to the feet, unflipped.
@@ -435,7 +465,7 @@ func _rebuild() -> void:
 	var show_face: bool = true
 	var shown_action: StringName = action
 	var shown_index: int = frame_index
-	var body_frame: AvatarFrameData = parts[0].get_frame(action, frame_index) if not parts.is_empty() else null
+	var body_frame: AvatarFrameData = _action_frame(action, frame_index)
 	_frame_move = Vector2i.ZERO
 	_frame_rotate = 0.0
 	if body_frame != null:
@@ -444,7 +474,12 @@ func _rebuild() -> void:
 		if body_frame.properties.has("action"):
 			shown_action = StringName(body_frame.get_property("action"))
 			shown_index = int(body_frame.get_property("frame", 0))
-			body_frame = parts[0].get_frame(shown_action, shown_index)
+			body_frame = _action_frame(shown_action, shown_index)
+	# Every part is placed from the body's map points (avatar.md 1), so an action the body cannot draw would leave
+	# the parts unanchored: the stance action is drawn instead.
+	if parts.is_empty() or parts[0].get_frames(shown_action).is_empty():
+		shown_action = stand_action
+		shown_index = 0
 	if body_frame != null:
 		show_face = int(body_frame.get_property("face", 1)) != 0
 	# A face accessory with "invisibleFace" hides the face (avatar.md 21).

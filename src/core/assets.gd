@@ -34,6 +34,8 @@ const FIELD_FOLDERS: Array[String] = [
 	"mob_skill/",
 ]
 const FIELD_PATHS: Array[String] = ["res://maps/", "res://mobs/", "res://npcs/"]
+## The body whose image holds the action table ([method avatar_action_table]).
+const ACTION_TABLE_BODY: int = 2000
 
 
 ## Returns the physics constants, or the built-in client defaults when none were converted.
@@ -267,6 +269,13 @@ static func get_client_name(asset_root: String) -> String:
 static func avatar_part(category: String, item_id: int) -> AvatarPartData:
 	var folder: String = category.to_lower() if not category.is_empty() else "base"
 	return _load("%s/character/%s/%08d.tres" % [root, folder, item_id]) as AvatarPartData
+
+
+## The body image every character's action table is read from (Character/00002000.img): an action's frames, delays
+## and piece list come from it whatever skin is worn (animation-and-effects.md 1, 3; only a few skins carry the
+## 2nd-job actions). Null when it isn't converted.
+static func avatar_action_table() -> AvatarPartData:
+	return avatar_part("", ACTION_TABLE_BODY)
 
 
 static func hit_effects() -> SpriteAnimationSetData:
