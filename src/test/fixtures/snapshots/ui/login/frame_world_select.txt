@@ -1,5 +1,5 @@
 "size 1366x768
 0,0 1366x768 texture res://assets_cw/ui/Login.png@1,1,1366x768
-1246,6 0x0 text 'Ver. 0.0.1' arial_11_bold_aa.fnt 11 #8b8172
+1246,6 0x0 text 'Ver. 2.1.0' arial_11_bold_aa.fnt 11 #8b8172
 168,85 198x101 texture res://assets_cw/ui/Login.png@1549,3868,198x101
 168,580 161x69 texture_button res://assets_cw/ui/Login_1.png@1692,705,161x69 enabled"
