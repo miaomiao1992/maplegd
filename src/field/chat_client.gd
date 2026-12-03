@@ -188,7 +188,9 @@ func show_balloon(character_id: int, line: String) -> void:
 					Assets.chat_balloon(remote_style),
 					line,
 					speaker,
-					Vector2i(0, -speaker.avatar.get_height()),
+					Vector2i.ZERO,
+					ChatBalloon.DEFAULT_DURATION_MS,
+					speaker.avatar,
 				),
 			)
 		return
@@ -208,7 +210,9 @@ func show_balloon(character_id: int, line: String) -> void:
 			Assets.chat_balloon(style),
 			line,
 			field.player,
-			Vector2i(0, -field.player.avatar.get_height()),
+			Vector2i.ZERO,
+			ChatBalloon.DEFAULT_DURATION_MS,
+			field.player.avatar,
 		)
 
 

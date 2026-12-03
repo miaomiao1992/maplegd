@@ -19,6 +19,9 @@ const COVERAGE_LEVELS: float = 15.0
 ## The node the balloon follows, and where the balloon's anchor is relative to it.
 var speaker: Node2D
 var anchor_offset := Vector2i.ZERO
+## A speaker's avatar, when it has one: the balloon rides on its head rather than at a fixed height, so it
+## follows the character down as it lies down and up again as it stands.
+var speaker_avatar: Avatar
 
 var _duration_ms: float = DEFAULT_DURATION_MS
 var _elapsed_ms: float = 0.0
@@ -26,7 +29,8 @@ var _sprite: Sprite2D
 
 
 ## Shows [param text] in [param style] over [param follow] at [param offset] from it (the balloon's anchor: the
-## middle of its bottom edge, where the arrow points), on [param parent]. Returns the balloon, or null when the
+## middle of its bottom edge, where the arrow points), on [param parent]. With [param avatar] the balloon keeps
+## to the top of that avatar instead, whatever height its action has it at. Returns the balloon, or null when the
 ## style can't draw it.
 static func show_over(
 	parent: Node,
@@ -35,6 +39,7 @@ static func show_over(
 	follow: Node2D,
 	offset: Vector2i,
 	duration_ms: float = DEFAULT_DURATION_MS,
+	avatar: Avatar = null,
 ) -> ChatBalloon:
 	if style == null or text.is_empty():
 		return null
@@ -44,6 +49,7 @@ static func show_over(
 	var balloon := ChatBalloon.new()
 	balloon.speaker = follow
 	balloon.anchor_offset = offset
+	balloon.speaker_avatar = avatar
 	balloon.open_on(parent, composed, duration_ms)
 	return balloon
 
@@ -174,8 +180,12 @@ func _process(delta: float) -> void:
 
 
 func _follow() -> void:
+	var offset := Vector2(anchor_offset)
+	# An avatar's height is read every frame: its action decides it, and lying down lowers it.
+	if is_instance_valid(speaker_avatar):
+		offset.y = -speaker_avatar.get_height()
 	# Global, so a balloon can sit in any layer (the field's, or the Cash Shop preview's clipped view).
-	global_position = (speaker.global_position + Vector2(anchor_offset)).round()
+	global_position = (speaker.global_position + offset).round()
 
 
 static func _right_of(part: SpriteData) -> int:
