@@ -217,6 +217,36 @@ func test_buffs_are_sent_only_on_the_first_stage() -> void:
 	assert_true(Harness.first_op(later, Packet.TEMPORARY_STAT_SET).is_empty())
 
 
+## A character reported below the map is put back on the nearest spawn point, and the one who fell is told to
+## bring the map back behind a fade; the others only see the move.
+func test_falling_below_the_map_lands_on_the_nearest_spawn_behind_a_fade() -> void:
+	var faller: ClientSession = harness.join("Faller", Helpers.HENESYS)
+	var watcher: ClientSession = harness.join("Watcher", Helpers.HENESYS)
+	harness.step(faller)
+	Harness.take(watcher)
+	var field: ServerField = faller.field
+	var element := MovePath.Element.new()
+	element.x = faller.character.x
+	element.y = field.space.bottom + ServerField.FALL_MARGIN + 100
+	var path: Array = [element.to_array()]
+	harness.send(faller, UserPackets.user_move(path))
+	harness.tick()
+	var spawn: PortalData = ServerField.find_nearest_spawn(field.data, Vector2i(element.x, element.y))
+	assert_not_null(spawn)
+	assert_eq(
+		Harness.take(faller),
+		[TransferPackets.position_teleport(spawn.x, spawn.y, true)] as Array[Dictionary],
+		"moved behind the fade",
+	)
+	assert_eq(faller.character.x, spawn.x, "and the server has it there")
+	assert_eq(faller.character.y, spawn.y)
+	assert_eq(
+		Harness.with_op(Harness.take(watcher), Packet.POSITION_TELEPORT),
+		[] as Array[Dictionary],
+		"nobody else fades",
+	)
+
+
 func test_user_move_updates_position_and_relays_the_path() -> void:
 	var first: ClientSession = harness.join("Walker", Helpers.HENESYS)
 	var second: ClientSession = harness.join("Watcher", Helpers.HENESYS)

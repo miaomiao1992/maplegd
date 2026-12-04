@@ -16,8 +16,11 @@ const TEXT_2: int = 5
 
 
 ## Moves the character to map [param map_id] (at [param portal_name], "" for the spawn point).
-static func position_teleport(x: int, y: int) -> Dictionary:
-	return { "op": Packet.POSITION_TELEPORT, "x": x, "y": y }
+## Moves the character to ([param x], [param y]) of the map it is in. With [param fade] the client brings the map
+## back behind a black fade instead of the teleport effect, which is how a fall below the map reads to the one who
+## fell.
+static func position_teleport(x: int, y: int, fade: bool = false) -> Dictionary:
+	return { "op": Packet.POSITION_TELEPORT, "x": x, "y": y, "fade": fade }
 
 
 static func field_ready() -> Dictionary:
