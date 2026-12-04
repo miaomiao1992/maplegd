@@ -45,11 +45,15 @@ var chair_id: int = 0
 ## point and stays (live CW, and GMS old and new). An RE pass could not find the motion in the client (the `dead`
 ## action has one frame at a fixed origin, nothing in the death or local-update paths moves a dead user, and the
 ## exe has no trig symbol at all; decomp/notes/followups.md "Dead ghost drift"), but it did rule out any position
-## change, so the drift is drawn here rather than moved. The circle's size, pace and direction are assumed until a
-## live capture pins them; it starts where the character died, so it never jumps as it dies.
+## change, so the drift is drawn here rather than moved.
+##
+## The circle is measured off a live CW recording (2026-12-04, the ghost tracked against its own tombstone over
+## 2.7 s): a true circle, both radii 9.9 px within 0.6 px, the two axes a quarter turn apart, counter-clockwise on
+## screen, one turn in 2.37 s. The radius is taken as 10 and the turn rounded to 2400 ms, both inside what one
+## recording can tell apart. The ghost starts at the top of the circle, so it lifts off the spot as it dies.
 const DEAD_ACTION: StringName = &"dead"
-const DEAD_DRIFT_RADIUS: float = 24.0
-const DEAD_DRIFT_MS: float = 2000.0
+const DEAD_DRIFT_RADIUS: float = 10.0
+const DEAD_DRIFT_MS: float = 2400.0
 
 ## The avatar draws through a group, so Dark Sight's alpha and the hit flash apply to the composed character.
 var _avatar_group := CanvasGroup.new()
@@ -85,8 +89,8 @@ func _drift_dead(delta: float) -> void:
 		return
 	_dead_drift_ms = maxf(_dead_drift_ms, 0.0) + delta * 1000.0
 	var turn: float = TAU * _dead_drift_ms / DEAD_DRIFT_MS
-	# Centered a radius to the left of the death point, so the ghost starts there and rises away from it.
-	_avatar_group.position = Vector2(cos(turn) - 1.0, -sin(turn)) * DEAD_DRIFT_RADIUS
+	# Centered on the death point, from the top of the circle and counter-clockwise (screen y grows downward).
+	_avatar_group.position = Vector2(-sin(turn), -cos(turn)) * DEAD_DRIFT_RADIUS
 
 
 ## Whether the character faces left (overridden by each kind).

@@ -180,12 +180,13 @@ func _process(delta: float) -> void:
 
 
 func _follow() -> void:
-	var offset := Vector2(anchor_offset)
-	# An avatar's height is read every frame: its action decides it, and lying down lowers it.
-	if is_instance_valid(speaker_avatar):
-		offset.y = -speaker_avatar.get_height()
 	# Global, so a balloon can sit in any layer (the field's, or the Cash Shop preview's clipped view).
-	global_position = (speaker.global_position + offset).round()
+	if is_instance_valid(speaker_avatar):
+		# Taken from the avatar rather than the speaker, so the balloon follows whatever moves it: its height,
+		# which the action decides and lying down lowers, and a dead ghost's drift around its death point.
+		global_position = (speaker_avatar.global_position + Vector2(0, -speaker_avatar.get_height())).round()
+		return
+	global_position = (speaker.global_position + Vector2(anchor_offset)).round()
 
 
 static func _right_of(part: SpriteData) -> int:
