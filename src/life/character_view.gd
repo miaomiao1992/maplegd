@@ -45,10 +45,20 @@ var chair_id: int = 0
 ## point (field.md "Death and revive" 1, "The ghost drifts in a circle": radius 10 px, one turn in about 2.4 s,
 ## counter-clockwise on screen, measured from a live capture rather than read in code). It is a drawing offset,
 ## not a position change, so each client animates its own dead characters and nothing is relayed. The ghost starts
-## at the top of the circle, so it lifts off the spot as it dies.
+## at the top of the circle, so it lifts off the spot as it dies. The name tag drifts along with it (live CW), so
+## only the character's own position, and the tombstone on it, stay put.
 const DEAD_ACTION: StringName = &"dead"
 const DEAD_DRIFT_RADIUS: float = 10.0
 const DEAD_DRIFT_MS: float = 2400.0
+## A character that dies is invisible while its tombstone falls, then fades in: alpha 0 for the tomb's 880 ms fall
+## (field.md "Death and revive" 1), then 0 to 1 over a second. Measured off the same 50 fps capture as the drift:
+## a free linear ramp fits best from 780 ms after death over 1,210 ms, and tying the start to the tomb's landing
+## costs almost nothing (rms 0.08 against 0.07, on an alpha scale of 1). The name tag doesn't fade with it.
+##
+## Only a character seen dying fades. One that is already dead when it comes into view draws solid, like the
+## landed, silent tombstone it gets (remote-players.md 17).
+const DEAD_FADE_DELAY_MS: float = 880.0
+const DEAD_FADE_MS: float = 1000.0
 
 ## The avatar draws through a group, so Dark Sight's alpha and the hit flash apply to the composed character.
 var _avatar_group := CanvasGroup.new()
@@ -60,6 +70,11 @@ var _effect_layer: EffectItemLayer
 var _item_effect_layers: Array[ItemEffectLayer] = []
 ## How far into its circle a dead ghost has drifted, −1 while the character is alive.
 var _dead_drift_ms: float = -1.0
+## Whether the character has been seen alive: a character that comes into view dead never fades in.
+var _seen_alive: bool = false
+## The avatar's tint without the death fade, and the fade itself; [method tint_avatar] multiplies the two.
+var _avatar_tint := Color.WHITE
+var _death_fade: float = 1.0
 ## The worn weapon's afterimage (trails and ranges), or null.
 var afterimage: AfterimageData
 ## The afterimage set the trail draws from: the weapon mastery (animation-and-effects.md 9). The player sets it from
@@ -74,18 +89,40 @@ func _process(delta: float) -> void:
 	_drift_dead(delta)
 
 
-## Drifts a dead character's ghost around the point it died on, and puts it back on its feet once it revives. Only
-## the avatar moves: the name tag, the character's effects and the tombstone keep to the character's own position.
+## Drifts a dead character's ghost and its name tag around the point it died on, fading the ghost in as it dies,
+## and puts both back on the character's feet once it revives. The character's effects and the tombstone keep to
+## its own position.
 func _drift_dead(delta: float) -> void:
 	if avatar == null or avatar.action != DEAD_ACTION:
+		_seen_alive = true
 		if _dead_drift_ms >= 0.0:
 			_dead_drift_ms = -1.0
-			_avatar_group.position = Vector2.ZERO
+			_offset_ghost(Vector2.ZERO)
+			_set_death_fade(1.0)
 		return
+	# Read before the clock starts: a character already dead on its first frame was not seen dying.
+	var dying: bool = _seen_alive
 	_dead_drift_ms = maxf(_dead_drift_ms, 0.0) + delta * 1000.0
 	var turn: float = TAU * _dead_drift_ms / DEAD_DRIFT_MS
 	# Centered on the death point, from the top of the circle and counter-clockwise (screen y grows downward).
-	_avatar_group.position = Vector2(-sin(turn), -cos(turn)) * DEAD_DRIFT_RADIUS
+	_offset_ghost(Vector2(-sin(turn), -cos(turn)) * DEAD_DRIFT_RADIUS)
+	if dying:
+		_set_death_fade(clampf((_dead_drift_ms - DEAD_FADE_DELAY_MS) / DEAD_FADE_MS, 0.0, 1.0))
+
+
+## Draws the avatar and the name tag [param drift] from the character's position.
+func _offset_ghost(drift: Vector2) -> void:
+	_avatar_group.position = drift
+	for child: Node in get_children():
+		if child is NameTag:
+			(child as NameTag).position = drift
+
+
+func _set_death_fade(fade: float) -> void:
+	if is_equal_approx(fade, _death_fade):
+		return
+	_death_fade = fade
+	tint_avatar(_avatar_tint)
 
 
 ## Whether the character faces left (overridden by each kind).
@@ -182,8 +219,9 @@ func _attach_follower(node: Node2D) -> void:
 
 ## Tints the composed avatar with [param color] (the hit flash, Dark Sight's alpha).
 func tint_avatar(color: Color) -> void:
+	_avatar_tint = color
 	# self_modulate: a CanvasGroup's modulate also reaches its children, so it would apply twice (0x80 → ¼).
-	_avatar_group.self_modulate = color
+	_avatar_group.self_modulate = Color(color.r, color.g, color.b, color.a * _death_fade)
 
 
 ## Puts [param shown] in the avatar group (once, at spawn).

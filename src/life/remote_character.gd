@@ -157,7 +157,7 @@ func reset_temporary_stats(stats: Array) -> void:
 
 
 func _refresh_temporary(entering: bool) -> void:
-	_avatar_group.self_modulate.a = DARK_SIGHT_ALPHA if temporary.has(TemporaryStats.DARK_SIGHT) else 1.0
+	tint_avatar(Color(1, 1, 1, DARK_SIGHT_ALPHA if temporary.has(TemporaryStats.DARK_SIGHT) else 1.0))
 	var morph_id: int = int(temporary[TemporaryStats.MORPH][0]) if temporary.has(TemporaryStats.MORPH) else 0
 	var shown: MorphData = Assets.morph(morph_id) if morph_id != 0 else null
 	if shown != avatar.morph:
