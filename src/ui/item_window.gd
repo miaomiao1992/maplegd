@@ -231,8 +231,9 @@ const EQUIP_EXCHANGEABLE: String = (
 	"If you equip this item, you will not be able to trade this item with other "
 	+ "players or exchange it for an Aurora Stamp.\r\nDo you really want to equip this item?"
 )
-## The palettes' use-mode cursors (UI/Cursor.img; items.md 10).
-const MYSTERY_PALETTE_CURSOR: int = 28
+## The palettes' use-mode cursors (UI/Cursor.img; items.md 10). The Premium Palette dyes like the Mystery Palette,
+## so it takes the same cursor (its own isn't pinned).
+const DYE_PALETTE_CURSOR: int = 28
 const CLEANSER_CURSOR: int = 22
 const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 203, 205, 210, 221, 237, 245]
 ## The meso drop's request gap, checked on OK.
@@ -845,7 +846,7 @@ func _is_pet_food(slot: int) -> bool:
 func start_palette_mode(slot: int, palette_id: int) -> void:
 	_palette_slot = slot
 	_palette_id = palette_id
-	GameCursor.forced_state = (MYSTERY_PALETTE_CURSOR if palette_id == Palettes.MYSTERY_PALETTE else CLEANSER_CURSOR)
+	GameCursor.forced_state = DYE_PALETTE_CURSOR if Palettes.dyes(palette_id) else CLEANSER_CURSOR
 	_show_slots()
 
 

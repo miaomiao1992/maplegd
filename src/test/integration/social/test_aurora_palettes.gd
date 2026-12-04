@@ -123,6 +123,40 @@ func test_a_mystery_palette_dyes_a_bound_dyeable_item() -> void:
 	assert_false(ann.character.inventory.has(Palettes.MYSTERY_PALETTE))
 
 
+## The Premium Palette 5782003 dyes at random like the Mystery Palette (items.md 10; SP 6196 restricts it to the
+## Starlight-badge items, the same bound `colorvar` equips).
+func test_a_premium_palette_dyes_a_bound_dyeable_item() -> void:
+	seed(2024)
+	var palette: int = Social.give(ann, Palettes.PREMIUM_PALETTE)
+	var deco: int = put_deco(HAT, { })
+	var replies: Array[Dictionary] = act(
+		CashShopRules.Action.USE_PALETTE,
+		{ "palette_slot": palette, "deco_slot": deco },
+	)
+	var result: Dictionary = Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)
+	assert_eq(int(result["palette_id"]), Palettes.PREMIUM_PALETTE)
+	assert_false((result["new"] as Dictionary).is_empty())
+	assert_eq(ann.character.inventory.tabs[DECO][deco][2][Dye.DATA_KEY], result["new"])
+	assert_false(ann.character.inventory.has(Palettes.PREMIUM_PALETTE))
+
+
+func test_a_premium_palette_refuses_an_item_without_the_badge() -> void:
+	var palette: int = Social.give(ann, Palettes.PREMIUM_PALETTE)
+	var deco: int = put_deco(PLAIN_HAT, { })
+	var replies: Array[Dictionary] = act(
+		CashShopRules.Action.USE_PALETTE,
+		{ "palette_slot": palette, "deco_slot": deco },
+	)
+	assert_eq(
+		replies,
+		[
+			CashShopPackets.cash_shop_event(CashShopRules.Event.PALETTE_FAILED, { }),
+			CharacterPackets.stat_changed({ }, true),
+		],
+	)
+	assert_true(ann.character.inventory.has(Palettes.PREMIUM_PALETTE))
+
+
 func test_a_cleanser_takes_the_dye_off() -> void:
 	seed(7)
 	var dye: Dictionary = Dye.random()
@@ -167,6 +201,15 @@ func test_palette_refusals() -> void:
 		"not cash",
 	)
 	assert_eq(Palettes.get_refusal(Palettes.PALETTE_CLEANSER, [HAT, 1, { }]), Palettes.NOT_DYED)
+	assert_eq(Palettes.get_refusal(Palettes.PREMIUM_PALETTE, [HAT, 1, { }]), "")
+	assert_eq(
+		Palettes.get_refusal(Palettes.PREMIUM_PALETTE, [PLAIN_HAT, 1, { }]),
+		Palettes.NOT_STARLIGHT,
+		"no Starlight badge",
+	)
+	assert_true(Palettes.is_palette(Palettes.PREMIUM_PALETTE))
+	assert_true(Palettes.dyes(Palettes.PREMIUM_PALETTE))
+	assert_false(Palettes.dyes(Palettes.PALETTE_CLEANSER))
 
 
 func test_a_refused_palette_is_kept() -> void:

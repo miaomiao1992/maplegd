@@ -57,8 +57,10 @@ const PALETTE_REDYE: String = (
 	"The color of this item was previously changed with a Palette item. Do you want to "
 	+ "change to a different color?"
 )
+## SP 6180 names the Mystery Palette; the Premium Palette dyes at random the same way, so its name goes in the same
+## question (TODO_DIALOG: CW's own wording for it isn't pinned).
 const PALETTE_QUESTION: String = (
-	"Would you like to use the Mystery Palette on this item?\r\nOnce used, the item's "
+	"Would you like to use the %s on this item?\r\nOnce used, the item's "
 	+ "color will be changed randomly upon use and cannnot be reverted."
 )
 const PALETTE_CHANGED: String = "[%s] %s color was changed."
@@ -300,8 +302,8 @@ func exchange_for_stamp(slot: int) -> void:
 
 
 ## The palette in Cash slot [param palette_slot] picked for Deco slot [param deco_slot] (items.md 10): refused
-## with SP 6187 / 6181; the Mystery Palette asks (SP 6184 first for a dyed item, then "[part] name" + SP 6180); the
-## Cleanser shows its window, whose OK sends.
+## with SP 6187 / 6196 / 6181; the two dye palettes ask (SP 6184 first for a dyed item, then "[part] name" +
+## SP 6180); the Cleanser shows its window, whose OK sends.
 func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 	var entry: Array = (field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(deco_slot, [])
 	var refusal: String = Palettes.get_refusal(palette_id, entry)
@@ -326,10 +328,11 @@ func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 		window.confirmed.connect(send_use)
 		hud.show_modal(window)
 		return
+	var palette: ItemData = Assets.item(palette_id)
 	var question: String = PaletteWindow.ITEM_NAME % [
 		PaletteWindow.get_part_name(item_id),
 		item.item_name if item != null else "",
-	] + "\r\n\r\n" + PALETTE_QUESTION
+	] + "\r\n\r\n" + PALETTE_QUESTION % (palette.item_name if palette != null else "")
 	var ask: Callable = func() -> void:
 		hud.ask_yes_no(question, send_use)
 	if old_dye.is_empty():

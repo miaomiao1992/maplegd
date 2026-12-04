@@ -1,8 +1,8 @@
-## Palettes (decomp/spec/items.md 10 "Palettes"): the Mystery Palette 5782002 dyes a Deco-tab item with a random
-## color the server picks ([method Dye.random]); the Palette Cleanser 5782001 takes a dye off. The item must be a cash
-## equip, not a pet equip or a ring, without noPrism, bound (no longer exchangeable for Aurora Stamps), not
-## time-limited, and for the Mystery Palette dyeable (colorvar 1); the Cleanser needs a dyed one. The palette is used
-## up and the result carries the old and new dye.
+## Palettes (decomp/spec/items.md 10 "Palettes"): the Mystery Palette 5782002 and the Premium Palette 5782003 dye a
+## Deco-tab item with a random color the server picks ([method Dye.random]); the Palette Cleanser 5782001 takes a dye
+## off. The item must be a cash equip, not a pet equip or a ring, without noPrism, bound (no longer exchangeable for
+## Aurora Stamps), not time-limited, and for the two dye palettes dyeable (colorvar 1); the Cleanser needs a dyed one.
+## The palette is used up and the result carries the old and new dye.
 class_name ServerPalettes
 extends RefCounted
 
@@ -24,7 +24,7 @@ static func use(server: GameServer, session: ClientSession, palette_slot: int, d
 		entry.append({ })
 	var data: Dictionary = entry[2]
 	var old_dye: Dictionary = Dye.of(data).duplicate()
-	var new_dye: Dictionary = Dye.random() if palette_id == Palettes.MYSTERY_PALETTE else { }
+	var new_dye: Dictionary = Dye.random() if Palettes.dyes(palette_id) else { }
 	if new_dye.is_empty():
 		data.erase(Dye.DATA_KEY)
 	else:
