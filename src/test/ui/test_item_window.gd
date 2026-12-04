@@ -131,6 +131,21 @@ func test_non_left_press_on_a_tab_ends_the_palette_mode() -> void:
 	assert_eq(GameCursor.forced_state, -1)
 
 
+## Every palette's use mode moves the window to the Deco tab, where its targets are (the project owner's choice;
+## live keeps the tab it was on).
+func test_a_palette_mode_switches_to_the_deco_tab() -> void:
+	var window: ItemWindow = await _open()
+	for palette_id: int in [Palettes.MYSTERY_PALETTE, Palettes.PREMIUM_PALETTE, Palettes.PALETTE_CLEANSER]:
+		window.select_tab(ItemData.Tab.CASH)
+		await wait_process_frames(1)
+		window.start_palette_mode(1, palette_id)
+		await wait_process_frames(1)
+		assert_eq(window.current_tab, ItemData.Tab.DECO, "palette %d shows the Deco tab" % palette_id)
+		assert_ne(GameCursor.forced_state, -1, "the palette cursor shows")
+		window.end_palette_mode()
+	assert_eq(GameCursor.forced_state, -1)
+
+
 ## Pushes a mouse wheel step through the viewport at [param at] (window
 ## coordinates of the root viewport).
 func _push_wheel(at: Vector2, down: bool) -> void:

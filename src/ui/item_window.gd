@@ -840,13 +840,17 @@ func _is_pet_food(slot: int) -> bool:
 	return not entry.is_empty() and Pets.is_food(int(entry[0]))
 
 
-## A palette's use mode (items.md 10): its cursor (Cursor.img 28 / 22) and the ineligible Deco items dimmed; the
-## inventory stays on its tab. A left click on a Deco item uses the palette on it, a tab click switches tabs, any
-## other click, a right-click or Esc ends the mode.
+## A palette's use mode (items.md 10): its cursor (Cursor.img 28 / 22) and the ineligible Deco items dimmed. A left
+## click on a Deco item uses the palette on it, a tab click switches tabs, any other click, a right-click or Esc ends
+## the mode. The window moves to the Deco tab, where the targets are, by the project owner's choice: live keeps the
+## tab it was on (items.md 10 "Use mode", M).
 func start_palette_mode(slot: int, palette_id: int) -> void:
 	_palette_slot = slot
 	_palette_id = palette_id
 	GameCursor.forced_state = DYE_PALETTE_CURSOR if Palettes.dyes(palette_id) else CLEANSER_CURSOR
+	if current_tab != ItemData.Tab.DECO and _held_slot == 0:
+		_show_tab(ItemData.Tab.DECO)
+		return
 	_show_slots()
 
 
