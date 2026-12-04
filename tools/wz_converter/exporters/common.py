@@ -130,8 +130,12 @@ def sprite_resource(context: ExportContext, document: TresDocument, image_path: 
 
 
 def animation_resource(context: ExportContext, document: TresDocument, image_path: str, node: WzNode,
-                       image_dir: str, default_delay: int = DEFAULT_DELAY_MS) -> SubResource | None:
-    """Adds a SpriteAnimationData sub-resource built from the numbered canvas children of ``node``."""
+                       image_dir: str, default_delay: int = DEFAULT_DELAY_MS,
+                       extra_properties: dict | None = None) -> SubResource | None:
+    """Adds a SpriteAnimationData sub-resource built from the numbered canvas children of ``node``.
+
+    ``extra_properties`` are merged under the node's own, for values kept on a parent node (an ItemEff effect's
+    z and action, which every one of its state animations shares)."""
     node = node.resolve()
     frames = []
     for frame in numbered_children(node):
@@ -143,7 +147,9 @@ def animation_resource(context: ExportContext, document: TresDocument, image_pat
     if not frames:
         return None
     excluded = frozenset(child.name for child in numbered_children(node))
+    properties = dict(extra_properties or {})
+    properties.update(properties_of(node, excluded))
     return document.sub(ANIMATION_SCRIPT, {
         "frames": TypedArray(document.script(SPRITE_SCRIPT), frames),
-        "properties": properties_of(node, excluded),
+        "properties": properties,
     })

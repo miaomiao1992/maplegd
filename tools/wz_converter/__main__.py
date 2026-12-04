@@ -17,8 +17,8 @@ from pathlib import Path
 from .exporters.character import (character_image_path, export_afterimage, export_avatar_layers, export_avatar_part,
                                   export_cash_weapon_links, export_hit_effects)
 from .exporters.common import ExportContext
-from .exporters.effect import (export_basic_effects, export_damage_numbers, export_effect_image, export_map_effects,
-                               export_pet_effects)
+from .exporters.effect import (export_basic_effects, export_damage_numbers, export_effect_image,
+                               export_item_effects, export_map_effects, export_pet_effects)
 from .exporters.pet import export_pet, export_pet_behavior, export_pet_equip, pet_equip_ids, pet_ids
 from .exporters.cash_shop import export_cash_shop, sold_item_ids
 from .exporters.item import equip_category, export_bullet, export_equip_item, export_item
@@ -219,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     _log(f"damage numbers -> {export_damage_numbers(context)}")
     _log(f"basic effects -> {export_basic_effects(context)}")
     _log(f"map effects -> {export_map_effects(context)}")
+    _log(f"item effects -> {export_item_effects(context)}")
     for name in EFFECT_IMAGES:
         _log(f"effect {name} -> {export_effect_image(context, name)}")
     if args.maps:

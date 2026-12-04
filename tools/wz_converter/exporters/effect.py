@@ -3,11 +3,13 @@ from __future__ import annotations
 
 from ..godot.tres import TresDocument, TypedArray
 from ..wz import NodeKind, WzNode
-from .common import SPRITE_SCRIPT, ExportContext, animation_resource, sprite_resource
+from .common import (SPRITE_SCRIPT, ExportContext, animation_resource, numbered_children, properties_of,
+                     sprite_resource)
 
 DAMAGE_NUMBER_SCRIPT = "res://core/damage_number_data.gd"
 ANIMATION_SET_SCRIPT = "res://core/sprite_animation_set_data.gd"
 BASIC_EFFECTS_IMAGE = "Effect/BasicEff.img"
+ITEM_EFFECTS_IMAGE = "Effect/ItemEff.img"
 # Effect frames without a "delay" last 120 ms, as map objects (CW's effect loader, animation-and-effects.md 18z).
 EFFECT_DELAY_MS = 120
 # Digit sets the client loads for damage numbers (StringPool 969-976): "0" sets draw the digits after the first,
@@ -78,6 +80,34 @@ def export_effect_image(context: ExportContext, name: str) -> str | None:
         return None
     document.properties["animations"] = animations
     return context.write(document, f"effect/{name.lower()}.tres")
+
+
+def export_item_effects(context: ExportContext) -> str | None:
+    """Converts ``Effect/ItemEff.img/<id>/effect`` (avatar.md 33a: the effect a worn item draws on the character,
+    picked by the character's state) into ``assets/effect/item_effect.tres``, keyed ``"<item id>/<state>"``
+    ("default", "prone", "ladder", "rope", "backDefault", ...). The effect node's own values (``z``, ``fixed``,
+    ``action``, ``actionExceptRotation``) ride on each of its state animations, since each is drawn on its own;
+    None when the client has no such image."""
+    if not context.wz.has_image(ITEM_EFFECTS_IMAGE):
+        return None
+    document = TresDocument(ANIMATION_SET_SCRIPT, "SpriteAnimationSetData")
+    animations = {}
+    for entry in context.wz.image(ITEM_EFFECTS_IMAGE):
+        effect = entry.resolve().child("effect")
+        if effect is None:
+            continue
+        effect = effect.resolve()
+        states = [child for child in effect if numbered_children(child.resolve())]
+        shared = properties_of(effect, frozenset(child.name for child in states))
+        for state in states:
+            animation = animation_resource(context, document, ITEM_EFFECTS_IMAGE, state.resolve(),
+                                           "effect/item_effect", EFFECT_DELAY_MS, shared)
+            if animation is not None:
+                animations[f"{entry.name}/{state.name}"] = animation
+    if not animations:
+        return None
+    document.properties["animations"] = animations
+    return context.write(document, "effect/item_effect.tres")
 
 
 def export_map_effects(context: ExportContext) -> str | None:
