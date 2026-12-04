@@ -97,10 +97,7 @@ func test_the_stamps_open_the_stamp_shop() -> void:
 
 func test_other_use_items_only_free_the_client() -> void:
 	var slot: int = Social.give(ann, Social.RED_POTION)
-	assert_eq(
-		act(CashShopRules.Action.USE_STAMP_ITEM, { "slot": slot }),
-		[CharacterPackets.stat_changed({ }, true)],
-	)
+	assert_eq(act(CashShopRules.Action.USE_STAMP_ITEM, { "slot": slot }), [CharacterPackets.stat_changed({ }, true)])
 
 
 func test_a_mystery_palette_dyes_a_bound_dyeable_item() -> void:
@@ -111,11 +108,7 @@ func test_a_mystery_palette_dyes_a_bound_dyeable_item() -> void:
 		CashShopRules.Action.USE_PALETTE,
 		{ "palette_slot": palette, "deco_slot": deco },
 	)
-	var result: Dictionary = Social.event(
-		replies,
-		Packet.CASH_SHOP_EVENT,
-		CashShopRules.Event.PALETTE_RESULT,
-	)
+	var result: Dictionary = Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)
 	assert_eq(int(result["item_id"]), HAT)
 	assert_eq(result["old"], { })
 	assert_false((result["new"] as Dictionary).is_empty())
@@ -166,11 +159,7 @@ func test_a_cleanser_takes_the_dye_off() -> void:
 		CashShopRules.Action.USE_PALETTE,
 		{ "palette_slot": cleanser, "deco_slot": deco },
 	)
-	var result: Dictionary = Social.event(
-		replies,
-		Packet.CASH_SHOP_EVENT,
-		CashShopRules.Event.PALETTE_RESULT,
-	)
+	var result: Dictionary = Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)
 	assert_eq(result["old"], dye)
 	assert_eq(result["new"], { })
 	assert_false((ann.character.inventory.tabs[DECO][deco][2] as Dictionary).has(Dye.DATA_KEY))
@@ -190,21 +179,13 @@ func test_palette_refusals() -> void:
 		label,
 		"time-limited",
 	)
-	assert_eq(
-		Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [PLAIN_HAT, 1, { }]),
-		label,
-		"not dyeable",
-	)
-	assert_eq(
-		Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [Social.SWORD, 1, { }]),
-		label,
-		"not cash",
-	)
+	assert_eq(Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [PLAIN_HAT, 1, { }]), label, "not dyeable")
+	assert_eq(Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [Social.SWORD, 1, { }]), label, "not cash")
 	assert_eq(Palettes.get_refusal(Palettes.PALETTE_CLEANSER, [HAT, 1, { }]), Palettes.NOT_DYED)
 	assert_eq(Palettes.get_refusal(Palettes.PREMIUM_PALETTE, [HAT, 1, { }]), "")
 	assert_eq(
 		Palettes.get_refusal(Palettes.PREMIUM_PALETTE, [PLAIN_HAT, 1, { }]),
-		Palettes.NOT_STARLIGHT,
+		Palettes.NOT_DECORATION,
 		"no Starlight badge",
 	)
 	assert_true(Palettes.is_palette(Palettes.PREMIUM_PALETTE))

@@ -7,22 +7,26 @@ extends RefCounted
 const MYSTERY_PALETTE: int = 5782002
 ## CW renamed 5782003 "Coloring Prism Pro" → "Premium Palette" in the 2026-11-18 build and gave `colorvar 1` to 139
 ## more cash equips with it (decomp/notes/builds/2026-11-18/data_items.md). Live it is a choose-your-color prism
-## (its description and `UI/ColoringPrism.img/ColoringPrism`); the clone dyes at random like the Mystery Palette and
-## restricts it to the Starlight (Aurora) badge items SP 6196 names, since the picking window isn't built.
+## (its description and `UI/ColoringPrism.img/ColoringPrism`, palette type 3); the clone dyes at random like the
+## Mystery Palette until that window is built.
 const PREMIUM_PALETTE: int = 5782003
 const PALETTE_CLEANSER: int = 5782001
 const RING_FAMILY: int = 111
-## SP 6187 / 6196 / 6181: the refusals by palette.
+## The refusals, by palette, from the client's own StringTable (`String/StringTable.img`, frozen CW v2.1.0): the
+## Mystery Palette's SID_GAMEMSG_COLORING_PRISM_CANT_USE, the Premium Palette's ..._ALL_CANT_USE (which names
+## decoration items, not the Starlight badge: that string belongs to the Coloring Prism 5782000) and the
+## Cleanser's SP 6181. The client's own wording calls both of the latter "Palette Pro".
 const NOT_LABEL: String = "The Mystery Palette can only be used on untradable Label items."
-const NOT_STARLIGHT: String = (
-	"The Premium Palette can only be used on untradable items marked with a Starlight badge icon."
+const NOT_DECORATION: String = (
+	"You can only use a Palette Pro can on untradable decoration items. They cannot be used on temporary items, "
+	+ "Rings, Pet Equipment, or items that cannot use palettes."
 )
 const NOT_DYED: String = (
 	"The Palette Cleanser can be used only on items that have had their colors change with a Palette."
 )
 const REFUSALS: Dictionary[int, String] = {
 	MYSTERY_PALETTE: NOT_LABEL,
-	PREMIUM_PALETTE: NOT_STARLIGHT,
+	PREMIUM_PALETTE: NOT_DECORATION,
 	PALETTE_CLEANSER: NOT_DYED,
 }
 
@@ -51,8 +55,7 @@ static func get_refusal(palette_id: int, entry: Array) -> String:
 		or bool(data.get(Crates.EXCHANGEABLE_KEY, false)) or int(data.get(CashShopRules.EXPIRE_KEY, 0)) > 0
 	):
 		return refusal
-	# A bound `colorvar` item is what carries the Starlight (Aurora) badge, so both dye palettes want one
-	# (ui-drawing.md "Icon badges"; every CW `colorvar` is 1).
+	# Only a `colorvar` item can be dyed at all ("items that cannot use palettes"); every CW `colorvar` is 1.
 	if dyes(palette_id) and int(item.info.get("colorvar", 0)) != 1:
 		return refusal
 	if palette_id == PALETTE_CLEANSER and Dye.of(data).is_empty():
