@@ -314,6 +314,11 @@ static func basic_effects() -> SpriteAnimationSetData:
 	return _load("%s/effect/basic_effects.tres" % root) as SpriteAnimationSetData
 
 
+## The worn items' own effects (Effect/ItemEff.img; avatar.md 33a), keyed "<item id>/<state>" ([ItemEffects]).
+static func item_effects() -> SpriteAnimationSetData:
+	return _load("%s/effect/item_effect.tres" % root) as SpriteAnimationSetData
+
+
 ## A whole converted Effect image by name (e.g. "Tomb": its "fall" and "land").
 static func effect(effect_name: String) -> SpriteAnimationSetData:
 	return _load("%s/effect/%s.tres" % [root, effect_name.to_lower()]) as SpriteAnimationSetData

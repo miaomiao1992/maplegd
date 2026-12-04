@@ -47,6 +47,8 @@ var _chair_layers: Array[Node] = []
 ## The effect item (501xxxx) shown on the character (0 for none) and its layer.
 var effect_item_id: int = 0
 var _effect_layer: EffectItemLayer
+## The worn items' own effects ([ItemEffectLayer]), one per worn item that has one.
+var _item_effect_layers: Array[ItemEffectLayer] = []
 ## The worn weapon's afterimage (trails and ranges), or null.
 var afterimage: AfterimageData
 ## The afterimage set the trail draws from: the weapon mastery (animation-and-effects.md 9). The player sets it from
@@ -160,6 +162,43 @@ func _add_avatar(shown: Avatar) -> void:
 	_avatar_group.name = &"AvatarGroup"
 	add_child(_avatar_group)
 	_avatar_group.add_child(avatar)
+	# The worn items' effects follow the look and the Effects Settings, both of which it reports.
+	avatar.look_changed.connect(show_item_effects)
+
+
+## Rebuilds the worn items' own effect layers (avatar.md 33a; [ItemEffectLayer]): one per worn item that has an
+## Effect/ItemEff.img effect, in the order worn. Each layer picks its state and its place by the character's
+## action on its own, so only a look or Effects Settings change comes through here.
+func show_item_effects() -> void:
+	for layer: ItemEffectLayer in _item_effect_layers:
+		layer.queue_free()
+	_item_effect_layers.clear()
+	var effects: SpriteAnimationSetData = Assets.item_effects()
+	if effects == null or avatar == null:
+		return
+	for item_id: int in avatar.get_item_effect_ids():
+		if ItemEffects.get_state(effects, item_id, avatar.action).is_empty():
+			continue
+		var layer := ItemEffectLayer.new()
+		layer.name = StringName("ItemEffect%d" % item_id)
+		layer.item_id = item_id
+		layer.effects = effects
+		layer.avatar = avatar
+		layer.place_by_z = func(relative: int) -> void:
+			_place_item_effect(layer, relative)
+		add_child(layer)
+		_item_effect_layers.append(layer)
+
+
+## Puts item effect [param layer] among the character's layers for its state's [param relative] z: behind the
+## avatar below 0, else in front of it (an ItemEff z stays within the character's own layers, −3 to 2 live, so it
+## never reaches the field's life layer the way an owned effect's does).
+func _place_item_effect(layer: ItemEffectLayer, relative: int) -> void:
+	# The index the avatar group has without the layer, which is where move_child counts from.
+	var group: int = _avatar_group.get_index()
+	if layer.get_index() < group:
+		group -= 1
+	move_child(layer, group if relative < 0 else group + 1)
 
 
 ## The chair's layers ("effect", "effect2"): behind (z −1) or in front, at the feet or (pos 1) the head, flipped with

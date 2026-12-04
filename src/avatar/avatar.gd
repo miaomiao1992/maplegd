@@ -14,6 +14,10 @@ extends Node2D
 ## A one-time action (an attack) reached [param index] of [param once_action] (0 when it starts).
 signal once_frame_reached(once_action: StringName, index: int)
 
+## The worn parts or the Effects Settings changed, so the layers drawn beside the avatar (the worn items' own
+## effects, [ItemEffects]) need rebuilding.
+signal look_changed
+
 ## Move-action to body-action names. Standing and walking take the weapon's own ([method set_parts]).
 const ACTION_NAMES: Dictionary = {
 	MoveAction.WALK: &"walk1",
@@ -125,8 +129,9 @@ var _weapon_skin: AvatarPartData
 ## The type code of the weapon under [member _weapon_skin] (0 without a weapon).
 var _skinned_weapon_type: int = 0
 ## The character's Effects Settings ([EffectOptions] bits; avatar.md 33a): what they turn off isn't drawn. Of the
-## listed effects only a cash weapon's effect pieces are drawn at all (no ItemEff effects, info/effect trails or
-## weapon particles yet), so the Special Effects, Hat and Cape flags are carried and hide nothing.
+## listed effects a cash weapon's effect pieces and the worn items' own effects ([ItemEffects]) are drawn, so the
+## Special Effects flag is the only one carried without hiding anything (no live weapon has a particle effect);
+## the info/effect trails aren't drawn yet.
 var effect_options: int = EffectOptions.ALL_ON
 ## True while a one-time action (an attack) plays; move actions don't replace it until it ends.
 var _playing_once: bool = false
@@ -247,6 +252,19 @@ func set_parts(new_parts: Array[AvatarPartData], new_layers: AvatarLayerData) ->
 			stand_action = _body_action("stand%d" % int(part.info.get("stand", 1)), stand_action)
 			walk_action = _body_action("walk%d" % int(part.info.get("walk", 1)), walk_action)
 	_rebuild()
+	look_changed.emit()
+
+
+## The worn items whose own effects ([ItemEffects]) are drawn beside the avatar, in the order worn. Never-drawn items
+## count: the earring 1032024 has no sprite at all, only its effect. Under a cash weapon (170xxxx) the skin's id is
+## the one used, not the weapon's (avatar.md 33a).
+func get_item_effect_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for part: AvatarPartData in parts:
+		if _weapon_skin != null and part != _weapon_skin and _is_weapon(part):
+			continue
+		ids.append(part.id)
+	return ids
 
 
 ## Takes the character's Effects Settings [param options] ([EffectOptions] bits) and redraws when they changed.
@@ -254,6 +272,7 @@ func set_effect_options(options: int) -> void:
 	if options != effect_options:
 		effect_options = options
 		_rebuild()
+		look_changed.emit()
 
 
 ## Draws [param new_morph] instead of the parts (null to show the character again), fading in when [param fade].
