@@ -170,13 +170,19 @@ static func _enter(server: GameServer, session: ClientSession) -> void:
 	)
 
 
-## Back to the map the character came from (its spawn point).
+## Back to the map the character came from, at the spawn point nearest to where it stood when it left (the project
+## owner's choice; the map's own first spawn point would drop it across the map).
 static func _leave(server: GameServer, session: ClientSession) -> void:
 	if not session.in_cash_shop:
 		return
 	session.in_cash_shop = false
 	server.save_character(session)
-	server.set_field(session, session.character.map_id)
+	var character: ServerCharacter = session.character
+	var map: MapData = Assets.map(character.map_id)
+	var nearest: PortalData = (
+		ServerField.find_nearest_spawn(map, Vector2i(character.x, character.y)) if map != null else null
+	)
+	server.set_field(session, character.map_id, "", nearest.id if nearest != null else -1)
 
 
 ## One unit of commodity [param sn] (spec 5): on sale, affordable and the locker not full; the points are taken and

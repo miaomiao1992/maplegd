@@ -117,12 +117,33 @@ func test_leaving_sends_the_character_back_to_its_map() -> void:
 	enter()
 	var replies: Array[Dictionary] = act(CashShopRules.Action.LEAVE)
 	assert_false(shopper.in_cash_shop)
-	assert_eq(replies, [TransferPackets.set_field(Harness.HENESYS)])
+	var spawn: PortalData = ServerField.find_nearest_spawn(
+		Assets.map(Harness.HENESYS),
+		Vector2i(shopper.character.x, shopper.character.y),
+	)
+	assert_not_null(spawn, "Henesys has spawn points")
+	assert_eq(replies, [TransferPackets.set_field(Harness.HENESYS, "", spawn.id)])
 	assert_eq(act(CashShopRules.Action.LEAVE), [] as Array[Dictionary], "only from inside")
 	# Back in the map, no welcome line: that is a login's.
 	shopper.send_to_server(TransferPackets.enter_field(Harness.HENESYS))
 	harness.tick()
 	assert_eq(Harness.with_op(Harness.take(shopper), Packet.CHAT_LINE), [] as Array[Dictionary], "no welcome line")
+
+
+## The way back lands on the spawn point nearest to where the character stood, not the map's first one.
+func test_leaving_lands_on_the_nearest_spawn_point() -> void:
+	var spawns: Array[PortalData] = []
+	for portal: PortalData in Assets.map(Harness.HENESYS).portals:
+		if portal.type == PortalList.Type.SPAWN:
+			spawns.append(portal)
+	assert_gt(spawns.size(), 1, "precondition: Henesys has more than one spawn point")
+	var far: PortalData = spawns[-1]
+	shopper.character.x = far.x + 5
+	shopper.character.y = far.y
+	enter()
+	var reply: Dictionary = act(CashShopRules.Action.LEAVE)[0]
+	assert_eq(int(reply["portal_id"]), far.id, "the one it stood by")
+	assert_ne(far.id, spawns[0].id, "and not the map's first")
 
 
 func test_points_never_go_negative() -> void:

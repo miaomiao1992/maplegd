@@ -1887,30 +1887,38 @@ func handle_user_move(session: ClientSession, message: Dictionary) -> void:
 	_rescue_fall(session)
 
 
-## A character reported past the map's bottom (field.md "Portals and map transfer" 12): the position teleport to the
-## nearest spawn point (the clone's choice), again at most every [constant FALL_RESEND_MS] while it stays down (a
-## teleport the client's lockout refused).
+## A character reported past the map's bottom (field.md "Portals and map transfer" 12): to the nearest spawn point
+## (the clone's choice), again at most every [constant FALL_RESEND_MS] while it stays down (a move the client's
+## lockout refused). The one who fell sees the map come back behind a fade rather than a teleport (the project
+## owner's choice over the spec's teleport, which is unverified); the others only see the move.
 func _rescue_fall(session: ClientSession) -> void:
 	var character: ServerCharacter = session.character
 	if space == null or character.y <= space.bottom + FALL_MARGIN:
 		return
 	if _server.now_ms < int(_fall_sent_ms.get(session, -FALL_RESEND_MS)) + FALL_RESEND_MS:
 		return
-	var nearest: PortalData = null
-	var best: float = INF
-	for portal: PortalData in data.portals:
-		if portal.type != PortalList.Type.SPAWN:
-			continue
-		var distance: float = Vector2(portal.x - character.x, portal.y - character.y).length()
-		if distance < best:
-			best = distance
-			nearest = portal
+	var nearest: PortalData = find_nearest_spawn(data, Vector2i(character.x, character.y))
 	if nearest == null:
 		return
 	_fall_sent_ms[session] = _server.now_ms
 	character.x = nearest.x
 	character.y = nearest.y
-	session.send_to_client(TransferPackets.position_teleport(nearest.x, nearest.y))
+	session.send_to_client(TransferPackets.position_teleport(nearest.x, nearest.y, true))
+
+
+## The spawn point of [param map] nearest to [param at], or null when the map has none. The fall rescue and the way
+## back from the Cash Shop both land on it.
+static func find_nearest_spawn(map: MapData, at: Vector2i) -> PortalData:
+	var nearest: PortalData = null
+	var best: float = INF
+	for portal: PortalData in map.portals:
+		if portal.type != PortalList.Type.SPAWN:
+			continue
+		var distance: float = Vector2(portal.x - at.x, portal.y - at.y).length()
+		if distance < best:
+			best = distance
+			nearest = portal
+	return nearest
 
 
 ## Sends [param message] to everyone in the map but [param session].
