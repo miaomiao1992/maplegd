@@ -41,16 +41,11 @@ const CURSE_SKILL: int = 124
 var avatar: Avatar
 ## The chair the character sits on (0 for none).
 var chair_id: int = 0
-## A dead character's ghost drifts in a circle around the point where it died, while the tombstone falls on that
-## point and stays (live CW, and GMS old and new). An RE pass could not find the motion in the client (the `dead`
-## action has one frame at a fixed origin, nothing in the death or local-update paths moves a dead user, and the
-## exe has no trig symbol at all; decomp/notes/followups.md "Dead ghost drift"), but it did rule out any position
-## change, so the drift is drawn here rather than moved.
-##
-## The circle is measured off a live CW recording (2026-12-04, the ghost tracked against its own tombstone over
-## 2.7 s): a true circle, both radii 9.9 px within 0.6 px, the two axes a quarter turn apart, counter-clockwise on
-## screen, one turn in 2.37 s. The radius is taken as 10 and the turn rounded to 2400 ms, both inside what one
-## recording can tell apart. The ghost starts at the top of the circle, so it lifts off the spot as it dies.
+## A dead character's ghost drifts in a circle around the point where it died, while the tombstone stays on that
+## point (field.md "Death and revive" 1, "The ghost drifts in a circle": radius 10 px, one turn in about 2.4 s,
+## counter-clockwise on screen, measured from a live capture rather than read in code). It is a drawing offset,
+## not a position change, so each client animates its own dead characters and nothing is relayed. The ghost starts
+## at the top of the circle, so it lifts off the spot as it dies.
 const DEAD_ACTION: StringName = &"dead"
 const DEAD_DRIFT_RADIUS: float = 10.0
 const DEAD_DRIFT_MS: float = 2400.0
