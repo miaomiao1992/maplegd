@@ -156,8 +156,13 @@ def export_skill(context: ExportContext, skill_id: int) -> str | None:
     actions = []
     action_node = entry.child("action")
     if action_node is not None:
-        actions = [str(child.resolve().value) for child in numbered_children(action_node.resolve())
-                   if child.resolve().kind is NodeKind.STRING]
+        resolved_action = action_node.resolve()
+        if resolved_action.kind is NodeKind.STRING:
+            # A scalar action is the one action the skill always uses (Steal's "swingO2"), not a list to pick from.
+            actions = [str(resolved_action.value)]
+        else:
+            actions = [str(child.resolve().value) for child in numbered_children(resolved_action)
+                       if child.resolve().kind is NodeKind.STRING]
     common = entry.child("common")
     info = entry.child("info")
     req = entry.child("req")
@@ -177,6 +182,8 @@ def export_skill(context: ExportContext, skill_id: int) -> str | None:
         "actions": TypedArray("String", actions),
         "levels": TypedArray("Dictionary", levels),
         "effect": _first(_animations(context, document, image_path, entry.child("effect"), image_dir)),
+        # The skill's second effect, drawn at its own z (map-rendering.md 192: 4201002's is z -1, behind the body).
+        "effect0": _first(_animations(context, document, image_path, entry.child("effect0"), image_dir)),
         # Played when the skill's stat is set again (Final Attack's CTS 101 proc: skills.md 41).
         "effect1": _first(_animations(context, document, image_path, entry.child("effect1"), image_dir)),
         # Played once on each party member a party buff or Heal reached (buffs.md: user effect type 4).

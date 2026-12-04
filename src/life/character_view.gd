@@ -393,6 +393,16 @@ func play_skill_effect(shown: SpriteAnimationData, mirrored: bool) -> OneShotEff
 	return effect
 
 
+## Plays what a cast of [param skill] shows. The cast fills two independent effect slots in one pass, slot 1 from
+## the skill's "effect" and slot 2 from its "effect0" (skills.md 51): nothing picks between them, both start in the
+## same frame and then run their own frames, and a skill without an "effect0" just leaves slot 2 empty. Both are
+## mirrored with the caster's facing and take their z from their own node, so Steal's effect0 (z -1) draws behind
+## the body while its effect draws in front (skills.md 52).
+func play_skill_cast_effect(skill: SkillData, mirrored: bool) -> void:
+	play_skill_effect(skill.effect, mirrored)
+	play_skill_effect(skill.effect0, mirrored)
+
+
 ## Plays [param shown] as an effect owned by the character (map-rendering.md 13b): at the character's z + the
 ## effect node's own "z", else [param default_z]. Below 0 it draws behind the avatar; below the name tag's 2 between
 ## them; from 2 up it leaves the character for its life layer, sorted at the character's key + z (so +3 skill

@@ -89,6 +89,9 @@ const MAX_WEAPON_KEYS: int = 19
 @export var levels: Array[Dictionary] = []
 ## Played on the character when the skill is used.
 @export var effect: SpriteAnimationData
+## The "effect0" node: a second effect of the cast, drawn at its own "z" (map-rendering.md 192: Steal's is z -1,
+## so it draws behind the body). When it plays beside "effect" isn't settled.
+@export var effect0: SpriteAnimationData
 ## The "effect1" node: what a Final Attack proc (its CTS 101 set) plays (skills.md 41).
 @export var effect1: SpriteAnimationData
 ## The "affected" node: played once on each party member a party buff or Heal reaches (buffs.md, user effect 4).

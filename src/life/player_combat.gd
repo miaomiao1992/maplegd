@@ -413,7 +413,7 @@ func try_skill(skill_id: int, now_ms: int, mobs: Array[Mob]) -> void:
 		# Each Final Attack cast clears CTS 101; the server sets it again for the next proc (skills.md 42).
 		if skill.is_final_attack():
 			_player.stats.temporary.reset_stat(TemporaryStats.FINAL_ATTACK, skill_id)
-		_player.play_skill_effect(skill.effect, not facing_left)
+		_player.play_skill_cast_effect(skill, not facing_left)
 		if not legacy:
 			_check_same_spot(skill, skill_level)
 		# The old magic path counts from the end of the action at its base speed (0x14292F930, level 0, so no
@@ -472,7 +472,7 @@ func _try_buff(skill_id: int, now_ms: int) -> void:
 		action = LADDER_BUFF_ACTION if _player.controller.ladder_rope.is_ladder else ROPE_BUFF_ACTION
 	if action != &"":
 		_player.avatar.play_once(action, facing_left, get_override_factor())
-	_player.play_skill_effect(skill.effect, not facing_left)
+	_player.play_skill_cast_effect(skill, not facing_left)
 	pay(hp_cost, mp_cost)
 	var at: Vector2i = _player.controller.get_position()
 	_check_same_spot(skill, skill_level)
@@ -509,7 +509,7 @@ func _try_heal(now_ms: int, mobs: Array[Mob]) -> void:
 	if swing == null:
 		return
 	pay(0, skill.get_value(skill_level, "mpCon"))
-	_player.play_skill_effect(skill.effect, not facing_left)
+	_player.play_skill_cast_effect(skill, not facing_left)
 	_play_swing(swing, now_ms)
 	var at: Vector2i = _player.controller.get_position()
 	_player.send_request(

@@ -187,7 +187,7 @@ func play_attack(message: Dictionary, mobs_by_id: Dictionary, now_ms: int) -> vo
 	var hit_sound: String = ""
 	if skill != null:
 		play_skill_use_sound(skill_id, skill_level, position)
-		play_skill_effect(skill.effect, not left)
+		play_skill_cast_effect(skill, not left)
 		hit_sound = get_skill_hit_sound(skill_id)
 	var ball: SpriteAnimationData = _get_ball(message, skill, skill_level)
 	for shot: Array in message.get("shots", []):
@@ -226,7 +226,7 @@ func play_skill_use(skill_id: int, skill_level: int) -> void:
 		return
 	if not skill.actions.is_empty():
 		avatar.play_once(StringName(skill.actions[0]), is_facing_left())
-	play_skill_effect(skill.effect, not is_facing_left())
+	play_skill_cast_effect(skill, not is_facing_left())
 	play_skill_use_sound(skill_id, skill_level, position)
 
 

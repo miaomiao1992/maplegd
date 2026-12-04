@@ -443,8 +443,8 @@ func _on_user_effect(message: Dictionary) -> void:
 		field.player.play_affected(int(message["skill_id"]))
 	if int(message["type"]) == UserEffectPackets.SKILL_USE and field.player != null:
 		var skill: SkillData = Assets.skill(int(message["skill_id"]))
-		if skill != null and skill.effect != null:
-			field.player.play_skill_effect(skill.effect, not field.player.is_facing_left())
+		if skill != null:
+			field.player.play_skill_cast_effect(skill, not field.player.is_facing_left())
 	if int(message["type"]) == UserEffectPackets.PORTAL_SOUND:
 		Sfx.play(field, "Game/Portal")
 	if int(message["type"]) == UserEffectPackets.QUEST_CLEAR and field.player != null:
