@@ -41,6 +41,13 @@ const CURSE_SKILL: int = 124
 var avatar: Avatar
 ## The chair the character sits on (0 for none).
 var chair_id: int = 0
+## A dead character's ghost drifts in a circle around the point where it died, while the tombstone falls on that
+## point and stays (live CW, and GMS old and new). The motion is in no spec, so the circle's size, its pace and
+## its direction are assumed; the drift starts where the character died, so it never jumps as it dies.
+const DEAD_ACTION: StringName = &"dead"
+const DEAD_DRIFT_RADIUS: float = 24.0
+const DEAD_DRIFT_MS: float = 2000.0
+
 ## The avatar draws through a group, so Dark Sight's alpha and the hit flash apply to the composed character.
 var _avatar_group := CanvasGroup.new()
 var _chair_layers: Array[Node] = []
@@ -49,6 +56,8 @@ var effect_item_id: int = 0
 var _effect_layer: EffectItemLayer
 ## The worn items' own effects ([ItemEffectLayer]), one per worn item that has one.
 var _item_effect_layers: Array[ItemEffectLayer] = []
+## How far into its circle a dead ghost has drifted, −1 while the character is alive.
+var _dead_drift_ms: float = -1.0
 ## The worn weapon's afterimage (trails and ranges), or null.
 var afterimage: AfterimageData
 ## The afterimage set the trail draws from: the weapon mastery (animation-and-effects.md 9). The player sets it from
@@ -56,6 +65,25 @@ var afterimage: AfterimageData
 var afterimage_set: int = 0
 ## The swing sound waiting for its afterimage ("" when none).
 var _swing_sfx: String = ""
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	_drift_dead(delta)
+
+
+## Drifts a dead character's ghost around the point it died on, and puts it back on its feet once it revives. Only
+## the avatar moves: the name tag, the character's effects and the tombstone keep to the character's own position.
+func _drift_dead(delta: float) -> void:
+	if avatar == null or avatar.action != DEAD_ACTION:
+		if _dead_drift_ms >= 0.0:
+			_dead_drift_ms = -1.0
+			_avatar_group.position = Vector2.ZERO
+		return
+	_dead_drift_ms = maxf(_dead_drift_ms, 0.0) + delta * 1000.0
+	var turn: float = TAU * _dead_drift_ms / DEAD_DRIFT_MS
+	# Centered a radius to the left of the death point, so the ghost starts there and rises away from it.
+	_avatar_group.position = Vector2(cos(turn) - 1.0, -sin(turn)) * DEAD_DRIFT_RADIUS
 
 
 ## Whether the character faces left (overridden by each kind).
