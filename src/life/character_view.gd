@@ -42,8 +42,11 @@ var avatar: Avatar
 ## The chair the character sits on (0 for none).
 var chair_id: int = 0
 ## A dead character's ghost drifts in a circle around the point where it died, while the tombstone falls on that
-## point and stays (live CW, and GMS old and new). The motion is in no spec, so the circle's size, its pace and
-## its direction are assumed; the drift starts where the character died, so it never jumps as it dies.
+## point and stays (live CW, and GMS old and new). An RE pass could not find the motion in the client (the `dead`
+## action has one frame at a fixed origin, nothing in the death or local-update paths moves a dead user, and the
+## exe has no trig symbol at all; decomp/notes/followups.md "Dead ghost drift"), but it did rule out any position
+## change, so the drift is drawn here rather than moved. The circle's size, pace and direction are assumed until a
+## live capture pins them; it starts where the character died, so it never jumps as it dies.
 const DEAD_ACTION: StringName = &"dead"
 const DEAD_DRIFT_RADIUS: float = 24.0
 const DEAD_DRIFT_MS: float = 2000.0
