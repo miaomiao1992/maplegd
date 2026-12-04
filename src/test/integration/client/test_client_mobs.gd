@@ -1,7 +1,8 @@
 ## The client Field's mobs on a CW mob map (the Empty House, 4 of mob 9): what the server spawns
 ## shows in field.mobs, the client controls the mobs the server gives it and sends their moves,
 ## its attack's HP indicator reaches the mob's gauge, a kill keeps the mob listed for its death
-## animation and then removes it, and the respawn comes back.
+## animation and then removes it, the respawn comes back, and a killed mob still dies while new
+## hits keep arriving.
 extends "res://test/fixtures/cw_test.gd"
 
 const ClientFixture := preload("res://test/integration/client/client_helpers.gd")
@@ -174,3 +175,36 @@ func test_name_tag_appears_only_with_the_first_indicator() -> void:
 	client.connection.send(World.melee(1, 10))
 	client.step(3)
 	assert_eq(name_tags(target).size(), 1, "built once")
+
+
+## A hit waiting to land, due at [param due_ms].
+static func queued_hit(due_ms: int, damage: int) -> Mob.QueuedHit:
+	var hit := Mob.QueuedHit.new()
+	hit.due_ms = due_ms
+	hit.damage = damage
+	return hit
+
+
+## mobs.md 27: the death waits for the hits that were in flight when the kill arrived, and no longer.
+## Hits queued after the kill are wasted (the server ignores damage on a dead mob), so an attacker fast
+## enough to queue a new hit before the queue drains cannot hold a killed mob up.
+func test_a_killed_mob_dies_while_new_hits_keep_arriving() -> void:
+	await client.start("Hero", World.EMPTY_HOUSE)
+	var field: Field = client.field
+	var server: ServerField = World.server_field(client)
+	var bob: ClientSession = client.join_other("Bob", World.EMPTY_HOUSE)
+	client.step(2)
+	var victim: Mob = World.find_mob(field, 1)
+	victim.queue(queued_hit(field.time_ms + 300, 10))
+	World.kill(client, bob, server.mobs[1])
+	client.step()
+	assert_false(victim.is_dead(), "the hit in flight still has to land")
+	var died: bool = false
+	for tick: int in 40:
+		# Each tick queues another hit due later than the last: the queue never empties on its own.
+		victim.queue(queued_hit(field.time_ms + 300, 10))
+		client.step()
+		if victim.is_dead():
+			died = true
+			break
+	assert_true(died, "the mob dies with the hit that was in flight")

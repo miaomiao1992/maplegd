@@ -506,8 +506,12 @@ func reveal() -> void:
 
 
 ## Queues [param hit] to land at its [member QueuedHit.due_ms] (CMob damage list, 0x66B05E): the character's own, or
-## another player's ([member QueuedHit.remote]).
+## another player's ([member QueuedHit.remote]). A hit queued after the server killed the mob is dropped: damage on a
+## dead mob is wasted (mobs.md 27 and "Server decides"), and only the hits in flight at the kill hold the death back,
+## so a fast attacker's later hits can't keep a killed mob standing.
 func queue(hit: QueuedHit) -> void:
+	if _killed or _dead:
+		return
 	_hits.append(hit)
 
 
