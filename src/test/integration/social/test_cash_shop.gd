@@ -23,6 +23,8 @@ const WORLD_PACKAGE_RECORD: int = 510013
 ## A package with a 720-hour cooldown kept in QuestEx 510005.
 const COOLDOWN_SN: int = 170000012
 const CRATE: int = 5222000
+## The plain crate's pieces are swapped every two weeks, so the draws are held to one list.
+const CRATE_DATE: String = "2026-10-21"
 const CASH: int = ItemData.Tab.CASH
 const DECO: int = ItemData.Tab.DECO
 
@@ -43,6 +45,8 @@ func after_each() -> void:
 	CashShopData.get_catalog().commodities[PACKAGE_SN]["OnSale"] = 0
 	# The crate draws use the global generator.
 	randomize()
+	# Back to the newest crate lists, the default a server starts with.
+	Crates.set_date("")
 
 
 func act(action: int, extra: Dictionary = { }) -> Array[Dictionary]:
@@ -362,8 +366,13 @@ func test_expired_locker_records_are_deleted_but_pets_stay() -> void:
 
 
 func test_crate_lists_and_picks() -> void:
+	Crates.set_date(CRATE_DATE)
 	var lists: Dictionary = ServerCashShop.get_crate_lists()
-	assert_eq(lists.keys(), [5222000, 5222001, 5222100, 5222002], "the Halloween crate too")
+	assert_eq(
+		lists.keys(),
+		[5222000, 5222001, 5222002, 5222003, 5222100],
+		"the plain, Founder's, Halloween, Black Friday and Aurora crates",
+	)
 	assert_eq((lists[CRATE]["male"] as Array).size(), 50)
 	assert_true(Crates.is_crate(CRATE))
 	assert_false(Crates.is_crate(WEATHER_ID))
@@ -377,8 +386,29 @@ func test_crate_lists_and_picks() -> void:
 	assert_snapshot("social/crate_picks_seed_99", picks)
 
 
+## The plain crate is restocked every two weeks and every list is kept, so a server can be held to a date; with
+## none, each crate is stocked with its newest list. The crates that never rotate ignore the date.
+func test_the_crates_are_stocked_for_a_date() -> void:
+	var dates: Array[String] = ["2026-10-21", "2026-11-04", "2026-11-18", "2026-12-02"]
+	var first: Array[int] = []
+	for date: String in dates:
+		Crates.set_date(date)
+		first.append(int((Crates.get_crates()[CRATE] as Array)[0]["item_id"]))
+		assert_eq((Crates.get_crates()[Crates.AURORA_CRATE] as Array).size(), 26, "the Aurora crate never rotates")
+	assert_eq(first.size(), first.duplicate().size(), "a list for every date")
+	for item_id: int in first:
+		assert_eq(first.count(item_id), 1, "each date has its own list")
+	Crates.set_date("2026-10-28")
+	assert_eq(int((Crates.get_crates()[CRATE] as Array)[0]["item_id"]), first[0], "the list on sale that day")
+	Crates.set_date("2020-01-01")
+	assert_eq(int((Crates.get_crates()[CRATE] as Array)[0]["item_id"]), first[0], "before them all, the oldest")
+	Crates.set_date("")
+	assert_eq(int((Crates.get_crates()[CRATE] as Array)[0]["item_id"]), first[-1], "no date, the newest")
+
+
 func test_the_lowest_rate_items_are_the_advanced_tier() -> void:
 	# The crate's lowest rate is 1.0.
+	Crates.set_date(CRATE_DATE)
 	var entries: Array = Crates.get_crates()[CRATE]
 	var counts: Dictionary = { 0: 0, 1: 0 }
 	var random := RandomNumberGenerator.new()
