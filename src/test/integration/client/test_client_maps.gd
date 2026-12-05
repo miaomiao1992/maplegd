@@ -303,4 +303,3 @@ func test_the_map_viewer_teleports_to_the_clicked_spot() -> void:
 	await wait_process_frames(2)
 	assert_almost_eq(client.field.player.position.x, float(spot.x), 2.0, "at the clicked spot")
 	MapGraph._shared.erase(Assets.root)
-

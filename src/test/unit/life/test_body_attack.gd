@@ -57,11 +57,7 @@ func test_character_area_standing_and_prone() -> void:
 ## The area sweeps from the previous shown position; a morph's frame box replaces the body.
 func test_character_area_sweep_and_morph() -> void:
 	var stand_right: int = MoveAction.make(MoveAction.STAND, false)
-	var swept: Rect2i = BodyAttack.get_character_area(
-		stand_right,
-		Vector2i(100, 200),
-		Vector2i(60, 190),
-	)
+	var swept: Rect2i = BodyAttack.get_character_area(stand_right, Vector2i(100, 200), Vector2i(60, 190))
 	assert_eq(swept, Rect2i(38, 125, 84, 75))
 	var morph := Rect2i(-10, -40, 30, 40)
 	assert_eq(
@@ -73,31 +69,16 @@ func test_character_area_sweep_and_morph() -> void:
 ## A mob's frame bounds shrink by 25 / 30 / 25 / 10, never past its center.
 func test_mob_area_insets() -> void:
 	var bounds := Rect2i(-30, -60, 60, 60)
-	assert_eq(
-		BodyAttack.get_mob_area(bounds, true, Vector2i.ZERO, Vector2i.ZERO),
-		Rect2i(-5, -31, 10, 21),
-	)
+	assert_eq(BodyAttack.get_mob_area(bounds, true, Vector2i.ZERO, Vector2i.ZERO), Rect2i(-5, -31, 10, 21))
 	var small := Rect2i(-10, -20, 20, 20)
-	assert_eq(
-		BodyAttack.get_mob_area(small, true, Vector2i.ZERO, Vector2i.ZERO),
-		Rect2i(-1, -11, 2, 2),
-	)
+	assert_eq(BodyAttack.get_mob_area(small, true, Vector2i.ZERO, Vector2i.ZERO), Rect2i(-1, -11, 2, 2))
 
 
 func test_mob_part_area_mirrors_and_sweeps() -> void:
 	var part := Rect2i(-40, -20, 10, 20)
-	assert_eq(
-		BodyAttack.get_mob_part_area(part, true, Vector2i(5, 5), Vector2i(5, 5)),
-		Rect2i(-35, -15, 10, 20),
-	)
-	assert_eq(
-		BodyAttack.get_mob_part_area(part, false, Vector2i.ZERO, Vector2i.ZERO),
-		Rect2i(30, -20, 10, 20),
-	)
-	assert_eq(
-		BodyAttack.get_mob_part_area(part, true, Vector2i(20, 0), Vector2i.ZERO),
-		Rect2i(-40, -20, 30, 20),
-	)
+	assert_eq(BodyAttack.get_mob_part_area(part, true, Vector2i(5, 5), Vector2i(5, 5)), Rect2i(-35, -15, 10, 20))
+	assert_eq(BodyAttack.get_mob_part_area(part, false, Vector2i.ZERO, Vector2i.ZERO), Rect2i(30, -20, 10, 20))
+	assert_eq(BodyAttack.get_mob_part_area(part, true, Vector2i(20, 0), Vector2i.ZERO), Rect2i(-40, -20, 30, 20))
 
 
 func test_frame_parts_until_gap() -> void:
@@ -109,10 +90,7 @@ func test_frame_parts_until_gap() -> void:
 			"3": { "lt": Vector2i(0, 0), "rb": Vector2i(5, 5) },
 		},
 	}
-	assert_eq(
-		BodyAttack.get_frame_parts(frame),
-		[Rect2i(-10, -20, 20, 20), Rect2i()] as Array[Rect2i],
-	)
+	assert_eq(BodyAttack.get_frame_parts(frame), [Rect2i(-10, -20, 20, 20), Rect2i()] as Array[Rect2i])
 	assert_eq(BodyAttack.get_frame_parts(SpriteData.new()), [] as Array[Rect2i])
 
 
@@ -125,18 +103,9 @@ func test_touching_edges_dont_count() -> void:
 func test_knockback_direction() -> void:
 	var zero := Vector2i.ZERO
 	assert_eq(BodyAttack.get_knockback(zero, zero, zero, zero), Vector2(270, -270))
-	assert_eq(
-		BodyAttack.get_knockback(zero, zero, Vector2i(-5, 0), zero),
-		Vector2(-270, -270),
-	)
-	assert_eq(
-		BodyAttack.get_knockback(Vector2i(5, 0), zero, zero, zero),
-		Vector2(-270, -270),
-	)
-	assert_eq(
-		BodyAttack.get_knockback(Vector2i(-5, 0), zero, zero, zero),
-		Vector2(270, -270),
-	)
+	assert_eq(BodyAttack.get_knockback(zero, zero, Vector2i(-5, 0), zero), Vector2(-270, -270))
+	assert_eq(BodyAttack.get_knockback(Vector2i(5, 0), zero, zero, zero), Vector2(-270, -270))
+	assert_eq(BodyAttack.get_knockback(Vector2i(-5, 0), zero, zero, zero), Vector2(270, -270))
 
 
 ## CW knocks back while climbing up too (v83 gave none; recording touch_climbing_cw).

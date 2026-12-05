@@ -36,18 +36,26 @@ const DIE_ACTION: int = 9
 const PHASE_TRIAL_TICKS: int = 40
 ## Mob generators, given fixed seeds before the recorded ones are applied so that generators a recording
 ## leaves out (e.g. the flyer ones in older recordings) draw the same values on every run.
-const MOB_GENERATORS: PackedStringArray = ["random", "wander_random", "area_random", "chase_x_random",
-		"chase_y_random", "foothold_random", "offset_random", "height_random"]
+const MOB_GENERATORS: PackedStringArray = [
+	"random",
+	"wander_random",
+	"area_random",
+	"chase_x_random",
+	"chase_y_random",
+	"foothold_random",
+	"offset_random",
+	"height_random",
+]
 
 var _report: PackedStringArray = []
 ## Ticks before which a down-jump was pressed (two ticks before its take-off; v83).
-var _down_jump_presses: Dictionary = {}
+var _down_jump_presses: Dictionary = { }
 ## Touches that dealt damage, by tick number: the knockback impulse queued at the end of the tick (Vector2,
 ## zero for none).
-var _knockbacks: Dictionary = {}
+var _knockbacks: Dictionary = { }
 ## Extra body rects of each template's frames by their bounds, for recordings without them (null when frames
 ## with the same bounds differ), by template id.
-var _frame_parts: Dictionary = {}
+var _frame_parts: Dictionary = { }
 ## Touches that only the extra body rects made.
 var _part_touches: int = 0
 
@@ -112,10 +120,10 @@ func _run() -> void:
 ## Whether a touch hits is decided by the server's stats, so misses are taken from the recording. Returns the
 ## knockback queued per tick and reports touches that differ from the client's.
 func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
-	var knockbacks: Dictionary = {}
+	var knockbacks: Dictionary = { }
 	if not ticks[0].has("hit_timer"):
 		return knockbacks
-	var templates: Dictionary = recording.get("mob_templates", {})
+	var templates: Dictionary = recording.get("mob_templates", { })
 	var body_attack := BodyAttack.new()
 	body_attack.timer_ms = int(ticks[0]["hit_timer"])
 	var touches: int = 0
@@ -123,8 +131,11 @@ func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
 	for index: int in range(1, ticks.size()):
 		var before: Dictionary = ticks[index - 1]
 		var target: Dictionary = ticks[index]
-		var recorded_touch: bool = absi(int(target["hit_timer"])) == BodyAttack.INVULNERABLE_MS \
-				- BodyAttack.TIMER_STEP_MS and absi(int(before["hit_timer"])) != BodyAttack.INVULNERABLE_MS
+		var recorded_touch: bool = (
+			absi(int(target["hit_timer"])) == BodyAttack.INVULNERABLE_MS \
+					- BodyAttack.TIMER_STEP_MS
+			and absi(int(before["hit_timer"])) != BodyAttack.INVULNERABLE_MS
+		)
 		if absi(int(target["hit_timer"])) == BodyAttack.INVULNERABLE_MS:
 			# A mob attack landed after this tick's touch test (they are processed after the character); its
 			# landing is checked with the attacks, here it only knocks back like the client.
@@ -134,14 +145,14 @@ func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
 				knockbacks[int(target["tick"])] = Vector2(target["impact"][1], target["impact"][2]) \
 						if target["impact"][0] != 0 else Vector2.ZERO
 			continue
-		if int(target["tick"]) != int(before["tick"]) + 1 or before.get("mobs", {}).is_empty():
+		if int(target["tick"]) != int(before["tick"]) + 1 or before.get("mobs", { }).is_empty():
 			# The geometry the client tested is missing: follow the client.
 			body_attack.timer_ms = int(target["hit_timer"])
 			if recorded_touch:
 				knockbacks[int(target["tick"])] = Vector2(target["impact"][1], target["impact"][2]) \
 						if target["impact"][0] != 0 else Vector2.ZERO
 			continue
-		var touched: Dictionary = {}
+		var touched: Dictionary = { }
 		if body_attack.is_vulnerable() and MoveAction.get_action(int(before["move_action"])) != MoveAction.DEAD:
 			touched = _touched_mob(before, templates)
 		if not touched.is_empty():
@@ -150,34 +161,42 @@ func _find_mob_touches(ticks: Array, recording: Dictionary) -> Dictionary:
 			body_attack.start_invulnerability(hit)
 			var shown := Vector2i(before["shown_position"][0], before["shown_position"][1])
 			var shown_previous := Vector2i(before["shown_previous"][0], before["shown_previous"][1])
-			var knockback: Vector2 = BodyAttack.get_knockback(shown, shown_previous,
-					Vector2i(touched["shown"][0], touched["shown"][1]),
-					Vector2i(touched["shown_previous"][0], touched["shown_previous"][1]))
+			var knockback: Vector2 = BodyAttack.get_knockback(
+				shown,
+				shown_previous,
+				Vector2i(touched["shown"][0], touched["shown"][1]),
+				Vector2i(touched["shown_previous"][0], touched["shown_previous"][1]),
+			)
 			if hit:
 				knockbacks[int(target["tick"])] = knockback
 		if touched.is_empty() == recorded_touch:
 			mismatches += 1
 			if mismatches <= 10:
-				_report.append("mob touch differs at tick %d: client %s, godot %s" % [target["tick"], recorded_touch,
-						not touched.is_empty()])
+				_report.append(
+					"mob touch differs at tick %d: client %s, godot %s"
+					% [target["tick"], recorded_touch, not touched.is_empty()]
+				)
 			# Follow the client from here, so one difference doesn't derail the movement replay.
 			knockbacks.erase(int(target["tick"]))
 			body_attack.timer_ms = 0
 			if recorded_touch:
-				body_attack.timer_ms = int(target["hit_timer"]) + BodyAttack.TIMER_STEP_MS * signi(int(target["hit_timer"]))
+				body_attack.timer_ms = int(target["hit_timer"]) + BodyAttack.TIMER_STEP_MS * signi(
+					int(target["hit_timer"])
+				)
 				if int(target["hit_timer"]) > 0:
 					knockbacks[int(target["tick"])] = Vector2(target["impact"][1], target["impact"][2]) \
 							if target["impact"][0] != 0 else Vector2.ZERO
 		body_attack.update()
-	_report.append("mob touches: %d (%d differ from the client, %d by extra body rects)" % [touches, mismatches,
-			_part_touches])
+	_report.append(
+		"mob touches: %d (%d differ from the client, %d by extra body rects)" % [touches, mismatches, _part_touches]
+	)
 	return knockbacks
 
 
 ## Whether a recorded mob faced left (CMob +0x3B4): recorded directly, or during an attack the facing of its
 ## latest attack, otherwise the facing of its drawn movement.
 static func _mob_facing_left(mob: Dictionary) -> bool:
-	var body: Dictionary = mob.get("body", {})
+	var body: Dictionary = mob.get("body", { })
 	if body.has("facing_left"):
 		return int(body["facing_left"]) != 0
 	if int(body.get("action", -1)) >= MobAttacks.ATTACK_ACTION:
@@ -190,10 +209,12 @@ static func _mob_facing_left(mob: Dictionary) -> bool:
 
 ## Returns the recorded body of the first mob the character in [param state] touches, or an empty dictionary.
 func _touched_mob(state: Dictionary, templates: Dictionary) -> Dictionary:
-	var area: Rect2i = BodyAttack.get_character_area(int(state["move_action"]),
-			Vector2i(state["shown_position"][0], state["shown_position"][1]),
-			Vector2i(state["shown_previous"][0], state["shown_previous"][1]))
-	var mobs: Dictionary = state.get("mobs", {})
+	var area: Rect2i = BodyAttack.get_character_area(
+		int(state["move_action"]),
+		Vector2i(state["shown_position"][0], state["shown_position"][1]),
+		Vector2i(state["shown_previous"][0], state["shown_previous"][1]),
+	)
+	var mobs: Dictionary = state.get("mobs", { })
 	for key: String in mobs:
 		var mob: Variant = mobs[key]
 		if mob == null or not mob.has("body"):
@@ -207,14 +228,24 @@ func _touched_mob(state: Dictionary, templates: Dictionary) -> Dictionary:
 		var shown_previous := Vector2i(body["shown_previous"][0], body["shown_previous"][1])
 		var body_rect := Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1])
 		for part: Rect2i in _recorded_parts(body, data, body_rect):
-			if part.has_area() and BodyAttack.touches(area,
-					BodyAttack.get_mob_part_area(part, _mob_facing_left(mob), shown, shown_previous)):
+			if (
+				part.has_area()
+				and BodyAttack.touches(
+					area,
+					BodyAttack.get_mob_part_area(part, _mob_facing_left(mob), shown, shown_previous),
+				)
+			):
 				_part_touches += 1
 				return body
-		if body_rect.has_area() and BodyAttack.touches(area,
-				BodyAttack.get_mob_area(body_rect, _mob_facing_left(mob), shown, shown_previous)):
+		if (
+			body_rect.has_area()
+			and BodyAttack.touches(
+				area,
+				BodyAttack.get_mob_area(body_rect, _mob_facing_left(mob), shown, shown_previous),
+			)
+		):
 			return body
-	return {}
+	return { }
 
 
 ## Returns a recorded mob's extra body rects (facing left): recorded ones (CMob +0x42C), or else those of the
@@ -226,7 +257,7 @@ func _recorded_parts(body: Dictionary, data: MobData, body_rect: Rect2i) -> Arra
 			parts.append(Rect2i(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]))
 		return parts
 	if not _frame_parts.has(data.id):
-		var by_bounds: Dictionary = {}
+		var by_bounds: Dictionary = { }
 		for action: StringName in data.animations:
 			for frame: SpriteData in (data.animations[action] as SpriteAnimationData).frames:
 				if not frame.properties.has("lt") or not frame.properties.has("rb"):
@@ -252,8 +283,14 @@ func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: in
 	controller.attributes = _shoe_of(first)
 	var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
 	var on_foothold: Foothold = below[0] if first["foothold"] != 0 else null
-	controller.place(roundi(first["x"]), roundi(first["y"]), first["vx"], first["vy"], first["move_action"],
-			on_foothold)
+	controller.place(
+		roundi(first["x"]),
+		roundi(first["y"]),
+		first["vx"],
+		first["vy"],
+		first["move_action"],
+		on_foothold,
+	)
 	controller.x = first["x"]
 	controller.y = first["y"]
 	if on_foothold != null:
@@ -263,7 +300,7 @@ func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: in
 	controller.move_action = first["move_action"]
 	controller.move_path_elapsed_ms = move_path_phase_ms
 
-	var states: Dictionary = {int(first["tick"]): _state_of(controller)}
+	var states: Dictionary = { int(first["tick"]): _state_of(controller) }
 	var compared: int = 0
 	var first_divergence: int = -1
 	var worst := Vector4.ZERO
@@ -276,13 +313,15 @@ func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: in
 		var target: Dictionary = ticks[index]
 		controller.attributes = _shoe_of(previous)
 		# Leaving the ground upwards is a jump, unless it was a down-jump or a knockback queued the tick before.
-		var jumped: bool = _left_ground_upwards(previous, target) and not _down_jump_presses.has(int(target["tick"]) - 1) \
+		var jumped: bool = (
+			_left_ground_upwards(previous, target) and not _down_jump_presses.has(int(target["tick"]) - 1)
+		) \
 				and not _knockbacks.has(int(target["tick"]) - 1)
 		var tick: int = int(target["tick"])
 		# Ticks the recorder missed hide when an input changed or the jump happened: try every timing and keep
 		# the one that reproduces the client's state.
 		var best: PlayerMovementController = null
-		var best_states: Dictionary = {}
+		var best_states: Dictionary = { }
 		var plans: Array = _plans(previous, target, tick - int(previous["tick"]), jumped)
 		for plan: Array in plans:
 			var trial: PlayerMovementController = _clone(space, controller)
@@ -308,26 +347,44 @@ func _replay_movement(space: PhysicalSpace, ticks: Array, move_path_phase_ms: in
 		if ours["move_action"] != int(target["move_action"]):
 			action_mismatches += 1
 			if action_mismatches <= 10:
-				lines.append("move action differs at tick %d: client %d, godot %d (input %d/%d, foothold %s)" % [
-						tick, target["move_action"], ours["move_action"], target["input_x"], target["input_y"],
-						target["foothold"] != 0])
+				lines.append(
+					"move action differs at tick %d: client %d, godot %d (input %d/%d, foothold %s)"
+					% [
+						tick,
+						target["move_action"],
+						ours["move_action"],
+						target["input_x"],
+						target["input_y"],
+						target["foothold"] != 0,
+					]
+				)
 		compared += 1
 		if first_divergence < 0 and not _matches(ours, target):
 			first_divergence = tick
-			lines.append("first divergence at tick %d (%d ticks in), input %d/%d%s" % [tick,
-					tick - int(first["tick"]), target["input_x"], target["input_y"], " + jump" if jumped else ""])
-			lines.append("  client: pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [target["x"],
-					target["y"], target["vx"], target["vy"], target["foothold"] != 0, target["ladder"] != 0])
-			lines.append("  godot:  pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s" % [ours["x"],
-					ours["y"], ours["vx"], ours["vy"], ours["on_foothold"], ours["on_ladder"]])
+			lines.append(
+				"first divergence at tick %d (%d ticks in), input %d/%d%s"
+				% [tick, tick - int(first["tick"]), target["input_x"], target["input_y"], " + jump" if jumped else ""]
+			)
+			lines.append(
+				"  client: pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s"
+				% [target["x"], target["y"], target["vx"], target["vy"], target["foothold"] != 0, target["ladder"] != 0]
+			)
+			lines.append(
+				"  godot:  pos (%.6f, %.6f) v (%.6f, %.6f) foothold %s ladder %s"
+				% [ours["x"], ours["y"], ours["vx"], ours["vy"], ours["on_foothold"], ours["on_ladder"]]
+			)
 		previous = target
-	lines.append("compared %d ticks (%d with an ambiguous input or jump timing, resolved by search)" % [compared, ambiguous_gaps])
+	lines.append(
+		"compared %d ticks (%d with an ambiguous input or jump timing, resolved by search)" % [compared, ambiguous_gaps]
+	)
 	if resyncs > 0:
 		lines.append("resynced to the client after %d gaps hiding events" % resyncs)
-	lines.append("max |dx| %.9f |dy| %.9f |dvx| %.9f |dvy| %.9f; move-action mismatches %d"
-			% [worst.x, worst.y, worst.z, worst.w, action_mismatches])
+	lines.append(
+		"max |dx| %.9f |dy| %.9f |dvx| %.9f |dvy| %.9f; move-action mismatches %d"
+		% [worst.x, worst.y, worst.z, worst.w, action_mismatches]
+	)
 	lines.append("movement: %s" % ("IDENTICAL" if first_divergence < 0 else "DIVERGED"))
-	return {"states": states, "divergence": first_divergence, "lines": lines}
+	return { "states": states, "divergence": first_divergence, "lines": lines }
 
 
 ## Replays the camera over the recorded frames. Each frame is computed from the client's easing state of the
@@ -373,19 +430,23 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 			continue
 		if not free_started:
 			free_started = true
-			(free_running.get(&"easing") as LooseEasing).set_state(
-					previous_loose[0], previous_loose[1], int(previous_loose[2]))
+			(
+				free_running.get(&"easing") as LooseEasing
+			).set_state(previous_loose[0], previous_loose[1], int(previous_loose[2]))
 		var state: Dictionary = states[tick]
 		var blend: float = (int(frame["update_time"]) - int(frame["time"])) / float(TICK_MS)
 		var drawn := Vector2i(
-				MovementController.round_half_up((state["previous_x"] - state["x"]) * blend + state["x"]),
-				MovementController.round_half_up((state["previous_y"] - state["y"]) * blend + state["y"]))
+			MovementController.round_half_up((state["previous_x"] - state["x"]) * blend + state["x"]),
+			MovementController.round_half_up((state["previous_y"] - state["y"]) * blend + state["y"]),
+		)
 		var easing: LooseEasing = synced.get(&"easing")
 		easing.set_state(previous_loose[0], previous_loose[1], int(previous_loose[2]))
 		var center: Vector2i = synced.call(&"update", drawn, int(frame["time"]))
 		var origin: Vector2i = synced.get(&"eased_origin")
-		worst_state_error = maxf(worst_state_error, maxf(absf(easing.get(&"_x") - loose[0]),
-				absf(easing.get(&"_y") - loose[1])))
+		worst_state_error = maxf(
+			worst_state_error,
+			maxf(absf(easing.get(&"_x") - loose[0]), absf(easing.get(&"_y") - loose[1])),
+		)
 		var client_origin := Vector2i(frame["origin"][0], frame["origin"][1])
 		var client_center := Vector2i(frame["center"][0], frame["center"][1])
 		compared += 1
@@ -401,10 +462,13 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 	_report.append("view rect (godot) %s" % synced.get(&"view_rect"))
 	if not first_mismatch.is_empty():
 		_report.append(first_mismatch)
-	_report.append("compared %d frames; mismatches %d; largest easing-state difference %.9f" % [compared,
-			mismatches, worst_state_error])
-	_report.append("free-running from the first frame (sensitive to frames the recorder missed): %d mismatches"
-			% free_mismatches)
+	_report.append(
+		"compared %d frames; mismatches %d; largest easing-state difference %.9f"
+		% [compared, mismatches, worst_state_error]
+	)
+	_report.append(
+		"free-running from the first frame (sensitive to frames the recorder missed): %d mismatches" % free_mismatches
+	)
 	_report.append("camera: %s" % ("IDENTICAL" if mismatches == 0 else "DIVERGED"))
 
 
@@ -412,7 +476,7 @@ func _replay_camera(space: PhysicalSpace, map: MapData, ticks: Array, frames: Ar
 ## before: a down-jump leaves the ground on the second tick after the press. A take-off on a movement-path
 ## snap tick has the hop speed rounded to whole px/s.
 func _find_down_jump_presses(ticks: Array) -> Dictionary:
-	var presses: Dictionary = {}
+	var presses: Dictionary = { }
 	var constants: PhysicsConstants = Assets.physics_constants()
 	var hop: float = -constants.jump_speed * MovementController.DOWN_JUMP_FACTOR + constants.gravity_acc * TICK_MS / 1000.0
 	var snapped_hop: int = MovementController.round_half_up(hop)
@@ -428,7 +492,7 @@ func _find_down_jump_presses(ticks: Array) -> Dictionary:
 ## Replays every recorded mob from its first recorded state (position, decision state and v83 generator
 ## states) and compares positions, speeds, directions, decision timers and generator states every tick.
 func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, player_states: Dictionary) -> void:
-	var templates: Dictionary = recording.get("mob_templates", {})
+	var templates: Dictionary = recording.get("mob_templates", { })
 	if templates.is_empty() and ticks[0].has("mobs"):
 		for key: String in ticks[0]["mobs"]:
 			templates[key] = int(recording.get("mob_template", 0))
@@ -445,22 +509,29 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 			continue
 		var start: int = -1
 		for index: int in ticks.size():
-			if ticks[index].get("mobs", {}).get(key) != null:
+			if ticks[index].get("mobs", { }).get(key) != null:
 				start = index
 				break
 		if start < 0:
 			continue
 		if not _runs_ai_here(ticks, key, start):
-			_report.append("mob %s (%d): never ran its AI in this client (controlled elsewhere); skipped" % [key,
-					templates[key]])
+			_report.append(
+				"mob %s (%d): never ran its AI in this client (controlled elsewhere); skipped" % [key, templates[key]]
+			)
 			continue
 		var first: Dictionary = ticks[start]["mobs"][key]
 		var controller := _new_mob_controller(space)
 		controller.setup(int(first["ability"]), int(first["home_group"]), mob_data.create_movement_attributes())
 		controller.ai_elapsed_ms = 0
 		var below: Array = space.find_foothold_below(roundi(first["x"]), roundi(first["y"]) - 1)
-		controller.place(roundi(first["x"]), roundi(first["y"]), first["vx"], first["vy"], first["move_action"],
-				below[0] if first["foothold"] != 0 else null)
+		controller.place(
+			roundi(first["x"]),
+			roundi(first["y"]),
+			first["vx"],
+			first["vy"],
+			first["move_action"],
+			below[0] if first["foothold"] != 0 else null,
+		)
 		controller.x = first["x"]
 		controller.y = first["y"]
 		if controller.foothold != null:
@@ -472,8 +543,10 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 		controller.direction = first["direction"]
 		controller.decision_ticks = first["decision_ticks"]
 		controller.chase_ms = first["chase_ms"]
-		var generators: Dictionary = first.get("randoms", {"random": first["random"],
-				"wander_random": first["wander_random"]})
+		var generators: Dictionary = first.get(
+			"randoms",
+			{ "random": first["random"], "wander_random": first["wander_random"] },
+		)
 		for generator: String in generators:
 			var seeds: Array = generators[generator]
 			controller.set(generator, CRand32.new(seeds[0], seeds[1], seeds[2]))
@@ -496,7 +569,7 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 			controller.target = chased
 			controller.chase_ms = first["chase_ms"]
 		var compared: int = 0
-		var chunk_sizes: Dictionary = {}
+		var chunk_sizes: Dictionary = { }
 		var divergence: String = ""
 		var last: Dictionary = first
 		var stopped_at: int = -1
@@ -505,7 +578,7 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 				# An action restarts the AI copy from the drawn one; the chunk replay covers it from here.
 				stopped_at = int(ticks[index]["tick"])
 				break
-			var recorded: Variant = ticks[index].get("mobs", {}).get(key)
+			var recorded: Variant = ticks[index].get("mobs", { }).get(key)
 			if recorded == null or _same_mob_state(recorded, last):
 				continue
 			last = recorded
@@ -531,14 +604,32 @@ func _replay_mobs(space: PhysicalSpace, ticks: Array, recording: Dictionary, pla
 					break
 			if not matched:
 				divergence = "change at tick %d not reached within %d ticks: client pos (%.4f, %.4f) dir %d timer %d, godot pos (%.4f, %.4f) dir %d timer %d" \
-						% [ticks[index]["tick"], MAX_MOB_CHUNK_TICKS, recorded["x"], recorded["y"], recorded["direction"],
-						recorded["decision_ticks"], controller.x, controller.y, controller.direction, controller.decision_ticks]
+						% [
+					ticks[index]["tick"],
+					MAX_MOB_CHUNK_TICKS,
+					recorded["x"],
+					recorded["y"],
+					recorded["direction"],
+					recorded["decision_ticks"],
+					controller.x,
+					controller.y,
+					controller.direction,
+					controller.decision_ticks,
+				]
 				break
 			compared += 1
 			chunk_sizes[steps] = chunk_sizes.get(steps, 0) + 1
-		_report.append("mob %s (%d): matched %d state changes (ticks per change: %s)%s%s" % [key, templates[key], compared,
-				chunk_sizes, "" if stopped_at < 0 else " until its first action at tick %d" % stopped_at,
-				"" if divergence.is_empty() else "; diverged: " + divergence])
+		_report.append(
+			"mob %s (%d): matched %d state changes (ticks per change: %s)%s%s"
+			% [
+				key,
+				templates[key],
+				compared,
+				chunk_sizes,
+				"" if stopped_at < 0 else " until its first action at tick %d" % stopped_at,
+				"" if divergence.is_empty() else "; diverged: " + divergence,
+			]
+		)
 		all_identical = all_identical and divergence.is_empty()
 	_report.append("mobs: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
 
@@ -553,7 +644,7 @@ func _new_mob_controller(space: PhysicalSpace) -> MobMovementController:
 
 ## True when the drawn copy belonging to the AI copy [param key] starts an action at [param tick].
 func _acts_here(tick: Dictionary, key: String) -> bool:
-	for mob: Variant in tick.get("mobs", {}).values():
+	for mob: Variant in tick.get("mobs", { }).values():
 		if mob != null and mob.has("body") and mob["body"].get("simulated") == key \
 				and int(mob["body"].get("action", -1)) >= 0:
 			return true
@@ -566,7 +657,7 @@ func _acts_here(tick: Dictionary, key: String) -> bool:
 func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 	var keys: Array = []
 	for tick: Dictionary in ticks:
-		for key: String in tick.get("mobs", {}):
+		for key: String in tick.get("mobs", { }):
 			var mob: Variant = tick["mobs"][key]
 			if mob != null and mob.get("path") != null and not keys.has(key):
 				keys.append(key)
@@ -580,28 +671,28 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 		var compared: int = 0
 		var mismatches: int = 0
 		var worst: float = 0.0
-		var previous: Dictionary = {}
+		var previous: Dictionary = { }
 		var last_tick: int = -1
 		for tick: Dictionary in ticks:
-			var mob: Variant = tick.get("mobs", {}).get(key)
+			var mob: Variant = tick.get("mobs", { }).get(key)
 			if mob == null or mob.get("path") == null:
-				previous = {}
+				previous = { }
 				continue
 			# Ticks the recorder missed still played the path.
 			var elapsed_ticks: int = int(tick["tick"]) - last_tick if last_tick >= 0 else 1
 			last_tick = int(tick["tick"])
 			var recorded_path: Dictionary = mob["path"]
-			if int(mob.get("body", {}).get("action", -1)) == DIE_ACTION:
+			if int(mob.get("body", { }).get("action", -1)) == DIE_ACTION:
 				# A dying mob stops where it is.
 				controller = null
-				previous = {}
+				previous = { }
 				continue
 			var contiguous: bool = not previous.is_empty() and int(previous["tick"]) == int(tick["tick"]) - 1
 			var started: bool = contiguous and previous["path"]["elements"].is_empty() \
 					and not recorded_path["elements"].is_empty()
 			# An action sends a chunk while the old one plays and steps it in the same tick: the time left grows.
-			var acted: bool = contiguous and int(previous.get("body", {}).get("action", -1)) < 0 \
-					and int(mob.get("body", {}).get("action", -1)) >= 0
+			var acted: bool = contiguous and int(previous.get("body", { }).get("action", -1)) < 0 \
+					and int(mob.get("body", { }).get("action", -1)) >= 0
 			if acted and int(mob["body"].get("action", -1)) < MobData.HIT_ACTION:
 				controller = null
 			elif acted:
@@ -633,10 +724,15 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 				elif MobData.is_hit_action(int(mob["body"]["action"])) and int(previous["foothold"]) != 0:
 					# A knockback starts with its impact (the truncated drawn position and the push speed), which the
 					# first step already played.
-					var push: float = ((-1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0)
-							* float(MobMovementController.HIT_KNOCKBACKS[1][0]))
-					var on: Foothold = space.get_foothold(int((playing if not playing.is_empty() else
-							recorded_path["elements"])[0][6]))
+					var push: float = (
+						(-1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0)
+						* float(MobMovementController.HIT_KNOCKBACKS[1][0])
+					)
+					var on: Foothold = space.get_foothold(
+						int((playing
+								if not playing.is_empty()
+								else recorded_path["elements"])[0][6])
+					)
 					# The AI copy restarts from the truncated drawn position snapped onto its foothold.
 					var start := Vector2(int(float(previous["x"])), int(float(previous["y"])))
 					if on != null:
@@ -655,8 +751,10 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 				if delta > EPSILON:
 					mismatches += 1
 					if mismatches <= 5:
-						_report.append("  %s tick %d: client (%.6f, %.6f), godot (%.6f, %.6f)" % [key, tick["tick"],
-								mob["x"], mob["y"], controller.x, controller.y])
+						_report.append(
+							"  %s tick %d: client (%.6f, %.6f), godot (%.6f, %.6f)"
+							% [key, tick["tick"], mob["x"], mob["y"], controller.x, controller.y]
+						)
 			if started:
 				chunks += 1
 				controller = MovementController.new(space)
@@ -675,8 +773,10 @@ func _replay_mob_playback(space: PhysicalSpace, ticks: Array) -> void:
 				controller.path.start_vy = int(float(handed["vy"]))
 			previous = mob.duplicate()
 			previous["tick"] = tick["tick"]
-		_report.append("mob %s: %d chunks, %d ticks compared, %d differ, largest difference %.9f" % [key, chunks,
-				compared, mismatches, worst])
+		_report.append(
+			"mob %s: %d chunks, %d ticks compared, %d differ, largest difference %.9f"
+			% [key, chunks, compared, mismatches, worst]
+		)
 		all_identical = all_identical and mismatches == 0 and compared > 0
 	_report.append("mob playback: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
 
@@ -706,7 +806,7 @@ static func _recorded_path(recorded: Dictionary) -> MovePath:
 ## restarts it from the drawn copy, holds it for the action and steps the new path once in the same tick.
 ## The chased character is stood in for at the position the client showed for it.
 func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionary) -> void:
-	var templates: Dictionary = recording.get("mob_templates", {})
+	var templates: Dictionary = recording.get("mob_templates", { })
 	var all_identical: bool = true
 	var reported: bool = false
 	for key: String in templates:
@@ -720,8 +820,8 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 		for index: int in range(1, ticks.size()):
 			var tick: Dictionary = ticks[index]
 			var before: Dictionary = ticks[index - 1]
-			var mob: Variant = tick.get("mobs", {}).get(key)
-			var previous: Variant = before.get("mobs", {}).get(key)
+			var mob: Variant = tick.get("mobs", { }).get(key)
+			var previous: Variant = before.get("mobs", { }).get(key)
 			if mob == null or mob.get("path") == null:
 				continue
 			var elements: Array = mob["path"]["elements"]
@@ -734,7 +834,7 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 			var acted: bool = int(previous["body"].get("action", -1)) < 0 and int(body.get("action", -1)) >= 0
 			var hit: bool = acted and MobData.is_hit_action(int(body["action"]))
 			var started: bool = previous["path"]["elements"].is_empty() and not elements.is_empty()
-			var simulated_before: Variant = before.get("mobs", {}).get(body["simulated"])
+			var simulated_before: Variant = before.get("mobs", { }).get(body["simulated"])
 			if (acted or started) and last_foothold >= 0 and simulated_before != null:
 				chunks += 1
 				if not reported:
@@ -745,8 +845,11 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 					# The AI copy as the last (matching) chunk left it.
 					controller = carried
 				else:
-					controller.setup(int(simulated_before["ability"]), int(simulated_before["home_group"]),
-							mob_data.create_movement_attributes())
+					controller.setup(
+						int(simulated_before["ability"]),
+						int(simulated_before["home_group"]),
+						mob_data.create_movement_attributes(),
+					)
 					for generator: String in simulated_before["randoms"]:
 						var seeds: Array = simulated_before["randoms"][generator]
 						controller.set(generator, CRand32.new(seeds[0], seeds[1], seeds[2]))
@@ -763,20 +866,36 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 					var standing_on: int = maxi(int(playing[0][6]), 0) if not playing.is_empty() else last_foothold
 					var drawn_path: MovePath = _recorded_path(previous["path"])
 					var ability: int = int(simulated_before["ability"])
-					var start: MovePath.Element = drawn_path.rebase(float(previous["x"]), float(previous["y"]),
-							float(previous["vx"]), float(previous["vy"]), int(previous["move_action"]), standing_on,
-							ability == MobMovementController.MoveAbility.WALK or ability == MobMovementController.MoveAbility.JUMP)
+					var start: MovePath.Element = drawn_path.rebase(
+						float(previous["x"]),
+						float(previous["y"]),
+						float(previous["vx"]),
+						float(previous["vy"]),
+						int(previous["move_action"]),
+						standing_on,
+						ability == MobMovementController.MoveAbility.WALK
+						or ability == MobMovementController.MoveAbility.JUMP,
+					)
 					var hold_ms: int = duration - drawn_path.get_time_left()
 					controller.chase_ms = int(simulated_before["chase_ms"])
-					controller.begin_chunk(start.x, start.y, start.vx, start.vy, start.action,
-							space.get_foothold(start.foothold) if start.foothold > 0 else null)
+					controller.begin_chunk(
+						start.x,
+						start.y,
+						start.vx,
+						start.vy,
+						start.action,
+						space.get_foothold(start.foothold) if start.foothold > 0 else null,
+					)
 					controller.set_target(chased)
 					if hold_ms >= MobMovementController.MIN_HOLD_MS:
 						if hit:
 							# Pushed the way the character faces (0x668B83 passes its facing to 0x66B6FC).
 							var away: float = -1.0 if MoveAction.is_facing_left(int(tick["move_action"])) else 1.0
-							controller.knock_back(hold_ms, away * float(MobMovementController.HIT_KNOCKBACKS[1][0]),
-									float(MobMovementController.HIT_KNOCKBACKS[1][1]))
+							controller.knock_back(
+								hold_ms,
+								away * float(MobMovementController.HIT_KNOCKBACKS[1][0]),
+								float(MobMovementController.HIT_KNOCKBACKS[1][1]),
+							)
 						else:
 							controller.hold_still(hold_ms)
 					controller.simulate_chunk()
@@ -786,7 +905,7 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 					if hit:
 						# The hit then provokes the mob, which draws a new chase time (0x668B83 → 0x66B562).
 						controller.set_target(chased)
-					copy.advance({"x": 0.0, "y": 0.0, "vx": 0.0, "vy": 0.0, "foothold": 0, "action": 0})
+					copy.advance({ "x": 0.0, "y": 0.0, "vx": 0.0, "vy": 0.0, "foothold": 0, "action": 0 })
 				else:
 					if controller != carried:
 						_restore_mob(space, controller, simulated_before)
@@ -800,11 +919,27 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 				carried = controller
 				var ours: Array = []
 				for element: MovePath.Element in copy.elements:
-					ours.append([element.kind, element.x, element.y, element.vx, element.vy, element.action,
-							element.foothold, element.fall_start, element.duration])
+					ours.append(
+						[
+							element.kind,
+							element.x,
+							element.y,
+							element.vx,
+							element.vy,
+							element.action,
+							element.foothold,
+							element.fall_start,
+							element.duration,
+						]
+					)
 				var theirs: Array = []
 				for values: Array in elements:
-					theirs.append(values.map(func(value: Variant) -> int: return int(value)))
+					theirs.append(
+						values.map(
+							func(value: Variant) -> int:
+								return int(value),
+						)
+					)
 				if JSON.stringify(ours) != JSON.stringify(theirs):
 					carried = null
 					mismatches += 1
@@ -815,8 +950,7 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 			if not elements.is_empty():
 				last_foothold = maxi(int(elements.back()[6]), 0)
 		if chunks > 0:
-			_report.append("mob %s (%d): %d chunks re-simulated, %d differ" % [key, templates[key], chunks,
-					mismatches])
+			_report.append("mob %s (%d): %d chunks re-simulated, %d differ" % [key, templates[key], chunks, mismatches])
 			all_identical = all_identical and mismatches == 0
 	if reported:
 		_report.append("mob chunks: %s" % ("IDENTICAL" if all_identical else "DIVERGED"))
@@ -827,9 +961,12 @@ func _replay_mob_chunks(space: PhysicalSpace, ticks: Array, recording: Dictionar
 ## before, and compared with whether and which way the client attacked; started attacks must queue the same
 ## landing time and area, land on the same tick with the same outcome, and end on the same tick.
 func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpace) -> void:
-	var templates: Dictionary = recording.get("mob_templates", {})
+	var templates: Dictionary = recording.get("mob_templates", { })
 	var frames: Array = recording.get("frames", [])
-	var frame_times: Array = frames.map(func(frame: Dictionary) -> int: return int(frame["time"]))
+	var frame_times: Array = frames.map(
+		func(frame: Dictionary) -> int:
+			return int(frame["time"]),
+	)
 	var reported: bool = false
 	var all_identical: bool = true
 	for key: String in templates:
@@ -848,14 +985,14 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 		# Area attack cooldown and column draws, as the mob's own MobAttacks keeps them.
 		var mob_attacks := MobAttacks.new()
 		# Leading draws of the shared generator before the decisions that matched the client.
-		var leading_draws: Dictionary = {}
+		var leading_draws: Dictionary = { }
 		for index: int in range(1, ticks.size()):
 			var before: Dictionary = ticks[index - 1]
 			var tick: Dictionary = ticks[index]
 			if int(tick["tick"]) != int(before["tick"]) + 1:
 				continue
-			var mob: Variant = tick.get("mobs", {}).get(key)
-			var previous: Variant = before.get("mobs", {}).get(key)
+			var mob: Variant = tick.get("mobs", { }).get(key)
+			var previous: Variant = before.get("mobs", { }).get(key)
 			if mob == null or previous == null or not mob.has("body") or not previous.has("body"):
 				continue
 			var body: Dictionary = mob["body"]
@@ -878,20 +1015,26 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 				if now - int(entry[0]) < 0:
 					continue
 				queued.erase(entry)
-				var user_area: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at,
-						user_before)
+				var user_area: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at, user_before)
 				var queued_attack: MobAttackData = data.attacks[int(entry[2])]
 				# Targeted attacks can't be dodged; only range attacks check jumpAttack.
-				any_hit = any_hit or queued_attack.type == MobAttackData.Type.TARGETED or user_area.intersects(entry[1]) \
-						and (queued_attack.type != MobAttackData.Type.RANGE or not queued_attack.jump_attack or int(tick["foothold"]) != 0)
+				any_hit = (
+					any_hit or queued_attack.type == MobAttackData.Type.TARGETED
+					or user_area.intersects(entry[1]) \
+							and (
+						queued_attack.type != MobAttackData.Type.RANGE
+						or not queued_attack.jump_attack or int(tick["foothold"]) != 0
+					)
+				)
 				due += 1
 			if due > 0:
 				landed += due
 				# A miss (avoided by the character's stats) still landed.
 				var client_hit: bool = absi(int(tick["hit_timer"])) == BodyAttack.INVULNERABLE_MS
 				if (any_hit and vulnerable) != client_hit:
-					mismatches.append("tick %d: attack landing hit %s, client %s" % [tick["tick"], any_hit and vulnerable,
-							client_hit])
+					mismatches.append(
+						"tick %d: attack landing hit %s, client %s" % [tick["tick"], any_hit and vulnerable, client_hit]
+					)
 			# Projectiles: a hit while the character's body contains the point it has reached.
 			var swept: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at, user_before)
 			var bullet_hit: bool = false
@@ -916,8 +1059,9 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 				mismatches.append("tick %d: action ended, expected tick %d" % [tick["tick"], action_end_tick])
 			# Every action that starts ends after its frames (rounded up to ticks).
 			if int(previous_body["action"]) == -1 and int(body["action"]) >= MobAttacks.ATTACK_ACTION:
-				action_end_tick = int(tick["tick"]) + _action_ticks(data.get_animation(
-						MobData.get_action_name(int(body["action"])))) - 1
+				action_end_tick = int(tick["tick"]) + _action_ticks(
+					data.get_animation(MobData.get_action_name(int(body["action"])))
+				) - 1
 			# Skills: the server's answer may have just asked for one (between ticks); any skill action must be one of
 			# the template's, and a skill already pending while the mob could act must be used.
 			if int(previous_body["action"]) == -1 and int(body["action"]) >= MobData.SKILL_ACTION:
@@ -939,40 +1083,63 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 				if pending_skill != 0 and entry.skill_id == pending_skill:
 					skill_entry = entry
 			if skill_entry != null:
-				mismatches.append("tick %d: should use skill %d, client action %d" % [tick["tick"], pending_skill,
-						body["action"]])
+				mismatches.append(
+					"tick %d: should use skill %d, client action %d" % [tick["tick"], pending_skill, body["action"]]
+				)
 				continue
-			var simulated: Variant = before.get("mobs", {}).get(previous_body.get("simulated", ""))
+			var simulated: Variant = before.get("mobs", { }).get(previous_body.get("simulated", ""))
 			if simulated == null or int(simulated["target"]) == 0 or data.attacks.is_empty():
 				continue
 			decisions += 1
 			var target_body: Rect2i = BodyAttack.get_character_area(int(before["move_action"]), user_at, user_at)
-			var facing_left: bool = int(data.get_info("noFlip", 0)) != 0 or MoveAction.is_facing_left(int(previous["move_action"]))
+			var facing_left: bool = (
+				int(data.get_info("noFlip", 0)) != 0 or MoveAction.is_facing_left(int(previous["move_action"]))
+			)
 			var client_started: bool = int(body["action"]) >= MobAttacks.ATTACK_ACTION \
 					and int(body["action"]) < MobAttacks.ATTACK_ACTION + 9
 			var delayed: Array = body.get("delayed_attacks", [])
 			# The choice (and area columns) come from the shared generator as it was before this tick, after some
 			# leading draws by other code: take the first count of them that gives the client's attack.
-			var choice: Dictionary = {}
+			var choice: Dictionary = { }
 			for leading: int in MAX_LEADING_DRAWS + 1:
 				var random := CRand32.new(1, 2, 3)
 				if before.has("attack_random"):
-					random = CRand32.new(int(before["attack_random"][0]), int(before["attack_random"][1]),
-							int(before["attack_random"][2]))
+					random = CRand32.new(
+						int(before["attack_random"][0]),
+						int(before["attack_random"][1]),
+						int(before["attack_random"][2]),
+					)
 				for _draw: int in leading:
 					random.next()
-				choice = MobAttacks.choose(data.attacks, mob_at, facing_left, int(data.get_info("noFlip", 0)) == 0,
-						int(previous_body.get("mp", 0)), target_body, random, now, mob_attacks.last_area_ms, space)
+				choice = MobAttacks.choose(
+					data.attacks,
+					mob_at,
+					facing_left,
+					int(data.get_info("noFlip", 0)) == 0,
+					int(previous_body.get("mp", 0)),
+					target_body,
+					random,
+					now,
+					mob_attacks.last_area_ms,
+					space,
+				)
 				if choice.is_empty() or not client_started or not before.has("attack_random"):
 					break
 				var chosen: MobAttackData = choice["attack"]
-				if MobAttacks.ATTACK_ACTION + chosen.index == int(body["action"]) and (not MobAttacks.is_area(chosen) \
-						or _area_entries(chosen, now, mob_at, choice, space) == _client_area_entries(chosen, now, delayed)):
+				if (
+					MobAttacks.ATTACK_ACTION + chosen.index == int(body["action"])
+					and (
+						not MobAttacks.is_area(chosen) \
+								or _area_entries(chosen, now, mob_at, choice, space)
+						== _client_area_entries(chosen, now, delayed)
+					)
+				):
 					leading_draws[leading] = int(leading_draws.get(leading, 0)) + 1
 					break
 			if choice.is_empty() != not client_started:
-				mismatches.append("tick %d: attack started %s, client %s" % [tick["tick"], not choice.is_empty(),
-						client_started])
+				mismatches.append(
+					"tick %d: attack started %s, client %s" % [tick["tick"], not choice.is_empty(), client_started]
+				)
 				continue
 			if not client_started:
 				continue
@@ -982,11 +1149,22 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 			var attack: MobAttackData = data.attacks[int(body["action"]) - MobAttacks.ATTACK_ACTION]
 			if attack.type == MobAttackData.Type.RANGE:
 				var area: Rect2i = MobAttacks._place(attack.area, mob_at, choice["facing_left"])
-				var expected: Array = [now + attack.attack_after, 0, area.position.x, area.position.y, area.end.x,
-						area.end.y, 1 if choice["facing_left"] else 0, attack.index]
+				var expected: Array = [
+					now + attack.attack_after,
+					0,
+					area.position.x,
+					area.position.y,
+					area.end.x,
+					area.end.y,
+					1 if choice["facing_left"] else 0,
+					attack.index,
+				]
 				var found: bool = false
 				for entry: Array in delayed:
-					if entry.map(func(value: Variant) -> int: return int(value)) == expected:
+					if entry.map(
+						func(value: Variant) -> int:
+							return int(value),
+					) == expected:
 						found = true
 				if not found:
 					mismatches.append("tick %d: queued %s, client %s" % [tick["tick"], expected, delayed])
@@ -996,16 +1174,26 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 				var reaches: bool = MobAttacks._reaches_target(attack, mob_at, choice["facing_left"], target_body)
 				var found: bool = false
 				for entry: Array in delayed:
-					found = found or int(entry[0]) == now + attack.attack_after and int(entry[1]) == 1 \
-							and int(entry[6]) == (1 if choice["facing_left"] else 0) and int(entry[7]) == attack.index
+					found = (
+						found
+						or (
+								int(entry[0]) == now + attack.attack_after and int(entry[1]) == 1 \
+									and int(entry[6]) == (1 if choice["facing_left"] else 0)
+							and int(entry[7]) == attack.index
+						)
+					)
 				if found != reaches:
-					mismatches.append("tick %d: targeted attack queued %s, client %s" % [tick["tick"], reaches, delayed])
+					mismatches.append(
+						"tick %d: targeted attack queued %s, client %s" % [tick["tick"], reaches, delayed]
+					)
 				if reaches:
 					queued.append([now + attack.attack_after, Rect2i(), attack.index])
 			elif MobAttacks.is_area(attack):
 				if choice.get("attack") != attack:
-					mismatches.append("tick %d: chose attack %d, client attack %d" % [tick["tick"],
-							(choice["attack"] as MobAttackData).index, attack.index])
+					mismatches.append(
+						"tick %d: chose attack %d, client attack %d"
+						% [tick["tick"], (choice["attack"] as MobAttackData).index, attack.index]
+					)
 					continue
 				var expected: Array = _area_entries(attack, now, mob_at, choice, space)
 				var client: Array = _client_area_entries(attack, now, delayed)
@@ -1016,13 +1204,28 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 					queued.append([entry.time_ms, entry.area, attack.index])
 				mob_attacks.pending.clear()
 			elif attack.type == MobAttackData.Type.PROJECTILE:
-				var bullet: MobAttacks.Bullet = MobAttacks._launch(attack, now, mob_at, choice["facing_left"],
-						choice["option"])
-				var expected: Array = [bullet.start_ms, bullet.end_ms, bullet.start.x, bullet.start.y, bullet.end.x,
-						bullet.end.y, 1 if choice["facing_left"] else 0]
+				var bullet: MobAttacks.Bullet = MobAttacks._launch(
+					attack,
+					now,
+					mob_at,
+					choice["facing_left"],
+					choice["option"],
+				)
+				var expected: Array = [
+					bullet.start_ms,
+					bullet.end_ms,
+					bullet.start.x,
+					bullet.start.y,
+					bullet.end.x,
+					bullet.end.y,
+					1 if choice["facing_left"] else 0,
+				]
 				var found: bool = false
 				for entry: Array in body.get("bullets", []):
-					if entry.slice(0, 7).map(func(value: Variant) -> int: return int(value)) == expected:
+					if entry.slice(0, 7).map(
+						func(value: Variant) -> int:
+							return int(value),
+					) == expected:
 						found = true
 				if not found:
 					mismatches.append("tick %d: launched %s, client %s" % [tick["tick"], expected, body.get("bullets")])
@@ -1030,8 +1233,10 @@ func _replay_mob_attacks(ticks: Array, recording: Dictionary, space: PhysicalSpa
 		if not reported:
 			_report.append("== mob attacks ==")
 			reported = true
-		_report.append("mob %s (%d): %d skills used, %d decisions, %d attacks, %d landings, %d projectile hits, %d differ" % [
-				key, templates[key], skills_used, decisions, started, landed, projectile_hits, mismatches.size()])
+		_report.append(
+			"mob %s (%d): %d skills used, %d decisions, %d attacks, %d landings, %d projectile hits, %d differ"
+			% [key, templates[key], skills_used, decisions, started, landed, projectile_hits, mismatches.size()]
+		)
 		if not leading_draws.is_empty():
 			_report.append("  leading draws of the shared generator before matched choices: %s" % leading_draws)
 		for line: String in mismatches.slice(0, 8):
@@ -1052,7 +1257,7 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 	var body: AvatarPartData = Assets.avatar_part("", 2000)
 	if weapon == null or body == null:
 		return
-	var templates: Dictionary = recording.get("mob_templates", {})
+	var templates: Dictionary = recording.get("mob_templates", { })
 	# The attack speed clamp is a rule; the action numbers and names are the client's v83 data either way.
 	var scale: float = WeaponAttack.get_delay_scale(weapon)
 	var rules: ClientRules.Client = ClientRules.client
@@ -1061,13 +1266,13 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 	var hits: int = 0
 	var mismatches: Array[String] = []
 	# Ticks a hit reaction must start on, by mob, and the ticks reactions started on.
-	var expected: Dictionary = {}
-	var reacted: Dictionary = {}
-	var previous_actions: Dictionary = {}
+	var expected: Dictionary = { }
+	var reacted: Dictionary = { }
+	var previous_actions: Dictionary = { }
 	for index: int in range(1, ticks.size()):
 		var before: Dictionary = ticks[index - 1]
 		var tick: Dictionary = ticks[index]
-		for key: String in tick.get("mobs", {}):
+		for key: String in tick.get("mobs", { }):
 			var mob: Variant = tick["mobs"][key]
 			if mob == null or not mob.has("body"):
 				continue
@@ -1079,8 +1284,11 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 				or int(tick["user_action"]) < 0:
 			continue
 		starts += 1
-		var random := CRand32.new(int(before["character_random"][0]), int(before["character_random"][1]),
-				int(before["character_random"][2]))
+		var random := CRand32.new(
+			int(before["character_random"][0]),
+			int(before["character_random"][1]),
+			int(before["character_random"][2]),
+		)
 		var roll: int = random.next()
 		var prone: bool = MoveAction.get_action(int(before["move_action"])) == MoveAction.PRONE
 		var action: int = WeaponAttack.choose_action(weapon, prone, roll)
@@ -1092,8 +1300,13 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 			duration += maxi(int(frame.delay * scale), 1)
 		var hit_ms: int = WeaponAttack.get_hit_ms(body, WeaponAttack.get_action_name(action), duration)
 		var at := Vector2i(before["shown_position"][0], before["shown_position"][1])
-		var area: Rect2i = WeaponAttack.get_range(weapon, action, at, MoveAction.is_facing_left(int(before["move_action"])))
-		for key: String in before.get("mobs", {}):
+		var area: Rect2i = WeaponAttack.get_range(
+			weapon,
+			action,
+			at,
+			MoveAction.is_facing_left(int(before["move_action"])),
+		)
+		for key: String in before.get("mobs", { }):
 			var mob: Variant = before["mobs"][key]
 			if mob == null or not mob.has("body") or int(templates.get(key, 0)) == 0:
 				continue
@@ -1108,8 +1321,9 @@ func _replay_character_attacks(ticks: Array, recording: Dictionary) -> void:
 		if not expected.has(tick_number):
 			mismatches.append("tick %d: %s reacted to a hit not expected" % [tick_number, reacted[tick_number]])
 	_report.append("== character attacks ==")
-	_report.append("%d attacks, %d reached a mob, %d hit reactions, %d differ" % [starts, hits, reactions,
-			mismatches.size()])
+	_report.append(
+		"%d attacks, %d reached a mob, %d hit reactions, %d differ" % [starts, hits, reactions, mismatches.size()]
+	)
 	for line: String in mismatches.slice(0, 8):
 		_report.append("  " + line)
 	_report.append("character attacks: %s" % ("IDENTICAL" if mismatches.is_empty() else "DIVERGED"))
@@ -1131,7 +1345,9 @@ func _replay_hit_flash(ticks: Array) -> void:
 		if int(tick["tick"]) != int(before["tick"]) + 1:
 			continue
 		compared += 1
-		var flashing: bool = int(tick["hit_timer"]) > 0 and MoveAction.get_action(int(tick["move_action"])) != MoveAction.DEAD
+		var flashing: bool = (
+			int(tick["hit_timer"]) > 0 and MoveAction.get_action(int(tick["move_action"])) != MoveAction.DEAD
+		)
 		var expected: int = int(before["flash_counter"]) + (1 if flashing else 0)
 		if flashing and BodyAttack.is_flash_dark(expected):
 			dark += 1
@@ -1152,20 +1368,39 @@ func _mob_hit_area(mob: Dictionary) -> Rect2i:
 	var rect := Rect2i(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1])
 	if not rect.has_area():
 		return Rect2i()
-	return BodyAttack.get_mob_part_area(rect, _mob_facing_left(mob), Vector2i(body["shown"][0], body["shown"][1]),
-			Vector2i(body["shown_previous"][0], body["shown_previous"][1]))
+	return BodyAttack.get_mob_part_area(
+		rect,
+		_mob_facing_left(mob),
+		Vector2i(body["shown"][0], body["shown"][1]),
+		Vector2i(body["shown_previous"][0], body["shown_previous"][1]),
+	)
 
 
 ## The entries an area attack started at [param now] queues, as the client lists them (time, type, area,
 ## facing, attack), sorted.
-static func _area_entries(attack: MobAttackData, now: int, mob_at: Vector2i, choice: Dictionary,
-		space: PhysicalSpace) -> Array:
+static func _area_entries(
+	attack: MobAttackData,
+	now: int,
+	mob_at: Vector2i,
+	choice: Dictionary,
+	space: PhysicalSpace,
+) -> Array:
 	var scratch := MobAttacks.new()
 	scratch.begin(attack, now, mob_at, choice["facing_left"], choice["option"], space)
 	var entries: Array = []
 	for entry: MobAttacks.Pending in scratch.pending:
-		entries.append([entry.time_ms, int(attack.type), entry.area.position.x, entry.area.position.y,
-				entry.area.end.x, entry.area.end.y, 1 if entry.facing_left else 0, attack.index])
+		entries.append(
+			[
+				entry.time_ms,
+				int(attack.type),
+				entry.area.position.x,
+				entry.area.position.y,
+				entry.area.end.x,
+				entry.area.end.y,
+				1 if entry.facing_left else 0,
+				attack.index,
+			]
+		)
 	entries.sort()
 	return entries
 
@@ -1175,22 +1410,36 @@ static func _client_area_entries(attack: MobAttackData, now: int, delayed: Array
 	var entries: Array = []
 	for entry: Array in delayed:
 		if int(entry[1]) == int(attack.type) and int(entry[0]) == now + attack.attack_after:
-			entries.append(entry.map(func(value: Variant) -> int: return int(value)))
+			entries.append(
+				entry.map(
+					func(value: Variant) -> int:
+						return int(value),
+				)
+			)
 	entries.sort()
 	return entries
 
 
 ## Returns what the last frame drawn before the update at [param now] showed: "user" and "mob" as
 ## [x, y, previous x, previous y], and its "time"; falls back to the recorded tick [param before].
-static func _drawn_before(frames: Array, frame_times: Array, now: int, before: Dictionary, mob_key: String,
-		mob_body: Dictionary) -> Dictionary:
+static func _drawn_before(
+	frames: Array,
+	frame_times: Array,
+	now: int,
+	before: Dictionary,
+	mob_key: String,
+	mob_body: Dictionary,
+) -> Dictionary:
 	var index: int = frame_times.bsearch(now) - 1
 	if index >= 0 and frames[index].has("user_shown") and frames[index]["mob_shown"].has(mob_key):
-		return {"user": frames[index]["user_shown"], "mob": frames[index]["mob_shown"][mob_key],
-				"time": int(frames[index]["time"])}
+		return {
+			"user": frames[index]["user_shown"],
+			"mob": frames[index]["mob_shown"][mob_key],
+			"time": int(frames[index]["time"]),
+		}
 	var user: Array = before["shown_position"] + before["shown_previous"]
 	var mob: Array = mob_body["shown"] + mob_body["shown_previous"]
-	return {"user": user, "mob": mob, "time": now}
+	return { "user": user, "mob": mob, "time": now }
 
 
 ## Ticks an action animation lasts: each frame its delay rounded up to whole ticks (CMob 0x666205).
@@ -1225,8 +1474,11 @@ func _move_path_phase_by_trial(space: PhysicalSpace, ticks: Array, index: int) -
 			var target: Dictionary = ticks[index + ahead]
 			if int(target["tick"]) != int(previous["tick"]) + 1:
 				break
-			var jumped: bool = _left_ground_upwards(previous, target) \
-					and not _down_jump_presses.has(int(target["tick"]) - 1) and not _knockbacks.has(int(target["tick"]) - 1)
+			var jumped: bool = (
+				_left_ground_upwards(previous, target) \
+						and not _down_jump_presses.has(int(target["tick"]) - 1)
+				and not _knockbacks.has(int(target["tick"]) - 1)
+			)
 			var stepped: Dictionary = _run_plan(trial, _plans(previous, target, 1, jumped)[0], int(previous["tick"]))
 			if not _matches(stepped[int(target["tick"])], target):
 				break
@@ -1271,8 +1523,14 @@ func _restore_player(space: PhysicalSpace, state: Dictionary, move_path_phase_ms
 	controller.attributes = _shoe_of(state)
 	var below: Array = space.find_foothold_below(roundi(state["x"]), roundi(state["y"]) - 1)
 	var on_foothold: Foothold = below[0] if state["foothold"] != 0 else null
-	controller.place(roundi(state["x"]), roundi(state["y"]), state["vx"], state["vy"], state["move_action"],
-			on_foothold)
+	controller.place(
+		roundi(state["x"]),
+		roundi(state["y"]),
+		state["vx"],
+		state["vy"],
+		state["move_action"],
+		on_foothold,
+	)
 	controller.x = state["x"]
 	controller.y = state["y"]
 	controller.vx = state["vx"]
@@ -1291,8 +1549,14 @@ func _restore_player(space: PhysicalSpace, state: Dictionary, move_path_phase_ms
 ## Puts [param controller] into a recorded AI-copy state.
 func _restore_mob(space: PhysicalSpace, controller: MobMovementController, state: Dictionary) -> void:
 	var below: Array = space.find_foothold_below(roundi(state["x"]), roundi(state["y"]) - 1)
-	controller.place(roundi(state["x"]), roundi(state["y"]), state["vx"], state["vy"], state["move_action"],
-			below[0] if state["foothold"] != 0 else null)
+	controller.place(
+		roundi(state["x"]),
+		roundi(state["y"]),
+		state["vx"],
+		state["vy"],
+		state["move_action"],
+		below[0] if state["foothold"] != 0 else null,
+	)
 	controller.x = state["x"]
 	controller.y = state["y"]
 	if controller.foothold != null:
@@ -1316,9 +1580,14 @@ func _restore_mob(space: PhysicalSpace, controller: MobMovementController, state
 func _runs_ai_here(ticks: Array, key: String, start: int) -> bool:
 	var first: Dictionary = ticks[start]["mobs"][key]
 	for index: int in range(start + 1, ticks.size()):
-		var state: Variant = ticks[index].get("mobs", {}).get(key)
-		if state != null and (state["random"] != first["random"] or state["wander_random"] != first["wander_random"]
-				or state["decision_ticks"] != first["decision_ticks"]):
+		var state: Variant = ticks[index].get("mobs", { }).get(key)
+		if (
+			state != null
+			and (
+				state["random"] != first["random"] or state["wander_random"] != first["wander_random"]
+				or state["decision_ticks"] != first["decision_ticks"]
+			)
+		):
 			return true
 	return false
 
@@ -1340,8 +1609,10 @@ func _mob_matches(controller: MobMovementController, recorded: Dictionary) -> bo
 		return false
 	if direction != int(recorded["direction"]) or timer != int(recorded["decision_ticks"]):
 		return false
-	var generators: Dictionary = recorded.get("randoms", {"random": recorded["random"],
-			"wander_random": recorded["wander_random"]})
+	var generators: Dictionary = recorded.get(
+		"randoms",
+		{ "random": recorded["random"], "wander_random": recorded["wander_random"] },
+	)
 	for generator: String in generators:
 		if (controller.get(generator) as CRand32).seed1 != int(generators[generator][0]):
 			return false
@@ -1368,7 +1639,7 @@ func _plans(before: Dictionary, after: Dictionary, steps: int, jumped: bool) -> 
 
 
 func _run_plan(controller: PlayerMovementController, plan: Array, from_tick: int) -> Dictionary:
-	var states: Dictionary = {}
+	var states: Dictionary = { }
 	for step: int in plan.size():
 		if _down_jump_presses.has(from_tick + step + 1):
 			# The down key was held when jump was pressed, even if it is released by the time the tick samples it.
@@ -1398,8 +1669,12 @@ func _clone(space: PhysicalSpace, source: PlayerMovementController) -> PlayerMov
 
 
 func _difference(ours: Dictionary, target: Dictionary) -> Vector4:
-	return Vector4(absf(ours["x"] - target["x"]), absf(ours["y"] - target["y"]),
-			absf(ours["vx"] - target["vx"]), absf(ours["vy"] - target["vy"]))
+	return Vector4(
+		absf(ours["x"] - target["x"]),
+		absf(ours["y"] - target["y"]),
+		absf(ours["vx"] - target["vx"]),
+		absf(ours["vy"] - target["vy"]),
+	)
 
 
 func _matches(ours: Dictionary, target: Dictionary) -> bool:
@@ -1410,9 +1685,14 @@ func _matches(ours: Dictionary, target: Dictionary) -> bool:
 
 func _state_of(controller: PlayerMovementController) -> Dictionary:
 	return {
-		"x": controller.x, "y": controller.y, "vx": controller.vx, "vy": controller.vy,
-		"previous_x": controller.previous_x, "previous_y": controller.previous_y,
-		"on_foothold": controller.foothold != null, "on_ladder": controller.ladder_rope != null,
+		"x": controller.x,
+		"y": controller.y,
+		"vx": controller.vx,
+		"vy": controller.vy,
+		"previous_x": controller.previous_x,
+		"previous_y": controller.previous_y,
+		"on_foothold": controller.foothold != null,
+		"on_ladder": controller.ladder_rope != null,
 		"group": controller.group,
 		"move_action": controller.move_action,
 	}

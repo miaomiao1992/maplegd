@@ -55,34 +55,19 @@ func test_minigame_create_omok_title_accepts_only_ascii() -> void:
 func test_minigame_create_omok_password_accepts_only_ascii() -> void:
 	var dialog: MinigameCreateDialog = await _open_create(MiniRoomPackets.OMOK)
 	var edit: LineEdit = await _open_password(dialog, MiniRoomPackets.OMOK)
-	await Checks.check_edit(
-		self,
-		edit,
-		"MinigameCreateDialog (Omok) Password, " + CREATE_MADE,
-		false,
-	)
+	await Checks.check_edit(self, edit, "MinigameCreateDialog (Omok) Password, " + CREATE_MADE, false)
 
 
 func test_minigame_create_match_cards_title_accepts_only_ascii() -> void:
 	var dialog: MinigameCreateDialog = await _open_create(MiniRoomPackets.MATCH_CARDS)
 	var edit: LineEdit = _create_edit(dialog, MiniRoomPackets.MATCH_CARDS, "Title")
-	await Checks.check_edit(
-		self,
-		edit,
-		"MinigameCreateDialog (Match Cards) Title, " + CREATE_MADE,
-		false,
-	)
+	await Checks.check_edit(self, edit, "MinigameCreateDialog (Match Cards) Title, " + CREATE_MADE, false)
 
 
 func test_minigame_create_match_cards_password_accepts_only_ascii() -> void:
 	var dialog: MinigameCreateDialog = await _open_create(MiniRoomPackets.MATCH_CARDS)
 	var edit: LineEdit = await _open_password(dialog, MiniRoomPackets.MATCH_CARDS)
-	await Checks.check_edit(
-		self,
-		edit,
-		"MinigameCreateDialog (Match Cards) Password, " + CREATE_MADE,
-		false,
-	)
+	await Checks.check_edit(self, edit, "MinigameCreateDialog (Match Cards) Password, " + CREATE_MADE, false)
 
 
 func test_minigame_window_chat_accepts_only_ascii() -> void:

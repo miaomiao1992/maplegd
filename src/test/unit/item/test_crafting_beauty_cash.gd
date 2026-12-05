@@ -135,22 +135,10 @@ func test_beauty_apply_and_swap_look() -> void:
 	var changed: Dictionary = Beauty.apply(appearance, Beauty.HAIR_COLOR, 30035)
 	assert_eq(changed["hair"], 30035)
 	assert_eq(appearance["hair"], 30030, "copy")
-	var look: Array = [
-		["", Player.BODY_ID],
-		["", Player.HEAD_ID],
-		["Face", 20000],
-		["Hair", 30030],
-		["Coat", 1040002],
-	]
+	var look: Array = [["", Player.BODY_ID], ["", Player.HEAD_ID], ["Face", 20000], ["Hair", 30030], ["Coat", 1040002]]
 	assert_eq(
 		Beauty.swap_look(look, Beauty.SKIN, 3),
-		[
-			["", Player.BODY_ID + 3],
-			["", Player.HEAD_ID + 3],
-			["Face", 20000],
-			["Hair", 30030],
-			["Coat", 1040002],
-		],
+		[["", Player.BODY_ID + 3], ["", Player.HEAD_ID + 3], ["Face", 20000], ["Hair", 30030], ["Coat", 1040002]],
 	)
 	assert_eq(Beauty.swap_look(look, Beauty.EYE_COLOR, 20100)[2], ["Face", 20100])
 	assert_eq(Beauty.swap_look(look, Beauty.HAIR, 30150)[3], ["Hair", 30150])

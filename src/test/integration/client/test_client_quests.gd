@@ -108,10 +108,7 @@ func test_todd_quest_menu_dialogs_send_the_start() -> void:
 	assert_has(actions, [QuestPackets.SUCCESS_ACK, TODD_QUEST, 0], "the success acknowledged")
 	# (The auto-start quests the field sends on its own come first.)
 	assert_snapshot("client/hud/todd_start_actions", actions)
-	assert_eq(
-		Helpers.own_session(client).character.quests.get_state(TODD_QUEST),
-		QuestRecords.State.STARTED,
-	)
+	assert_eq(Helpers.own_session(client).character.quests.get_state(TODD_QUEST), QuestRecords.State.STARTED)
 	assert_eq(client.field.quests.records.started.get(TODD_QUEST), "000")
 	assert_false(client.field.hud.is_npc_dialog_open())
 
@@ -149,11 +146,7 @@ func test_kills_count_up_in_the_quest_record() -> void:
 		progress.append(client.field.quests.records.started.get(TODD_QUEST, "none"))
 	assert_eq(progress, ["001", "002", "003", "003"])
 	var mob: MobData = Assets.mob(TUTORIAL_MOB)
-	assert_has(
-		Helpers.texts_of(client.field.hud.quest_notices),
-		"%s 3 / 3" % mob.mob_name,
-		"the mob notice",
-	)
+	assert_has(Helpers.texts_of(client.field.hud.quest_notices), "%s 3 / 3" % mob.mob_name, "the mob notice")
 
 
 ## With the kills and the items the quest becomes completable: the fading
@@ -169,11 +162,7 @@ func test_completing_at_peter_gives_the_rewards() -> void:
 	Helpers.make_item(client, QUEST_ITEM, 3)
 	_settle()
 	assert_eq(Helpers.count_item(client, QUEST_ITEM), 3)
-	assert_eq(
-		Helpers.hud_nodes(client, "QuestCompleteNotice").size(),
-		1,
-		"the Quest Complete! notice",
-	)
+	assert_eq(Helpers.hud_nodes(client, "QuestCompleteNotice").size(), 1, "the Quest Complete! notice")
 	var exp_before: int = client.field.player_stats.experience
 	var chat_from: int = client.field.hud.chat_log.lines.size()
 	assert_true(Helpers.chat_with(client, Helpers.PETER))

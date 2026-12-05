@@ -65,12 +65,7 @@ static func paste_text(test: GutTest, edit: LineEdit, text: String) -> void:
 
 ## Focuses [param control], types [constant MIXED_TEXT] and returns what
 ## [param read] (the input's text) reads afterwards.
-static func type_mixed_into(
-	test: GutTest,
-	control: Control,
-	read: Callable,
-	text: String,
-) -> String:
+static func type_mixed_into(test: GutTest, control: Control, read: Callable, text: String) -> String:
 	control.grab_focus()
 	await test.wait_process_frames(1)
 	type_text(test, text)

@@ -39,14 +39,7 @@ func test_recurring_groups() -> void:
 	var summary: Array = []
 	for group: Dictionary in groups:
 		summary.append(
-			[
-				group["info"],
-				group["type"],
-				int(group["qr_id"]),
-				group["qr_key"],
-				group["list"],
-				group["do_not_repeat"],
-			]
+			[group["info"], group["type"], int(group["qr_id"]), group["qr_key"], group["list"], group["do_not_repeat"]]
 		)
 	assert_snapshot("quest/recurring_groups", summary)
 	assert_eq(str(RecurringQuests.get_group(80010)["qr_key"]), "craftingWeekly")
@@ -73,10 +66,7 @@ func test_record_text_round_trip() -> void:
 
 func test_towns_and_active_grade() -> void:
 	var text: String = "st1=2;gr1=3;ct1=900;st2=1;gr2=6;ct2=7000"
-	assert_eq(
-		Citizenship.get_town(text, Citizenship.HENESYS),
-		{ "state": 2, "grade": 3, "contribution": 900 },
-	)
+	assert_eq(Citizenship.get_town(text, Citizenship.HENESYS), { "state": 2, "grade": 3, "contribution": 900 })
 	assert_eq(Citizenship.get_active_town(text), Citizenship.KERNING)
 	assert_eq(Citizenship.get_active_grade(text), 6)
 	assert_eq(Citizenship.get_active_town(""), 0)
@@ -123,10 +113,7 @@ func test_promotion_and_progress() -> void:
 
 
 func test_contribution_rewards() -> void:
-	var formula: Dictionary = {
-		"town": 1,
-		"amountFormula": "100 + ( ( citizenshipGrade - 1 ) x 25 )",
-	}
+	var formula: Dictionary = { "town": 1, "amountFormula": "100 + ( ( citizenshipGrade - 1 ) x 25 )" }
 	assert_eq(Citizenship.get_reward(formula, 1), 100)
 	assert_eq(Citizenship.get_reward(formula, 5), 200)
 	assert_eq(Citizenship.get_reward({ "town": 2, "amount": 40 }, 9), 40)
@@ -151,13 +138,8 @@ func test_quest_data_npcs_and_entries() -> void:
 	assert_eq(quest.get_complete_npc(), 107)
 	var mobs: Array[Dictionary] = QuestData.get_entries(quest.complete_check, "mob")
 	assert_eq(mobs, [{ "id": 6, "count": 8 }, { "id": 7, "count": 8 }] as Array[Dictionary])
-	var unordered: Dictionary = {
-		"item": { "10": { "id": 3 }, "2": { "id": 2 }, "x": { }, "0": 5 }
-	}
-	assert_eq(
-		QuestData.get_entries(unordered, "item"),
-		[{ "id": 2 }, { "id": 3 }] as Array[Dictionary],
-	)
+	var unordered: Dictionary = { "item": { "10": { "id": 3 }, "2": { "id": 2 }, "x": { }, "0": 5 } }
+	assert_eq(QuestData.get_entries(unordered, "item"), [{ "id": 2 }, { "id": 3 }] as Array[Dictionary])
 	assert_eq(QuestData.get_entries({ "item": 4 }, "item"), [] as Array[Dictionary])
 	assert_eq(QuestData.new().get_start_npc(), 0)
 
@@ -174,10 +156,7 @@ func test_reward_rows_fit_job_and_gender() -> void:
 
 
 func test_say_lines() -> void:
-	assert_eq(
-		QuestData.get_lines({ "0": "a", "1": "b", "3": "d", "yes": "y" }),
-		PackedStringArray(["a", "b"]),
-	)
+	assert_eq(QuestData.get_lines({ "0": "a", "1": "b", "3": "d", "yes": "y" }), PackedStringArray(["a", "b"]))
 	assert_eq(QuestData.get_lines("x"), PackedStringArray())
 	var quest: QuestData = Assets.quest(1000)
 	assert_gt(QuestData.get_lines(quest.say.get("0", { })).size(), 0)

@@ -67,9 +67,7 @@ static func check_edit(test: GutTest, edit: LineEdit, where: String, digits: boo
 		test.fail_test("%s: the input wasn't found, so it couldn't be typed into" % where)
 		return
 	if not edit.is_visible_in_tree() or not edit.editable:
-		test.fail_test(
-			"%s: the input is hidden or not editable, so it couldn't be typed into" % where
-		)
+		test.fail_test("%s: the input is hidden or not editable, so it couldn't be typed into" % where)
 		return
 	var rule: String = "digits 0-9" if digits else "printable ASCII 32-126"
 	var text: String = Typing.MIXED_NUMBER if digits else Typing.MIXED_TEXT
@@ -79,16 +77,10 @@ static func check_edit(test: GutTest, edit: LineEdit, where: String, digits: boo
 		wanted = wanted.left(limit)
 	edit.clear()
 	var typed: String = await type_into(test, edit, text)
-	test.assert_eq(
-		typed,
-		wanted,
-		"%s: typing %s must keep only %s" % [where, var_to_str(text), rule],
-	)
+	test.assert_eq(typed, wanted, "%s: typing %s must keep only %s" % [where, var_to_str(text), rule])
 	edit.clear()
 	var pasted: String = await paste_into(test, edit, text)
-	var paste_ok: bool = (
-		keep(pasted, digits) == pasted and wanted.begins_with(pasted) and not pasted.is_empty()
-	)
+	var paste_ok: bool = (keep(pasted, digits) == pasted and wanted.begins_with(pasted) and not pasted.is_empty())
 	if limit <= 0 or text.length() <= limit:
 		paste_ok = pasted == wanted
 	test.assert_true(
@@ -105,7 +97,6 @@ static func check_edit(test: GutTest, edit: LineEdit, where: String, digits: boo
 		test.assert_eq(
 			long_typed,
 			keep(run, digits).left(limit),
-			"%s: typing a long run keeps the first %d allowed characters (max_length)"
-			% [where, limit],
+			"%s: typing a long run keeps the first %d allowed characters (max_length)" % [where, limit],
 		)
 	edit.clear()

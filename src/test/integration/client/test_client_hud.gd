@@ -101,10 +101,7 @@ func test_unknown_command_gets_a_system_line() -> void:
 	await _start(Helpers.HENESYS)
 	var from: int = client.field.hud.chat_log.lines.size()
 	_type_command("/nosuchcommand")
-	assert_eq(
-		Helpers.chat_entries(client, from),
-		[[ChatType.SYSTEM, "Unknown command. Type /help for the list."]],
-	)
+	assert_eq(Helpers.chat_entries(client, from), [[ChatType.SYSTEM, "Unknown command. Type /help for the list."]])
 
 
 func test_item_added_shows_in_the_item_window() -> void:
@@ -186,10 +183,7 @@ func test_spending_sp_updates_the_skill_window() -> void:
 	var before: Array = Array(Helpers.texts_of(hud.skill_window))
 	hud.skill_window.sp_requested.emit(THREE_SNAILS, 1)
 	client.step(3)
-	assert_eq(
-		client.sent_with_op(Packet.SKILL_UP),
-		[SkillPackets.skill_up(THREE_SNAILS, 1)] as Array[Dictionary],
-	)
+	assert_eq(client.sent_with_op(Packet.SKILL_UP), [SkillPackets.skill_up(THREE_SNAILS, 1)] as Array[Dictionary])
 	assert_eq(int(client.field.player_stats.skills.get(THREE_SNAILS, 0)), 1)
 	await wait_process_frames(2)
 	assert_snapshot(
@@ -238,10 +232,7 @@ func test_death_dialog_and_revive_in_town() -> void:
 	client.step(5)
 	assert_eq(client.field.player_stats.hp, 0)
 	assert_true(is_instance_valid(hud.revive_window), "the death dialog")
-	assert_eq(
-		Helpers.texts_of(hud.revive_window),
-		PackedStringArray(["You have died.", "REVIVE IN TOWN"]),
-	)
+	assert_eq(Helpers.texts_of(hud.revive_window), PackedStringArray(["You have died.", "REVIVE IN TOWN"]))
 	assert_true(await _wait_for_text(hud.status_bar, "[0/50]"), "no HP left")
 	var transfers: int = client.sent_with_op(Packet.TRANSFER_FIELD).size()
 	# The exclusive gate lets a request out 500 ms (wall clock) after the last answer.

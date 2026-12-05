@@ -49,15 +49,31 @@ func _soak(field: Node2D, ticks: int) -> void:
 			lowest = maxf(lowest, controller.y)
 	var mobs: Array = field.get(&"mobs")
 	var space: PhysicalSpace = field.get(&"space")
-	print("map %d: ticked %d (%.1f s game time) in %.1f ms: %d mobs, airborne mob-ticks %d, lowest mob y %.1f, map bottom %d" % [
-			int(field.get(&"map_id")), ticks, ticks * TICK_MS / 1000.0, (Time.get_ticks_usec() - started_usec) / 1000.0,
-			mobs.size(), airborne_ticks, lowest, space.bottom])
+	print(
+		"map %d: ticked %d (%.1f s game time) in %.1f ms: %d mobs, airborne mob-ticks %d, lowest mob y %.1f, map bottom %d"
+		% [
+			int(field.get(&"map_id")),
+			ticks,
+			ticks * TICK_MS / 1000.0,
+			(Time.get_ticks_usec() - started_usec) / 1000.0,
+			mobs.size(),
+			airborne_ticks,
+			lowest,
+			space.bottom,
+		]
+	)
 	for mob: Node2D in mobs:
 		var controller: MobMovementController = mob.get(&"controller")
 		var data: MobData = mob.get(&"data")
-		print("  mob %07d %-5s at (%7.1f, %7.1f) fh %4s action %d" % [data.id,
+		print(
+			"  mob %07d %-5s at (%7.1f, %7.1f) fh %4s action %d"
+			% [
+				data.id,
 				MobMovementController.MoveAbility.keys()[controller.move_ability],
-				controller.x, controller.y,
+				controller.x,
+				controller.y,
 				str(controller.foothold.id) if controller.foothold != null else "-",
-				MoveAction.get_action(controller.move_action)])
+				MoveAction.get_action(controller.move_action),
+			]
+		)
 	quit()

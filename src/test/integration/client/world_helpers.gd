@@ -59,12 +59,7 @@ static func kill(client: ClientFixture, session: ClientSession, mob: ServerMob) 
 
 ## A basic melee attack on mob [param mob_id] with one line of [param damage].
 static func melee(mob_id: int, damage: int) -> Dictionary:
-	var target: Dictionary = {
-		"id": mob_id,
-		"damage": [damage],
-		"delays": [0],
-		"critical": [false],
-	}
+	var target: Dictionary = { "id": mob_id, "damage": [damage], "delays": [0], "critical": [false] }
 	return CombatPackets.attack(Packet.MELEE_ATTACK, 0, 0, [target])
 
 

@@ -90,10 +90,7 @@ func test_explicit_basic_swing_values() -> void:
 		4,
 		CRand32.new(0x12345678, 0x9ABCDEF0, 0x0FEDCBA9),
 	)
-	assert_eq(
-		Helpers.lines_to_array(result),
-		[[130, false], [134, false], [121, false], [145, false]],
-	)
+	assert_eq(Helpers.lines_to_array(result), [[130, false], [134, false], [121, false], [145, false]])
 
 
 ## No weapon id: no stat terms (multiplier 0), only the base roll × weapon attack.
@@ -122,26 +119,8 @@ func test_lucky_seven_ignores_mastery() -> void:
 	mastered.job = 400
 	mastered.weapon_mastery = 10
 	for seed_value: int in SEEDS:
-		var plain: Array[int] = _roll(
-			stats,
-			CLAW,
-			SWING_O1,
-			_plain_mob(),
-			seed_value,
-			2,
-			lucky_seven,
-			1,
-		)
-		var with_mastery: Array[int] = _roll(
-			mastered,
-			CLAW,
-			SWING_O1,
-			_plain_mob(),
-			seed_value,
-			2,
-			lucky_seven,
-			1,
-		)
+		var plain: Array[int] = _roll(stats, CLAW, SWING_O1, _plain_mob(), seed_value, 2, lucky_seven, 1)
+		var with_mastery: Array[int] = _roll(mastered, CLAW, SWING_O1, _plain_mob(), seed_value, 2, lucky_seven, 1)
 		assert_eq(with_mastery, plain)
 
 
@@ -152,16 +131,7 @@ func test_lucky_seven_bounds_use_luck() -> void:
 	var low: int = int(0.6 * (0.8 + 60 * 0.5 / 100.0 * 3.0 + 1.5) * 50)
 	var high: int = int(0.6 * (1.0 + 60 / 100.0 * 3.0 + 1.5) * 50)
 	for seed_value: int in SEEDS:
-		var damages: Array[int] = _roll(
-			stats,
-			CLAW,
-			SWING_O1,
-			_plain_mob(),
-			seed_value,
-			2,
-			lucky_seven,
-			1,
-		)
+		var damages: Array[int] = _roll(stats, CLAW, SWING_O1, _plain_mob(), seed_value, 2, lucky_seven, 1)
 		for damage: int in damages:
 			assert_between(damage, low, high)
 
@@ -174,26 +144,8 @@ func test_lucky_seven_without_claw_uses_weapon_mastery() -> void:
 	mastered.weapon_mastery = 10
 	var differs: bool = false
 	for seed_value: int in SEEDS:
-		var plain: Array[int] = _roll(
-			stats,
-			DAGGER,
-			STAB_O1,
-			_plain_mob(),
-			seed_value,
-			2,
-			lucky_seven,
-			1,
-		)
-		var with_mastery: Array[int] = _roll(
-			mastered,
-			DAGGER,
-			STAB_O1,
-			_plain_mob(),
-			seed_value,
-			2,
-			lucky_seven,
-			1,
-		)
+		var plain: Array[int] = _roll(stats, DAGGER, STAB_O1, _plain_mob(), seed_value, 2, lucky_seven, 1)
+		var with_mastery: Array[int] = _roll(mastered, DAGGER, STAB_O1, _plain_mob(), seed_value, 2, lucky_seven, 1)
 		differs = differs or plain != with_mastery
 	assert_true(differs)
 
@@ -225,16 +177,7 @@ func test_power_strike_damage_rate() -> void:
 	var stats: CharacterStats = Helpers.make_fighter(30, 999, 50)
 	for seed_value: int in SEEDS:
 		var basic: Array[int] = _roll(stats, SWORD, SWING_O1, _plain_mob(), seed_value, 1)
-		var strike: Array[int] = _roll(
-			stats,
-			SWORD,
-			SWING_O1,
-			_plain_mob(),
-			seed_value,
-			1,
-			skill,
-			1,
-		)
+		var strike: Array[int] = _roll(stats, SWORD, SWING_O1, _plain_mob(), seed_value, 1, skill, 1)
 		assert_almost_eq(float(strike[0]), basic[0] * 1.6, 2.0)
 
 
@@ -292,17 +235,8 @@ func test_mob_indie_avoid_makes_lines_miss() -> void:
 func test_physical_immunity_deals_pimmune_damage() -> void:
 	var stats: CharacterStats = Helpers.make_fighter(30, 1, 50)
 	stats.critical_rate = 100
-	var immune: MobData = Helpers.make_mob(
-		{ "level": 30, "eva": 9999, "PImmune": 1, "PImmuneDamage": 7 }
-	)
-	var result: Array[DamageFormulas.Line] = DamageFormulas.roll_attack(
-		stats,
-		SWORD,
-		SWING_O1,
-		immune,
-		3,
-		_random(5),
-	)
+	var immune: MobData = Helpers.make_mob({ "level": 30, "eva": 9999, "PImmune": 1, "PImmuneDamage": 7 })
+	var result: Array[DamageFormulas.Line] = DamageFormulas.roll_attack(stats, SWORD, SWING_O1, immune, 3, _random(5))
 	assert_eq(Helpers.lines_to_array(result), [[7, false], [7, false], [7, false]])
 	var no_value: MobData = Helpers.make_mob({ "level": 30, "PImmune": 1, "PImmuneDamage": 0 })
 	assert_eq(_roll(stats, SWORD, SWING_O1, no_value, 5), [1, 1, 1])
@@ -387,30 +321,8 @@ func test_iron_arrow_falloff_per_target() -> void:
 	var skill: SkillData = Assets.skill(SkillData.IRON_ARROW)
 	var stats: CharacterStats = Helpers.make_fighter(30, 999, 50)
 	for seed_value: int in SEEDS:
-		var first: Array[int] = _roll(
-			stats,
-			CROSSBOW,
-			23,
-			_plain_mob(),
-			seed_value,
-			1,
-			skill,
-			1,
-			null,
-			0,
-		)
-		var third: Array[int] = _roll(
-			stats,
-			CROSSBOW,
-			23,
-			_plain_mob(),
-			seed_value,
-			1,
-			skill,
-			1,
-			null,
-			2,
-		)
+		var first: Array[int] = _roll(stats, CROSSBOW, 23, _plain_mob(), seed_value, 1, skill, 1, null, 0)
+		var third: Array[int] = _roll(stats, CROSSBOW, 23, _plain_mob(), seed_value, 1, skill, 1, null, 2)
 		assert_almost_eq(float(third[0]), first[0] * 0.64, 1.0)
 
 
@@ -486,7 +398,5 @@ func test_roll_attack_snapshot_table() -> void:
 					config[2] as SkillData,
 					int(config[3]),
 				)
-				table.append(
-					[config[0], config[1], mob.id, seed_value, Helpers.lines_to_array(result)]
-				)
+				table.append([config[0], config[1], mob.id, seed_value, Helpers.lines_to_array(result)])
 	assert_snapshot("life/roll_attack_table", table)

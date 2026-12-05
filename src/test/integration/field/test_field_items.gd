@@ -112,7 +112,10 @@ func test_black_sack_monster_leaves_after_five_minutes() -> void:
 	var before: Array = Helpers.mob_ids(session)
 	harness.send(session, InventoryPackets.use_item(1, 2100010))
 	harness.step(session)
-	var summoned: Array = Helpers.mob_ids(session).filter(func(mob_id: int) -> bool: return mob_id not in before)
+	var summoned: Array = Helpers.mob_ids(session).filter(
+		func(mob_id: int) -> bool:
+			return mob_id not in before,
+	)
 	assert_eq(summoned.size(), 1, "Mano")
 	var mob: ServerMob = session.field.mobs[summoned[0]]
 	assert_eq(mob.remove_at_ms - harness.server.now_ms, 300 * 1000)

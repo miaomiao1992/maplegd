@@ -172,10 +172,7 @@ func test_flyer_roams_inside_the_map() -> void:
 		assert_between(state[0], float(_space.left), float(_space.right))
 	assert_eq(MoveAction.get_action(stirge.move_action), MoveAction.FLY)
 	assert_snapshot("physics/mob_flyer_roam", trace)
-	assert_snapshot(
-		"physics/mob_flyer_state",
-		[stirge.fly_destination, stirge.fly_group, stirge.fly_counter],
-	)
+	assert_snapshot("physics/mob_flyer_state", [stirge.fly_destination, stirge.fly_group, stirge.fly_counter])
 
 
 func test_flyer_chases_near_its_target() -> void:

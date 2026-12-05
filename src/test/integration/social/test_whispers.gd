@@ -60,19 +60,12 @@ func test_missing_self_or_empty_whispers_are_not_found() -> void:
 func test_a_blacklisted_sender_gets_the_echo_then_disabled() -> void:
 	ServerBuddies.get_social(ben.character)["blacklist"].append({ "name": "Ann", "memo": "" })
 	var replies: Array = whisper(ann, "ben", "hi")
-	assert_eq(
-		replies[0],
-		[ChatPackets.whisper_result("Ben", true), ChatPackets.whisper_result("Ben", false, true)],
-	)
+	assert_eq(replies[0], [ChatPackets.whisper_result("Ben", true), ChatPackets.whisper_result("Ben", false, true)])
 	assert_eq(replies[1], [] as Array[Dictionary])
 
 
 func test_a_gm_whispers_past_the_blacklist() -> void:
-	var gm: ClientSession = harness.join(
-		"Admin",
-		Harness.HENESYS,
-		Harness.make_stats("Admin", 200, 900),
-	)
+	var gm: ClientSession = harness.join("Admin", Harness.HENESYS, Harness.make_stats("Admin", 200, 900))
 	Social.drain(harness, everyone())
 	ServerBuddies.get_social(ben.character)["blacklist"].append({ "name": "Admin", "memo": "" })
 	harness.send(gm, ChatPackets.whisper("Ben", "hello"))
@@ -90,10 +83,7 @@ func test_appearing_offline_hides_the_target() -> void:
 func test_a_receiver_with_whispers_off_tells_the_sender() -> void:
 	var replies: Array = Social.exchange(harness, ben, ChatPackets.whisper_block("ann"), everyone())
 	assert_eq(replies[0], [ChatPackets.whisper_result("Ben", false, true)])
-	assert_eq(
-		Social.exchange(harness, ben, ChatPackets.whisper_block("Ben"), everyone())[1],
-		[] as Array[Dictionary],
-	)
+	assert_eq(Social.exchange(harness, ben, ChatPackets.whisper_block("Ben"), everyone())[1], [] as Array[Dictionary])
 
 
 func test_find_names_the_map_on_the_same_channel() -> void:

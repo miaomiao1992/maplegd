@@ -67,30 +67,12 @@ func test_skill_knockback_types() -> void:
 	assert_eq(CharacterAttack.get_skill_knockback(rush, always, mob, false, _random(1)), 5)
 	assert_eq(CharacterAttack.get_skill_knockback(rush, always, boss, false, _random(1)), 1)
 	var power_knockback: SkillData = Assets.skill(CharacterAttack.POWER_KNOCKBACK)
-	assert_eq(
-		CharacterAttack.get_skill_knockback(power_knockback, always, mob, true, _random(1)),
-		2,
-	)
-	assert_eq(
-		CharacterAttack.get_skill_knockback(power_knockback, always, boss, true, _random(1)),
-		1,
-	)
-	assert_eq(
-		CharacterAttack.get_skill_knockback(power_knockback, always, mob, false, _random(1)),
-		1,
-	)
+	assert_eq(CharacterAttack.get_skill_knockback(power_knockback, always, mob, true, _random(1)), 2)
+	assert_eq(CharacterAttack.get_skill_knockback(power_knockback, always, boss, true, _random(1)), 1)
+	assert_eq(CharacterAttack.get_skill_knockback(power_knockback, always, mob, false, _random(1)), 1)
 	var power_strike: SkillData = Assets.skill(1001001)
 	assert_eq(CharacterAttack.get_skill_knockback(power_strike, always, mob, false, _random(1)), 2)
-	assert_eq(
-		CharacterAttack.get_skill_knockback(
-			power_strike,
-			_pushing_weapon(0),
-			mob,
-			false,
-			_random(1),
-		),
-		1,
-	)
+	assert_eq(CharacterAttack.get_skill_knockback(power_strike, _pushing_weapon(0), mob, false, _random(1)), 1)
 	var used: CRand32 = _random(6)
 	var twin: CRand32 = _random(6)
 	assert_eq(CharacterAttack.get_skill_knockback(power_strike, always, boss, false, used), 1)
@@ -101,11 +83,7 @@ func test_skill_knockback_types() -> void:
 func test_skill_knockback_without_roll() -> void:
 	var mob: MobData = Assets.mob(2)
 	var always: AvatarPartData = _pushing_weapon(100)
-	var both: SkillData = Helpers.make_skill(
-		1,
-		{ "processtype": 1, "additional_process": { "0": 19, "1": 27 } },
-		{ },
-	)
+	var both: SkillData = Helpers.make_skill(1, { "processtype": 1, "additional_process": { "0": 19, "1": 27 } }, { })
 	var used: CRand32 = _random(2)
 	var twin: CRand32 = _random(2)
 	assert_eq(CharacterAttack.get_skill_knockback(both, always, mob, false, used), 1)

@@ -85,9 +85,7 @@ func test_job_requirement_table() -> void:
 func test_gm_meets_everything() -> void:
 	var stats: CharacterStats = Helpers.make_stats(1, 900, 4, 4, 4, 4)
 	stats.gender = 1
-	assert_true(
-		stats.meets_requirements({ "reqLevel": 200, "reqSTR": 999, "reqJob": 8 }, { }, 1040000)
-	)
+	assert_true(stats.meets_requirements({ "reqLevel": 200, "reqSTR": 999, "reqJob": 8 }, { }, 1040000))
 	stats.job = 400
 	assert_false(stats.meets_requirements({ "reqJob": 8, "reqLevel": 2 }))
 	assert_false(stats.meets_requirements({ "reqJob": 1 }))

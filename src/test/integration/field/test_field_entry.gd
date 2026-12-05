@@ -276,10 +276,7 @@ func test_emotion_relays_to_the_others_only_in_range() -> void:
 	harness.send(first, UserPackets.emotion(0, 5000))
 	harness.send(first, UserPackets.emotion(UserPackets.MAX_EXPRESSION + 1, 5000))
 	harness.tick()
-	assert_eq(
-		Harness.take(second),
-		[UserPackets.user_emotion(first.character.id, 3, 5000)] as Array[Dictionary],
-	)
+	assert_eq(Harness.take(second), [UserPackets.user_emotion(first.character.id, 3, 5000)] as Array[Dictionary])
 
 
 func test_chat_reaches_everyone_cut_to_the_limit() -> void:

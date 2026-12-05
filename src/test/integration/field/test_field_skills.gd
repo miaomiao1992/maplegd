@@ -24,12 +24,7 @@ func before_each() -> void:
 
 
 ## A character who learned [param skills] (id → level), with [param max_mp].
-func _caster(
-	character_name: String,
-	skills: Dictionary,
-	job: int = 0,
-	max_mp: int = 50,
-) -> ClientSession:
+func _caster(character_name: String, skills: Dictionary, job: int = 0, max_mp: int = 50) -> ClientSession:
 	var stats: CharacterStats = Helpers.make_stats(character_name, 10, job)
 	stats.max_mp = max_mp
 	for skill_id: int in skills:
@@ -43,10 +38,7 @@ func test_ap_raises_a_basic_stat() -> void:
 	var session: ClientSession = harness.join("Grower", Helpers.HENESYS, stats)
 	harness.send(session, CharacterPackets.ability_up("strength", 2))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(
-		replies,
-		[CharacterPackets.stat_changed({ "ap": 3, "strength": 14 }, true)] as Array[Dictionary],
-	)
+	assert_eq(replies, [CharacterPackets.stat_changed({ "ap": 3, "strength": 14 }, true)] as Array[Dictionary])
 
 
 func test_ap_refusals_still_answer() -> void:
@@ -100,20 +92,13 @@ func test_sp_refused_for_another_job_or_without_sp() -> void:
 	harness.send(session, SkillPackets.skill_up(MAGIC_GUARD, 1))
 	assert_eq(harness.step(session), [SkillPackets.skill_changed({ }, true)] as Array[Dictionary])
 	harness.send(session, SkillPackets.skill_up(WARRIOR_BASE_SKILL, 4))
-	assert_eq(
-		harness.step(session),
-		[SkillPackets.skill_changed({ }, true)] as Array[Dictionary],
-		"only 3 SP",
-	)
+	assert_eq(harness.step(session), [SkillPackets.skill_changed({ }, true)] as Array[Dictionary], "only 3 SP")
 
 
 func test_key_binding_changes_and_unbinds() -> void:
 	var session: ClientSession = harness.join("Binder", Helpers.HENESYS)
 	var bindings: Dictionary = session.character.key_settings.presets[0].bindings
-	harness.send(
-		session,
-		KeyMapPackets.change_key_map(0, { 2: [KeyMapData.Type.SKILL, RECOVERY], 3: [0, 0] }),
-	)
+	harness.send(session, KeyMapPackets.change_key_map(0, { 2: [KeyMapData.Type.SKILL, RECOVERY], 3: [0, 0] }))
 	assert_eq(harness.step(session), [] as Array[Dictionary], "no answer")
 	assert_eq(bindings[2], [KeyMapData.Type.SKILL, RECOVERY])
 	assert_false(bindings.has(3))
@@ -239,10 +224,7 @@ func test_toggle_skill_second_use_cancels() -> void:
 	harness.send(session, SkillPackets.skill_use(MAGIC_GUARD, 1, 0, 0))
 	var first: Array[Dictionary] = harness.step(session)
 	var guard: Dictionary = Harness.first_op(first, Packet.TEMPORARY_STAT_SET)
-	assert_eq(
-		guard["regular"][TemporaryStats.MAGIC_GUARD],
-		[30, MAGIC_GUARD, TemporaryStats.NO_END],
-	)
+	assert_eq(guard["regular"][TemporaryStats.MAGIC_GUARD], [30, MAGIC_GUARD, TemporaryStats.NO_END])
 	var mp: int = session.character.stats.mp
 	harness.send(session, SkillPackets.skill_use(MAGIC_GUARD, 1, 0, 0))
 	var second: Array[Dictionary] = harness.step(session)
@@ -263,9 +245,6 @@ func test_cancel_request_removes_the_buff() -> void:
 		"Iron Body is the indie PDD rate (stat 12)",
 	)
 	harness.send(session, SkillPackets.skill_cancel(IRON_BODY))
-	assert_eq(
-		harness.step(session),
-		[SkillPackets.temporary_stat_reset({ TemporaryStats.INDIE_PDDR: [IRON_BODY] })],
-	)
+	assert_eq(harness.step(session), [SkillPackets.temporary_stat_reset({ TemporaryStats.INDIE_PDDR: [IRON_BODY] })])
 	harness.send(session, SkillPackets.skill_cancel(IRON_BODY))
 	assert_eq(harness.step(session), [] as Array[Dictionary], "nothing left to cancel")

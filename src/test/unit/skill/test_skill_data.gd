@@ -178,11 +178,7 @@ func test_reuse_delay_from_cooltime() -> void:
 	assert_eq(skill.get_reuse_delay(1), 1700)
 	assert_eq(skill.get_reuse_delay(2), SkillData.MIN_COOLTIME_REUSE_MS)
 	assert_eq(skill.get_reuse_delay(3), SkillData.DEFAULT_REUSE_DELAY_MS)
-	assert_eq(
-		skill.get_reuse_delay(0),
-		SkillData.DEFAULT_REUSE_DELAY_MS,
-		"level 0 skips the cooltime",
-	)
+	assert_eq(skill.get_reuse_delay(0), SkillData.DEFAULT_REUSE_DELAY_MS, "level 0 skips the cooltime")
 	skill.properties = { "processtype": 27 }
 	assert_eq(skill.get_reuse_delay(3), SkillData.SHORT_REUSE_DELAY_MS)
 

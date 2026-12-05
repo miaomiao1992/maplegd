@@ -21,12 +21,7 @@ func before_each() -> void:
 
 
 ## A level-10 character with [param experience] EXP on [param map_id].
-func _veteran(
-	character_name: String,
-	map_id: int,
-	experience: int,
-	items: Dictionary[int, int] = { },
-) -> ClientSession:
+func _veteran(character_name: String, map_id: int, experience: int, items: Dictionary[int, int] = { }) -> ClientSession:
 	var stats: CharacterStats = Helpers.make_stats(character_name, 10)
 	stats.experience = experience
 	return harness.join(character_name, map_id, stats, [], items)
@@ -51,10 +46,7 @@ func test_hit_lowers_hp_and_is_shown_to_the_others() -> void:
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "hp": 38 })] as Array[Dictionary])
 	assert_eq(session.character.stats.hp, 38)
 	var seen: Array[Dictionary] = Harness.take(watcher)
-	assert_eq(
-		seen,
-		[UserPackets.user_hurt(session.character.id, MessageCodec.round_trip(hit))] as Array[Dictionary],
-	)
+	assert_eq(seen, [UserPackets.user_hurt(session.character.id, MessageCodec.round_trip(hit))] as Array[Dictionary])
 
 
 func test_missed_and_guarded_hits_take_nothing() -> void:
@@ -77,12 +69,7 @@ func test_magic_guard_moves_part_of_the_damage_to_mp() -> void:
 	var stats: CharacterStats = Helpers.make_stats("Mage", 10, 200)
 	stats.max_mp = 100
 	var session: ClientSession = harness.join("Mage", Helpers.EMPTY_HOUSE, stats)
-	session.character.stats.temporary.set_stat(
-		TemporaryStats.MAGIC_GUARD,
-		80,
-		2001000,
-		TemporaryStats.NO_END,
-	)
+	session.character.stats.temporary.set_stat(TemporaryStats.MAGIC_GUARD, 80, 2001000, TemporaryStats.NO_END)
 	var hp: int = session.character.stats.hp
 	var mp: int = session.character.stats.mp
 	harness.send(session, CombatPackets.user_hit(20))
@@ -112,10 +99,7 @@ func test_death_in_a_hunting_map_loses_exp_and_opens_the_dialog() -> void:
 		CharacterPackets.death_dialog(false),
 	]
 	assert_eq(replies, expected)
-	assert_false(
-		session.character.stats.temporary.has_stat(TemporaryStats.SPEED),
-		"death ends every buff",
-	)
+	assert_false(session.character.stats.temporary.has_stat(TemporaryStats.SPEED), "death ends every buff")
 
 
 func test_death_loss_never_goes_below_zero_exp() -> void:
@@ -138,21 +122,12 @@ func test_death_in_a_town_loses_nothing() -> void:
 
 
 func test_no_exp_loss_field_limit_protects() -> void:
-	var session: ClientSession = _veteran(
-		"Sheltered",
-		Helpers.EMPTY_HOUSE,
-		100,
-		{ SAFETY_CHARM: 1 },
-	)
+	var session: ClientSession = _veteran("Sheltered", Helpers.EMPTY_HOUSE, 100, { SAFETY_CHARM: 1 })
 	_set_map_rules(session, MapInfoData.FieldLimit.NO_EXP_LOSS, false)
 	harness.send(session, CombatPackets.user_hit(10000))
 	harness.step(session)
 	assert_eq(session.character.stats.experience, 100)
-	assert_eq(
-		session.character.inventory.count_item(SAFETY_CHARM),
-		1,
-		"no charm used where nothing is lost",
-	)
+	assert_eq(session.character.inventory.count_item(SAFETY_CHARM), 1, "no charm used where nothing is lost")
 	assert_false(session.character.charm_used)
 
 
@@ -283,17 +258,11 @@ func test_sitting_on_a_map_seat_and_standing_up() -> void:
 	harness.send(session, CharacterPackets.sit(3, 0))
 	assert_eq(harness.step(session), [CharacterPackets.sit_result(3, 0)] as Array[Dictionary])
 	assert_eq(session.character.seat_id, 3)
-	assert_eq(
-		Harness.take(watcher),
-		[UserPackets.user_chair(session.character.id, 3, 0)] as Array[Dictionary],
-	)
+	assert_eq(Harness.take(watcher), [UserPackets.user_chair(session.character.id, 3, 0)] as Array[Dictionary])
 	harness.send(session, CharacterPackets.sit(-1, 0))
 	assert_eq(harness.step(session), [CharacterPackets.sit_result(-1, 0)] as Array[Dictionary])
 	assert_eq(session.character.seat_id, -1)
-	assert_eq(
-		Harness.take(watcher),
-		[UserPackets.user_chair(session.character.id, -1, 0)] as Array[Dictionary],
-	)
+	assert_eq(Harness.take(watcher), [UserPackets.user_chair(session.character.id, -1, 0)] as Array[Dictionary])
 
 
 func test_unknown_seat_or_unheld_chair_stands_up() -> void:

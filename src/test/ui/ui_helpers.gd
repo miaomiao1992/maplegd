@@ -94,13 +94,7 @@ static func _apply_masks(entries: Array[Dictionary], masks: Array[Rect2i]) -> Ar
 
 
 static func _line(entry: Dictionary) -> String:
-	var line: String = "%d,%d %dx%d %s" % [
-		entry["x"],
-		entry["y"],
-		entry["w"],
-		entry["h"],
-		entry["kind"],
-	]
+	var line: String = "%d,%d %dx%d %s" % [entry["x"], entry["y"], entry["w"], entry["h"], entry["kind"]]
 	if not String(entry["text"]).is_empty():
 		line += " '%s'" % String(entry["text"]).replace("\n", "\\n")
 	if not String(entry["look"]).is_empty():
@@ -169,12 +163,7 @@ static func describe_texture(texture: Texture2D) -> String:
 		var pixels: String = "?"
 		if image != null:
 			pixels = "%08x" % hash(image.get_data())
-		return "%s %dx%d %s" % [
-			texture.get_class(),
-			texture.get_width(),
-			texture.get_height(),
-			pixels,
-		]
+		return "%s %dx%d %s" % [texture.get_class(), texture.get_width(), texture.get_height(), pixels]
 	return path
 
 
@@ -201,12 +190,7 @@ static func _entry_before(a: Dictionary, b: Dictionary) -> bool:
 	return a["line"] < b["line"]
 
 
-static func _collect(
-	node: Node,
-	window: CanvasItem,
-	origin: Vector2,
-	entries: Array[Dictionary],
-) -> void:
+static func _collect(node: Node, window: CanvasItem, origin: Vector2, entries: Array[Dictionary]) -> void:
 	var item := node as CanvasItem
 	if item != null and not item.visible:
 		return
@@ -234,12 +218,7 @@ static func _tint(item: CanvasItem, window: CanvasItem) -> Color:
 	return tint
 
 
-static func _describe(
-	item: CanvasItem,
-	window: CanvasItem,
-	origin: Vector2,
-	entries: Array[Dictionary],
-) -> void:
+static func _describe(item: CanvasItem, window: CanvasItem, origin: Vector2, entries: Array[Dictionary]) -> void:
 	var kind: String = ""
 	var look: String = ""
 	var text: String = ""

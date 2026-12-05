@@ -56,10 +56,7 @@ func test_using_a_hair_coupon_changes_the_look_for_everyone() -> void:
 	var replies: Array[Dictionary] = Harness.take(styler)
 	assert_eq(int(styler.character.appearance["hair"]), 32000)
 	assert_false(styler.character.inventory.has(HAIR_COUPON))
-	assert_eq(
-		Harness.first_op(replies, Packet.APPEARANCE)["appearance"],
-		styler.character.appearance,
-	)
+	assert_eq(Harness.first_op(replies, Packet.APPEARANCE)["appearance"], styler.character.appearance)
 	assert_eq(
 		Harness.with_op(Harness.take(viewer), Packet.USER_LOOK),
 		[UserPackets.user_look(styler.character.id, styler.character.get_look())],
@@ -77,11 +74,7 @@ func test_a_face_coupon_of_the_current_face_is_refused() -> void:
 func test_a_new_album_has_three_open_slots_per_tab() -> void:
 	assert_eq(
 		ServerBeautyAlbum.get_album(styler.character),
-		{
-			"0": { "open": 3, "slots": { } },
-			"1": { "open": 3, "slots": { } },
-			"2": { "open": 3, "slots": { } },
-		},
+		{ "0": { "open": 3, "slots": { } }, "1": { "open": 3, "slots": { } }, "2": { "open": 3, "slots": { } } },
 	)
 
 
@@ -137,7 +130,13 @@ func test_films_in_a_row_both_open_a_slot() -> void:
 	harness.send(styler, BeautyAlbumPackets.beauty_album(BeautyAlbum.FILM, 0, slot))
 	harness.send(styler, BeautyAlbumPackets.beauty_album(BeautyAlbum.FILM, 0, slot))
 	var states: Array[Dictionary] = Harness.with_op(harness.step(styler), Packet.BEAUTY_ALBUM_STATE)
-	assert_eq(states.map(func(state: Dictionary) -> int: return int(state["result"])), [6248, 6248])
+	assert_eq(
+		states.map(
+			func(state: Dictionary) -> int:
+				return int(state["result"]),
+		),
+		[6248, 6248],
+	)
 	assert_eq(int(ServerBeautyAlbum.get_album(styler.character)["0"]["open"]), 5)
 
 

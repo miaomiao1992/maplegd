@@ -134,10 +134,7 @@ func test_another_characters_chat_shows_in_the_log_and_a_balloon() -> void:
 	var before: int = client.log_lines().size()
 	client.harness.send(bob, ChatPackets.chat("hello Hero"))
 	client.step(3)
-	assert_eq(
-		client.log_lines_since(before),
-		[[ChatType.NORMAL, "Bob : hello Hero"]] as Array[Array],
-	)
+	assert_eq(client.log_lines_since(before), [[ChatType.NORMAL, "Bob : hello Hero"]] as Array[Array])
 	var record: Dictionary = client.field.hud.chat_log.records[-1]
 	assert_eq(record, { "sender": "Bob", "text": "hello Hero", "kind": ChatType.NORMAL })
 	var balloons: Array[ChatBalloon] = client.balloons_over(remote_of(bob))
@@ -155,10 +152,7 @@ func test_another_characters_chat_shows_in_the_log_and_a_balloon() -> void:
 	await wait_process_frames(1)
 	balloons = client.balloons_over(remote_of(bob))
 	assert_eq(balloons.size(), 1)
-	assert_eq(
-		PeopleFixture.balloon_pixels(balloons[0]),
-		PeopleFixture.composed_pixels("0", "Bob : again"),
-	)
+	assert_eq(PeopleFixture.balloon_pixels(balloons[0]), PeopleFixture.composed_pixels("0", "Bob : again"))
 
 
 func test_a_character_leaving_is_removed() -> void:
@@ -198,10 +192,7 @@ func test_own_map_chat_sends_the_line_and_echoes_it() -> void:
 	var balloons: Array[ChatBalloon] = client.balloons_over(client.field.player)
 	assert_eq(balloons.size(), 1, "one balloon over the character")
 	if not balloons.is_empty():
-		assert_eq(
-			PeopleFixture.balloon_pixels(balloons[0]),
-			PeopleFixture.composed_pixels("0", "Hero : hi all"),
-		)
+		assert_eq(PeopleFixture.balloon_pixels(balloons[0]), PeopleFixture.composed_pixels("0", "Hero : hi all"))
 	var heard: Array[Dictionary] = ServerHarness.with_op(ServerHarness.take(bob), Packet.USER_CHAT)
 	assert_eq(heard.size(), 1, "Bob hears it")
 	if not heard.is_empty():

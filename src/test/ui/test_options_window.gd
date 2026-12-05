@@ -33,10 +33,7 @@ func test_every_tab_look() -> void:
 		await wait_process_frames(1)
 		assert_eq(window.tab, index)
 		var summary: String = "size %dx%d\n" % [window.size.x, window.size.y]
-		assert_snapshot(
-			"ui/options_window/tab_" + OptionsWindow.TABS[index],
-			summary + UiHelpers.summarize(window),
-		)
+		assert_snapshot("ui/options_window/tab_" + OptionsWindow.TABS[index], summary + UiHelpers.summarize(window))
 
 
 func test_cycle_tab_wraps() -> void:

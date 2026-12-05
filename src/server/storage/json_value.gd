@@ -72,9 +72,7 @@ static func from_json(json: Variant) -> Variant:
 			if object.size() == 2 and object.has(DICTIONARY_TAG) and object.has(ITEMS_KEY):
 				var types: Array = object[DICTIONARY_TAG]
 				var items: Dictionary = from_json(object[ITEMS_KEY])
-				return Dictionary(
-					items, _type_of(str(types[0])), &"", null, _type_of(str(types[1])), &"", null
-				)
+				return Dictionary(items, _type_of(str(types[0])), &"", null, _type_of(str(types[1])), &"", null)
 			var value: Dictionary = { }
 			for key: String in object:
 				value[_key_from_json(key)] = from_json(object[key])

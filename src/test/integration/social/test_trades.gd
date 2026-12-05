@@ -16,12 +16,7 @@ var bob: ClientSession
 
 func before_each() -> void:
 	harness = Harness.new()
-	var joined: Array[ClientSession] = Social.join_all(
-		harness,
-		["Alice", "Bob"],
-		Harness.HENESYS,
-		1000,
-	)
+	var joined: Array[ClientSession] = Social.join_all(harness, ["Alice", "Bob"], Harness.HENESYS, 1000)
 	alice = joined[0]
 	bob = joined[1]
 
@@ -44,13 +39,7 @@ func open_trade() -> void:
 	Social.drain(harness, [alice, bob])
 
 
-func put_item(
-	session: ClientSession,
-	slot: int,
-	item_id: int,
-	quantity: int,
-	tab: int = ETC,
-) -> Array:
+func put_item(session: ClientSession, slot: int, item_id: int, quantity: int, tab: int = ETC) -> Array:
 	var message: Dictionary = TradePackets.trade(
 		TradePackets.PUT_ITEM,
 		{ "tab": tab, "slot": slot, "item_id": item_id, "quantity": quantity, "cell": -1 },
@@ -83,10 +72,7 @@ func result_of(messages: Array) -> int:
 func test_invite_opens_the_inviters_room_and_invites_the_target() -> void:
 	var replies: Array = invite()
 	assert_eq(replies[0], [TradePackets.trade_event(TradePackets.EVENT_OPENED, { "partner": { } })])
-	assert_eq(
-		replies[1],
-		[TradePackets.trade_event(TradePackets.EVENT_INVITED, { "trade_id": 1, "name": "Alice" })],
-	)
+	assert_eq(replies[1], [TradePackets.trade_event(TradePackets.EVENT_INVITED, { "trade_id": 1, "name": "Alice" })])
 	assert_true(harness.server.trades.is_trading(alice), "the inviter waits in its room")
 	assert_false(harness.server.trades.is_trading(bob), "the invitee isn't in it yet")
 
@@ -117,12 +103,7 @@ func test_inviting_a_busy_target_names_it() -> void:
 	var replies: Array = invite()
 	assert_eq(
 		trade_events(replies[0], TradePackets.EVENT_REFUSED),
-		[
-			TradePackets.trade_event(
-				TradePackets.EVENT_REFUSED,
-				{ "reason": TradePackets.REFUSED_BUSY, "name": "Bob" },
-			),
-		],
+		[TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_BUSY, "name": "Bob" })],
 	)
 	assert_eq(trade_events(replies[1], TradePackets.EVENT_INVITED), [] as Array[Dictionary])
 
@@ -173,10 +154,7 @@ func test_accepting_a_started_trade_again_is_refused() -> void:
 	open_trade()
 	harness.send(carol, TradePackets.trade(TradePackets.ACCEPT, { "trade_id": 1 }))
 	var replies: Array[Dictionary] = harness.step(carol)
-	assert_eq(
-		int(trade_events(replies, TradePackets.EVENT_REFUSED)[0]["reason"]),
-		TradePackets.REFUSED_LATER,
-	)
+	assert_eq(int(trade_events(replies, TradePackets.EVENT_REFUSED)[0]["reason"]), TradePackets.REFUSED_LATER)
 	assert_false(harness.server.trades.is_trading(carol))
 
 
@@ -198,10 +176,7 @@ func test_decline_tells_the_inviter_and_keeps_its_room() -> void:
 	var replies: Array = Social.exchange(
 		harness,
 		bob,
-		TradePackets.trade(
-			TradePackets.DECLINE,
-			{ "trade_id": 1, "reason": TradePackets.REFUSED_DECLINED },
-		),
+		TradePackets.trade(TradePackets.DECLINE, { "trade_id": 1, "reason": TradePackets.REFUSED_DECLINED }),
 		[alice, bob],
 	)
 	assert_eq(
@@ -472,12 +447,7 @@ func test_cancel_gives_everything_back() -> void:
 	open_trade()
 	put_item(alice, slot, Social.SNAIL_SHELL, 4)
 	put_mesos(alice, 250)
-	var replies: Array = Social.exchange(
-		harness,
-		alice,
-		TradePackets.trade(TradePackets.CANCEL),
-		[alice, bob],
-	)
+	var replies: Array = Social.exchange(harness, alice, TradePackets.trade(TradePackets.CANCEL), [alice, bob])
 	assert_eq(alice.character.inventory.count_item(Social.SNAIL_SHELL), 10)
 	assert_eq(alice.character.stats.meso, 1000)
 	assert_eq(result_of(replies[0]), TradePackets.RESULT_LEFT)
@@ -489,12 +459,7 @@ func test_cancel_gives_everything_back() -> void:
 
 func test_cancel_before_the_invitee_joined_tells_only_the_inviter() -> void:
 	invite()
-	var replies: Array = Social.exchange(
-		harness,
-		alice,
-		TradePackets.trade(TradePackets.CANCEL),
-		[alice, bob],
-	)
+	var replies: Array = Social.exchange(harness, alice, TradePackets.trade(TradePackets.CANCEL), [alice, bob])
 	assert_eq(result_of(replies[0]), TradePackets.RESULT_LEFT)
 	assert_eq(replies[1], [] as Array[Dictionary])
 
@@ -582,12 +547,7 @@ func test_room_chat_reaches_both_sides_trimmed_to_70() -> void:
 	)
 	assert_eq(
 		replies[0],
-		[
-			TradePackets.trade_event(
-				TradePackets.EVENT_CHAT,
-				{ "own": false, "name": "Bob", "text": "x".repeat(70) },
-			),
-		],
+		[TradePackets.trade_event(TradePackets.EVENT_CHAT, { "own": false, "name": "Bob", "text": "x".repeat(70) })],
 	)
 	assert_true(bool(replies[1][0]["own"]))
 
@@ -653,9 +613,8 @@ func test_a_restricted_account_cannot_trade_until_its_time() -> void:
 	var replies: Array = invite()
 	assert_eq(
 		Harness.with_op(replies[0], Packet.TRADE_EVENT),
-		[
-			TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_RESTRICTED }),
-		] as Array[Dictionary],
+		[TradePackets.trade_event(TradePackets.EVENT_REFUSED, { "reason": TradePackets.REFUSED_RESTRICTED })]
+		as Array[Dictionary],
 	)
 	assert_eq(Harness.with_op(replies[1], Packet.TRADE_EVENT), [] as Array[Dictionary], "nobody is invited")
 	assert_false(harness.server.trades.is_trading(alice))

@@ -188,10 +188,7 @@ func test_random_pick_among_candidates() -> void:
 	var picks: Array[int] = []
 	for seed_value: int in 20:
 		picks.append(
-			(
-				_choose(attacks, true, false, Rect2i(-60, -40, 20, 40), seed_value)["attack"]
-				as MobAttackData
-			).index
+			(_choose(attacks, true, false, Rect2i(-60, -40, 20, 40), seed_value)["attack"] as MobAttackData).index
 		)
 	assert_true(picks.has(0) and picks.has(1) and picks.has(2))
 	assert_snapshot("life/mob_attack_picks", picks)
@@ -271,12 +268,7 @@ func test_projectile_without_ball_not_launched() -> void:
 ## and only capped slopes ≥ 1; recording attack_drake_rope_cw).
 func test_projectile_slope_cap() -> void:
 	var ends: Array = []
-	for aim: Vector2i in [
-		Vector2i(-120, 30),
-		Vector2i(-120, 50),
-		Vector2i(-120, 200),
-		Vector2i(50, -30),
-	]:
+	for aim: Vector2i in [Vector2i(-120, 30), Vector2i(-120, 50), Vector2i(-120, 200), Vector2i(50, -30)]:
 		var attacks := MobAttacks.new()
 		attacks.begin(_projectile(), 0, AT, true, aim)
 		ends.append(attacks.bullets[0].end)

@@ -121,10 +121,7 @@ func test_storage_look() -> void:
 
 func test_empty_storage_look() -> void:
 	ServerStorage.open(_session(), STORAGE_NPC)
-	var message: Dictionary = ServerHarness.first_op(
-		ServerHarness.take(_session()),
-		Packet.STORAGE_RESULT,
-	)
+	var message: Dictionary = ServerHarness.first_op(ServerHarness.take(_session()), Packet.STORAGE_RESULT)
 	var storage: StorageWindow = StorageWindow.create()
 	storage.inventory = _character["inventory"]
 	storage.stats = _character["stats"]

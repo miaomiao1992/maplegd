@@ -2,7 +2,6 @@
 ## Field Up North of Ellinia.
 extends HollowBluebell
 
-
 const TWIN_MAP: int = 10002050
 
 

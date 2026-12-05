@@ -21,10 +21,7 @@ func after_each() -> void:
 func test_henesys_bounds_come_from_its_footholds() -> void:
 	assert_eq(_henesys.footholds.size(), 302)
 	assert_eq(_henesys.ladder_ropes.size(), 2)
-	assert_eq(
-		[_henesys.left, _henesys.top, _henesys.right, _henesys.bottom],
-		[-548, -485, 6308, 730],
-	)
+	assert_eq([_henesys.left, _henesys.top, _henesys.right, _henesys.bottom], [-548, -485, 6308, 730])
 	assert_eq(_henesys.base_group, 0)
 	assert_eq(_henesys.field_limit, 0)
 
@@ -145,10 +142,7 @@ func test_find_line_block_walls_only_for_own_group() -> void:
 func test_field_attributes_default() -> void:
 	var attributes: FieldAttributes = _henesys.get_field_attributes(0, 0)
 	assert_eq(attributes, _henesys.default_field_attributes)
-	assert_eq(
-		[attributes.walk, attributes.drag, attributes.fly, attributes.gravity],
-		[1.0, 1.0, 1.0, 1.0],
-	)
+	assert_eq([attributes.walk, attributes.drag, attributes.fly, attributes.gravity], [1.0, 1.0, 1.0, 1.0])
 	assert_false(attributes.is_water())
 	attributes = FieldAttributes.new()
 	attributes.fly = -1.0
@@ -248,14 +242,7 @@ func test_physics_constants_are_the_client_defaults() -> void:
 	assert_eq(constants.fall_speed, 670.0)
 	assert_eq(constants.jump_speed, 555.0)
 	var defaults := PhysicsConstants.new()
-	for property: String in [
-		"walk_drag",
-		"slip_force",
-		"slip_speed",
-		"float_drag1",
-		"float_drag2",
-		"swim_speed",
-	]:
+	for property: String in ["walk_drag", "slip_force", "slip_speed", "float_drag1", "float_drag2", "swim_speed"]:
 		assert_eq(constants.get(property), defaults.get(property), property)
 
 

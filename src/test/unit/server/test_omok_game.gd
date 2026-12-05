@@ -37,10 +37,7 @@ func test_turns_alternate_and_only_the_mover_may_place() -> void:
 
 func test_five_in_a_row_wins() -> void:
 	var game := OmokGame.new()
-	var result: OmokGame.Move = play(
-		game,
-		[[0, 0], [0, 5], [1, 0], [1, 5], [2, 0], [2, 5], [3, 0], [3, 5], [4, 0]],
-	)
+	var result: OmokGame.Move = play(game, [[0, 0], [0, 5], [1, 0], [1, 5], [2, 0], [2, 5], [3, 0], [3, 5], [4, 0]])
 	assert_eq(result, OmokGame.Move.WIN)
 	assert_eq(game.turn, B, "the turn doesn't pass on a win")
 
@@ -53,28 +50,14 @@ func test_vertical_and_diagonal_wins() -> void:
 	)
 	var diagonal := OmokGame.new()
 	assert_eq(
-		play(
-			diagonal,
-			[[14, 0], [0, 0], [13, 1], [0, 2], [12, 2], [0, 4], [11, 3], [0, 6], [10, 4]],
-		),
+		play(diagonal, [[14, 0], [0, 0], [13, 1], [0, 2], [12, 2], [0, 4], [11, 3], [0, 6], [10, 4]]),
 		OmokGame.Move.WIN,
 	)
 
 
 func test_white_can_win_too() -> void:
 	var game := OmokGame.new()
-	var moves: Array = [
-		[0, 14],
-		[5, 5],
-		[2, 14],
-		[5, 6],
-		[4, 14],
-		[5, 7],
-		[6, 14],
-		[5, 8],
-		[8, 14],
-		[5, 9],
-	]
+	var moves: Array = [[0, 14], [5, 5], [2, 14], [5, 6], [4, 14], [5, 7], [6, 14], [5, 8], [8, 14], [5, 9]]
 	assert_eq(play(game, moves), OmokGame.Move.WIN)
 	assert_eq(game.get_cell(5, 9), W)
 
@@ -82,28 +65,13 @@ func test_white_can_win_too() -> void:
 ## Freestyle (assumed): six in a row also wins.
 func test_six_in_a_row_wins() -> void:
 	var game := OmokGame.new()
-	var moves: Array = [
-		[0, 0],
-		[0, 9],
-		[1, 0],
-		[0, 11],
-		[2, 0],
-		[0, 13],
-		[4, 0],
-		[14, 9],
-		[5, 0],
-		[14, 11],
-		[3, 0],
-	]
+	var moves: Array = [[0, 0], [0, 9], [1, 0], [0, 11], [2, 0], [0, 13], [4, 0], [14, 9], [5, 0], [14, 11], [3, 0]]
 	assert_eq(play(game, moves), OmokGame.Move.WIN)
 
 
 func test_four_is_not_a_win() -> void:
 	var game := OmokGame.new()
-	assert_eq(
-		play(game, [[0, 0], [0, 9], [1, 0], [0, 11], [2, 0], [0, 13], [3, 0]]),
-		OmokGame.Move.OK,
-	)
+	assert_eq(play(game, [[0, 0], [0, 9], [1, 0], [0, 11], [2, 0], [0, 13], [3, 0]]), OmokGame.Move.OK)
 
 
 ## "double-3's": a move making two open threes at once is refused and the stone removed.

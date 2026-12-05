@@ -20,12 +20,7 @@ var guest: ClientSession
 func before_each() -> void:
 	GameServer.unix_time_override = -1.0
 	harness = Harness.new()
-	var joined: Array[ClientSession] = Social.join_all(
-		harness,
-		["Homer", "Guest"],
-		Harness.HENESYS,
-		20000,
-	)
+	var joined: Array[ClientSession] = Social.join_all(harness, ["Homer", "Guest"], Harness.HENESYS, 20000)
 	owner_session = joined[0]
 	guest = joined[1]
 
@@ -63,11 +58,7 @@ func result_code(messages: Array[Dictionary]) -> int:
 
 ## Sends [param session] into [param owner]'s house and enters the map; returns the entry messages.
 func go_in(session: ClientSession, house_owner: int, password: String = "") -> Array[Dictionary]:
-	var replies: Array[Dictionary] = request(
-		session,
-		Housing.VISIT,
-		{ "owner": house_owner, "password": password },
-	)
+	var replies: Array[Dictionary] = request(session, Housing.VISIT, { "owner": house_owner, "password": password })
 	var moved: Dictionary = Harness.first_op(replies, Packet.SET_FIELD)
 	if moved.is_empty():
 		return replies
@@ -126,16 +117,10 @@ func test_a_guest_sees_the_house_as_a_visitor() -> void:
 
 
 func test_visit_refusals() -> void:
-	assert_eq(
-		result_code(request(guest, Housing.VISIT, { "owner": owner_key() })),
-		Housing.RESULT_HOUSE_GONE,
-	)
+	assert_eq(result_code(request(guest, Housing.VISIT, { "owner": owner_key() })), Housing.RESULT_HOUSE_GONE)
 	buy_house()
 	guest.character.stats.hp = 0
-	assert_eq(
-		result_code(request(guest, Housing.VISIT, { "owner": owner_key() })),
-		Housing.RESULT_DEAD,
-	)
+	assert_eq(result_code(request(guest, Housing.VISIT, { "owner": owner_key() })), Housing.RESULT_DEAD)
 	guest.character.stats.hp = 50
 	housing().get_house(owner_key())["access"] = Housing.ACCESS_LOCKED
 	var replies: Array[Dictionary] = request(guest, Housing.VISIT, { "owner": owner_key() })
@@ -147,11 +132,7 @@ func test_visit_refusals() -> void:
 		),
 	)
 	# The owner always gets in.
-	var replies_own: Array[Dictionary] = request(
-		owner_session,
-		Housing.VISIT,
-		{ "owner": owner_key() },
-	)
+	var replies_own: Array[Dictionary] = request(owner_session, Housing.VISIT, { "owner": owner_key() })
 	assert_eq(Harness.with_op(replies_own, Packet.SET_FIELD).size(), 1)
 
 
@@ -164,11 +145,7 @@ func test_a_password_house_needs_the_password() -> void:
 		result_code(request(guest, Housing.VISIT, { "owner": owner_key(), "password": "1234" })),
 		Housing.RESULT_CANNOT_ENTER,
 	)
-	assert_eq(Harness.with_op(request(
-			guest,
-			Housing.VISIT,
-			{ "owner": owner_key(), "password": "12*4" },
-		), Packet.SET_FIELD).size(), 1)
+	assert_eq(Harness.with_op(request(guest, Housing.VISIT, { "owner": owner_key(), "password": "12*4" }), Packet.SET_FIELD).size(), 1)
 
 
 func test_likes_once_a_day_and_never_your_own() -> void:
@@ -201,10 +178,7 @@ func test_home_management_saves_the_settings() -> void:
 	assert_eq(str(house["home_name"]), "Cozy")
 	assert_eq(str(house["password"]), "0000")
 	assert_eq(int(house["pet"]), 1, "clamped")
-	assert_eq(
-		str(Social.event(replies, EVENT, Housing.EVENT_HOUSE_INFO)["house"]["home_name"]),
-		"Cozy",
-	)
+	assert_eq(str(Social.event(replies, EVENT, Housing.EVENT_HOUSE_INFO)["house"]["home_name"]), "Cozy")
 
 
 ## The Character Info reply names the house in its town's citizenship record (characters.md "Citizenship" 6,
@@ -230,10 +204,7 @@ func test_character_info_carries_the_home_name() -> void:
 
 func test_home_management_refusals() -> void:
 	buy_house()
-	assert_eq(
-		result_code(request(owner_session, Housing.MANAGE_SAVE, { })),
-		Housing.RESULT_ONLY_OWN_HOUSE,
-	)
+	assert_eq(result_code(request(owner_session, Housing.MANAGE_SAVE, { })), Housing.RESULT_ONLY_OWN_HOUSE)
 	go_in(owner_session, owner_key())
 	assert_eq(
 		result_code(request(owner_session, Housing.MANAGE_SAVE, { "home_name": "x".repeat(21) })),
@@ -241,18 +212,12 @@ func test_home_management_refusals() -> void:
 	)
 	assert_eq(
 		result_code(
-			request(
-				owner_session,
-				Housing.MANAGE_SAVE,
-				{ "access": Housing.ACCESS_PASSWORD, "password": "12a4" },
-			)
+			request(owner_session, Housing.MANAGE_SAVE, { "access": Housing.ACCESS_PASSWORD, "password": "12a4" })
 		),
 		Housing.RESULT_BAD_PASSWORD,
 	)
 	assert_eq(
-		result_code(
-			request(owner_session, Housing.MANAGE_SAVE, { "resident_id": guest.character.id })
-		),
+		result_code(request(owner_session, Housing.MANAGE_SAVE, { "resident_id": guest.character.id })),
 		Housing.RESULT_NOT_YOUR_CHARACTER,
 	)
 
@@ -273,10 +238,7 @@ func test_edit_mode_is_the_owners_and_everyone_sees_it() -> void:
 	go_in(owner_session, owner_key())
 	go_in(guest, owner_key())
 	Social.drain(harness, [owner_session, guest])
-	assert_eq(
-		result_code(request(guest, Housing.EDIT_MODE, { "enter": true })),
-		Housing.RESULT_DECORATE_OWN,
-	)
+	assert_eq(result_code(request(guest, Housing.EDIT_MODE, { "enter": true })), Housing.RESULT_DECORATE_OWN)
 	request(owner_session, Housing.EDIT_MODE, { "enter": true })
 	assert_eq(
 		Social.events(Harness.take(guest), EVENT, Housing.EVENT_EDIT_STATE),
@@ -315,14 +277,8 @@ func test_decoration_refusals() -> void:
 	Social.give(owner_session, DECOR, 1)
 	Social.give(owner_session, STORAGE_PIECE, 1)
 	var piece: Dictionary = { "serial": 0, "item": DECOR, "x": 0, "y": 200 }
-	assert_eq(
-		result_code(decorate([{ "item": 2000000, "x": 0, "y": 200 }])),
-		Housing.RESULT_NOT_PLACEABLE,
-	)
-	assert_eq(
-		result_code(decorate([{ "item": DECOR, "x": 5000, "y": 200 }])),
-		Housing.RESULT_OUTSIDE_AREA,
-	)
+	assert_eq(result_code(decorate([{ "item": 2000000, "x": 0, "y": 200 }])), Housing.RESULT_NOT_PLACEABLE)
+	assert_eq(result_code(decorate([{ "item": DECOR, "x": 5000, "y": 200 }])), Housing.RESULT_OUTSIDE_AREA)
 	assert_eq(result_code(decorate([piece, piece])), Housing.RESULT_NOT_ENOUGH_ITEMS)
 	assert_eq(
 		result_code(decorate([{ "item": STORAGE_PIECE, "x": 0, "y": 200 }])),
@@ -333,20 +289,14 @@ func test_decoration_refusals() -> void:
 	too_many.resize(ServerHousing.MAX_PIECES + 1)
 	too_many.fill(piece)
 	assert_eq(result_code(decorate(too_many)), Housing.RESULT_TOO_MANY)
-	assert_eq(
-		result_code(request(guest, Housing.DECORATION_SAVE, { "pieces": [] })),
-		Housing.RESULT_DECORATE_OWN,
-	)
+	assert_eq(result_code(request(guest, Housing.DECORATION_SAVE, { "pieces": [] })), Housing.RESULT_DECORATE_OWN)
 
 
 func test_furniture_categories() -> void:
 	var table: Dictionary = { }
 	for item_id: int in [3000000, 3010000, 3020000, 3030000, 3040000, 3990000, 2000000]:
 		table[item_id] = Housing.get_category(item_id)
-	assert_eq(
-		table,
-		{ 3000000: 0, 3010000: -1, 3020000: 1, 3030000: 3, 3040000: 2, 3990000: -1, 2000000: -1 },
-	)
+	assert_eq(table, { 3000000: 0, 3010000: -1, 3020000: 1, 3030000: 3, 3040000: 2, 3990000: -1, 2000000: -1 })
 
 
 func test_relinquishing() -> void:
@@ -381,16 +331,9 @@ func test_neighbor_search_and_social_lists() -> void:
 	)
 	housing().send_neighbors(guest, Housing.LIST_SOCIAL)
 	assert_eq(Social.event(Harness.take(guest), EVENT, Housing.EVENT_NEIGHBOR_LIST)["rows"], [])
-	ServerBuddies.get_social(guest.character)["buddies"].append(
-		{ "id": owner_session.character.id, "name": "Homer" }
-	)
+	ServerBuddies.get_social(guest.character)["buddies"].append({ "id": owner_session.character.id, "name": "Homer" })
 	housing().send_neighbors(guest, Housing.LIST_SOCIAL)
-	assert_eq(
-		(
-			Social.event(Harness.take(guest), EVENT, Housing.EVENT_NEIGHBOR_LIST)["rows"] as Array
-		).size(),
-		1,
-	)
+	assert_eq((Social.event(Harness.take(guest), EVENT, Housing.EVENT_NEIGHBOR_LIST)["rows"] as Array).size(), 1)
 
 
 func test_the_home_scroll_without_a_house_says_so() -> void:

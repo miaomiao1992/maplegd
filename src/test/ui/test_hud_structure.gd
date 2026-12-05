@@ -5,15 +5,7 @@
 extends "res://test/fixtures/cw_test.gd"
 
 const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
-const LAYERS: Array[String] = [
-	"FieldOverlay",
-	"StatusBarSlot",
-	"Windows",
-	"Notices",
-	"Modals",
-	"Menus",
-	"Popups",
-]
+const LAYERS: Array[String] = ["FieldOverlay", "StatusBarSlot", "Windows", "Notices", "Modals", "Menus", "Popups"]
 
 
 ## A dialog that records what DialogHost tells it.

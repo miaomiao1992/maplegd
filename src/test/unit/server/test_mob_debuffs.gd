@@ -42,11 +42,7 @@ func test_threaten_cuts_speed_and_defense() -> void:
 	assert_eq(result[2], { })
 	assert_eq(result[3], [])
 	assert_true(mob.temporary.has_stat(TemporaryStats.MOB_INDIE_SLOW))
-	assert_eq(
-		mob.temporary.indie[TemporaryStats.MOB_INDIE_PDD][THREATEN][1],
-		NOW_MS + duration,
-		"ends then",
-	)
+	assert_eq(mob.temporary.indie[TemporaryStats.MOB_INDIE_PDD][THREATEN][1], NOW_MS + duration, "ends then")
 
 
 ## "-x": Slow lowers the mob's avoidability by the level's x.
@@ -65,48 +61,27 @@ func test_slow_does_not_land_twice() -> void:
 	var again: Array = MobDebuffs.apply(mob, SLOW_IL, 1, ClientSession.new(), NOW_MS)
 	assert_eq(again, [{ }, { }, { }, []])
 	var other: Array = MobDebuffs.apply(mob, COLD_BEAM, 1, ClientSession.new(), NOW_MS)
-	assert_true(
-		(other[1] as Dictionary).has(TemporaryStats.MOB_INDIE_SLOW),
-		"Cold Beam still slows",
-	)
+	assert_true((other[1] as Dictionary).has(TemporaryStats.MOB_INDIE_SLOW), "Cold Beam still slows")
 
 
 ## P4-07: a mob resisting the skill's element takes none of the debuff.
 func test_resisted_element_blocks_the_debuff() -> void:
-	var on_ligator: Array = MobDebuffs.apply(
-		make_mob(LIGATOR),
-		COLD_BEAM,
-		1,
-		ClientSession.new(),
-		NOW_MS,
-	)
+	var on_ligator: Array = MobDebuffs.apply(make_mob(LIGATOR), COLD_BEAM, 1, ClientSession.new(), NOW_MS)
 	assert_eq(on_ligator, [{ }, { }, { }, []])
-	var on_snail: Array = MobDebuffs.apply(
-		make_mob(SNAIL),
-		COLD_BEAM,
-		1,
-		ClientSession.new(),
-		NOW_MS,
-	)
+	var on_snail: Array = MobDebuffs.apply(make_mob(SNAIL), COLD_BEAM, 1, ClientSession.new(), NOW_MS)
 	assert_eq((on_snail[1] as Dictionary).keys(), [TemporaryStats.MOB_INDIE_SLOW])
 
 
 ## Assumed (M): bosses take only the stat cuts.
 func test_bosses_ignore_slows() -> void:
 	var boss: ServerMob = make_mob(MUSHMOM)
-	assert_eq(
-		MobDebuffs.apply(boss, COLD_BEAM, 1, ClientSession.new(), NOW_MS),
-		[{ }, { }, { }, []],
-	)
+	assert_eq(MobDebuffs.apply(boss, COLD_BEAM, 1, ClientSession.new(), NOW_MS), [{ }, { }, { }, []])
 	var threatened: Array = MobDebuffs.apply(boss, THREATEN, 1, ClientSession.new(), NOW_MS)
 	assert_eq((threatened[1] as Dictionary).keys(), [TemporaryStats.MOB_INDIE_PDD])
 
 
 func test_skills_without_a_debuff_do_nothing() -> void:
-	assert_eq(
-		MobDebuffs.apply(make_mob(SNAIL), 1000000, 1, ClientSession.new(), NOW_MS),
-		[{ }, { }, { }, []],
-	)
+	assert_eq(MobDebuffs.apply(make_mob(SNAIL), 1000000, 1, ClientSession.new(), NOW_MS), [{ }, { }, { }, []])
 
 
 ## The prop rolls draw from the generator passed in: the same seed lands the

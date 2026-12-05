@@ -63,10 +63,7 @@ func test_the_client_controls_its_mobs_and_sends_their_moves() -> void:
 		moved[int(move["id"])] = move
 	var keys: Array = moves[0].keys()
 	keys.sort()
-	assert_eq(
-		keys,
-		["action", "foothold_id", "id", "op", "path", "skill_id", "wants_attack", "x", "y"],
-	)
+	assert_eq(keys, ["action", "foothold_id", "id", "op", "path", "skill_id", "wants_attack", "x", "y"])
 	var ids: Array = moved.keys()
 	ids.sort()
 	assert_eq(ids, [1, 2, 3, 4, 5, 6], "every mob sent moves within 3 s")

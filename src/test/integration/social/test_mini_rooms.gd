@@ -122,22 +122,13 @@ func test_create_needs_the_game_item() -> void:
 
 
 func test_create_refuses_an_item_of_the_other_game() -> void:
-	assert_eq(
-		refusal(create(MiniRoomPackets.OMOK, { "item_id": CARDS })[0]),
-		MiniRoomPackets.UNABLE,
-	)
-	assert_eq(
-		refusal(create(MiniRoomPackets.MATCH_CARDS, { "item_id": OMOK_SET })[0]),
-		MiniRoomPackets.UNABLE,
-	)
+	assert_eq(refusal(create(MiniRoomPackets.OMOK, { "item_id": CARDS })[0]), MiniRoomPackets.UNABLE)
+	assert_eq(refusal(create(MiniRoomPackets.MATCH_CARDS, { "item_id": OMOK_SET })[0]), MiniRoomPackets.UNABLE)
 
 
 func test_create_refuses_an_empty_or_blank_title() -> void:
 	assert_eq(refusal(create(MiniRoomPackets.OMOK, { "title": "" })[0]), MiniRoomPackets.UNABLE)
-	assert_eq(
-		refusal(create(MiniRoomPackets.OMOK, { "title": "   " })[0]),
-		MiniRoomPackets.UNABLE,
-	)
+	assert_eq(refusal(create(MiniRoomPackets.OMOK, { "title": "   " })[0]), MiniRoomPackets.UNABLE)
 
 
 func test_the_title_keeps_50_characters_without_trailing_spaces() -> void:
@@ -195,44 +186,29 @@ func test_entering_seats_the_visitor_and_tells_the_owner() -> void:
 	assert_eq(str(entered["users"][1]["name"]), "Visitor")
 	var seat: Dictionary = room_events(replies[0], MiniRoomPackets.EVENT_SEAT)[0]
 	assert_eq(int(seat["slot"]), 1)
-	assert_eq(
-		seat["user"]["record"],
-		{ "wins": 0, "losses": 0, "draws": 0, "points": ServerMiniRooms.START_POINTS },
-	)
+	assert_eq(seat["user"]["record"], { "wins": 0, "losses": 0, "draws": 0, "points": ServerMiniRooms.START_POINTS })
 	assert_eq(int(balloon(replies[2])["balloon"]["users"]), 2)
 	assert_snapshot("social/mini_room_enter", Social.scrub(replies, everyone()))
 
 
 func test_entering_a_missing_room_or_one_in_another_map_is_closed() -> void:
-	assert_eq(
-		refusal(act(visitor, MiniRoomPackets.ENTER, { "room_id": 7 })[1]),
-		MiniRoomPackets.CLOSED,
-	)
+	assert_eq(refusal(act(visitor, MiniRoomPackets.ENTER, { "room_id": 7 })[1]), MiniRoomPackets.CLOSED)
 	create()
 	harness.server.set_field(visitor, Social.OTHER_MAP)
 	harness.send(visitor, TransferPackets.enter_field(Social.OTHER_MAP))
 	Social.drain(harness, everyone())
-	assert_eq(
-		refusal(act(visitor, MiniRoomPackets.ENTER, { "room_id": 1 })[1]),
-		MiniRoomPackets.CLOSED,
-	)
+	assert_eq(refusal(act(visitor, MiniRoomPackets.ENTER, { "room_id": 1 })[1]), MiniRoomPackets.CLOSED)
 
 
 func test_a_third_user_finds_the_room_full() -> void:
 	seat_visitor()
-	assert_eq(
-		refusal(act(bystander, MiniRoomPackets.ENTER, { "room_id": 1 })[2]),
-		MiniRoomPackets.FULL,
-	)
+	assert_eq(refusal(act(bystander, MiniRoomPackets.ENTER, { "room_id": 1 })[2]), MiniRoomPackets.FULL)
 
 
 func test_a_dead_character_cannot_enter() -> void:
 	create()
 	visitor.character.stats.hp = 0
-	assert_eq(
-		refusal(act(visitor, MiniRoomPackets.ENTER, { "room_id": 1 })[1]),
-		MiniRoomPackets.DEAD,
-	)
+	assert_eq(refusal(act(visitor, MiniRoomPackets.ENTER, { "room_id": 1 })[1]), MiniRoomPackets.DEAD)
 
 
 func test_a_newcomer_to_the_map_sees_the_balloon() -> void:
@@ -276,10 +252,7 @@ func test_start_needs_a_ready_visitor_and_the_owner() -> void:
 	assert_eq(act(visitor, MiniRoomPackets.START)[1], [] as Array[Dictionary], "visitor can't")
 	var replies: Array = act(host, MiniRoomPackets.START)
 	assert_eq(room_events(replies[1], MiniRoomPackets.EVENT_STARTED)[0]["first"], 0)
-	assert_eq(
-		int(room_events(replies[0], MiniRoomPackets.EVENT_LINE)[0]["line"]),
-		MiniRoomPackets.LINE_STARTED,
-	)
+	assert_eq(int(room_events(replies[0], MiniRoomPackets.EVENT_LINE)[0]["line"]), MiniRoomPackets.LINE_STARTED)
 	assert_true(bool(balloon(replies[2])["balloon"]["in_game"]))
 	assert_snapshot("social/mini_room_start_omok", Social.scrub(replies, everyone()))
 
@@ -290,19 +263,11 @@ func test_stones_alternate_and_out_of_turn_moves_are_ignored() -> void:
 	var replies: Array = stone(host, 7, 7)
 	assert_eq(
 		room_events(replies[1], MiniRoomPackets.EVENT_STONE),
-		[
-			MiniRoomPackets.mini_room_event(
-				MiniRoomPackets.EVENT_STONE,
-				{ "x": 7, "y": 7, "color": OmokGame.BLACK },
-			)
-		],
+		[MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_STONE, { "x": 7, "y": 7, "color": OmokGame.BLACK })],
 	)
 	assert_eq(stone(host, 8, 8)[0], [] as Array[Dictionary], "black twice")
 	replies = stone(visitor, 8, 8)
-	assert_eq(
-		int(room_events(replies[0], MiniRoomPackets.EVENT_STONE)[0]["color"]),
-		OmokGame.WHITE,
-	)
+	assert_eq(int(room_events(replies[0], MiniRoomPackets.EVENT_STONE)[0]["color"]), OmokGame.WHITE)
 
 
 func test_an_occupied_cell_is_refused_to_the_mover_only() -> void:
@@ -339,11 +304,7 @@ func test_five_in_a_row_wins_and_changes_the_records() -> void:
 	assert_eq(over["records"][0], { "wins": 1, "losses": 0, "draws": 0, "points": 2010 })
 	assert_eq(over["records"][1], { "wins": 0, "losses": 1, "draws": 0, "points": 1990 })
 	assert_eq(ServerMiniRooms.get_record(host.character, "omok")["wins"], 1)
-	assert_eq(
-		ServerMiniRooms.get_record(host.character, "cards")["wins"],
-		0,
-		"records are per game",
-	)
+	assert_eq(ServerMiniRooms.get_record(host.character, "cards")["wins"], 0, "records are per game")
 	assert_false(bool(balloon(replies[2])["balloon"]["in_game"]))
 	assert_snapshot("social/mini_room_omok_win", Social.scrub(replies, everyone()))
 
@@ -356,10 +317,7 @@ func test_the_loser_moves_first_next_game() -> void:
 	assert_eq(int(room_events(replies[0], MiniRoomPackets.EVENT_STARTED)[0]["first"]), 1)
 	# The visitor now plays black and opens.
 	assert_eq(stone(host, 7, 7)[0], [] as Array[Dictionary])
-	assert_eq(
-		int(room_events(stone(visitor, 7, 7)[0], MiniRoomPackets.EVENT_STONE)[0]["color"]),
-		OmokGame.BLACK,
-	)
+	assert_eq(int(room_events(stone(visitor, 7, 7)[0], MiniRoomPackets.EVENT_STONE)[0]["color"]), OmokGame.BLACK)
 
 
 func test_forfeit_names_the_quitter_and_gives_the_other_the_win() -> void:
@@ -403,27 +361,15 @@ func test_time_over_passes_the_turn_only_from_the_mover() -> void:
 			),
 		],
 	)
-	assert_eq(
-		int(room_events(stone(visitor, 3, 3)[0], MiniRoomPackets.EVENT_STONE)[0]["color"]),
-		OmokGame.WHITE,
-	)
+	assert_eq(int(room_events(stone(visitor, 3, 3)[0], MiniRoomPackets.EVENT_STONE)[0]["color"]), OmokGame.WHITE)
 
 
 func test_an_accepted_draw_ends_the_game_as_a_draw() -> void:
 	start_game()
-	var replies: Array = act(
-		visitor,
-		MiniRoomPackets.REQUEST,
-		{ "kind": MiniRoomPackets.ASK_DRAW },
-	)
+	var replies: Array = act(visitor, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_DRAW })
 	assert_eq(
 		replies[0],
-		[
-			MiniRoomPackets.mini_room_event(
-				MiniRoomPackets.EVENT_ASKED,
-				{ "kind": MiniRoomPackets.ASK_DRAW },
-			)
-		],
+		[MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_ASKED, { "kind": MiniRoomPackets.ASK_DRAW })],
 	)
 	replies = act(host, MiniRoomPackets.ANSWER, { "accept": true })
 	assert_eq(
@@ -445,10 +391,7 @@ func test_a_declined_draw_keeps_playing_and_cannot_be_asked_again_before_a_stone
 	act(visitor, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_DRAW })
 	var replies: Array = act(host, MiniRoomPackets.ANSWER, { "accept": false })
 	assert_eq(int(room_events(replies[1], MiniRoomPackets.EVENT_ANSWERED)[0]["accept"]), 0)
-	assert_eq(
-		act(visitor, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_DRAW })[0],
-		[] as Array[Dictionary],
-	)
+	assert_eq(act(visitor, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_DRAW })[0], [] as Array[Dictionary])
 	# A stone clears it.
 	stone(host, 7, 7)
 	replies = act(visitor, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_DRAW })
@@ -463,10 +406,7 @@ func test_the_asker_cannot_answer_its_own_request() -> void:
 
 func test_undo_needs_an_own_stone_and_takes_it_back_once() -> void:
 	start_game()
-	assert_eq(
-		act(host, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_UNDO })[1],
-		[] as Array[Dictionary],
-	)
+	assert_eq(act(host, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_UNDO })[1], [] as Array[Dictionary])
 	stone(host, 7, 7)
 	var replies: Array = act(host, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_UNDO })
 	assert_eq(
@@ -476,10 +416,7 @@ func test_undo_needs_an_own_stone_and_takes_it_back_once() -> void:
 				MiniRoomPackets.EVENT_LINE,
 				{ "line": MiniRoomPackets.LINE_HANDICAP, "name": "Owner" },
 			),
-			MiniRoomPackets.mini_room_event(
-				MiniRoomPackets.EVENT_ASKED,
-				{ "kind": MiniRoomPackets.ASK_UNDO },
-			),
+			MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_ASKED, { "kind": MiniRoomPackets.ASK_UNDO }),
 		],
 	)
 	replies = act(visitor, MiniRoomPackets.ANSWER, { "accept": true })
@@ -489,10 +426,7 @@ func test_undo_needs_an_own_stone_and_takes_it_back_once() -> void:
 	)
 	# The host moves again; a second undo this game is refused.
 	stone(host, 6, 6)
-	assert_eq(
-		act(host, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_UNDO })[1],
-		[] as Array[Dictionary],
-	)
+	assert_eq(act(host, MiniRoomPackets.REQUEST, { "kind": MiniRoomPackets.ASK_UNDO })[1], [] as Array[Dictionary])
 
 
 func test_expel_puts_the_visitor_out_outside_a_game() -> void:
@@ -505,10 +439,7 @@ func test_expel_puts_the_visitor_out_outside_a_game() -> void:
 				MiniRoomPackets.EVENT_LINE,
 				{ "line": MiniRoomPackets.LINE_EXPELLED, "name": "Visitor" },
 			),
-			MiniRoomPackets.mini_room_event(
-				MiniRoomPackets.EVENT_CLOSED,
-				{ "reason": MiniRoomPackets.EXPELLED },
-			),
+			MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_CLOSED, { "reason": MiniRoomPackets.EXPELLED }),
 		],
 	)
 	assert_eq(
@@ -528,18 +459,10 @@ func test_a_visitor_leaving_frees_its_seat() -> void:
 	act(visitor, MiniRoomPackets.READY)
 	var replies: Array = act(visitor, MiniRoomPackets.LEAVE)
 	var left: Dictionary = { "reason": MiniRoomPackets.LEFT }
-	assert_eq(
-		Social.events(replies[1], EVENT),
-		[MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_CLOSED, left)],
-	)
+	assert_eq(Social.events(replies[1], EVENT), [MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_CLOSED, left)])
 	assert_eq(
 		room_events(replies[0], MiniRoomPackets.EVENT_SEAT),
-		[
-			MiniRoomPackets.mini_room_event(
-				MiniRoomPackets.EVENT_SEAT,
-				{ "slot": 1, "user": { }, "name": "Visitor" },
-			)
-		],
+		[MiniRoomPackets.mini_room_event(MiniRoomPackets.EVENT_SEAT, { "slot": 1, "user": { }, "name": "Visitor" })],
 	)
 	assert_eq(int(balloon(replies[2])["balloon"]["users"]), 1)
 	# Ready went with it.
@@ -550,20 +473,11 @@ func test_a_visitor_leaving_frees_its_seat() -> void:
 func test_the_owner_leaving_closes_the_room() -> void:
 	seat_visitor()
 	var replies: Array = act(host, MiniRoomPackets.LEAVE)
-	assert_eq(
-		room_events(replies[0], MiniRoomPackets.EVENT_CLOSED)[0]["reason"],
-		MiniRoomPackets.LEFT,
-	)
-	assert_eq(
-		room_events(replies[1], MiniRoomPackets.EVENT_CLOSED)[0]["reason"],
-		MiniRoomPackets.CLOSED_BY_OWNER,
-	)
+	assert_eq(room_events(replies[0], MiniRoomPackets.EVENT_CLOSED)[0]["reason"], MiniRoomPackets.LEFT)
+	assert_eq(room_events(replies[1], MiniRoomPackets.EVENT_CLOSED)[0]["reason"], MiniRoomPackets.CLOSED_BY_OWNER)
 	assert_eq(balloon(replies[2]), MiniRoomPackets.mini_room_balloon(host.character.id, { }))
 	assert_false(harness.server.mini_rooms.is_in_room(visitor))
-	assert_eq(
-		refusal(act(bystander, MiniRoomPackets.ENTER, { "room_id": 1 })[2]),
-		MiniRoomPackets.CLOSED,
-	)
+	assert_eq(refusal(act(bystander, MiniRoomPackets.ENTER, { "room_id": 1 })[2]), MiniRoomPackets.CLOSED)
 
 
 func test_leaving_during_a_game_loses_it() -> void:
@@ -580,19 +494,13 @@ func test_leaving_the_map_leaves_the_room() -> void:
 	harness.tick()
 	assert_false(harness.server.mini_rooms.is_in_room(host))
 	var to_visitor: Array[Dictionary] = Harness.take(visitor)
-	assert_eq(
-		room_events(to_visitor, MiniRoomPackets.EVENT_CLOSED)[0]["reason"],
-		MiniRoomPackets.CLOSED_BY_OWNER,
-	)
+	assert_eq(room_events(to_visitor, MiniRoomPackets.EVENT_CLOSED)[0]["reason"], MiniRoomPackets.CLOSED_BY_OWNER)
 
 
 func test_leave_after_this_game_toggles_and_leaves_at_the_end() -> void:
 	start_game()
 	var replies: Array = act(visitor, MiniRoomPackets.LEAVE_AFTER)
-	assert_eq(
-		int(room_events(replies[0], MiniRoomPackets.EVENT_LINE)[0]["line"]),
-		MiniRoomPackets.LINE_LEAVE_AFTER,
-	)
+	assert_eq(int(room_events(replies[0], MiniRoomPackets.EVENT_LINE)[0]["line"]), MiniRoomPackets.LINE_LEAVE_AFTER)
 	replies = act(visitor, MiniRoomPackets.LEAVE_AFTER)
 	assert_eq(
 		int(room_events(replies[0], MiniRoomPackets.EVENT_LINE)[0]["line"]),
@@ -602,10 +510,7 @@ func test_leave_after_this_game_toggles_and_leaves_at_the_end() -> void:
 	replies = act(host, MiniRoomPackets.FORFEIT)
 	assert_false(harness.server.mini_rooms.is_in_room(visitor))
 	assert_true(harness.server.mini_rooms.is_in_room(host))
-	assert_eq(
-		room_events(replies[1], MiniRoomPackets.EVENT_CLOSED)[0]["reason"],
-		MiniRoomPackets.LEFT,
-	)
+	assert_eq(room_events(replies[1], MiniRoomPackets.EVENT_CLOSED)[0]["reason"], MiniRoomPackets.LEFT)
 
 
 func test_a_trade_invite_from_a_room_is_refused() -> void:
@@ -619,10 +524,7 @@ func test_a_trade_invite_from_a_room_is_refused() -> void:
 func test_match_cards_starts_with_the_board_faces() -> void:
 	for board: int in 3:
 		harness = Harness.new()
-		var joined: Array[ClientSession] = Social.join_all(
-			harness,
-			["Owner", "Visitor", "Bystander"],
-		)
+		var joined: Array[ClientSession] = Social.join_all(harness, ["Owner", "Visitor", "Bystander"])
 		host = joined[0]
 		visitor = joined[1]
 		bystander = joined[2]
@@ -668,10 +570,7 @@ func test_a_match_keeps_the_turn_and_names_the_matcher() -> void:
 	var faces: Array = room_events(replies[0], MiniRoomPackets.EVENT_STARTED)[0]["faces"]
 	act(host, MiniRoomPackets.FLIP, { "index": 0 })
 	replies = act(host, MiniRoomPackets.FLIP, { "index": faces.find(faces[0], 1) })
-	assert_eq(
-		int(room_events(replies[1], MiniRoomPackets.EVENT_FLIPPED)[0]["result"]),
-		MatchCardsGame.Flip.MATCH,
-	)
+	assert_eq(int(room_events(replies[1], MiniRoomPackets.EVENT_FLIPPED)[0]["result"]), MatchCardsGame.Flip.MATCH)
 	assert_eq(
 		room_events(replies[1], MiniRoomPackets.EVENT_LINE),
 		[
@@ -682,11 +581,7 @@ func test_a_match_keeps_the_turn_and_names_the_matcher() -> void:
 		],
 	)
 	# Still the host's turn.
-	var again: Array = act(
-		host,
-		MiniRoomPackets.FLIP,
-		{ "index": 1 if faces[1] != faces[0] else 2 },
-	)
+	var again: Array = act(host, MiniRoomPackets.FLIP, { "index": 1 if faces[1] != faces[0] else 2 })
 	assert_eq(room_events(again[0], MiniRoomPackets.EVENT_FLIPPED).size(), 1)
 
 

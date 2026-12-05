@@ -57,11 +57,7 @@ func test_create_opens_a_room_with_six_slots() -> void:
 	var replies: Array = act(ann, MapleChatPackets.CREATE)
 	assert_eq(
 		Social.event(replies[0], EVENT, MapleChatPackets.EVENT_OPENED),
-		MapleChatPackets.maple_chat_event(
-			1,
-			MapleChatPackets.EVENT_OPENED,
-			{ "result": MapleChatPackets.OK },
-		),
+		MapleChatPackets.maple_chat_event(1, MapleChatPackets.EVENT_OPENED, { "result": MapleChatPackets.OK }),
 	)
 	var members: Array = members_of(replies[0])
 	assert_eq(members.size(), 6)
@@ -76,22 +72,13 @@ func test_creating_while_in_a_room_is_already_in() -> void:
 	var replies: Array = act(ann, MapleChatPackets.CREATE)
 	assert_eq(
 		replies[0],
-		[
-			MapleChatPackets.maple_chat_event(
-				1,
-				MapleChatPackets.EVENT_OPENED,
-				{ "result": MapleChatPackets.ALREADY_IN },
-			)
-		],
+		[MapleChatPackets.maple_chat_event(1, MapleChatPackets.EVENT_OPENED, { "result": MapleChatPackets.ALREADY_IN })],
 	)
 
 
 func test_create_with_a_name_invites_across_channels() -> void:
 	var replies: Array = act(ann, MapleChatPackets.CREATE, { "name": "cid" })
-	assert_eq(
-		replies[2],
-		[MapleChatPackets.maple_chat_event(1, MapleChatPackets.EVENT_INVITE, { "name": "Ann" })],
-	)
+	assert_eq(replies[2], [MapleChatPackets.maple_chat_event(1, MapleChatPackets.EVENT_INVITE, { "name": "Ann" })])
 
 
 func test_accepting_joins_and_everyone_gets_the_members() -> void:
@@ -99,11 +86,7 @@ func test_accepting_joins_and_everyone_gets_the_members() -> void:
 	var replies: Array = act(cid, MapleChatPackets.ACCEPT, { "room_id": 1 })
 	assert_eq(
 		Social.event(replies[2], EVENT, MapleChatPackets.EVENT_JOIN_RESULT),
-		MapleChatPackets.maple_chat_event(
-			1,
-			MapleChatPackets.EVENT_JOIN_RESULT,
-			{ "result": MapleChatPackets.OK },
-		),
+		MapleChatPackets.maple_chat_event(1, MapleChatPackets.EVENT_JOIN_RESULT, { "result": MapleChatPackets.OK }),
 	)
 	assert_eq(names_in(replies[0]), ["Ann", "Cid"] as Array[String])
 	assert_eq(names_in(replies[2]), ["Ann", "Cid"] as Array[String])
@@ -145,19 +128,9 @@ func test_invite_refusals() -> void:
 	room_with_ben()
 	var replies: Array = act(ann, MapleChatPackets.INVITE, { "name": "Nobody" })
 	assert_eq(int(replies[0][0]["result"]), MapleChatPackets.NO_USER)
-	assert_eq(
-		int(act(ann, MapleChatPackets.INVITE, { "name": "Ann" })[0][0]["result"]),
-		MapleChatPackets.NO_USER,
-	)
-	assert_eq(
-		int(act(ann, MapleChatPackets.INVITE, { "name": "Ben" })[0][0]["result"]),
-		MapleChatPackets.ALREADY_IN,
-	)
-	assert_eq(
-		act(cid, MapleChatPackets.INVITE, { "name": "Ann" })[2],
-		[] as Array[Dictionary],
-		"no room",
-	)
+	assert_eq(int(act(ann, MapleChatPackets.INVITE, { "name": "Ann" })[0][0]["result"]), MapleChatPackets.NO_USER)
+	assert_eq(int(act(ann, MapleChatPackets.INVITE, { "name": "Ben" })[0][0]["result"]), MapleChatPackets.ALREADY_IN)
+	assert_eq(act(cid, MapleChatPackets.INVITE, { "name": "Ann" })[2], [] as Array[Dictionary], "no room")
 
 
 func test_a_room_takes_six() -> void:
@@ -170,10 +143,7 @@ func test_a_room_takes_six() -> void:
 		harness.send(extra[index], MapleChatPackets.maple_chat(MapleChatPackets.ACCEPT, { "room_id": 1 }))
 		harness.tick()
 	Social.drain(harness, everyone())
-	assert_eq(
-		int(act(ann, MapleChatPackets.INVITE, { "name": "Ben" })[0][0]["result"]),
-		MapleChatPackets.FULL,
-	)
+	assert_eq(int(act(ann, MapleChatPackets.INVITE, { "name": "Ben" })[0][0]["result"]), MapleChatPackets.FULL)
 
 
 func test_a_line_reaches_every_member_and_the_sender() -> void:
@@ -198,15 +168,9 @@ func test_empty_lines_and_lines_outside_a_room_are_dropped() -> void:
 func test_declining_tells_the_inviter() -> void:
 	act(ann, MapleChatPackets.CREATE, { "name": "Ben" })
 	var replies: Array = act(ben, MapleChatPackets.DECLINE, { "room_id": 1, "name": "Ann" })
-	assert_eq(
-		replies[0],
-		[MapleChatPackets.maple_chat_event(1, MapleChatPackets.EVENT_DECLINED, { "name": "Ben" })],
-	)
+	assert_eq(replies[0], [MapleChatPackets.maple_chat_event(1, MapleChatPackets.EVENT_DECLINED, { "name": "Ben" })])
 	# The invite is used up.
-	assert_eq(
-		int(act(ben, MapleChatPackets.ACCEPT, { "room_id": 1 })[1][0]["result"]),
-		MapleChatPackets.NOT_FOUND,
-	)
+	assert_eq(int(act(ben, MapleChatPackets.ACCEPT, { "room_id": 1 })[1][0]["result"]), MapleChatPackets.NOT_FOUND)
 
 
 func test_leaving_closes_it_for_you_and_updates_the_others() -> void:
@@ -220,10 +184,7 @@ func test_leaving_closes_it_for_you_and_updates_the_others() -> void:
 func test_the_last_member_leaving_ends_the_room() -> void:
 	act(ann, MapleChatPackets.CREATE, { "name": "Ben" })
 	act(ann, MapleChatPackets.LEAVE)
-	assert_eq(
-		int(act(ben, MapleChatPackets.ACCEPT, { "room_id": 1 })[1][0]["result"]),
-		MapleChatPackets.NOT_FOUND,
-	)
+	assert_eq(int(act(ben, MapleChatPackets.ACCEPT, { "room_id": 1 })[1][0]["result"]), MapleChatPackets.NOT_FOUND)
 
 
 func test_a_channel_change_keeps_the_room() -> void:

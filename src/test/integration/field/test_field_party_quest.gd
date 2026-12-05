@@ -26,15 +26,9 @@ func _party(count: int, level: int = KerningPartyQuest.MIN_LEVEL) -> Array[Clien
 	harness.send(members[0], PartyPackets.party_request(PartyPackets.CREATE))
 	harness.tick()
 	for index: int in range(1, count):
-		harness.send(
-			members[0],
-			PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "Member%d" % index }),
-		)
+		harness.send(members[0], PartyPackets.party_request(PartyPackets.INVITE_PLAYER, { "name": "Member%d" % index }))
 		harness.tick()
-		harness.send(
-			members[index],
-			PartyPackets.party_reply(members[0].character.id, PartyPackets.INVITE_ACCEPTED),
-		)
+		harness.send(members[index], PartyPackets.party_reply(members[0].character.id, PartyPackets.INVITE_ACCEPTED))
 		harness.tick()
 	for member: ClientSession in members:
 		Harness.take(member)
@@ -62,11 +56,7 @@ func test_party_is_formed_with_requests() -> void:
 
 func test_start_needs_a_party_its_leader_four_members_and_the_level() -> void:
 	var quests: PartyQuests = harness.server.party_quests
-	var loner: ClientSession = harness.join(
-		"Loner",
-		Helpers.KERNING,
-		Helpers.make_stats("Loner", 30),
-	)
+	var loner: ClientSession = harness.join("Loner", Helpers.KERNING, Helpers.make_stats("Loner", 30))
 	assert_eq(quests.start_kpq(loner), PartyQuests.StartResult.NO_PARTY)
 	var three: Array[ClientSession] = _party(3)
 	assert_eq(quests.start_kpq(three[1]), PartyQuests.StartResult.NOT_LEADER)

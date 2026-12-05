@@ -2,7 +2,6 @@
 ## Dungeon I.
 extends HollowBluebell
 
-
 const TWIN_MAP: int = 10005050
 
 

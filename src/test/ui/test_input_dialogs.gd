@@ -15,8 +15,7 @@ const Typing := preload("res://test/ui/typing_helpers.gd")
 const NPC: int = 232
 ## A printable ASCII run longer than every limit here but the memo's.
 const LONG_ASCII: String = (
-	"abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-	+ "abcdefghijklmnopqrstuvwxyz0123456789"
+	"abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" + "abcdefghijklmnopqrstuvwxyz0123456789"
 )
 ## A digit run longer than every number input's limit.
 const LONG_DIGITS: String = "123456789012345678901234567890"
@@ -72,12 +71,7 @@ func _paste(edit: LineEdit, text: String) -> void:
 ## [param edit] (emptied first) and checks only their ASCII stays, then (when
 ## [param limit] > 0) that a long ASCII run stops at the limit;
 ## [param where] names the input.
-func _check_ascii(
-	edit: LineEdit,
-	where: String,
-	limit: int,
-	mixed: String = Typing.MIXED_TEXT,
-) -> void:
+func _check_ascii(edit: LineEdit, where: String, limit: int, mixed: String = Typing.MIXED_TEXT) -> void:
 	var read := func() -> String:
 		return edit.text
 	edit.clear()
@@ -154,20 +148,12 @@ func test_npc_dialog_ask_text_accepts_only_ascii() -> void:
 	var extra: Dictionary = { "default": "", "min": 0, "max": 12 }
 	var dialog: NpcDialog = await _open_npc(NpcDialogs.ASK_TEXT, extra)
 	await _type(Typing.MIXED_TEXT)
-	assert_eq(
-		_npc_input_text(dialog),
-		Typing.MIXED_ASCII,
-		where + ": typing keeps printable ASCII only",
-	)
+	assert_eq(_npc_input_text(dialog), Typing.MIXED_ASCII, where + ": typing keeps printable ASCII only")
 	var long_dialog: NpcDialog = await _open_npc(NpcDialogs.ASK_TEXT, extra)
 	dialog.queue_free()
 	await wait_process_frames(1)
 	await _type(LONG_ASCII)
-	assert_eq(
-		_npc_input_text(long_dialog),
-		LONG_ASCII.left(12),
-		where + ": typing stops at its max",
-	)
+	assert_eq(_npc_input_text(long_dialog), LONG_ASCII.left(12), where + ": typing stops at its max")
 
 
 func test_npc_dialog_ask_number_accepts_only_digits() -> void:
@@ -175,20 +161,12 @@ func test_npc_dialog_ask_number_accepts_only_digits() -> void:
 	var extra: Dictionary = { "default": "", "min": 0, "max": 100 }
 	var dialog: NpcDialog = await _open_npc(NpcDialogs.ASK_NUMBER, extra)
 	await _type(Typing.MIXED_NUMBER)
-	assert_eq(
-		_npc_input_text(dialog),
-		Typing.MIXED_DIGITS,
-		where + ": typing keeps the digits only",
-	)
+	assert_eq(_npc_input_text(dialog), Typing.MIXED_DIGITS, where + ": typing keeps the digits only")
 	var long_dialog: NpcDialog = await _open_npc(NpcDialogs.ASK_NUMBER, extra)
 	dialog.queue_free()
 	await wait_process_frames(1)
 	await _type(LONG_DIGITS)
-	assert_eq(
-		_npc_input_text(long_dialog),
-		LONG_DIGITS.left(NpcDialog.MAX_DIGITS),
-		where + ": 19 digits at most",
-	)
+	assert_eq(_npc_input_text(long_dialog), LONG_DIGITS.left(NpcDialog.MAX_DIGITS), where + ": 19 digits at most")
 
 
 ## [param digits]: the dialog's digit limit (10, or 12 for storage mesos).
@@ -197,26 +175,14 @@ func _check_number_dialog(digits: int, high: int, where: String) -> void:
 	await UiFixtures.show(self, dialog)
 	# The first typed key replaces the selected default.
 	await _type(Typing.MIXED_NUMBER)
-	assert_eq(
-		_number_field_text(dialog),
-		Typing.MIXED_DIGITS,
-		where + ": typing keeps the digits only",
-	)
+	assert_eq(_number_field_text(dialog), Typing.MIXED_DIGITS, where + ": typing keeps the digits only")
 	await _press(KEY_BACKSPACE, Typing.MIXED_DIGITS.length())
 	await _type(LONG_DIGITS)
-	assert_eq(
-		_number_field_text(dialog),
-		LONG_DIGITS.left(digits),
-		where + ": typing stops at its digits",
-	)
+	assert_eq(_number_field_text(dialog), LONG_DIGITS.left(digits), where + ": typing stops at its digits")
 
 
 func test_number_dialog_count_accepts_only_digits() -> void:
-	await _check_number_dialog(
-		NumberDialog.MAX_DIGITS,
-		2147483647,
-		"NumberDialog field (ui/number_dialog.gd _input)",
-	)
+	await _check_number_dialog(NumberDialog.MAX_DIGITS, 2147483647, "NumberDialog field (ui/number_dialog.gd _input)")
 
 
 func test_number_dialog_storage_mesos_accepts_only_digits() -> void:
@@ -234,35 +200,23 @@ func _check_house_password(setting: bool, where: String) -> void:
 	var dialog: HousePasswordDialog = HousePasswordDialog.create(setting)
 	await UiFixtures.show(self, dialog)
 	await _type(Typing.MIXED_NUMBER)
-	assert_eq(
-		dialog.password,
-		Typing.MIXED_DIGITS.left(HousePasswordDialog.LENGTH),
-		where + ": digits only, 4 at most",
-	)
+	assert_eq(dialog.password, Typing.MIXED_DIGITS.left(HousePasswordDialog.LENGTH), where + ": digits only, 4 at most")
 	await _press(KEY_BACKSPACE, HousePasswordDialog.LENGTH)
 	await _type("é*a€9 -")
 	assert_eq(dialog.password, "*9", where + ": the * key's character is kept, the rest dropped")
 
 
 func test_house_password_dialog_password_accepts_only_digits() -> void:
-	await _check_house_password(
-		false,
-		"HousePasswordDialog (visit) keypad (ui/house_password_dialog.gd)",
-	)
+	await _check_house_password(false, "HousePasswordDialog (visit) keypad (ui/house_password_dialog.gd)")
 
 
 func test_house_password_set_dialog_password_accepts_only_digits() -> void:
-	await _check_house_password(
-		true,
-		"HousePasswordSetDialog (setting) keypad (ui/house_password_dialog.gd)",
-	)
+	await _check_house_password(true, "HousePasswordSetDialog (setting) keypad (ui/house_password_dialog.gd)")
 
 
 ## The Game tab's burst count (73c), typed after a click on it: 2 digits.
 func test_options_window_burst_count_accepts_only_digits() -> void:
-	var where: String = (
-		"OptionsWindow burst count (Game/edit_inarow, ui/options_window.gd _handle_burst_key)"
-	)
+	var where: String = ("OptionsWindow burst count (Game/edit_inarow, ui/options_window.gd _handle_burst_key)")
 	var window: OptionsWindow = OptionsWindow.create()
 	await UiFixtures.show(self, window)
 	window.show_tab(OptionsWindow.TABS.find("game"))
@@ -284,9 +238,7 @@ func test_options_window_burst_count_accepts_only_digits() -> void:
 
 
 func test_name_prompt_dialog_name_accepts_only_ascii() -> void:
-	var dialog: NamePromptDialog = NamePromptDialog.ask(
-		"Enter the name of the character to whisper to."
-	)
+	var dialog: NamePromptDialog = NamePromptDialog.ask("Enter the name of the character to whisper to.")
 	await UiFixtures.show(self, dialog)
 	await _check_ascii(
 		dialog.get_node(NamePromptDialog.EDIT),
@@ -354,12 +306,7 @@ func test_report_window_typed_name_accepts_only_ascii() -> void:
 	await wait_process_frames(1)
 	var typed: LineEdit = window.get_node(^"Typed")
 	assert_true(typed.visible, "ReportWindow Typed shows for a chat reason")
-	await _check_ascii(
-		typed,
-		"ReportWindow typed name (Typed, ui/report_window.gd:147)",
-		0,
-		mixed_no_tab,
-	)
+	await _check_ascii(typed, "ReportWindow typed name (Typed, ui/report_window.gd:147)", 0, mixed_no_tab)
 
 
 func test_report_window_details_accepts_only_ascii() -> void:

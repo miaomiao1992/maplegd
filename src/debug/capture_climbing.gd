@@ -37,5 +37,6 @@ func _process(_delta: float) -> bool:
 		var image: Image = root.get_texture().get_image()
 		var center := Vector2i(400, 300)
 		image.get_region(Rect2i(center - Vector2i(40, 60), Vector2i(80, 100))).save_png(
-				"%s/rope_%s.png" % [_output, "right" if _frame == 60 else "left"])
+			"%s/rope_%s.png" % [_output, "right" if _frame == 60 else "left"]
+		)
 	return _frame >= 120

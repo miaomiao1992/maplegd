@@ -199,13 +199,7 @@ func test_ship_move_targets() -> void:
 
 
 func test_user_attack_relays_the_attack_op_as_type() -> void:
-	var attack: Dictionary = CombatPackets.attack(
-		Packet.SHOOT_ATTACK,
-		3101005,
-		2,
-		[{ "id": 1 }],
-		[3, 2060000, 1],
-	)
+	var attack: Dictionary = CombatPackets.attack(Packet.SHOOT_ATTACK, 3101005, 2, [{ "id": 1 }], [3, 2060000, 1])
 	var relayed: Dictionary = UserPackets.user_attack(9, attack)
 	assert_eq(relayed["op"], Packet.USER_ATTACK)
 	assert_eq(relayed["type"], Packet.SHOOT_ATTACK)
@@ -248,13 +242,7 @@ func test_quest_records_are_copies() -> void:
 
 
 func test_item_megaphone_text_is_its_first_line() -> void:
-	var message: Dictionary = ChatPackets.item_megaphone(
-		1,
-		5076000,
-		PackedStringArray(["a", "b"]),
-		[],
-		true,
-	)
+	var message: Dictionary = ChatPackets.item_megaphone(1, 5076000, PackedStringArray(["a", "b"]), [], true)
 	assert_eq(message["text"], "a")
 	assert_eq(message["lines"], ["a", "b"])
 	assert_eq(ChatPackets.item_megaphone(1, 5076000, PackedStringArray(), [], true)["text"], "")
@@ -276,9 +264,6 @@ func test_character_list_stamps_the_server_clock() -> void:
 func test_key_map_sends_plain_settings() -> void:
 	var message: Dictionary = KeyMapPackets.key_map(KeySettingsData.classic())
 	var settings: Dictionary = message["settings"]
-	assert_eq(
-		settings.keys(),
-		["presets", "active", "quick_slot_keys", "pet_potions", "controller"],
-	)
+	assert_eq(settings.keys(), ["presets", "active", "quick_slot_keys", "pet_potions", "controller"])
 	assert_eq((settings["presets"] as Array).size(), KeySettingsData.PRESETS)
 	assert_eq((settings["quick_slot_keys"] as Array).size(), 32)

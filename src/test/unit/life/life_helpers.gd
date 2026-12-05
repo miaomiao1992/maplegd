@@ -65,11 +65,7 @@ static func make_mob(info: Dictionary) -> MobData:
 
 
 ## A skill with [param properties] and one level of [param level_values].
-static func make_skill(
-	skill_id: int,
-	properties: Dictionary,
-	level_values: Dictionary,
-) -> SkillData:
+static func make_skill(skill_id: int, properties: Dictionary, level_values: Dictionary) -> SkillData:
 	var skill := SkillData.new()
 	skill.id = skill_id
 	skill.properties = properties

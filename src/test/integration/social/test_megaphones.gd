@@ -52,12 +52,7 @@ func test_megaphone_ids() -> void:
 
 func test_a_megaphone_reaches_its_channel_only() -> void:
 	var replies: Array = shout(MEGAPHONE, "  hello channel  ")
-	var line: Dictionary = ChatPackets.megaphone_line(
-		Megaphones.KIND_MEGAPHONE,
-		"Ann : hello channel",
-		0,
-		false,
-	)
+	var line: Dictionary = ChatPackets.megaphone_line(Megaphones.KIND_MEGAPHONE, "Ann : hello channel", 0, false)
 	assert_eq(lines(replies[0]), [line])
 	assert_eq(lines(replies[1]), [line])
 	assert_eq(lines(replies[2]), [] as Array[Dictionary])
@@ -75,10 +70,7 @@ func test_a_super_megaphone_reaches_the_world_with_the_channel_and_icon() -> voi
 func test_no_remove_keeps_the_megaphone() -> void:
 	var replies: Array = shout(KEPT_MEGAPHONE, "again")
 	assert_true(ann.character.inventory.has(KEPT_MEGAPHONE))
-	assert_eq(
-		Harness.ops(replies[0]),
-		[Packet.STAT_CHANGED, Packet.MEGAPHONE_SENT, Packet.MEGAPHONE_LINE],
-	)
+	assert_eq(Harness.ops(replies[0]), [Packet.STAT_CHANGED, Packet.MEGAPHONE_SENT, Packet.MEGAPHONE_LINE])
 
 
 func test_refusals_only_free_the_client() -> void:
@@ -94,12 +86,7 @@ func test_refusals_only_free_the_client() -> void:
 	assert_eq(shout(SUPER_15, "hi")[0], refused, "below reqLevel 15")
 	ann.character.stats.level = 30
 	Social.drain(harness, everyone())
-	var wrong: Array = Social.exchange(
-		harness,
-		ann,
-		ChatPackets.megaphone(29, MEGAPHONE, "hi", true),
-		everyone(),
-	)
+	var wrong: Array = Social.exchange(harness, ann, ChatPackets.megaphone(29, MEGAPHONE, "hi", true), everyone())
 	assert_eq(wrong[0], refused, "empty slot")
 	assert_eq(lines(wrong[1]), [] as Array[Dictionary])
 

@@ -33,12 +33,7 @@ static func space_of(map_id: int) -> PhysicalSpace:
 ## A player controller with a default character's CW shoe (speed and jump
 ## 100), standing on [param on] at [param x] (or airborne at [param y] when
 ## [param on] is null).
-static func player_at(
-	space: PhysicalSpace,
-	x: int,
-	on: Foothold = null,
-	y: int = 0,
-) -> PlayerMovementController:
+static func player_at(space: PhysicalSpace, x: int, on: Foothold = null, y: int = 0) -> PlayerMovementController:
 	var controller := PlayerMovementController.new(space)
 	controller.attributes = MovementAttributes.for_character(100, 100)
 	var at_y: int = on.height_at(x) if on != null else y

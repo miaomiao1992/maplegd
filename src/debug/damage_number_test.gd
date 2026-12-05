@@ -28,8 +28,14 @@ func _ready() -> void:
 	var player: Player = _field.get(&"player")
 	# Stand the character in the open and the mob 160 px to its left.
 	var spot: Array = space.find_foothold_below(int(player.controller.x) + 500, int(player.controller.y) - 5)
-	player.controller.place(int(player.controller.x) + 500, int(spot[1]), 0.0, 0.0, player.controller.move_action,
-			spot[0])
+	player.controller.place(
+		int(player.controller.x) + 500,
+		int(spot[1]),
+		0.0,
+		0.0,
+		player.controller.move_action,
+		spot[0],
+	)
 	player.call(&"_track", player.controller)
 	var x: int = int(player.controller.x) - 160
 	var below: Array = space.find_foothold_below(x, int(player.controller.y) - 5)

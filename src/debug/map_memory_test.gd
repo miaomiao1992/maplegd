@@ -53,8 +53,10 @@ func _process(_delta: float) -> bool:
 		_report(_maps[_index])
 	_index += 1
 	if _index >= _count:
-		print("first %.0f MB, peak %.0f MB, last %.0f MB static over %d maps" % [_first_static, _peak_static,
-				_mb(Performance.MEMORY_STATIC), _count])
+		print(
+			"first %.0f MB, peak %.0f MB, last %.0f MB static over %d maps"
+			% [_first_static, _peak_static, _mb(Performance.MEMORY_STATIC), _count]
+		)
 		return true
 	var server: GameServer = GameServer.get_local()
 	if not server.sessions.is_empty():
@@ -69,9 +71,18 @@ func _report(map_id: int) -> void:
 		_first_static = static_mb
 	_peak_static = maxf(_peak_static, static_mb)
 	# Server fields stay loaded EMPTY_FIELD_KEEP_MS after their last player leaves, so they count here too.
-	print("%3d map %09d: static %6.0f MB, textures %6.0f MB, objects %d, resources %d, server fields %d" % [_index,
-			map_id, static_mb, _mb(Performance.RENDER_TEXTURE_MEM_USED), Performance.get_monitor(Performance.OBJECT_COUNT),
-			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), GameServer.get_local().fields.size()])
+	print(
+		"%3d map %09d: static %6.0f MB, textures %6.0f MB, objects %d, resources %d, server fields %d"
+		% [
+			_index,
+			map_id,
+			static_mb,
+			_mb(Performance.RENDER_TEXTURE_MEM_USED),
+			Performance.get_monitor(Performance.OBJECT_COUNT),
+			Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+			GameServer.get_local().fields.size(),
+		]
+	)
 
 
 static func _mb(monitor: Performance.Monitor) -> float:

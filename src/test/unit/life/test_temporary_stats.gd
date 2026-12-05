@@ -37,20 +37,9 @@ func test_regular_last_set_wins() -> void:
 
 func test_extras_kept_only_when_not_zero() -> void:
 	var stats := TemporaryStats.new()
-	stats.set_stat(
-		TemporaryStats.DARK_SIGHT,
-		1,
-		TemporaryStats.DARK_SIGHT_SKILL,
-		TemporaryStats.NO_END,
-		20,
-	)
+	stats.set_stat(TemporaryStats.DARK_SIGHT, 1, TemporaryStats.DARK_SIGHT_SKILL, TemporaryStats.NO_END, 20)
 	assert_eq(stats.extras, { TemporaryStats.DARK_SIGHT: 20 })
-	stats.set_stat(
-		TemporaryStats.DARK_SIGHT,
-		1,
-		TemporaryStats.DARK_SIGHT_SKILL,
-		TemporaryStats.NO_END,
-	)
+	stats.set_stat(TemporaryStats.DARK_SIGHT, 1, TemporaryStats.DARK_SIGHT_SKILL, TemporaryStats.NO_END)
 	assert_eq(stats.extras.size(), 0)
 
 
@@ -101,10 +90,7 @@ func test_get_reasons() -> void:
 	var reasons: Dictionary[int, int] = stats.get_reasons()
 	assert_eq(reasons[1101004], 1500)
 	assert_eq(reasons[1301004], TemporaryStats.NO_END)
-	assert_eq(
-		stats.get_stats_of(1301004),
-		[TemporaryStats.IRON_WILL, TemporaryStats.INDIE_PDD] as Array[int],
-	)
+	assert_eq(stats.get_stats_of(1301004), [TemporaryStats.IRON_WILL, TemporaryStats.INDIE_PDD] as Array[int])
 	assert_eq(stats.get_stats_of(5), [] as Array[int])
 	stats.clear()
 	assert_eq(stats.get_reasons().size(), 0)
@@ -130,14 +116,8 @@ func test_skill_values_from_levels() -> void:
 	# Rage Lv 1: indiePad 10, indiePdd -10.
 	var rage: Dictionary[int, int] = TemporaryStats.get_skill_values(Assets.skill(1101004), 1)
 	assert_eq(rage, { TemporaryStats.INDIE_PAD: 10, TemporaryStats.INDIE_PDD: -10 })
-	assert_eq(
-		TemporaryStats.get_skill_values(Assets.skill(2301002), 7),
-		{ TemporaryStats.INVINCIBLE: 7 },
-	)
-	assert_eq(
-		TemporaryStats.get_skill_values(Assets.skill(3101003), 9),
-		{ TemporaryStats.SOUL_ARROW: 1 },
-	)
+	assert_eq(TemporaryStats.get_skill_values(Assets.skill(2301002), 7), { TemporaryStats.INVINCIBLE: 7 })
+	assert_eq(TemporaryStats.get_skill_values(Assets.skill(3101003), 9), { TemporaryStats.SOUL_ARROW: 1 })
 	assert_eq(TemporaryStats.get_skill_values(Assets.skill(1001001), 1).size(), 0)
 
 
@@ -150,11 +130,7 @@ func test_mob_skill_values_negate() -> void:
 	)
 	assert_eq(
 		disorder,
-		{
-			TemporaryStats.MOB_DISORDER: 1,
-			TemporaryStats.MOB_INDIE_PAD: -5,
-			TemporaryStats.MOB_INDIE_PDD: -1,
-		},
+		{ TemporaryStats.MOB_DISORDER: 1, TemporaryStats.MOB_INDIE_PAD: -5, TemporaryStats.MOB_INDIE_PDD: -1 },
 	)
 
 
@@ -180,10 +156,7 @@ func test_is_buff_skill() -> void:
 func test_item_values() -> void:
 	assert_eq(TemporaryStats.get_item_values(Assets.item(2002000)), { TemporaryStats.PAD: 10 })
 	assert_eq(TemporaryStats.get_item_values(Assets.item(2210000)), { TemporaryStats.MORPH: 5 })
-	assert_eq(
-		TemporaryStats.get_item_values(Assets.item(2002005)),
-		{ TemporaryStats.BUFF_CRAFT_WEAPON: 10 },
-	)
+	assert_eq(TemporaryStats.get_item_values(Assets.item(2002005)), { TemporaryStats.BUFF_CRAFT_WEAPON: 10 })
 	assert_eq(TemporaryStats.get_item_values(Assets.item(2000000)).size(), 0)
 
 

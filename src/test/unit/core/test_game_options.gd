@@ -14,14 +14,7 @@ var _sfx: Array
 func before_each() -> void:
 	_config_path = GameOptions.config_path
 	_instance = GameOptions.instance
-	_sfx = [
-		Sfx.master,
-		Sfx.bgm_setting,
-		Sfx.general_setting,
-		Sfx.mob_setting,
-		Sfx.skill_setting,
-		Sfx.muted.duplicate(),
-	]
+	_sfx = [Sfx.master, Sfx.bgm_setting, Sfx.general_setting, Sfx.mob_setting, Sfx.skill_setting, Sfx.muted.duplicate()]
 	DirAccess.make_dir_recursive_absolute(TMP_DIR)
 	DirAccess.remove_absolute(TMP_PATH)
 	GameOptions.config_path = TMP_PATH
@@ -64,10 +57,7 @@ func test_never_saved_options_take_the_defaults() -> void:
 
 
 func test_default_tables_snapshot() -> void:
-	assert_snapshot(
-		"core/game_options_defaults",
-		[GameOptions.DEFAULTS, GameOptions.SOCIAL_DEFAULTS],
-	)
+	assert_snapshot("core/game_options_defaults", [GameOptions.DEFAULTS, GameOptions.SOCIAL_DEFAULTS])
 	assert_eq(GameOptions.CONFIG_PATH, "user://options.cfg")
 	assert_eq(GameOptions.DEFAULTS["volume_master"], [19, 0, 19])
 	assert_eq(GameOptions.DEFAULTS["resolution"], [3, 0, 9])
@@ -221,14 +211,8 @@ func test_apply_pushes_volumes_and_mutes_into_sfx() -> void:
 	watch_signals(options)
 	options.apply()
 	assert_signal_emitted(options, "applied")
-	assert_eq(
-		[Sfx.master, Sfx.bgm_setting, Sfx.general_setting, Sfx.mob_setting, Sfx.skill_setting],
-		[10, 7, 6, 5, 4],
-	)
-	assert_eq(
-		Sfx.muted,
-		{ "master": false, "bgm": false, "general": false, "mob": true, "skill": false },
-	)
+	assert_eq([Sfx.master, Sfx.bgm_setting, Sfx.general_setting, Sfx.mob_setting, Sfx.skill_setting], [10, 7, 6, 5, 4])
+	assert_eq(Sfx.muted, { "master": false, "bgm": false, "general": false, "mob": true, "skill": false })
 
 
 ## ui-windows.md 73b: mine is My Skill Opacity + 20 %, others' Other Skill Opacity;

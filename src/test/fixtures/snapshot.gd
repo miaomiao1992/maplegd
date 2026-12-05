@@ -38,9 +38,5 @@ static func first_difference(expected: String, actual: String) -> String:
 		var old_line: String = old_lines[index] if index < old_lines.size() else "<end>"
 		var new_line: String = new_lines[index] if index < new_lines.size() else "<end>"
 		if old_line != new_line:
-			return "line %d\n  expected: %s\n  actual:   %s" % [
-				index + 1,
-				old_line.left(300),
-				new_line.left(300),
-			]
+			return "line %d\n  expected: %s\n  actual:   %s" % [index + 1, old_line.left(300), new_line.left(300)]
 	return "(no line differs)"

@@ -73,10 +73,7 @@ func test_password_hash_is_salted_sha256() -> void:
 		LoginServer.hash_password("hunter2", "NaCl"),
 		"5cca3fffb01b0faeb9f287e0ac91027494c458e565c5716df9923aea47947189",
 	)
-	var account: Dictionary = {
-		"salt": "NaCl",
-		"password_hash": LoginServer.hash_password("hunter2", "NaCl"),
-	}
+	var account: Dictionary = { "salt": "NaCl", "password_hash": LoginServer.hash_password("hunter2", "NaCl") }
 	assert_true(LoginServer.check_password(account, "hunter2"))
 	assert_false(LoginServer.check_password(account, "Hunter2"))
 
@@ -119,15 +116,9 @@ func test_wrong_password_and_one_login_per_account() -> void:
 
 
 func test_gm_accounts_log_in_as_gm() -> void:
-	store.set_account_gm(
-		store.create_account("Admin", LoginServer.hash_password("pw", "s"), "s"),
-		true,
-	)
+	store.set_account_gm(store.create_account("Admin", LoginServer.hash_password("pw", "s"), "s"), true)
 	var session: ClientSession = login.connect_client()
-	assert_eq(
-		exchange(session, LoginPackets.login("Admin", "pw")),
-		[LoginPackets.login_result(0, 1, "Admin", true)],
-	)
+	assert_eq(exchange(session, LoginPackets.login("Admin", "pw")), [LoginPackets.login_result(0, 1, "Admin", true)])
 
 
 func test_login_trouble_without_name_or_store() -> void:
@@ -158,11 +149,7 @@ func test_world_select_lists_the_channels() -> void:
 	assert_eq(channels.size(), 2)
 	assert_eq(channels[1]["id"], 1)
 	assert_eq(channels[0]["status"], LoginCodes.ChannelStatus.NORMAL)
-	assert_eq(
-		exchange(session, LoginPackets.world_select(3)),
-		[LoginPackets.channel_status(3, [])],
-		"unknown world",
-	)
+	assert_eq(exchange(session, LoginPackets.world_select(3)), [LoginPackets.channel_status(3, [])], "unknown world")
 	var listed: Array[Dictionary] = exchange(session, LoginPackets.world_list_request())
 	assert_eq(listed[0]["op"], Packet.WORLD_LIST)
 	assert_eq(listed[0]["last_world"], harness.world.id)
@@ -191,10 +178,7 @@ func test_name_checks() -> void:
 	assert_eq(checks["ThirteenChars"], LoginCodes.NameResult.CANNOT_USE, "over 12")
 	assert_eq(checks["Bad Name"], LoginCodes.NameResult.CANNOT_USE, "letters and digits only")
 	store.create_character(9, 0, "Taken", { })
-	assert_eq(
-		exchange(session, LoginPackets.name_check("taken"))[0]["result"],
-		LoginCodes.NameResult.IN_USE,
-	)
+	assert_eq(exchange(session, LoginPackets.name_check("taken"))[0]["result"], LoginCodes.NameResult.IN_USE)
 	assert_snapshot("server/login_name_checks", checks)
 
 
@@ -285,9 +269,7 @@ func test_deletion_steps() -> void:
 		LoginPackets.delete_request(Packet.DELETE_CANCEL, character_id),
 	)
 	assert_eq(cancelled, [LoginPackets.delete_result(character_id, LoginCodes.DeleteResult.CANCELED)])
-	assert_false(
-		(store.get_character(character_id)["data"] as Dictionary).has("delete_reserved_at")
-	)
+	assert_false((store.get_character(character_id)["data"] as Dictionary).has("delete_reserved_at"))
 	# Reserved six minutes ago: past the low-level wait.
 	var data: Dictionary = store.get_character(character_id)["data"]
 	data["delete_reserved_at"] = int(Time.get_unix_time_from_system()) - 6 * 60

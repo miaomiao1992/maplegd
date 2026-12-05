@@ -57,25 +57,12 @@ func test_cw_damage_numbers_are_converted() -> void:
 	assert_not_null(data)
 	if data == null:
 		return
-	for digit_set: String in [
-		"NoRed0",
-		"NoRed1",
-		"NoBlue0",
-		"NoBlue1",
-		"NoViolet0",
-		"NoViolet1",
-		"NoCri0",
-		"NoCri1",
-	]:
+	for digit_set: String in ["NoRed0", "NoRed1", "NoBlue0", "NoBlue1", "NoViolet0", "NoViolet1", "NoCri0", "NoCri1"]:
 		for digit: int in 10:
 			assert_not_null(data.get_digit(digit_set, digit), "%s %d" % [digit_set, digit])
 		assert_null(data.get_digit(digit_set, 10))
 	assert_not_null(data.critical_effect, "the critical backdrop")
-	var shape: Dictionary = {
-		"digits": data.digits.keys(),
-		"misses": data.misses.keys(),
-		"guards": data.guards.keys(),
-	}
+	var shape: Dictionary = { "digits": data.digits.keys(), "misses": data.misses.keys(), "guards": data.guards.keys() }
 	for key: String in shape:
 		(shape[key] as Array).sort()
 	assert_snapshot("core/damage_number_sets", shape)

@@ -454,8 +454,7 @@ func _gui_input(event: InputEvent) -> void:
 	if drag_to(motion):
 		accept_event()
 	elif (
-		motion != null
-		and not _show_pickup_tip(motion.position, TextToolTip.get_cursor(self, motion.global_position))
+		motion != null and not _show_pickup_tip(motion.position, TextToolTip.get_cursor(self, motion.global_position))
 		and _tool_tip != null
 	):
 		_tool_tip.visible = false

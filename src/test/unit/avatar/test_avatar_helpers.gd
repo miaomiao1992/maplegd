@@ -144,10 +144,7 @@ func test_recolor_leaves_undyed_textures() -> void:
 
 func test_look_entry_carries_the_dye() -> void:
 	assert_eq(EquipSlots.look_entry([1040002, 1, { }]), ["Coat", 1040002])
-	assert_eq(
-		EquipSlots.look_entry([1040002, 1, { "dye": { "tone": 30 } }]),
-		["Coat", 1040002, { "tone": 30 }],
-	)
+	assert_eq(EquipSlots.look_entry([1040002, 1, { "dye": { "tone": 30 } }]), ["Coat", 1040002, { "tone": 30 }])
 	assert_eq(EquipSlots.look_entry([1302000, 1]), ["Weapon", 1302000])
 
 
@@ -206,16 +203,6 @@ func test_implicit_parts() -> void:
 	]
 	assert_eq(Avatar.implicit_parts([]), underwear)
 	assert_eq(Avatar.implicit_parts([["Cap", 1002000]]), underwear, "a cap implies nothing")
-	assert_eq(
-		Avatar.implicit_parts([["Coat", 1040002], ["Weapon", 1302000]]),
-		[["Pants", Avatar.DEFAULT_PANTS]],
-	)
-	assert_eq(
-		Avatar.implicit_parts([["Longcoat", 1050000]]),
-		[["Weapon", Avatar.BAREHANDS]],
-		"an overall covers both",
-	)
-	assert_eq(
-		Avatar.implicit_parts([["Pants", 1060002], ["Coat", 1040002], ["Weapon", 1302000]]),
-		[],
-	)
+	assert_eq(Avatar.implicit_parts([["Coat", 1040002], ["Weapon", 1302000]]), [["Pants", Avatar.DEFAULT_PANTS]])
+	assert_eq(Avatar.implicit_parts([["Longcoat", 1050000]]), [["Weapon", Avatar.BAREHANDS]], "an overall covers both")
+	assert_eq(Avatar.implicit_parts([["Pants", 1060002], ["Coat", 1040002], ["Weapon", 1302000]]), [])

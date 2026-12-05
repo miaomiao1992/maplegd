@@ -7,7 +7,7 @@ Maple.GD's own code is MIT (`LICENSE`). This page covers everything else it is b
 | What | Where | License |
 |---|---|---|
 | GUT (Godot Unit Testing) 9.7.1, with its bundled Anonymous Pro, Courier Prime and Lobster Two fonts | `src/addons/gut/` | MIT, Butch Wesley |
-| GDQuest GDScript Formatter 0.27.0 | `src/addons/GDQuest_GDScript_formatter/` | MIT, GDQuest |
+| GDQuest GDScript Formatter 0.28.0 | `src/addons/GDQuest_GDScript_formatter/` | MIT, GDQuest |
 | Discord Rich Presence for Godot | `src/addons/discord_rich_presence/` | MIT, SlayHorizon (Ekonia Online) |
 | Compressed Export, Data Browser | `src/addons/compressed_export/`, `src/addons/data_browser/` | Maple.GD's own, MIT |
 

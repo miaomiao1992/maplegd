@@ -113,15 +113,8 @@ func test_return_scrolls() -> void:
 	assert_eq(ItemData.get_scroll_target(nearest, HUNTING_GROUND, hunting), [HENESYS, ""])
 	assert_eq(ItemData.get_scroll_target(nearest, HENESYS, henesys), [0, "map"], "already there")
 	assert_eq(ItemData.get_scroll_target(lith, HENESYS, henesys), [LITH_HARBOR, ""])
-	assert_eq(
-		ItemData.get_scroll_target(lith, LITH_HARBOR, Assets.map(LITH_HARBOR).info),
-		[0, "map"],
-	)
-	assert_eq(
-		ItemData.get_scroll_target(lith, AMHERST_FIELD, amherst),
-		[0, "place"],
-		"other continent",
-	)
+	assert_eq(ItemData.get_scroll_target(lith, LITH_HARBOR, Assets.map(LITH_HARBOR).info), [0, "map"])
+	assert_eq(ItemData.get_scroll_target(lith, AMHERST_FIELD, amherst), [0, "place"], "other continent")
 
 
 func test_return_scrolls_obey_field_limits() -> void:

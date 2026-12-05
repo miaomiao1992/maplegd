@@ -54,20 +54,8 @@ func test_five_in_a_row_wins_in_every_direction() -> void:
 func test_six_in_a_row_also_wins() -> void:
 	var game := OmokGame.new()
 	# Black at x 0-2 and 4-5 on row 7, then 3 joins them into six.
-	var black: Array = [
-		Vector2i(0, 7),
-		Vector2i(1, 7),
-		Vector2i(2, 7),
-		Vector2i(4, 7),
-		Vector2i(5, 7),
-	]
-	var white: Array = [
-		Vector2i(0, 0),
-		Vector2i(2, 0),
-		Vector2i(4, 0),
-		Vector2i(6, 0),
-		Vector2i(8, 0),
-	]
+	var black: Array = [Vector2i(0, 7), Vector2i(1, 7), Vector2i(2, 7), Vector2i(4, 7), Vector2i(5, 7)]
+	var white: Array = [Vector2i(0, 0), Vector2i(2, 0), Vector2i(4, 0), Vector2i(6, 0), Vector2i(8, 0)]
 	play(game, black, white)
 	assert_eq(game.place(3, 7, OmokGame.BLACK), OmokGame.Move.WIN)
 
@@ -76,13 +64,7 @@ func test_two_open_threes_at_once_are_refused_for_both_colors() -> void:
 	for color: int in [OmokGame.BLACK, OmokGame.WHITE]:
 		var game := OmokGame.new()
 		var mine: Array = [Vector2i(5, 7), Vector2i(7, 5), Vector2i(6, 7), Vector2i(7, 6)]
-		var theirs: Array = [
-			Vector2i(0, 0),
-			Vector2i(0, 2),
-			Vector2i(0, 4),
-			Vector2i(0, 6),
-			Vector2i(0, 8),
-		]
+		var theirs: Array = [Vector2i(0, 0), Vector2i(0, 2), Vector2i(0, 4), Vector2i(0, 6), Vector2i(0, 8)]
 		if color == OmokGame.BLACK:
 			play(game, mine, theirs.slice(0, 4))
 		else:

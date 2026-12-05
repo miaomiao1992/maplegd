@@ -108,10 +108,7 @@ func test_playback_blends_between_elements() -> void:
 	var playback := MovePath.new()
 	playback.begin(0, 0, 0, 0)
 	playback.queue(
-		[
-			[MovePath.KIND_NORMAL, 90, 0, 150, 0, 2, 142, 0, 600],
-			[MovePath.KIND_NORMAL, 150, 0, 0, 0, 4, 142, 0, 300],
-		]
+		[[MovePath.KIND_NORMAL, 90, 0, 150, 0, 2, 142, 0, 600], [MovePath.KIND_NORMAL, 150, 0, 0, 0, 4, 142, 0, 300]]
 	)
 	assert_true(playback.is_playing())
 	assert_eq(playback.get_time_left(), 900)
@@ -167,20 +164,13 @@ func test_rebase_keeps_an_airborne_copy_falling() -> void:
 	assert_eq(landing.to_array(), [MovePath.KIND_NORMAL, 10, 274, 0, 0, 4, 142, 0, 0])
 	assert_eq(
 		_arrays(playback),
-		[
-			[MovePath.KIND_NORMAL, 10, 200, 0, 300, 6, 0, 0, 90],
-			[MovePath.KIND_NORMAL, 10, 274, 0, 0, 4, 142, 0, 0],
-		],
+		[[MovePath.KIND_NORMAL, 10, 200, 0, 300, 6, 0, 0, 90], [MovePath.KIND_NORMAL, 10, 274, 0, 0, 4, 142, 0, 0]],
 	)
 	assert_eq(playback.left_ms, 90)
 
 
 func test_recorded_walk_plays_back_on_a_copy() -> void:
-	var player: PlayerMovementController = Helpers.player_at(
-		_henesys,
-		112,
-		_henesys.get_foothold(142),
-	)
+	var player: PlayerMovementController = Helpers.player_at(_henesys, 112, _henesys.get_foothold(142))
 	player.path = MovePath.new()
 	player.path.begin(112, 274, 0, 0)
 	Helpers.run_player(player, 20, 1)

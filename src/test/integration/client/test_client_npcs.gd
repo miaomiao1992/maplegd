@@ -34,11 +34,7 @@ func _start(map_id: int, meso: int = 0, level: int = 10) -> void:
 func _dialog() -> Array:
 	if not client.field.hud.is_npc_dialog_open():
 		return []
-	return [
-		client.field.hud.npc_dialog.type,
-		Array(Helpers.dialog_buttons(client)),
-		Helpers.dialog_text(client),
-	]
+	return [client.field.hud.npc_dialog.type, Array(Helpers.dialog_buttons(client)), Helpers.dialog_text(client)]
 
 
 func test_cab_greeting_opens_from_the_npc_chat_key() -> void:
@@ -71,11 +67,7 @@ func test_cab_ride_answers_each_dialog_and_travels() -> void:
 	assert_snapshot("client/hud/cab_ride_dialogs", shown)
 	assert_eq(
 		Helpers.dialog_replies(client, from),
-		[
-			[NpcDialogs.SAY, NpcDialogs.NEXT],
-			[NpcDialogs.ASK_MENU, 0],
-			[NpcDialogs.YES_NO, NpcDialogs.YES],
-		],
+		[[NpcDialogs.SAY, NpcDialogs.NEXT], [NpcDialogs.ASK_MENU, 0], [NpcDialogs.YES_NO, NpcDialogs.YES]],
 	)
 	var arrived: bool = false
 	for attempt: int in 60:
@@ -147,9 +139,7 @@ func test_second_dialog_while_one_is_open_is_ignored() -> void:
 	await _start(Helpers.HENESYS, 1000)
 	Helpers.chat_with(client, Helpers.CAB)
 	var first: NpcDialog = client.field.hud.npc_dialog
-	Helpers.own_session(client).send_to_client(
-		NpcPackets.npc_dialog(Helpers.CAB, NpcDialogs.SAY, "Another line", { })
-	)
+	Helpers.own_session(client).send_to_client(NpcPackets.npc_dialog(Helpers.CAB, NpcDialogs.SAY, "Another line", { }))
 	client.step(3)
 	assert_same(client.field.hud.npc_dialog, first)
 	assert_eq(Helpers.hud_nodes(client, "NpcDialog").size(), 1)
@@ -202,10 +192,7 @@ func test_buying_puts_the_item_in_the_item_window() -> void:
 		Helpers.texts_of(item_window).has(TextFormat.group_digits(meso)),
 		"the item window's mesos %d: %s" % [meso, Helpers.texts_of(item_window)],
 	)
-	assert_true(
-		Helpers.texts_of(shop).has(TextFormat.group_digits(meso)),
-		"the shop's mesos follow",
-	)
+	assert_true(Helpers.texts_of(shop).has(TextFormat.group_digits(meso)), "the shop's mesos follow")
 
 
 ## The index of the shop's first good anyone may buy.
@@ -273,7 +260,4 @@ func test_storage_deposit_and_withdraw_round_trip() -> void:
 	storage.close_requested.emit()
 	client.step(3)
 	assert_false(client.field.hud.is_trade_window_open())
-	assert_eq(
-		int(client.sent_with_op(Packet.STORAGE_REQUEST)[-1]["type"]),
-		int(StoragePackets.storage_close()["type"]),
-	)
+	assert_eq(int(client.sent_with_op(Packet.STORAGE_REQUEST)[-1]["type"]), int(StoragePackets.storage_close()["type"]))

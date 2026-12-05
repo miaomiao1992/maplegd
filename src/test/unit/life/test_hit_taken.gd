@@ -50,10 +50,7 @@ func _seeded() -> CRand32:
 ## Worked by hand from the seed's first draw: raw = (1.2 + 0.2u) × 100, taken = raw × (1 − D / (D +
 ## 300 + 2 raw)) − (D / 25 + level / 10).
 func test_explicit_touch_damage() -> void:
-	assert_eq(
-		DamageFormulas.roll_hit_taken(_target(), _sure_mob(), null, _seeded()),
-		[DamageFormulas.Result.HIT, 128],
-	)
+	assert_eq(DamageFormulas.roll_hit_taken(_target(), _sure_mob(), null, _seeded()), [DamageFormulas.Result.HIT, 128])
 	assert_eq(
 		DamageFormulas.roll_hit_taken(_target(10, 100), _sure_mob(), null, _seeded()),
 		[DamageFormulas.Result.HIT, 104],
@@ -96,14 +93,7 @@ func test_v83_spread_is_wide() -> void:
 	var values: Array[int] = []
 	for seed_value: int in SEEDS:
 		values.append(
-			int(
-				DamageFormulas.roll_hit_taken(
-					_target(),
-					_sure_mob(),
-					_magic_attack(100),
-					_random(seed_value),
-				)[1]
-			)
+			int(DamageFormulas.roll_hit_taken(_target(), _sure_mob(), _magic_attack(100), _random(seed_value))[1])
 		)
 	assert_between(values.min(), 109, 115)
 	assert_between(values.max(), 143, 148)
@@ -143,12 +133,7 @@ func test_shield_guards() -> void:
 	stats.shield_defense = 100000
 	var guards: int = 0
 	for seed_value: int in 50:
-		var result: Array = DamageFormulas.roll_hit_taken(
-			stats,
-			_sure_mob(),
-			null,
-			_random(seed_value),
-		)
+		var result: Array = DamageFormulas.roll_hit_taken(stats, _sure_mob(), null, _random(seed_value))
 		if result[0] == DamageFormulas.Result.GUARD:
 			guards += 1
 			assert_eq(result[1], 0)
@@ -156,12 +141,7 @@ func test_shield_guards() -> void:
 	stats.shield_defense = 1
 	guards = 0
 	for seed_value: int in SEEDS:
-		var result: Array = DamageFormulas.roll_hit_taken(
-			stats,
-			_sure_mob(),
-			null,
-			_random(seed_value),
-		)
+		var result: Array = DamageFormulas.roll_hit_taken(stats, _sure_mob(), null, _random(seed_value))
 		if result[0] == DamageFormulas.Result.GUARD:
 			guards += 1
 	assert_between(guards, 1, 30)
@@ -184,12 +164,7 @@ func test_zero_attack_deals_one() -> void:
 
 ## The attack's own physical damage is used instead of the mob's PADamage.
 func test_attack_uses_its_damage() -> void:
-	var result: Array = DamageFormulas.roll_hit_taken(
-		_target(),
-		_sure_mob(5),
-		_physical_attack(100),
-		_seeded(),
-	)
+	var result: Array = DamageFormulas.roll_hit_taken(_target(), _sure_mob(5), _physical_attack(100), _seeded())
 	assert_eq(result, [DamageFormulas.Result.HIT, 128])
 
 
@@ -197,31 +172,13 @@ func test_attack_uses_its_damage() -> void:
 func test_mob_attack_up_lists() -> void:
 	var mob_stats: TemporaryStats = TemporaryStats.for_mob()
 	mob_stats.set_stat(TemporaryStats.MOB_INDIE_PADR, 100, 1, TemporaryStats.NO_END)
-	var doubled: Array = DamageFormulas.roll_hit_taken(
-		_target(),
-		_sure_mob(50),
-		null,
-		_seeded(),
-		mob_stats,
-	)
+	var doubled: Array = DamageFormulas.roll_hit_taken(_target(), _sure_mob(50), null, _seeded(), mob_stats)
 	assert_eq(doubled, [DamageFormulas.Result.HIT, 128])
 	mob_stats.reset_stat(TemporaryStats.MOB_INDIE_PADR, 1)
 	mob_stats.set_stat(TemporaryStats.MOB_INDIE_PAD, 50, 2, TemporaryStats.NO_END)
-	var flat: Array = DamageFormulas.roll_hit_taken(
-		_target(),
-		_sure_mob(50),
-		null,
-		_seeded(),
-		mob_stats,
-	)
+	var flat: Array = DamageFormulas.roll_hit_taken(_target(), _sure_mob(50), null, _seeded(), mob_stats)
 	assert_eq(flat, [DamageFormulas.Result.HIT, 128])
-	var magic: Array = DamageFormulas.roll_hit_taken(
-		_target(),
-		_sure_mob(),
-		_magic_attack(50),
-		_seeded(),
-		mob_stats,
-	)
+	var magic: Array = DamageFormulas.roll_hit_taken(_target(), _sure_mob(), _magic_attack(50), _seeded(), mob_stats)
 	assert_eq(magic[1], 63)
 
 
@@ -230,10 +187,7 @@ func test_invincible_reduces_touches() -> void:
 	var stats: CharacterStats = _target()
 	stats.job = 230
 	stats.temporary.set_stat(TemporaryStats.INVINCIBLE, 20, INVINCIBLE, TemporaryStats.NO_END)
-	assert_eq(
-		DamageFormulas.roll_hit_taken(stats, _sure_mob(), null, _seeded()),
-		[DamageFormulas.Result.HIT, 102],
-	)
+	assert_eq(DamageFormulas.roll_hit_taken(stats, _sure_mob(), null, _seeded()), [DamageFormulas.Result.HIT, 102])
 	assert_eq(
 		DamageFormulas.roll_hit_taken(stats, _sure_mob(), _physical_attack(100), _seeded()),
 		[DamageFormulas.Result.HIT, 128],

@@ -107,13 +107,7 @@ static func make_base_stats() -> CharacterStats:
 ## (the server side, for windows opened by a server message)}.
 static func make_character() -> Dictionary:
 	var harness: RefCounted = ServerHarness.new()
-	var session: ClientSession = harness.join(
-		"Tester",
-		ServerHarness.HENESYS,
-		make_base_stats(),
-		EQUIPMENT,
-		ITEMS,
-	)
+	var session: ClientSession = harness.join("Tester", ServerHarness.HENESYS, make_base_stats(), EQUIPMENT, ITEMS)
 	var inventory: Dictionary[int, Dictionary] = { }
 	var tabs: Dictionary = session.character.inventory.tabs
 	for tab: int in tabs:

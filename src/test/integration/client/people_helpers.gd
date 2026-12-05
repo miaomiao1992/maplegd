@@ -12,12 +12,7 @@ extends "res://test/integration/client/client_helpers.gd"
 
 ## As [method start], on a world with [param channel_count] channels (the
 ## client joins channel 0).
-func start_world(
-	character_name: String,
-	map_id: int,
-	channel_count: int,
-	warm_up: int = 10,
-) -> void:
+func start_world(character_name: String, map_id: int, channel_count: int, warm_up: int = 10) -> void:
 	UiFixtures.redirect_options()
 	GameClock.process_mode = Node.PROCESS_MODE_DISABLED
 	harness = ServerHarness.new(channel_count)
@@ -40,11 +35,7 @@ func start_world(
 func join_beside(character_name: String, map_id: int) -> ClientSession:
 	var stats: CharacterStats = ServerHarness.make_stats(character_name)
 	var game: GameServer = harness.server
-	var session: ClientSession = game.connect_client(
-		stats,
-		[] as Array[int],
-		{ } as Dictionary[int, int],
-	)
+	var session: ClientSession = game.connect_client(stats, [] as Array[int], { } as Dictionary[int, int])
 	session.local = true
 	session.send_to_server(TransferPackets.enter_field(map_id, player_spot()))
 	game.tick(ServerHarness.TICK_MS)

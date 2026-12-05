@@ -50,10 +50,7 @@ func test_cut_to_width_fits_with_the_ellipsis() -> void:
 func test_cut_to_width_strip_trailing() -> void:
 	var text: String = "Olaf's Second Training"
 	var width: float = TextFormat.text_width(font, "Olaf's ...", SIZE)
-	assert_eq(
-		TextFormat.cut_to_width(text, font, SIZE, width, TextFormat.ELLIPSIS, true),
-		"Olaf's...",
-	)
+	assert_eq(TextFormat.cut_to_width(text, font, SIZE, width, TextFormat.ELLIPSIS, true), "Olaf's...")
 	assert_eq(TextFormat.cut_to_width(text, font, SIZE, 1.0, TextFormat.ELLIPSIS, true), "...")
 
 

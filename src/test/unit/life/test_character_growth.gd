@@ -40,22 +40,12 @@ func test_beginner_level_up() -> void:
 
 ## Up to level 10 the Beginner rates apply whatever the job; then the branch's.
 func test_level_up_rates_by_branch() -> void:
-	var expected: Dictionary = {
-		100: [28, 12],
-		200: [16, 22],
-		300: [22, 17],
-		400: [22, 17],
-		0: [16, 12],
-	}
+	var expected: Dictionary = { 100: [28, 12], 200: [16, 22], 300: [22, 17], 400: [22, 17], 0: [16, 12] }
 	for job: int in expected:
 		var stats: CharacterStats = _levelled(job, 20)
 		var before: Array = [stats.max_hp, stats.max_mp]
 		CharacterGrowth.level_up(stats)
-		assert_eq(
-			[stats.max_hp - int(before[0]), stats.max_mp - int(before[1])],
-			expected[job],
-			"job %d" % job,
-		)
+		assert_eq([stats.max_hp - int(before[0]), stats.max_mp - int(before[1])], expected[job], "job %d" % job)
 	var early: CharacterStats = _levelled(100, 9)
 	CharacterGrowth.level_up(early)
 	assert_eq([early.max_hp, early.max_mp], [66, 17])
@@ -242,8 +232,7 @@ func test_reset_ap_returns_everything() -> void:
 	var changed: Array[String] = CharacterGrowth.reset_ap(stats)
 	assert_eq(
 		changed,
-		["ap", "max_hp", "max_mp", "hp", "mp", "strength", "dexterity", "intelligence", "luck"]
-		as Array[String],
+		["ap", "max_hp", "max_mp", "hp", "mp", "strength", "dexterity", "intelligence", "luck"] as Array[String],
 	)
 	assert_eq([stats.strength, stats.dexterity, stats.intelligence, stats.luck], [4, 4, 4, 4])
 	assert_eq([stats.ap, stats.max_hp, stats.hp, stats.max_mp, stats.mp], [29, 452, 452, 100, 100])
@@ -359,7 +348,4 @@ func test_exp_table_snapshot() -> void:
 		rows.append(table.get_exp_to_next(level))
 	assert_snapshot("life/exp_table_cw", rows)
 	for level: int in range(2, table.get_max_level()):
-		assert_true(
-			table.get_exp_to_next(level) > table.get_exp_to_next(level - 1),
-			"rises at %d" % level,
-		)
+		assert_true(table.get_exp_to_next(level) > table.get_exp_to_next(level - 1), "rises at %d" % level)

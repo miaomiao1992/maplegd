@@ -51,11 +51,7 @@ func motion(at: Vector2, relative: Vector2) -> InputEventMouseMotion:
 	return event
 
 
-func click(
-	at: Vector2,
-	pressed: bool,
-	button: MouseButton = MOUSE_BUTTON_LEFT,
-) -> InputEventMouseButton:
+func click(at: Vector2, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> InputEventMouseButton:
 	var event := InputEventMouseButton.new()
 	event.position = at
 	event.pressed = pressed

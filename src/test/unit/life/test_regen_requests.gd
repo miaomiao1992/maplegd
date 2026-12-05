@@ -31,14 +31,7 @@ func run(regen: RegenRequests, stats: CharacterStats, ticks: int, step: Callable
 	for tick: int in ticks:
 		var now_ms: int = tick * TICK_MS
 		var state: Array = step.call(tick)
-		for request: Dictionary in regen.tick_with(
-			now_ms,
-			stats,
-			state[0],
-			state[1],
-			state[2],
-			state[3],
-		):
+		for request: Dictionary in regen.tick_with(now_ms, stats, state[0], state[1], state[2], state[3]):
 			sent.append([now_ms, request])
 	return sent
 

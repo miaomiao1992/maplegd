@@ -64,11 +64,7 @@ static func enter(harness: Harness, session: ClientSession, map_id: int) -> Arra
 
 
 ## Follows a SET_FIELD in [param messages] (if any): enters the map it names.
-static func follow(
-	harness: Harness,
-	session: ClientSession,
-	messages: Array[Dictionary],
-) -> Array[Dictionary]:
+static func follow(harness: Harness, session: ClientSession, messages: Array[Dictionary]) -> Array[Dictionary]:
 	var moved: Dictionary = Harness.first_op(messages, Packet.SET_FIELD)
 	if moved.is_empty():
 		return []
@@ -85,12 +81,7 @@ static func without_wall_clock(messages: Array[Dictionary]) -> Array[Dictionary]
 
 
 ## Stats for a character of [param level] and [param job] with [param meso] mesos.
-static func make_stats(
-	character_name: String,
-	level: int = 1,
-	job: int = 0,
-	meso: int = 0,
-) -> CharacterStats:
+static func make_stats(character_name: String, level: int = 1, job: int = 0, meso: int = 0) -> CharacterStats:
 	var stats: CharacterStats = Harness.make_stats(character_name, level, job)
 	stats.meso = meso
 	return stats

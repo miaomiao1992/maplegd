@@ -109,13 +109,7 @@ static func exchange(
 
 
 ## The keys whose values are character ids.
-const CHARACTER_ID_KEYS: Array[String] = [
-	"character_id",
-	"id",
-	"leader_id",
-	"inviter_id",
-	"resident_id",
-]
+const CHARACTER_ID_KEYS: Array[String] = ["character_id", "id", "leader_id", "inviter_id", "resident_id"]
 
 
 ## [param value] with every character id of [param sessions] replaced by

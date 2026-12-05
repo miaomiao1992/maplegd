@@ -60,15 +60,19 @@ func _enter(portal_name: String, touched: bool) -> void:
 	var below: Array = _field.space.find_foothold_below(portal.x, portal.y - 5)
 	player.controller.place(portal.x, int(below[1]), 0.0, 0.0, 0, below[0])
 	player.call(&"_track", player.controller)
-	print("enter %s (type %d) at %s -> map %d portal %s" % [portal_name, portal.type,
-			Vector2i(portal.x, portal.y), portal.target_map, portal.target_portal_name])
+	print(
+		"enter %s (type %d) at %s -> map %d portal %s"
+		% [portal_name, portal.type, Vector2i(portal.x, portal.y), portal.target_map, portal.target_portal_name]
+	)
 	_field.call(&"_on_portal_entered", portal, touched)
 
 
 func _log(label: String) -> void:
 	var controller: MovementController = _field.player.controller
-	print("%s: map %d, character at %s (foothold %s)" % [label, _field.map_id,
-			Vector2i(int(controller.x), int(controller.y)), controller.foothold != null])
+	print(
+		"%s: map %d, character at %s (foothold %s)"
+		% [label, _field.map_id, Vector2i(int(controller.x), int(controller.y)), controller.foothold != null]
+	)
 
 
 func _next() -> void:

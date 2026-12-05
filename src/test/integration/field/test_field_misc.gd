@@ -57,13 +57,7 @@ func test_reactor_hit_before_it_fades_in_is_ignored() -> void:
 
 
 func test_effect_item_turns_on_and_off() -> void:
-	var session: ClientSession = harness.join(
-		"Shiny",
-		Helpers.HENESYS,
-		null,
-		[],
-		{ EFFECT_ITEM: 1 },
-	)
+	var session: ClientSession = harness.join("Shiny", Helpers.HENESYS, null, [], { EFFECT_ITEM: 1 })
 	var watcher: ClientSession = harness.join("Watcher", Helpers.HENESYS)
 	harness.step(session)
 	Harness.take(watcher)
@@ -91,9 +85,7 @@ func test_effect_item_not_held_turns_it_off() -> void:
 
 func test_saved_effect_item_comes_back_on_entry() -> void:
 	var session: ClientSession = Helpers.connect_to(harness, "Saved", null, [], { EFFECT_ITEM: 1 })
-	session.character.quests.ex[EffectItems.RECORD] = QuestRecords.format_ex(
-		{ EffectItems.KEY: EFFECT_ITEM }
-	)
+	session.character.quests.ex[EffectItems.RECORD] = QuestRecords.format_ex({ EffectItems.KEY: EFFECT_ITEM })
 	var replies: Array[Dictionary] = Helpers.enter(harness, session, Helpers.HENESYS)
 	assert_true(InventoryPackets.effect_item(session.character.id, EFFECT_ITEM) in replies)
 	assert_eq(session.character.effect_item, EFFECT_ITEM)
@@ -110,11 +102,7 @@ func test_pet_potion_setting() -> void:
 	harness.send(session, PetPackets.set_pet_potion(0, 1302000))
 	harness.send(session, PetPackets.set_pet_potion(2, 2000000))
 	harness.step(session)
-	assert_eq(
-		potions,
-		[2000000, 2000003] as Array[int],
-		"an MP potion, a sword and a bad kind are refused",
-	)
+	assert_eq(potions, [2000000, 2000003] as Array[int], "an MP potion, a sword and a bad kind are refused")
 	harness.send(session, PetPackets.set_pet_potion(1, 0))
 	harness.step(session)
 	assert_eq(potions, [2000000, 0] as Array[int])
@@ -138,18 +126,28 @@ func test_portable_storage_without_the_item_only_unlocks() -> void:
 ## island the item opens it.
 func test_portable_storage_is_refused_on_maple_island() -> void:
 	var item: int = StorageRules.PORTABLE_STORAGE
-	var islander: ClientSession = harness.join("Islander", Helpers.SNAIL_GROUND, Helpers.make_stats("Islander", 30), [], { item: 1 })
+	var islander: ClientSession = harness.join(
+		"Islander",
+		Helpers.SNAIL_GROUND,
+		Helpers.make_stats("Islander", 30),
+		[],
+		{ item: 1 },
+	)
 	harness.send(islander, InventoryPackets.portable_storage(1))
 	assert_eq(
 		harness.step(islander),
-		[
-			CharacterPackets.stat_changed({ }, true),
-			CharacterPackets.notice(ServerStorage.PORTABLE_REFUSED),
-		] as Array[Dictionary],
+		[CharacterPackets.stat_changed({ }, true), CharacterPackets.notice(ServerStorage.PORTABLE_REFUSED)]
+		as Array[Dictionary],
 	)
 	assert_eq(islander.character.storage_npc, 0)
 	assert_eq(islander.character.portable_storage_ready, 0, "no cooldown")
-	var mainlander: ClientSession = harness.join("Mainlander", Helpers.HENESYS, Helpers.make_stats("Mainlander", 30), [], { item: 1 })
+	var mainlander: ClientSession = harness.join(
+		"Mainlander",
+		Helpers.HENESYS,
+		Helpers.make_stats("Mainlander", 30),
+		[],
+		{ item: 1 },
+	)
 	harness.send(mainlander, InventoryPackets.portable_storage(1))
 	harness.step(mainlander)
 	assert_ne(mainlander.character.storage_npc, 0, "Henesys: it opens")
@@ -167,9 +165,6 @@ func test_debug_mob_spawn_in_a_debug_build() -> void:
 	var replies: Array[Dictionary] = harness.step(session)
 	if OS.is_debug_build():
 		assert_eq(session.field.mobs.size(), 1)
-		assert_eq(
-			Harness.ops(replies),
-			[Packet.MOB_ENTER_FIELD, Packet.MOB_CHANGE_CONTROLLER] as Array[int],
-		)
+		assert_eq(Harness.ops(replies), [Packet.MOB_ENTER_FIELD, Packet.MOB_CHANGE_CONTROLLER] as Array[int])
 	else:
 		assert_eq(replies, [] as Array[Dictionary])

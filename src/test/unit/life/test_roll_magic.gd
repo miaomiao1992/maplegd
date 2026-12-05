@@ -20,9 +20,7 @@ func _mage() -> CharacterStats:
 
 
 func _mob(level: int = 30, element: String = "", magic_defense: int = 0) -> MobData:
-	return Helpers.make_mob(
-		{ "level": level, "eva": 0, "MDDamage": magic_defense, "elemAttr": element }
-	)
+	return Helpers.make_mob({ "level": level, "eva": 0, "MDDamage": magic_defense, "elemAttr": element })
 
 
 func _cast(
@@ -145,15 +143,7 @@ func test_roll_magic_snapshot_table() -> void:
 	stats.total_intelligence = 160
 	stats.critical_rate = 10
 	var table: Array = []
-	for skill_id: int in [
-		ENERGY_BOLT,
-		2001003,
-		FIRE_ARROW,
-		2201003,
-		2201004,
-		2301004,
-		SkillData.THREE_SNAILS,
-	]:
+	for skill_id: int in [ENERGY_BOLT, 2001003, FIRE_ARROW, 2201003, 2201004, 2301004, SkillData.THREE_SNAILS]:
 		for mob_id: int in [6, 21, 30, 25, 700001]:
 			for seed_value: int in 5:
 				var result: Array[DamageFormulas.Line] = DamageFormulas.roll_magic(

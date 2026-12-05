@@ -14,21 +14,9 @@ func test_sequence_from_mixed_seeds() -> void:
 	var generator := CRand32.new(0x12345678, 0x9ABCDEF0, 0x0FEDCBA9)
 	assert_eq(
 		draw(generator, 8),
-		[
-			2045013013,
-			3842680496,
-			2636483017,
-			3428714965,
-			2986911286,
-			4236330237,
-			2906252973,
-			2625957421,
-		],
+		[2045013013, 3842680496, 2636483017, 3428714965, 2986911286, 4236330237, 2906252973, 2625957421],
 	)
-	assert_eq(
-		[generator.seed1, generator.seed2, generator.seed3],
-		[979853633, 2189240652, 614376992],
-	)
+	assert_eq([generator.seed1, generator.seed2, generator.seed3], [979853633, 2189240652, 614376992])
 
 
 func test_sequence_from_all_ones() -> void:
@@ -62,10 +50,7 @@ func test_all_zero_seeds_are_refused() -> void:
 
 func test_seeds_are_masked_to_32_bits() -> void:
 	var generator := CRand32.new(-1, -2, -3)
-	assert_eq(
-		[generator.seed1, generator.seed2, generator.seed3],
-		[0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFD],
-	)
+	assert_eq([generator.seed1, generator.seed2, generator.seed3], [0xFFFFFFFF, 0xFFFFFFFE, 0xFFFFFFFD])
 	assert_eq(draw(generator, 3), [4292878208, 33547391, 3354951646])
 	assert_eq([generator.seed1, generator.seed2, generator.seed3], [524225, 4294934528, 939524127])
 	var wide := CRand32.new(0x1FFFFFFFF, 0, 0)

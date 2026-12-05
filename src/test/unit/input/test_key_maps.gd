@@ -9,19 +9,13 @@ func test_default_sets_are_pinned() -> void:
 	for default_set: int in KeyMapData.DEFAULT_SETS.size():
 		var key_map: KeyMapData = KeyMapData.make_default(default_set)
 		assert_snapshot("input/default_set_%d" % default_set, key_map.bindings)
-		assert_snapshot(
-			"input/default_quick_slots_%d" % default_set,
-			KeyMapData.get_default_quick_slots(default_set),
-		)
+		assert_snapshot("input/default_quick_slots_%d" % default_set, KeyMapData.get_default_quick_slots(default_set))
 
 
 func test_classic_basic_actions() -> void:
 	var key_map: KeyMapData = KeyMapData.make_default(KeySettingsData.DefaultSet.CLASSIC)
 	assert_eq(key_map.find(KeyMapData.Type.ACTION, KeyMapData.ACTION_JUMP), [56, 90] as Array[int])
-	assert_eq(
-		key_map.find(KeyMapData.Type.ACTION, KeyMapData.ACTION_ATTACK),
-		[29, 89] as Array[int],
-	)
+	assert_eq(key_map.find(KeyMapData.Type.ACTION, KeyMapData.ACTION_ATTACK), [29, 89] as Array[int])
 	assert_eq(key_map.get_binding(ScanCodes.RIGHT_ALT), key_map.get_binding(56), "alias")
 	assert_eq(key_map.get_binding(ScanCodes.RIGHT_CTRL), key_map.get_binding(29))
 	assert_eq(key_map.get_binding(ScanCodes.RIGHT_SHIFT), key_map.get_binding(42))

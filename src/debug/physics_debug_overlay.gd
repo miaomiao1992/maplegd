@@ -44,18 +44,31 @@ func _process(_delta: float) -> void:
 	if player == null or player.controller == null:
 		return
 	var controller: PlayerMovementController = player.controller
-	info_label.text = ("pos (%.2f, %.2f)  vel (%.2f, %.2f)\nfoothold %s  dist %.2f  speed %.2f\nladder %s  layer %d group %d"
-			+ "\naction %d facing %s  tick %d\nHP %d / %d  MP %d / %d\nlevel %d  EXP %d  mesos %d\n%s") % [
-		controller.x, controller.y, controller.vx, controller.vy,
+	info_label.text = (
+		"pos (%.2f, %.2f)  vel (%.2f, %.2f)\nfoothold %s  dist %.2f  speed %.2f\nladder %s  layer %d group %d"
+		+ "\naction %d facing %s  tick %d\nHP %d / %d  MP %d / %d\nlevel %d  EXP %d  mesos %d\n%s"
+	) % [
+		controller.x,
+		controller.y,
+		controller.vx,
+		controller.vy,
 		str(controller.foothold.id) if controller.foothold != null else "-",
-		controller.foothold_distance, controller.foothold_speed,
+		controller.foothold_distance,
+		controller.foothold_speed,
 		str(controller.ladder_rope.id) if controller.ladder_rope != null else "-",
-		controller.layer, controller.group,
+		controller.layer,
+		controller.group,
 		MoveAction.get_action(controller.move_action),
 		"left" if MoveAction.is_facing_left(controller.move_action) else "right",
 		GameClock.tick_count,
-		player.stats.hp, player.stats.total_max_hp, player.stats.mp, player.stats.total_max_mp,
-		player.stats.level, player.stats.experience, player.stats.meso, _describe_inventory(),
+		player.stats.hp,
+		player.stats.total_max_hp,
+		player.stats.mp,
+		player.stats.total_max_mp,
+		player.stats.level,
+		player.stats.experience,
+		player.stats.meso,
+		_describe_inventory(),
 	]
 
 
@@ -83,8 +96,12 @@ func _draw() -> void:
 			color = ACTIVE_COLOR
 		draw_line(Vector2(foothold.x1, foothold.y1), Vector2(foothold.x2, foothold.y2), color, 1.0)
 	for ladder: LadderRopeData in space.ladder_ropes:
-		draw_line(Vector2(ladder.x, ladder.y1), Vector2(ladder.x, ladder.y2),
-				LADDER_COLOR if ladder.is_ladder else ROPE_COLOR, 2.0)
+		draw_line(
+			Vector2(ladder.x, ladder.y1),
+			Vector2(ladder.x, ladder.y2),
+			LADDER_COLOR if ladder.is_ladder else ROPE_COLOR,
+			2.0,
+		)
 	draw_rect(Rect2(space.left, space.top, space.right - space.left, space.bottom - space.top), BOUNDS_COLOR, false)
 	_draw_combat_areas()
 
@@ -104,12 +121,19 @@ func _draw_combat_areas() -> void:
 			for bullet: MobAttacks.Bullet in mob.attacks.bullets:
 				if field.time_ms - bullet.start_ms >= 0:
 					var point: Array[float] = bullet.position_at(field.time_ms)
-					draw_rect(Rect2(point[0] - BULLET_SIZE / 2.0, point[1] - BULLET_SIZE / 2.0, BULLET_SIZE,
-							BULLET_SIZE), MOB_ATTACK_COLOR)
+					draw_rect(
+						Rect2(point[0] - BULLET_SIZE / 2.0, point[1] - BULLET_SIZE / 2.0, BULLET_SIZE, BULLET_SIZE),
+						MOB_ATTACK_COLOR,
+					)
 	if player == null or player.controller == null:
 		return
-	draw_rect(Rect2(BodyAttack.get_character_area(player.controller.move_action, player.shown_position,
-			player.shown_previous)), PLAYER_BODY_COLOR, false)
+	draw_rect(
+		Rect2(
+			BodyAttack.get_character_area(player.controller.move_action, player.shown_position, player.shown_previous)
+		),
+		PLAYER_BODY_COLOR,
+		false,
+	)
 	if field != null and player.last_attack_ms >= 0 and field.time_ms - player.last_attack_ms < ATTACK_SHOWN_MS \
 			and player.last_attack_area.has_area():
 		_draw_attack_area(Rect2(player.last_attack_area), PLAYER_ATTACK_COLOR)

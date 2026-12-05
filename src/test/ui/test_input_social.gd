@@ -10,8 +10,7 @@ const UiFixtures: GDScript = preload("res://test/ui/ui_fixtures.gd")
 const Typing := preload("res://test/ui/typing_helpers.gd")
 ## A printable ASCII run longer than every limit here but the memo's.
 const LONG_ASCII: String = (
-	"abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-	+ "abcdefghijklmnopqrstuvwxyz0123456789"
+	"abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" + "abcdefghijklmnopqrstuvwxyz0123456789"
 )
 
 ## [constant Typing.MIXED_TEXT] without its tab, for windows with more than
@@ -49,12 +48,7 @@ func _paste(edit: LineEdit, text: String) -> void:
 ## Types [param mixed] and pastes [constant Typing.MIXED_TEXT] into
 ## [param edit] (emptied first) and checks only their ASCII stays, then that
 ## a long ASCII run stops at [param limit]; [param where] names the input.
-func _check_ascii(
-	edit: LineEdit,
-	where: String,
-	limit: int,
-	mixed: String = Typing.MIXED_TEXT,
-) -> void:
+func _check_ascii(edit: LineEdit, where: String, limit: int, mixed: String = Typing.MIXED_TEXT) -> void:
 	var read := func() -> String:
 		return edit.text
 	edit.clear()
@@ -65,17 +59,8 @@ func _check_ascii(
 	assert_eq(edit.text, Typing.MIXED_ASCII, where + ": pasting keeps printable ASCII only")
 	assert_eq(edit.max_length, limit, where + ": its limit")
 	edit.clear()
-	var long: String = await Typing.type_mixed_into(
-		self,
-		edit,
-		read,
-		LONG_ASCII + LONG_ASCII + LONG_ASCII,
-	)
-	assert_eq(
-		long,
-		(LONG_ASCII + LONG_ASCII + LONG_ASCII).left(limit),
-		where + ": typing stops at the limit",
-	)
+	var long: String = await Typing.type_mixed_into(self, edit, read, LONG_ASCII + LONG_ASCII + LONG_ASCII)
+	assert_eq(long, (LONG_ASCII + LONG_ASCII + LONG_ASCII).left(limit), where + ": typing stops at the limit")
 
 
 ## Opens a [param kind] buddy dialog and checks its edit [param edit_name].

@@ -23,12 +23,7 @@ var shell_slot: int = 0
 
 func before_each() -> void:
 	harness = Harness.new()
-	var joined: Array[ClientSession] = Social.join_all(
-		harness,
-		["Seller", "Buyer", "Other"],
-		SHOP_MAP,
-		10000,
-	)
+	var joined: Array[ClientSession] = Social.join_all(harness, ["Seller", "Buyer", "Other"], SHOP_MAP, 10000)
 	seller = joined[0]
 	buyer = joined[1]
 	other = joined[2]
@@ -45,11 +40,7 @@ func act(from: ClientSession, action: int, extra: Dictionary = { }) -> Array:
 
 
 func create(title: String = "Cheap shells", slot: int = -1) -> Array:
-	return act(
-		seller,
-		PlayerShopPackets.CREATE,
-		{ "slot": permit_slot if slot < 0 else slot, "title": title },
-	)
+	return act(seller, PlayerShopPackets.CREATE, { "slot": permit_slot if slot < 0 else slot, "title": title })
 
 
 func add(bundles: int, per_bundle: int, price: int, slot: int = -1, tab: int = ETC) -> Array:
@@ -75,17 +66,11 @@ func open_with_buyer() -> void:
 
 
 func buy(index: int, bundles: int, from: ClientSession = null) -> Array:
-	return act(
-		buyer if from == null else from,
-		PlayerShopPackets.BUY,
-		{ "index": index, "bundles": bundles },
-	)
+	return act(buyer if from == null else from, PlayerShopPackets.BUY, { "index": index, "bundles": bundles })
 
 
 func refusal(messages: Array) -> int:
-	return int(
-		Social.event(messages, EVENT, PlayerShopPackets.EVENT_ENTER_FAILED).get("reason", -1)
-	)
+	return int(Social.event(messages, EVENT, PlayerShopPackets.EVENT_ENTER_FAILED).get("reason", -1))
 
 
 func result_of(messages: Array) -> int:
@@ -130,19 +115,13 @@ func test_permits_set_the_listing_limit() -> void:
 	)
 	var slot: int = Social.give(seller, SPECIAL_PERMIT)
 	var replies: Array = create("Big", slot)
-	assert_eq(
-		int(Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_ENTERED)["max_listings"]),
-		24,
-	)
+	assert_eq(int(Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_ENTERED)["max_listings"]), 24)
 
 
 func test_a_map_without_personal_shops_is_not_here() -> void:
 	var town: ClientSession = harness.join("Towner", Harness.HENESYS)
 	var slot: int = Social.give(town, PERMIT)
-	harness.send(
-		town,
-		PlayerShopPackets.player_shop(PlayerShopPackets.CREATE, { "slot": slot, "title": "x" }),
-	)
+	harness.send(town, PlayerShopPackets.player_shop(PlayerShopPackets.CREATE, { "slot": slot, "title": "x" }))
 	var replies: Array[Dictionary] = harness.step(town)
 	assert_eq(refusal(replies), PlayerShopPackets.NOT_HERE)
 
@@ -172,14 +151,8 @@ func test_adding_a_listing_takes_the_items_and_lists_them() -> void:
 	create()
 	var replies: Array = add(3, 10, 500)
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 70)
-	assert_eq(
-		listings_of(replies[0]),
-		[{ "item": [Social.SNAIL_SHELL, 10], "bundles": 3, "price": 500 }],
-	)
-	assert_eq(
-		Harness.first_op(replies[0], Packet.INVENTORY_OPERATION)["slots"][shell_slot],
-		[Social.SNAIL_SHELL, 70],
-	)
+	assert_eq(listings_of(replies[0]), [{ "item": [Social.SNAIL_SHELL, 10], "bundles": 3, "price": 500 }])
+	assert_eq(Harness.first_op(replies[0], Packet.INVENTORY_OPERATION)["slots"][shell_slot], [Social.SNAIL_SHELL, 70])
 
 
 func test_listing_more_than_held_or_bad_numbers_is_refused() -> void:
@@ -210,10 +183,7 @@ func test_rechargeables_and_equipment_list_as_one_whole_bundle() -> void:
 	var replies: Array = add(4, 2, 50, stars, ItemData.Tab.USE)
 	assert_eq(listings_of(replies[0])[0], { "item": [Social.SUBI, 400], "bundles": 1, "price": 50 })
 	replies = add(3, 3, 900, int(sword.keys()[0]), ItemData.Tab.EQUIP)
-	assert_eq(
-		listings_of(replies[0])[1],
-		{ "item": [Social.SWORD, 1, { "incPAD": 17 }], "bundles": 1, "price": 900 },
-	)
+	assert_eq(listings_of(replies[0])[1], { "item": [Social.SWORD, 1, { "incPAD": 17 }], "bundles": 1, "price": 900 })
 
 
 func test_the_permits_listing_limit_is_enforced() -> void:
@@ -250,14 +220,8 @@ func test_open_needs_a_listing_and_shows_the_open_balloon() -> void:
 func test_a_shop_in_setup_cannot_be_entered() -> void:
 	create()
 	add(1, 1, 10)
-	assert_eq(
-		refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })[1]),
-		PlayerShopPackets.CLOSED,
-	)
-	assert_eq(
-		refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 5 })[1]),
-		PlayerShopPackets.CLOSED,
-	)
+	assert_eq(refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })[1]), PlayerShopPackets.CLOSED)
+	assert_eq(refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 5 })[1]), PlayerShopPackets.CLOSED)
 
 
 func test_entering_seats_a_visitor_and_tells_the_others() -> void:
@@ -299,14 +263,7 @@ func test_buying_pays_the_owner_minus_three_percent() -> void:
 		PlayerShopPackets.player_shop_event(
 			PlayerShopPackets.EVENT_SOLD,
 			{
-				"sold": [
-					{
-						"buyer": "Buyer",
-						"item_id": Social.SNAIL_SHELL,
-						"quantity": 20,
-						"price": 2000,
-					}
-				],
+				"sold": [{ "buyer": "Buyer", "item_id": Social.SNAIL_SHELL, "quantity": 20, "price": 2000 }],
 				"total_sales": 2000,
 				"total_received": 1940,
 			},
@@ -383,31 +340,19 @@ func test_a_banned_visitor_is_put_out_and_cannot_return() -> void:
 	var replies: Array = act(seller, PlayerShopPackets.BAN, { "slot": 1 })
 	assert_eq(
 		Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_CLOSED),
-		PlayerShopPackets.player_shop_event(
-			PlayerShopPackets.EVENT_CLOSED,
-			{ "reason": PlayerShopPackets.BANNED },
-		),
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_CLOSED, { "reason": PlayerShopPackets.BANNED }),
 	)
 	assert_false(harness.server.player_shops.is_in_shop(buyer))
-	assert_eq(
-		refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })[1]),
-		PlayerShopPackets.BANNED,
-	)
+	assert_eq(refusal(act(buyer, PlayerShopPackets.ENTER, { "shop_id": 1 })[1]), PlayerShopPackets.BANNED)
 
 
 func test_a_visitor_leaving_frees_its_seat() -> void:
 	open_with_buyer()
 	var replies: Array = act(buyer, PlayerShopPackets.LEAVE)
-	assert_eq(
-		int(Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
-		PlayerShopPackets.LEFT,
-	)
+	assert_eq(int(Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]), PlayerShopPackets.LEFT)
 	assert_eq(
 		Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_SEAT),
-		PlayerShopPackets.player_shop_event(
-			PlayerShopPackets.EVENT_SEAT,
-			{ "slot": 1, "user": { }, "name": "Buyer" },
-		),
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_SEAT, { "slot": 1, "user": { }, "name": "Buyer" }),
 	)
 	assert_eq(int(balloon(replies[2])["users"]), 0)
 
@@ -417,10 +362,7 @@ func test_closing_returns_unsold_items_and_sends_visitors_out() -> void:
 	buy(0, 2)
 	var replies: Array = act(seller, PlayerShopPackets.CLOSE)
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 80)
-	assert_eq(
-		int(Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
-		PlayerShopPackets.LEFT,
-	)
+	assert_eq(int(Social.event(replies[0], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]), PlayerShopPackets.LEFT)
 	assert_eq(
 		int(Social.event(replies[1], EVENT, PlayerShopPackets.EVENT_CLOSED)["reason"]),
 		PlayerShopPackets.CLOSED_BY_OWNER,
@@ -460,10 +402,7 @@ func test_a_hit_closes_the_owners_shop() -> void:
 	# The owner hears leave reason 8 (social.md "Player shops" 10) and has its unsold items back.
 	assert_eq(
 		Social.event(Harness.take(seller), EVENT, PlayerShopPackets.EVENT_CLOSED),
-		PlayerShopPackets.player_shop_event(
-			PlayerShopPackets.EVENT_CLOSED,
-			{ "reason": PlayerShopPackets.ATTACKED },
-		),
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_CLOSED, { "reason": PlayerShopPackets.ATTACKED }),
 	)
 	assert_eq(PlayerShopPackets.ATTACKED, 8)
 	assert_eq(seller.character.inventory.count_item(Social.SNAIL_SHELL), 100)
@@ -490,18 +429,12 @@ func test_a_hit_visitor_leaves_the_shop_which_stays_open() -> void:
 	assert_true(harness.server.player_shops.is_in_shop(seller), "the shop stays")
 	assert_eq(
 		Social.event(Harness.take(buyer), EVENT, PlayerShopPackets.EVENT_CLOSED),
-		PlayerShopPackets.player_shop_event(
-			PlayerShopPackets.EVENT_CLOSED,
-			{ "reason": PlayerShopPackets.ATTACKED },
-		),
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_CLOSED, { "reason": PlayerShopPackets.ATTACKED }),
 	)
 	var to_seller: Array[Dictionary] = Harness.take(seller)
 	assert_eq(
 		Social.event(to_seller, EVENT, PlayerShopPackets.EVENT_SEAT),
-		PlayerShopPackets.player_shop_event(
-			PlayerShopPackets.EVENT_SEAT,
-			{ "slot": 1, "user": { }, "name": "Buyer" },
-		),
+		PlayerShopPackets.player_shop_event(PlayerShopPackets.EVENT_SEAT, { "slot": 1, "user": { }, "name": "Buyer" }),
 	)
 	assert_eq(Social.events(to_seller, EVENT, PlayerShopPackets.EVENT_CLOSED), [] as Array[Dictionary])
 

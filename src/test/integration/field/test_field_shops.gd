@@ -29,12 +29,7 @@ func before_each() -> void:
 ## A character with [param meso] mesos and [param items] standing at [param npc_id] of
 ## [param map_id],
 ## its shop or storage open.
-func _visit(
-	map_id: int,
-	npc_id: int,
-	meso: int,
-	items: Dictionary[int, int] = { },
-) -> ClientSession:
+func _visit(map_id: int, npc_id: int, meso: int, items: Dictionary[int, int] = { }) -> ClientSession:
 	var stats: CharacterStats = Helpers.make_stats("Customer", 10, 0, meso)
 	var session: ClientSession = harness.join("Customer", map_id, stats, [], items)
 	harness.send(session, Helpers.talk(map_id, npc_id))
@@ -82,23 +77,11 @@ func test_buying_potions() -> void:
 func test_buy_refusals() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 100)
 	harness.send(session, ShopPackets.shop_buy(0, RED_POTION, 3))
-	assert_eq(
-		harness.step(session),
-		[_result(ShopPackets.NO_MESOS)] as Array[Dictionary],
-		"150 > 100",
-	)
+	assert_eq(harness.step(session), [_result(ShopPackets.NO_MESOS)] as Array[Dictionary], "150 > 100")
 	harness.send(session, ShopPackets.shop_buy(0, 2000001, 1))
-	assert_eq(
-		harness.step(session),
-		[_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary],
-		"wrong item",
-	)
+	assert_eq(harness.step(session), [_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary], "wrong item")
 	harness.send(session, ShopPackets.shop_buy(99, RED_POTION, 1))
-	assert_eq(
-		harness.step(session),
-		[_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary],
-		"no such row",
-	)
+	assert_eq(harness.step(session), [_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary], "no such row")
 	assert_eq(session.character.stats.meso, 100)
 
 
@@ -165,11 +148,7 @@ func test_recharging_stars() -> void:
 	]
 	assert_eq(replies, expected)
 	harness.send(session, ShopPackets.shop_recharge(1))
-	assert_eq(
-		harness.step(session),
-		[_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary],
-		"already full",
-	)
+	assert_eq(harness.step(session), [_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary], "already full")
 
 
 func test_closing_the_shop_ignores_later_requests() -> void:
@@ -235,10 +214,7 @@ func test_store_refusals() -> void:
 	session.character.storage["slots"] = 1
 	(session.character.storage["items"] as Dictionary)[ItemData.Tab.ETC] = [[4000001, 1]]
 	harness.send(session, StoragePackets.storage_put(ItemData.Tab.USE, 1, RED_POTION, 1))
-	assert_eq(
-		harness.step(session),
-		[StoragePackets.storage_result(StoragePackets.FULL)] as Array[Dictionary],
-	)
+	assert_eq(harness.step(session), [StoragePackets.storage_result(StoragePackets.FULL)] as Array[Dictionary])
 	assert_eq(session.character.stats.meso, 500)
 
 
@@ -266,11 +242,7 @@ func test_storage_mesos() -> void:
 	assert_eq(int(replies[1]["code"]), StoragePackets.MESOS_DONE)
 	assert_eq(int(session.character.storage["mesos"]), 300)
 	harness.send(session, StoragePackets.storage_mesos(301))
-	assert_eq(
-		int(harness.step(session)[0]["code"]),
-		StoragePackets.UNKNOWN_ERROR,
-		"more than stored",
-	)
+	assert_eq(int(harness.step(session)[0]["code"]), StoragePackets.UNKNOWN_ERROR, "more than stored")
 	harness.send(session, StoragePackets.storage_mesos(-701))
 	assert_eq(int(harness.step(session)[0]["code"]), StoragePackets.NO_MESOS, "more than held")
 	harness.send(session, StoragePackets.storage_mesos(0))
@@ -282,10 +254,7 @@ func test_storage_mesos() -> void:
 
 func test_storage_sort_and_close() -> void:
 	var session: ClientSession = _visit(PARK, KEEPER, 0)
-	(session.character.storage["items"] as Dictionary)[ItemData.Tab.USE] = [
-		[2000003, 1],
-		[RED_POTION, 2],
-	]
+	(session.character.storage["items"] as Dictionary)[ItemData.Tab.USE] = [[2000003, 1], [RED_POTION, 2]]
 	harness.send(session, StoragePackets.storage_sort())
 	var sorted: Dictionary = harness.step(session)[0]
 	assert_eq(int(sorted["code"]), StoragePackets.SORTED)

@@ -5,26 +5,7 @@ extends "res://test/fixtures/cw_test.gd"
 
 const Helpers: GDScript = preload("res://test/unit/life/life_helpers.gd")
 
-const ALL_WEAPON_TYPES: Array[int] = [
-	0,
-	30,
-	31,
-	32,
-	33,
-	37,
-	38,
-	39,
-	40,
-	41,
-	42,
-	43,
-	44,
-	45,
-	46,
-	47,
-	48,
-	49,
-]
+const ALL_WEAPON_TYPES: Array[int] = [0, 30, 31, 32, 33, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]
 const ALL_ACTION_TYPES: Array[int] = [0, 1, 2, 3, 4, 6]
 
 
@@ -65,32 +46,14 @@ func test_level_scale_table() -> void:
 func test_action_type_by_action_name() -> void:
 	var sword: WeaponAttack.WeaponType = WeaponAttack.WeaponType.ONE_HANDED_SWORD
 	assert_eq(DamageFormulas.get_action_type(5, sword), DamageFormulas.ActionType.SWING)
-	assert_eq(
-		DamageFormulas.get_action_type(5, WeaponAttack.WeaponType.CLAW),
-		DamageFormulas.ActionType.SHOOT,
-	)
+	assert_eq(DamageFormulas.get_action_type(5, WeaponAttack.WeaponType.CLAW), DamageFormulas.ActionType.SHOOT)
 	assert_eq(DamageFormulas.get_action_type(16, sword), DamageFormulas.ActionType.STAB)
-	assert_eq(
-		DamageFormulas.get_action_type(22, WeaponAttack.WeaponType.BOW),
-		DamageFormulas.ActionType.SHOOT,
-	)
-	assert_eq(
-		DamageFormulas.get_action_type(24, WeaponAttack.WeaponType.BOW),
-		DamageFormulas.ActionType.SHOOT,
-	)
+	assert_eq(DamageFormulas.get_action_type(22, WeaponAttack.WeaponType.BOW), DamageFormulas.ActionType.SHOOT)
+	assert_eq(DamageFormulas.get_action_type(24, WeaponAttack.WeaponType.BOW), DamageFormulas.ActionType.SHOOT)
 	assert_eq(DamageFormulas.get_action_type(25, sword), DamageFormulas.ActionType.CROUCH)
-	assert_eq(
-		DamageFormulas.get_action_type(47, WeaponAttack.WeaponType.DAGGER),
-		DamageFormulas.ActionType.STAB,
-	)
-	assert_eq(
-		DamageFormulas.get_action_type(48, WeaponAttack.WeaponType.CLAW),
-		DamageFormulas.ActionType.SHOOT,
-	)
-	assert_eq(
-		DamageFormulas.get_action_type(42, WeaponAttack.WeaponType.WAND),
-		DamageFormulas.ActionType.MIXED,
-	)
+	assert_eq(DamageFormulas.get_action_type(47, WeaponAttack.WeaponType.DAGGER), DamageFormulas.ActionType.STAB)
+	assert_eq(DamageFormulas.get_action_type(48, WeaponAttack.WeaponType.CLAW), DamageFormulas.ActionType.SHOOT)
+	assert_eq(DamageFormulas.get_action_type(42, WeaponAttack.WeaponType.WAND), DamageFormulas.ActionType.MIXED)
 	assert_eq(DamageFormulas.get_action_type(999, sword), DamageFormulas.ActionType.MIXED)
 
 
@@ -116,11 +79,7 @@ func test_action_type_table_both_clients() -> void:
 func test_skill_action_type_processes() -> void:
 	var mixed: SkillData = Helpers.make_skill(1, { "processtype": 123 }, { })
 	assert_eq(
-		DamageFormulas.get_skill_action_type(
-			mixed,
-			DamageFormulas.ActionType.STAB,
-			WeaponAttack.WeaponType.SPEAR,
-		),
+		DamageFormulas.get_skill_action_type(mixed, DamageFormulas.ActionType.STAB, WeaponAttack.WeaponType.SPEAR),
 		DamageFormulas.ActionType.MIXED,
 	)
 	# Threaten (1201004) lists process 48.
@@ -134,11 +93,7 @@ func test_skill_action_type_processes() -> void:
 		DamageFormulas.ActionType.SWING,
 	)
 	assert_eq(
-		DamageFormulas.get_skill_action_type(
-			threaten,
-			DamageFormulas.ActionType.MIXED,
-			WeaponAttack.WeaponType.POLEARM,
-		),
+		DamageFormulas.get_skill_action_type(threaten, DamageFormulas.ActionType.MIXED, WeaponAttack.WeaponType.POLEARM),
 		DamageFormulas.ActionType.SWING,
 	)
 	assert_eq(
@@ -158,11 +113,7 @@ func test_skill_action_type_processes() -> void:
 		DamageFormulas.ActionType.STAB,
 	)
 	assert_eq(
-		DamageFormulas.get_skill_action_type(
-			threaten,
-			DamageFormulas.ActionType.MIXED,
-			WeaponAttack.WeaponType.SPEAR,
-		),
+		DamageFormulas.get_skill_action_type(threaten, DamageFormulas.ActionType.MIXED, WeaponAttack.WeaponType.SPEAR),
 		DamageFormulas.ActionType.STAB,
 	)
 	var power_strike: SkillData = Assets.skill(1001001)
@@ -213,63 +164,35 @@ func test_weapon_formula_table() -> void:
 
 
 func test_claw_shot_uses_luck_and_two_point_five() -> void:
-	var row: Array = _formula_row(
-		_distinct_stats(),
-		WeaponAttack.WeaponType.CLAW,
-		DamageFormulas.ActionType.SHOOT,
-	)
+	var row: Array = _formula_row(_distinct_stats(), WeaponAttack.WeaponType.CLAW, DamageFormulas.ActionType.SHOOT)
 	assert_eq(row.slice(0, 2), [40, 30])
 	assert_eq(row[4], 2.5)
 
 
 func test_bow_shot_uses_dexterity_then_strength() -> void:
-	var row: Array = _formula_row(
-		_distinct_stats(),
-		WeaponAttack.WeaponType.BOW,
-		DamageFormulas.ActionType.SHOOT,
-	)
+	var row: Array = _formula_row(_distinct_stats(), WeaponAttack.WeaponType.BOW, DamageFormulas.ActionType.SHOOT)
 	assert_eq(row.slice(0, 2), [20, 10])
 	assert_eq(row[4], 2.5)
 
 
 ## A bow swung (or mixed) hits with multiplier 1 and the /300 /300 /150 divisors.
 func test_bow_swing_is_weak() -> void:
-	var row: Array = _formula_row(
-		_distinct_stats(),
-		WeaponAttack.WeaponType.BOW,
-		DamageFormulas.ActionType.SWING,
-	)
+	var row: Array = _formula_row(_distinct_stats(), WeaponAttack.WeaponType.BOW, DamageFormulas.ActionType.SWING)
 	assert_eq(row.slice(4), [1.0, 300.0, 300.0, 150.0])
 
 
 func test_dagger_uses_luck_with_strength_and_dexterity() -> void:
-	var row: Array = _formula_row(
-		_distinct_stats(),
-		WeaponAttack.WeaponType.DAGGER,
-		DamageFormulas.ActionType.STAB,
-	)
+	var row: Array = _formula_row(_distinct_stats(), WeaponAttack.WeaponType.DAGGER, DamageFormulas.ActionType.STAB)
 	assert_eq(row.slice(0, 2), [40, 30])
 	assert_eq(row[4], 2.0)
 
 
 func test_spear_and_polearm_multipliers() -> void:
 	var stats: CharacterStats = _distinct_stats()
-	assert_eq(
-		_formula_row(stats, WeaponAttack.WeaponType.SPEAR, DamageFormulas.ActionType.SWING)[4],
-		1.5,
-	)
-	assert_eq(
-		_formula_row(stats, WeaponAttack.WeaponType.SPEAR, DamageFormulas.ActionType.STAB)[4],
-		3.5,
-	)
-	assert_eq(
-		_formula_row(stats, WeaponAttack.WeaponType.POLEARM, DamageFormulas.ActionType.SWING)[4],
-		3.5,
-	)
-	assert_eq(
-		_formula_row(stats, WeaponAttack.WeaponType.POLEARM, DamageFormulas.ActionType.STAB)[4],
-		1.5,
-	)
+	assert_eq(_formula_row(stats, WeaponAttack.WeaponType.SPEAR, DamageFormulas.ActionType.SWING)[4], 1.5)
+	assert_eq(_formula_row(stats, WeaponAttack.WeaponType.SPEAR, DamageFormulas.ActionType.STAB)[4], 3.5)
+	assert_eq(_formula_row(stats, WeaponAttack.WeaponType.POLEARM, DamageFormulas.ActionType.SWING)[4], 3.5)
+	assert_eq(_formula_row(stats, WeaponAttack.WeaponType.POLEARM, DamageFormulas.ActionType.STAB)[4], 1.5)
 
 
 ## Crouching: base 0.2-0.3, divisors 300 / 300 / 150 and a multiplier of 1 for any weapon.
@@ -279,34 +202,18 @@ func test_crouch_formula() -> void:
 		WeaponAttack.WeaponType.CLAW,
 		WeaponAttack.WeaponType.SPEAR,
 	]:
-		var row: Array = _formula_row(
-			_distinct_stats(),
-			weapon_type,
-			DamageFormulas.ActionType.CROUCH,
-		)
-		assert_eq(
-			row.slice(2),
-			[0.2, 0.3, 1.0, 300.0, 300.0, 150.0],
-			"weapon type %d" % weapon_type,
-		)
+		var row: Array = _formula_row(_distinct_stats(), weapon_type, DamageFormulas.ActionType.CROUCH)
+		assert_eq(row.slice(2), [0.2, 0.3, 1.0, 300.0, 300.0, 150.0], "weapon type %d" % weapon_type)
 
 
 ## No weapon type at all (id 0): no stat terms, multiplier 0 (only the base roll).
 func test_no_weapon_formula_has_zero_multiplier() -> void:
-	var row: Array = _formula_row(
-		_distinct_stats(),
-		WeaponAttack.WeaponType.NONE,
-		DamageFormulas.ActionType.SWING,
-	)
+	var row: Array = _formula_row(_distinct_stats(), WeaponAttack.WeaponType.NONE, DamageFormulas.ActionType.SWING)
 	assert_eq(row, [0, 0, 0.8, 1.0, 0.0, 100.0, 100.0, 50.0])
 
 
 func test_bare_hands_type_39_multiplier_one() -> void:
-	var row: Array = _formula_row(
-		_distinct_stats(),
-		WeaponAttack.WeaponType.TYPE_39,
-		DamageFormulas.ActionType.MIXED,
-	)
+	var row: Array = _formula_row(_distinct_stats(), WeaponAttack.WeaponType.TYPE_39, DamageFormulas.ActionType.MIXED)
 	assert_eq(row, [10, 20, 0.8, 1.0, 1.0, 100.0, 100.0, 50.0])
 
 
@@ -365,14 +272,8 @@ func test_element_immune_and_letters_without_digit() -> void:
 ## Two elements average their 0-3 codes: 0.25 × (code1 + code2).
 func test_two_elements_average_codes() -> void:
 	var fire_ice: SkillData = Helpers.make_skill(1, { "elemAttr": "fi" }, { })
-	assert_eq(
-		DamageFormulas.get_element_rate(fire_ice, Helpers.make_mob({ "elemAttr": "F3I1" })),
-		0.75,
-	)
-	assert_eq(
-		DamageFormulas.get_element_rate(fire_ice, Helpers.make_mob({ "elemAttr": "F3I3" })),
-		1.5,
-	)
+	assert_eq(DamageFormulas.get_element_rate(fire_ice, Helpers.make_mob({ "elemAttr": "F3I1" })), 0.75)
+	assert_eq(DamageFormulas.get_element_rate(fire_ice, Helpers.make_mob({ "elemAttr": "F3I3" })), 1.5)
 	assert_eq(DamageFormulas.get_element_rate(fire_ice, Helpers.make_mob({ })), 1.0)
 	# Only the first two letters count.
 	var three: SkillData = Helpers.make_skill(1, { "elemAttr": "fih" }, { })
@@ -422,10 +323,7 @@ func test_shown_attack_range_bare_hands() -> void:
 	stats.total_dexterity = 30
 	stats.weapon_attack = DamageFormulas.BARE_HANDS_ATTACK
 	assert_eq(DamageFormulas.get_shown_attack_range(stats, 0), Vector2i(5, 9))
-	assert_eq(
-		DamageFormulas.get_shown_attack_range(stats, DamageFormulas.BARE_HANDS_WEAPON),
-		Vector2i(5, 9),
-	)
+	assert_eq(DamageFormulas.get_shown_attack_range(stats, DamageFormulas.BARE_HANDS_WEAPON), Vector2i(5, 9))
 
 
 ## A weapon the character can't use keeps its own formula but shows the bare hands' 5 attack.

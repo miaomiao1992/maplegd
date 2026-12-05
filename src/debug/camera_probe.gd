@@ -32,6 +32,8 @@ func _process(_delta: float) -> bool:
 		_next_log_ms += LOG_EVERY_MS
 		var player: Node2D = _field.get(&"player")
 		var camera: Camera2D = _field.get(&"camera")
-		print("%5d ms  player %s  camera %s  gap %s" % [elapsed, player.position, camera.position,
-				camera.position - player.position])
+		print(
+			"%5d ms  player %s  camera %s  gap %s"
+			% [elapsed, player.position, camera.position, camera.position - player.position]
+		)
 	return elapsed >= WALK_MS + STOP_MS

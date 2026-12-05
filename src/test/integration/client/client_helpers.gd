@@ -29,12 +29,7 @@ func _init(owner_test: GutTest) -> void:
 
 ## Builds the Field for a character named [param character_name] in
 ## [param map_id] and runs [param warm_up] ticks so it has entered the map.
-func start(
-	character_name: String,
-	map_id: int,
-	stats: CharacterStats = null,
-	warm_up: int = 10,
-) -> void:
+func start(character_name: String, map_id: int, stats: CharacterStats = null, warm_up: int = 10) -> void:
 	UiFixtures.redirect_options()
 	# A level up or job change asks for an automatic screenshot, which a window
 	# run would save to the player's screenshot folder: off for tests.

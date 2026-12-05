@@ -19,12 +19,7 @@ func before_each() -> void:
 
 func test_character_info_of_someone_on_the_map() -> void:
 	var equipment: Array[int] = [1302000]
-	var target: ClientSession = harness.join(
-		"Shown",
-		Helpers.HENESYS,
-		Helpers.make_stats("Shown", 12),
-		equipment,
-	)
+	var target: ClientSession = harness.join("Shown", Helpers.HENESYS, Helpers.make_stats("Shown", 12), equipment)
 	var asker: ClientSession = harness.join("Asker", Helpers.HENESYS)
 	harness.step(target)
 	harness.send(asker, FamePackets.character_info_request(target.character.id, true))
@@ -46,23 +41,13 @@ func test_character_info_of_someone_elsewhere_is_ignored() -> void:
 
 
 func test_fame_raises_the_target_once_a_day() -> void:
-	var giver: ClientSession = harness.join(
-		"Giver",
-		Helpers.HENESYS,
-		Helpers.make_stats("Giver", 15),
-	)
+	var giver: ClientSession = harness.join("Giver", Helpers.HENESYS, Helpers.make_stats("Giver", 15))
 	var taker: ClientSession = harness.join("Taker", Helpers.HENESYS)
 	harness.step(giver)
 	Harness.take(taker)
 	harness.send(giver, FamePackets.fame(taker.character.id, true))
 	var replies: Array[Dictionary] = harness.step(giver)
-	var given: Dictionary = FamePackets.fame_result(
-		FamePackets.RESULT_GIVEN,
-		"Taker",
-		true,
-		1,
-		taker.character.id,
-	)
+	var given: Dictionary = FamePackets.fame_result(FamePackets.RESULT_GIVEN, "Taker", true, 1, taker.character.id)
 	assert_eq(replies, [given] as Array[Dictionary])
 	assert_eq(taker.character.stats.fame, 1)
 	var received: Array[Dictionary] = [
@@ -73,10 +58,7 @@ func test_fame_raises_the_target_once_a_day() -> void:
 	var other: ClientSession = harness.join("Other", Helpers.HENESYS)
 	Harness.take(giver)
 	harness.send(giver, FamePackets.fame(other.character.id, false))
-	assert_eq(
-		harness.step(giver),
-		[FamePackets.fame_result(FamePackets.RESULT_TODAY)] as Array[Dictionary],
-	)
+	assert_eq(harness.step(giver), [FamePackets.fame_result(FamePackets.RESULT_TODAY)] as Array[Dictionary])
 	assert_eq(other.character.stats.fame, 0)
 
 
@@ -85,29 +67,15 @@ func test_fame_refusals() -> void:
 	var target: ClientSession = harness.join("Target", Helpers.HENESYS)
 	Harness.take(low)
 	harness.send(low, FamePackets.fame(target.character.id, true))
-	assert_eq(
-		harness.step(low),
-		[FamePackets.fame_result(FamePackets.RESULT_LOW_LEVEL)] as Array[Dictionary],
-	)
+	assert_eq(harness.step(low), [FamePackets.fame_result(FamePackets.RESULT_LOW_LEVEL)] as Array[Dictionary])
 	harness.send(low, FamePackets.fame(low.character.id, true))
-	assert_eq(
-		harness.step(low),
-		[FamePackets.fame_result(FamePackets.RESULT_BAD_NAME)] as Array[Dictionary],
-		"self",
-	)
+	assert_eq(harness.step(low), [FamePackets.fame_result(FamePackets.RESULT_BAD_NAME)] as Array[Dictionary], "self")
 	harness.send(low, FamePackets.fame(424242, true))
-	assert_eq(
-		harness.step(low),
-		[FamePackets.fame_result(FamePackets.RESULT_BAD_NAME)] as Array[Dictionary],
-	)
+	assert_eq(harness.step(low), [FamePackets.fame_result(FamePackets.RESULT_BAD_NAME)] as Array[Dictionary])
 
 
 func test_fame_for_the_same_target_waits_a_month() -> void:
-	var giver: ClientSession = harness.join(
-		"Giver",
-		Helpers.HENESYS,
-		Helpers.make_stats("Giver", 15),
-	)
+	var giver: ClientSession = harness.join("Giver", Helpers.HENESYS, Helpers.make_stats("Giver", 15))
 	var taker: ClientSession = harness.join("Taker", Helpers.HENESYS)
 	harness.send(giver, FamePackets.fame(taker.character.id, true))
 	harness.step(giver)
@@ -127,8 +95,7 @@ func test_report_counts_against_the_daily_limit() -> void:
 	var replies: Array[Dictionary] = harness.step(reporter)
 	assert_eq(
 		replies,
-		[ReportPackets.report_result(ReportPackets.SUCCESS, ServerReports.DAILY_LIMIT, 1)]
-		as Array[Dictionary],
+		[ReportPackets.report_result(ReportPackets.SUCCESS, ServerReports.DAILY_LIMIT, 1)] as Array[Dictionary],
 	)
 	assert_eq(harness.server.reports.get_used(reporter), 1)
 
@@ -145,11 +112,7 @@ func test_report_refusals() -> void:
 	]
 	for entry: Array in cases:
 		harness.send(reporter, entry[0])
-		assert_eq(
-			harness.step(reporter),
-			[ReportPackets.report_result(int(entry[1]))] as Array[Dictionary],
-			entry[2],
-		)
+		assert_eq(harness.step(reporter), [ReportPackets.report_result(int(entry[1]))] as Array[Dictionary], entry[2])
 	reporter.account_data[ServerReports.DAY_KEY] = Time.get_date_string_from_system(true)
 	reporter.account_data[ServerReports.USED_KEY] = ServerReports.DAILY_LIMIT
 	harness.join("Target", Helpers.HENESYS)
@@ -166,13 +129,7 @@ func test_report_refusals() -> void:
 func test_megaphone_reaches_the_channel_only() -> void:
 	assert_not_null(Assets.item(MEGAPHONE))
 	var stats: CharacterStats = Helpers.make_stats("Shouter", 10)
-	var shouter: ClientSession = harness.join(
-		"Shouter",
-		Helpers.HENESYS,
-		stats,
-		[],
-		{ MEGAPHONE: 2 },
-	)
+	var shouter: ClientSession = harness.join("Shouter", Helpers.HENESYS, stats, [], { MEGAPHONE: 2 })
 	var near: ClientSession = harness.join("Near", Helpers.EMPTY_HOUSE)
 	var far: ClientSession = harness.join("Far", Helpers.HENESYS, null, [], { }, 1)
 	harness.step(shouter)
@@ -180,12 +137,7 @@ func test_megaphone_reaches_the_channel_only() -> void:
 	Harness.take(far)
 	harness.send(shouter, ChatPackets.megaphone(1, MEGAPHONE, "hello all", false))
 	var replies: Array[Dictionary] = harness.step(shouter)
-	var line: Dictionary = ChatPackets.megaphone_line(
-		Megaphones.KIND_MEGAPHONE,
-		"Shouter : hello all",
-		0,
-		false,
-	)
+	var line: Dictionary = ChatPackets.megaphone_line(Megaphones.KIND_MEGAPHONE, "Shouter : hello all", 0, false)
 	var expected: Array[Dictionary] = [
 		InventoryPackets.inventory_operation(ItemData.Tab.CASH, { 1: [MEGAPHONE, 1] }, true),
 		ChatPackets.megaphone_sent(),
@@ -202,10 +154,7 @@ func test_megaphone_refusals() -> void:
 	var refused: Array[Dictionary] = [CharacterPackets.stat_changed({ }, true)]
 	harness.send(session, ChatPackets.megaphone(1, MEGAPHONE, "   ", false))
 	assert_eq(harness.step(session), refused, "empty text")
-	harness.send(
-		session,
-		ChatPackets.megaphone(1, MEGAPHONE, "x".repeat(Megaphones.MAX_LENGTH + 1), false),
-	)
+	harness.send(session, ChatPackets.megaphone(1, MEGAPHONE, "x".repeat(Megaphones.MAX_LENGTH + 1), false))
 	assert_eq(harness.step(session), refused, "too long")
 	harness.send(session, ChatPackets.megaphone(2, MEGAPHONE, "hi", false))
 	assert_eq(harness.step(session), refused, "an empty slot")

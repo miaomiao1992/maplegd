@@ -38,12 +38,7 @@ func add(from: ClientSession, target_name: String, group: String = "", memo: Str
 	return request(from, BuddyPackets.ADD, extra)
 
 
-func answer(
-	from: ClientSession,
-	requester: ClientSession,
-	accept: bool,
-	automatic: bool = false,
-) -> Array:
+func answer(from: ClientSession, requester: ClientSession, accept: bool, automatic: bool = false) -> Array:
 	return request(
 		from,
 		BuddyPackets.REPLY,
@@ -109,36 +104,20 @@ func test_adding_an_online_character_asks_it_and_lists_it_as_waiting() -> void:
 
 func test_add_refusals() -> void:
 	assert_eq(results(add(ann, "ANN")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_SELF)])
-	assert_eq(
-		results(add(ann, "Nobody")[0]),
-		[BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED)],
-	)
+	assert_eq(results(add(ann, "Nobody")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED)])
 	add(ann, "Ben")
-	assert_eq(
-		results(add(ann, "Ben")[0]),
-		[BuddyPackets.buddy_result(BuddyPackets.RESULT_ALREADY_WAITING, "Ben")],
-	)
+	assert_eq(results(add(ann, "Ben")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_ALREADY_WAITING, "Ben")])
 	answer(ben, ann, true)
-	assert_eq(
-		results(add(ann, "Ben")[0]),
-		[BuddyPackets.buddy_result(BuddyPackets.RESULT_ALREADY_BUDDY, "Ben")],
-	)
+	assert_eq(results(add(ann, "Ben")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_ALREADY_BUDDY, "Ben")])
 
 
 func test_a_blacklisted_name_cannot_be_added() -> void:
 	request(ann, BuddyPackets.BLACKLIST_ADD, { "name": "Ben", "memo": "" })
-	assert_eq(
-		results(add(ann, "Ben")[0]),
-		[BuddyPackets.buddy_result(BuddyPackets.RESULT_BLACKLISTED, "Ben")],
-	)
+	assert_eq(results(add(ann, "Ben")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_BLACKLISTED, "Ben")])
 
 
 func test_a_gm_cannot_be_added() -> void:
-	var gm: ClientSession = harness.join(
-		"Admin",
-		Harness.HENESYS,
-		Harness.make_stats("Admin", 200, 900),
-	)
+	var gm: ClientSession = harness.join("Admin", Harness.HENESYS, Harness.make_stats("Admin", 200, 900))
 	Social.drain(harness, everyone())
 	assert_eq(results(add(ann, "Admin")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_GM)])
 	assert_eq(Harness.with_op(Harness.take(gm), Packet.BUDDY_INVITE), [] as Array[Dictionary])
@@ -149,10 +128,7 @@ func test_full_lists_refuse_requests() -> void:
 	assert_eq(results(add(ann, "Ben")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_LIST_FULL)])
 	social(ann)["capacity"] = 50
 	social(ben)["capacity"] = 0
-	assert_eq(
-		results(add(ann, "Ben")[0]),
-		[BuddyPackets.buddy_result(BuddyPackets.RESULT_THEIR_LIST_FULL)],
-	)
+	assert_eq(results(add(ann, "Ben")[0]), [BuddyPackets.buddy_result(BuddyPackets.RESULT_THEIR_LIST_FULL)])
 
 
 func test_accepting_lists_both_and_shows_each_other_online() -> void:
@@ -208,11 +184,7 @@ func test_deleting_removes_only_your_own_entry() -> void:
 
 func test_memos_are_cut_to_200() -> void:
 	befriend(ann, ben)
-	var replies: Array = request(
-		ann,
-		BuddyPackets.MEMO,
-		{ "character_id": ben.character.id, "memo": "m".repeat(250) },
-	)
+	var replies: Array = request(ann, BuddyPackets.MEMO, { "character_id": ben.character.id, "memo": "m".repeat(250) })
 	assert_eq(str(entry_for(replies[0], ben.character.id)["memo"]), "m".repeat(200))
 
 
@@ -225,33 +197,19 @@ func test_moving_to_a_group_cleans_its_name_and_adds_it() -> void:
 	)
 	assert_eq(str(entry_for(replies[0], ben.character.id)["group"]), "A very long grou")
 	assert_eq(last_list(replies[0])["groups"], ["A very long grou"])
-	assert_eq(
-		request(ann, BuddyPackets.MOVE, { "character_ids": [], "group": "   " })[0],
-		[] as Array[Dictionary],
-	)
+	assert_eq(request(ann, BuddyPackets.MOVE, { "character_ids": [], "group": "   " })[0], [] as Array[Dictionary])
 
 
 func test_renaming_a_group_moves_its_buddies() -> void:
 	befriend(ann, ben)
 	request(ann, BuddyPackets.MOVE, { "character_ids": [ben.character.id], "group": "Old" })
-	var replies: Array = request(
-		ann,
-		BuddyPackets.RENAME_GROUP,
-		{ "group": "Old", "new_name": "New" },
-	)
+	var replies: Array = request(ann, BuddyPackets.RENAME_GROUP, { "group": "Old", "new_name": "New" })
 	assert_eq(str(entry_for(replies[0], ben.character.id)["group"]), "New")
 	assert_eq(last_list(replies[0])["groups"], ["New"])
 	var quiet: Array[Dictionary] = []
 	var rename: Dictionary = { "group": Buddies.DEFAULT_GROUP, "new_name": "X" }
 	assert_eq(request(ann, BuddyPackets.RENAME_GROUP, rename)[0], quiet)
-	assert_eq(
-		request(
-			ann,
-			BuddyPackets.RENAME_GROUP,
-			{ "group": "New", "new_name": Buddies.DEFAULT_GROUP },
-		)[0],
-		quiet,
-	)
+	assert_eq(request(ann, BuddyPackets.RENAME_GROUP, { "group": "New", "new_name": Buddies.DEFAULT_GROUP })[0], quiet)
 
 
 func test_deleting_a_group_sends_its_buddies_to_the_default() -> void:
@@ -284,11 +242,7 @@ func test_appearing_offline_hides_you_from_your_buddies() -> void:
 func test_a_buddy_on_another_channel_shows_that_channel() -> void:
 	befriend(ann, cid)
 	request(ann, BuddyPackets.MEMO, { "character_id": cid.character.id, "memo": "" })
-	var replies: Array = request(
-		ann,
-		BuddyPackets.MEMO,
-		{ "character_id": cid.character.id, "memo": "" },
-	)
+	var replies: Array = request(ann, BuddyPackets.MEMO, { "character_id": cid.character.id, "memo": "" })
 	assert_eq(int(entry_for(replies[0], cid.character.id)["channel"]), 1)
 
 
@@ -296,15 +250,9 @@ func test_find_buddy_tells_the_map_or_the_channel() -> void:
 	befriend(ann, ben)
 	befriend(ann, cid)
 	var replies: Array = request(ann, BuddyPackets.FIND, { "character_id": ben.character.id })
-	assert_eq(
-		replies[0],
-		[BuddyPackets.buddy_location(ben.character.id, FindPackets.MAP, Harness.HENESYS)],
-	)
+	assert_eq(replies[0], [BuddyPackets.buddy_location(ben.character.id, FindPackets.MAP, Harness.HENESYS)])
 	replies = request(ann, BuddyPackets.FIND, { "character_id": cid.character.id })
-	assert_eq(
-		replies[0],
-		[BuddyPackets.buddy_location(cid.character.id, FindPackets.OTHER_CHANNEL, 0, "Windia-2")],
-	)
+	assert_eq(replies[0], [BuddyPackets.buddy_location(cid.character.id, FindPackets.OTHER_CHANNEL, 0, "Windia-2")])
 
 
 func test_find_buddy_needs_to_be_listed_back() -> void:
@@ -346,10 +294,7 @@ func test_blacklist_add_memo_and_delete() -> void:
 	var replies: Array = request(ann, BuddyPackets.BLACKLIST_ADD, { "name": "Ben", "memo": "rude" })
 	assert_eq(last_list(replies[0])["blacklist"], [{ "name": "Ben", "memo": "rude" }])
 	assert_true(ServerBuddies.is_blacklisted(ann.character, "BEN"))
-	assert_eq(
-		request(ann, BuddyPackets.BLACKLIST_ADD, { "name": "ben", "memo": "" })[0],
-		[] as Array[Dictionary],
-	)
+	assert_eq(request(ann, BuddyPackets.BLACKLIST_ADD, { "name": "ben", "memo": "" })[0], [] as Array[Dictionary])
 	replies = request(ann, BuddyPackets.BLACKLIST_MEMO, { "name": "BEN", "memo": "very rude" })
 	assert_eq(last_list(replies[0])["blacklist"], [{ "name": "Ben", "memo": "very rude" }])
 	replies = request(ann, BuddyPackets.BLACKLIST_DELETE, { "name": "ben" })
@@ -357,9 +302,7 @@ func test_blacklist_add_memo_and_delete() -> void:
 
 
 func test_blacklisting_an_unknown_name_or_yourself_is_not_registered() -> void:
-	var not_registered: Array[Dictionary] = [
-		BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED)
-	]
+	var not_registered: Array[Dictionary] = [BuddyPackets.buddy_result(BuddyPackets.RESULT_NOT_REGISTERED)]
 	assert_eq(request(ann, BuddyPackets.BLACKLIST_ADD, { "name": "Ghost" })[0], not_registered)
 	assert_eq(request(ann, BuddyPackets.BLACKLIST_ADD, { "name": "ann" })[0], not_registered)
 
