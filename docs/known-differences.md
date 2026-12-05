@@ -826,14 +826,18 @@ The server rules CW doesn't show its client are models or guesses:
 * Palettes: the Mystery Palette always picks the All range (as every live sample shows; CW's server may pick
   others); item-effect layers aren't dyed; the use mode dims ineligible items with the inventory's disabled2 art.
   Using a palette shows the Deco tab, which live does not (items.md 10 "Use mode"; by choice).
-* **Premium Palette (5782003) dyes at random**, which live does not: live it opens
-  `UI/ColoringPrism.img/ColoringPrism`, where the color series, tone, chroma and brightness are chosen, and the
-  client works the dye out and sends it (items.md 10, deep dive 2026-12-04). The clone rolls the dye on the server
-  instead, which inverts that. The window is not built: unlike the two result windows, its art carries no
-  staticText nodes at all, so every label, slider and value mapping lives in code, and the spec now has them.
-  CW renaming the item and giving `colorvar 1` to 139 more cash equips in v2.1.0 makes this more visible. Its
-  sibling prisms 5782000 (type 1) and 5782004 (the weapon-effect prism, type 4) share that window and are not
-  implemented at all.
+* The palette picker (`UI/ColoringPrism.img/ColoringPrism`, items.md 10 "The picker window"): the window is
+  built and the Premium Coloring Prism (5782000, type 1), the Premium Palette (5782003, type 3) and the Weapon
+  Effect Prism (5782004, type 4) all open it, with the sliders, the value boxes, the color range, the motion and
+  backdrop choices, the zoom and the mode table as the spec has them. What differs:
+  the picker sends the color once with its mode where CW sends the two finished dye dwords, so the server
+  derives the pair rather than taking it (the color is still entirely the client's, and no server roll is
+  involved); the confirm dialog's contents are untraced, so its header, the color-range bar and the three values
+  are placed off the art; the preview's avatar stands where the forest backdrop's ground line is (untraced), and
+  the `GuidePopup` help bubbles, the `FeatureFlags` 425 kill switch and `ColoringPrism/SystemMessage` are left
+  out. The Weapon Effect Prism's own refusal names weapons "that include effects"; only "a weapon" is checked,
+  since the clone draws no item-effect layers — for the same reason its dye is stored and shown but changes
+  nothing on screen.
 * Aurora Stamps: the stamp shop's lines are the clone's (CW's are server script); the stamps don't expire at the
   season's end and stay with the character; an exchangeable item shows no trade flag, only SP 6260 after its
   description (both assumed).

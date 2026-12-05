@@ -8,6 +8,16 @@ class_name Dye
 extends RefCounted
 
 const DATA_KEY: String = "dye"
+## The weapon- or item-effect dye's key (CW's second dword, prism1): the Weapon Effect Prism's own color, kept
+## apart from the item's so each palette can leave the other alone. The clone draws no effect layers, so it is
+## stored, shown and sent but changes nothing on screen.
+const EFFECT_KEY: String = "effect_dye"
+## A dye dword's target flags (bits 28-30): which layers it colors. Only [constant FLAG_WEAPON_EFFECT] is read,
+## to tell a weapon-effect dye from an item-effect one; the clone keeps all three so a dye survives a round trip.
+const FLAGS_KEY: String = "flags"
+const FLAG_ITEM: int = 1
+const FLAG_ITEM_EFFECT: int = 2
+const FLAG_WEAPON_EFFECT: int = 4
 ## SP 3316–3322.
 const RANGE_NAMES: Array[String] = [
 	"All Color Series",
@@ -22,14 +32,66 @@ const RANGE_NAMES: Array[String] = [
 const LINE_FORMAT: String = "%s, Tone: %s, Chroma: %s, Brightness: %s"
 const NEUTRAL: int = 100
 
-## [texture instance id, dye key] → the recolored copy.
+## [texture instance id, dye key] → the recolored copy. Dragging the picker's sliders asks for a new dye every
+## frame, so the cache is emptied once it holds [constant CACHE_LIMIT] copies rather than growing without end.
 static var _cache: Dictionary = { }
+const CACHE_LIMIT: int = 4096
 
 
 ## The dye in [param data] (an inventory entry's data), or {} when undyed.
 static func of(data: Dictionary) -> Dictionary:
 	var dye: Variant = data.get(DATA_KEY, { })
 	return dye if dye is Dictionary and is_dyed(dye) else { }
+
+
+## The effect dye in [param data] (an inventory entry's data), or {} when it has none.
+static func effect_of(data: Dictionary) -> Dictionary:
+	var dye: Variant = data.get(EFFECT_KEY, { })
+	return dye if dye is Dictionary and is_dyed(dye) else { }
+
+
+## Whether [param dye] is a weapon-effect dye (CW's bit 0x40000000), which only the Weapon Effect Prism writes.
+static func is_weapon_effect(dye: Dictionary) -> bool:
+	return int(dye.get(FLAGS_KEY, 0)) & FLAG_WEAPON_EFFECT != 0
+
+
+## The dye pair a use in [param mode] leaves behind, from the picked color [param picked] and the item's own
+## [param dye] and [param effect] (items.md 10 "Mode -> the dye dwords"). Mode 2 is what types 1 and 3 send, 3 is
+## type 4's (the effect alone), 1 keeps a weapon-effect dye the player chose to keep and 4 drops it; 0 is the
+## legacy form, one dye for the item and its effect. Returns {[constant DATA_KEY], [constant EFFECT_KEY]}.
+static func apply_mode(mode: int, picked: Dictionary, dye: Dictionary, effect: Dictionary) -> Dictionary:
+	var item_dye: Dictionary = flagged(picked, FLAG_ITEM)
+	match mode:
+		0:
+			return { DATA_KEY: picked.duplicate(), EFFECT_KEY: effect.duplicate() }
+		1:
+			return { DATA_KEY: item_dye, EFFECT_KEY: effect.duplicate() }
+		3:
+			return { DATA_KEY: dye.duplicate(), EFFECT_KEY: flagged(picked, FLAG_ITEM_EFFECT | FLAG_WEAPON_EFFECT) }
+		_:
+			return { DATA_KEY: item_dye, EFFECT_KEY: flagged(picked, FLAG_ITEM_EFFECT) }
+
+
+## [param dye] with [param flags] as its target flags.
+static func flagged(dye: Dictionary, flags: int) -> Dictionary:
+	var copy: Dictionary = dye.duplicate()
+	copy[FLAGS_KEY] = flags
+	return copy
+
+
+## [param dye] with every value in range: the range 0..6, the tone 0..359 and the two bytes 1..199. Flags of 0
+## are left out, so an undyed item's data stays empty.
+static func clamped(dye: Dictionary) -> Dictionary:
+	var clean: Dictionary = {
+		"range": clampi(int(dye.get("range", 0)), 0, RANGE_NAMES.size() - 1),
+		"tone": clampi(int(dye.get("tone", 0)), 0, 359),
+		"chroma": clampi(int(dye.get("chroma", NEUTRAL)), 1, 199),
+		"brightness": clampi(int(dye.get("brightness", NEUTRAL)), 1, 199),
+	}
+	var flags: int = int(dye.get(FLAGS_KEY, 0))
+	if flags != 0:
+		clean[FLAGS_KEY] = flags
+	return clean
 
 
 static func is_dyed(dye: Dictionary) -> bool:
@@ -97,6 +159,8 @@ static func recolor(texture: Texture2D, dye: Dictionary) -> Texture2D:
 				continue
 			image.set_pixel(x, y, recolor_pixel(pixel, dye))
 	var recolored := ImageTexture.create_from_image(image)
+	if _cache.size() >= CACHE_LIMIT:
+		_cache.clear()
 	_cache[key] = recolored
 	return recolored
 

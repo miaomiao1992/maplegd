@@ -10,6 +10,8 @@ const Harness = preload("res://test/fixtures/server_harness.gd")
 const HAT: int = 1007002
 ## A cash item without colorvar.
 const PLAIN_HAT: int = 1007039
+## A dyeable cash weapon (the Weapon Effect Prism's only target kind).
+const WEAPON: int = 1702003
 const DECO: int = ItemData.Tab.DECO
 const USE: int = ItemData.Tab.USE
 const CASH: int = ItemData.Tab.CASH
@@ -36,6 +38,23 @@ func act(action: int, extra: Dictionary) -> Array[Dictionary]:
 func put_deco(item_id: int, data: Dictionary, slot: int = 1) -> int:
 	ann.character.inventory.tabs[DECO][slot] = [item_id, 1, data]
 	return slot
+
+
+## Sends a color picked in the picker window for Cash slot [param palette_slot] on Deco slot [param deco_slot].
+func pick(palette_slot: int, deco_slot: int, mode: int, dye: Dictionary) -> Array[Dictionary]:
+	return act(
+		CashShopRules.Action.PICK_PALETTE_COLOR,
+		{ "palette_slot": palette_slot, "deco_slot": deco_slot, "mode": mode, "dye": dye },
+	)
+
+
+## What a refused palette answers with.
+func refusal_replies() -> Array[Dictionary]:
+	var replies: Array[Dictionary] = [
+		CashShopPackets.cash_shop_event(CashShopRules.Event.PALETTE_FAILED, { }),
+		CharacterPackets.stat_changed({ }, true),
+	]
+	return replies
 
 
 func test_an_exchangeable_crate_item_trades_for_one_stamp() -> void:
@@ -116,21 +135,92 @@ func test_a_mystery_palette_dyes_a_bound_dyeable_item() -> void:
 	assert_false(ann.character.inventory.has(Palettes.MYSTERY_PALETTE))
 
 
-## The Premium Palette 5782003 dyes at random like the Mystery Palette (items.md 10; SP 6196 restricts it to the
-## Starlight-badge items, the same bound `colorvar` equips).
-func test_a_premium_palette_dyes_a_bound_dyeable_item() -> void:
-	seed(2024)
+## The three palettes whose color the player picks store exactly what the picker sent: the server rolls nothing
+## (items.md 10 "The picker window", "The request").
+func test_a_premium_palette_stores_the_picked_color() -> void:
 	var palette: int = Social.give(ann, Palettes.PREMIUM_PALETTE)
 	var deco: int = put_deco(HAT, { })
-	var replies: Array[Dictionary] = act(
-		CashShopRules.Action.USE_PALETTE,
-		{ "palette_slot": palette, "deco_slot": deco },
-	)
+	var picked: Dictionary = { "range": 3, "tone": 200, "chroma": 150, "brightness": 60 }
+	var replies: Array[Dictionary] = pick(palette, deco, 2, picked)
 	var result: Dictionary = Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)
 	assert_eq(int(result["palette_id"]), Palettes.PREMIUM_PALETTE)
-	assert_false((result["new"] as Dictionary).is_empty())
+	assert_eq(result["new"], Dye.flagged(picked, Dye.FLAG_ITEM))
+	assert_eq(result["new_effect"], Dye.flagged(picked, Dye.FLAG_ITEM_EFFECT), "the item's effect too")
 	assert_eq(ann.character.inventory.tabs[DECO][deco][2][Dye.DATA_KEY], result["new"])
 	assert_false(ann.character.inventory.has(Palettes.PREMIUM_PALETTE))
+
+
+## Type 4 writes the effect dye alone and leaves the weapon's own color where it was.
+func test_the_weapon_effect_prism_dyes_only_the_effect() -> void:
+	var palette: int = Social.give(ann, Palettes.WEAPON_EFFECT_PRISM)
+	var worn: Dictionary = { "range": 1, "tone": 10, "chroma": 100, "brightness": 100 }
+	var deco: int = put_deco(WEAPON, { Dye.DATA_KEY: worn })
+	var picked: Dictionary = { "range": 5, "tone": 99, "chroma": 120, "brightness": 80 }
+	var replies: Array[Dictionary] = pick(palette, deco, 3, picked)
+	var result: Dictionary = Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)
+	assert_eq(result["new"], worn, "the weapon keeps its own dye")
+	assert_eq(result["new_effect"], Dye.flagged(picked, Dye.FLAG_ITEM_EFFECT | Dye.FLAG_WEAPON_EFFECT))
+	assert_true(Dye.is_weapon_effect(ann.character.inventory.tabs[DECO][deco][2][Dye.EFFECT_KEY]))
+
+
+## Re-dyeing an item that already carries a weapon-effect dye keeps it in mode 1 and drops it in mode 4.
+func test_keeping_or_re_dyeing_a_weapon_effect() -> void:
+	var effect: Dictionary = Dye.flagged({ "range": 0, "tone": 77, "chroma": 100, "brightness": 100 }, 6)
+	var picked: Dictionary = { "range": 0, "tone": 12, "chroma": 100, "brightness": 100 }
+	var kept: int = Social.give(ann, Palettes.COLORING_PRISM)
+	var deco: int = put_deco(HAT, { Dye.EFFECT_KEY: effect })
+	var replies: Array[Dictionary] = pick(kept, deco, 1, picked)
+	assert_eq(
+		Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)["new_effect"],
+		effect,
+	)
+	var redye: int = Social.give(ann, Palettes.COLORING_PRISM)
+	var other: int = put_deco(HAT, { Dye.EFFECT_KEY: effect }, 2)
+	replies = pick(redye, other, 4, picked)
+	assert_eq(
+		Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)["new_effect"],
+		Dye.flagged(picked, Dye.FLAG_ITEM_EFFECT),
+	)
+
+
+func test_a_picked_color_is_clamped() -> void:
+	var palette: int = Social.give(ann, Palettes.PREMIUM_PALETTE)
+	var deco: int = put_deco(HAT, { })
+	var replies: Array[Dictionary] = pick(palette, deco, 2, { "range": 40, "tone": -3, "brightness": 900 })
+	var result: Dictionary = Social.event(replies, Packet.CASH_SHOP_EVENT, CashShopRules.Event.PALETTE_RESULT)
+	assert_eq(
+		result["new"],
+		{ "range": 6, "tone": 0, "chroma": 100, "brightness": 199, Dye.FLAGS_KEY: Dye.FLAG_ITEM },
+	)
+
+
+## Each kind of palette takes its own request: the two that need no color refuse a picked one and the three that
+## do refuse the plain use.
+func test_each_palette_takes_its_own_request() -> void:
+	var mystery: int = Social.give(ann, Palettes.MYSTERY_PALETTE)
+	var deco: int = put_deco(HAT, { })
+	assert_eq(pick(mystery, deco, 2, { "tone": 5 }), refusal_replies())
+	assert_true(ann.character.inventory.has(Palettes.MYSTERY_PALETTE))
+	var premium: int = Social.give(ann, Palettes.PREMIUM_PALETTE)
+	assert_eq(
+		act(CashShopRules.Action.USE_PALETTE, { "palette_slot": premium, "deco_slot": deco }),
+		refusal_replies(),
+	)
+	assert_true(ann.character.inventory.has(Palettes.PREMIUM_PALETTE))
+
+
+func test_palette_types() -> void:
+	assert_eq(Palettes.get_type(Palettes.COLORING_PRISM), 1)
+	assert_eq(Palettes.get_type(Palettes.PALETTE_CLEANSER), 2)
+	assert_eq(Palettes.get_type(Palettes.PREMIUM_PALETTE), 3)
+	assert_eq(Palettes.get_type(Palettes.WEAPON_EFFECT_PRISM), 4)
+	assert_eq(Palettes.get_type(Palettes.MYSTERY_PALETTE), 100)
+	assert_eq(Palettes.get_type(HAT), 0)
+	for palette: int in [Palettes.COLORING_PRISM, Palettes.PREMIUM_PALETTE, Palettes.WEAPON_EFFECT_PRISM]:
+		assert_true(Palettes.picks_color(palette))
+		assert_true(Palettes.dyes(palette))
+	assert_false(Palettes.picks_color(Palettes.MYSTERY_PALETTE))
+	assert_false(Palettes.picks_color(Palettes.PALETTE_CLEANSER))
 
 
 func test_a_premium_palette_refuses_an_item_without_the_badge() -> void:
@@ -166,7 +256,7 @@ func test_a_cleanser_takes_the_dye_off() -> void:
 
 
 func test_palette_refusals() -> void:
-	var label: String = Palettes.NOT_LABEL
+	var label: String = Palettes.NOT_MYSTERY_LABEL
 	assert_eq(Palettes.get_refusal(Palettes.MYSTERY_PALETTE, []), label)
 	assert_eq(Palettes.get_refusal(Palettes.MYSTERY_PALETTE, [HAT, 1, { }]), "")
 	assert_eq(
@@ -191,6 +281,17 @@ func test_palette_refusals() -> void:
 	assert_true(Palettes.is_palette(Palettes.PREMIUM_PALETTE))
 	assert_true(Palettes.dyes(Palettes.PREMIUM_PALETTE))
 	assert_false(Palettes.dyes(Palettes.PALETTE_CLEANSER))
+	# The Weapon Effect Prism dyes a weapon's effect, so only a weapon will do.
+	assert_eq(Palettes.get_refusal(Palettes.WEAPON_EFFECT_PRISM, [WEAPON, 1, { }]), "")
+	assert_eq(
+		Palettes.get_refusal(Palettes.WEAPON_EFFECT_PRISM, [HAT, 1, { }]),
+		Palettes.NOT_EFFECT_WEAPON,
+		"not a weapon",
+	)
+	assert_eq(Palettes.get_refusal(Palettes.COLORING_PRISM, [HAT, 1, { }]), "")
+	assert_eq(Palettes.get_refusal(Palettes.COLORING_PRISM, [PLAIN_HAT, 1, { }]), Palettes.NOT_LABEL)
+	# The Cleanser also takes an effect dye off, so an item carrying only that one is its target too.
+	assert_eq(Palettes.get_refusal(Palettes.PALETTE_CLEANSER, [HAT, 1, { Dye.EFFECT_KEY: { "tone": 3 } }]), "")
 
 
 func test_a_refused_palette_is_kept() -> void:

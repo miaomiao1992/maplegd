@@ -1,7 +1,7 @@
-[gd_resource type="Theme" format=3 uid="uid://b4etbibmdg2y6"]
+[gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" uid="uid://djg8twyuaarbu" path="res://assets_cw/ui/fonts/arial_11.fnt" id="arial_11"]
-[ext_resource type="FontFile" uid="uid://c5uvhtqflb2s4" path="res://assets_cw/ui/fonts/arial_12.fnt" id="arial_12"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_11.fnt" id="arial_11"]
+[ext_resource type="FontFile" path="res://assets_cw/ui/fonts/arial_12.fnt" id="arial_12"]
 
 [sub_resource type="StyleBoxEmpty" id="BlackEdit"]
 content_margin_left = 0.0
@@ -57,6 +57,9 @@ content_margin_left = 3.0
 content_margin_left = 6.0
 
 [sub_resource type="StyleBoxEmpty" id="LoginEditTight"]
+content_margin_left = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="PaleEdit"]
 content_margin_left = 0.0
 
 [resource]
@@ -164,3 +167,12 @@ LoginEditTight/fonts/font = ExtResource("arial_12")
 LoginEditTight/styles/focus = SubResource("LoginEditTight")
 LoginEditTight/styles/normal = SubResource("LoginEditTight")
 LoginEditTight/styles/read_only = SubResource("LoginEditTight")
+PaleEdit/base_type = &"LineEdit"
+PaleEdit/colors/caret_color = Color(0.8, 0.8, 0.8, 1)
+PaleEdit/colors/font_color = Color(0.8, 0.8, 0.8, 1)
+PaleEdit/constants/minimum_character_width = 0
+PaleEdit/font_sizes/font_size = 12
+PaleEdit/fonts/font = ExtResource("arial_12")
+PaleEdit/styles/focus = SubResource("PaleEdit")
+PaleEdit/styles/normal = SubResource("PaleEdit")
+PaleEdit/styles/read_only = SubResource("PaleEdit")

@@ -23,6 +23,8 @@ enum Action {
 	USE_PALETTE = 10,
 	## The account's bought count of a limited commodity ("sn").
 	BOUGHT_COUNT = 11,
+	## A picked color sent from the palette picker window ("palette_slot", "deco_slot", "mode", "dye").
+	PICK_PALETTE_COLOR = 12,
 }
 
 ## Server → client events ([constant Packet.CASH_SHOP_EVENT]).

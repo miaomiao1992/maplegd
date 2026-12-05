@@ -231,8 +231,8 @@ const EQUIP_EXCHANGEABLE: String = (
 	"If you equip this item, you will not be able to trade this item with other "
 	+ "players or exchange it for an Aurora Stamp.\r\nDo you really want to equip this item?"
 )
-## The palettes' use-mode cursors (UI/Cursor.img; items.md 10). The Premium Palette dyes like the Mystery Palette,
-## so it takes the same cursor (its own isn't pinned).
+## The palettes' use-mode cursors (UI/Cursor.img; items.md 10). Only the Mystery Palette's 28 and the Cleanser's
+## 22 are pinned; the three palettes whose color the player picks take the dyeing one.
 const DYE_PALETTE_CURSOR: int = 28
 const CLEANSER_CURSOR: int = 22
 const STAT_CHANGE_PREFIXES: Array[int] = [200, 201, 202, 203, 205, 210, 221, 237, 245]

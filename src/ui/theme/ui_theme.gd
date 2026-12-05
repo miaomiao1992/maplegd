@@ -21,6 +21,9 @@ const BLACK_EDIT_INSET: StringName = &"BlackEditInset"
 const BLACK_EDIT_SMALL_INSET: StringName = &"BlackEditSmallInset"
 ## [constant BLACK_EDIT] in #555555 with a black caret (the trade's chat edit; decomp/spec/ui-drawing.md "Chat edit").
 const GRAY_EDIT: StringName = &"GrayEdit"
+## [constant BLACK_EDIT] in the palette picker's #CCCCCC on its dark boxes, right-aligned like the values beside
+## the sliders (items.md 10 "Value boxes": the edits' own `color`).
+const PALE_EDIT: StringName = &"PaleEdit"
 ## Black on UserList's textBox art, the text 4 px in, a gray hint while empty, still black when read-only (the buddy
 ## dialogs).
 const HINT_EDIT: StringName = &"HintEdit"
@@ -50,6 +53,7 @@ const EDIT_STYLES: Array[StringName] = [&"normal", &"focus", &"read_only"]
 const BOXED_FILL := Color8(0xEE, 0xEE, 0xEE)
 const BOXED_BORDER := Color8(0xA5, 0xA1, 0x98)
 const GRAY_EDIT_COLOR := Color8(0x55, 0x55, 0x55)
+const PALE_EDIT_COLOR := Color8(0xCC, 0xCC, 0xCC)
 const NOTE_COLOR := Color8(0x8C, 0x8C, 0x8C)
 const NOTE_SIZE: int = 11
 const NOTE_LINE: int = 14
@@ -110,6 +114,10 @@ static func build_theme() -> Theme:
 	_add_edit(theme, BLACK_EDIT_INSET, 12, Color.BLACK, _empty_box(BLACK_EDIT_INSET, 2, 1))
 	_add_edit(theme, BLACK_EDIT_SMALL_INSET, 11, Color.BLACK, _empty_box(BLACK_EDIT_SMALL_INSET, 2, 0))
 	_add_edit(theme, GRAY_EDIT, 12, GRAY_EDIT_COLOR, _empty_box(GRAY_EDIT, 0, 0))
+	_add_edit(theme, PALE_EDIT, 12, PALE_EDIT_COLOR, _empty_box(PALE_EDIT, 0, 0))
+	theme.set_color(&"caret_color", PALE_EDIT, PALE_EDIT_COLOR)
+	# Godot keeps four characters' room free by default, which would push these 21 px boxes out of their art.
+	theme.set_constant(&"minimum_character_width", PALE_EDIT, 0)
 	_add_edit(theme, HINT_EDIT, 12, Color.BLACK, _empty_box(HINT_EDIT, 4, 0))
 	theme.set_color(&"font_placeholder_color", HINT_EDIT, UiColors.TEXT_DISABLED)
 	theme.set_color(&"font_uneditable_color", HINT_EDIT, Color.BLACK)

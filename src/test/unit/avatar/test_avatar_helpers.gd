@@ -73,6 +73,78 @@ func test_dye_detection() -> void:
 	assert_eq(Dye.of({ }), { })
 
 
+## The item and the effect dye live side by side in an entry's data, and only the Weapon Effect Prism's carries
+## the weapon-effect flag (items.md 10 "Storage": CW's two dwords and their target bits).
+func test_the_effect_dye_sits_beside_the_item_dye() -> void:
+	var data: Dictionary = { Dye.DATA_KEY: { "tone": 5 }, Dye.EFFECT_KEY: { "tone": 9, Dye.FLAGS_KEY: 6 } }
+	assert_eq(Dye.of(data), { "tone": 5 })
+	assert_eq(Dye.effect_of(data), { "tone": 9, Dye.FLAGS_KEY: 6 })
+	assert_eq(Dye.effect_of({ }), { })
+	assert_eq(Dye.effect_of({ Dye.EFFECT_KEY: { "tone": 0 } }), { }, "a neutral effect dye is none")
+	assert_true(Dye.is_weapon_effect({ Dye.FLAGS_KEY: Dye.FLAG_ITEM_EFFECT | Dye.FLAG_WEAPON_EFFECT }))
+	assert_false(Dye.is_weapon_effect({ Dye.FLAGS_KEY: Dye.FLAG_ITEM_EFFECT }), "an item effect is not a weapon one")
+	assert_false(Dye.is_weapon_effect({ "tone": 5 }))
+
+
+## Each mode says which of the two dyes a use writes and which it leaves alone (items.md 10 "Mode -> the dye
+## dwords").
+func test_a_mode_decides_which_dye_is_written() -> void:
+	var picked: Dictionary = { "range": 1, "tone": 30, "chroma": 110, "brightness": 90 }
+	var dye: Dictionary = { "tone": 5 }
+	var effect: Dictionary = { "tone": 9, Dye.FLAGS_KEY: 6 }
+	assert_eq(
+		Dye.apply_mode(0, picked, dye, effect),
+		{ Dye.DATA_KEY: picked, Dye.EFFECT_KEY: effect },
+		"the legacy form: one unflagged dye for the item and its effect",
+	)
+	assert_eq(
+		Dye.apply_mode(1, picked, dye, effect),
+		{ Dye.DATA_KEY: Dye.flagged(picked, Dye.FLAG_ITEM), Dye.EFFECT_KEY: effect },
+		"the weapon-effect dye is kept",
+	)
+	assert_eq(
+		Dye.apply_mode(2, picked, dye, effect),
+		{
+			Dye.DATA_KEY: Dye.flagged(picked, Dye.FLAG_ITEM),
+			Dye.EFFECT_KEY: Dye.flagged(picked, Dye.FLAG_ITEM_EFFECT),
+		},
+		"types 1 and 3 dye the item and its effect",
+	)
+	assert_eq(
+		Dye.apply_mode(3, picked, dye, effect),
+		{
+			Dye.DATA_KEY: dye,
+			Dye.EFFECT_KEY: Dye.flagged(picked, Dye.FLAG_ITEM_EFFECT | Dye.FLAG_WEAPON_EFFECT),
+		},
+		"type 4 dyes the effect alone",
+	)
+	assert_eq(Dye.apply_mode(4, picked, dye, effect), Dye.apply_mode(2, picked, dye, effect), "a re-dye")
+
+
+func test_a_dye_is_clamped_into_range() -> void:
+	assert_eq(
+		Dye.clamped({ "range": 9, "tone": 400, "chroma": 0, "brightness": 500 }),
+		{ "range": 6, "tone": 359, "chroma": 1, "brightness": 199 },
+	)
+	assert_eq(
+		Dye.clamped({ "range": -1, "tone": -5, Dye.FLAGS_KEY: 3 }),
+		{ "range": 0, "tone": 0, "chroma": 100, "brightness": 100, Dye.FLAGS_KEY: 3 },
+		"what is missing is neutral, and flags are kept",
+	)
+	assert_false(Dye.clamped({ }).has(Dye.FLAGS_KEY), "no flags, no key")
+
+
+## The picker opens on the dye the item already carries, or on the All range's neutral when it has none.
+func test_the_picker_starts_on_the_items_own_color() -> void:
+	var neutral: Dictionary = { "range": 0, "tone": 0, "chroma": 100, "brightness": 100 }
+	assert_eq(PalettePickerWindow.starting_dye({ }), neutral)
+	assert_eq(
+		PalettePickerWindow.starting_dye({ "range": 2, "tone": 44, "chroma": 7, Dye.FLAGS_KEY: 1 }),
+		{ "range": 2, "tone": 44, "chroma": 7, "brightness": 100 },
+		"the flags stay behind: the sliders hold the color alone",
+	)
+
+
 func test_dye_tooltip_line() -> void:
 	var dye: Dictionary = { "range": 0, "tone": 177, "chroma": 67, "brightness": 70 }
 	assert_eq(Dye.describe(dye), "All Color Series, Tone: +177, Chroma: -33, Brightness: -30")

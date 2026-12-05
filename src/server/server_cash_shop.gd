@@ -112,6 +112,15 @@ static func handle(server: GameServer, session: ClientSession, message: Dictiona
 				ServerAurora.use(server, session, int(message.get("slot", 0)))
 		CashShopRules.Action.USE_PALETTE:
 			ServerPalettes.use(server, session, int(message.get("palette_slot", 0)), int(message.get("deco_slot", 0)))
+		CashShopRules.Action.PICK_PALETTE_COLOR:
+			ServerPalettes.pick(
+				server,
+				session,
+				int(message.get("palette_slot", 0)),
+				int(message.get("deco_slot", 0)),
+				int(message.get("mode", 2)),
+				message.get("dye", { }),
+			)
 
 
 ## The account's Maple Points.

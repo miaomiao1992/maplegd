@@ -10,6 +10,7 @@ const VARIATIONS: Array[StringName] = [
 	UiTheme.BLACK_EDIT_INSET,
 	UiTheme.BLACK_EDIT_SMALL_INSET,
 	UiTheme.GRAY_EDIT,
+	UiTheme.PALE_EDIT,
 	UiTheme.HINT_EDIT,
 	UiTheme.HINT_EDIT_NARROW,
 	UiTheme.BOXED_EDIT,
@@ -70,7 +71,7 @@ func test_shared_colors_match_their_font_types() -> void:
 	assert_eq(UiColors.TEXT_DISABLED, Color8(0xA5, 0xA5, 0xA5))
 
 
-## The theme holds the 13 variations and nothing else; each one's fonts,
+## The theme holds the 15 variations and nothing else; each one's fonts,
 ## sizes, colors, constants and boxes are pinned.
 func test_theme_variations() -> void:
 	var theme: Theme = UiTheme.build_theme()

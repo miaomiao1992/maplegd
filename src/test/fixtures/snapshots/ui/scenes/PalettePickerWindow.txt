@@ -1,0 +1,34 @@
+"size 466x721
+0,0 466x721 texture res://assets_cw/ui/ColoringPrism.png@1,1,466x721
+0,0 466x721 texture res://assets_cw/ui/ColoringPrism.png@469,1,466x721
+0,0 466x721 texture res://assets_cw/ui/ColoringPrism.png@937,1,466x721
+371,56 14x14 texture res://assets_cw/ui/ColoringPrism.png@425,2242,14x14
+390,56 14x14 texture res://assets_cw/ui/ColoringPrism.png@393,2242,14x14
+409,56 14x14 texture res://assets_cw/ui/ColoringPrism.png@409,2242,14x14
+24,58 92x16 texture res://assets_cw/ui/ColoringPrism.png@1183,2221,92x16
+33,83 400x360 texture res://assets_cw/ui/ColoringPrism.png@1,1241,400x360
+233,371 0x0 custom Avatar
+387,418 18x19 texture_button res://assets_cw/ui/ColoringPrism.png@458,2221,18x19 enabled
+31,453 77x19 texture_button res://assets_cw/ui/ColoringPrism.png@516,2200,77x19 disabled
+111,453 10x19 texture res://assets_cw/ui/ColoringPrism.png@778,2221,10x19
+121,453 82x19 tiled res://assets_cw/ui/ColoringPrism.png@2114,1965,7x19
+203,453 25x19 texture res://assets_cw/ui/ColoringPrism.png@2068,2121,25x19
+317,453 117x19 texture_button res://assets_cw/ui/ColoringPrism.png@1462,2172,117x19 enabled
+126,455 0x0 text 'All Color Series' arial_12.fnt 12 #dddddd
+86,503 15x18 texture res://assets_cw/ui/ColoringPrism.png@979,2221,15x18
+101,503 12x14 texture res://assets_cw/ui/ColoringPrism.png@569,2242,12x14
+101,503 272x1 tiled res://assets_cw/ui/ColoringPrism.png@2121,1,1x1
+373,503 15x18 texture res://assets_cw/ui/ColoringPrism.png@1013,2221,15x18
+404,505 21x15 edit '0' arial_12.fnt 12 #cccccc max 4
+86,533 15x18 texture res://assets_cw/ui/ColoringPrism.png@979,2221,15x18
+101,533 272x1 tiled res://assets_cw/ui/ColoringPrism.png@2121,1,1x1
+231,533 12x14 texture res://assets_cw/ui/ColoringPrism.png@569,2242,12x14
+373,533 15x18 texture res://assets_cw/ui/ColoringPrism.png@1013,2221,15x18
+404,535 21x15 edit '0' arial_12.fnt 12 #cccccc max 4
+86,563 15x18 texture res://assets_cw/ui/ColoringPrism.png@979,2221,15x18
+101,563 272x1 tiled res://assets_cw/ui/ColoringPrism.png@2121,1,1x1
+231,563 12x14 texture res://assets_cw/ui/ColoringPrism.png@569,2242,12x14
+373,563 15x18 texture res://assets_cw/ui/ColoringPrism.png@1013,2221,15x18
+404,565 21x15 edit '0' arial_12.fnt 12 #cccccc max 4
+141,661 84x25 texture_button res://assets_cw/ui/ColoringPrism.png@430,2172,84x25 enabled
+230,661 84x25 texture_button res://assets_cw/ui/ColoringPrism.png@86,2172,84x25 enabled"

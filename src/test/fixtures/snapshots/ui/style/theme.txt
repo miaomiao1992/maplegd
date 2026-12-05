@@ -130,4 +130,15 @@
 "font/font": "arial_12.fnt",
 "size/font_size": 12,
 "type": "LoginEditTight"
+}, {
+"base": &"LineEdit",
+"box/focus": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/normal": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"box/read_only": ["StyleBoxEmpty", 0.0, -1.0, -1.0, -1.0],
+"color/caret_color": "ccccccff",
+"color/font_color": "ccccccff",
+"constant/minimum_character_width": 0,
+"font/font": "arial_12.fnt",
+"size/font_size": 12,
+"type": "PaleEdit"
 }]

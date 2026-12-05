@@ -302,8 +302,9 @@ func exchange_for_stamp(slot: int) -> void:
 
 
 ## The palette in Cash slot [param palette_slot] picked for Deco slot [param deco_slot] (items.md 10): refused
-## with SP 6187 / 6196 / 6181; the two dye palettes ask (SP 6184 first for a dyed item, then "[part] name" +
-## SP 6180); the Cleanser shows its window, whose OK sends.
+## with the palette's own message; the Mystery Palette asks (SP 6194 first for a dyed item, then "[part] name" +
+## SP 6190); the Cleanser shows its window, whose OK sends; the three that let the player choose the color open
+## the picker ([method _open_picker]).
 func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 	var entry: Array = (field.inventory.get(ItemData.Tab.DECO, { }) as Dictionary).get(deco_slot, [])
 	var refusal: String = Palettes.get_refusal(palette_id, entry)
@@ -312,7 +313,11 @@ func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 		return
 	var item_id: int = int(entry[0])
 	var item: ItemData = Assets.item(item_id)
-	var old_dye: Dictionary = Dye.of(entry[2] if entry.size() > 2 else { })
+	var data: Dictionary = entry[2] if entry.size() > 2 and entry[2] is Dictionary else { }
+	var old_dye: Dictionary = Dye.of(data)
+	if Palettes.picks_color(palette_id):
+		_open_picker(palette_slot, palette_id, deco_slot, item_id, data)
+		return
 	var send_use: Callable = func() -> void:
 		if not hud.exclusive_gate.begin(field.player_stats.hp > 0, STAMP_GATE_MS):
 			return
@@ -341,6 +346,34 @@ func use_palette(palette_slot: int, palette_id: int, deco_slot: int) -> void:
 		hud.ask_yes_no(PALETTE_REDYE, ask)
 
 
+## The picker window for a palette whose color the player chooses: its Yes sends the color and the mode, which
+## say which of the item's two dyes it replaces.
+func _open_picker(palette_slot: int, palette_id: int, deco_slot: int, item_id: int, data: Dictionary) -> void:
+	var window: PalettePickerWindow = PalettePickerWindow.create()
+	window.ask_handler = func(question: String, yes: Callable) -> void: hud.ask_yes_no(question, yes)
+	window.notice_handler = func(text: String) -> void: hud.show_notice(text)
+	window.modal_handler = func(dialog: Control) -> void: hud.show_modal(dialog)
+	window.picked.connect(
+		func(dye: Dictionary, mode: int) -> void:
+			if not hud.exclusive_gate.begin(field.player_stats.hp > 0, STAMP_GATE_MS):
+				return
+			send(
+				CashShopPackets.cash_shop(
+					CashShopRules.Action.PICK_PALETTE_COLOR,
+					{ "palette_slot": palette_slot, "deco_slot": deco_slot, "mode": mode, "dye": dye },
+				)
+			),
+	)
+	hud.show_modal(window)
+	window.open(
+		palette_id,
+		item_id,
+		data,
+		field.player.look if field.player != null else [],
+		func(question: String, yes: Callable, no: Callable) -> void: hud.ask_yes_no(question, yes, no),
+	)
+
+
 ## The palette's result: SP 6185 in chat; the Mystery Palette's window with the old and new dye, the Cleanser's
 ## notice.
 func _show_palette_result(message: Dictionary) -> void:
@@ -349,8 +382,12 @@ func _show_palette_result(message: Dictionary) -> void:
 	var part: String = PaletteWindow.get_part_name(item_id)
 	var item_name: String = item.item_name if item != null else ""
 	hud.chat_log.add_line(PALETTE_CHANGED % [part, item_name], ChatType.SYSTEM)
-	if int(message.get("palette_id", 0)) == Palettes.PALETTE_CLEANSER:
+	var palette_id: int = int(message.get("palette_id", 0))
+	if palette_id == Palettes.PALETTE_CLEANSER:
 		hud.show_notice(PaletteWindow.ITEM_NAME % [part, item_name] + "\r\n" + CLEANSED)
+		return
+	# A picked color was already shown in the picker confirm dialog, so only the chat line follows it.
+	if Palettes.picks_color(palette_id):
 		return
 	var window: PaletteWindow = PaletteWindow.create(false)
 	window.show_change(

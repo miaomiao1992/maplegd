@@ -55,6 +55,8 @@ NoticeTicker
 NpcDialog
 NumberDialog
 Options
+PaletteConfirmWindow
+PalettePickerWindow
 PaletteRestoreWindow
 PaletteResultWindow
 PartyHpWindow

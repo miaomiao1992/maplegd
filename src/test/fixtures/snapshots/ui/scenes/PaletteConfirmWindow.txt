@@ -1,0 +1,6 @@
+"size 522x515
+0,0 522x515 texture res://assets_cw/ui/ColoringPrism.png@1,724,522x515
+137,270 0x0 custom Avatar
+385,270 0x0 custom Avatar
+176,466 83x26 texture_button res://assets_cw/ui/ColoringPrism.png@2029,1965,83x26 enabled
+264,466 83x26 texture_button res://assets_cw/ui/ColoringPrism.png@428,2121,83x26 enabled"
