@@ -827,12 +827,13 @@ The server rules CW doesn't show its client are models or guesses:
   others); item-effect layers aren't dyed; the use mode dims ineligible items with the inventory's disabled2 art.
   Using a palette shows the Deco tab, which live does not (items.md 10 "Use mode"; by choice).
 * **Premium Palette (5782003) dyes at random**, which live does not: live it opens
-  `UI/ColoringPrism.img/ColoringPrism`, where the color series, tone, chroma and brightness are chosen. That window
-  is not built, and it can't be yet: unlike the two result windows, its art carries no staticText nodes at all, so
-  every label, slider and value mapping lives in code (ctor `sub_142258700`, layout `sub_142254220`, build
-  2026-11-24) and needs an RE pass first. CW renaming the item and giving `colorvar 1` to 139 more cash equips in
-  v2.1.0 makes this more visible. Its sibling prisms 5782000 (type 1) and 5782004 (the weapon-effect prism, type 4)
-  share that window and are not implemented at all.
+  `UI/ColoringPrism.img/ColoringPrism`, where the color series, tone, chroma and brightness are chosen, and the
+  client works the dye out and sends it (items.md 10, deep dive 2026-12-04). The clone rolls the dye on the server
+  instead, which inverts that. The window is not built: unlike the two result windows, its art carries no
+  staticText nodes at all, so every label, slider and value mapping lives in code, and the spec now has them.
+  CW renaming the item and giving `colorvar 1` to 139 more cash equips in v2.1.0 makes this more visible. Its
+  sibling prisms 5782000 (type 1) and 5782004 (the weapon-effect prism, type 4) share that window and are not
+  implemented at all.
 * Aurora Stamps: the stamp shop's lines are the clone's (CW's are server script); the stamps don't expire at the
   season's end and stay with the character; an exchangeable item shows no trade flag, only SP 6260 after its
   description (both assumed).
