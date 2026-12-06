@@ -1,4 +1,4 @@
-## The admin dev tools' client side: whether this character may use them (the server's DEV_STATE), the F8 window
+## The admin dev tools' client side: whether this character may use them (the server's DEV_STATE), the window
 ## ([DevToolsWindow]) and the views that are only the client's (the debug readout, the physics overlay, the camera
 ## zoom). Every change to the server's switches goes out as a DEV request; the server checks the admin itself.
 class_name DevToolsClient
@@ -13,6 +13,16 @@ const VACUUM_SEND_MS: int = 100
 const THROW_WINDOW_MS: int = 100
 ## The open map viewer asks who is where this often.
 const PLAYERS_ASK_MS: int = 2000
+## The keys that open the window and the map viewer, both with Ctrl and Shift held ([method handle_key]).
+const WINDOW_KEY: Key = KEY_D
+const MAP_VIEWER_KEY: Key = KEY_M
+## The mouse buttons an admin may put the pickup and the vacuum on: [button, name], the first of them none.
+const BINDABLE_BUTTONS: Array[Array] = [
+	[MOUSE_BUTTON_NONE, "None"],
+	[MOUSE_BUTTON_MIDDLE, "Middle click"],
+	[MOUSE_BUTTON_XBUTTON1, "Mouse 4"],
+	[MOUSE_BUTTON_XBUTTON2, "Mouse 5"],
+]
 
 var admin: bool = false
 var settings: Dictionary = { }
@@ -21,6 +31,11 @@ var zoom: float = 1.0
 ## The player pickup is armed (left click on a player grabs it), and the mob vacuum is on.
 var pickup: bool = false
 var vacuum: bool = false
+## The mouse buttons that grab a character and toggle the vacuum, [constant MOUSE_BUTTON_NONE] for neither. They
+## start unbound: a mouse without a 4th and 5th button can press neither, and the Control tab's own switches do
+## the same work. Bound in that tab, for this session.
+var grab_button: int = MOUSE_BUTTON_NONE
+var vacuum_button: int = MOUSE_BUTTON_NONE
 ## The held character: the local player or a remote one (by id), with where the cursor was each frame.
 var _held_local: bool = false
 var _held_id: int = 0
@@ -34,7 +49,7 @@ var _hold_samples: Array[Array] = []
 var cursor := Vector2.ZERO
 var _vacuum_send_ms: int = 0
 var window: DevToolsWindow
-## The map viewer (Shift+F8), and the time until it asks the server again who is where.
+## The map viewer, and the time until it asks the server again who is where.
 var map_viewer: MapViewer
 var _players_ask_ms: int = 0
 var _info: Label
@@ -83,13 +98,56 @@ func _apply_overrides() -> void:
 		field.player.apply_stat_change({ })
 
 
-## F8: opens or closes the window (admins only, in the game).
-## Whether the dev tools window shows: gameplay keys are off meanwhile (F8 still closes it).
+## Whether the dev tools window shows: gameplay keys are off meanwhile (the keys below still close it).
 func is_open() -> bool:
 	return window != null and window.visible or map_viewer != null and map_viewer.visible
 
 
-## Shift+F8: opens or closes the map viewer (admins only). It shows every map and who is in it, and a click on a spot of
+## Ctrl+Shift+D opens or closes the window and Ctrl+Shift+M the map viewer, for admins. True when [param key] was
+## one of them and nothing else should see it.
+## [br]They stay off the bare F keys on purpose: the Godot editor binds F5 to F10 (run, run scene, pause, stop,
+## suspend, step) and still receives them while it embeds the running game, so a bare F key stops the client
+## instead of reaching it. A modifier pair no editor claims also keeps clear of the game's own key bindings,
+## which are single keys.
+func handle_key(key: InputEventKey) -> bool:
+	if not admin or not key.ctrl_pressed or not key.shift_pressed or key.alt_pressed or key.meta_pressed:
+		return false
+	match key.keycode:
+		WINDOW_KEY:
+			toggle()
+		MAP_VIEWER_KEY:
+			toggle_map_viewer()
+		_:
+			return false
+	return true
+
+
+## Puts the pickup's grab on [param button] ([constant MOUSE_BUTTON_NONE] to unbind it), taking it off the vacuum
+## when that held it: one button can't do both.
+func set_grab_button(button: int) -> void:
+	grab_button = button
+	if button != MOUSE_BUTTON_NONE and vacuum_button == button:
+		vacuum_button = MOUSE_BUTTON_NONE
+	_show_views()
+
+
+## Puts the vacuum's toggle on [param button], the same way round.
+func set_vacuum_button(button: int) -> void:
+	vacuum_button = button
+	if button != MOUSE_BUTTON_NONE and grab_button == button:
+		grab_button = MOUSE_BUTTON_NONE
+	_show_views()
+
+
+## The window's view switches, refreshed from this client's own state.
+func _show_views() -> void:
+	if window != null:
+		window.show_views(
+			debug_info, field.show_debug, zoom, pickup, vacuum, grab_button, vacuum_button
+		)
+
+
+## Opens or closes the map viewer (admins only). It shows every map and who is in it, and a click on a spot of
 ## a map teleports there.
 func toggle_map_viewer() -> void:
 	if not admin:
@@ -193,11 +251,13 @@ func toggle() -> void:
 			func(values: Dictionary) -> void:
 				send(DevPackets.dev(DevPackets.PET, values)),
 		)
+		window.grab_button_changed.connect(set_grab_button)
+		window.vacuum_button_changed.connect(set_vacuum_button)
 		window.refresh_requested.connect(_fill_character)
 		window.close_requested.connect(close)
 		field.hud.add_dev_tools_window(window, close)
 	window.show_settings(settings)
-	window.show_views(debug_info, field.show_debug, zoom, pickup, vacuum)
+	_show_views()
 	_fill_character()
 	window.visible = true
 	field.hud.raise_window(window)
@@ -236,21 +296,20 @@ func set_debug_info(on: bool) -> void:
 		_info.visible = on
 
 
-## Mouse 4 toggles the mob vacuum; with the pickup armed, a left press on a character grabs it and the release
-## throws it. Mouse 5 does the same without the pickup armed, grabbing your own character when no one is under the
-## cursor. True when the event was used.
+## With the pickup armed, a left press on a character grabs it and the release throws it. [member vacuum_button]
+## toggles the mob vacuum, and [member grab_button] grabs without the pickup armed, taking your own character when
+## no one is under the cursor; both are unbound until an admin binds them. True when the event was used.
 func handle_input(event: InputEvent) -> bool:
 	if not admin:
 		return false
 	var button := event as InputEventMouseButton
 	if button == null:
 		return false
-	if button.button_index == MOUSE_BUTTON_XBUTTON1 and button.pressed:
+	if vacuum_button != MOUSE_BUTTON_NONE and button.button_index == vacuum_button and button.pressed:
 		set_vacuum(not vacuum)
-		if window != null:
-			window.show_views(debug_info, field.show_debug, zoom, pickup, vacuum)
+		_show_views()
 		return true
-	if button.button_index == MOUSE_BUTTON_XBUTTON2:
+	if grab_button != MOUSE_BUTTON_NONE and button.button_index == grab_button:
 		if button.pressed:
 			return _grab() or _grab_own()
 		if _held_local or _held_id != 0:

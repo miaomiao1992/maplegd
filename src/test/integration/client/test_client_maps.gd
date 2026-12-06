@@ -240,8 +240,9 @@ func test_field_effects_play_their_animations() -> void:
 	assert_eq(_one_shots(field.hud), on_hud + 1, "the effect screen plays")
 
 
-## Mouse 5 picks up your own character without the pickup armed, and letting go throws it.
-func test_mouse5_holds_your_own_character() -> void:
+## The grab button picks up your own character without the pickup armed, and letting go throws it. Nothing is
+## bound until an admin binds it: a mouse without a 4th and 5th button has neither to press.
+func test_the_grab_button_holds_your_own_character() -> void:
 	await client.start("Hero", World.REACTOR_MAP)
 	var tools: DevToolsClient = client.field.dev_tools
 	tools.admin = true
@@ -249,12 +250,49 @@ func test_mouse5_holds_your_own_character() -> void:
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_XBUTTON2
 	press.pressed = true
+	assert_false(tools.handle_input(press), "unbound, so the press goes through")
+	tools.set_grab_button(MOUSE_BUTTON_XBUTTON2)
 	assert_true(tools.handle_input(press), "the press is taken")
 	assert_true(bool(tools.get(&"_held_local")), "holding your character")
 	var release: InputEventMouseButton = press.duplicate()
 	release.pressed = false
 	assert_true(tools.handle_input(release))
 	assert_false(bool(tools.get(&"_held_local")), "let go")
+
+
+## One button can't do both jobs: binding it to the vacuum takes it off the grab.
+func test_a_button_does_one_dev_job() -> void:
+	await client.start("Hero", World.REACTOR_MAP)
+	var tools: DevToolsClient = client.field.dev_tools
+	tools.admin = true
+	tools.set_grab_button(MOUSE_BUTTON_MIDDLE)
+	tools.set_vacuum_button(MOUSE_BUTTON_XBUTTON1)
+	assert_eq(tools.grab_button, MOUSE_BUTTON_MIDDLE, "the two sit side by side")
+	tools.set_vacuum_button(MOUSE_BUTTON_MIDDLE)
+	assert_eq(tools.grab_button, MOUSE_BUTTON_NONE, "the grab gives the button up")
+	assert_eq(tools.vacuum_button, MOUSE_BUTTON_MIDDLE)
+
+
+## Ctrl+Shift+D opens the window and Ctrl+Shift+M the map viewer. A bare F8 is the Godot editor's "stop the
+## running project", so no dev tool may sit on it (or on any other bare F key).
+func test_the_dev_tools_keys_leave_the_editors_f_keys_alone() -> void:
+	await client.start("Hero", World.REACTOR_MAP)
+	var tools: DevToolsClient = client.field.dev_tools
+	tools.admin = true
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_F8
+	assert_false(tools.handle_key(key), "F8 is the editor's")
+	key.keycode = DevToolsClient.WINDOW_KEY
+	assert_false(tools.handle_key(key), "the letter alone is not it either")
+	key.ctrl_pressed = true
+	key.shift_pressed = true
+	assert_true(tools.handle_key(key), "Ctrl+Shift+D")
+	assert_true(tools.is_open(), "the window opens")
+	assert_true(tools.handle_key(key), "and closes again")
+	assert_false(tools.is_open())
+	tools.admin = false
+	assert_false(tools.handle_key(key), "no key at all for anyone else")
 
 
 ## Arriving at another map takes the keyboard from the chat box.

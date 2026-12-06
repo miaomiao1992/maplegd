@@ -1,7 +1,7 @@
-## The admin dev tools' server side (the F8 window, [DevToolsClient]): who is an admin, and every dev request,
-## refused for anyone else. Admins: an account whose gm column is set (in the database directly, or by /setgm), and
-## the in-process server's direct join (the offline debug scene; no account). The switches live on the character
-## ([member ServerCharacter.dev]).
+## The admin dev tools' server side (the Ctrl+Shift+D window, [DevToolsClient]): who is an admin, and every dev
+## request, refused for anyone else. Admins: an account whose gm column is set (in the database directly, or by
+## /setgm), and the in-process server's direct join (the offline debug scene; no account). The switches live on the
+## character ([member ServerCharacter.dev]).
 class_name ServerDevTools
 extends RefCounted
 

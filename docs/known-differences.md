@@ -690,11 +690,14 @@ Differences that are **deliberate** are in `intentional-differences.md` instead.
 
 ## Server (M1, in-process)
 
-* **Admin dev tools and GM commands are the clone's own** (the user's design, 2026-10-26). F8 in the game opens
-  the dev tools for admins (an account whose gm column is set in the database or by /setgm, or the offline
-  debug scene): rates, drop-everything, godmode, sure scrolls, frozen pet fullness, mob respawn override,
-  teleport, NPC talk, mob spawner, item maker, player pickup, the mob vacuum (Mouse 4), the character's stats,
-  overrides, look, buffs, quests, slots and pet, and the debug views. GM slash commands (/help lists them) run
+* **Admin dev tools and GM commands are the clone's own** (the user's design, 2026-10-26). Ctrl+Shift+D in the
+  game opens the dev tools for admins (an account whose gm column is set in the database or by /setgm, or the
+  offline debug scene): rates, drop-everything, godmode, sure scrolls, frozen pet fullness, mob respawn override,
+  teleport, NPC talk, mob spawner, item maker, player pickup, the mob vacuum, the character's stats,
+  overrides, look, buffs, quests, slots and pet, and the debug views. The grab and the vacuum can also go on a
+  mouse button, picked in the Control tab and unbound until then (most mice have no 4th or 5th button). The keys
+  keep off the bare F keys: the Godot editor binds F5 to F10 and still takes them while it embeds a running
+  game, so a bare F key stops the client instead of reaching it. GM slash commands (/help lists them) run
   on the server; /notice uses CW's scrolling server notice (social.md "Server notices" 4a). **/find works for
   everyone** (CW keeps it for GMs) and /trade <name> offers a trade to a player on the map.
 * **KPQ runs on every channel.** Live CW limits it to channels 3-12 to spread the load; the clone doesn't copy that server limit (the user's call).
@@ -912,7 +915,7 @@ The server rules CW doesn't show its client are models or guesses:
   clone never picks the shop gesture.
 * **Five Forgotten Hollow quest items** drop from the monster their quest names at an assumed 40 % while the quest
   needs them (no source lists them; docs/roadmap/data/drops/README.md).
-* **Map viewer** (the clone's own dev tool; Shift+F8 or the dev window's Warp tab, admins only): every map as its minimap
+* **Map viewer** (the clone's own dev tool; Ctrl+Shift+M or the dev window's Warp tab, admins only): every map as its minimap
   picture on one canvas with a line per portal and per script teleport, the players, NPCs and mobs of the pointed
   map, and a click on a spot of a map to teleport there. Each map starts on its spot of the game's own world map,
   scaled up, and is then settled by its links, so the layout is close to the world map's but not it: maps the world

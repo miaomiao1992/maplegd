@@ -1,4 +1,5 @@
-## The admin dev tools window (F8 in the game; [DevToolsClient]), on its scene (res://ui/<client>/DevTools.tscn, made
+## The admin dev tools window (Ctrl+Shift+D in the game; [DevToolsClient]), on its scene
+## (res://ui/<client>/DevTools.tscn, made
 ## by [method build_extras]): a draggable panel of plain Godot controls with one tab per group. The window only
 ## reports what the admin changes ([signal settings_changed] for the server's switches, the other signals for the
 ## client's own views); [DevToolsClient] sends and applies them.
@@ -17,6 +18,9 @@ signal spawn_requested(mob_id: int, count: int)
 signal item_requested(item_id: int, count: int, best: bool, drop: bool)
 signal pickup_toggled(on: bool)
 signal vacuum_toggled(on: bool)
+## A mouse button was put on the pickup's grab or the vacuum's toggle ([constant MOUSE_BUTTON_NONE]: unbound).
+signal grab_button_changed(button: int)
+signal vacuum_button_changed(button: int)
 ## The Character tab: base stats (name → value), the look, a buff, a quest, the slots, the pet; and a refill of
 ## the fields from the character.
 signal stats_requested(values: Dictionary)
@@ -141,7 +145,10 @@ func build_extras() -> void:
 	_build_character(tabs.get_node(^"Character"))
 	var control: Control = tabs.get_node(^"Control")
 	_add_check(control, "pickup", "Player pickup: hold left click on a player to drag, let go to throw")
-	_add_check(control, "vacuum", "Mob vacuum: every mob on the map follows the cursor (Mouse 4)")
+	_add_check(control, "vacuum", "Mob vacuum: every mob on the map follows the cursor")
+	_add_label(control, "Mouse buttons, for doing both without the switches above (one button can't do both).")
+	_add_button_row(control, "grab_button", "Grab a player")
+	_add_button_row(control, "vacuum_button", "Toggle the vacuum")
 	var rates: Control = tabs.get_node(^"Rates")
 	for row: Array in RATE_ROWS:
 		var spin := _add_spin_row(rates, row[0], row[1], 0.0, DevSettings.RATE_MAX, 0.1, 1.0)
@@ -308,6 +315,24 @@ static func _add_search(page: Control, box_name: String, categories: PackedStrin
 	page.add_child(box)
 
 
+## A row naming [param text] with a picker of the mouse buttons a dev action may sit on
+## ([constant DevToolsClient.BINDABLE_BUTTONS]), "None" first and chosen.
+static func _add_button_row(page: Control, row_name: String, text: String) -> void:
+	var row := HBoxContainer.new()
+	row.name = row_name + "_row"
+	page.add_child(row)
+	var label := Label.new()
+	label.name = "label"
+	label.text = text
+	label.custom_minimum_size = Vector2(140, 0)
+	row.add_child(label)
+	var picker := OptionButton.new()
+	picker.name = row_name
+	for button: Array in DevToolsClient.BINDABLE_BUTTONS:
+		picker.add_item(str(button[1]), int(button[0]))
+	row.add_child(picker)
+
+
 static func _add_button(page: Control, button_name: String, text: String) -> void:
 	var button := Button.new()
 	button.name = button_name
@@ -379,6 +404,14 @@ func _ready() -> void:
 	(tabs.get_node(^"Control/pickup") as CheckButton).toggled.connect(pickup_toggled.emit)
 	_connect_character()
 	(tabs.get_node(^"Control/vacuum") as CheckButton).toggled.connect(vacuum_toggled.emit)
+	for row: Array in [["grab_button", grab_button_changed], ["vacuum_button", vacuum_button_changed]]:
+		var picker: OptionButton = tabs.get_node(NodePath("Control/%s_row/%s" % [row[0], row[0]]))
+		var changed: Signal = row[1]
+		picker.item_selected.connect(
+			func(index: int) -> void:
+				if not _quiet:
+					changed.emit(picker.get_item_id(index)),
+		)
 	var search: Callable = func(path: String) -> int:
 		return (tabs.get_node(path) as DevSearchBox).get_id()
 	var amount: Callable = func(path: String) -> int:
@@ -549,10 +582,23 @@ func show_settings(values: Dictionary) -> void:
 
 
 ## Shows the client's own views without reporting them.
-func show_views(debug_info: bool, hitboxes: bool, zoom: float, pickup: bool = false, vacuum: bool = false) -> void:
+func show_views(
+	debug_info: bool,
+	hitboxes: bool,
+	zoom: float,
+	pickup: bool = false,
+	vacuum: bool = false,
+	grab_button: int = MOUSE_BUTTON_NONE,
+	vacuum_button: int = MOUSE_BUTTON_NONE,
+) -> void:
 	var tabs: Control = get_node(TABS)
 	(tabs.get_node(^"Control/pickup") as CheckButton).set_pressed_no_signal(pickup)
 	(tabs.get_node(^"Control/vacuum") as CheckButton).set_pressed_no_signal(vacuum)
+	_quiet = true
+	for row: Array in [["grab_button", grab_button], ["vacuum_button", vacuum_button]]:
+		var picker: OptionButton = tabs.get_node(NodePath("Control/%s_row/%s" % [row[0], row[0]]))
+		picker.select(maxi(picker.get_item_index(int(row[1])), 0))
+	_quiet = false
 	(tabs.get_node(^"Debug/debug_info") as CheckButton).set_pressed_no_signal(debug_info)
 	(tabs.get_node(^"Debug/hitboxes") as CheckButton).set_pressed_no_signal(hitboxes)
 	(tabs.get_node(^"Debug/zoom_row/zoom") as SpinBox).set_value_no_signal(zoom)

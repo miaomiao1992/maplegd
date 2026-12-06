@@ -165,7 +165,7 @@ var maple_chat_client: MapleChatClient
 ## Trade: the room, its window and invites.
 var trade_client: TradeClient
 var report_client: ReportClient
-## The admin dev tools (F8; [DevToolsClient]).
+## The admin dev tools (Ctrl+Shift+D; [DevToolsClient]).
 var dev_tools: DevToolsClient
 ## The Mailbox's mail and window.
 var mail_client: MailClient
@@ -357,14 +357,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# F8: the admin dev tools, Shift+F8: their map viewer (F9 and F10 suspend and step a game the Godot editor
-	# embeds); with them, Mouse 4 (the mob vacuum) and the player pickup's clicks.
+	# The admin dev tools' own keys ([method DevToolsClient.handle_key]), and with them the pickup's clicks.
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F8 and dev_tools != null:
-		if key.shift_pressed:
-			dev_tools.toggle_map_viewer()
-		else:
-			dev_tools.toggle()
+	if key != null and key.pressed and not key.echo and dev_tools != null and dev_tools.handle_key(key):
 		get_viewport().set_input_as_handled()
 		return
 	if dev_tools != null and event is InputEventMouse:

@@ -44,7 +44,7 @@ All of these are off by default, admin-only, or invisible unless looked for.
 | Discord Rich Presence | Options → Social, **off by default** | Shows the login step or character, map, world, channel and party size. It reports to the project's own Discord application, so the art is there out of the box; a server that wants its own name and art sets `[discord] app_id=` in `client.cfg` (an empty value there turns presence off for that client) |
 | Mute while the window is not focused | Options → Sound, on by default | - |
 | GM accounts get 15 character slots per world (CW gives everyone 3) | Character select pages 3 at a time | A normal account never sees a second page |
-| Dev tools: the map viewer (Shift+F8) and the admin dev messages | Admin accounts only | Development aids |
+| Dev tools: the map viewer (Ctrl+Shift+M) and the admin dev messages | Admin accounts only | Development aids |
 | Controller support, with the quick slot's trigger labels named from the pad's family | Input | Godot has a wider controller support |
 | A map-entry handshake: the server ends a map entry with a `FIELD_READY` message and the client's fade-in waits for it (up to 1 s) | Net | So mobs, drops and other players are there on the first visible frame instead of popping in |
 | `server_rules.cfg` | Server | Which worlds and channels run, and whether HP/MP gains roll their ranges or always take the maximum |
