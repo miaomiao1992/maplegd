@@ -838,8 +838,8 @@ The server rules CW doesn't show its client are models or guesses:
   are placed off the art; the preview's avatar stands where the forest backdrop's ground line is (untraced), and
   the `GuidePopup` help bubbles, the `FeatureFlags` 425 kill switch and `ColoringPrism/SystemMessage` are left
   out. The Weapon Effect Prism's own refusal names weapons "that include effects"; only "a weapon" is checked,
-  since the clone draws no item-effect layers — for the same reason its dye is stored and shown but changes
-  nothing on screen.
+  since no live weapon carries an effect layer — and because the layers that are drawn aren't dyed (above), the
+  prism's dye is stored and shown but changes nothing on screen.
 * Aurora Stamps: the stamp shop's lines are the clone's (CW's are server script); the stamps don't expire at the
   season's end and stay with the character; an exchangeable item shows no trade flag, only SP 6260 after its
   description (both assumed).
