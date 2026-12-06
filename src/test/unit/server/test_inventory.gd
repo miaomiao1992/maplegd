@@ -102,7 +102,7 @@ func test_take_keeps_the_rest_of_a_stacks_data() -> void:
 func test_take_item_takes_lowest_slots_first() -> void:
 	var inventory := Inventory.new()
 	inventory.add(RED_POTION, 250, 100)
-	assert_eq(inventory.take_item(RED_POTION, 120), { 1: [RED_POTION, 0], 2: [RED_POTION, 80] })
+	assert_eq(inventory.take_item(RED_POTION, 120), { 1: [], 2: [RED_POTION, 80] }, "the emptied slot clears")
 	assert_eq(inventory.count_item(RED_POTION), 130)
 
 
@@ -144,7 +144,7 @@ func test_get_free_slot_skips_taken() -> void:
 func test_move_to_an_empty_slot() -> void:
 	var inventory := Inventory.new()
 	inventory.add(RED_POTION, 5, 100)
-	assert_eq(inventory.move(USE, 1, 9, 100), { 1: [RED_POTION, 0], 9: [RED_POTION, 5] })
+	assert_eq(inventory.move(USE, 1, 9, 100), { 1: [], 9: [RED_POTION, 5] })
 	assert_eq(inventory.tabs[USE], { 9: [RED_POTION, 5] })
 
 
@@ -155,7 +155,7 @@ func test_move_merges_the_same_item_up_to_slot_max() -> void:
 	assert_eq(inventory.move(USE, 1, 2, 100), { 1: [RED_POTION, 20], 2: [RED_POTION, 100] })
 	assert_eq(inventory.move(USE, 1, 2, 100), { }, "the target is full")
 	inventory.tabs[USE][3] = [RED_POTION, 5]
-	assert_eq(inventory.move(USE, 3, 1, 100), { 3: [RED_POTION, 0], 1: [RED_POTION, 25] })
+	assert_eq(inventory.move(USE, 3, 1, 100), { 3: [], 1: [RED_POTION, 25] })
 	assert_false(inventory.tabs[USE].has(3))
 
 
@@ -216,8 +216,8 @@ func test_gather_merges_and_packs_in_slot_order() -> void:
 			5: [ORANGE_POTION, 1, { "expire": 3 }],
 		},
 	)
-	assert_eq(changed[7], [WHITE_POTION, 0], "emptied slots are reported")
-	assert_eq(changed[12], [ORANGE_POTION, 0])
+	assert_eq(changed[7], [], "emptied slots are reported")
+	assert_eq(changed[12], [])
 	assert_snapshot("server/inventory_gather", changed)
 
 

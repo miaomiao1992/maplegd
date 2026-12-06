@@ -151,6 +151,19 @@ func test_recharging_stars() -> void:
 	assert_eq(harness.step(session), [_result(ShopPackets.UNKNOWN_ERROR)] as Array[Dictionary], "already full")
 
 
+## An emptied star stack keeps its slot, so the shop refills it from 0.
+func test_recharging_an_emptied_stack() -> void:
+	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 1000, { SUBI: 1 })
+	session.character.inventory.take(ItemData.Tab.USE, 1, 1, true)
+	assert_eq(session.character.inventory.tabs[ItemData.Tab.USE][1], [SUBI, 0], "the stack stays, empty")
+	harness.send(session, ShopPackets.shop_recharge(1))
+	var replies: Array[Dictionary] = harness.step(session)
+	# 500 missing × 0.3 a star = 150 mesos.
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [SUBI, 500] }))
+	assert_eq(replies[1], CharacterPackets.stat_changed({ "meso": 850 }))
+	assert_eq(replies[2], _result(ShopPackets.OK))
+
+
 func test_closing_the_shop_ignores_later_requests() -> void:
 	var session: ClientSession = _visit(DEPARTMENT_STORE, STORE_NPC, 1000)
 	harness.send(session, ShopPackets.shop_close())

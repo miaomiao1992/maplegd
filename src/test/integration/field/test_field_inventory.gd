@@ -37,7 +37,7 @@ func _move(session: ClientSession, tab: int, source: int, destination: int) -> A
 func test_move_to_an_empty_slot() -> void:
 	var session: ClientSession = harness.join("Mover", Helpers.HENESYS, null, [], { RED_POTION: 5 })
 	var replies: Array[Dictionary] = _move(session, ItemData.Tab.USE, 1, 4)
-	var changed: Dictionary = { 1: [RED_POTION, 0], 4: [RED_POTION, 5] }
+	var changed: Dictionary = { 1: [], 4: [RED_POTION, 5] }
 	assert_eq(replies, [InventoryPackets.inventory_operation(ItemData.Tab.USE, changed, true)] as Array[Dictionary])
 	assert_eq(Helpers.slots(session, ItemData.Tab.USE), { 4: [RED_POTION, 5] })
 
@@ -225,7 +225,7 @@ func test_sure_scroll_adds_its_stats_and_uses_a_slot() -> void:
 	assert_eq(int(stats[EquipSlots.UPGRADE_SLOTS]), slots_before - 1)
 	assert_eq(int(stats[EquipSlots.UPGRADES]), 1)
 	assert_eq(int(stats["incMHP"]), 10)
-	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [HELMET_HP_SCROLL, 0] }))
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [] }))
 	var result: Dictionary = InventoryPackets.scroll_result(
 		session.character.id,
 		Scrolls.Result.SUCCEEDED,

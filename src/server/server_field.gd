@@ -469,7 +469,8 @@ func _take_ammo(session: ClientSession, bullet: Array) -> void:
 	# Claw Mastery's retrieve gives the stars back: none are taken.
 	if ServerPassives.retrieves_stars(_server, session.character.stats, _get_weapon_type(session), int(bullet[1])):
 		return
-	GameServer.consume(session, ItemData.Tab.USE, slot, maxi(int(bullet[2]), 1))
+	# The emptied stack stays in its slot for a shop to recharge (items.md "Ammo" 4).
+	GameServer.consume(session, ItemData.Tab.USE, slot, maxi(int(bullet[2]), 1), false, true)
 
 
 ## The weapon type [param session]'s character wears (0 with none).

@@ -76,7 +76,7 @@ func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
 	if not slots.has(destination):
 		slots[destination] = moving
 		slots.erase(source)
-		changed[source] = [int(moving[0]), 0]
+		changed[source] = []
 	# Stacks merge only when neither carries data of its own (a bought item's expiry, an equip's stats); stars never
 	# merge (each stack is recharged on its own; classic servers).
 	elif (
@@ -93,7 +93,7 @@ func move(tab: int, source: int, destination: int, slot_max: int) -> Dictionary:
 			slots[source] = [int(moving[0]), left]
 		else:
 			slots.erase(source)
-		changed[source] = [int(moving[0]), left]
+		changed[source] = [int(moving[0]), left] if left > 0 else []
 	else:
 		slots[source] = slots[destination]
 		slots[destination] = moving
@@ -146,7 +146,7 @@ func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
 		stacks = by_id
 	var changed: Dictionary = { }
 	for slot: int in order:
-		changed[slot] = [int(slots[slot][0]), 0]
+		changed[slot] = []
 		slots.erase(slot)
 	for index: int in stacks.size():
 		slots[index + 1] = stacks[index]
@@ -156,14 +156,17 @@ func arrange(tab: int, sorted: bool, get_slot_max: Callable) -> Dictionary:
 
 ## Takes [param count] of the stack in [param tab] slot [param slot] (all of it when larger). Returns the taken
 ## [item id, count], empty when the slot is empty.
-func take(tab: int, slot: int, count: int) -> Array:
+## [br][param keep_empty] holds an emptied rechargeable (throwing stars, bullets) in its slot at count 0 instead of
+## clearing it: firing the last star leaves the stack behind for a shop to recharge (items.md "Ammo" 4). Taking one
+## away for good (a sale, a drop, a trade) leaves it out, and the slot clears like any other.
+func take(tab: int, slot: int, count: int, keep_empty: bool = false) -> Array:
 	var slots: Dictionary = tabs.get(tab, { })
 	if not slots.has(slot):
 		return []
 	var item_id: int = int(slots[slot][0])
 	var taken: int = clampi(count, 1, int(slots[slot][1]))
 	var left: int = int(slots[slot][1]) - taken
-	if left > 0:
+	if left > 0 or (keep_empty and ItemData.is_rechargeable(item_id)):
 		# What is left keeps its data (a bought item's expiry).
 		slots[slot] = [item_id, left] + ((slots[slot] as Array).slice(2) if (slots[slot] as Array).size() > 2 else [])
 	else:
@@ -215,7 +218,7 @@ func take_item(item_id: int, count: int) -> Dictionary:
 			changed[slot] = slots[slot]
 		else:
 			slots.erase(slot)
-			changed[slot] = [item_id, 0]
+			changed[slot] = []
 	return changed
 
 

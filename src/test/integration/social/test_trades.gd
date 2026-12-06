@@ -252,7 +252,7 @@ func test_put_quantity_is_clamped_to_the_stack() -> void:
 	assert_false(alice.character.inventory.has(Social.SNAIL_SHELL))
 	# The emptied slot goes out as count 0.
 	var operation: Dictionary = Harness.first_op(replies[0], Packet.INVENTORY_OPERATION)
-	assert_eq(operation["slots"][slot], [Social.SNAIL_SHELL, 0])
+	assert_eq(operation["slots"][slot], [], "the whole stack left the inventory")
 
 
 func test_put_quantity_below_one_offers_one() -> void:

@@ -10,6 +10,7 @@ const THREE_SNAILS: int = 1000
 const SNAIL_SHELL: int = 4000001
 ## Bronze arrows for a shot.
 const ARROWS: int = 2060000
+const STARS: int = 2070000
 
 var harness: Harness
 
@@ -248,6 +249,31 @@ func test_shot_takes_its_ammunition() -> void:
 	harness.send(session, shot)
 	harness.step(session)
 	assert_eq(session.character.inventory.count_item(ARROWS), 99)
+
+
+## Throwing the last star leaves the stack behind at 0, which is what a shop recharges (items.md "Ammo" 4). The
+## last arrow, which is not rechargeable, clears its slot.
+func test_the_last_star_keeps_its_slot_and_the_last_arrow_does_not() -> void:
+	var session: ClientSession = harness.join("Thrower", Helpers.EMPTY_HOUSE, null, [], { STARS: 1, ARROWS: 1 })
+	var mob: ServerMob = Helpers.first_mob(session)
+	var slots: Dictionary = session.character.inventory.tabs[ItemData.Tab.USE]
+	for ammo: int in [STARS, ARROWS]:
+		var slot: int = (slots.keys() as Array).filter(
+			func(index: int) -> bool:
+				return int(slots[index][0]) == ammo,
+		)[0]
+		harness.send(
+			session,
+			CombatPackets.attack(Packet.SHOOT_ATTACK, 0, 0, [Helpers.target(mob.id, [1])], [slot, ammo, 1]),
+		)
+		var replies: Array[Dictionary] = harness.step(session)
+		var kept: bool = ammo == STARS
+		assert_eq(
+			replies[0],
+			InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [ammo, 0] if kept else [] }),
+			"the emptied stack stays" if kept else "the emptied slot is cleared",
+		)
+		assert_eq(slots.has(slot), kept)
 
 
 func test_soul_arrow_shots_use_no_ammunition() -> void:

@@ -57,7 +57,7 @@ func test_last_potion_empties_its_slot() -> void:
 	session.character.stats.mp = 0
 	harness.send(session, InventoryPackets.use_item(1, BLUE_POTION))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [BLUE_POTION, 0] }))
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [] }))
 	assert_eq(session.character.stats.mp, 5)
 	assert_false(Helpers.slots(session, ItemData.Tab.USE).has(1))
 
@@ -96,7 +96,7 @@ func test_summoning_sack_is_used_up_and_summons() -> void:
 	var before: Array = Helpers.mob_ids(session)
 	harness.send(session, InventoryPackets.use_item(1, 2100000))
 	var replies: Array[Dictionary] = harness.step(session)
-	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [2100000, 0] }))
+	assert_eq(replies[0], InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [] }))
 	assert_eq(replies[-1], CharacterPackets.stat_changed({ "hp": 50, "mp": 5 }, true))
 	var summoned: Array = []
 	for mob_id: int in Helpers.mob_ids(session):
@@ -164,7 +164,7 @@ func test_nearest_town_scroll_goes_to_the_return_map() -> void:
 	harness.send(session, InventoryPackets.use_item(1, NEAREST_TOWN_SCROLL))
 	var replies: Array[Dictionary] = harness.step(session)
 	var expected: Array[Dictionary] = [
-		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [NEAREST_TOWN_SCROLL, 0] }),
+		InventoryPackets.inventory_operation(ItemData.Tab.USE, { 1: [] }),
 		TransferPackets.set_field(TOWNSTREET, ""),
 	]
 	assert_eq(replies, expected)

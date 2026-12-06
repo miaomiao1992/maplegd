@@ -372,15 +372,18 @@ func apply_stat_change(changed: Dictionary) -> void:
 
 
 ## Applies an inventory change from the server to [param items]: the changed slots of [param tab] (slot →
-## [code][item id, count][/code]; a count of 0 empties the slot).
+## [code][item id, count][/code]; an empty entry clears the slot). A rechargeable (throwing stars, bullets) holds
+## its slot at count 0, waiting for a shop to recharge it (items.md "Ammo" 4).
 static func apply_inventory_change(items: Dictionary[int, Dictionary], tab: int, slots: Dictionary) -> void:
 	var tab_items: Dictionary = items.get_or_add(tab, { })
 	for slot: int in slots:
 		var entry: Array = slots[slot]
-		if int(entry[1]) > 0:
-			tab_items[slot] = entry.duplicate(true)
-		else:
+		# A cleared slot arrives as nothing at all. A rechargeable fired down to 0 keeps its slot, so only the other
+		# items are dropped on a count of 0 (older senders still say [item id, 0] for a slot they cleared).
+		if entry.is_empty() or (int(entry[1]) <= 0 and not ItemData.is_rechargeable(int(entry[0]))):
 			tab_items.erase(slot)
+		else:
+			tab_items[slot] = entry.duplicate(true)
 
 
 ## A node in [member top_layer] that follows the character (map-rendering.md 13b: your own level-up draws at raw z 0,

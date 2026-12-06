@@ -121,7 +121,7 @@ func test_consume_takes_from_a_slot_and_sends_what_is_left() -> void:
 	assert_eq(GameServer.consume(session, ItemData.Tab.USE, slot, 5, true), [RED_POTION, 1], "all of it")
 	assert_eq(
 		Harness.take(session),
-		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [RED_POTION, 0] }, true)] as Array[Dictionary],
+		[InventoryPackets.inventory_operation(ItemData.Tab.USE, { slot: [] }, true)] as Array[Dictionary],
 	)
 	assert_eq(GameServer.consume(session, ItemData.Tab.USE, slot), [], "an empty slot")
 	assert_eq(Harness.take(session), [] as Array[Dictionary])

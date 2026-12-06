@@ -108,6 +108,11 @@ Differences that are **deliberate** are in `intentional-differences.md` instead.
   server's and unknown, so classic ones are used: 10 HP, 3 MP (the MP base is a guess) plus Improved MP Recovery's
   1 % of max MP, times the map's `recovery`, plus the chair's `recoveryHP` / `recoveryMP` while sitting; requests
   under 9 s apart are ignored. No heal number is shown (CW's server may send one; unknown).
+  - **The two pools regenerate independently**, each request answered on its own. characters.md "Not settled"
+    reads otherwise — a 2026-10-23 observation that MP only moves once HP is full — but that gate left a mage who
+    is hurt and out of MP with no way back, and nothing in CW's own text gates it: Improved MP Recovery says
+    "Regenerates 1 % of Max MP every 10 seconds" at every level. The observation was most likely MP's silent
+    +3 going unnoticed beside HP's blue numbers; that spec note wants correcting.
 * **Stat window** (`ui/stat_window.gd` on the generated `ui/cw/CharacterStat.tscn`; S key, the bar's Stat button,
   the Shortcut menu's Stat): built from decomp/spec/ui-drawing.md "Stats" and the RE's answers of 2026-10-20 (texts
   in Arial 12 black, left-aligned at the image's vectors, the name cut to 112 px with "..."; Main centered on its
@@ -840,6 +845,11 @@ The server rules CW doesn't show its client are models or guesses:
   out. The Weapon Effect Prism's own refusal names weapons "that include effects"; only "a weapon" is checked,
   since no live weapon carries an effect layer — and because the layers that are drawn aren't dyed (above), the
   prism's dye is stored and shown but changes nothing on screen.
+* **Rechargeables emptied by firing** (`Inventory.take`, `items.md` "Ammo" 4): the stack keeps its slot at count 0
+  so a shop can refill it, as live does. A slot the server clears is now sent as nothing at all rather than as a
+  count of 0, which is what lets the client tell the two apart. An empty stack can be recharged, moved or sold,
+  but the clone refuses to drop or trade it (live is untraced, and a floor drop of 0 stars has nowhere sensible to
+  go).
 * Aurora Stamps: the stamp shop's lines are the clone's (CW's are server script); the stamps don't expire at the
   season's end and stay with the character; an exchangeable item shows no trade flag, only SP 6260 after its
   description (both assumed).

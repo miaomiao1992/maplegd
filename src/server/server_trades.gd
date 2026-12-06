@@ -241,6 +241,9 @@ func _put_item(session: ClientSession, message: Dictionary) -> void:
 		if ItemData.is_rechargeable(item.id)
 		else clampi(int(message.get("quantity", 1)), 1, int(held[1]))
 	)
+	# A rechargeable fired down to 0 keeps its slot but holds nothing to offer.
+	if quantity < 1:
+		return
 	var entry: Array = [item.id, quantity]
 	if held.size() > 2:
 		entry.append((held[2] as Dictionary).duplicate(true))

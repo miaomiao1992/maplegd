@@ -18,8 +18,9 @@ const WELCOME_LINE: String = "[Welcome] Welcome to MapleStory!!"
 const HP_RECOVERY_SKILL: int = 1000000
 const MP_RECOVERY_SKILL: int = 2000000
 ## Regeneration amounts (decomp/spec/characters.md "Not settled": the client has none, these are the classic ones; the
-## MP base of 3 is live-confirmed): HP per request while standing still, MP per request (only once HP is full) plus
-## Improved MP Recovery's "x" percent of max MP, both times the map's info "recovery" rate. Requests closer than
+## MP base of 3 is live-confirmed): HP per request while standing still, MP per request plus Improved MP Recovery's
+## "x" percent of max MP (CW's text: 1 % of max MP every 10 s at every level), both times the map's info
+## "recovery" rate. Requests closer than
 ## [constant REGEN_MIN_GAP_MS] are ignored (the client sends after more than 10 s; some slack for timing). Death
 ## (cw-systems.md §7): no EXP is lost on maps with this field-limit bit (decomp/spec/field.md "Death and revive" 7); a
 ## Safety Charm (Cash Shop) prevents the loss and revives with full HP and MP. Reviving in town otherwise restores this
@@ -327,13 +328,21 @@ static func unlock(session: ClientSession) -> void:
 
 
 ## Takes [param count] of the stack in [param tab] slot [param slot] (all of it when larger) and sends the slot as it
-## is now ([item id, 0] once emptied); [param exclusive] also frees the client's pending request. Returns the taken
-## [item id, count]; empty, and nothing is sent, when the slot is empty.
-static func consume(session: ClientSession, tab: int, slot: int, count: int = 1, exclusive: bool = false) -> Array:
+## is now (nothing at all once the slot is clear); [param exclusive] also frees the client's pending request.
+## [param keep_empty] keeps an emptied rechargeable in its slot at count 0 ([method Inventory.take]). Returns the
+## taken [item id, count]; empty, and nothing is sent, when the slot is empty.
+static func consume(
+	session: ClientSession,
+	tab: int,
+	slot: int,
+	count: int = 1,
+	exclusive: bool = false,
+	keep_empty: bool = false,
+) -> Array:
 	var inventory: Inventory = session.character.inventory
-	var taken: Array = inventory.take(tab, slot, count)
+	var taken: Array = inventory.take(tab, slot, count, keep_empty)
 	if not taken.is_empty():
-		var left: Array = inventory.tabs.get(tab, { }).get(slot, [int(taken[0]), 0])
+		var left: Array = inventory.tabs.get(tab, { }).get(slot, [])
 		session.send_to_client(InventoryPackets.inventory_operation(tab, { slot: left }, exclusive))
 	return taken
 
@@ -761,7 +770,8 @@ static func _get_chair_recovery(character: ServerCharacter, key: String) -> int:
 
 ## A regeneration request: alive, below the maximum and not too soon after the last one, the character gets its
 ## HP or MP back by the regen amounts (× the map's "recovery", plus a chair's recoveryHP for HP), answered with a stat
-## change. HP also sends the heal number; MP regenerates only at full HP and shows none.
+## change. HP also sends the heal number; MP shows none. The two are independent: each request is answered on its
+## own, whatever the other pool is at.
 func _regenerate(session: ClientSession, hp: bool) -> void:
 	var character: ServerCharacter = session.character
 	var stats: CharacterStats = character.stats
@@ -783,9 +793,7 @@ func _regenerate(session: ClientSession, hp: bool) -> void:
 		# Live CW shows the healed amount as a blue number over the character.
 		session.send_to_client(UserEffectPackets.user_effect_heal(stats.hp - before))
 		return
-	# MP regenerates only once HP is full (live, 2026-10-23: while both are short, only HP recovers; then +3 MP
-	# every 10 s, with no number shown).
-	if stats.mp >= character.get_max_mp() or stats.hp < character.get_max_hp():
+	if stats.mp >= character.get_max_mp():
 		return
 	character.last_mp_regen_ms = now_ms
 	var amount: int = MP_REGEN_AMOUNT

@@ -223,15 +223,21 @@ func test_hp_regen_at_full_hp_does_nothing() -> void:
 	assert_eq(harness.step(session), [] as Array[Dictionary])
 
 
-func test_mp_regen_only_at_full_hp() -> void:
+## MP regenerates whatever HP is at: the pools are independent, and a character who is hurt and out of MP gets
+## both back.
+func test_mp_regen_does_not_wait_for_full_hp() -> void:
 	var session: ClientSession = harness.join("Thinker", Helpers.EMPTY_HOUSE)
 	session.character.stats.mp = 1
 	session.character.stats.hp = 49
 	harness.send(session, CharacterPackets.mp_regen())
-	assert_eq(harness.step(session), [] as Array[Dictionary])
-	session.character.stats.hp = 50
-	harness.send(session, CharacterPackets.mp_regen())
 	assert_eq(harness.step(session), [CharacterPackets.stat_changed({ "mp": 4 })] as Array[Dictionary])
+	session.character.stats.hp = 50
+	session.character.stats.mp = 1
+	harness.send(session, CharacterPackets.mp_regen())
+	assert_eq(
+		harness.step(session, GameServer.REGEN_MIN_GAP_MS),
+		[CharacterPackets.stat_changed({ "mp": 4 })] as Array[Dictionary],
+	)
 
 
 func test_dead_characters_do_not_regenerate() -> void:
