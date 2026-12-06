@@ -23,6 +23,13 @@ const BINDABLE_BUTTONS: Array[Array] = [
 	[MOUSE_BUTTON_XBUTTON1, "Mouse 4"],
 	[MOUSE_BUTTON_XBUTTON2, "Mouse 5"],
 ]
+## The bound buttons are kept in a ConfigFile of the clone's own, like the other client-side saves.
+const CONFIG_PATH: String = "user://dev_tools.cfg"
+## Where they are kept (tests point it elsewhere).
+static var config_path: String = CONFIG_PATH
+const BINDINGS_SECTION: String = "bindings"
+const GRAB_KEY: String = "grab_button"
+const VACUUM_KEY: String = "vacuum_button"
 
 var admin: bool = false
 var settings: Dictionary = { }
@@ -33,7 +40,7 @@ var pickup: bool = false
 var vacuum: bool = false
 ## The mouse buttons that grab a character and toggle the vacuum, [constant MOUSE_BUTTON_NONE] for neither. They
 ## start unbound: a mouse without a 4th and 5th button can press neither, and the Control tab's own switches do
-## the same work. Bound in that tab, for this session.
+## the same work. Bound in that tab, and kept in [constant CONFIG_PATH] for the next session.
 var grab_button: int = MOUSE_BUTTON_NONE
 var vacuum_button: int = MOUSE_BUTTON_NONE
 ## The held character: the local player or a remote one (by id), with where the cursor was each frame.
@@ -62,6 +69,37 @@ var _tick_count_then: int = 0
 func _init(owner: Field) -> void:
 	super(owner)
 	_tick_count_then = GameClock.tick_count
+	_load_bindings()
+
+
+## Reads the saved button bindings. A button that may no longer be bound is read as unbound, and so is the vacuum's
+## if the file somehow gives both the same one.
+func _load_bindings() -> void:
+	var config := ConfigFile.new()
+	if config.load(config_path) != OK:
+		return
+	grab_button = _bindable(config.get_value(BINDINGS_SECTION, GRAB_KEY, MOUSE_BUTTON_NONE))
+	vacuum_button = _bindable(config.get_value(BINDINGS_SECTION, VACUUM_KEY, MOUSE_BUTTON_NONE))
+	if vacuum_button != MOUSE_BUTTON_NONE and vacuum_button == grab_button:
+		vacuum_button = MOUSE_BUTTON_NONE
+
+
+## [param value] when it is one of [constant BINDABLE_BUTTONS], else [constant MOUSE_BUTTON_NONE].
+static func _bindable(value: Variant) -> int:
+	var button: int = int(value)
+	for entry: Array in BINDABLE_BUTTONS:
+		if int(entry[0]) == button:
+			return button
+	return MOUSE_BUTTON_NONE
+
+
+## Writes both bindings, leaving the rest of the file alone.
+func _save_bindings() -> void:
+	var config := ConfigFile.new()
+	config.load(config_path)
+	config.set_value(BINDINGS_SECTION, GRAB_KEY, grab_button)
+	config.set_value(BINDINGS_SECTION, VACUUM_KEY, vacuum_button)
+	config.save(config_path)
 
 
 func register(router: MessageRouter) -> void:
@@ -123,11 +161,12 @@ func handle_key(key: InputEventKey) -> bool:
 
 
 ## Puts the pickup's grab on [param button] ([constant MOUSE_BUTTON_NONE] to unbind it), taking it off the vacuum
-## when that held it: one button can't do both.
+## when that held it: one button can't do both. Kept for the next session.
 func set_grab_button(button: int) -> void:
 	grab_button = button
 	if button != MOUSE_BUTTON_NONE and vacuum_button == button:
 		vacuum_button = MOUSE_BUTTON_NONE
+	_save_bindings()
 	_show_views()
 
 
@@ -136,6 +175,7 @@ func set_vacuum_button(button: int) -> void:
 	vacuum_button = button
 	if button != MOUSE_BUTTON_NONE and grab_button == button:
 		grab_button = MOUSE_BUTTON_NONE
+	_save_bindings()
 	_show_views()
 
 
@@ -370,7 +410,7 @@ func _grab() -> bool:
 	return true
 
 
-## Holds your own character wherever it is (Mouse 5 with no one under the cursor).
+## Holds your own character wherever it is (the grab button with no one under the cursor).
 func _grab_own() -> bool:
 	if field.player == null:
 		return false

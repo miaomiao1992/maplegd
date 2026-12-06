@@ -8,16 +8,25 @@ const World := preload("res://test/integration/client/world_helpers.gd")
 
 ## The weather item the probes use (it has a floating notice).
 const WEATHER_ITEM: int = 5120000
+## The dev tools' bindings are read and written here, never in the user's own file.
+const TMP_DIR: String = "user://gut_tmp/client"
+const DEV_TOOLS_PATH: String = "user://gut_tmp/client/dev_tools.cfg"
 
 var client: ClientFixture
+var _dev_tools_path: String
 
 
 func before_each() -> void:
+	_dev_tools_path = DevToolsClient.config_path
+	DirAccess.make_dir_recursive_absolute(TMP_DIR)
+	DirAccess.remove_absolute(DEV_TOOLS_PATH)
+	DevToolsClient.config_path = DEV_TOOLS_PATH
 	client = ClientFixture.new(self)
 
 
 func after_each() -> void:
 	client.free_field()
+	DevToolsClient.config_path = _dev_tools_path
 
 
 ## The template ids of [param field]'s NPCs, sorted.
@@ -271,6 +280,23 @@ func test_a_button_does_one_dev_job() -> void:
 	tools.set_vacuum_button(MOUSE_BUTTON_MIDDLE)
 	assert_eq(tools.grab_button, MOUSE_BUTTON_NONE, "the grab gives the button up")
 	assert_eq(tools.vacuum_button, MOUSE_BUTTON_MIDDLE)
+
+
+## A bound button is kept in the dev tools' own file, so the next session has it; a button that can no longer be
+## bound is read back as unbound.
+func test_the_bound_buttons_outlive_the_session() -> void:
+	await client.start("Hero", World.REACTOR_MAP)
+	var tools: DevToolsClient = client.field.dev_tools
+	tools.set_grab_button(MOUSE_BUTTON_MIDDLE)
+	tools.set_vacuum_button(MOUSE_BUTTON_XBUTTON1)
+	var later := DevToolsClient.new(client.field)
+	assert_eq(later.grab_button, MOUSE_BUTTON_MIDDLE, "the grab is read back")
+	assert_eq(later.vacuum_button, MOUSE_BUTTON_XBUTTON1, "and the vacuum's")
+	var config := ConfigFile.new()
+	config.load(DevToolsClient.config_path)
+	config.set_value(DevToolsClient.BINDINGS_SECTION, DevToolsClient.GRAB_KEY, MOUSE_BUTTON_LEFT)
+	config.save(DevToolsClient.config_path)
+	assert_eq(DevToolsClient.new(client.field).grab_button, MOUSE_BUTTON_NONE, "left click is not bindable")
 
 
 ## Ctrl+Shift+D opens the window and Ctrl+Shift+M the map viewer. A bare F8 is the Godot editor's "stop the

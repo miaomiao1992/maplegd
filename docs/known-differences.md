@@ -695,7 +695,8 @@ Differences that are **deliberate** are in `intentional-differences.md` instead.
   offline debug scene): rates, drop-everything, godmode, sure scrolls, frozen pet fullness, mob respawn override,
   teleport, NPC talk, mob spawner, item maker, player pickup, the mob vacuum, the character's stats,
   overrides, look, buffs, quests, slots and pet, and the debug views. The grab and the vacuum can also go on a
-  mouse button, picked in the Control tab and unbound until then (most mice have no 4th or 5th button). The keys
+  mouse button, picked in the Control tab and unbound until then (most mice have no 4th or 5th button); the pick
+  is kept in user://dev_tools.cfg for the next session. The keys
   keep off the bare F keys: the Godot editor binds F5 to F10 and still takes them while it embeds a running
   game, so a bare F key stops the client instead of reaching it. GM slash commands (/help lists them) run
   on the server; /notice uses CW's scrolling server notice (social.md "Server notices" 4a). **/find works for
