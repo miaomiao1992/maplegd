@@ -548,6 +548,8 @@ Differences that are **deliberate** are in `intentional-differences.md` instead.
   what they show are assumptions:
   - **Drain**: one `prop` roll per mob hit, healing `x` % of the damage that mob took (capped at a quarter of max
     HP and the mob's max HP), shown as a heal number;
+  - **Final Attack: Spear / Polearm**: the same absorb on every hit the armed skill lands, with no roll of its
+    own (their `prop` is the proc that arms the skill), capped at 15 % of max HP and the mob's max HP;
   - **MP Eater**: one `prop` roll per mob a magic attack hits until one lands, then 5 s of nothing; it takes `x` %
     of the mob's max MP (no more than it has) and plays the skill's `effect` art on the mage, for the others too;
   - **Axe Mastery's bleed**: one `prop` roll per weapon hit with an axe that leaves the mob alive; bosses take no

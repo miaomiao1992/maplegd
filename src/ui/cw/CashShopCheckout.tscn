@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bi23pq43fx8ar" path="res://assets_cw/ui/Basic.png" id="4_2p8hy"]
 [ext_resource type="Script" uid="uid://buf3kqji30ls5" path="res://ui/ui_text.gd" id="5_6ws31"]
 [ext_resource type="FontFile" uid="uid://c5uvhtqflb2s4" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_d5eod"]
-[ext_resource type="Theme" uid="uid://b4etbibmdg2y6" path="res://ui/cw/theme/theme.tres" id="7_tl3n6"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="7_tl3n6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_219"]
 atlas = ExtResource("2_xmf50")

@@ -583,14 +583,15 @@ func handle_attack(session: ClientSession, message: Dictionary) -> void:
 	_roll_final_attack(session, message, skill_id)
 
 
-## The passives a hit of [param dealt] damage on [param mob] triggers (CW's skill text; skills.md 18): Drain's HP
-## absorb, and MP Eater on a [param magic] attack, its effect shown to the others too.
+## The passives a hit of [param dealt] damage on [param mob] triggers (CW's skill text; skills.md 18): the HP
+## absorb of Drain and of the two spear Final Attacks, and MP Eater on a [param magic] attack, its effect shown
+## to the others too.
 func _on_hit_passives(session: ClientSession, mob: ServerMob, skill_id: int, dealt: int, magic: bool) -> void:
 	if dealt <= 0:
 		return
-	if skill_id == ServerPassives.DRAIN:
-		var level: int = session.character.stats.get_skill_level(ServerPassives.DRAIN)
-		ServerPassives.on_drain(_server, session, level, dealt, mob.max_hp)
+	if ServerPassives.absorbs_hp(skill_id):
+		var level: int = session.character.stats.get_skill_level(skill_id)
+		ServerPassives.on_absorb(_server, session, skill_id, level, dealt, mob.max_hp)
 	if magic and ServerPassives.on_magic_hit(_server, session, mob):
 		for eater: int in ServerPassives.MP_EATERS:
 			var level: int = session.character.stats.get_skill_level(eater)

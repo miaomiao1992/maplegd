@@ -1,5 +1,5 @@
 ## The server-side skill effects from CW's skill text (server_passives.gd, mob_debuffs.gd, server_field.gd):
-## Axe Mastery's bleed, Claw Mastery's star retrieve, Drain's absorb, MP Eater and Steal's item.
+## Axe Mastery's bleed, Claw Mastery's star retrieve, the HP absorbs, MP Eater and Steal's item.
 extends "res://test/fixtures/cw_test.gd"
 
 const Helpers = preload("res://test/integration/field/field_helpers.gd")
@@ -7,6 +7,7 @@ const Harness = preload("res://test/fixtures/server_harness.gd")
 
 const AXE: int = 1312000
 const CLAW: int = 1472000
+const SPEAR: int = 1432000
 const STARS: int = 2070000
 ## Todd's quest, which wants mob 1's drop.
 const TODD_QUEST: int = 1005
@@ -89,12 +90,12 @@ func test_drain_heals_a_share_of_the_damage() -> void:
 	var healed: Array[int] = []
 	for attempt: int in TRIES * 2:
 		character.stats.hp = 1
-		ServerPassives.on_drain(harness.server, session, 30, 100, 5000)
+		ServerPassives.on_absorb(harness.server, session, ServerPassives.DRAIN, 30, 100, 5000)
 		if character.stats.hp > 1:
 			healed.append(character.stats.hp - 1)
 	assert_false(healed.is_empty(), "a 12 % roll lands sometimes")
 	@warning_ignore("integer_division")
-	var quarter: int = character.get_max_hp() / ServerPassives.DRAIN_MAX_HP_DIVISOR
+	var quarter: int = character.get_max_hp() / 4
 	# 15 % of 100.
 	assert_eq(healed[0], mini(15, quarter))
 	# Capped at a quarter of max HP.
@@ -102,9 +103,30 @@ func test_drain_heals_a_share_of_the_damage() -> void:
 	var capped: int = 0
 	for attempt: int in TRIES * 2:
 		character.stats.hp = 1
-		ServerPassives.on_drain(harness.server, session, 30, 999999, 999999)
+		ServerPassives.on_absorb(harness.server, session, ServerPassives.DRAIN, 30, 999999, 999999)
 		capped = maxi(capped, character.stats.hp - 1)
 	assert_eq(capped, quarter)
+
+
+## The two spear Final Attacks absorb as well, with no roll of their own: their "prop" is the proc that armed the
+## skill. The cap is 15 % of max HP, and never more than the mob's own.
+func test_the_spear_final_attacks_absorb_every_time() -> void:
+	for skill_id: int in [ServerPassives.FINAL_ATTACK_SPEAR, ServerPassives.FINAL_ATTACK_POLEARM]:
+		var session: ClientSession = _join("Spear%d" % skill_id, Helpers.EMPTY_HOUSE, 130, { skill_id: 30 })
+		var character: ServerCharacter = session.character
+		# Damage 100, so the absorbed share is the skill's "x" itself.
+		var share: int = Assets.skill(skill_id).get_value(30, "x")
+		@warning_ignore("integer_division")
+		var cap: int = character.get_max_hp() * 15 / 100
+		character.stats.hp = 1
+		ServerPassives.on_absorb(harness.server, session, skill_id, 30, 100, 5000)
+		assert_eq(character.stats.hp - 1, mini(share, cap), "x % of the damage, with no roll of its own")
+		character.stats.hp = 1
+		ServerPassives.on_absorb(harness.server, session, skill_id, 30, 999999, 999999)
+		assert_eq(character.stats.hp - 1, cap, "at most 15 % of max HP")
+		character.stats.hp = 1
+		ServerPassives.on_absorb(harness.server, session, skill_id, 30, 999999, 7)
+		assert_eq(character.stats.hp - 1, 7, "never more than the mob's max HP")
 
 
 func test_mp_eater_takes_mob_mp_then_waits() -> void:
@@ -124,6 +146,22 @@ func test_mp_eater_takes_mob_mp_then_waits() -> void:
 	# The 5 s lockout: nothing more until it ends.
 	for attempt: int in TRIES:
 		assert_false(ServerPassives.on_magic_hit(harness.server, session, mob))
+
+
+## The absorb through a real cast: a spearman whose Final Attack is armed hits a mob with it and is healed.
+func test_a_final_attack_cast_heals_its_caster() -> void:
+	var skill_id: int = ServerPassives.FINAL_ATTACK_SPEAR
+	var session: ClientSession = _join("Spearman", Helpers.MUSHROOM_EAST, 130, { skill_id: 30 }, [SPEAR])
+	var character: ServerCharacter = session.character
+	var mob: ServerMob = Helpers.first_mob(session)
+	character.stats.temporary.set_stat(TemporaryStats.FINAL_ATTACK, skill_id, skill_id, harness.server.now_ms + 60000)
+	character.stats.hp = 1
+	harness.send(session, CombatPackets.attack(Packet.MELEE_ATTACK, skill_id, 30, [Helpers.target(mob.id, [100])]))
+	harness.step(session)
+	@warning_ignore("integer_division")
+	var cap: int = character.get_max_hp() * 15 / 100
+	var share: int = Assets.skill(skill_id).get_value(30, "x")
+	assert_eq(character.stats.hp - 1, mini(share, cap), "x % of the 100 damage, under the 15 % cap")
 
 
 func test_steal_drops_one_item_once() -> void:

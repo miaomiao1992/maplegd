@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bamruj57toxrp" path="res://core/sprite_data.gd" id="4_awo5b"]
 [ext_resource type="Script" uid="uid://bofippjgux3ye" path="res://core/sprite_animation_data.gd" id="5_7jme0"]
 [ext_resource type="FontFile" uid="uid://c5uvhtqflb2s4" path="res://assets_cw/ui/fonts/arial_12.fnt" id="6_5ro4u"]
-[ext_resource type="Theme" uid="uid://b4etbibmdg2y6" path="res://ui/cw/theme/theme.tres" id="6_ps5q8"]
+[ext_resource type="Theme" path="res://ui/cw/theme/theme.tres" id="6_ps5q8"]
 [ext_resource type="PackedScene" path="res://ui/cw/CashShopEntry.tscn" id="7_ps5q8"]
 [ext_resource type="Script" uid="uid://buf3kqji30ls5" path="res://ui/ui_text.gd" id="9_4ixek"]
 [ext_resource type="FontFile" uid="uid://c4yq05gm252wf" path="res://assets_cw/ui/fonts/arial_14.fnt" id="10_w6skf"]
